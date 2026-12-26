@@ -29,7 +29,7 @@ export function cutHeight(i: number) {
   return 0.061 + clamp01(d / 5) * (0.98 + 0.13 * Math.cos(i * 0.24) + 0.045 * Math.sin(i * 0.61));
 }
 
-export function mantle(track: Track, field: ReturnType<typeof relief>, steep: boolean) {
+export function mantle(track: Track, field: ReturnType<typeof relief>) {
   const rock = new MeshBatch();
   for (const side of [-1, 1]) {
     let last: Point[] | undefined;
@@ -41,8 +41,8 @@ export function mantle(track: Track, field: ReturnType<typeof relief>, steep: bo
       const live = clamp01(Math.min(i - cutFirst + 5, cutLast + 5 - i) / 5);
       const wall = escarpmentSide(i) === side || escarpmentSide(i - 1) === side;
       const drop = wall ? cutHeight(i) : 0;
-      const crown = drop * (steep ? 6.89 : 6.37);
-      const reach = steep ? 4.28 : 3.18;
+      const crown = drop * 6.37;
+      const reach = 3.18;
       const [x, , z] = foot(10, 0);
       const free = field.closest(x, z).d;
       const spread = Math.max(6.1, Math.min(12.8, free + 2.1));
@@ -72,12 +72,12 @@ export function mantle(track: Track, field: ReturnType<typeof relief>, steep: bo
   return rock;
 }
 
-export function plantBend(track: Track, bark: RoadLayer, crown: RoadLayer, steep: boolean) {
+export function plantBend(track: Track, bark: RoadLayer, crown: RoadLayer) {
   const rng = new SeededRng(178);
   for (const side of [-1, 1]) {
     for (let i = cutFirst + 1; i < cutLast - 1; i++) {
       if (escarpmentSide(i) || valleyBend(i)) continue;
-      if (rng.next() > (steep ? 0.35 : 0.38 + 0.2 * Math.sin(i * 0.52))) continue;
+      if (rng.next() > 0.38 + 0.2 * Math.sin(i * 0.52)) continue;
       const p = track.points[i]!;
       const at = offset(p, edge(p, side * 4) + side * rng.range(2, 3.4), -0.21, rng.range(-1, 1));
       const angle = rng.range(0, Math.PI * 2),
@@ -90,18 +90,10 @@ export function plantBend(track: Track, bark: RoadLayer, crown: RoadLayer, steep
         at[1] + y * height,
         at[2] - sin * x + cos * z,
       ];
-      const n = rng.next() > (steep ? 0.35 : 0.38 + 0.2 * Math.sin(i * 0.52)) ? 0 : 1;
+      const n = rng.next() > 0.38 + 0.2 * Math.sin(i * 0.52) ? 0 : 1;
       bark.add(n ? 'Trunk1' : 'Trunk0', place, 0xffffff, rng.range(0.98, 1.33));
       const group = Math.sin(i * 0.28) + Math.cos(0.14 * i + side);
-      const tint = steep
-        ? group > 0.45
-          ? 0x80986b
-          : 0x729385
-        : group > 1.18
-          ? 0xf26424
-          : group > 0.63
-            ? 0xf5be58
-            : 0x91a44a;
+      const tint = group > 1.18 ? 0xf26424 : group > 0.63 ? 0xf5be58 : 0x91a44a;
       crown.add(n ? 'Crown1' : 'Crown0', place, tint, rng.range(1.32, 2.56));
     }
   }

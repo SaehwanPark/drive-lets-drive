@@ -9,15 +9,12 @@ import type { relief } from './circuit-relief';
 import type { foliageMaps } from './circuit-leaves';
 import type { Modules } from './haruna-kit';
 import { larch, rim, buried } from './haruna-spur';
-import { meadow, bluff, stand } from './haruna-meadow';
+import { meadow } from './haruna-meadow';
 import { eastSlope, margin } from './haruna-hills';
 import { transform, cutHeight, plantBend, mantle } from './haruna-bank';
 import { RoadLayer, attach, weather } from './haruna-mesh';
 
-const steep = false;
-const cliff = false;
-export const landform = (x: number, z: number, y: number) =>
-  buried(x, z, cliff ? bluff(x, z, y) : y);
+export const landform = buried;
 
 export function installBend(
   parts: Modules,
@@ -29,8 +26,8 @@ export function installBend(
   maps: ReturnType<typeof foliageMaps>,
 ) {
   const { geo: slope, ground } = eastSlope(rim, stands);
-  (cliff ? stand : meadow)(field, stands);
-  margin(track, stands, steep);
+  meadow(field, stands);
+  margin(track, stands);
   const rail = new RoadLayer(),
     shell = new RoadLayer(),
     frame = new RoadLayer(),
@@ -53,7 +50,7 @@ export function installBend(
       );
     }
   }
-  plantBend(track, bark, canopy, steep);
+  plantBend(track, bark, canopy);
   const p = track.points[cutMirror]!;
   for (const part of ['Frame', 'Reflector'] as const) {
     (part === 'Frame' ? frame : strip).add(part, (x, h, z) => offset(p, edge(p, 4) + x, h, z));
@@ -88,11 +85,11 @@ export function installBend(
     canopy.build(parts),
     new THREE.MeshLambertMaterial({
       ...base,
-      map: steep ? maps.spruce : maps.birch,
+      map: maps.birch,
       alphaTest: 0.29,
     }),
   );
-  const bank = mantle(track, field, steep).build();
+  const bank = mantle(track, field).build();
   bank.setIndex(Array.from({ length: bank.getAttribute('position').count }, (_, i) => i));
   const { houses, lights: lit } = larch(stands, ground);
   add('terrace', houses.build(), new THREE.MeshLambertMaterial(base), false);

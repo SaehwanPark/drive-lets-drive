@@ -63,13 +63,13 @@ export function eastSlope(
   return { geo, ground };
 }
 
-export function margin(track: Track, stands: ReturnType<typeof grove>, steep: boolean) {
+export function margin(track: Track, stands: ReturnType<typeof grove>) {
   const rng = new SeededRng(8023);
   for (let i = cutFirst; i < cutLast; i++) {
     const p = track.points[i]!;
     for (const side of [-1, 1]) {
       const wall = escarpmentSide(i) === side;
-      const crest = wall ? cutHeight(i) * (steep ? 6.89 : 6.37) : 0;
+      const crest = wall ? cutHeight(i) * 6.37 : 0;
       const light = valleyBend(i) && side === 1;
       const patch = Math.sin(i * 0.44 + side) + Math.cos(i * 0.17);
       function bush(d: number, h: number, w: number, j: number) {
@@ -79,18 +79,11 @@ export function margin(track: Track, stands: ReturnType<typeof grove>, steep: bo
           crest - 0.25 + 0.19 * Math.cos(i * 1.6),
           rng.range(-1.6, 1.6),
         );
-        const rock = steep && j % 5 === 0;
-        const color = rock
-          ? 0x94846e
-          : patch > 0.86
-            ? 0x959642
-            : patch < -0.81
-              ? 0x55712c
-              : 0x738c40;
-        const kind = rock ? 'scree' : j % 3 ? 'bracken' : 'hazel';
+        const color = patch > 0.86 ? 0x959642 : patch < -0.81 ? 0x55712c : 0x738c40;
+        const kind = j % 3 ? 'bracken' : 'hazel';
         stands[kind].push({ center: c, size: [w, h, w], yaw: rng.range(0, 6.28), color });
       }
-      for (let n = 0; n < (steep ? 7 : 4); n++) {
+      for (let n = 0; n < 4; n++) {
         const d = wall ? rng.range(3.9, 4.8) : rng.range(1.33, 4.65);
         const limit = light ? 1.33 : wall ? 2.14 : 2.75;
         const h = rng.range(0.63, limit);

@@ -37,37 +37,3 @@ export function meadow(field: Field, stands: Trees) {
     }
   }
 }
-
-export function bluff(x: number, z: number, y: number) {
-  const v =
-    clamp01((x - 675) / 44) *
-    clamp01((746 - x) / 13) *
-    clamp01((z + 600) / 86) *
-    clamp01((-159 - z) / 111);
-  const hollow = clamp01((Math.abs(z + 398) - 19) / 52);
-  const shelf = 2.5 * Math.sin(x * 0.105 - z * 0.123) + 1.9 * Math.cos(x * 0.32 + z * 0.126);
-  return y - v * hollow * (12 - shelf * 1.6);
-}
-
-export function stand(field: Field, trees: Trees) {
-  const rng = new SeededRng(723);
-  for (let j = 0; j < 890; j++) {
-    const x = rng.range(684, 740),
-      z = rng.range(-525, -259);
-    if (Math.abs(z + 398) < 25 + 10 * Math.cos(x * 0.147)) continue;
-    const y = field.ground(x, z),
-      d = field.closest(x, z).d;
-    if (d < 7.5 || !Number.isFinite(y)) continue;
-    const shadow = Math.sin(x * 0.089 + z * 0.23) * 0.6 + Math.cos(z * 0.121) * 0.4;
-    const tall = rng.next() < 0.19 + shadow * 0.14;
-    const h = rng.range(6.32, 12.44) * (tall ? 1 : 0.46),
-      w = h * (tall ? 0.73 : 1.41);
-    const tint = shadow > 0.46 ? 0xe09844 : shadow < -0.47 ? 0x5d7349 : 0x739044;
-    trees[tall ? 'beech' : 'scree'].push({
-      center: [x, y - (tall ? 1.4 : 0.86), z],
-      size: [w, h, w],
-      color: tall ? tint : 0x737263,
-      yaw: rng.range(0, 6.28),
-    });
-  }
-}

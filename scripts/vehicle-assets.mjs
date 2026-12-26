@@ -114,4 +114,5 @@ export function inventory(root, stage, check) {
     if (/^[a-z0-9_]+\.glb$/.test(name)) shells[name.slice(0, -4)] = info('av/cars/' + name);
   }
   register('car-models', shells);
+  register('haruna-media', { bend: info('av/haruna/bend.glb') });
 }

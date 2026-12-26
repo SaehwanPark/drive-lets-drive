@@ -183,10 +183,14 @@ export class RendererController {
       layout.circuit && hasCut(layout.circuit)
         ? await import('./haruna-kit').then((m) => m.loadBend()).catch(() => undefined)
         : undefined;
-    const renderer = await createActiveRenderer(container);
+    let renderer: ActiveRenderer | undefined;
     let built;
     try {
+      renderer = await createActiveRenderer(container);
       built = buildWhiteboxScene(layout, initialPreset, renderer.backendName, coachwork, bend);
+    } catch (error) {
+      renderer?.dispose();
+      throw error;
     } finally {
       bend?.dispose();
     }

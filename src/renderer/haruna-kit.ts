@@ -23,7 +23,6 @@ export type Bend = NonNullable<Awaited<ReturnType<typeof loadBend>>>;
 // Either all ten meshes are ready for the scene build or the original
 // roadside remains intact, including the original wall and mirror.
 export async function loadBend() {
-  if (!media.bend) return;
   const signal = AbortSignal.timeout(5500);
   const file = await readMedia(media.bend, signal);
   const root = await decodeModel(file);

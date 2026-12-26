@@ -1,3 +1,7 @@
 {
-  "bend": null
+  "bend": {
+    "path": "av/haruna/bend.glb",
+    "bytes": 546776,
+    "sha256": "98187c413e81cffd12a981f81c7346bb5280232013a86e585289b43043bbafbd"
+  }
 }

@@ -1,5 +1,7 @@
 import { TIME_STAGE_META } from '../../../src/shared/time-cycle';
 import { Vector3 } from 'three';
+import { clearance } from '../cars/floor';
+import { sight } from './sight';
 import { circuitLayout, parseTrack, reverseRoute } from '../../../src/shared/circuit/track';
 import { mountainPreset } from '../../../src/shared/mountain-cars';
 import { HeadlessSimulation } from '../../../src/core/simulation';
@@ -40,6 +42,7 @@ export async function route(up: boolean, id: 'r32' | 'nsx') {
   }
   const mirror = ref.points[1981]!;
   const glass = offset(mirror, edge(mirror, 4) + 0.51, 3.02);
+  const visibility = sight(r['renderer'], r['built'].scene, rig.camera, track);
   function still(k: number, night: boolean) {
     sim.loop.reset();
     physics.stage(0, at(k), 0, 12);
@@ -87,6 +90,9 @@ export async function route(up: boolean, id: 'r32' | 'nsx') {
         trace,
         eye: rig.camera.position.toArray(),
         mirror: project(glass),
+        miss: clearance(track, at(k), r['built'].vehicle, p),
+        patches: r['built'].vehicle.tyreShadows.geometry.drawRange.count / 6,
+        mask: visibility.measure(at(k), project(glass)),
         road,
         fitted: !!r['built'].scene.getObjectByName('Haruna bend rail'),
         backend: r['renderer'].backendName,
@@ -94,6 +100,7 @@ export async function route(up: boolean, id: 'r32' | 'nsx') {
     };
   }
   function close() {
+    visibility.dispose();
     r.dispose();
     sim.dispose();
   }
