@@ -77,12 +77,12 @@ export function plantBend(track: Track, bark: RoadLayer, crown: RoadLayer, steep
   for (const side of [-1, 1]) {
     for (let i = cutFirst + 1; i < cutLast - 1; i++) {
       if (escarpmentSide(i) || valleyBend(i)) continue;
-      if (rng.next() > 0.5) continue;
+      if (rng.next() > (steep ? 0.35 : 0.38 + 0.2 * Math.sin(i * 0.52))) continue;
       const p = track.points[i]!;
       const at = offset(p, edge(p, side * 4) + side * rng.range(2, 3.4), -0.21, rng.range(-1, 1));
       const angle = rng.range(0, Math.PI * 2),
-        height = rng.range(0.93, 1.44),
-        span = rng.range(0.86, 1.26);
+        height = rng.range(0.91, 1.67),
+        span = rng.range(0.78, 1.28);
       const cos = Math.cos(angle) * span,
         sin = Math.sin(angle) * span;
       const place = (x: number, y: number, z: number): Point => [
@@ -90,8 +90,8 @@ export function plantBend(track: Track, bark: RoadLayer, crown: RoadLayer, steep
         at[1] + y * height,
         at[2] - sin * x + cos * z,
       ];
-      const n = rng.next() > 0.5 ? 0 : 1;
-      bark.add(n ? 'Trunk1' : 'Trunk0', place, 0xffffff, rng.range(0.66, 1.06));
+      const n = rng.next() > (steep ? 0.35 : 0.38 + 0.2 * Math.sin(i * 0.52)) ? 0 : 1;
+      bark.add(n ? 'Trunk1' : 'Trunk0', place, 0xffffff, rng.range(0.98, 1.33));
       const group = Math.sin(i * 0.28) + Math.cos(0.14 * i + side);
       const tint = steep
         ? group > 0.45
@@ -102,7 +102,7 @@ export function plantBend(track: Track, bark: RoadLayer, crown: RoadLayer, steep
           : group > 0.63
             ? 0xf5be58
             : 0x91a44a;
-      crown.add(n ? 'Crown1' : 'Crown0', place, tint, rng.range(0.82, 1.51));
+      crown.add(n ? 'Crown1' : 'Crown0', place, tint, rng.range(1.32, 2.56));
     }
   }
 }

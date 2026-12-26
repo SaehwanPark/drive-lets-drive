@@ -52,14 +52,14 @@ export function landscape(
   const stands = grove(track, field);
   const maps = foliageMaps();
   resources.push(...Object.values(maps));
+  const works = bend?.installBend(bend.pieces, track, field, stands, scene, resources, maps);
   if (track.id === 'haruna') {
-    const lamps = bend?.installBend(bend.pieces, track, field, stands, scene, resources, maps);
-    batches.roadside = harunaRoadside(track, field, scene, batches, resources, lamps);
+    batches.roadside = harunaRoadside(track, field, scene, batches, resources, works?.light);
   }
   skyline?.canopy(stands);
   const side = cuttings(track, field);
   const valley = hillside(field.geometry, stands, resources, nodes);
-  for (const source of [field.geometry, side]) {
+  for (const source of [field.geometry, side, ...(works?.land ?? [])]) {
     const ground = nodes ? terrainPlanes(source, corner) : source;
     batches.surfaces.surface(scene, ground, valley, resources);
     resources.push(ground);

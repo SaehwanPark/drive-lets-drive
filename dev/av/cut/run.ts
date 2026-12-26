@@ -24,13 +24,13 @@ const keys = (up: boolean) =>
       : shot
         ? [1909, 1940, 1971]
         : [1909, 1940, 1956, 1971, 1976, 1981, 1987, 2005, 2020];
-const study = stage === 'implementation';
+const study = stage === 'ridge';
 const files = Object.fromEntries(
   study
     ? plans
         .filter((n) => !n.startsWith('--'))
         .map((n) => {
-          const file = readFileSync(join(root, stage, n, 'packed.glb'));
+          const file = readFileSync(join(root, 'implementation', n, 'packed.glb'));
           return [
             n,
             {
@@ -79,7 +79,7 @@ await session(
           const page = await open(gl);
           if (study)
             await page.route('**/av/haruna/*.glb', (r) =>
-              r.fulfill({ path: join(dir, 'packed.glb') }),
+              r.fulfill({ path: join(root, 'implementation', plan, 'packed.glb') }),
             );
           if (block) await page.route('**/av/haruna/*.glb', (r) => r.fulfill({ status: 404 }));
           const game = await page.evaluateHandle(

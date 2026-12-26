@@ -8,12 +8,14 @@ import type { grove } from './circuit-grove';
 import type { relief } from './circuit-relief';
 import type { foliageMaps } from './circuit-leaves';
 import type { Modules } from './haruna-kit';
-import { crop, terrace, rim, gully } from './haruna-spur';
+import { larch, rim, buried } from './haruna-spur';
+import { groveFloor, gully } from './haruna-wild';
+import { eastSlope, margin } from './haruna-hills';
 import { transform, cutHeight, plantBend, mantle } from './haruna-bank';
 import { RoadLayer, attach, weather } from './haruna-mesh';
 
 const steep = false;
-export const landform = steep ? gully : rim;
+export const landform = buried;
 
 export function installBend(
   parts: Modules,
@@ -24,7 +26,9 @@ export function installBend(
   resources: Disposable[],
   maps: ReturnType<typeof foliageMaps>,
 ) {
-  crop(stands);
+  const profile = steep ? gully : rim;
+  const slope = eastSlope(profile, stands);
+  margin(track, stands, steep);
   const rail = new RoadLayer(),
     shell = new RoadLayer(),
     frame = new RoadLayer(),
@@ -86,13 +90,15 @@ export function installBend(
       alphaTest: 0.29,
     }),
   );
-  add('bank', mantle(track, field, steep).build(), new THREE.MeshLambertMaterial(base));
-  const { houses, lit } = terrace(field);
+  const bank = mantle(track, field, steep).build();
+  bank.setIndex(Array.from({ length: bank.getAttribute('position').count }, (_, i) => i));
+  const { houses, lights: lit } = (steep ? groveFloor : larch)(stands, profile);
   add('terrace', houses.build(), new THREE.MeshLambertMaterial(base), false);
   const rooms = new THREE.MeshBasicMaterial(base);
   add('lights', lit.build(), rooms, false);
-  return (night: number) => {
-    rooms.color.setScalar(0.04 + night * 2.67);
+  function light(night: number) {
+    rooms.color.setScalar(0.026 + night * 0.92);
     retro.color.setScalar(0.86 + night * 0.5);
-  };
+  }
+  return { land: [slope, bank], light };
 }

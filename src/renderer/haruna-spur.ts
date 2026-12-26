@@ -1,72 +1,73 @@
 import { clamp01, SeededRng } from '../shared/math';
-import { MeshBatch } from './mesh-batch';
+import { MeshBatch, type Point } from './mesh-batch';
 import type { grove } from './circuit-grove';
-import type { relief } from './circuit-relief';
 
-export function rim(x: number, z: number, y: number) {
-  const blend = clamp01(
-    Math.min((x - 727) / 58, (1280 - x) / 130, (z + 769) / 117, (-38 - z) / 109),
-  );
-  if (!blend) return y;
-  const dx = x - 731;
-  const line = 0.78 * Math.cos(z * 0.028 + x * 0.015) + 0.22 * Math.sin(z * 0.116 - x * 0.045);
-  const distant =
-    192 + 0.198 * dx + 23 * line + 17 * Math.cos(x * 0.036 - z * 0.022) + 8 * Math.sin(z * 0.048);
-  return y + (distant - y) * blend;
-}
-export function gully(x: number, z: number, y: number) {
-  const blend = clamp01(
-    Math.min((x - 729) / 61, (1376 - x) / 185, (z + 768) / 153, (-28 - z) / 141),
-  );
-  if (!blend) return y;
-  const river = -362 + 66 * Math.sin((x - 730) * 0.024);
-  const stream = Math.abs(z - river) * 0.7 + (x - 762) * 0.34;
-  const hum =
-    0.64 * Math.sin(z * 0.029 + x * 0.022) +
-    0.24 * Math.cos(z * 0.062 - x * 0.031) +
-    0.12 * Math.sin(z * 0.13);
-  return y + (176 + stream * 0.55 + hum * 18 - y) * blend * blend * (3 - 2 * blend);
-}
-export function crop(stands: ReturnType<typeof grove>) {
-  for (const trees of Object.values(stands)) {
-    for (let j = trees.length - 1; j >= 0; j--) {
-      const [x, , z] = trees[j]!.center;
-      if (x < 675 || x > 1130 || z < -721 || z > -83) continue;
-      const inner = x < 890 && x > 673 + 0.26 * Math.abs(z + 389);
-      if (
-        inner ||
-        (x < 1020 && (Math.sin(x * 0.032 - z * 0.041) > -0.45 || trees[j]!.size[1] > 19))
-      )
-        trees.splice(j, 1);
-    }
-  }
+const fall = (x: number, c: number, r: number) => Math.exp(-(((x - c) / r) ** 2));
+
+// A notched spur, wooded saddle and a higher broken ridgeline farther east.
+// The previous lattice is lowered only beyond the surveyed shelf.
+export function rim(x: number, z: number) {
+  const near =
+    fall(x, 852 + 33 * Math.cos(0.018 * z), 67) *
+    (59 - 35 * fall(z, -398, 85) + 26 * Math.cos(z * 0.019 + 1.7));
+  const saddle =
+    fall(x, 991 + 44 * Math.sin(0.023 * z), 81) *
+    (92 + 12 * Math.sin(z * 0.04) + 24 * Math.sin(0.013 * z));
+  const high =
+    fall(x, 1202 - 53 * Math.cos(0.013 * z), 111) *
+    (167 + 35 * Math.sin(z * 0.022) + 24 * Math.cos(z * 0.039));
+  const forest =
+    3.3 * Math.sin(0.077 * z + 0.062 * x) +
+    1.7 * Math.cos(0.142 * z - 0.094 * x) +
+    0.8 * Math.cos(0.211 * z + 0.35 * x);
+  return 165 + near + saddle + high + forest;
 }
 
-// Settlements lie on the opposite shoulder. Extend their foundations into
-// the slope. Occupancy is fixed for both approaches and all clock stages.
-export function terrace(field: ReturnType<typeof relief>) {
-  const houses = new MeshBatch(),
-    lit = new MeshBatch(),
-    rng = new SeededRng(5274);
-  for (let i = 0; i < 76; i++) {
-    const z = -618 + 6 * i + rng.range(-3, 3);
-    const x = 835 + 42 * Math.cos(z * 0.039) + 11 * (i % 4);
-    const y = field.ground(x, z);
-    if (!Number.isFinite(y)) continue;
-    const floors = i % 12 === 1 ? 7 : i % 5 === 3 ? 4 : 2;
-    const w = floors > 3 ? 9 : 5;
-    const roof = y + 3.2 * floors;
-    houses.box(i % 3 ? 0xa28e73 : 0xc7baa7, [9, roof - y + 14, 2 * w], [x, (y + roof - 14) / 2, z]);
-    houses.box(i % 3 ? 0x494340 : 0x6c4a39, [10.5, 0.76, 2 * w + 1.46], [x, roof, z]);
-    for (let f = 0; f < floors; f++) {
-      const h = y + 1.8 + f * 3.2;
-      houses.box(0x373c43, [0.6, 1.5, w * 1.82], [x - 4.58, h, z]);
-      houses.box(0xaea296, [1.8, 0.25, w * 2.02], [x - 4.9, h - 1.27, z]);
-      for (let u = 1; u < 2 * w - 1; u += 2.3) {
-        if (rng.next() > 0.61) continue;
-        lit.box(f % 4 ? 0xffd388 : 0xfff5dc, [0.13, 1.28, 1.49], [x - 4.93, h, z + u - w]);
-      }
+export function larch(stands: ReturnType<typeof grove>, height: (x: number, z: number) => number) {
+  const lights = new MeshBatch(),
+    houses = new MeshBatch(),
+    rng = new SeededRng(992);
+  for (let x = 775; x < 1260; x += 7) {
+    for (let z = -673; z < -96; z += 6) {
+      const px = x + rng.range(-2.8, 2.8),
+        pz = z + rng.range(-2.6, 2.6);
+      const y = height(px, pz);
+      const density =
+        0.47 * Math.sin(0.062 * x + 0.051 * z) + 0.38 * Math.cos(z * 0.037 + x * 0.012);
+      if (y < 199 || rng.next() > 0.68 + density) continue;
+      const h = rng.range(5, 11.7) + 2 * density;
+      const tint = density > 0.62 ? 0x798667 : density < -0.04 ? 0x9a8a5d : 0x61796c;
+      const fir = rng.next() > 0.59;
+      const w = h * (fir ? 0.81 : 1.15);
+      stands[fir ? 'fir' : 'beech'].push({
+        center: [px, y - 1.45, pz],
+        size: [w, h, w],
+        yaw: rng.range(0, 6.28),
+        color: tint,
+      });
     }
   }
-  return { houses, lit };
+  for (let j = 0; j < 176; j++) {
+    const z = -624 + j * 2.75,
+      x = 928 + 24 * Math.sin(0.026 * z) + rng.range(-26, 34);
+    const y = height(x, z);
+    if (j % 9 === 0 || y > 256) continue;
+    const beam: Point = [x, y + 4.9, z];
+    houses.box(0x534a3d, [3.1, 9.2, 3.7], [x, y, z]);
+    houses.box(0x41464b, [4.3, 0.58, 4.5], beam);
+    for (let k = 0; k < 3; k++) {
+      const tint = rng.next() < 0.31 ? 0xffaf53 : 0xffe1a9;
+      lights.box(
+        tint,
+        [0.1, rng.range(0.34, 0.85), 0.61],
+        [x - 1.59, y + 3.5, z - 1.15 + k * 1.13],
+      );
+    }
+  }
+  return { houses, lights };
+}
+
+export function buried(x: number, z: number, y: number) {
+  const edge = clamp01(Math.min((x - 729) / 31, (1470 - x) / 102, (z + 767) / 68, (-19 - z) / 76));
+  return y + (127 - y) * edge;
 }
