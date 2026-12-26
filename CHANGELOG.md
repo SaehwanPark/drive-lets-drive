@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.92.0] - 2026-12-26
+
+- Follow the stone embankments through the maple canopy to an open Haruna valley, with surveyed rails and a clearer convex mirror on both approaches.
+
 ## [1.91.0] - 2026-12-26
 
 - Give the front-mounted twin-turbo six and the mid-mounted V6 distinct intake, exhaust and lift sounds in both the player car and its rivals. Keep driving with native audio during recovery.
