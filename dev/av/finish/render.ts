@@ -11,7 +11,8 @@ await session('finish', async (open) => {
   for (const style of styles)
     for (const id of samples)
       for (const stage of times) {
-        const page = await open();
+        if (style.startsWith('reverse') && stage !== 'evening_rush') continue;
+        const page = await open(style.endsWith('gl'));
         page.on('console', (e) => {
           if (e.type() === 'error') console.error(e.text().slice(0, 400));
         });
@@ -23,18 +24,12 @@ await session('finish', async (open) => {
 
         const folder = dir + '/' + style + '/' + id + '/' + stage;
         mkdirSync(folder, { recursive: true });
-        if (['glaze', 'matte', 'before'].includes(style)) {
-          const data = await game.evaluate((g) => g.study());
-          for (const [name, frame] of Object.entries(data))
-            writeFileSync(folder + '/' + name + '.jpg', Buffer.from(frame, 'base64'));
-        } else {
-          const { photos, meta } = await game.evaluate((g) => g.follow());
-          for (const [name, frame] of Object.entries(photos)) {
-            const ext = ['side', 'rear', 'inside'].includes(name) ? '.jpg' : '.png';
-            writeFileSync(folder + '/' + name + ext, Buffer.from(frame, 'base64'));
-          }
-          writeFileSync(folder + '/meta.json', JSON.stringify(meta, null, 2) + '\n');
+        const { photos, meta } = await game.evaluate((g) => g.follow());
+        for (const [name, frame] of Object.entries(photos)) {
+          const ext = ['side', 'rear', 'inside', 'driver'].includes(name) ? '.jpg' : '.png';
+          writeFileSync(folder + '/' + name + ext, Buffer.from(frame, 'base64'));
         }
+        writeFileSync(folder + '/meta.json', JSON.stringify(meta, null, 2) + '\n');
         await game.evaluate((g) => g.close());
         await page.close();
         console.log(folder);

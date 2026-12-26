@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { vehicleFinish } from './coach-materials';
 import { lampLift } from './lamp-lift';
 import type { Cockpit } from './cockpit';
 import type { CarId } from '../shared/fleet';
@@ -82,6 +83,7 @@ export function parts(
   const wheel = cabin?.getObjectByName('Handwheel');
   if (cabin && (!parent || !wheel)) throw Error('Missing driver assembly');
   let installed: Cockpit | undefined;
+  let film: ReturnType<typeof vehicleFinish> | undefined;
   function display(inside?: Cockpit) {
     if (!cabin || !wheel || !parent || installed === inside) return;
     if (installed) {
@@ -95,6 +97,7 @@ export function parts(
   function animate(inside?: Cockpit, lights?: boolean, dt = 0) {
     if (lights !== undefined) lift?.(lights, dt);
     display(inside);
+    film?.update();
     for (let i = 0; i < 4; i++) {
       const w = wheels[i]!;
       w.spin.rotation.x = w.base.rotation.x;
@@ -121,11 +124,16 @@ export function parts(
         steer.scale.set(1, 1, 1).divide(pivot.scale);
         pivot.add(steer);
       }
+      if (cabin) {
+        film = vehicleFinish(vehicle, body);
+        film.apply();
+      }
       animate();
     },
     animate,
     dispose() {
       display();
+      film?.dispose();
       for (const [part, visible] of original) part.visible = visible;
       for (const [mesh, source] of borrowed) mesh.material = source;
       plate.removeFromParent();

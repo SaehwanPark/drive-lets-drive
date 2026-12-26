@@ -1,4 +1,4 @@
-import { MeshPhysicalNodeMaterial, type Node } from 'three/webgpu';
+import { MeshPhysicalNodeMaterial, MeshStandardNodeMaterial, type Node } from 'three/webgpu';
 import { CircuitShadow } from './circuit-shadow';
 import { wheelContacts, type WheelContact } from './wheel-contact';
 import * as THREE from 'three';
@@ -81,13 +81,14 @@ export function buildVehicleMeshes(
     metalness: 0.21,
   });
   const headMat = new THREE.MeshStandardMaterial({ color: 0xfff8de, emissive: 0xfff2cc });
-  const brakeMat = new THREE.MeshStandardMaterial({
+  const Signal = reflective ? MeshStandardNodeMaterial : THREE.MeshStandardMaterial;
+  const brakeMat = new Signal({
     color: 0xc60e1a,
     emissive: 0xff1823,
     roughness: 0.19,
   });
-  const reverseMat = new THREE.MeshStandardMaterial({ color: 0xaabccc, emissive: 0xffffff });
-  const hazardMat = new THREE.MeshStandardMaterial({ color: 0x78350f, emissive: 0xff9f11 });
+  const reverseMat = new Signal({ color: 0xaabccc, emissive: 0xffffff });
+  const hazardMat = new Signal({ color: 0x78350f, emissive: 0xff9f11 });
   type Part = keyof ReturnType<typeof buildCoachwork>;
   const components = new Map<Part, THREE.Mesh>();
   function addPart(key: Part, material: THREE.Material, shadow = false) {

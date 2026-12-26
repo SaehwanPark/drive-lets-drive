@@ -213,15 +213,19 @@ export class RendererController {
     const pass = this.road?.track.id === 'haruna';
     for (let i = 1; i < cars.length; i++) {
       const other = cars[i]!;
-      this.rivals.push(
-        await createOpponent(
-          this.built.scene,
-          other,
-          i - 1,
-          pass && this.circuitTime !== 'midday',
-          pass && other.spec.name !== cars[0]!.spec.name,
-        ),
+      const rival = await createOpponent(
+        this.built.scene,
+        other,
+        i - 1,
+        pass && this.circuitTime !== 'midday',
+        pass && other.spec.name !== cars[0]!.spec.name,
       );
+      this.rivals.push(rival);
+      rival.load(this.built.scene, {
+        renderer: this.renderer,
+        sky: this.sky,
+        skyline: this.built.skyline,
+      });
     }
     this.rivalWheels = new OpponentWheels(this.built.scene, this.rivals);
   }
@@ -293,6 +297,7 @@ export class RendererController {
     this.launch.restore(this.cameraRig.camera);
     this.launch.skip();
     this.media.retry();
+    for (const rival of this.rivals) rival.retry();
     this.watched = undefined;
     this.skidMarks.clear();
     if (this.road) {
@@ -383,7 +388,7 @@ export class RendererController {
     if (road) this.marks?.update(target ? null : this.guide, road, snapshot.speedMs);
     const station = road?.track.points[road.index];
     const roadY = road
-      ? veh.circuitShadow!.update(veh.blobShadow, veh.root, road, snapshot.tick === 0)
+      ? veh.circuitShadow!.update(veh.blobShadow, veh.root, road, snapshot.tick <= 1)
       : 0;
     if (!road) {
       veh.blobShadow.position.set(this.interpPos.x, 0.035, this.interpPos.z);
@@ -391,7 +396,10 @@ export class RendererController {
     }
 
     // Use the rendered road under each wheel only until the first physics sample.
-    veh.positionWheels(snapshot.wheels, (!!city || !!road) && snapshot.tick === 0);
+    veh.positionWheels(
+      snapshot.wheels,
+      (!!city && snapshot.tick === 0) || (!!road && snapshot.tick <= 1),
+    );
 
     // Phase 0 test box sync
     this.built.testBoxMesh.position.set(
@@ -589,6 +597,9 @@ export class RendererController {
           this.watched?.loc.s ?? road?.s,
           this.glow,
           this.built.rear?.opponent,
+          veh.headMat.emissiveIntensity,
+          stageLighting.nightGlowFactor > 0,
+          frameDtSec,
         );
       this.rivalShadows.finish();
       this.rivalWheels?.update();

@@ -1,4 +1,3 @@
-import { install } from './install';
 import * as T from 'three';
 import type { TimeOfDay } from '../../../src/shared/phase2-types';
 import { mountainPreset } from '../../../src/shared/mountain-cars';
@@ -8,16 +7,14 @@ import { RendererController } from '../../../src/renderer';
 import { makeInput } from '../../headless/scenarios';
 import { straight } from '../../legends/straight';
 import { ensure, until, tick } from '../load/check';
-import { matte } from './matte';
-import { glaze } from './glaze';
 import '../../../src/hud/styles.css';
 
 export type Sample = 'r32' | 'nsx';
-export async function bench(id: Sample, stage: TimeOfDay, style: string, reverse = false) {
+export async function bench(id: Sample, stage: TimeOfDay, style: string) {
   const presets = [mountainPreset(id), mountainPreset(id === 'r32' ? 'nsx' : 'r32')];
   const p = presets[0]!;
   const track = straight(false, 5);
-  const index = reverse || style === 'foil' || style === 'casing' ? 1180 : 80;
+  const index = style.startsWith('reverse') ? 1180 : 80;
   const layout = circuitLayout(track, index);
   const sim = await HeadlessSimulation.create({
     layout,
@@ -51,11 +48,15 @@ export async function bench(id: Sample, stage: TimeOfDay, style: string, reverse
   const saved = vehicle.plateMesh.material.map;
   vehicle.plateMesh.material.map = null;
   vehicle.plateMesh.material.color.setHex(0xaba99f);
-  const extra = ['rig', 'bones', 'shoulder', 'bounce', 'casing', 'foil'].includes(style)
-    ? await install(r, style)
-    : undefined;
-  if (extra || style === 'matte') matte(vehicle);
-  if (style === 'glaze') glaze(vehicle);
+  const other = rival['media'];
+  await until(() => !other['pending'], 'rival');
+  const model = other.current;
+  ensure(model && model.parts.id === (id === 'r32' ? 'nsx' : 'r32'), 'rival media');
+  const art = model.vehicle;
+  const tag = art.plateMesh.material;
+  const original = tag.map;
+  tag.map = null;
+  tag.color.setHex(0xaba99f);
   r.resetVisuals(v);
   const empty = new Float32Array(0);
   const cv = document.createElement('canvas');
@@ -70,7 +71,13 @@ export async function bench(id: Sample, stage: TimeOfDay, style: string, reverse
   }
   function frame() {
     r.renderFrame(v, 1, 1 / 60, 1000 / 60, 1, empty, empty, 0);
-    extra?.update();
+    ensure(
+      !rival['shell'].visible &&
+        rival.wheelDetail === 0 &&
+        !r['rivalWheels']!['mesh'].visible &&
+        model!.group.visible,
+      'double rig',
+    );
   }
   function advance(brake = false) {
     field.step([makeInput(0), makeInput(0, brake ? 1 : 0)]);
@@ -98,22 +105,9 @@ export async function bench(id: Sample, stage: TimeOfDay, style: string, reverse
     a.lookAt(new T.Vector3().copy(at.position).add(new T.Vector3(0, 0.12, 0)));
     return paint(a);
   }
-  async function study() {
-    ensure(distance() === 10, 'spacing');
-    frame();
-    const side = angle(6.35, 0.96, 3.2);
-    const rear = angle(-4.57, 1.23, 5.57);
-    const front = angle(-4.55, 1.09, -5.66);
-    const chase = paint();
-    await r.view.select('cockpit', 64);
-    frame();
-    const inside = paint();
-    return { side, rear, front, chase, inside };
-  }
   const { wheelRadius } = await import('../../../src/shared/presets');
   const { rearIntensity } = await import('../../../src/renderer/vehicle-rig');
   async function follow() {
-    const art = extra?.vehicle;
     const photos: Record<string, string> = {};
     const phases: {
       name: string;
@@ -124,16 +118,17 @@ export async function bench(id: Sample, stage: TimeOfDay, style: string, reverse
       braking: boolean;
       value: number;
       spacing: number;
-      touches: number[] | undefined;
+      touches: number[];
+      driver: number[];
     }[] = [];
     async function snapshot(name: string) {
       await tick();
       frame();
       const braking = lead.brakingLightsOn;
       const expected = rearIntensity(braking, r['glow']);
-      const old = rival['braking'];
-      const value = art?.brakeMat.emissiveIntensity ?? old.value;
-      if (art) ensure(expected === value, 'misrouted brake signal');
+
+      const value = art.brakeMat.emissiveIntensity;
+      ensure(expected === value, 'misrouted brake signal');
       const q = new T.Vector3().copy(lead.position).project(rig.camera);
       const x = Math.round(cv.width * (1 + q.x) * 0.5),
         y = Math.round(cv.height * (1 - q.y) * 0.5);
@@ -142,19 +137,22 @@ export async function bench(id: Sample, stage: TimeOfDay, style: string, reverse
       }
       await tick();
       extract('');
-      if (art) art.brakeMat.emissiveIntensity = rearIntensity(!braking, r['glow']);
-      else old.value = braking ? 0.28 : 2.8;
-      extra?.overlay?.update();
+      art.brakeMat.emissiveIntensity = rearIntensity(!braking, r['glow']);
+
+      model!.parts.animate();
       await tick();
       extract('-control');
-      if (art) art.brakeMat.emissiveIntensity = value;
-      else old.value = value;
-      extra?.overlay?.update();
-      const touches = art?.wheelPivots.map(
+      art.brakeMat.emissiveIntensity = value;
+
+      model!.parts.animate();
+      const touches = art.wheelPivots.map(
         (p, i) => p.getWorldPosition(new T.Vector3()).y - wheelRadius(rival.car.spec, i),
       );
+      const driver = vehicle.wheelPivots.map(
+        (p, i) => p.getWorldPosition(new T.Vector3()).y - wheelRadius(cars[0]!.spec, i),
+      );
       const lights = ['L', 'R'].map((k) => {
-        const part = art?.bodyTiltGroup.getObjectByName('Brake_' + k);
+        const part = art.bodyTiltGroup.getObjectByName('Brake_' + k);
         if (!part) return null;
         const pt = new T.Box3().setFromObject(part).getCenter(new T.Vector3()).project(rig.camera);
         return [cv.width * (1 + pt.x) * 0.5, cv.height * (1 - pt.y) * 0.5];
@@ -169,10 +167,12 @@ export async function bench(id: Sample, stage: TimeOfDay, style: string, reverse
         value,
         spacing: distance(),
         touches,
+        driver,
       });
     }
     ensure(distance() === 10, 'spacing');
     await snapshot('before');
+    photos.driver = angle(-4.57, 1.23, 5.57);
     photos.side = angle(6.35, 0.96, 3.2, lead);
     photos.rear = angle(-4.57, 1.23, 5.57, lead);
     while (!lead.brakingLightsOn && lead.tick < 24) advance(true);
@@ -189,15 +189,9 @@ export async function bench(id: Sample, stage: TimeOfDay, style: string, reverse
   }
   return {
     follow,
-    study,
-    preflight() {
-      frame();
-      advance();
-      return { name: rival.car.spec.name, spacing: distance(), trace };
-    },
     close() {
       vehicle.plateMesh.material.map = saved;
-      extra?.dispose();
+      tag.map = original;
       r.dispose();
       sim.dispose();
     },

@@ -14,8 +14,12 @@ const models: Partial<Record<CarId, FileInfo>> = cars;
 // Resolve the public identity before considering a donor's visual or audio
 // resources. Only the neutral surface maps are shared across these cars.
 export function modelFor(id: CarId): VisualMedia | undefined {
+  return authoredBody(id) ?? mediaFor(id);
+}
+
+export function authoredBody(id: CarId): VisualMedia | undefined {
   const shell = models[id];
-  return shell ? { shell, grain: pilot.grain, finish: pilot.finish } : mediaFor(id);
+  return shell ? { shell, grain: pilot.grain, finish: pilot.finish } : undefined;
 }
 
 export async function readMedia(info: FileInfo, signal: AbortSignal) {
