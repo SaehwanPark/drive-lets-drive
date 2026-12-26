@@ -40,7 +40,7 @@ export function larch(stands: ReturnType<typeof grove>, height: (x: number, z: n
       const fir = rng.next() > 0.59;
       const w = h * (fir ? 0.81 : 1.15);
       stands[fir ? 'fir' : 'beech'].push({
-        center: [px, y - 1.45, pz],
+        center: [px, y - h * (fir ? 0.19 : 0.29), pz],
         size: [w, h, w],
         yaw: rng.range(0, 6.28),
         color: tint,
@@ -51,7 +51,12 @@ export function larch(stands: ReturnType<typeof grove>, height: (x: number, z: n
     const z = -624 + j * 2.75,
       x = 928 + 24 * Math.sin(0.026 * z) + rng.range(-26, 34);
     const y = height(x, z);
-    if (j % 9 === 0 || y > 256) continue;
+    if (
+      j % 9 === 0 ||
+      y > 256 ||
+      Math.hypot(height(x + 2, z) - height(x - 2, z), height(x, z + 2) - height(x, z - 2)) > 1.56
+    )
+      continue;
     const beam: Point = [x, y + 4.9, z];
     houses.box(0x534a3d, [3.1, 9.2, 3.7], [x, y, z]);
     houses.box(0x41464b, [4.3, 0.58, 4.5], beam);

@@ -47,7 +47,20 @@ export function eastSlope(
   geo.setAttribute('color', new T.Float32BufferAttribute(tints, 3));
   geo.setIndex(indices);
   geo.computeVertexNormals();
-  return geo;
+  function ground(x: number, z: number) {
+    const px = (x - 738) / 4,
+      pz = (z + 726) / 4;
+    const i = Math.floor(px),
+      j = Math.floor(pz);
+    const a = j * cols + i;
+    const u = px - i,
+      v = pz - j;
+    const h = (k: number) => coords[k * 3 + 1]!;
+    return u + v <= 1
+      ? h(a) * (1 - u - v) + h(a + 1) * u + h(a + cols) * v
+      : h(a + cols + 1) * (u + v - 1) + h(a + 1) * (1 - v) + h(a + cols) * (1 - u);
+  }
+  return { geo, ground };
 }
 
 export function margin(track: Track, stands: ReturnType<typeof grove>, steep: boolean) {
