@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { session } from '../cars/browser';
 import type { route } from './route';
 import assert from 'node:assert/strict';
@@ -23,10 +24,41 @@ const keys = (up: boolean) =>
       : shot
         ? [1909, 1940, 1971]
         : [1909, 1940, 1956, 1971, 1976, 1981, 1987, 2005, 2020];
+const study = stage === 'implementation';
+const files = Object.fromEntries(
+  study
+    ? plans
+        .filter((n) => !n.startsWith('--'))
+        .map((n) => {
+          const file = readFileSync(join(root, stage, n, 'packed.glb'));
+          return [
+            n,
+            {
+              bend: {
+                path: 'av/haruna/bend.glb',
+                bytes: file.length,
+                sha256: createHash('sha256').update(file).digest('hex'),
+              },
+            },
+          ];
+        })
+    : [],
+);
 const plugin: Plugin = {
   name: 'compare-cut',
   enforce: 'pre',
   transform(code, id) {
+    if (study && id.endsWith('/src/renderer/haruna-kit.ts')) {
+      return code.replace(
+        /import media from .*haruna-media.json';/,
+        'const media=(' + JSON.stringify(files) + ')[document.body.dataset.cut];',
+      );
+    }
+    if (study && id.endsWith('/src/renderer/haruna-cut.ts'))
+      return code.replace(
+        /const steep\s*=\s*false;/,
+        "const steep=document.body.dataset.cut==='basalt';",
+      );
     if (stage !== 'design' || !id.endsWith('/src/renderer/circuit-landscape.ts')) return;
     const ref = 'skyline?.canopy(stands);';
     assert(code.includes(ref));
@@ -45,6 +77,10 @@ await session(
       for (const up of [false, true])
         for (const night of [false, true]) {
           const page = await open(gl);
+          if (study)
+            await page.route('**/av/haruna/*.glb', (r) =>
+              r.fulfill({ path: join(dir, 'packed.glb') }),
+            );
           if (block) await page.route('**/av/haruna/*.glb', (r) => r.fulfill({ status: 404 }));
           const game = await page.evaluateHandle(
             async ({ path, plan, up, id }): ReturnType<typeof route> => {
@@ -63,6 +99,7 @@ await session(
               k,
               night,
             ] as const);
+            assert.equal(meta.fitted, study || (stage === 'final' && !block));
             assert.equal(meta.backend, gl ? 'WebGPU→WebGL2' : 'WebGPU');
             const file = join(folder, k + '.json');
             if (stage !== 'before') {

@@ -131,6 +131,7 @@ export function buildCircuitRoad(
   batches: CircuitBatches,
   nodes: boolean,
   corner: 0 | 2,
+  bend = false,
 ) {
   const tiles = circuitTiles(track);
   const geo = roadGeometry(track, tiles, nodes);
@@ -146,6 +147,7 @@ export function buildCircuitRoad(
     scene,
     dispose,
     batches,
+    bend,
   );
   return finish?.rear;
 }

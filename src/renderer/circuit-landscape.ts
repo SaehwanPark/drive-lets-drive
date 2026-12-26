@@ -1,3 +1,4 @@
+import type { Bend } from './haruna-kit';
 import { harunaRoadside } from './haruna-roadside';
 import { opaqueCoverage } from './foliage';
 import type { CircuitReflection } from './circuit-reflection';
@@ -45,11 +46,16 @@ export function landscape(
   nodes = true,
   skyline?: CircuitReflection,
   corner: 0 | 2 = 0,
+  bend?: Bend,
 ) {
-  const field = relief(track);
-  if (track.id === 'haruna')
-    batches.roadside = harunaRoadside(track, field, scene, batches, resources);
+  const field = relief(track, bend?.landform);
   const stands = grove(track, field);
+  const maps = foliageMaps();
+  resources.push(...Object.values(maps));
+  if (track.id === 'haruna') {
+    const lamps = bend?.installBend(bend.pieces, track, field, stands, scene, resources, maps);
+    batches.roadside = harunaRoadside(track, field, scene, batches, resources, lamps);
+  }
   skyline?.canopy(stands);
   const side = cuttings(track, field);
   const valley = hillside(field.geometry, stands, resources, nodes);
@@ -58,8 +64,6 @@ export function landscape(
     batches.surfaces.surface(scene, ground, valley, resources);
     resources.push(ground);
   }
-  const maps = foliageMaps();
-  resources.push(...Object.values(maps));
   const layers = forestRegions();
   for (const species of woodland) {
     if (!stands[species].length) continue;

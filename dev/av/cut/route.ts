@@ -88,6 +88,7 @@ export async function route(up: boolean, id: 'r32' | 'nsx') {
         eye: rig.camera.position.toArray(),
         mirror: project(glass),
         road,
+        fitted: !!r['built'].scene.getObjectByName('Haruna bend rail'),
         backend: r['renderer'].backendName,
       },
     };

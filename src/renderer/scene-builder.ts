@@ -5,6 +5,7 @@ import { configureShadow } from './sun-shadow';
 import { groundMap, setts } from './civic-ground';
 import { forecourt } from './plaza';
 import { ChaseClearance } from './chase-clearance';
+import type { Bend } from './haruna-kit';
 import { CircuitBatches } from './circuit-batches';
 import { landscape } from './circuit-landscape';
 import { reverseRoute } from '../shared/circuit/track';
@@ -47,6 +48,7 @@ export function buildWhiteboxScene(
   initialPreset: VehiclePreset,
   backendName = 'WebGPU',
   coachwork?: typeof buildCoachwork,
+  bend?: Bend,
 ): BuiltWhiteboxScene {
   const useNodes = backendName !== 'WebGL2';
   // Flat attributes use the first vertex in WebGPU and the last in WebGL2.
@@ -94,7 +96,7 @@ export function buildWhiteboxScene(
   floorMesh.receiveShadow = true;
   const batches = layout.circuit ? new CircuitBatches() : undefined;
   const rear = layout.circuit
-    ? buildCircuitRoad(layout.circuit, scene, disposables, batches!, useNodes, groundCorner)
+    ? buildCircuitRoad(layout.circuit, scene, disposables, batches!, useNodes, groundCorner, !!bend)
     : undefined;
   if (!layout.circuit) scene.add(floorMesh);
   disposables.push(floorGeom, floorMat);
@@ -275,7 +277,7 @@ export function buildWhiteboxScene(
     track?.id === 'haruna' && track.direction === 'reverse' ? reverseRoute(track) : track;
   const forest =
     country && country.id !== 'lab'
-      ? landscape(country, scene, disposables, batches!, useNodes, skyline, groundCorner)
+      ? landscape(country, scene, disposables, batches!, useNodes, skyline, groundCorner, bend)
       : undefined;
   const clearance = new ChaseClearance(layout);
   if (track?.closed && track.id !== 'lab')
