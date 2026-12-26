@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { mountainPreset } from '../../../src/shared/mountain-cars';
 import { MotorControls } from '../../../src/audio/motor/controls';
 import { Duct } from './duct';
-import { Modes } from './modes';
+import { Modes } from '../../../src/audio/motor/six';
 
 const root = process.argv[2]!,
   stage = process.argv[3]!;

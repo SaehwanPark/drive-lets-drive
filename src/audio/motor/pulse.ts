@@ -30,23 +30,38 @@ export class Pulse implements CombustionVoice {
   private readonly node;
   private readonly rpm;
   private readonly load;
-  constructor(ctx: BaseAudioContext, output: AudioNode, spec: MountainSpec, failed: () => void) {
+  private readonly charge;
+  private readonly relief;
+  constructor(
+    ctx: BaseAudioContext,
+    output: AudioNode,
+    spec: MountainSpec,
+    failed: () => void,
+    separate = false,
+  ) {
     const node = (this.node = new AudioWorkletNode(ctx, 'drive-pulses', {
       numberOfInputs: 0,
       numberOfOutputs: 1,
-      outputChannelCount: [1],
-      processorOptions: { cylinders: spec.cylinders },
+      outputChannelCount: [separate ? 2 : 1],
+      processorOptions: {
+        cylinders: spec.cylinders,
+        ...(separate ? { mid: spec.position === 'mid' } : {}),
+      },
     }));
     const parameters = new Map<string, AudioParam>();
     node.parameters.forEach((value, key) => parameters.set(key, value));
     this.rpm = parameters.get('rpm')!;
     this.load = parameters.get('load')!;
+    this.charge = parameters.get('charge')!;
+    this.relief = parameters.get('relief')!;
     node.onprocessorerror = failed;
     node.connect(output);
   }
   update(c: MotorControls, now: number) {
     this.rpm.setValueAtTime(c.rpm, now);
     this.load.setValueAtTime(c.load, now);
+    this.charge.setValueAtTime(c.charge, now);
+    this.relief.setValueAtTime(c.relief, now);
   }
   dispose() {
     this.node.onprocessorerror = null;

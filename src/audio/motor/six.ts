@@ -1,6 +1,6 @@
 // Each cylinder excites a bank of modes. The exhaust and intake carry
 // independent delays at throttle closure and return to a common shaft.
-import { Resonance } from '../../../src/audio/motor/combustion';
+import { Resonance } from './combustion';
 const tau = 2 * Math.PI;
 export class Modes {
   private readonly low;

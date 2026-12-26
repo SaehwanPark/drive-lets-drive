@@ -12,6 +12,7 @@ export class StrokeEngine {
   private readonly dry;
   private readonly trim;
   private readonly wet;
+  private readonly split;
   private backup: Harmonics | undefined;
   private motor: Pulse | undefined;
   private request: Promise<void> | undefined;
@@ -22,14 +23,30 @@ export class StrokeEngine {
     private readonly ctx: BaseAudioContext,
     output: AudioNode,
     spec: MountainSpec,
+    tail?: AudioNode,
   ) {
     this.controls = new MotorControls(spec);
     this.dry = ctx.createGain();
     this.wet = ctx.createGain();
     this.wet.gain.value = 0;
     this.trim = ctx.createGain();
-    this.dry.connect(this.trim).connect(output);
-    this.wet.connect(output);
+    this.dry.connect(this.trim);
+    if (tail) {
+      // First channel is the block, second is the outlet. A missing worklet
+      // retains a quieter copy of the native wave at each physical source.
+      this.split = ctx.createChannelSplitter(2);
+      this.wet.connect(this.split);
+      this.split.connect(output, 0);
+      this.split.connect(tail, 1);
+      const shared = ctx.createGain();
+      shared.gain.value = 0.56;
+      this.trim.connect(shared);
+      shared.connect(tail);
+      shared.connect(output);
+    } else {
+      this.trim.connect(output);
+      this.wet.connect(output);
+    }
     this.backup = new Harmonics(ctx, this.dry, spec);
   }
 
@@ -39,7 +56,13 @@ export class StrokeEngine {
       .then(() => {
         if (this.closed) return;
         const { ctx, controls } = this;
-        const motor = (this.motor = new Pulse(ctx, this.wet, controls.spec, () => this.recover()));
+        const motor = (this.motor = new Pulse(
+          ctx,
+          this.wet,
+          controls.spec,
+          () => this.recover(),
+          !!this.split,
+        ));
         const now = ctx.currentTime;
         motor.update(controls, now);
         this.release = overlap(this.dry.gain, this.wet.gain, now);
@@ -66,9 +89,11 @@ export class StrokeEngine {
     wet.gain.setValueAtTime(0, now);
   }
 
-  update(v: MotorState, now: number) {
+  update(v: MotorState, now: number, pitch = 1) {
     if (this.closed) return;
     this.controls.read(v);
+    // Only the listener hears relative motion. Never spool the turbo from Doppler.
+    this.controls.rpm *= pitch;
     this.motor?.update(this.controls, now);
     if (this.backup) {
       if (this.ctx.currentTime >= this.release) {
@@ -80,6 +105,9 @@ export class StrokeEngine {
       }
     }
   }
+  get voices() {
+    return (this.motor ? 1 : 0) + (this.backup ? 4 : 0);
+  }
   dispose() {
     this.closed = true;
     this.motor?.dispose();
@@ -89,5 +117,6 @@ export class StrokeEngine {
     this.dry.disconnect();
     this.trim.disconnect();
     this.wet.disconnect();
+    this.split?.disconnect();
   }
 }

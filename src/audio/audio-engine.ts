@@ -1,10 +1,11 @@
+import type { DriveView } from '../shared/drive-view';
 import { Induction } from './induction';
 import { CircuitEffects, CIRCUIT_EFFECT_VOICES } from './circuit-effects';
 import type { Legend } from '../shared/circuit/legends';
 import { DEFAULT_MIX, type AudioMix } from '../shared/audio-mix';
 import { clamp01 } from '../shared/math';
 import type { NpcRenderBuffer } from '../shared/phase2-types';
-import type { SimEvent, VehicleSnapshot } from '../shared/types';
+import type { SimEvent, VehicleSnapshot, MountainSpec } from '../shared/types';
 import { CUE_VOICES, Cues } from './cues';
 import { DRIVE_VOICES, DriveSound } from './drive-sound';
 import { TRAFFIC_VOICES, TrafficSound } from './traffic-sound';
@@ -44,11 +45,13 @@ class Mixer {
   constructor(
     private readonly model?: Legend,
     private readonly scene: Scene = 'city',
+    spec?: MountainSpec,
+    entries?: Readonly<NpcRenderBuffer>,
   ) {
     const circuit = this.scene !== 'city';
-    this.street = new TrafficSound(this.ctx, this.traffic, circuit);
+    this.street = new TrafficSound(this.ctx, this.traffic, circuit, entries);
     this.cues = new Cues(this.ctx, this.guidance, this.road, circuit);
-    this.engine = new DriveSound(this.ctx, this.induction.input, this.road, model);
+    this.engine = new DriveSound(this.ctx, this.induction.input, this.road, model, spec);
     this.ceiling.threshold.value = -2;
     this.ceiling.knee.value = 1;
     this.ceiling.ratio.value = 18;
@@ -113,7 +116,13 @@ class Mixer {
     );
   }
 
-  update(v: Readonly<VehicleSnapshot>, mix: Readonly<AudioMix>, cars?: Readonly<NpcRenderBuffer>) {
+  update(
+    v: Readonly<VehicleSnapshot>,
+    mix: Readonly<AudioMix>,
+    cars?: Readonly<NpcRenderBuffer>,
+    view?: DriveView,
+    back = false,
+  ) {
     if (!this.live || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
     const duck =
@@ -124,8 +133,8 @@ class Mixer {
       this.balance(mix, now, duck ? 0.016 : 0.24);
     }
     this.induction.update(this.model ?? v.mountain?.id ?? v.presetId);
-    this.engine.update(v, now, this.effects?.hasTyre);
-    this.street.update(v, now, cars);
+    this.engine.update(v, now, this.effects?.hasTyre, view, back);
+    this.street.update(v, now, cars, view, back);
     this.effects?.update(v, now, cars);
     this.cues.hazard(v.hazardLightsOn, v.simTimeSec, now);
   }
@@ -141,10 +150,23 @@ class Mixer {
       this.scene !== 'city'
         ? circuitVoices + (this.effects?.voices ?? 0)
         : DRIVE_VOICES + TRAFFIC_VOICES + CUE_VOICES;
-    return sounds + Number(this.requested && !this.track.error);
+    const source = this.engine.installation?.source;
+    return (
+      sounds +
+      this.street.extraVoices +
+      (source ? source.voices - 4 : 0) +
+      Number(this.requested && !this.track.error)
+    );
   }
 
+  retryVehicle() {
+    this.induction.retry();
+    void this.engine.installation?.source.prepare();
+    this.street.retry();
+  }
   dispose() {
+    this.engine.installation?.dispose();
+    this.street.dispose();
     this.induction.dispose();
     this.effects?.dispose();
     this.track.pause();
@@ -163,10 +185,12 @@ export class ProceduralAudioEngine {
   constructor(
     private readonly model?: Legend,
     private readonly scene: Scene = 'city',
+    private readonly spec?: MountainSpec,
+    private readonly entries?: Readonly<NpcRenderBuffer>,
   ) {}
   unlock() {
     const existing = this.mixer;
-    const mixer = (this.mixer ??= new Mixer(this.model, this.scene));
+    const mixer = (this.mixer ??= new Mixer(this.model, this.scene, this.spec, this.entries));
     if (mixer.ctx.state === 'suspended') void mixer.ctx.resume().catch(() => {});
     if (!existing || (mixer.needsGesture && navigator.userActivation.isActive))
       mixer.apply(this.mix, this.live, true);
@@ -216,13 +240,19 @@ export class ProceduralAudioEngine {
     this.mixer?.apply(this.mix, this.live);
   }
 
-  update(snapshot: Readonly<VehicleSnapshot>, paused: boolean, cars?: Readonly<NpcRenderBuffer>) {
+  update(
+    snapshot: Readonly<VehicleSnapshot>,
+    paused: boolean,
+    cars?: Readonly<NpcRenderBuffer>,
+    view?: DriveView,
+    back = false,
+  ) {
     this.setPaused(paused);
-    this.mixer?.update(snapshot, this.mix, cars);
+    this.mixer?.update(snapshot, this.mix, cars, view, back);
   }
 
   retryVehicle() {
-    this.mixer?.induction.retry();
+    this.mixer?.retryVehicle();
   }
 
   handleSimEvent(event: Readonly<SimEvent>) {

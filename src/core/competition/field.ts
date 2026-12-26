@@ -45,6 +45,7 @@ export class CircuitField {
     this.sound = {
       ...createNpcRenderBuffer(entries.length - 1),
       firingHz: new Float32Array(entries.length - 1),
+      powertrains: this.physics.snapshots.slice(1),
     };
     this.sound.count = entries.length - 1;
     const duelClearance =

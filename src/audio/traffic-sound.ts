@@ -1,3 +1,6 @@
+import { Installation } from './motor/installation';
+import { hasSix } from './motor/anchors';
+import type { DriveView } from '../shared/drive-view';
 import { clamp, yawFromQuat } from '../shared/math';
 import type { NpcRenderBuffer } from '../shared/phase2-types';
 import type { VehicleSnapshot } from '../shared/types';
@@ -10,8 +13,17 @@ export class TrafficSound {
   private readonly selection = new NearbyTraffic();
   private readonly voices;
   private readonly bed;
+  private readonly rivals;
 
-  constructor(ctx: AudioContext, out: AudioNode, circuit = false) {
+  constructor(
+    ctx: BaseAudioContext,
+    out: AudioNode,
+    circuit = false,
+    entries?: Readonly<NpcRenderBuffer>,
+  ) {
+    this.rivals = entries?.powertrains?.map((v) =>
+      hasSix(v.mountain) ? new Installation(ctx, out, v.mountain) : undefined,
+    );
     const motor = motorSample(ctx, 64, 0.62);
     this.voices = Array.from({ length: LOCAL_VOICES }, (_, i) => {
       const panner = ctx.createPanner();
@@ -32,16 +44,38 @@ export class TrafficSound {
     this.bed = loop(ctx, roadNoise(ctx, 2), filter);
   }
 
-  update(v: Readonly<VehicleSnapshot>, now: number, cars?: Readonly<NpcRenderBuffer>) {
+  get extraVoices() {
+    let n = 0;
+    if (this.rivals) for (const r of this.rivals) n += r?.source.voices ?? 0;
+    return n;
+  }
+  retry() {
+    if (this.rivals) for (const r of this.rivals) void r?.source.prepare();
+  }
+  dispose() {
+    if (this.rivals) for (const r of this.rivals) r?.dispose();
+  }
+  update(
+    v: Readonly<VehicleSnapshot>,
+    now: number,
+    cars?: Readonly<NpcRenderBuffer>,
+    view: DriveView = 'chase',
+    back = false,
+  ) {
     const yaw = yawFromQuat(v.rotation);
     const sin = Math.sin(yaw),
       cos = Math.cos(yaw);
     this.selection.update(v.position.x, v.position.z, cars);
+    if (this.rivals)
+      for (let i = 0; i < this.rivals.length; i++) {
+        const active = this.selection.indices.includes(i);
+        this.rivals[i]?.rival(v, now, view, back, active ? cars : undefined, i);
+      }
     this.bed?.level.setTargetAtTime(this.selection.crowd * 0.124, now, 0.32);
     for (let k = 0; k < this.voices.length; k++) {
       const voice = this.voices[k]!;
       const i = this.selection.indices[k]!;
-      if (!cars || i < 0) {
+      if (!cars || i < 0 || this.rivals?.[i]) {
         voice.level.setTargetAtTime(0, now, 0.064);
         continue;
       }
