@@ -4,17 +4,22 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 const root = process.argv[2]!;
-const revise = process.argv.includes('--revise');
+const release = process.argv.includes('--release');
+const revise = release || process.argv.includes('--revise');
 await session('six', async (open) => {
   const page = await open();
   for (const id of ['r32', 'nsx'] as const) {
     const base = JSON.parse(readFileSync(join(root, 'base', id + '.json'), 'utf8'));
     for (const room of [true, false]) {
-      const dir = revise
-        ? join(root, 'cabin', room ? 'structure' : 'partition')
-        : join(root, 'space', room ? 'echo' : 'direct');
+      if (release && room) continue;
+      const dir = release
+        ? join(root, 'final', 'fitted')
+        : revise
+          ? join(root, 'cabin', room ? 'structure' : 'partition')
+          : join(root, 'space', room ? 'echo' : 'direct');
       mkdirSync(dir, { recursive: true });
       for (const test of ['road', 'turn', 'held', 'pass', 'return'] as const) {
+        if (release && test === 'road') continue;
         const { trace, shifts, points, raw } = await page.evaluate(
           async ({ path, id, test, room, revise }): ReturnType<typeof space> =>
             (await import(path)).space(id, room, revise, test),
