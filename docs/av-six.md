@@ -31,3 +31,13 @@
 공간 비교에서 직접음은 X·Y, 시간차 반사는 Y·X였다. 4,000rpm에 시점만 바꿨을 때 후자는 191Hz까지 낮아졌다. 전자는 199~201Hz였지만 R32에서 왼쪽을 보자 배기 때문에 전체 음상이 왼쪽(오른쪽 대비 3.49dB 큼)으로 움직였다. 900Hz 이상만 보면 오른쪽으로 10.15dB 움직여 엔진 단서가 남았다. 두 안을 그대로 채택하지 않는다.
 
 다시 고정한 기준은 좌우로 1.3rad 돌릴 때 앞 엔진과 좌석 뒤 엔진의 좌우 RMS 차가 반대로 2dB 이상이고 전체와 900Hz 위에서 방향이 일치할 것, 같은 RPM의 100ms 창에서 주음 편차가 ±2Hz 이내일 것, 양방향 통과가 반대 귀에서 가장 클 것이다. 한쪽은 격벽을 지나 들어오는 배기 직접음을 더 줄이고 가까운 블록을 열어 준다. 다른 쪽은 저역 차체 진동을 무지향으로 따로 전송하고 방향이 있는 고역에만 머리 그림자를 준다. 시점 변화는 원음의 시간을 건드리지 않는다.
+
+## S · 표본 공개 전 판정 고정
+
+실내 수정의 두 줄은 X 차체 진동, Y 격벽이었다. 좌우 회전 때 R32 전체의 최소 차이가 각각 2.41·5.52dB라서 격벽을 선택했다. NSX도 격벽에서 최소 8.59dB였다. 둘 다 시점을 바꿔도 199~201Hz다. 900Hz 위에서도 방향이 일치했다. 비교에 사용한 입력은 S에서 제외한다.
+
+[차종별 기준표](../dev/av/timbre/standards.json)는 실린더 수, 배기량 등급, 기통 배치, 엔진 위치, 흡기 조건, 고회전 기준점이다. [일반차 자료](av-blind.md), [산길](haruna-cars.md), [기록차](legends-reference.md)에 [EG6 수동](https://www.honda.co.jp/factbook/auto/CIVIC/19910910/cv91-013.html), [JZA80](https://www.toyota.co.jp/jpn/company/history/75years/vehicle_lineage/car/id60006850/index.html), [991 타르가](https://newsroom.porsche.com/dam/jcr%3A77b0aa7b-528a-44a0-9ee9-ea21d8fdf206/2014_Tech_Specs_Porsche_911_Targa_Models.pdf.PDF#page=1), [919의 상한](https://newsroom.porsche.com/en/motorsports/porsche-919-hybrid-evo-top-5-series-technical-check-16834.html)을 대조했다. 배기량과 회전수는 근삿값이며 최고출력 회전수가 없는 경우 상한을 쓴다.
+
+[엔진 차수 해설](https://www.theautopian.com/why-does-a-v8-sound-different-than-a-v6-a-deep-dive-into-the-science-behind-engine-sounds/), [포르쉐의 연소 이벤트](https://www.excellence-mag.com/issues/265/articles/porsche-engine-sounds), [배기관 음향](https://saemobilus.sae.org/papers/exhaust-system-sounds-2006-01-1372)과 위의 순정 구조로부터 압력이 짝을 이뤄 합쳐질 때의 반차수 잔량을 가정한다. 합류 직렬 6.5%, 양쪽 터빈 18%, 대향 29%, 전동 과급 32%, 독립 뱅크 55%다. 이 가정과 고역·과도음 범위는 비학습 검색용 가설이다. 이 표를 실측한 순정 스펙트럼으로 해석하지 않는다.
+
+[공통 시험대](../dev/av/timbre/fixtures.json)를 두 차량과 피치 대조에 동일하게 적용한다. 동일한 스크립트 전체는 검색에 제공하되 현재 어떤 입력인지 알려 주지 않는다. [검색 프로세스](../dev/av/timbre/search.py)는 150ms 창, 75ms 간격으로 회전 차수와 그 사이의 성분, 1,500~7,300Hz 포락선, 가속 해제 후 감쇠와 고개를 돌릴 때의 좌우 단서를 함께 비교한다. 1·2위 차이가 0.04 미만이거나 최솟값이 12 이상이면 기권이다. 실차 녹음과 같다는 판정은 하지 않는다.
