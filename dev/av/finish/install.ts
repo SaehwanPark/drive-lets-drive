@@ -1,3 +1,5 @@
+import { foil } from './foil';
+import { casing } from './casing';
 import { shoulder } from './shoulder';
 import { bounce } from './bounce';
 import type { RendererController } from '../../../src/renderer';
@@ -32,13 +34,14 @@ export async function install(r: RendererController, style: string) {
   );
   parts.attach();
   matte(vehicle);
-  const overlay =
-    style === 'shoulder'
-      ? shoulder(vehicle)
-      : style === 'bounce'
-        ? bounce(vehicle, r['built'])
-        : undefined;
-  const mount = (style === 'rig' || style === 'shoulder' ? rig : bones)(
+  const overlay = ['shoulder', 'foil', 'casing'].includes(style)
+    ? shoulder(vehicle)
+    : style === 'bounce'
+      ? bounce(vehicle, r['built'])
+      : undefined;
+  if (style === 'casing') casing(vehicle);
+  if (style === 'foil') foil(vehicle);
+  const mount = (style === 'rig' || ['shoulder', 'foil', 'casing'].includes(style) ? rig : bones)(
     scene,
     rival,
     vehicle,

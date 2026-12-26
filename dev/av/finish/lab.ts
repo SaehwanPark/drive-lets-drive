@@ -17,7 +17,7 @@ export async function bench(id: Sample, stage: TimeOfDay, style: string, reverse
   const presets = [mountainPreset(id), mountainPreset(id === 'r32' ? 'nsx' : 'r32')];
   const p = presets[0]!;
   const track = straight(false, 5);
-  const index = reverse ? 1180 : 80;
+  const index = reverse || style === 'foil' || style === 'casing' ? 1180 : 80;
   const layout = circuitLayout(track, index);
   const sim = await HeadlessSimulation.create({
     layout,
@@ -51,7 +51,7 @@ export async function bench(id: Sample, stage: TimeOfDay, style: string, reverse
   const saved = vehicle.plateMesh.material.map;
   vehicle.plateMesh.material.map = null;
   vehicle.plateMesh.material.color.setHex(0xaba99f);
-  const extra = ['rig', 'bones', 'shoulder', 'bounce'].includes(style)
+  const extra = ['rig', 'bones', 'shoulder', 'bounce', 'casing', 'foil'].includes(style)
     ? await install(r, style)
     : undefined;
   if (extra || style === 'matte') matte(vehicle);

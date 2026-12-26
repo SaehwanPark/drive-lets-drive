@@ -40,6 +40,7 @@ export function shoulder(v: BuiltVehicleMeshes) {
         vertexColors: src.vertexColors,
         side: src.side,
       });
+      cover.name = src === v.hazardMat ? 'Indicator' : src === v.reverseMat ? 'Reverse' : src.name;
       const color = soft(output);
       if (src === v.brakeMat) {
         cover.emissive.setHex(0);
