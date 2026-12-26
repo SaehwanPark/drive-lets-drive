@@ -103,7 +103,8 @@ export function vehicleFinish(v: BuiltVehicleMeshes, body: T.Object3D) {
   const caps = new Map<T.MeshStandardMaterial, MeshStandardNodeMaterial>();
   const originals = new Map<T.Mesh, T.MeshStandardMaterial>();
   const shaders = new Map<MeshStandardNodeMaterial, Node | null>();
-  const power = uniform(0);
+  const power = uniform(0),
+    amber = uniform(0);
   const nodes = coat instanceof MeshPhysicalNodeMaterial;
 
   function replace(mat: MeshStandardNodeMaterial, result: Node<'vec4'>) {
@@ -134,10 +135,14 @@ export function vehicleFinish(v: BuiltVehicleMeshes, body: T.Object3D) {
       const lens = shoulder(output).mul(vec3(0.22, 0.042, 0.045));
       replace(stop, vec4(lens.add(vec3(0.95, 0.016, 0.021).mul(power).mul(factor)), output.a));
     }
-    for (const bulb of [reverse, signal]) {
-      if (!(bulb instanceof MeshStandardNodeMaterial)) continue;
+    if (signal instanceof MeshStandardNodeMaterial) {
+      const peak = max(output.r, max(output.g, output.b));
+      const lens = output.rgb.div(peak.mul(2.2).add(1)).mul(vec3(0.61, 0.44, 0.08));
+      replace(signal, vec4(lens.add(vec3(0.96, 0.37, 0.016).mul(amber)), output.a));
+    }
+    if (reverse instanceof MeshStandardNodeMaterial) {
       const shade = materialColor.rgb.sqrt().mul(0.42).add(0.028);
-      replace(bulb, vec4(shoulder(output).mul(shade), output.a));
+      replace(reverse, vec4(shoulder(output).mul(shade), output.a));
     }
     for (const group of [body, ...v.wheelPivots]) {
       group.traverseVisible((mesh) => {
@@ -151,7 +156,15 @@ export function vehicleFinish(v: BuiltVehicleMeshes, body: T.Object3D) {
           if (['Satin', 'Leather', 'Suede', 'Felt'].includes(mat.name))
             shadeReturns(mesh.geometry, mat);
         }
-        if (!nodes || group !== body || !flanges.has(mat.name)) return;
+        if (!nodes || group !== body) return;
+        // The amber guide is in front of its light source. Leaving it
+        // passive hides the flash and reflects the following headlights.
+        if (mat.name === 'Amber') {
+          originals.set(mesh, mat);
+          mesh.material = signal;
+          return;
+        }
+        if (!flanges.has(mat.name)) return;
         if (!caps.has(mat)) caps.set(mat, trim(mat));
         originals.set(mesh, mat);
         mesh.material = caps.get(mat)!;
@@ -162,6 +175,7 @@ export function vehicleFinish(v: BuiltVehicleMeshes, body: T.Object3D) {
     apply,
     update() {
       power.value = stop.emissiveIntensity;
+      amber.value = signal.emissiveIntensity;
     },
     dispose() {
       for (const [mesh, material] of originals) mesh.material = material;

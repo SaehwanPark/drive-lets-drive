@@ -12,7 +12,7 @@ await session('finish', async (open) => {
     for (const id of samples)
       for (const stage of times) {
         if (style.startsWith('reverse') && stage !== 'evening_rush') continue;
-        const lamp = style === 'guide' || style === 'insert';
+        const lamp = style.startsWith('signal');
         if (lamp && (id !== 'nsx' || stage === 'evening_rush')) continue;
         const page = await open(style.endsWith('gl'));
         page.on('console', (e) => {
