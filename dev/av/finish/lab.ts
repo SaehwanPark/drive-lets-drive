@@ -202,7 +202,33 @@ export async function bench(id: Sample, stage: TimeOfDay, style: string) {
 
     return media;
   }
+  // Read the submitted game frame immediately. Rendering the same pose for
+  // the reference picture must never conceal one frame of brake latency.
+  async function pulse() {
+    const samples = [];
+    for (const expected of [false, true, false, true, false]) {
+      if (samples.length) advance(expected);
+      await tick();
+      frame();
+      ensure(lead.brakingLightsOn === expected, 'wrong switch tick');
+      ctx.drawImage(target.domElement, 0, 0, cv.width, cv.height);
+      const colors = ['L', 'R'].map((k) => {
+        const lens = art.bodyTiltGroup.getObjectByName('Brake_' + k)!;
+        const p = new T.Box3().setFromObject(lens).getCenter(new T.Vector3()).project(rig.camera);
+        const x = Math.floor(cv.width * (1 + p.x) * 0.5),
+          y = Math.floor(cv.height * (1 - p.y) * 0.5);
+        const crop = ctx.getImageData(x - 5, y - 3, 11, 7);
+        const rgb = [0, 0, 0];
+        for (let j = 0; j < crop.data.length; j += 4)
+          for (let c = 0; c < 3; c++) rgb[c] = rgb[c]! + crop.data[j + c]!;
+        return rgb.map((sum) => sum / 77);
+      });
+      samples.push({ tick: lead.tick, expected, colors });
+    }
+    return samples;
+  }
   return {
+    pulse,
     lamp,
     follow,
     close() {

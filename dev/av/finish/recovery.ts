@@ -119,12 +119,15 @@ export async function recovery(id: Sample) {
   const license = car.plateMesh.material.map;
   ensure(slot['failed'] && !slot.current, 'wrong model');
   frame();
-  const fallback = photo();
+  const camera = r['cameraRig'].camera;
+  const pose = () => [...camera.matrixWorld.elements, ...camera.projectionMatrix.elements];
   fault = 'short';
   r.resetVisuals(v);
   await settle();
   ensure(slot['failed'] && !slot.current, 'short model');
   frame();
+  const fallback = photo();
+  const eye = pose();
   fault = 'normal';
   r.resetVisuals(v);
   await settle();
@@ -157,6 +160,10 @@ export async function recovery(id: Sample) {
   for (const material of driverSurfaces) material.addEventListener('dispose', () => disposed++);
   frame();
   const loaded = photo();
+  ensure(
+    pose().every((a, i) => Math.abs(a - eye[i]!) < 1e-8),
+    'camera mismatch',
+  );
   const gap = clearance(track, second, model, cars[1]!.spec);
   const spacing = track.points[second]!.s - track.points[first]!.s;
   capture();
@@ -213,7 +220,7 @@ export async function recovery(id: Sample) {
   window.fetch = original;
   sim.dispose();
   return {
-    info: { backend, spacing, gap, gap1, trace, released, attempts },
+    info: { backend, spacing, gap, gap1, trace, released, attempts, eye },
     photos: { fallback, loaded, day },
   };
 }

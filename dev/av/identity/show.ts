@@ -6,11 +6,16 @@ import assert from 'node:assert/strict';
 
 const folder = process.argv[2];
 assert(folder);
+const control = process.argv.includes('--three');
 const source = join(folder, 'questions');
-const items = readdirSync(source).flatMap((dir) =>
-  readdirSync(join(source, dir)).map((name) => readFileSync(join(source, dir, name))),
-);
-assert.equal(items.length, 14);
+const items = control
+  ? readdirSync(folder)
+      .filter((f) => f.endsWith('.png'))
+      .map((f) => readFileSync(join(folder, f)))
+  : readdirSync(source).flatMap((dir) =>
+      readdirSync(join(source, dir)).map((name) => readFileSync(join(source, dir, name))),
+    );
+assert.equal(items.length, control ? 18 : 14);
 for (let i = items.length - 1; i > 0; i--) {
   const j = randomInt(i + 1);
   [items[i], items[j]] = [items[j]!, items[i]!];
@@ -44,7 +49,7 @@ try {
     },
     items.map((b) => 'data:image/png;base64,' + b.toString('base64')),
   );
-  assert(intervals.length === 14 && intervals.every((ms) => ms >= 3000 && ms < 3300));
+  assert(intervals.length === items.length && intervals.every((ms) => ms >= 3000 && ms < 3300));
   writeFileSync(
     join(folder, 'show.json'),
     JSON.stringify(

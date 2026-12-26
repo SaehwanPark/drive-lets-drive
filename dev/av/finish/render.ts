@@ -14,6 +14,7 @@ await session('finish', async (open) => {
         if (style.startsWith('reverse') && stage !== 'evening_rush') continue;
         const lamp = style.startsWith('signal');
         if (lamp && (id !== 'nsx' || stage === 'evening_rush')) continue;
+        if (style.startsWith('pulse') && stage !== 'late_night') continue;
         const page = await open(style.endsWith('gl'));
         page.on('console', (e) => {
           if (e.type() === 'error') console.error(e.text().slice(0, 400));
@@ -26,7 +27,11 @@ await session('finish', async (open) => {
 
         const folder = dir + '/' + style + '/' + id + '/' + stage;
         mkdirSync(folder, { recursive: true });
-        if (lamp) {
+        if (style.startsWith('pulse')) {
+          const data = await game.evaluate((g) => g.pulse());
+          writeFileSync(folder + '/pulse.json', JSON.stringify(data, null, 2) + '\n');
+          console.log(data.map((s) => s.colors.map((c) => Math.round(c[1]!))));
+        } else if (lamp) {
           const media = await game.evaluate((g) => g.lamp());
           for (const [name, pic] of Object.entries(media))
             writeFileSync(
