@@ -31,8 +31,10 @@ def study(source, model, group):
   ids = sorted(sizes)
   standards = [sizes[i] + shapes[i] + [aux[i]] for i in ids]
   rows = []
-  masked = model in ('levels', 'relief', 'polarity', 'gutter', 'horizontal', 'step')
-  if masked:
+  masked = model in ('levels', 'relief', 'polarity', 'gutter', 'horizontal', 'step', 'horizon', 'lower')
+  if model in ('horizon', 'lower'):
+    from spacing import rate as read
+  elif masked:
     from photometry import rate as read
   else:
     read = rate
@@ -87,11 +89,22 @@ if __name__ == '__main__':
   src = Path(sys.argv[1])
   other = Path(sys.argv[2])
   second = '--support' in sys.argv
-  line = '--line' in sys.argv
+  spacing = '--spacing' in sys.argv
+  line = '--line' in sys.argv or spacing
   edge = '--edge' in sys.argv or line
   masked = '--masked' in sys.argv or edge
   dest = src / (
-    'line' if line else 'edge' if edge else 'photometry' if masked else 'support' if second else 'optics'
+    'separation'
+    if spacing
+    else 'line'
+    if line
+    else 'edge'
+    if edge
+    else 'photometry'
+    if masked
+    else 'support'
+    if second
+    else 'optics'
   )
   dest.mkdir(exist_ok=True)
   results = {}
@@ -103,8 +116,12 @@ if __name__ == '__main__':
     ]
   else:
     groups = [('new', src / 'updated'), ('previous', other / 'dev'), ('pilot', other / 'control')]
+  if spacing:
+    groups.extend([('trial', src / 'rating/nsx'), ('other', src / 'rating/r32')])
   for mode in (
-    ['horizontal', 'step']
+    ['horizon', 'lower']
+    if spacing
+    else ['horizontal', 'step']
     if line
     else ['polarity', 'gutter']
     if edge
