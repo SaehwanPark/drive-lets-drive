@@ -19,7 +19,7 @@ await session(
     for (const id of ['r32', 'nsx'] as const) {
       const base = JSON.parse(readFileSync(join(root, 'base', id + '.json'), 'utf8'));
       for (const kind of choices) {
-        server.offline = ['missing', 'fixed', 'taper', 'plate', 'map'].includes(kind);
+        server.offline = kind === 'missing';
         const out = join(root, stage, kind);
         mkdirSync(out, { recursive: true });
         for (const test of ['pull', 'fixed', 'pause', 'reserve', 'check'] as const) {

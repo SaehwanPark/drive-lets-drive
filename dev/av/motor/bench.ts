@@ -1,5 +1,5 @@
 import { StrokeEngine } from '../../../src/audio/motor/engine';
-import { measured } from './map';
+import { measured } from '../../../src/audio/motor/trim';
 import { plate } from './valve';
 import { fixed, taper } from './trim';
 import { mix } from './swap';
@@ -33,7 +33,7 @@ export async function bench(
   const ctrl = new MotorControls(spec);
   let failed = false;
   const calibration = kind === 'fixed' || kind === 'taper' || kind === 'plate' || kind === 'map';
-  const mounted = kind === 'running' || kind === 'missing' || calibration;
+  const mounted = kind === 'running' || kind === 'missing';
   const trim = ctx.createGain();
   trim.connect(level);
   if (kind === 'fixed') fixed(trim.gain);
@@ -44,7 +44,7 @@ export async function bench(
     await pending;
     if (!!engine['motor'] !== (kind === 'running')) throw Error('Unexpected audio path ' + kind);
     engine.dispose();
-  } else if (kind !== 'partials') await registerMotor(ctx);
+  } else if (!calibration && kind !== 'partials') await registerMotor(ctx);
   const ready = test === 'fixed' ? 3.95 : id === 'r32' ? 2.8 : 5.28;
   const restart = mounted ? new StrokeEngine(ctx, trim, spec) : undefined;
   if (restart) {
@@ -68,7 +68,7 @@ export async function bench(
         ? new Pulse(ctx, level, spec, () => {
             failed = true;
           })
-        : new Harmonics(ctx, level, spec);
+        : new Harmonics(ctx, trim, spec);
   const trace = await pull(
     id,
     (v) => {

@@ -2,6 +2,7 @@ import type { MountainSpec } from '../../shared/types';
 import { MotorControls, type MotorState } from './controls';
 import { overlap } from './crossfade';
 import { Harmonics } from './harmonics';
+import { measured } from './trim';
 import { Pulse, registerMotor } from './pulse';
 
 // No request stands between the player and a running engine. Only successful
@@ -9,6 +10,7 @@ import { Pulse, registerMotor } from './pulse';
 export class StrokeEngine {
   private readonly controls;
   private readonly dry;
+  private readonly trim;
   private readonly wet;
   private backup: Harmonics | undefined;
   private motor: Pulse | undefined;
@@ -25,7 +27,8 @@ export class StrokeEngine {
     this.dry = ctx.createGain();
     this.wet = ctx.createGain();
     this.wet.gain.value = 0;
-    this.dry.connect(output);
+    this.trim = ctx.createGain();
+    this.dry.connect(this.trim).connect(output);
     this.wet.connect(output);
     this.backup = new Harmonics(ctx, this.dry, spec);
   }
@@ -56,6 +59,7 @@ export class StrokeEngine {
     this.backup ??= new Harmonics(ctx, dry, this.controls.spec);
     const now = ctx.currentTime;
     this.backup.update(this.controls, now);
+    measured(this.trim.gain, this.controls, now);
     dry.gain.cancelScheduledValues(0);
     wet.gain.cancelScheduledValues(0);
     dry.gain.setValueAtTime(1, now);
@@ -70,7 +74,10 @@ export class StrokeEngine {
       if (this.ctx.currentTime >= this.release) {
         this.backup.dispose();
         this.backup = undefined;
-      } else this.backup.update(this.controls, now);
+      } else {
+        this.backup.update(this.controls, now);
+        measured(this.trim.gain, this.controls, now);
+      }
     }
   }
   dispose() {
@@ -80,6 +87,7 @@ export class StrokeEngine {
     this.motor = undefined;
     this.backup = undefined;
     this.dry.disconnect();
+    this.trim.disconnect();
     this.wet.disconnect();
   }
 }

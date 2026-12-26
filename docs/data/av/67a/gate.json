@@ -1,0 +1,170 @@
+{
+  "gaps": {
+    "reserve": [
+      -0.0491,
+      -0.0154,
+      -0.0759,
+      -0.0584,
+      0.0155,
+      0.0942,
+      0.0878,
+      0.0397
+    ],
+    "check": [
+      -0.0491,
+      -0.0154,
+      -0.0759,
+      -0.0584,
+      -0.0389,
+      -0.0309,
+      0.0878,
+      0.0397
+    ]
+  },
+  "pauses": {
+    "implementation/pulse/r32-pause.pcm": [
+      "92cb7acff5da868bf7d15258392c59fedf04e1b02c2a4104a396c6c5e6685598",
+      0.2866511046886444,
+      0.0,
+      0.3103787899017334
+    ],
+    "implementation/pulse/nsx-pause.pcm": [
+      "ea9c4751b28d58111415792cc549b58e618d9f3387aceb00ca44f460eec99e4a",
+      0.28855055570602417,
+      0.0,
+      0.304379403591156
+    ],
+    "implementation/partials/r32-pause.pcm": [
+      "d4041379753c3de468f445aa32883c59f5655a399e88a3e882ac8862021ed2b2",
+      0.4033103287220001,
+      0.0,
+      0.388992577791214
+    ],
+    "implementation/partials/nsx-pause.pcm": [
+      "a58ebf7804aade15357fa9bf62f6f5716bcdf03e71a6f00008eab65e7891f01e",
+      0.40513747930526733,
+      0.0,
+      0.3929328918457031
+    ],
+    "handoff/overlap/r32-pause.pcm": [
+      "8da5cd5f3e05cc4918c39e7e4003578210438537b072166ab0ef2a64bb8c9b57",
+      0.2866511046886444,
+      0.0,
+      0.3103787899017334
+    ],
+    "handoff/overlap/nsx-pause.pcm": [
+      "21b19ef7f5de42a62f0865250cb196ec27e1cbb7e0e9bd34168cb109c2bd46f2",
+      0.40513747930526733,
+      0.0,
+      0.3929328918457031
+    ],
+    "handoff/valley/r32-pause.pcm": [
+      "86ba838c7ca567f90abf347e915913af07b7d9c3551bbf5c8d30b3691491ec7c",
+      0.2866511046886444,
+      0.0,
+      0.3103787899017334
+    ],
+    "handoff/valley/nsx-pause.pcm": [
+      "c2dfb4550a6a620234365449d39a62aef33e8e8d6a6903d83fa4396ed1f9dbcf",
+      0.40513747930526733,
+      0.0,
+      0.3929328918457031
+    ],
+    "integration/running/r32-pause.pcm": [
+      "486124845c6547df70179ffc60c9bab27cde5218656f67dfb223a9b88141a2f0",
+      0.2866511046886444,
+      0.0,
+      0.3103787899017334
+    ],
+    "integration/running/nsx-pause.pcm": [
+      "fcee1627c4954eac075d4aa161a61462efe835f6b3b2cc24a21212def5bfc73d",
+      0.28855055570602417,
+      0.0,
+      0.304379403591156
+    ],
+    "integration/missing/r32-pause.pcm": [
+      "359b8c0b39728d7ff69c0b64626c6cc8a9104cbb8da0699510d8e5fae44dd689",
+      0.4033103287220001,
+      0.0,
+      0.388992577791214
+    ],
+    "integration/missing/nsx-pause.pcm": [
+      "80d0bbe90910d68744b4d39d612f35f36477238f4a2d27355be0bb5e14d604a4",
+      0.40513747930526733,
+      0.0,
+      0.3929328918457031
+    ],
+    "balance/fixed/r32-pause.pcm": [
+      "486e07f70b6b1abe9a9c3be5d8ce5f89cfc06b7336469284fd63e838a021929b",
+      0.3246304988861084,
+      0.0,
+      0.3131059408187866
+    ],
+    "balance/fixed/nsx-pause.pcm": [
+      "3d5337528908c3518358d472e06b8112e214292a9baed72a0e370bb4b7b30bcb",
+      0.3261012136936188,
+      0.0,
+      0.31627756357192993
+    ],
+    "balance/taper/r32-pause.pcm": [
+      "d8641af209c411c963253f7d2cf1eb33d8de8c6dacc76c36da94e61c1a828721",
+      0.3201501667499542,
+      0.0,
+      0.320258766412735
+    ],
+    "balance/taper/nsx-pause.pcm": [
+      "796e720d3a777ccbce7263b7d5ce1a7fbb35285ab4f62ee6337b7b3d866b81ff",
+      0.31991007924079895,
+      0.0,
+      0.3202666640281677
+    ],
+    "mapping/plate/r32-pause.pcm": [
+      "3b5e2fb0dee30fffe96ec941ededc9c4966b207441e4bc2d74e250834cc49593",
+      0.32252299785614014,
+      0.0,
+      0.3229726552963257
+    ],
+    "mapping/plate/nsx-pause.pcm": [
+      "4239bf0eea3fca5714a6b24703d38422472a4970ef3ef9cd4bef7b35f29246c4",
+      0.3220275342464447,
+      0.0,
+      0.3229917585849762
+    ],
+    "mapping/map/r32-pause.pcm": [
+      "af4e952aed0711b64eea72bb43bd6a0205382f78444c21fdaf5c592ea4e6f773",
+      0.3097093105316162,
+      0.0,
+      0.3197377324104309
+    ],
+    "mapping/map/nsx-pause.pcm": [
+      "09712b2eaf82f0cbb5c1f2f098b5ad3ff08d240b48aa6ab048d8694197e7c65e",
+      0.3073481023311615,
+      0.0,
+      0.3163905739784241
+    ],
+    "final/running/r32-pause.pcm": [
+      "805caf86d5ea24452160c893d4ce8de60ec35a3692446be2721753b52590c393",
+      0.2866511046886444,
+      0.0,
+      0.3103787899017334
+    ],
+    "final/running/nsx-pause.pcm": [
+      "06b5f78626b51bd61ff93f05e010e858f40ddf6d3944475c2e300b7f6be43615",
+      0.28855055570602417,
+      0.0,
+      0.304379403591156
+    ],
+    "final/missing/r32-pause.pcm": [
+      "af4e952aed0711b64eea72bb43bd6a0205382f78444c21fdaf5c592ea4e6f773",
+      0.3097093105316162,
+      0.0,
+      0.3197377324104309
+    ],
+    "final/missing/nsx-pause.pcm": [
+      "439aac3973e8beb8f9893bd2779f956153316ef7df650ce2d691bb910be9ed1d",
+      0.3073481023311615,
+      0.0,
+      0.3163905739784241
+    ]
+  }
+}

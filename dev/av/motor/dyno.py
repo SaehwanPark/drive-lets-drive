@@ -17,4 +17,4 @@ log['ratio'] = ratio.round(4).reshape(4, 8).tolist()
 print(log['ratio'])
 (root / 'calibration.json').write_text(json.dumps(log, indent=2))
 if '--write' in sys.argv:
-  Path('dev/av/motor/ratio.json').write_text(json.dumps(log['ratio']) + '\n')
+  Path('src/audio/motor/ratio.json').write_text(json.dumps(log['ratio']) + '\n')
