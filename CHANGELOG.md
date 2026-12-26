@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.90.1] - 2026-12-26
+
+- Add a crank-synchronous engine authoring path with read-only induction data, calibrated native fallback and audio recovery checks.
+
 ## [1.90.0] - 2026-12-26
 
 - Match the two detailed sports cars across player and rival roles, separate cockpit and lens materials and keep brake lights legible in headlights.

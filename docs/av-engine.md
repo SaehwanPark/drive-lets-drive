@@ -39,3 +39,39 @@ Chrome 48kHz 구현 대조의 두 행은 X 주기파, Y 펄스 순이었다. 두
 두 후보가 네 개의 3초 조건은 통과했다. 다만 고정 이득에서 4,000rpm 타력이 +3.995 LU, 부하 추종에서 보류 부분 가속이 −1.629 LU까지 벗어났다. 이 둘을 최종본으로 쓰지 않는다. 원래 보류 가속은 이제 개발 입력으로만 취급한다.
 
 새 가정은 첫째로 중간 페달에서 밸브가 빨리 열리므로 페달의 제곱근 대신 짧은 구간에서 완전히 여는 곡선이 필요하다는 것, 둘째로 파형을 통과시키는 서로 다른 필터가 같은 크랭크각이어도 회전수마다 다른 응답을 낸다는 것이다. 전자는 기계식 개도 곡선을, 후자는 별도 정속 시험대의 1,000rpm 간격에서 발화와 배기 부하의 음량비를 측정해 보간한다. 둘 다 주행·정속 전가속·타력에서 ±0.5 LU, 새 보류 가속 8초에서 ±0.5 LU로 한다. 보류 입력은 0.86→0.61→0.12→0.94, 경계는 318·603·754틱이다.
+
+## 1.90.1 · 86bba69
+
+[32개 대조](data/av/67a/calibration.json)의 음량비를 보간했다. 각 1초 중 처음 0.2초를 뺀 점화와 주기파의 통합 음량비다. [검증표](data/av/67a/gate.json)는 차례로 R32 변속·타력, NSX 변속·타력, 두 차의 부분 가속, 고정 4,000rpm 전가속·타력이다. [첫 보정](data/av/67a/balance/gap.json)의 X는 위에서 부하 추종, 아래에서 고정이다. [재제작](data/av/67a/mapping/gap.json)은 두 줄 모두 X가 보간이다. 기계식 개도는 보류에서 −0.590·−0.652 LU로 벗어났다. 보간은 최종 코드에서 새 입력 최대 0.088 LU, 앞서 탈락한 입력도 0.095 LU 미만이었다. [최종 비교](data/av/67a/final/comparison.json)는 두 줄 모두 X가 점화이며 역순도 같은 결론이다.
+
+|공통 대조|작업 전|1.90.1 정상|새 모듈 404|
+|---|---|---|---|
+|R32 첫 변속 342틱, 스냅샷 343틱부터 2단|[장면](data/av/67a/base/r321.jpg) · [음원](data/av/67a/base/r32-shift.wav)|[직전](data/av/67a/final/running/r320.jpg) · [직후](data/av/67a/final/running/r321.jpg) · [음원](data/av/67a/final/running/r32-shift.wav)|[직후](data/av/67a/final/missing/r321.jpg) · [음원](data/av/67a/final/missing/r32-shift.wav)|
+|NSX 404틱 첫 변속, 639틱 가속 해제, 739틱 재개|[장면](data/av/67a/base/nsx4.jpg) · [음원](data/av/67a/base/nsx-pedal.wav)|[타력](data/av/67a/final/running/nsx4.jpg) · [재개](data/av/67a/final/running/nsx6.jpg) · [음원](data/av/67a/final/running/nsx-pedal.wav)|[타력](data/av/67a/final/missing/nsx4.jpg) · [음원](data/av/67a/final/missing/nsx-pedal.wav)|
+
+전 단계마다 실제 비교작을 나란히 열었다. 각 행의 원본 해시와 순서는 [설계](data/av/67a/design/comparison.json)·[구현](data/av/67a/implementation/comparison.json)·[전환](data/av/67a/handoff/comparison.json)·[첫 통합](data/av/67a/integration/comparison.json)·[음량](data/av/67a/balance/comparison.json)·[재제작](data/av/67a/mapping/comparison.json)·[최종](data/av/67a/final/comparison.json)에 있다. 한 시점의 동일 화면에 해당 엔진 계측만 다시 그렸다. 입력이 달랐던 최초 639틱 이후 촬영은 제외했다. 기어·가속 정보와 소리 수치는 개발 도구가 붙인다.
+
+- **U0·U1** 주자 머리와 팔이 배경에서 구분되듯 x 605~835의 지붕·등화와 차로가 분리돼 윤곽은 동등하다. 하단 자막이 주자에 걸치던 자리에서 계측은 y 820부터 별도 영역에 고정된다. 정보와 피사체의 비중첩이 우세하다. 실제 변속 전후 오른쪽의 기어 위치와 하단 눈금은 움직이지 않는다.
+- **F3·F6** 흙먼지·꽃잎 사이에 남은 두 등화와 진행 방향에 대응해 우리 차의 양쪽 등을 배경과 구분하고 x 720 소실점까지 노면을 읽을 수 있다. 주행 방향과 후면 윤곽은 동등하다. 시험 직선의 식생 다양성이나 엔진 녹음의 사실성은 비교하지 않았다.
+- **재현과 한계** Chrome 159 WebGPU, 개발용 직선, 물리 5. [R32](data/av/67a/r32.json.gz) 342·780틱과 [NSX](data/av/67a/nsx.json.gz) 404·839틱의 변속, 두 차 각 960틱이 그대로다. 746틱까지 촬영 입력과 대조했다. 원음 기준의 36개 보존 구간이 정규화 후 각각 −23 LUFS ±0.5 안이다. 24개 정지·복귀 검사에서 잔음과 복귀를 확인했다. 요청 차단은 페이지 경유로 실패해 서버가 직접 404를 반환했다. 최종 18건과 [동일 컨텍스트 두 건](data/av/67a/final-faults.json)에서 오류·재요청, 늦은 이전 응답 무시, 프로세서 오류 이벤트 주입과 재복구, 종료 후 무음을 확인했다. 일시정지는 기존 믹서처럼 이득을 낮추며 내부 발진기는 계속 돌아간다.
+- **출처와 적용** [원음 구분](../assets-manifest.json)에 자체 작성한 펄스와 대체 주기파를 각각 등록했다. 사용한 실차 녹음과 외부 음원은 없다. 기어는 스냅샷에서 관찰하고 과급은 175ms 충전, 42ms 감압, 106ms 방출 포락선을 가진 음향 추정이다. 1.90.1은 제작·복구 공통부까지다. 두 차는 같은 6기통 공통 음원이며 기존 플레이어 믹스와 64B의 독립 흡기 임펄스는 유지한다. 차량 차이와 S는 67B의 별도 판정이다. 배포 예산 판정은 77이다.
+
+## 재현
+
+`dev/av/motor`의 TypeScript는 `node --import tsx`로 실행한다. Python 3.13에는 NumPy·SciPy·Pillow·pyloudnorm이 필요하다. 저장 자료는 `python3 -B dev/av/motor/audit.py docs/data/av/67a`로 대조한다. 개발 입력의 기준점은 1.90.0과 같은 플레이어 음원이다.
+
+```sh
+d=artifacts/av/67a
+m=dev/av/motor
+node --import tsx "$m/base.ts" "$d/base"
+node --import tsx "$m/study.ts" "$d"
+node --import tsx "$m/calibrate.ts" "$d"
+python3 -B "$m/dyno.py" "$d"
+node --import tsx "$m/run.ts" "$d" final running missing
+node --import tsx "$m/recover.ts" "$d/final-faults.json"
+python3 -B "$m/review.py" "$d" final running missing
+node --import tsx "$m/still.ts" "$d" final running missing
+python3 -B "$m/review.py" "$d/final" listen running missing
+```
+
+보정 전의 중간 단계는 `733d0d0`에서 같은 명령의 마지막 세 인수를 각각 `implementation pulse partials`, `handoff overlap valley`, `integration running missing`, `balance fixed taper`, `mapping plate map`으로 바꾼다. 설계 자료의 쌍은 `design samples orders`다. 67B 이후 본음이 바뀌므로 이 단계의 합성 결과를 검증할 때는 위 소스를 고정한다.
