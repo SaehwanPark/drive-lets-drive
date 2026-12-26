@@ -9,7 +9,7 @@ const [root, stage, ...plans] = process.argv.slice(2) as [string, string, ...str
 const gl = process.argv.includes('--gl');
 const hold = process.argv.includes('--hold');
 const id = hold ? 'nsx' : 'r32';
-assert.equal(stage, 'final');
+assert.equal(stage, 'seat');
 const keys = (up: boolean) =>
   hold
     ? up
@@ -24,64 +24,89 @@ const damaged = Buffer.from(file);
 damaged.writeUInt8(damaged[8192]! ^ 1, 8192);
 const hash = (b: Buffer) => createHash('sha256').update(b).digest('hex');
 
-await session('haruna-' + id + (gl ? '-gl' : ''), async (open) => {
-  for (const up of [false, true])
-    for (const night of [false, true]) {
-      const page = await open(gl);
-      let active = '',
-        requests = 0;
-      await page.route('**/av/haruna/*.glb', (r) => {
-        requests++;
-        if (active === 'fallback') return r.fulfill({ status: 404 });
-        if (active === 'damage') return r.fulfill({ body: damaged });
-        return r.continue();
-      });
-      for (const plan of plans.filter((n) => !n.startsWith('--'))) {
-        assert(['fallback', 'damage', 'running'].includes(plan));
-        active = plan;
-        requests = 0;
-        const game = await page.evaluateHandle(
-          async ({ path, up, id }): ReturnType<typeof route> => (await import(path)).route(up, id),
-          { path: '/dev/av/cut/route.ts', up, id },
-        );
-        assert.equal(requests, 1);
-        const name =
-          (gl ? 'gl-' : '') + id + '-' + (up ? 'up' : 'down') + '-' + (night ? 'night' : 'day');
-        const dir = join(root, stage, plan, name);
-        mkdirSync(dir, { recursive: true });
-        for (const k of plan === 'damage'
-          ? [hold ? (up ? 1984 : 1978) : up ? 1986 : 1976]
-          : keys(up)) {
-          const { jpg, meta } = await game.evaluate((r, [k, night]) => r.still(k, night), [
-            k,
-            night,
-          ] as const);
-          assert.equal(meta.fitted, plan === 'running');
-          assert.equal(meta.backend, gl ? 'WebGPU→WebGL2' : 'WebGPU');
-          const ref = JSON.parse(
-            readFileSync(
-              join(root, 'before', 'road', name.replace('gl-', ''), k + '.json'),
-              'utf8',
-            ),
+await session(
+  'haruna-' + id + (gl ? '-gl' : ''),
+  async (open) => {
+    for (const up of [false, true])
+      for (const night of [false, true]) {
+        const page = await open(gl);
+        let active = '',
+          requests = 0;
+        await page.route('**/av/haruna/*.glb', (r) => {
+          requests++;
+          if (active === 'fallback') return r.fulfill({ status: 404 });
+          if (active === 'damage') return r.fulfill({ body: damaged });
+          return r.continue();
+        });
+        for (const plan of plans.filter((n) => !n.startsWith('--'))) {
+          assert(['bead', 'post'].includes(plan));
+          active = plan;
+          await page.evaluate((plan) => (document.body.dataset.seat = plan), plan);
+          requests = 0;
+          const game = await page.evaluateHandle(
+            async ({ path, up, id }): ReturnType<typeof route> =>
+              (await import(path)).route(up, id),
+            { path: '/dev/av/cut/route.ts', up, id },
           );
-          assert.deepEqual(meta.trace, ref.trace);
-          assert.deepEqual(meta.eye, ref.eye);
-          assert.equal(meta.patches, 4);
-          assert(meta.mask.all.road.length > 0);
-          writeFileSync(
-            join(dir, k + '.json'),
-            JSON.stringify({
-              ...meta,
-              requests,
-              media: plan === 'fallback' ? 404 : hash(plan === 'running' ? file : damaged),
-            }),
-          );
-          writeFileSync(join(dir, k + '.jpg'), Buffer.from(jpg, 'base64'));
+          assert.equal(requests, 1);
+          const name =
+            (gl ? 'gl-' : '') + id + '-' + (up ? 'up' : 'down') + '-' + (night ? 'night' : 'day');
+          const dir = join(root, stage, plan, name);
+          mkdirSync(dir, { recursive: true });
+          for (const k of plan === 'damage'
+            ? [hold ? (up ? 1984 : 1978) : up ? 1986 : 1976]
+            : keys(up).filter((k) => k >= 1971 && k <= 1990)) {
+            const { jpg, meta } = await game.evaluate((r, [k, night]) => r.still(k, night), [
+              k,
+              night,
+            ] as const);
+            assert.equal(meta.fitted, plan !== 'damage');
+            assert.equal(meta.backend, gl ? 'WebGPU→WebGL2' : 'WebGPU');
+            const ref = JSON.parse(
+              readFileSync(
+                join(root, 'before', 'road', name.replace('gl-', ''), k + '.json'),
+                'utf8',
+              ),
+            );
+            assert.deepEqual(meta.trace, ref.trace);
+            assert.deepEqual(meta.eye, ref.eye);
+            assert.equal(meta.patches, 4);
+            assert(meta.mask.all.road.length > 0);
+            writeFileSync(
+              join(dir, k + '.json'),
+              JSON.stringify({
+                ...meta,
+                requests,
+                media: plan === 'fallback' ? 404 : hash(plan !== 'damage' ? file : damaged),
+              }),
+            );
+            writeFileSync(join(dir, k + '.jpg'), Buffer.from(jpg, 'base64'));
+          }
+          console.log(name, plan);
+          await game.evaluate((r) => r.close());
+          assert.equal(await page.locator('#canvas-root canvas').count(), 0);
         }
-        console.log(name, plan);
-        await game.evaluate((r) => r.close());
-        assert.equal(await page.locator('#canvas-root canvas').count(), 0);
+        await page.close();
       }
-      await page.close();
-    }
-});
+  },
+  [
+    {
+      name: 'bracket-study',
+      enforce: 'pre',
+      transform(src, path) {
+        if (path.endsWith('/haruna-cut.ts'))
+          return src.replace('offset(p, edge(p, 4) + x, h, z)', `seat(x,h,z)`).replace(
+            'for (const part of',
+            `function seat(x:number,h:number,z:number){
+    if(document.body.dataset.seat==='post')return offset(p,edge(p,4)+x+0.014,h,z);
+    const radius=Math.hypot(h-3.02,z);
+    const lip=x<0.475&&radius>=0.488&&radius<=0.5;
+    const factor=lip?0.516/radius:1;
+    return offset(p,edge(p,4)+x,3.02+(h-3.02)*factor,z*factor);
+  }
+  for (const part of`,
+          );
+      },
+    },
+  ],
+);
