@@ -226,6 +226,18 @@ def audit(root):
 
 if __name__ == '__main__':
   root = Path('docs/data/av/68a')
-  if len(sys.argv) > 1:
-    archive(Path(sys.argv[1]), root)
-  audit(root)
+  if len(sys.argv) == 3 and sys.argv[1] == '--baseline':
+    audit(root)
+    target = Path(sys.argv[2])
+    takes = json.loads(gzip.decompress((root / 'takes.json.gz').read_bytes()))
+    for key, (_, record) in takes.items():
+      if not key.startswith('before/road/'):
+        continue
+      out = target / (key + '.json')
+      out.parent.mkdir(parents=True, exist_ok=True)
+      with out.open('x') as f:
+        json.dump(record, f)
+  else:
+    if len(sys.argv) > 1:
+      archive(Path(sys.argv[1]), root)
+    audit(root)
