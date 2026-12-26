@@ -68,16 +68,18 @@ def plates(src, label, cases):
   return samples, cut
 
 
-def method(spacing):
+def method(spacing, line=False):
   detector = (HERE / 'search.py').read_bytes() + (HERE / 'lenses.py').read_bytes()
   references = (BLIND / 'standards.json').read_bytes() + (HERE / 'shapes.json').read_bytes()
   if spacing:
     detector += (HERE / 'perspective.py').read_bytes() + b'spacing'
     references += (HERE / 'center.json').read_bytes()
+  if line:
+    detector += (HERE / 'photometry.py').read_bytes() + b'horizontal'
   return dict(algorithm=digest(detector), standard=digest(references))
 
 
-def decide(images, spacing=False):
+def decide(images, spacing=False, line=False):
   sizes = json.loads((BLIND / 'standards.json').read_bytes())
   shapes = json.loads((HERE / 'shapes.json').read_bytes())
   require(shapes.keys() == sizes.keys() and len(sizes) == 18, 'standards')
@@ -90,6 +92,9 @@ def decide(images, spacing=False):
     require(aux.keys() == shapes.keys(), 'incomplete lighting profiles')
     refs = [r + [aux[key]] for r, key in zip(refs, ids)]
     program = [str(HERE / 'perspective.py'), 'spacing']
+  if line:
+    require(spacing, 'missing spacing reference')
+    program = [str(HERE / 'photometry.py'), 'horizontal']
   source = list(images)
   RNG.shuffle(source)
 
@@ -128,7 +133,9 @@ def verify(root):
   require(len(register) == 14 and report['seconds'] == 3, 'sample count')
   spacing = report.get('spacing', False)
   require(type(spacing) is bool, 'method flag')
-  for name, d in method(spacing).items():
+  line = report.get('line', False)
+  require(type(line) is bool, 'exposure method flag')
+  for name, d in method(spacing, line).items():
     require(report[name] == d, 'different ' + name)
   ghosts = []
   for file, entry in register.items():
@@ -148,7 +155,7 @@ def verify(root):
     else (root / 'questions' / f).read_bytes()
     for f in register
   }
-  results = decide(images, spacing)
+  results = decide(images, spacing, line)
   old = json.loads(gzip.decompress((root / 'ratings.json.gz').read_bytes()))
   require(results == old, 'changed ranking or order')
   answers = json.loads((root / 'private/locked.json').read_bytes())['answers']
@@ -193,7 +200,7 @@ def main(folder):
   # A new random token does not make a repeated view independent.
   excluded = set()
   for earlier in sys.argv[2:]:
-    if earlier == '--spacing':
+    if earlier in ('--spacing', '--line'):
       continue
     old = json.loads((Path(earlier) / 'private/register.json').read_bytes())
     excluded.update(item['sha256'] for item in old['register'].values())
@@ -205,8 +212,9 @@ def main(folder):
   for f, image in images.items():
     if digest(image) != register[f]['sha256']:
       (root / 'private' / Path(f).name).write_bytes(image)
-  spacing = '--spacing' in sys.argv
-  result = decide(images, spacing)
+  line = '--line' in sys.argv
+  spacing = line or '--spacing' in sys.argv
+  result = decide(images, spacing, line)
   lock = freeze(
     root, receipt, {f: dict(choice=answer['choice'], free=None) for f, answer in result.items()}
   )
@@ -219,7 +227,8 @@ def main(folder):
     development=tape['dev'],
     seconds=3,
     spacing=spacing,
-    **method(spacing),
+    line=line,
+    **method(spacing, line),
   )
   (root / 'ratings.json.gz').write_bytes(gzip.compress(canonical(result), mtime=0))
   (root / 'verdict.json').write_bytes(canonical(verdict))

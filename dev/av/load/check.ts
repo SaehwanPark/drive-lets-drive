@@ -67,7 +67,7 @@ export function inject() {
   };
 }
 
-export function inspect(car: BuiltVehicleMeshes) {
+export function inspect(car: BuiltVehicleMeshes, ownership: 'borrowed' | 'whole' = 'borrowed') {
   const body = car.bodyTiltGroup.getObjectByName('Body');
   ensure(body && !car.plateMesh.visible, 'Exclusive body');
   const pieces = new Set<THREE.Material | THREE.BufferGeometry | THREE.Texture>();
@@ -125,13 +125,20 @@ export function inspect(car: BuiltVehicleMeshes) {
   const owned = new Set([...pieces, ...maps]);
   let disposed = 0,
     released = 0;
-  const onRelease = () => released++;
+  const leases = new Set<THREE.Material>();
+  function onRelease(event: { target: THREE.Material }) {
+    released++;
+    leases.add(event.target);
+  }
   for (const m of borrowed) m.addEventListener('dispose', onRelease);
   for (const obj of owned) obj.addEventListener('dispose', () => disposed++);
   return () => {
     for (const m of borrowed) m.removeEventListener('dispose', onRelease);
+    // An opponent owns the entire rig, including its live signals. A
+    // driver swaps attachments on a persistent rig and keeps those seven.
+    const expected = ownership === 'whole' ? borrowed.length : 0;
     ensure(
-      disposed === owned.size && released === 0,
+      disposed === owned.size && released === expected && leases.size === expected,
       'Owned disposal ' + [owned.size, disposed, released],
     );
     ensure(
