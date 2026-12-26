@@ -1,3 +1,6 @@
+import { carId } from '../shared/fleet';
+import { MediaSlot, authoredBody } from '../shared/vehicle-media';
+import type { FieldLight, OpponentModel } from './opponent-model';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { VehicleSnapshot } from '../shared/types';
@@ -39,8 +42,22 @@ export class CircuitOpponent {
   private readonly lamps?: HarunaLamps;
   private readonly braking = uniform(0);
   private close = true;
+  private readonly media = new MediaSlot<OpponentModel>();
+  load(scene: THREE.Scene, light: FieldLight) {
+    const id = carId(this.car.spec);
+    const source = authoredBody(id);
+    if (!source) return;
+    void this.media.replace(async (signal) => {
+      const { prepareOpponent } = await import('./opponent-model');
+      signal.throwIfAborted();
+      return prepareOpponent(scene, this.car, this.color, id, source, light, signal);
+    });
+  }
+  retry() {
+    this.media.retry();
+  }
   get wheelDetail() {
-    return !this.chassis.visible ? 0 : this.close ? 2 : 1;
+    return this.media.current || !this.chassis.visible ? 0 : this.close ? 2 : 1;
   }
   private readonly q = new THREE.Quaternion();
   private readonly end = new THREE.Vector3();
@@ -48,7 +65,7 @@ export class CircuitOpponent {
     scene: THREE.Scene,
     readonly car: RivalView,
     parts: Coachwork,
-    color: number,
+    private readonly color: number,
     night = false,
   ) {
     const pieces = [
@@ -109,6 +126,9 @@ export class CircuitOpponent {
     playerS = 0,
     glow = 0,
     rear?: RearReflection,
+    headlight = 0,
+    lights = false,
+    dt = 0,
   ) {
     const { state: v, spec } = this.car,
       root = this.chassis;
@@ -119,6 +139,9 @@ export class CircuitOpponent {
     root.position.set(last.x, last.y, last.z).lerp(this.end.set(p.x, p.y, p.z), alpha);
     const distance = root.position.distanceTo(player);
     root.visible = distance < 500;
+    const model = this.media.current;
+    if (model) model.group.visible = root.visible;
+    this.shell.visible = !model;
     if (!root.visible) {
       if (this.lamps) this.lamps.beam.intensity = 0;
       rear?.clear();
@@ -126,6 +149,11 @@ export class CircuitOpponent {
     }
     root.quaternion.set(a.x, a.y, a.z, a.w).slerp(this.q.set(b.x, b.y, b.z, b.w), alpha);
     this.lamps?.update(this.car, root, distance, playerS, glow, rear);
+    if (model) {
+      model.update(root, glow, headlight, lights, dt);
+      shadows.add(root, this.car, distance);
+      return;
+    }
     this.braking.value = v.brakingLightsOn ? 2.8 : 0.28;
     if (distance > 90) this.close = false;
     else if (distance < 78) this.close = true;
@@ -146,6 +174,7 @@ export class CircuitOpponent {
     shadows.add(root, this.car, distance);
   }
   dispose() {
+    this.media.dispose();
     this.lamps?.dispose();
     this.chassis.removeFromParent();
     this.shell.geometry.dispose();

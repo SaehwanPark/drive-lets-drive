@@ -1,0 +1,29 @@
+import { session } from '../cars/browser';
+import type { recovery } from './recovery';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+const root = process.argv[2];
+assert(root);
+await session('finish-fault', async (open) => {
+  for (const gl of [false, true])
+    for (const id of ['r32', 'nsx'] as const) {
+      const page = await open(gl);
+      const { info, photos } = await page.evaluate(
+        async ({ src, id }): ReturnType<typeof recovery> => (await import(src)).recovery(id),
+        { src: '/dev/av/finish/recovery.ts', id },
+      );
+      const dir = root + '/' + (gl ? 'gl' : 'gpu') + '/' + id;
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(dir + '/info.json', JSON.stringify(info, null, 2) + '\n');
+      for (const [name, data] of Object.entries(photos))
+        writeFileSync(dir + '/' + name + '.jpg', Buffer.from(data, 'base64'));
+      console.log(
+        dir,
+        info.spacing,
+        info.released.disposed,
+        Math.max(...info.gap.map(Math.abs)),
+        Math.max(...info.gap1.map(Math.abs)),
+      );
+      await page.close();
+    }
+});
