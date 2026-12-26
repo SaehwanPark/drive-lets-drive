@@ -98,6 +98,7 @@ export interface MountainSpec {
   readonly version: number;
   readonly physics: number;
   readonly engine: 'boxer4' | 'inline4' | 'inline6' | 'v6';
+  readonly induction: 'natural' | 'turbo' | 'twin-turbo';
   readonly position: 'front' | 'mid';
   readonly driven: 'all' | 'rear';
   readonly cylinders: 4 | 6;

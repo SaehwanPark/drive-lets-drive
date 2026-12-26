@@ -1,0 +1,56 @@
+import type { MountainSpec } from '../../shared/types';
+import type { MotorControls, CombustionVoice } from './controls';
+
+// Registration belongs to the context. A retry after an HTTP failure must
+// also escape the worklet's cached failed module for that URL.
+const pending = new WeakMap<BaseAudioContext, Promise<void>>();
+const attempts = new WeakMap<BaseAudioContext, number>();
+
+async function load(ctx: BaseAudioContext) {
+  const { default: href } = await import('./pulse-processor.ts?worker&url');
+  const url = new URL(href, document.baseURI);
+  const retry = attempts.get(ctx) ?? 0;
+  if (retry) url.searchParams.set('attempt', String(retry));
+  await ctx.audioWorklet.addModule(url.href);
+}
+
+export function registerMotor(ctx: BaseAudioContext) {
+  const cached = pending.get(ctx);
+  if (cached) return cached;
+  const task = load(ctx).catch((error: unknown) => {
+    pending.delete(ctx);
+    attempts.set(ctx, (attempts.get(ctx) ?? 0) + 1);
+    throw error;
+  });
+  pending.set(ctx, task);
+  return task;
+}
+
+export class Pulse implements CombustionVoice {
+  private readonly node;
+  private readonly rpm;
+  private readonly load;
+  constructor(ctx: BaseAudioContext, output: AudioNode, spec: MountainSpec, failed: () => void) {
+    const node = (this.node = new AudioWorkletNode(ctx, 'drive-pulses', {
+      numberOfInputs: 0,
+      numberOfOutputs: 1,
+      outputChannelCount: [1],
+      processorOptions: { cylinders: spec.cylinders },
+    }));
+    const parameters = new Map<string, AudioParam>();
+    node.parameters.forEach((value, key) => parameters.set(key, value));
+    this.rpm = parameters.get('rpm')!;
+    this.load = parameters.get('load')!;
+    node.onprocessorerror = failed;
+    node.connect(output);
+  }
+  update(c: MotorControls, now: number) {
+    this.rpm.setValueAtTime(c.rpm, now);
+    this.load.setValueAtTime(c.load, now);
+  }
+  dispose() {
+    this.node.onprocessorerror = null;
+    this.node.port.postMessage(null);
+    this.node.disconnect();
+  }
+}

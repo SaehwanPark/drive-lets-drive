@@ -728,6 +728,24 @@
       "lazy": false
     },
     {
+      "path": "src/audio/motor/combustion.ts",
+      "purpose": "Four-stroke pressure, induction, valve and overrun synthesis",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/audio/motor/harmonics.ts",
+      "purpose": "Crank-synchronous periodic waves for startup and unavailable modules",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": false,
+      "lazy": false
+    },
+    {
       "path": "src/audio/traffic-sound.ts",
       "purpose": "Three spatial vehicle engines and a stereo traffic bed",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",

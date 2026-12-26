@@ -1,13 +1,15 @@
 import { chromium, type Page, type JSHandle } from 'playwright';
-import { createServer } from 'vite';
+import { createServer, type PluginOption } from 'vite';
 import { type CarId } from '../../../src/shared/fleet';
 import type { road } from './road';
 
 export async function session(
   cache: string,
   work: (open: (gl?: boolean) => Promise<Page>) => Promise<void>,
+  plugins: PluginOption[] = [],
 ) {
   const server = await createServer({
+    plugins,
     cacheDir: 'node_modules/.vite-' + cache,
     logLevel: 'error',
     optimizeDeps: { entries: ['dev/av/cars/road.ts', 'dev/av/cars/studio.ts'] },

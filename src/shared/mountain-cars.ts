@@ -220,6 +220,7 @@ function build(id: MountainModel): VehiclePreset {
     version: s.version,
     physics: 5,
     engine: s.engine,
+    induction: id === 'r32' ? 'twin-turbo' : id === 'evo6' || id === 'gc8' ? 'turbo' : 'natural',
     position: s.position,
     driven: s.driven,
     cylinders: s.engine === 'inline6' || s.engine === 'v6' ? 6 : 4,
