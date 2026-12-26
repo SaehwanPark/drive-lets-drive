@@ -1,8 +1,11 @@
+import { Installation } from './motor/installation';
+import { hasSix } from './motor/anchors';
+import type { DriveView } from '../shared/drive-view';
 import type { Legend } from '../shared/circuit/legends';
 import { isSkidding } from '../shared/tire-feedback';
 import { clamp, clamp01 } from '../shared/math';
 import { SURFACES } from '../shared/surfaces';
-import type { VehicleSnapshot } from '../shared/types';
+import type { MountainSpec, VehicleSnapshot } from '../shared/types';
 
 const tau = 2 * Math.PI;
 const sampleRate = 24000;
@@ -93,6 +96,7 @@ function rotor(ctx: BaseAudioContext, out: AudioNode, order: number) {
   return loop(ctx, buffer, out);
 }
 export class DriveSound {
+  readonly installation?: Installation;
   private readonly bands;
   private readonly motor;
   private readonly hybrid;
@@ -105,7 +109,14 @@ export class DriveSound {
   private phase = 0;
   private time = 0;
 
-  constructor(ctx: BaseAudioContext, drive: AudioNode, road: AudioNode, model?: Legend) {
+  constructor(
+    ctx: BaseAudioContext,
+    drive: AudioNode,
+    road: AudioNode,
+    model?: Legend,
+    spec?: MountainSpec,
+  ) {
+    if (hasSix(spec)) this.installation = new Installation(ctx, drive, spec);
     const motorFilter = ctx.createBiquadFilter();
     motorFilter.type = 'lowpass';
     motorFilter.frequency.value = 380;
@@ -119,7 +130,7 @@ export class DriveSound {
         turbo: rotor(ctx, drive, 8),
       };
     this.motor =
-      model === 'idr'
+      model === 'idr' || this.installation
         ? []
         : this.bands.map((hz, i) =>
             loop(
@@ -143,7 +154,14 @@ export class DriveSound {
     this.pan.connect(road);
     this.rumble = roadBand(ctx, noise, this.pan, 1.31, 1.83);
   }
-  update(v: Readonly<VehicleSnapshot>, now: number, sampledTyre = false) {
+  update(
+    v: Readonly<VehicleSnapshot>,
+    now: number,
+    sampledTyre = false,
+    view: DriveView = 'chase',
+    back = false,
+  ) {
+    this.installation?.local(v, now, view, back);
     const e = v.track?.electric;
     if (e && this.electric) {
       const { field, inverter, recovery, wind } = this.electric;

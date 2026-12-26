@@ -1,6 +1,6 @@
 import type { DistrictTag } from './road-graph';
 import type { UpgradeLoadout } from './upgrades';
-import type { SurfaceTag, VehicleId, Vec3 } from './types';
+import type { SurfaceTag, VehicleId, VehicleSnapshot, Vec3 } from './types';
 
 export const MAX_NPC_SLOTS = 48;
 export const CURB_STOP_MAX_SPEED_KMH = 30;
@@ -175,6 +175,10 @@ export interface TrafficSummarySnapshot {
 export interface NpcRenderBuffer {
   /** Circuit opponents have individual engines. Zero for a pure EV. */
   readonly firingHz?: Float32Array;
+  /** Same packed order as position. Each rig owns and refreshes its read-only snapshot. */
+  readonly powertrains?: readonly Readonly<
+    Pick<VehicleSnapshot, 'mountain' | 'gear' | 'simTimeSec' | 'engineLoad' | 'engineRpm'>
+  >[];
   readonly capacity: number;
   count: number;
   readonly id: Uint16Array;

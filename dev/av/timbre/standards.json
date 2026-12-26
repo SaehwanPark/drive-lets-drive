@@ -1,0 +1,20 @@
+{
+  "ff_compact": [4, 1595, "line", "front", "air", 7800],
+  "ff_exec": [4, 2354, "line", "front", "air", 6800],
+  "fr_coupe": [4, 1998, "line", "front", "single", 6400],
+  "fr_grand": [6, 2997, "line", "front", "sequential", 5600],
+  "awd_hatch": [4, 1984, "line", "front", "single", 5500],
+  "awd_rally": [4, 1994, "flat", "front", "single", 6400],
+  "rr_targa": [6, 3800, "flat", "rear", "air", 7400],
+  "rr_classic": [6, 3600, "flat", "rear", "fan", 6100],
+  "gc8": [4, 1994, "flat", "front", "single", 6500],
+  "evo6": [4, 1997, "line", "front", "single", 6500],
+  "r32": [6, 2568, "line", "front", "parallel", 6800],
+  "ae86": [4, 1587, "line", "front", "air", 6600],
+  "nsx": [6, 2977, "vee", "mid", "air", 7300],
+  "gt2": [6, 3800, "flat", "rear", "parallel", 7000],
+  "gt3": [6, 3996, "flat", "rear", "air", 8500],
+  "idr": [0, 0, "motor", "axles", "electric", 0],
+  "one": [6, 1600, "vee", "mid", "assisted", 9000],
+  "evo": [4, 2000, "vee", "mid", "assisted", 9000]
+}

@@ -737,6 +737,15 @@
       "lazy": true
     },
     {
+      "path": "src/audio/motor/six.ts",
+      "purpose": "Inline-six twin turbo and mid-engine V6 intake and exhaust modes",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "src/audio/motor/harmonics.ts",
       "purpose": "Crank-synchronous periodic waves for startup and unavailable modules",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",

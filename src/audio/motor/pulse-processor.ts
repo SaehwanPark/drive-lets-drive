@@ -1,3 +1,4 @@
+import { Modes } from './six';
 import { Combustion } from './combustion';
 
 // The DOM library types the main-thread node only.
@@ -12,13 +13,18 @@ class PulseProcessor extends AudioWorkletProcessor {
     return [
       { name: 'rpm', defaultValue: 850, automationRate: 'k-rate' },
       { name: 'load', defaultValue: 0, automationRate: 'k-rate' },
+      { name: 'charge', defaultValue: 0, automationRate: 'k-rate' },
+      { name: 'relief', defaultValue: 0, automationRate: 'k-rate' },
     ];
   }
   private readonly motor;
+  private readonly six;
   private active = true;
-  constructor(options: { processorOptions: { cylinders: number } }) {
+  constructor(options: { processorOptions: { cylinders: number; mid?: boolean } }) {
     super();
-    this.motor = new Combustion(sampleRate, options.processorOptions.cylinders);
+    const { mid, cylinders } = options.processorOptions;
+    if (mid === undefined) this.motor = new Combustion(sampleRate, cylinders);
+    else this.six = new Modes(sampleRate, mid);
     this.port.onmessage = () => {
       this.active = false;
     };
@@ -32,7 +38,16 @@ class PulseProcessor extends AudioWorkletProcessor {
     const dst = outputs[0]![0]!;
     const rpm = params.rpm![0]!,
       load = params.load![0]!;
-    for (let i = 0; i < dst.length; i++) dst[i] = this.motor.sample(rpm, load);
+    if (this.six) {
+      const tail = outputs[0]![1]!;
+      const charge = params.charge![0]!,
+        relief = params.relief![0]!;
+      for (let i = 0; i < dst.length; i++) {
+        this.six.sample(rpm, load, charge, relief);
+        dst[i] = this.six.engine;
+        tail[i] = this.six.exhaust;
+      }
+    } else for (let i = 0; i < dst.length; i++) dst[i] = this.motor!.sample(rpm, load);
     return true;
   }
 }

@@ -1,0 +1,82 @@
+import { clamp, yawFromQuat } from '../../shared/math';
+import type { DriveView } from '../../shared/drive-view';
+import type { VehicleSnapshot, MountainSpec } from '../../shared/types';
+import type { NpcRenderBuffer } from '../../shared/phase2-types';
+import { EngineAnchors } from './anchors';
+import { StrokeEngine } from './engine';
+import { Partition } from './partition';
+
+export class Installation {
+  readonly source;
+  private readonly block;
+  private readonly tail;
+  private readonly anchors;
+  private audible = false;
+  constructor(ctx: BaseAudioContext, output: AudioNode, spec: MountainSpec) {
+    this.block = new Partition(ctx, output);
+    this.tail = new Partition(ctx, output);
+    this.anchors = new EngineAnchors(spec);
+    this.source = new StrokeEngine(ctx, this.block.input, spec, this.tail.input);
+    void this.source.prepare();
+  }
+  local(v: Readonly<VehicleSnapshot>, now: number, view: DriveView, back: boolean) {
+    const cabin = view === 'cockpit';
+    this.anchors.locate(view, v.mountain, back ? Math.PI : v.freelookYaw);
+    this.pan(
+      cabin ? 1.64 : view === 'hood' ? 1.4 : 6.82,
+      cabin ? 2.4 : view === 'hood' ? 2.7 : 5.3,
+      cabin,
+      now,
+    );
+    this.source.update(v, now);
+  }
+  private pan(block: number, tail: number, cabin: boolean, now: number) {
+    const p = this.anchors;
+    this.block.move(p.x, p.z, block, cabin, false, now);
+    this.tail.move(p.endX, p.endZ, tail, cabin, true, now);
+  }
+  rival(
+    v: Readonly<VehicleSnapshot>,
+    now: number,
+    view: DriveView,
+    back: boolean,
+    cars: Readonly<NpcRenderBuffer> | undefined,
+    index: number,
+  ) {
+    const other = cars?.powertrains?.[index];
+    if (!cars || !other || index >= cars.count) {
+      if (this.audible) this.pan(0, 0, false, now);
+      this.audible = false;
+      return;
+    }
+    this.audible = true;
+    const yaw = yawFromQuat(v.rotation),
+      sin = Math.sin(yaw),
+      cos = Math.cos(yaw);
+    const target = cars.yawRad[index]!;
+    const x = cars.posX[index]! - v.position.x,
+      z = cars.posZ[index]! - v.position.z;
+    this.anchors.locate(
+      view,
+      v.mountain,
+      back ? Math.PI : v.freelookYaw,
+      x * cos - z * sin,
+      x * sin + z * cos,
+      target - yaw,
+    );
+    const d = Math.max(1, Math.hypot(x, z)),
+      speed = cars.speedMs[index]!;
+    const closing =
+      ((v.linearVelocity.x + speed * Math.sin(target)) * x +
+        (v.linearVelocity.z + speed * Math.cos(target)) * z) /
+      d;
+    const volume = (view === 'cockpit' ? 1.78 : 2.4) * clamp((66 - d) / 22, 0, 1);
+    this.pan(volume, volume, false, now);
+    this.source.update(other, now, clamp(1 + closing / 343, 0.82, 1.23));
+  }
+  dispose() {
+    this.source.dispose();
+    this.block.dispose();
+    this.tail.dispose();
+  }
+}

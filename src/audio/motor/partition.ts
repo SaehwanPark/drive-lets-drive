@@ -1,0 +1,33 @@
+// A closed bulkhead absorbs the tail while the driver's head remains
+// within the near field of the block.
+export class Partition {
+  readonly input;
+  private readonly pan;
+  private readonly frequency;
+  constructor(ctx: BaseAudioContext, out: AudioNode) {
+    this.input = ctx.createGain();
+    this.input.gain.value = 0;
+    const low = ctx.createBiquadFilter();
+    low.type = 'lowpass';
+    low.Q.value = -1;
+    const stereo = ctx.createStereoPanner();
+    this.input.connect(low).connect(stereo).connect(out);
+    this.pan = stereo.pan;
+    this.frequency = low.frequency;
+  }
+  move(x: number, z: number, volume: number, cabin: boolean, tail: boolean, now: number) {
+    const d = Math.sqrt(x * x + z * z + 0.41);
+    const loss = cabin ? (tail ? 0.145 : z > 0 ? 1.36 : 1.21) : 1;
+    const aperture = cabin ? d + 0.31 : d;
+    this.input.gain.setTargetAtTime((loss * volume) / (d + 0.5), now, 0.021);
+    this.pan.setTargetAtTime(x / aperture, now, 0.014);
+    this.frequency.setTargetAtTime(
+      (cabin ? (tail ? 1130 : z > 0 ? 6460 : 4720) : 12400) / (1 + d * 0.017),
+      now,
+      0.026,
+    );
+  }
+  dispose() {
+    this.input.disconnect();
+  }
+}

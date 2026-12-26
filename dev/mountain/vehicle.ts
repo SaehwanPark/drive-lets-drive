@@ -6,14 +6,24 @@ import { mountainModels, mountainPreset } from '../../src/shared/mountain-cars';
 
 declare global {
   interface Window {
-    sampleEngine: () => { state: AudioContextState; rms: number; rates: number[] };
+    sampleEngine: () => {
+      state: AudioContextState;
+      rms: number;
+      rates: number[];
+      motor: Record<string, number>;
+    };
   }
 }
-const ids = process.argv.slice(2).map((x) => {
-  const id = mountainModels.find((model) => model === x);
-  if (!id) throw Error('Unknown vehicle ' + x);
-  return id;
-});
+// The original combined check remains the default release regression.
+const audioOnly = process.argv.includes('--audio');
+const ids = process.argv
+  .slice(2)
+  .filter((x) => x !== '--audio')
+  .map((x) => {
+    const id = mountainModels.find((model) => model === x);
+    if (!id) throw Error('Unknown vehicle ' + x);
+    return id;
+  });
 assert(ids.length);
 const { page, errors, url, close } = await lab(false, true);
 try {
@@ -24,7 +34,15 @@ try {
       JSON.stringify({ muted: false, mix: { radio: 0, traffic: 0, guidance: 0 } }),
     );
     const Base = window.AudioContext;
-    // Observe the real game mixer and existing one-second engine buffers.
+    // Observe both the loop mixer and each context's actual worklet controls.
+    const active = new WeakMap<BaseAudioContext, AudioWorkletNode>();
+    const Pulse = window.AudioWorkletNode;
+    window.AudioWorkletNode = class extends Pulse {
+      constructor(ctx: BaseAudioContext, name: string, opts?: AudioWorkletNodeOptions) {
+        super(ctx, name, opts);
+        if (name === 'drive-pulses') active.set(ctx, this);
+      }
+    };
     window.AudioContext = class extends Base {
       sources: AudioBufferSourceNode[] = [];
       constructor(opts?: AudioContextOptions) {
@@ -45,7 +63,11 @@ try {
             // The traffic layer shares one buffer across all voices.
             .filter((x, _, all) => all.filter((y) => y.buffer === x.buffer).length === 1)
             .map((x) => x.playbackRate.value);
-          return { state: this.state, rms, rates };
+          const motor: Record<string, number> = {};
+          active.get(this)?.parameters.forEach((v, k) => {
+            motor[k] = v.value;
+          });
+          return { state: this.state, rms, rates, motor };
         };
       }
       override createBufferSource() {
@@ -93,7 +115,8 @@ try {
     const decel = await read();
     await page.keyboard.up('s');
     for (const { view: v, sound: a, hud } of [accel, decel]) {
-      const hz = a.rates[2]! * 156,
+      const fitted = id === 'r32' || id === 'nsx';
+      const hz = fitted ? (a.motor.rpm! * spec.cylinders) / 120 : a.rates[2]! * 156,
         expected = (v.rpm * spec.cylinders) / 120;
       const offset = Math.max(
         ...v.mounts.map((m) => Math.max(Math.abs(m.ground), Math.abs(m.x), Math.abs(m.z))),
@@ -109,17 +132,25 @@ try {
         a.rms.toFixed(4),
         offset.toFixed(5),
         v.guide,
-        v.calls,
+        audioOnly ? a.motor : v.calls,
       );
       assert.equal(v.id, id);
-      assert(v.body >= 7 && v.wheels === 4 && offset < 0.013 && v.calls > 0 && v.calls <= 100);
+      assert(v.body >= 7 && v.wheels === 4 && offset < 0.013);
+      if (!audioOnly) assert(v.calls > 0 && v.calls <= 100);
       assert(accel.view.guide && hud?.toLowerCase().includes('rpm') && hud.includes('km/h'));
       assert(
         a.state === 'running' &&
           a.rms > 0.0001 &&
-          a.rates.length === 4 &&
+          a.rates.length === (fitted ? 0 : 4) &&
           Math.abs(hz / expected - 1) < 0.14,
       );
+    }
+    if (id === 'r32' || id === 'nsx') {
+      assert(accel.sound.motor.load! > 0.5 && decel.sound.motor.load! < 0.1);
+      if (id === 'nsx') {
+        assert.equal(accel.sound.motor.charge, 0);
+        assert.equal(decel.sound.motor.relief, 0);
+      } else assert(accel.sound.motor.charge! > decel.sound.motor.charge!);
     }
     assert(accel.view.load > 0.5 && decel.view.load < 0.1 && decel.view.gear >= 2);
     await page.keyboard.press('Escape');

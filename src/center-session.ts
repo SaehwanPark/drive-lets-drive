@@ -35,7 +35,12 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   restoreView(renderer, settings.language, hooks.initialHood);
   const scene =
     hooks.competitionVolume !== undefined ? 'contest' : sim.layout.circuit ? 'circuit' : 'city';
-  const audio = new ProceduralAudioEngine(sim.getPreset().track?.model, scene);
+  const audio = new ProceduralAudioEngine(
+    sim.getPreset().track?.model,
+    scene,
+    sim.getPreset().mountain,
+    hooks.competitors,
+  );
   function setMusicVolume(radio: number) {
     audio.setMix({ ...settings.mix, radio });
   }
@@ -160,7 +165,13 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
         count,
         city,
       );
-      audio.update(snap, still, hooks.competitors ?? city?.npcs);
+      audio.update(
+        snap,
+        still,
+        hooks.competitors ?? city?.npcs,
+        renderer.view.mode,
+        renderer.view.rear,
+      );
       if (still || refresh || now - lastHUD >= 50) {
         lastHUD = now;
         hooks.draw(paused);
