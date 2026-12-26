@@ -93,7 +93,8 @@ export async function road(
       Number(v.brakingLightsOn),
     ]);
   }
-  function drive(ticks: number, stop = false, steer = 0) {
+  function drive(ticks: number, stop = false, steer = 0, throttle = 1) {
+    gas.throttle = throttle;
     const pedal = stop ? brake : gas;
     pedal.steer = steer;
     for (let i = 0; i < ticks; i += 2) {
