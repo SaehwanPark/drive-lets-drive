@@ -31,3 +31,49 @@
 홈과 명암 방향 모두 윙 아래에서 작은 거짓 쌍이 잡혀 기각했다. 다음은 차종에 관계없이 좌우 등화가 같은 높이 띠에 있다는 가정과, 연속된 짙은 바탕에서 밝은 면으로 급격하게 바뀌는 경계를 따라간다는 가정이다. 2개 이상의 정상 렌즈가 있는 R32의 네 원을 합치거나 기존 쿠페를 두 차 중 하나로 인식하면 탈락이다.
 
 6399436의 두 번째 새 표본은 R32 10/10, NSX 9/10·추적 3/4였다. 낮 한 장의 오답은 18종 표준의 S15다. 이 차량과 Broad St Coupe가 같은 저장 ID를 쓰므로 종합에서 제외한다. 보조등과의 간격이 차폭의 3.5% 이내여서 너비·간격 점수가 비활성화된 후보였다. 수정안 하나는 이때만 가로 띠를 다시 검사한다. 다른 안은 보조등 위치를 기준으로 그 아래 좌우에 동시 발생한 밝은 영역을 찾는다. 두 안 모두 오인 0, 이전 쌍을 놓치지 않는 것, 작은 오검출·과검출 순으로 본다. 기존 점수·표준은 유지한다.
+
+## 채택과 AI 비교
+
+게임 소스 `6399436`, 선택 화면과 증거 `00a9c37`이다. 게임은 두 차의 Blender 원본과 120Hz 물리·고스트·저장 ID를 그대로 사용한다. [소재](../src/renderer/coach-materials.ts)에서 틈의 고무, 무광 대시보드, 가죽, 렌즈 테두리, 상도와 유리의 거칠기·반사율·그늘을 분리한다. [상대차](../src/renderer/opponent-model.ts)는 독립 리그, 플레이어와 같은 하늘·노면·등화 입력을 받는다. 일반 서킷에서는 대회색, 산길 이종 대결에서는 순정색이다. 64B의 실험용 차체는 기존 적용 범위를 지킨다.
+
+[63A의 참조표](av-baseline.md#실제-화면에서-볼-두-축)와 [URL 순서](../dev/av/references.json)를 쓴다. U0·U1은 PC 레이스, U7은 인물과 정보가 겹치는 공식 화면이다. F2·F3·F6은 PC 야간 도심 두 대·숲 속 추적·벚꽃길 뒤 사선이다. 외부 비교본은 재배포하지 않는다. 각 표의 순서는 첫 안의 익명 위치다. 역순에서도 같은 안을 골랐다.
+
+| 단계 · 근거 | 첫 순서와 역순 | 선택과 반례 |
+| --- | --- | --- |
+| [설계](data/av/66c/design/comparison.json) · 036bdb7 | YYXX / XXYY | [소재별 경계](data/av/66c/design/matte/r32/late_night/inside.jpg)를 채택했다. U7처럼 계기와 전방 신호의 시선 중심은 동등, U0에서 서로 겹친 뒤쪽 주체보다 유리 밖 상대의 양끝을 나눠 읽는 범위 우세다. 유리와 지붕의 경계·방향은 F6과 동등하다. |
+| [장착](data/av/66c/implementation/comparison.json) · b65b3bf | XXX / YYY | 접지와 뒤 범퍼의 포화로 두 안을 기각했다. U0·F2의 주체 경계에 미달했다. |
+| [접지·조명](data/av/66c/correction/comparison.json) · 4bb3e1d | YXY / XYX | 첫 접촉이 없는 틱 0·1에서 노면 삼각형까지 계산하는 리그와 최대 채널에 맞춘 압축을 택했다. 강한 빛을 빼는 안은 제동 직전 심야 흰 영역 99·340픽셀과 틱 8의 타이어 오차 4.8mm가 남았다. U0보다 겹침에서 주체 경계 우세, U1 시선·F6 하부 분리·F2 진행 방향 동등이다. |
+| [역방향 반사](data/av/66c/integration/comparison.json) · 0df4102 | YYXY / XXYX | 비스듬한 광택은 옆유리에서 강했다. 붉은 차체에 제동등이 묻히지 않는 두 번째 안의 짙은 홈과 테두리를 채택했다. U0보다 두 번째 주체 분리 우세, U1 중심 시선·F2와 F6의 차체 방향과 경계 동등이다. |
+| [방향지시등](data/av/66c/signal/comparison.json) · bc8b58b | XXX / YYY | 원형등 사이 호박색 가이드의 4픽셀이 전조등에 반사됐다. 실제 신호를 연결해 소등 뒤 원래 값으로 복귀한다. 정면·측면을 따로 다루는 별도 렌즈보다 심야 반응이 2픽셀 넓었다. U0보다 양끝 피드백 분리 우세, U1 시선과 F2 등화 경계·F6 진행 방향 동등이다. |
+| [판독](data/av/66c/photometry/comparison.json) · [홈](data/av/66c/edge/comparison.json) · [수평](data/av/66c/line/comparison.json) · [간격](data/av/66c/separation/comparison.json) | X / Y · X / Y · X / Y · Y / X | 앞 두 조합은 범퍼나 윙까지 묶어 부적합했다. 마지막 가로 띠 재검색은 기존 두 차 추적 16장 모두 일치했다. 보조등 아래를 밝기만으로 제한하면 윙 반사가 남았다. U0보다 보조 신호와 좌우 주 신호를 동시에 분리하는 범위 우세, U1 시선과 F2·F3 진행 방향·주체 경계 동등이다. |
+| [선택](data/av/66c/select/comparison.json) · [최종](data/av/66c/gate/comparison.json) | XY / YX · YYXX / XXYY | 선택 화면에서 바퀴와 펜더 사이, 심야에서 두 차의 네 원과 긴 띠가 분리된다. U0 대비 상대의 외곽과 양쪽 신호 분리 우세, U7 중심 시선 동등이다. F2·F3의 진행로와 F6의 차체 하단 분리는 동등하다. |
+
+위 비교는 겹침과 시선 순서, 제동 표시의 화면 범위에 한정한다. 외부 스틸에서 깜빡임 속도나 취향을 추정하지 않는다. 촬영 첫 회에는 재시작 전후의 시야가 달라, 산길 대조는 재시작 직후의 같은 카메라·투영 행렬에서 다시 찍었다.
+
+## 통과 자료
+
+- [직선 16조건](data/av/66c/metrics.json)은 Chrome WebGPU·WebGPU→WebGL2, 1440×900, Sport, 시드 71, 60km/h, 10m, 역할 교대와 세 조도에 반대 방향 노을 4조건을 더했다. 틱 0·1·8에서 앞차의 신호는 끔·켬·끔, 중심 간격은 10·10·9.993m다. 제동을 요청한 것은 앞차뿐이다. 82×44 중앙 창에서 RGB가 모두 245 이상인 픽셀은 이전 일반 서킷 심야 516~704, 새 48장 전부 0이다. [NSX](data/av/66c/gate/gpu/r32/late_night/strip.png)와 [R32](data/av/66c/gate/gl/nsx/late_night/strip.png)의 신호만 바꾼 96개 좌우 렌즈 창은 각 75~111픽셀이 반응했고 빨강 중앙값의 최소 상승은 48이었다. [별도 5틱](data/av/66c/gate/pulse/r32/late_night/pulse.json)은 다시 그리기 전 프레임에서도 소등·제동을 교대로 확인했다. 두 경로와 이전 입력의 위치·변속 틱은 같다.
+- [하루나산](data/av/66c/faults/gpu/r32/info.json) 역방향 3075에서 두 점 간격 11.9993m다. 네 타이어의 틱 0·1 오차가 0.001mm 미만이다. 다른 GLB와 잘린 파일로 대체 상태를 거쳐 재시작으로 복귀했다. 낮과 심야에서 팝업 0↔0.47rad, 운전자와 상대의 재질·번호판 분리, 대체 바퀴 중복 없음, 장면 폐기 뒤 늦은 응답 무효를 직접 확인했다. 임대 재질 7개는 리그 전체를 버릴 때만 해제한다. [기존 로더](data/av/66c/load/gpu.json)는 양쪽 각 11경로·28회 고장과 복귀를 재확인했다.
+- [R32](data/av/66c/holdout/r32/blind/verdict.json)와 [NSX](data/av/66c/holdout/nsx/blind/verdict.json) 모두 18종 중 **V 10/10, 추적 4/4**다. 각 176개 선행 해시를 제외했다. 가림·실루엣도 각각 2/2다. R32는 가린 쪽 1.86 이하, 다음 Supra 5.30 이상이었다. NSX는 실루엣만으로도 1.60 이하, 다음 Supra 4.98 이상이었다. 전고와 축간거리를 함께 본다. NSX 낮 추적의 2위 S15와 가장 가까운 점수 차는 1.03이다.
+- **세 차 상호 대조 18/18**. [별도 판정](data/av/66c/trio/answers.json)은 실제 64B 쿠페를 포함한 각 차의 좌우 정측면·뒤 사선·후면 2장씩을 5mm/px, 번호판 가림, 공통 회색으로 제시했다. 순서와 후보를 뒤집은 독립 프로세스가 접지 폭·축거·전고를 대조했다. 기존 쿠페의 기준은 1.84.1 기획 축거 2700mm와 윤거 1620mm다. 고정 배율이라 일반 도로에서의 성공률은 아니다. 예전 쿠페가 순정 S15와 다르며 18종 실차 검색에서는 여전히 Targa로 오인하는 반례를 보존한다. V 추적은 모두 제동 중이다. 자유 응답·구매자 선호·소리 S는 이 단계에서 측정하지 않았다.
+- 관련 타입과 ESLint, 단위 18건, 선택 이미지 재생성·바이트 대조 통과. 빌드 생성 뒤 기존 배포 검사에서 전체 dist 22.59MiB로 상한 20MiB를 초과했다. 다른 경계 실패는 없었다. 배포 부적합으로 남기며 77에서 다시 판정한다.
+
+## 재현
+
+[검산기](../dev/av/finish/audit.py)는 Python 3.13, NumPy·SciPy·Pillow로 [410개 해시](data/av/66c/hashes.json), 양쪽 프레임, 3초 제시와 별도 판독을 다시 확인한다. 새로 찍을 때는 빈 폴더를 지정한다. 설계와 탈락 후보는 표의 커밋에서 같은 `render.ts`에 각각 `glaze matte before`, `rig bones legacy`, `shoulder bounce`, `foil casing`, `guide insert`를 넘긴다. 실제 배포 파일 검사와 별도다.
+
+```sh
+python3 -B dev/av/finish/audit.py docs/data/av/66c
+node --import tsx dev/av/finish/render.ts "$DRIVE_VIEWS_DIR/gate" gpu gl reverse reverse-gl signal signal-gl pulse pulse-gl
+python3 -B dev/av/finish/measure.py "$DRIVE_VIEWS_DIR/gate"
+node --import tsx dev/av/finish/faults.ts "$DRIVE_VIEWS_DIR/faults"
+node --import tsx dev/av/finish/three.ts "$DRIVE_VIEWS_DIR/trio"
+python3 -B dev/av/finish/trio.py "$DRIVE_VIEWS_DIR/trio"
+node --import tsx dev/av/identity/show.ts "$DRIVE_VIEWS_DIR/trio" --three
+for id in r32 nsx; do
+  out="$DRIVE_VIEWS_DIR/$id"
+  node --import tsx dev/av/identity/capture.ts "$id" "$out"
+  python3 -B dev/av/identity/judge.py "$out" --horizon $(find docs/data/av/66a docs/data/av/66b docs/data/av/66c -type d -name blind)
+  node --import tsx dev/av/identity/show.ts "$out/blind"
+done
+```
