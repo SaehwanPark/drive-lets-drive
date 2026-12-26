@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { mountainPreset } from '../../../src/shared/mountain-cars';
 import { MotorControls } from '../../../src/audio/motor/controls';
+import { Inertia, Collector } from './outlet';
 import { Duct } from './duct';
 import { Modes } from '../../../src/audio/motor/six';
 
@@ -11,7 +12,9 @@ for (const id of ['r32', 'nsx'] as const) {
   const { trace }: { trace: number[][] } = JSON.parse(
     readFileSync(join(root, 'base', id + '.json'), 'utf8'),
   );
-  for (const [name, Source] of Object.entries({ duct: Duct, modes: Modes })) {
+  for (const [name, Source] of Object.entries(
+    stage === 'outlet' ? { inertia: Inertia, collector: Collector } : { duct: Duct, modes: Modes },
+  )) {
     const dir = join(root, stage, name);
     mkdirSync(dir, { recursive: true });
     const mid = id === 'nsx';

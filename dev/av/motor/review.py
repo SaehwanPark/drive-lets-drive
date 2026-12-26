@@ -2,6 +2,7 @@
 the corresponding frame of the original road input."""
 
 from pathlib import Path
+import os
 import json, sys, wave
 import numpy as np
 
@@ -77,7 +78,7 @@ def process(root, stage, variant):
 def listen(folder, names):
   order = json.loads((folder / 'comparison.json').read_text())
   table = []
-  for idx, (car, case) in enumerate([('r32', 'shift'), ('nsx', 'pedal')]):
+  for idx, (car, case) in enumerate([('r32', 'shift'), ('r32' if os.getenv('DRIVE_SAME_CAR') else 'nsx', 'pedal')]):
     for side in ['xy', 'yx']:
       parts = []
       for i in order[idx][side]:

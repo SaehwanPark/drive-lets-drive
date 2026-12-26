@@ -13,6 +13,7 @@ const cases = fixtures.map(() => ({
   edge: (random() - 0.5) * 0.106,
   delay: random() * 6.28,
   phase: random(),
+  lead: 62 + 2 * randomInt(21),
 }));
 writeFileSync(join(root, 'variations.json'), JSON.stringify(cases));
 await session('timbre', async (open) => {
@@ -28,7 +29,7 @@ await session('timbre', async (open) => {
           b.play(id === 'pitch' ? 'r32' : id, k, variation, id === 'pitch'),
         { id, k, variation },
       );
-      const sound = Buffer.from(raw, 'base64').subarray(24000 * 8);
+      const sound = Buffer.from(raw, 'base64').subarray(variation.lead * 400 * 8);
       if (sound.length !== 144000 * 8) throw Error('duration');
       writeFileSync(join(root, id + '-' + k + '.pcm'), sound);
     }

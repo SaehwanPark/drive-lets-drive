@@ -67,6 +67,8 @@ if (names.length === 2)
     },
     {
       refs: [1, 6],
-      samples: names.map((n) => join(root, stage, n, 'nsx4.jpg')) as [string, string],
+      samples: names.map((n) =>
+        join(root, stage, n, process.env.DRIVE_SAME_CAR ? 'r324.jpg' : 'nsx4.jpg'),
+      ) as [string, string],
     },
   ]);

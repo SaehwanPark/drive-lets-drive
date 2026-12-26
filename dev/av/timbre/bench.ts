@@ -9,7 +9,7 @@ import { pcm, type Example } from '../motor/trace';
 import fixtures from './fixtures.json';
 
 type Program = [string, number, number, number, 'chase' | 'cockpit' | 'left' | 'right'];
-export type Variation = { drift: number; edge: number; delay: number; phase: number };
+export type Variation = { drift: number; edge: number; delay: number; phase: number; lead: number };
 
 export async function stand() {
   const sim = await HeadlessSimulation.create({
@@ -36,7 +36,7 @@ export async function stand() {
         freelookYaw: 0,
       };
       // Warm all signal paths, then crop exactly three seconds.
-      const ctx = new OfflineAudioContext(2, 48000 * 3.5, 48000);
+      const ctx = new OfflineAudioContext(2, (360 + variation.lead) * 400, 48000);
       const cars = { ...createNpcRenderBuffer(1), powertrains: [v], firingHz: new Float32Array(1) };
       cars.count = 1;
       const local =
@@ -54,9 +54,9 @@ export async function stand() {
       const control = pitch
         ? loop(ctx, motorSample(ctx, 120, 0.51), ctx.destination, variation.phase)
         : undefined;
-      for (let i = 0; i < 420; i += 2) {
+      for (let i = 0; i < 360 + variation.lead; i += 2) {
         const now = i / 120;
-        const t = now - 0.5;
+        const t = now - variation.lead / 120;
         const u = Math.max(0, t);
         const change = 1.45 + variation.edge;
         const shift = action === 'shift' && t >= change;
@@ -67,11 +67,13 @@ export async function stand() {
               ? b * 0.617 + 460 * (u - change)
               : a + ((b - a) * u) / change
             : a + ((b - a) * u) / 3;
+        if (t < -0.23)
+          v.engineRpm *= 1 + variation.drift + 0.02 * Math.sin(8 * t + variation.delay);
         if (!exact) v.engineRpm *= 1 + variation.drift + 0.003 * Math.sin(5 * t + variation.delay);
         v.gear = shift ? 3 : 2;
         v.engineLoad =
           action === 'lift' && t >= 0.9 + variation.edge && t < 1.82 + variation.edge ? 0 : pedal;
-        if (!exact && pedal < 1) v.engineLoad *= 1 + 0.052 * Math.sin(3 * t + variation.delay);
+        if (pedal < 1) v.engineLoad *= 1 + 0.052 * Math.sin(3 * t + variation.delay);
         v.simTimeSec = now;
         v.freelookYaw =
           view === 'cockpit'

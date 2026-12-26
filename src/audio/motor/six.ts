@@ -49,6 +49,17 @@ export class Modes {
     this.vent = new Resonance(rate, mid ? 1840 : 1520, 0.00068);
     this.bank = new Resonance(rate, mid ? 212 : 127, 0.0068);
   }
+  // Merge the two turbine outlets. The common pressure passes through
+  // while the shorter, alternating return loses level into the collector.
+
+  private last = 0;
+  private path = 0;
+  protected collector(common: number, split: number, rpm: number, _boost: number, dt: number) {
+    this.path += (split - this.path) * dt * 870;
+    this.last += (this.path - this.last) * dt * 870;
+    const open = Math.min(1, Math.max(0, (rpm - 2700) / 2600));
+    return common + split * (1 - 0.44 * open) + 0.19 * open * this.last;
+  }
   sample(speed: number, load: number, boost: number, vent: number) {
     const dt = this.inv;
     this.rpm += (speed - this.rpm) * dt * 180;
@@ -98,7 +109,15 @@ export class Modes {
     const half = Math.sin(angle * 0.5 + 0.3) + 0.26 * Math.sin(angle * 1.5);
     const rasp = coarse * (0.45 + 0.33 * Math.sin(angle)) * this.flow;
     const throb = amplitude * (0.5 * main + (this.mid ? 0.38 : 0.135) * half);
-    const ex = 0.43 * tail + (this.mid ? 0.25 : 0.076) * uneven + throb + rasp;
+    const ex = this.mid
+      ? 0.43 * tail + 0.25 * uneven + throb + rasp
+      : this.collector(
+          0.43 * tail + amplitude * 0.5 * main + rasp,
+          0.076 * uneven + amplitude * 0.135 * half,
+          this.rpm,
+          this.turbo,
+          dt,
+        );
     const muffled = Math.tanh(ex * (this.mid ? 1.19 : 1.38));
     this.mean += dt * 215 * (muffled - this.mean);
     this.exhaust = 0.217 * (muffled - this.mean);
