@@ -1,9 +1,29 @@
 import type { MountainSpec } from '../../shared/types';
 import type { MotorControls, CombustionVoice } from './controls';
 
-export async function registerMotor(ctx: BaseAudioContext) {
-  const { default: url } = await import('./pulse-processor.ts?worker&url');
-  await ctx.audioWorklet.addModule(url);
+// Registration belongs to the context. A retry after an HTTP failure must
+// also escape the worklet's cached failed module for that URL.
+const pending = new WeakMap<BaseAudioContext, Promise<void>>();
+const attempts = new WeakMap<BaseAudioContext, number>();
+
+async function load(ctx: BaseAudioContext) {
+  const { default: href } = await import('./pulse-processor.ts?worker&url');
+  const url = new URL(href, document.baseURI);
+  const retry = attempts.get(ctx) ?? 0;
+  if (retry) url.searchParams.set('attempt', String(retry));
+  await ctx.audioWorklet.addModule(url.href);
+}
+
+export function registerMotor(ctx: BaseAudioContext) {
+  const cached = pending.get(ctx);
+  if (cached) return cached;
+  const task = load(ctx).catch((error: unknown) => {
+    pending.delete(ctx);
+    attempts.set(ctx, (attempts.get(ctx) ?? 0) + 1);
+    throw error;
+  });
+  pending.set(ctx, task);
+  return task;
 }
 
 export class Pulse implements CombustionVoice {

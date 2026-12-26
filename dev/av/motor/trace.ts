@@ -10,7 +10,7 @@ export type Example = 'r32' | 'nsx';
 export async function pull(
   id: Example,
   read: (v: Readonly<VehicleSnapshot>) => void,
-  reserve = false,
+  reserve: boolean | 'check' = false,
 ) {
   const p = mountainPreset(id);
   const sim = await HeadlessSimulation.create({
@@ -30,17 +30,26 @@ export async function pull(
     const input = makeInput(1),
       v = sim.getSnapshot();
     for (let i = 0; i < 960; i++) {
-      input.throttle = reserve
-        ? i < 255
-          ? 0.71
-          : i < 536
-            ? 0.38
-            : i < 615
-              ? 0
-              : 0.84
-        : i < 638 || i >= 738
-          ? 1
-          : 0;
+      input.throttle =
+        reserve === 'check'
+          ? i < 318
+            ? 0.86
+            : i < 603
+              ? 0.61
+              : i < 754
+                ? 0.12
+                : 0.94
+          : reserve
+            ? i < 255
+              ? 0.71
+              : i < 536
+                ? 0.38
+                : i < 615
+                  ? 0
+                  : 0.84
+            : i < 638 || i >= 738
+              ? 1
+              : 0;
       sim.step(input);
       trace.push([
         v.tick,
