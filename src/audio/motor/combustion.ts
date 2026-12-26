@@ -1,7 +1,7 @@
 // Damped response to a unit pressure impulse. Use a pair of rotating states
 // so the gain is independent of output sample rate. Never restart a tail
 // at a gear change or a cycle boundary.
-class Resonance {
+export class Resonance {
   private x = 0;
   private y = 0;
   private readonly cos;
