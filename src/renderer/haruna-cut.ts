@@ -52,8 +52,12 @@ export function installBend(
   }
   plantBend(track, bark, canopy);
   const p = track.points[cutMirror]!;
+  // The original convex glass stays 0.51 m outboard. Seat the post and
+  // bezel 14 mm farther out to keep the entire inner rim unobstructed.
   for (const part of ['Frame', 'Reflector'] as const) {
-    (part === 'Frame' ? frame : strip).add(part, (x, h, z) => offset(p, edge(p, 4) + x, h, z));
+    (part === 'Frame' ? frame : strip).add(part, (x, h, z) =>
+      offset(p, edge(p, 4) + x + 0.014, h, z),
+    );
   }
   const stone = weather(false),
     paint = weather(true);
