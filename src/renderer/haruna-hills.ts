@@ -81,6 +81,12 @@ export function margin(track: Track, stands: ReturnType<typeof grove>) {
         );
         const color = patch > 0.86 ? 0x959642 : patch < -0.81 ? 0x55712c : 0x738c40;
         const kind = j % 3 ? 'bracken' : 'hazel';
+        // Keep the inside verge below the line from the chase camera
+        // to the exit. Use the same seeded samples beyond this hairpin.
+        if (side === -1 && valleyBend(i)) {
+          h = Math.min(h, 0.64);
+          w = Math.min(w, 1.23);
+        }
         stands[kind].push({ center: c, size: [w, h, w], yaw: rng.range(0, 6.28), color });
       }
       for (let n = 0; n < 4; n++) {

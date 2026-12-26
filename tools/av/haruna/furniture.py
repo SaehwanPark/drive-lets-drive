@@ -84,8 +84,8 @@ def reflector():
       steel.plate(
         point(i, 0.582, 0.41),
         point(i + 1, 0.582, 0.41),
-        point(i + 1, 0.605, 0.277),
-        point(i, 0.605, 0.277),
+        point(i + 1, 0.605, 0.385),
+        point(i, 0.605, 0.385),
         0xF96517,
       )
     if i % 8 == 0:
