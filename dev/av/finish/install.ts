@@ -1,3 +1,5 @@
+import { shoulder } from './shoulder';
+import { bounce } from './bounce';
 import type { RendererController } from '../../../src/renderer';
 import { carId } from '../../../src/shared/fleet';
 import { modelFor } from '../../../src/shared/vehicle-media';
@@ -30,9 +32,21 @@ export async function install(r: RendererController, style: string) {
   );
   parts.attach();
   matte(vehicle);
-  const mount = (style === 'rig' ? rig : bones)(scene, rival, vehicle);
+  const overlay =
+    style === 'shoulder'
+      ? shoulder(vehicle)
+      : style === 'bounce'
+        ? bounce(vehicle, r['built'])
+        : undefined;
+  const mount = (style === 'rig' || style === 'shoulder' ? rig : bones)(
+    scene,
+    rival,
+    vehicle,
+    !!overlay,
+  );
   return {
     vehicle,
+    overlay,
     update() {
       r['rivalWheels']!['mesh'].visible = false;
       rival['shell'].visible = false;
@@ -40,9 +54,11 @@ export async function install(r: RendererController, style: string) {
       updateSignalLights(vehicle, state, r['glow']);
       const light = TIME_STAGE_META[r.circuitTime].lighting;
       vehicle.headMat.emissiveIntensity = light.headlightIntensity;
+      overlay?.update();
       parts.animate(undefined, light.nightGlowFactor > 0, 1 / 60);
     },
     dispose() {
+      overlay?.dispose();
       mount.dispose();
       parts.dispose();
       for (const asset of owned) asset.dispose();

@@ -3,7 +3,12 @@ import type { CircuitOpponent } from '../../../src/renderer/circuit-opponent';
 import type { BuiltVehicleMeshes } from '../../../src/renderer/vehicle-rig';
 
 // World-space positions, physical tyre contacts and body lean.
-export function rig(scene: T.Scene, rival: CircuitOpponent, model: BuiltVehicleMeshes) {
+export function rig(
+  scene: T.Scene,
+  rival: CircuitOpponent,
+  model: BuiltVehicleMeshes,
+  ground = false,
+) {
   const shell = rival['chassis'];
   const group = new T.Group();
   group.add(model.root, ...model.wheelPivots, model.tyreShadows);
@@ -20,8 +25,9 @@ export function rig(scene: T.Scene, rival: CircuitOpponent, model: BuiltVehicleM
         0,
         v.weightTransfer.visualRollRad,
       );
-      if (v.tick === 0) model.circuitShadow!.update(model.blobShadow, model.root, loc, true);
-      model.positionWheels(v.wheels, v.tick === 0);
+      if (v.tick <= (ground ? 1 : 0))
+        model.circuitShadow!.update(model.blobShadow, model.root, loc, true);
+      model.positionWheels(v.wheels, v.tick <= (ground ? 1 : 0));
     },
     dispose() {
       group.removeFromParent();

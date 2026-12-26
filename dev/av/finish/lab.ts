@@ -51,7 +51,9 @@ export async function bench(id: Sample, stage: TimeOfDay, style: string, reverse
   const saved = vehicle.plateMesh.material.map;
   vehicle.plateMesh.material.map = null;
   vehicle.plateMesh.material.color.setHex(0xaba99f);
-  const extra = ['rig', 'bones'].includes(style) ? await install(r, style) : undefined;
+  const extra = ['rig', 'bones', 'shoulder', 'bounce'].includes(style)
+    ? await install(r, style)
+    : undefined;
   if (extra || style === 'matte') matte(vehicle);
   if (style === 'glaze') glaze(vehicle);
   r.resetVisuals(v);
@@ -142,10 +144,12 @@ export async function bench(id: Sample, stage: TimeOfDay, style: string, reverse
       extract('');
       if (art) art.brakeMat.emissiveIntensity = rearIntensity(!braking, r['glow']);
       else old.value = braking ? 0.28 : 2.8;
+      extra?.overlay?.update();
       await tick();
       extract('-control');
       if (art) art.brakeMat.emissiveIntensity = value;
       else old.value = value;
+      extra?.overlay?.update();
       const touches = art?.wheelPivots.map(
         (p, i) => p.getWorldPosition(new T.Vector3()).y - wheelRadius(rival.car.spec, i),
       );
