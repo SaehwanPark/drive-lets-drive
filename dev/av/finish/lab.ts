@@ -1,3 +1,4 @@
+import { reflector } from './reflector';
 import * as T from 'three';
 import type { TimeOfDay } from '../../../src/shared/phase2-types';
 import { mountainPreset } from '../../../src/shared/mountain-cars';
@@ -187,7 +188,23 @@ export async function bench(id: Sample, stage: TimeOfDay, style: string) {
     photos.inside = paint();
     return { photos, meta: { trace, phases, backend: target.backendName } };
   }
+  async function lamp() {
+    const cap = reflector(art, style);
+    const media: Record<string, string> = {};
+    frame();
+    for (const x of [0, 1, 0]) {
+      const tag = x ? 'hazard' : media.clear ? 'off' : 'clear';
+      cap.switch(!!x);
+      await tick();
+      media[tag] = angle(0.42, 0.22, 4.72, lead);
+      media[tag + '-side'] = angle(5.23, 0.78, -4.21, lead);
+      media[tag + '-main'] = paint(rig.camera, true);
+    }
+    cap.restore();
+    return media;
+  }
   return {
+    lamp,
     follow,
     close() {
       vehicle.plateMesh.material.map = saved;
