@@ -20,6 +20,8 @@ assert len(files) == 2
 # Design puts the first upshift in context. Implementation includes the
 # throttle closure at 638 and return at 738. Final uses the first upshift.
 at = 600 if stage not in ('design', 'final') else max(0, meta['shifts'][0] - 210)
+if stage == 'ports':
+  at = 251  # The climb through second gear and the next return to power.
 RANDOM.shuffle(files)
 mapping = []
 takes = []

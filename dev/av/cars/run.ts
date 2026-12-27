@@ -21,13 +21,19 @@ const seat = options.includes('--seat');
 const form = options.includes('--form');
 const coach = options.includes('--coach');
 const shape: View[] =
-  stage === 'arch'
-    ? ['turn', 'front', 'side']
-    : stage === 'tail' || stage === 'sill'
-      ? ['back', 'side', 'stripe', 'brake']
-      : stage === 'design'
-        ? ['front', 'side', 'back', 'outline', 'stripe']
-        : ['nose', 'back', 'stripe', 'turn', 'side', 'brake'];
+  stage === 'bead' || stage === 'surface'
+    ? ['nose', 'turn']
+    : stage === 'mould'
+      ? ['front', 'side', 'back']
+      : stage === 'press'
+        ? ['nose', 'back', 'brake']
+        : stage === 'arch'
+          ? ['turn', 'front', 'side']
+          : stage === 'tail' || stage === 'sill'
+            ? ['back', 'side', 'stripe', 'brake']
+            : stage === 'design'
+              ? ['front', 'side', 'back', 'outline', 'stripe']
+              : ['nose', 'back', 'stripe', 'turn', 'side', 'brake'];
 const choices = options.filter((item) => !item.startsWith('--'));
 const dir = join(base, stage);
 const files = new Map<string, Buffer>();
@@ -195,7 +201,9 @@ if (choices.length === 2) {
       : seat
         ? ['driver', 'steer']
         : stage === 'window'
-          ? ['side', 'stripe', 'driver', 'steer']
+          ? id === 'rr_targa'
+            ? ['driver', 'steer']
+            : ['side', 'stripe', 'driver', 'steer']
           : stage === 'fascia'
             ? ['nose', 'stripe', 'back', 'brake', 'driver', 'steer']
             : id === 'ae86' && stage === 'clearance'

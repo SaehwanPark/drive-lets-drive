@@ -9,30 +9,9 @@ function part() {
 it('selects the public vehicle, excluding donor chassis', () => {
   expect(fleet.filter((id) => mediaFor(carId(mountainPreset(id))))).toEqual(['fr_coupe']);
   expect(mountainPreset('r32').id).toBe('fr_coupe');
-  expect(modelFor('nsx')?.shell.path).toBe('av/cars/nsx.glb');
-  expect(modelFor('gc8')?.shell.path).toBe('av/cars/gc8.glb');
-  expect(modelFor('ae86')?.shell.path).toBe('av/cars/ae86.glb');
-  expect(modelFor('evo6')?.shell.path).toBe('av/cars/evo6.glb');
-  for (const id of [
-    'gt2',
-    'gt3',
-    'idr',
-    'one',
-    'evo',
-    'ff_compact',
-    'rr_classic',
-    'ff_exec',
-    'awd_hatch',
-    'fr_coupe',
-    'fr_grand',
-  ] as const) {
-    expect(modelFor(id)?.shell.path).toBe('av/cars/' + id + '.glb');
-    expect(carId(mountainPreset(id))).toBe(id);
-  }
-  expect(modelFor('r32')?.shell.path).toBe('av/cars/r32.glb');
   for (const id of fleet) {
     const model = modelFor(carId(mountainPreset(id)));
-    if (model) expect(model.shell.path).toBe('av/cars/' + id + '.glb');
+    expect(model?.shell.path).toBe('av/cars/' + id + '.glb');
   }
   expect(mountainPreset('nsx').id).toBe('fr_coupe');
 });

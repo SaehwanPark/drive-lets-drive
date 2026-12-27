@@ -22,15 +22,24 @@ def take(folder, id):
 
 
 table = []
-for i, new in enumerate(('fr_coupe', 'fr_grand')):
+opposed = '--opposed' in sys.argv
+fleet = ('awd_rally', 'rr_targa') if opposed else ('fr_coupe', 'fr_grand')
+for i, new in enumerate(fleet):
   base = root / 'audio' / new
   dest = base / 'ear'
   result = json.loads((dest / 'results.json').read_bytes())
   if 'primary' in result['matrix']:
     dest = base / result['matrix']['primary']['path']
   current = take(dest, new)
-  for j, prior in enumerate(('r32', 'nsx')):
-    old = take(Path('docs/data/av/67b/take2'), prior)
+  peers = [('r32', '67b/take2'), ('nsx', '67b/take2')]
+  if opposed:
+    peers = (
+      [('gc8', '69a/audio/ear'), ('evo6', '69b/audio/ear')]
+      if not i
+      else [('rr_classic', '71a/audio/rr_classic/ear')]
+    )
+  for j, (prior, folder) in enumerate(peers):
+    old = take(Path('docs/data/av') / folder, prior)
     a = secrets.randbelow(2)
     pair = [current, old]
     order = [a, 1 - a, 1 - a, a]
@@ -38,4 +47,4 @@ for i, new in enumerate(('fr_coupe', 'fr_grand')):
       f.setparams((2, 2, 48000, 0, 'NONE', 'PCM'))
       f.writeframes(b''.join(pair[k][1] + bytes(24000) for k in order))
     table.append(dict(case=3, pair=[new, prior], hashes=[p[0] for p in pair], xy=order[:2], yx=order[2:]))
-(root / 'quartet.json').write_text(json.dumps(table, indent=2) + '\n')
+(root / ('peers.json' if opposed else 'quartet.json')).write_text(json.dumps(table, indent=2) + '\n')

@@ -9,6 +9,11 @@
     "bytes": 3494012,
     "sha256": "925589a502b3ed59021bac1f783eafddd770d4576e89fb1d5b844d93e887a7bb"
   },
+  "awd_rally": {
+    "path": "av/cars/awd_rally.glb",
+    "bytes": 3655092,
+    "sha256": "f2995c8b92bef670af4c8a9dc25df69cca77b5b06ac1a54338e262cc35d74ea0"
+  },
   "evo": {
     "path": "av/cars/evo.glb",
     "bytes": 2902596,
@@ -78,5 +83,10 @@
     "path": "av/cars/rr_classic.glb",
     "bytes": 3355896,
     "sha256": "2876b941ce25bd55fa99905d30ef47f33f52f2b89c1c60b822c7262e557b7c0c"
+  },
+  "rr_targa": {
+    "path": "av/cars/rr_targa.glb",
+    "bytes": 3525144,
+    "sha256": "55ed784c5600c342d95de4d82df5eac72491e84d69077c9114640b0a6551936c"
   }
 }

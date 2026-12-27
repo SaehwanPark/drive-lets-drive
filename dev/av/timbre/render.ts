@@ -12,6 +12,8 @@ const root = process.argv[2]!;
 const selection = process.argv.find((s) => s.startsWith('--car='))?.slice(6);
 if (selection !== undefined && !isCar(selection)) throw Error('unrecognised car');
 const paired = process.argv.includes('--close-only');
+const primary = process.argv.includes('--sound-only');
+if (primary && (paired || !selection)) throw Error('One car required for a primary supplement');
 if (paired && !selection) throw Error('One car required for a matched supplement');
 const ids: (CarId | 'pitch')[] = selection ? [selection, 'pitch'] : ['r32', 'nsx', 'pitch'];
 mkdirSync(root, { recursive: false });
@@ -28,10 +30,10 @@ const cases: Variation[] = alternative
       phase: random(),
       lead: 62 + 2 * randomInt(21),
     }));
-const records = [...cases.entries()].filter(([k]) => !paired || k >= 10);
+const records = [...cases.entries()].filter(([k]) => (primary ? k < 10 : !paired || k >= 10));
 writeFileSync(
   join(root, 'variations.json'),
-  JSON.stringify(paired ? Object.fromEntries(records) : cases),
+  JSON.stringify(paired || primary ? Object.fromEntries(records) : cases),
 );
 let patch = false;
 await session(
