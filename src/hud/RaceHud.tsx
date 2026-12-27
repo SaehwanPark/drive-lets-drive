@@ -21,6 +21,7 @@ export function racePanels(
   names: readonly string[],
   actions: ContestActions,
   side: Alongside,
+  start: 'standing' | 'waiting' | 'rolling' = 'standing',
 ): ContestPanels {
   const { en, paused, pad, resume, retry, retire, leave } = actions;
   const t = (ko: string, eng: string) => (en ? eng : ko);
@@ -45,6 +46,7 @@ export function racePanels(
             : t('결승', 'Finish')) +
         ' · P' +
         rank;
+  const signal = countdown ? Math.ceil(countdown / 120) : ticks < 105 ? 'GO' : null;
   const time = car.finish >= 0 ? car.finish : ticks;
   const reason =
     car.fault === 'reverse'
@@ -105,11 +107,16 @@ export function racePanels(
           {t('결과 바로 계산', 'Skip to results')} · {pad ? 'A' : 'Enter'}
         </small>
       </div>
-    ) : result ? null : countdown ? (
-      <div class="ct-countdown">{Math.ceil(countdown / 120)}</div>
-    ) : ticks < 105 ? (
-      <div class="ct-countdown ct-green">GO</div>
-    ) : null,
+    ) : result || !signal ? null : start === 'waiting' ? (
+      <div class="ct-await">{t('입력 대기', 'Waiting for input')}</div>
+    ) : start === 'rolling' ? (
+      <div class={countdown ? 'ct-roll' : 'ct-roll ct-drive'}>
+        <span class="ct-countdown">{signal}</span>
+        <span>{countdown ? t('자동 진입', 'Auto roll') : t('직접 운전', 'You drive')}</span>
+      </div>
+    ) : (
+      <div class={countdown ? 'ct-countdown' : 'ct-countdown ct-green'}>{signal}</div>
+    ),
     dialog:
       !watching && (result || paused) ? (
         <div

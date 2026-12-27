@@ -272,3 +272,24 @@
   font-size: 0.94em;
   white-space: nowrap;
 }
+
+.ct-banner .ct-await {
+  color: white;
+  border-inline: 0.2em solid var(--gold);
+}
+.ct-banner .ct-roll {
+  display: flex;
+  align-items: center;
+  padding: 0.58em 1.1em 0.58em 0;
+  color: white;
+}
+.ct-roll .ct-countdown {
+  width: 2.5em;
+  margin-right: 0.45em;
+  padding: 0;
+  line-height: 1;
+  border-right: 1px solid #ffffff54;
+}
+.ct-drive .ct-countdown {
+  color: var(--aqua);
+}

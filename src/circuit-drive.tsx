@@ -1,3 +1,4 @@
+import { FIXED_DT } from './shared/types';
 import { raceVerdict, duelVerdict } from './shared/circuit/finish';
 import { CleanStatus } from './hud/CleanStatus';
 import { DriveTrophy } from './drive-trophy';
@@ -98,6 +99,8 @@ export async function drive(
       : contest?.kind === 'battle' && route
         ? new Battle(sim, track, route, spec, sim.getDrivingMode(), contest, seed)
         : null;
+  const rollSpeed = grid?.[0]?.speed ?? 0;
+  const rolling = game instanceof Race && rollSpeed > 0 ? game : null;
   const field =
     game?.field ??
     (live
@@ -203,7 +206,8 @@ export async function drive(
   function draw(paused: boolean) {
     pausedNow = paused;
     if (event && game?.results) event.resolve(game);
-    guide.update(clock.loc, v.speedMs);
+    const autoMetres = rolling ? rollSpeed * rolling.countdown * FIXED_DT : 0;
+    guide.update(clock.loc, v.speedMs, autoMetres);
     const gamepad = !!connectedPad();
     const blocked =
       gamepad && !paused && !practice?.done && !game?.results && !session.startForController();
@@ -247,6 +251,7 @@ export async function drive(
               names,
               actions,
               alongside(game.field.cars),
+              rolling ? (idle ? 'waiting' : 'rolling') : 'standing',
             )
           : undefined;
     render(
@@ -430,9 +435,12 @@ export async function drive(
       if (idle && !raw.throttle && !raw.brake) return;
       idle = false;
       if (game) {
+        // The final automatic tick can share a frame with the first driver input.
+        const automatic = rolling && rolling.countdown > 0;
         game.step(raw);
         if (game instanceof Battle && game.ticks === 0) renderer.resetVisuals(v);
         clock.loc.update(v.position, game.field.cars[0]!.loc.index);
+        if (automatic && !rolling.countdown) session.handoff();
         return;
       }
       if (field) field.step(raw);

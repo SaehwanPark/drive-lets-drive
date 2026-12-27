@@ -84,7 +84,8 @@ export class FinishSound {
   private readonly catch;
   private readonly cup;
   private readonly latch;
-  private readonly gain;
+  private readonly bus;
+  private handoff: AudioScheduledSourceNode | undefined;
   private readonly dt;
   private awardedAt = -1;
   constructor(
@@ -92,8 +93,8 @@ export class FinishSound {
     output: AudioNode,
   ) {
     const bus = ctx.createGain();
+    this.bus = bus;
     bus.connect(output);
-    this.gain = bus.gain;
     this.dt = 1 / ctx.sampleRate;
     this.fabric = imprint(ctx, bus, 'fabric');
     this.catch = imprint(ctx, bus, 'catch');
@@ -101,20 +102,26 @@ export class FinishSound {
     this.latch = imprint(ctx, bus, 'ratchet');
   }
   volume(value: number) {
-    this.gain.setTargetAtTime(value, this.ctx.currentTime, 0.006);
+    this.bus.gain.setTargetAtTime(value, this.ctx.currentTime, 0.006);
   }
   clear() {
     const now = this.ctx.currentTime;
+    this.handoff?.stop(now);
+    this.handoff = undefined;
     for (const p of [this.fabric, this.catch, this.cup, this.latch])
       p.cancelScheduledValues(now).setValueAtTime(0, now);
     this.awardedAt = -1;
-    this.gain.cancelScheduledValues(now);
+    this.bus.gain.cancelScheduledValues(now);
     this.volume(0);
   }
   play(kind: Feedback, level: number, start = this.ctx.currentTime) {
     const t = start + 0.009,
       dt = this.dt;
-    this.gain.setTargetAtTime(level, t, 0.003);
+    this.bus.gain.setTargetAtTime(level, t, 0.003);
+    if (kind === 'handoff') {
+      this.handoff = handoffSound(this.ctx, this.bus, t);
+      return;
+    }
     if (kind === 'award') {
       hit(this.cup, Math.max(t, this.awardedAt), 0.94, dt);
       return;
@@ -138,4 +145,20 @@ export class FinishSound {
       if (kind === 'fault') hit(this.catch, t + 0.1, 0.46, dt);
     }
   }
+}
+
+function handoffSound(ctx: BaseAudioContext, bus: AudioNode, t: number) {
+  // One rising pulse, centred so it cannot be mistaken for a side warning.
+  const pulse = ctx.createOscillator();
+  const envelope = ctx.createGain();
+  pulse.frequency.setValueAtTime(720, t).exponentialRampToValueAtTime(1460, t + 0.086);
+  envelope.gain
+    .setValueAtTime(0, t)
+    .linearRampToValueAtTime(0.27, t + 0.006)
+    .exponentialRampToValueAtTime(0.1, t + 0.075)
+    .exponentialRampToValueAtTime(0.0001, t + 0.16);
+  pulse.connect(envelope).connect(bus);
+  pulse.start(t);
+  pulse.stop(t + 0.16);
+  return pulse;
 }

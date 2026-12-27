@@ -117,6 +117,26 @@ describe('corner advice', () => {
     g.update(loc, 29);
     expect(g.brake).toBe(false);
   });
+  it('keeps the road line and only drops T13 advice that expires before handoff', () => {
+    const track = readTrack('north');
+    const g = new CornerGuide(track, true, stock, 'sport');
+    const apex = g['corners'].at(-1)!;
+    const loc = new TrackPosition(track, apex - 2);
+    loc.s = track.points[apex]!.s - 9;
+    // A 9 m gap displays as 10 m. Keep a turn at GO, hide one just before it.
+    g.update(loc, 12, 9);
+    expect(g).toMatchObject({ direction: 1, distance: 10, severity: 3 });
+    g.update(loc, 12, 9.5);
+    expect(g).toMatchObject({
+      visible: true,
+      direction: 0,
+      distance: 0,
+      targetKmh: 0,
+      brake: false,
+    });
+    g.update(loc, 12);
+    expect(g).toMatchObject({ direction: 1, distance: 10, severity: 3 });
+  });
   it('maps legacy settings to compact and restores preview from off without changing pace', () => {
     expect(guideMode(parseSetup({ guide: false }))).toBe('off');
     expect(guideMode(parseSetup({ guide: true }))).toBe('compact');

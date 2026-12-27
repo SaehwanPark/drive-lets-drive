@@ -245,6 +245,10 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   }
   return {
     restart,
+    handoff() {
+      audio.feedback('handoff');
+      lastHUD = -Infinity; // Draw GO on the frame that transfers control.
+    },
     toggleView: () => camera('cycle'),
     toggle,
     resume: () => {
