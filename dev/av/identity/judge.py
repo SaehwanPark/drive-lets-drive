@@ -19,7 +19,8 @@ sys.path.insert(0, str(BLIND))
 from protocol import digest, require, seal, inspect, freeze, score, canonical
 
 RNG = SystemRandom()
-FOUR = ('ellipse', 'angles')
+REAR = ('absence', 'contrast')
+FOUR = ('ellipse', 'angles') + REAR
 CALIBRATIONS = ('stand', 'bead', 'span', 'tilt') + FOUR
 
 
@@ -91,6 +92,8 @@ def method(spacing, line=False, horizon=False, calibrated=None):
       detector += (HERE / 'parallax.py').read_bytes()
     if calibrated in FOUR:
       detector += (HERE / 'intersection.py').read_bytes()
+    if calibrated in REAR:
+      detector += (HERE / 'exposure.py').read_bytes()
   return dict(algorithm=digest(detector), standard=digest(references))
 
 
@@ -116,7 +119,8 @@ def decide(images, spacing=False, line=False, horizon=False, calibrated=None):
   if calibrated:
     require(horizon and calibrated in CALIBRATIONS, 'calibration')
     observer = 'parallax.py' if calibrated in ('span', 'tilt') else 'stand.py'
-    program = [str(HERE / ('intersection.py' if calibrated in FOUR else observer)), calibrated]
+    script = 'exposure.py' if calibrated in REAR else 'intersection.py' if calibrated in FOUR else observer
+    program = [str(HERE / script), calibrated]
   source = list(images)
   RNG.shuffle(source)
 

@@ -4,11 +4,13 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 const root = process.argv[2];
 assert(root);
-const target = process.argv.includes('--evo6')
-  ? 'evo6'
-  : process.argv.includes('--gc8')
-    ? 'gc8'
-    : 'r32';
+const target = process.argv.includes('--ae86')
+  ? 'ae86'
+  : process.argv.includes('--evo6')
+    ? 'evo6'
+    : process.argv.includes('--gc8')
+      ? 'gc8'
+      : 'r32';
 await session('finish-fault', async (open) => {
   for (const gl of [false, true])
     for (const id of [target, 'nsx'] as const) {

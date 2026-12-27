@@ -15,7 +15,10 @@ import { ensure, until, tick, inspect } from '../load/check';
 import type { Sample } from './lab';
 import '../../../src/hud/styles.css';
 
-export async function recovery(id: Sample | 'gc8' | 'evo6', rivalId?: 'gc8' | 'evo6') {
+export async function recovery(
+  id: Sample | 'gc8' | 'evo6' | 'ae86',
+  rivalId?: 'gc8' | 'evo6' | 'ae86',
+) {
   const other = rivalId ?? (id === 'nsx' ? 'r32' : 'nsx');
   const track = reverseRoute(
     parseTrack(await (await fetch('/circuits/haruna.json')).json(), 'haruna'),
@@ -148,7 +151,7 @@ export async function recovery(id: Sample | 'gc8' | 'evo6', rivalId?: 'gc8' | 'e
     'swapped coat',
   );
   const releaseCar = inspect(model, 'whole');
-  function lamps(root: typeof car, expected: Sample | 'gc8' | 'evo6') {
+  function lamps(root: typeof car, expected: Sample | 'gc8' | 'evo6' | 'ae86') {
     const list: Sprite[] = [];
     root.bodyTiltGroup.traverse((o) => {
       if (o instanceof Sprite && o.name === 'Tail scatter') list.push(o);
@@ -209,6 +212,22 @@ export async function recovery(id: Sample | 'gc8' | 'evo6', rivalId?: 'gc8' | 'e
     capture();
   }
   ensure(!lead.brakingLightsOn && model.brakeMat.emissiveIntensity < 0.5, 'stuck brake');
+  function checkLift(night: boolean) {
+    for (const [modelRoot, code] of [
+      [car, id],
+      [model, other],
+    ] as const) {
+      const angle = code === 'nsx' ? 0.47 : code === 'ae86' ? 0.586 : undefined;
+      for (const side of ['L', 'R']) {
+        const arm = modelRoot.bodyTiltGroup.getObjectByName('Lift_' + side);
+        ensure(
+          angle === undefined ? !arm : arm?.rotation.x === (night ? angle : 0),
+          'popup travel ' + code + ' ' + side,
+        );
+      }
+    }
+  }
+  checkLift(false);
   const day = photo();
   ensure(!local.material.visible && !remote.material.visible, 'daytime scatter');
   r.circuitTime = 'late_night';
@@ -218,10 +237,7 @@ export async function recovery(id: Sample | 'gc8' | 'evo6', rivalId?: 'gc8' | 'e
     frame(0.1);
     capture();
   }
-  ensure(
-    (id === 'nsx' ? car : model).bodyTiltGroup.getObjectByName('Lift_L')!.rotation.x > 0.45,
-    'late lift',
-  );
+  checkLift(true);
   ensure(!v.totalCollisions && !lead.totalCollisions, 'contact');
   ensure(local.material.visible && remote.material.visible, 'missing night scatter');
   const count = [local.list.length, remote.list.length];

@@ -51,3 +51,21 @@ it('restores after a late load, leaves fixed lamps alone and rejects broken rigs
   expect(lampLift(frame, false)).toBeUndefined();
   expect(() => lampLift(frame, true)).toThrow();
 });
+
+it('keeps both popup strokes independent across a reversal and refuses a single hinge', () => {
+  const small = lights(),
+    tall = lights();
+  tall.left.userData.openRadians = tall.right.userData.openRadians = 0.586;
+  const first = lampLift(small.frame, true)!,
+    second = lampLift(tall.frame, true)!;
+  first(true, 0);
+  second(false, 0);
+  second(true, 0.19);
+  expect(tall.left.rotation.x).toBeCloseTo(0.293, 9);
+  first(false, 0.38);
+  second(true, 0.19);
+  expect(tall.right.rotation.x).toBe(0.586);
+  expect(small.right.rotation.x).toBe(0);
+  tall.left.removeFromParent();
+  expect(() => lampLift(tall.frame, true)).toThrow('Invalid headlamp assembly');
+});

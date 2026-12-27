@@ -112,10 +112,10 @@ def save(root, src, car, winner):
     if origin.exists():
       for f in ('verdict.json', 'private/register.json', 'private/locked.json', 'ratings.json.gz'):
         take(Path(folder) / 'blind' / f)
-  for name in ('trio','faults','hold1/blind','hold2/blind'):
+  for name in ('five','trio','faults','hold1/blind','hold2/blind'):
     if (src/name).is_dir():
       copytree(src/name,root/name,dirs_exist_ok=True)
-  for name in ('metrology','projection','contacts'):
+  for name in ('metrology','projection','contacts','exposure'):
     for f in (src/name).glob('*'):
       if (f.suffix=='.jpg' and not f.name.startswith('comparison')) or f.suffix=='.gz':
         take(f.relative_to(src))
@@ -141,22 +141,29 @@ def save(root, src, car, winner):
   (root / 'hashes.json').write_text(json.dumps(files, indent=2) + '\n')
 
 
-def check_popups(root, selected):
+def check_popups(root, selected, car):
+  from math import radians
+  stop = .586 if car == 'ae86' else .47
   motion = read(selected / 'motion.json')
   assert motion['sha256'] == read(selected / 'fit.json')['source']
   expected = {'rolled': 50, 'shutter': 8, 'wedged': 30, 'folded': 24}
+  if car=='ae86':
+    expected={'can':88,'roller':8}
+    assert {p.parent.name for p in root.glob('*/*/motion.json')}=={'can','shell','garnish','roller','flush','blister'}
   for path in root.glob('*/*/motion.json'):
     moving = read(path)['motions']
     assert sorted(moving) == ['Lift_L', 'Lift_R']
     count = 0
     for steps in moving.values():
       assert len(steps) == 33 and steps[0][0] == 0 and steps[-1][0] > 26
+      assert abs(radians(steps[-1][0])-stop)<1e-6
       assert all(a[0] < b[0] for a, b in zip(steps, steps[1:]))
       count += sum(len(step[2]) for step in steps)
     assert count == expected.get(path.parent.name, 0), (path, count)
-  sample = read(root / 'pivot/arcbox/shots.json.gz')['actuation']
+  sample = read(selected / 'shots.json.gz')['actuation']
   assert sample[0]['lift'] == sample[-1]['lift'] == 0 and sample[211]['lift'] == sample[511]['lift'] == 1
   assert 0 < sample[26]['lift'] < sample[18]['lift'] < 1
+  if car=='ae86': return
   for name in ['support', 'optics']:
     data = read(root / name / 'rows.json.gz')
     assert len(data) == 6 and all(len(case) == 4 for case in data.values())
@@ -192,7 +199,11 @@ def check(root):
     assert abs(fit['size'][2] - contract['height']) < 0.001
     for i, wheel in enumerate(contract['wheels']):
       assert abs(wheel['radius'] - (0.293 if i < 2 else 0.3157)) < 1e-6
-    check_popups(root, best[0].parent)
+  if car == 'ae86':
+    assert abs(fit['width']-1.625)<.001
+    assert all(abs(w['radius']-.2946)<1e-6 for w in contract['wheels'])
+  if car in ('nsx','ae86'):
+    check_popups(root, best[0].parent, car)
   base = read(root / 'final/live/shots.json.gz')
   assert base['source'] == meta['packed']['sha256']
   for path in root.glob('*/*/shots.json.gz'):
@@ -213,8 +224,8 @@ def check(root):
         else:
           assert all(abs(w[1] - s['radius']) < 0.001 for w, s in zip(row['wheels'], contract['wheels']))
         if mode == 'live':
-          if car == 'nsx':
-            angle = 0.47 if key in ('stop', 'hood', 'cockpit', 'steer') else 0
+          if car in ('nsx','ae86'):
+            angle = (0.586 if car=='ae86' else 0.47) if key in ('stop', 'hood', 'cockpit', 'steer') else 0
             assert row['lift'] == [angle, angle], (route, key, row['lift'])
           for wheel in row['wheels']:
             assert abs(wheel[4] - wheel[5]) < 1e-6 and abs(wheel[6]) < 0.001
@@ -227,6 +238,8 @@ def check(root):
     assert test['trace'] == base['trace'][:364]
     assert not test['fallback']['body'] and not test['drive']['modelSeat']
     assert test['recover']['tick'] == test['drive']['tick'] == 342 and test['recover']['modelSeat']
+    if car=='ae86':
+      assert test['again']['lift']==[.586,.586] and test['next']['lift']==[None,None]
     if car == 'nsx':
       assert test['again']['lift'] == [0.47, 0.47] and test['next']['lift'] == [None, None]
       loads = read(root / 'load' / (route + '.json'))
@@ -236,11 +249,11 @@ def check(root):
   contact = read(root / 'wheels/slopes.json')
   current = [x for x in contact if x['mode'] == 'local']
   assert len(current) == 3 and all(r['patches'] == 4 and max(map(abs, r['miss'])) < 0.001 for r in current)
-  frames = {sha(path) for path in root.rglob('*.jpg')} if car == 'evo6' else set()
+  frames = {sha(path) for path in root.rglob('*.jpg')} if car in ('evo6','ae86') else set()
   for path in root.glob('*/*.json'):
     if path.stem in ('comparison', 'comparison-gl', 'reserve', 'correction', 'validation'):
       for row in read(path):
-        if car == 'evo6' and path.parent.name != 'menu':
+        if car in ('evo6','ae86') and path.parent.name != 'menu':
           assert set(row['hashes']) <= frames, (path, row)
         assert sorted(row['xy']) == [0, 1] and row['xy'][::-1] == row['yx'] and len(set(row['hashes'])) == 2
   blind = root / 'blind'

@@ -1,4 +1,9 @@
 {
+  "ae86": {
+    "path": "av/cars/ae86.glb",
+    "bytes": 2556808,
+    "sha256": "b544bfc4ab749745f57fee1cfeaa5d1dfb4f7f4281d3c1a16a60c3b60487c565"
+  },
   "evo6": {
     "path": "av/cars/evo6.glb",
     "bytes": 3757000,

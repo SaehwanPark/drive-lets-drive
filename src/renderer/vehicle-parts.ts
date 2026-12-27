@@ -26,7 +26,7 @@ export function parts(
   const coupe = node('Coupe');
   if (coupe.userData.model !== expected) throw Error('Wrong vehicle');
   const body = node('Body');
-  const lift = lampLift(body, strict && expected === 'nsx');
+  const lift = lampLift(body, strict && (expected === 'nsx' || expected === 'ae86'));
   const plate = vehicle.plateMesh.clone();
   const bounds = new THREE.Box3().setFromObject(node('Registration'));
   bounds.getCenter(plate.position);
@@ -132,7 +132,11 @@ export function parts(
         film.apply();
         if (
           light &&
-          (expected === 'r32' || expected === 'nsx' || expected === 'gc8' || expected === 'evo6')
+          (expected === 'r32' ||
+            expected === 'nsx' ||
+            expected === 'gc8' ||
+            expected === 'evo6' ||
+            expected === 'ae86')
         )
           optics = nightOptics(vehicle, body, light);
       }
