@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.98.0] - 2026-12-27
+
+- Give both Manthey cars distinct bodywork, cabins and rear-mounted six-cylinder sounds, with a moving GT3 brake flap and preserved records.
+
 ## [1.97.0] - 2026-12-27
 
 - Give the Thunder Apex 86 its three-door hatch, folding lights, right-hand cockpit and naturally aspirated four with separate intake and exhaust sound.

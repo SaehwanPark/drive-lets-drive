@@ -45,3 +45,47 @@
 - [개발 사진과 이전 5대](data/av/70a/gt2/aero/comparison.json)에서 중앙·끝 높이차와 날개 두께를 쓰는 apex, 빈 공간과 후미 중앙 국소대비를 쓰는 daylight 모두 70/70, 가림과 윤곽 각각 14/14다. 역순 동일. [GT3](data/av/70a/gt3/aero/comparison.json) 심야 두 번째 장면의 2순위 GT2와 최소 거리 차 0.69 대 2.76으로 daylight 고정. U1·0 대비 피사체 경계 동등, 계측 띠를 주체 밖 왼쪽 아래에 두어 중앙 정보 순서 우세. F6·2 대비 좌우 등화 연결 및 배경과 주체 분리는 동등이다.
 - 24d8924의 새 표본으로 [GT2](data/av/70a/gt2/blind/verdict.json)와 [GT3](data/av/70a/gt3/blind/verdict.json)는 각각 **911 계열 10/10 · 세부 모델 10/10 · 추적 4/4**, 가림과 검은 윤곽 각각 2/2. 양쪽 앞·뒤·옆 각 2개, 낮·심야 각각 2개다. 각 장 3000~3017ms. 자동 검색이며 독립 자유 응답과 사람 평가는 미측정이다.
 - [이전 기록 대조](data/av/70a/wing/retention.json)는 23fa55b의 세 코스와 두 대에서 원래 고스트를 이전 키로 개인 기록에 묶어 다시 읽은 뒤 바이트까지 대조했다. 구간표는 합성 입력이다. 차종과 물리·사양을 바꾼 18조건에서 두 형식 모두 거부했다. [제동과 복귀](data/av/70a/wing/gpu/gt3/info.json)는 108km/h에서 앞차만, 다음은 뒤차만 제동한다. 두 렌더러·두 역할의 320위치에서 55km/h 위 제동등에만 0.25초에 −0.52rad, 해제 뒤 1/3초에 복귀했다. 시각 제어 가설이며 공력·기록 계산은 고정이다. 다른 차 파일·잘림·정상 재시도·늦은 응답을 차례로 주입해 원래 모델 재노출, 숨긴 서킷 번호판과 7개 재질·압축 맵 2개·분리된 제동등의 반환까지 확인했다.
+
+## 두 후방 엔진과 대체음
+
+[점화 순서](https://porschecarshistory.com/wp-content/old/lib/magazines/911PW/2016/01.pdf#page=83)는 1·6·2·4·3·5로 좌우 3기통이 120도마다 교대한다. [GT2의 대형 터빈과 티타늄 배기](https://newsroom.porsche.com/en/products/porsche-911-gt2-rs-world-premiere-festival-of-speed-2017-goodwood-13892.html), [GT3의 6개 개별 스로틀과 공명 밸브 두 개](https://download.newsroom.porsche.com/dam/jcr%3A1d390f77-93c3-49c0-89c7-634f5f02b26a/S22_3515_en.pdf#page=1)를 기준으로 삼았다. 두 차의 부하와 회전수는 원래 스냅샷에서 읽는다. 엔진과 좌우 배기구 중점을 각각 차축 중앙에서 뒤로 GT2 1.57·2.26m, GT3 1.55·2.27m에 둔다. 좌우 출구 사이의 간격은 한 음원으로 근사했다. 공명 주파수·흡기 전환·압력은 합성 가설이며 실차 녹음은 넣지 않았다.
+
+각 안을 960틱 주행과 4000rpm 고정, 4초 구동·2초 타력·2초 재가속에서 독립 제작했다. 48kHz 스테레오 3초 두 쌍을 각각 −23 LUFS로 맞춰 새 이름과 양방향 순서로 들었다. 아래 순서는 첫 번째로 적은 안이 변속·페달 표에서 놓인 위치다. 역순에서는 X와 Y를 교환한다. [GT2](data/av/70a/audio/gt2)와 [GT3](data/av/70a/audio/gt3)의 단계별 comparison.json, measure.json, [기통별 출력](data/av/70a/audio/gt2/orders.json)을 함께 읽는다.
+
+| 단계 | 독립 제작안 | GT2·GT3 | 선택과 남은 문제 |
+| --- | --- | --- | --- |
+| banks | 회전에 따른 배음 · 양쪽 관의 반사 | YY·XX | 반사안의 변속 직후 감쇠가 더 분명했다. 배음안은 일정 부하에서 주기 반복이 강하다. |
+| headers | 기통별 흡기·압력 · 길이가 다른 관의 왕복 지연 | YY·YX | 흡기·압력안은 페달을 놓은 직후 터빈 잔향과 흡기를 나눴다. 왕복 지연은 고회전에서 둘의 질감이 가까웠다. 첫 S는 GT2 6/10·1/4, GT3 0/10·0/4로 둘 다 미달했다. |
+| resonators | 흡기 길이 · 양쪽 배기 합류 | YX·YX | 흡기를 바꾸면 GT2 압력 회복과 GT3 고회전 상단이 갈렸다. 합류부는 재가속이 묻혔다. 여전히 GT2의 운전석 고역이 크고 GT3 추적에서 흡기가 약했다. |
+| horns | 차체 전달과 두 단계의 흡기 전환 · 좌우 공기 기둥 | YX·XX | 첫 안의 GT3는 회전수를 맞춰도 세 번째부터 다섯 번째 배음이 남았다. 공기 기둥은 같은 속도에서 두 차가 비슷하게 울렸다. GT2는 저부하의 고역이 너무 줄었다. |
+| silencers | 얇은 금속관과 터빈 관성 · 가변 베인 기류 | YX·해당 없음 | GT2에만 적용했다. 금속관은 변속 중 터빈이 감속하는 동안 기계음이 남는다. 베인은 타력 때도 바람이 커졌다. |
+| pressure | 연소별 압력 변화 · 외판의 비선형 응답 | YX·YX | 연소별 변동을 골랐다. 외판은 일정 부하에서 잡음이 회전음과 별개로 지속됐다. 주기와 압력 변화는 음원에만 적용한다. |
+| rescue | 여섯 점화의 합성 · 대역별 포락선 | XY·XY | 차단 시 전자의 구동·타력 RMS 차가 12.50·12.85dB로 후자의 5.89·5.94dB보다 크고 두 차의 배음 분포 차이가 남는다. |
+| finalsound | 1.97.0 · 최종 장착 | YX·XX | 이전 공용 순환음에서 분리한 [터빈 감속](data/av/70a/audio/gt2/finalsound/fitted/gt2-pedal.wav)과 [재가속 흡기](data/av/70a/audio/gt3/finalsound/fitted/gt3-pedal.wav)를 채택했다. 일정 회전 구동·타력의 차는 4.70·4.68dB다. |
+
+각 단계와 다음 검색안은 같은 틱의 현재 장착 화면을 U0·1 및 F3·6의 실제 장면 옆에서 양방향으로 보았다. U0의 겹친 두 주자와 U1의 옆얼굴처럼 주체 윤곽은 동등하고 변속·부하 표시는 날개와 후미등 밖으로 떨어져 정보 분리 우세다. F3의 창 너머 진로와 F6의 좌우 후미등에 대응해 노면 중앙 여백과 차폭 단서 동등이다. 주행 중 복구 화면에서도 두 차와 계기 사이가 열렸다. 이 비교는 정지 화면의 가림·위계에 한정한다.
+
+## 음향 판독과 검산
+
+- [공개 제원 기반 18종](../dev/av/timbre/standards.json)에 개별 스로틀과 공통 흡기를 구분했다. 판정기는 입력 이름·현재 조건·계측 없이 익명 음원과 가능한 전체 회전 경로로 기본 점화와 반차수, 두 배·홀수 배음, 방향·감쇠·공기 소리, 터빈의 비동기 협대역 성분을 추정한다. 독립 녹음과의 동일성이나 인간의 자유 응답은 미측정이다.
+- [흡기 비교](data/av/70a/audio/gt3/width/timbre.json)는 점화 3~5배 성분의 상대 크기와 4~5배의 두 번째 성분 대비 기울기를 비교했다. 둘 다 첫 수정 후 GT2 7/10·1/4로 미달했다. 두 단계 흡기 전환 후 [재검사](data/av/70a/audio/gt3/pulse/timbre.json)에서 첫 방식 GT3 10/10·3/4, 두 번째 6/10·3/4. GT2는 금속관을 넣은 뒤에도 [두 방식](data/av/70a/audio/gt2/tubes/timbre.json) 모두 10/10·2/4에 그쳤다. 페달을 일정하게 유지한 구간도 회전수가 같으면 감속으로 간주했다.
+- [부하 전환 판독](data/av/70a/audio/gt2/veins/timbre.json)은 42~1380Hz와 1400~7300Hz 각각의 중간 0.48초가 양쪽보다 3dB 넘게 낮을 때만 일정 회전 타력으로 채점한다. 두 방식 모두 두 차 10/10·3/4, [이전 126건](data/av/70a/audio/gt2/veins/recall.json)에서 5대 모두 통과했다. 터빈 고역이 방출 중 남으므로 낮은 쪽을 고정했다. 연소별 압력 수정 후에도 개발 표본은 두 대 10/10·3/4였다.
+- 코드와 판정기 `1bd96d3`을 고정하고 기존·개발 자료를 제외해 다시 뽑았다. [GT2](data/av/70a/audio/gt2/ear/results.json) **9/10·3/4**, [GT3](data/av/70a/audio/gt3/ear/results.json) **10/10·3/4**. 각 5조건 두 번씩과 근접 4건, 동일 조건의 음높이 전용 14건을 역순으로도 채점했다. 대조군 정답과 전동 오인 0. GT2의 오른쪽 통과는 타르가, 양쪽 모두 2130~2670rpm 근접은 수평대향 4기통 랠리차로 오인했다. 저회전에서 서로 다른 기통 수와 회전 경로의 점화 주파수가 겹친다. 76A에서 새 입력으로 다시 확인한다. [GT2](data/av/70a/audio/gt2/ear/levels.json)·[GT3](data/av/70a/audio/gt3/ear/levels.json) 각각 −23.0003 LUFS, 4배 재표집 피크 최대 0.32060·0.39419, 50ms별 RMS와 피크를 기록했다.
+- [4000rpm](data/av/70a/audio/rpm/4000/levels.json)과 [7000rpm](data/av/70a/audio/rpm/7000/levels.json)에 같은 변속과 재가속을 넣었다. 두 차 모두 199.33~200.33Hz와 349.67~350.00Hz였다. 네 배 성분은 같은 구간의 기본 점화 대비 GT3가 각각 18.81~19.75dB, 25.04~25.20dB 강했다. 변속 직후 GT2만 과급이 풀렸다. GT3는 전 구간 과급·방출 0이다.
+- [Chrome 실제 경기](data/av/70a/audio/duet) 두 렌더러에서 역할을 바꿔 96틱씩 대조했다. 요청 차단·재시도·내 차 오류·복구 중 음원 수는 두 차 합계 8→2→5→2. 일시정지·복귀·상대 제거와 재등장·종료를 검사했다. [오프라인 재시도](data/av/70a/audio/recover.json)는 두 채널의 초기·복구 RMS 오차 0.00001 미만, 종료 0이다. 다른 렌더의 대체음은 [GT2](data/av/70a/audio/gt2/rounding.json)·[GT3](data/av/70a/audio/gt3/rounding.json) 전체 8초의 최대 절댓값 차가 1.50×10⁻⁷ 이내였고 보관한 16비트 WAV는 한 단계 이내였다. 각 해시를 따로 보관했다.
+
+## 재현
+
+[69B의 준비](av-lance.md)와 [두 차의 원본](../assets/source/cars)을 사용한다. Blender 제작은 [GT2](../tools/av/gt2) visor와 [GT3](../tools/av/gt3) shoe다. 보관 자료는 다음 순서로 다시 읽는다.
+
+```sh
+avpython -B dev/av/cars/audit.py docs/data/av/70a/gt2
+avpython -B dev/av/cars/audit.py docs/data/av/70a/gt3
+python3 dev/av/cars/wing.py docs/data/av/70a/wing
+node --import tsx dev/av/cars/retention.ts 23fa55b gt2 gt3
+avpython -B dev/av/six/manthey.py
+```
+
+외형 227·262개, 날개 37개, 음향 454개와 관련 테스트 18파일 114건을 확인했다. 새 수집은 비어 있는 폴더 D에서 [69C 절차](av-thunder.md)를 따르고 V는 `--daylight`를 쓴다. S는 `node --import tsx dev/av/timbre/render.ts "$D/$car" --car="$car"` 뒤 `avpython -B dev/av/timbre/lock.py "$D/$car" --car="$car" --throats --cadence`에 이전 표본과 개발 폴더 경로를 붙인다. 70A는 직선 서킷에서 산길 잔향을 끈다. 1.97.0의 base 자료를 D에 준비하고 `node --import tsx dev/av/four/crank.ts "$D" --manthey`, `avpython -B dev/av/six/rpm.py "$D/rpm"`을 쓴다. `node --import tsx dev/av/six/pair.ts "$D/audio" --manthey`는 역할 교환과 복구다.
+
+1.98.0 타입·변경부 린트·Vite 빌드와 동봉 매체 대조를 통과했다. 경계 검사에서 배포 폴더 39.71MiB가 20MiB를 넘은 항목만 실패했다. 77의 초기 로딩·패키지 판정에 남긴다. 외부 배포는 하지 않았다.
