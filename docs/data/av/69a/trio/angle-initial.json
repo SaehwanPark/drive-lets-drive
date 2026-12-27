@@ -1,0 +1,276 @@
+{
+  "detector": "3b1823d14d6ee0252f9be9ffb876fc21f82a5f6bdada2803e987faa2d2a490a8",
+  "feet": "cb5d068e18552ca78d2646b5c3e55235d91f580259dbd05619863320167bf551",
+  "mode": "angle",
+  "reference": {
+    "awd_rally": [
+      2640,
+      1640,
+      null
+    ],
+    "evo6": [
+      2510,
+      1508,
+      1415
+    ],
+    "gc8": [
+      2520,
+      1465,
+      1405
+    ]
+  },
+  "replies": {
+    "18b85f2c6ed5a7240920dc99": {
+      "answer": "evo6",
+      "distances": {
+        "awd_rally": 309.9583415988892,
+        "evo6": 1.3882624497848135,
+        "gc8": 50.24369885977647
+      },
+      "image": "69ad6e10dd80cba875f780a28c20fafc3e7847680678567818b06c84b6a7bb3a",
+      "measure": [
+        null,
+        1515.0,
+        1455
+      ]
+    },
+    "194e1be48fce1c49b9efbc19": {
+      "answer": "gc8",
+      "distances": {
+        "awd_rally": 442.9727176756181,
+        "evo6": 9.528749185789263,
+        "gc8": 0.002759149441713977
+      },
+      "image": "f3aea94dc6cbfb6b37befd52a01951a4b1a206a33f7b4342fc6fd7971a6b7332",
+      "measure": [
+        2526.138975788941,
+        1461.943270103187,
+        1405
+      ]
+    },
+    "1d2e85c0bb873dbb556918e5": {
+      "answer": "awd_rally",
+      "distances": {
+        "awd_rally": 1.115850029756001,
+        "evo6": 391.50903924964103,
+        "gc8": 666.957200952192
+      },
+      "image": "a403c858d10f9aeb9499db3409a3a0d07e87b17202c451febb5213f17b7de457",
+      "measure": [
+        null,
+        1647.5,
+        1560
+      ]
+    },
+    "4170e1f485068cae126d6384": {
+      "answer": "evo6",
+      "distances": {
+        "awd_rally": 335.25094227335853,
+        "evo6": 0.4162330905306972,
+        "gc8": 2.634097590187105
+      },
+      "image": "205e53141a7d0d19b9711414f05450472389666aa6fc8a23e1bb54a046ebc370",
+      "measure": [
+        2510.0,
+        null,
+        1455
+      ]
+    },
+    "531dfa10ac3607f867872b2a": {
+      "answer": "gc8",
+      "distances": {
+        "awd_rally": 285.65760761753626,
+        "evo6": 1.9902370282724329,
+        "gc8": 0.0065036420395421434
+      },
+      "image": "2a6318bb7a52a8b38d8632d91fa1738c3ebbf3a470d0962e22bb3cc23b694a22",
+      "measure": [
+        2520.0,
+        null,
+        1410
+      ]
+    },
+    "5a647de9ce8226d09b3b8329": {
+      "answer": "evo6",
+      "distances": {
+        "awd_rally": 335.25094227335853,
+        "evo6": 0.5267950052029137,
+        "gc8": 2.7706740730174904
+      },
+      "image": "bf0362aeb35a7123a3ac2a2135046992cdfde60e16c7c5c7364de07f422b15b5",
+      "measure": [
+        2510.0,
+        null,
+        1460
+      ]
+    },
+    "5db2b27ca832b621f662afea": {
+      "answer": "gc8",
+      "distances": {
+        "awd_rally": 449.46126292488765,
+        "evo6": 10.43957073974301,
+        "gc8": 0.00019543745917756044
+      },
+      "image": "596aaf8ea3f2202d9ef0681d3269afe3c2c2a939ade2d274030d3b1e1e7a765c",
+      "measure": [
+        2494.319170635546,
+        1479.6209396328507,
+        1405
+      ]
+    },
+    "71170ac5230b895412f20b1a": {
+      "answer": "evo6",
+      "distances": {
+        "awd_rally": 309.9583415988892,
+        "evo6": 1.3882624497848135,
+        "gc8": 50.24369885977647
+      },
+      "image": "bf0323ebc227f61cdd198fb74e6fcb203f719c0744511f71b4e8f9eaae5a7417",
+      "measure": [
+        null,
+        1515.0,
+        1455
+      ]
+    },
+    "75c0a3490ddfc4b95a13a99e": {
+      "answer": "evo6",
+      "distances": {
+        "awd_rally": 326.0451950863309,
+        "evo6": 0.42371920348244946,
+        "gc8": 10.317594120098665
+      },
+      "image": "8f05c72934e3bb4976dbc48d10dc0cf4281b9ec6234bb6ec7d64eba193ea84f0",
+      "measure": [
+        2517.300141024109,
+        1502.6019100214135,
+        1455
+      ]
+    },
+    "881132608b650e1158e5755c": {
+      "answer": "gc8",
+      "distances": {
+        "awd_rally": 607.5183495338227,
+        "evo6": 36.70524487960431,
+        "gc8": 0.0
+      },
+      "image": "ec2112bc1b766bccc8b58a23eaf2a243fe46a74c82c7b8ccfd6a4d896017be40",
+      "measure": [
+        null,
+        1465.0,
+        1405
+      ]
+    },
+    "8bce1b9219135f2b3276f275": {
+      "answer": "awd_rally",
+      "distances": {
+        "awd_rally": 0.03436777664261974,
+        "evo6": 321.97451509514013,
+        "gc8": 446.13170934342133
+      },
+      "image": "76e452822623d8f1be84136a50828318a8943a0e2238b3e559c73582b258ea0f",
+      "measure": [
+        2612.7595564842927,
+        1654.6298679765212,
+        1560
+      ]
+    },
+    "8fb7dac8a0e15b126aed0770": {
+      "answer": "awd_rally",
+      "distances": {
+        "awd_rally": 0.0,
+        "evo6": 341.10422010894644,
+        "gc8": 292.3173370660274
+      },
+      "image": "68141b1c0e6d69f1c7cdc4a898e8d31bdac7e320c92793d2e3ae281c1f5d9518",
+      "measure": [
+        2640.0,
+        null,
+        1565
+      ]
+    },
+    "93c66e07fb7423c79da47483": {
+      "answer": "gc8",
+      "distances": {
+        "awd_rally": 607.5183495338227,
+        "evo6": 36.70524487960431,
+        "gc8": 0.0
+      },
+      "image": "e5e669cfc1ddf6d1d3958a954ce7ca0600c4d0bc2f847de16fea244c7c8baa9b",
+      "measure": [
+        null,
+        1465.0,
+        1405
+      ]
+    },
+    "ae29a43cfbb574992a45a053": {
+      "answer": "awd_rally",
+      "distances": {
+        "awd_rally": 0.006492910150691746,
+        "evo6": 325.4800004273771,
+        "gc8": 446.61988638706805
+      },
+      "image": "eca436bfca13303b9847756fe34b75eff6772cfca1d4bbb7fb3a6dc096e3e6f4",
+      "measure": [
+        2646.347128590654,
+        1635.184431493891,
+        1560
+      ]
+    },
+    "c597bf60f74e3b5deebb84a0": {
+      "answer": "gc8",
+      "distances": {
+        "awd_rally": 285.65760761753626,
+        "evo6": 2.0097479543910595,
+        "gc8": 0.0
+      },
+      "image": "e844db739524319cc66ed2fef503b3d877956fba617a1b0e4142e1339deaa950",
+      "measure": [
+        2520.0,
+        null,
+        1405
+      ]
+    },
+    "d3cd2b12a35304fee84e6a71": {
+      "answer": "awd_rally",
+      "distances": {
+        "awd_rally": 0.0,
+        "evo6": 340.7205052286135,
+        "gc8": 291.90760761753626
+      },
+      "image": "cd9520169bcc24de903216193df7396b8ba32e24c3df92434678ef507e8f89fa",
+      "measure": [
+        2640.0,
+        null,
+        1560
+      ]
+    },
+    "e01fd708e0db968c469f464b": {
+      "answer": "awd_rally",
+      "distances": {
+        "awd_rally": 1.115850029756001,
+        "evo6": 391.50903924964103,
+        "gc8": 666.957200952192
+      },
+      "image": "b0a8abc53becca9e47e5482004b3fa17eb553e943620d6e9792f1b21464425e2",
+      "measure": [
+        null,
+        1647.5,
+        1560
+      ]
+    },
+    "e1ce1833396dd8b4cf8585e6": {
+      "answer": "evo6",
+      "distances": {
+        "awd_rally": 342.35846017994027,
+        "evo6": 0.6101805088342767,
+        "gc8": 9.16671035830605
+      },
+      "image": "d87735cc6a3573e6dbfeca6b02a2bc55a260dd88c0c259d56148ab33641b2a24",
+      "measure": [
+        2483.712568917748,
+        1518.5118125981107,
+        1455
+      ]
+    }
+  }
+}
