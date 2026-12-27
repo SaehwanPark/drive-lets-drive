@@ -1,3 +1,4 @@
+import { TwinScroll } from './twin-scroll';
 import { Boxer } from './boxer';
 import { Modes } from './six';
 import { Combustion } from './combustion';
@@ -22,16 +23,14 @@ class PulseProcessor extends AudioWorkletProcessor {
   private readonly pair;
   private active = true;
   constructor(options: {
-    processorOptions: { cylinders: number; mid?: boolean; engine?: string };
+    processorOptions: { cylinders: number; mid?: boolean; engine?: string; induction?: string };
   }) {
     super();
-    const { mid, cylinders } = options.processorOptions;
+    const { mid, cylinders, engine, induction } = options.processorOptions;
     if (mid === undefined) this.motor = new Combustion(sampleRate, cylinders);
-    else
-      this.pair =
-        options.processorOptions.engine === 'boxer4'
-          ? new Boxer(sampleRate)
-          : new Modes(sampleRate, mid);
+    else if (engine === 'boxer4') this.pair = new Boxer(sampleRate);
+    else if (engine === 'inline4' && induction === 'turbo') this.pair = new TwinScroll(sampleRate);
+    else this.pair = new Modes(sampleRate, mid);
     this.port.onmessage = () => {
       this.active = false;
     };

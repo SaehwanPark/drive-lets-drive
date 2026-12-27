@@ -37,7 +37,8 @@ def ballot(root, alg):
 if __name__ == '__main__':
   output = Path(sys.argv[1])
   output.mkdir(exist_ok=True, parents=True)
-  for alg in ('span', 'tilt') if output.name == 'projection' else ('stand', 'bead'):
+  choices = {'projection': ('span', 'tilt'), 'contacts': ('ellipse', 'angles')}
+  for alg in choices.get(output.name, ('stand', 'bead')):
     grades = [ballot(Path(p), alg) for p in sys.argv[2:]]
     print(
       alg,

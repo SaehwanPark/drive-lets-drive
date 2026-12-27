@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.96.0] - 2026-12-27
+
+- Give the Lance Evo VI its offset cooling intake, two-plane wing and divided-inlet turbo four with audible boost recovery after a shift.
+
 ## [1.95.0] - 2026-12-27
 
 - Give the Impulse WR-6 a narrow four-door body, a right-hand cockpit and distinct turbo intake and unequal-header exhaust sounds for the driver and rivals.

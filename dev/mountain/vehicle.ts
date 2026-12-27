@@ -115,7 +115,7 @@ try {
     const decel = await read();
     await page.keyboard.up('s');
     for (const { view: v, sound: a, hud } of [accel, decel]) {
-      const fitted = id === 'r32' || id === 'nsx' || id === 'gc8';
+      const fitted = id === 'r32' || id === 'nsx' || id === 'gc8' || id === 'evo6';
       const hz = fitted ? (a.motor.rpm! * spec.cylinders) / 120 : a.rates[2]! * 156,
         expected = (v.rpm * spec.cylinders) / 120;
       const offset = Math.max(
@@ -145,7 +145,7 @@ try {
           Math.abs(hz / expected - 1) < 0.14,
       );
     }
-    if (id === 'r32' || id === 'nsx' || id === 'gc8') {
+    if (id === 'r32' || id === 'nsx' || id === 'gc8' || id === 'evo6') {
       assert(accel.sound.motor.load! > 0.5 && decel.sound.motor.load! < 0.1);
       if (id === 'nsx') {
         assert.equal(accel.sound.motor.charge, 0);

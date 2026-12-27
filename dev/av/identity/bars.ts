@@ -5,36 +5,54 @@ import { readFileSync } from 'node:fs';
 import { boards } from '../boards';
 
 const root = process.argv[2]!,
+  contacts = process.argv.includes('--contacts'),
   projection = process.argv.includes('--projection'),
-  dir = root + (projection ? '/projection/' : '/metrology/');
+  dir = root + (contacts ? '/contacts/' : projection ? '/projection/' : '/metrology/');
 const chrome = await chromium.launch({ channel: 'chrome' });
-const rows = projection ? ['side0', 'side1'] : ['side1', 'day1'];
-const options = projection ? ['span', 'tilt'] : ['stand', 'bead'];
+const rows = contacts
+  ? ['front0', 'back1', 'day0', 'night1']
+  : projection
+    ? ['side0', 'side1']
+    : ['side1', 'day1'];
+const options = contacts
+  ? ['ellipse', 'angles']
+  : projection
+    ? ['span', 'tilt']
+    : ['stand', 'bead'];
 try {
   const p = await chrome.newPage({ viewport: { width: 1440, height: 900 } });
   for (const name of options) {
     const marks = JSON.parse(gunzipSync(readFileSync(dir + name + '.json.gz')).toString()).sets[0];
     for (const key of rows) {
-      const { readings: m } = marks.find(
+      const { readings: m, first } = marks.find(
         (r: { channel: string; case: string }) => r.channel === 'visual' && r.case === key,
       );
       const image = readFileSync(
-        root + (projection ? '/hold1/capture/' : '/updated/capture/') + key + '-image.png',
+        root +
+          (contacts ? '/dev/capture/' : projection ? '/hold1/capture/' : '/updated/capture/') +
+          key +
+          '-image.png',
       ).toString('base64');
-      const measure = projection
-        ? 'AXLE ' +
-          m.axle +
-          ' ± ' +
-          m.axleError.toFixed(1) +
-          ' mm &nbsp; HEIGHT ' +
-          m.height +
-          ' mm'
-        : key === 'side1'
-          ? 'GLASS ' + (m.glass * 100).toFixed(1) + ' % &nbsp; AXLE ' + m.axle + ' mm'
-          : 'STOP ' +
-            (m.center ? (m.center[0] * 100).toFixed(1) + ' %' : '—') +
-            ' &nbsp; PAIRS ' +
-            m.lamps.length;
+      const measure = contacts
+        ? (m.track
+            ? 'AXLE / TRACK ' + m.axle + ' / ' + m.track + ' mm'
+            : 'STOP ' + (m.center[0] * 100).toFixed(1) + ' %') +
+          ' &nbsp; Δ ' +
+          (first[1][0] - first[0][0]).toFixed(3)
+        : projection
+          ? 'AXLE ' +
+            m.axle +
+            ' ± ' +
+            m.axleError.toFixed(1) +
+            ' mm &nbsp; HEIGHT ' +
+            m.height +
+            ' mm'
+          : key === 'side1'
+            ? 'GLASS ' + (m.glass * 100).toFixed(1) + ' % &nbsp; AXLE ' + m.axle + ' mm'
+            : 'STOP ' +
+              (m.center ? (m.center[0] * 100).toFixed(1) + ' %' : '—') +
+              ' &nbsp; PAIRS ' +
+              m.lamps.length;
       await p.setContent(
         '<style>body{margin:0;background:#eee}img{width:100%;height:900px;object-fit:contain}p{position:absolute;bottom:0;left:40px;padding:20px;font:31px Menlo;background:#111720f2;color:#b6f5ef;border-radius:10px}</style><img src="data:image/png;base64,' +
           image +

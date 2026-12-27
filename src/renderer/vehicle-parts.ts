@@ -130,7 +130,10 @@ export function parts(
       if (cabin) {
         film = vehicleFinish(vehicle, body);
         film.apply();
-        if (light && (expected === 'r32' || expected === 'nsx' || expected === 'gc8'))
+        if (
+          light &&
+          (expected === 'r32' || expected === 'nsx' || expected === 'gc8' || expected === 'evo6')
+        )
           optics = nightOptics(vehicle, body, light);
       }
       animate();
