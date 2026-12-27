@@ -194,7 +194,7 @@ export type VehicleParts = ReturnType<typeof parts>;
 export async function prepareVehicle(
   media: Pick<VehicleMedia, 'shell' | 'grain' | 'finish'>,
   vehicle: BuiltVehicleMeshes,
-  renderer: ActiveRenderer,
+  renderer: Pick<ActiveRenderer, 'detectTextures'>,
   signal: AbortSignal,
   id: CarId,
   light?: MountainLight,
