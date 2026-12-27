@@ -183,8 +183,11 @@ def rear(p, m, detail=None, revision=False):
       trim(name + t, h * x, y, w, height, depth, mat, r, -0.026 * h, 0.074 * h)
 
     if revision:
-      from .saloon import cluster
-      cluster(add)
+      if revision is True:
+        from .saloon import cluster
+        cluster(add)
+      else:
+        revision.cluster(add)
       continue
     add('Socket', 0.543, 0.703, 0.506, 0.216, 0.009, 'gasket', 0.045)
     add('Lens', 0.543, 0.705, 0.49, 0.201, 0.012, 'lacquer', 0.041)

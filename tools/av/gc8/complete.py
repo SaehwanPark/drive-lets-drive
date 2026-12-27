@@ -198,19 +198,22 @@ def dash(spec, p, m, c, half):
 
 def finish(p, m, variant):
   trim = import_module('gc8.' + variant) if variant in ('press', 'frame') else None
-  revision=variant in ('arch','saddle')
+  optics=import_module('gc8.'+variant) if variant in ('cove','jewel') else None
+  revision=optics or variant in ('arch','saddle')
   if revision:
     from . import press
-    trim=import_module('gc8.'+variant)
+    trim=import_module('gc8.arch' if optics else 'gc8.'+variant)
   for s in (-1, 1):
     cap(p, m, s, press if revision else trim)
   front(p, m, bool(trim))
   rear(p, m, press if revision else trim, revision)
   details(p, m)
   if revision:
-    trim.wing(p,m)
-    from .saloon import returns
-    returns(p,m)
+    trim.wing(p,m,optics) if optics else trim.wing(p,m)
+    if optics: optics.returns(p,m)
+    else:
+      from .saloon import returns
+      returns(p,m)
   else:
     blade(p,m)
   scoop(p, m)

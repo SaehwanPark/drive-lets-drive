@@ -39,3 +39,11 @@ def instrument(spec,p,m,c,half):
   block('TrayLip',(c,-.298,-.567),(.186,.005,.014),m['trim'],p,.002)
   block('Airbag',(c-.33,-.424,-.562),(.372,.164,.082),m['seat'],p,.033)
   block('DashLatch',(c-.335,-.538,-.541),(.085,.029,.042),m['trim'],p,.012)
+
+def joints(p,m):
+  for s in (-1,1):
+    path=[(.281,.583),(.286,.733),(.294,.759),(.312,.784),(.348,.809),(.408,.867),(.449,.905)]
+    rail('BootSeam'+str(s),[(s*x,y,nose(1,x,y,.007)) for (a,b),(c,d) in zip(path,path[1:]) for t in steps(6)[:-1] for x,y in [(mix(a,c,t),mix(b,d,t))]],.0033,m['gasket'],p)
+  rail('BootTop',[(x,.907,nose(1,x,.905,.006)) for x in steps(44,-.447,.447)],.0032,m['seal'],p)
+  rail('RearArm',[(0,1.022,1.522),(-.012,1.063,1.46),(-.224,1.09,1.435)],.011,m['seal'],p)
+  rail('RearWiper',[(-.514,1.088,1.433),(-.219,1.086,1.449),(.071,1.083,1.441)],.008,m['gasket'],p)
