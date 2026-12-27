@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { parseTrack, reverseRoute } from '../../../src/shared/circuit/track';
 import { session, combinations, next, row } from './session';
@@ -47,6 +47,7 @@ for (const [id, leader] of combinations) {
       const raw = gunzipSync(
         readFileSync(join(dir, 'design', 'base', role, 'trace.json.gz')),
       ).toString();
+      writeFileSync(join(dir, role + '-node.gz'), gzipSync(serial));
       if (raw !== serial) {
         const a = JSON.parse(raw),
           b = JSON.parse(serial);
@@ -55,6 +56,13 @@ for (const [id, leader] of combinations) {
             assert(Math.abs(a[i][j] - b[i][j]) < 1e-8, role + ' ' + [i, j, a[i][j], b[i][j]]);
         }
       }
+    }
+    if (process.argv.includes('--cross-check')) {
+      const prior = JSON.parse(readFileSync(join(dir, 'verdict.json'), 'utf8')).find(
+        (v: { role: string }) => v.role === role,
+      );
+      assert.deepEqual(original, prior.original);
+      continue;
     }
     for (let k = 1; k < 150; k++) {
       next(game);
@@ -93,4 +101,5 @@ for (const [id, leader] of combinations) {
     sim.dispose();
   }
 }
-writeFileSync(join(dir, up ? 'return.json' : 'verdict.json'), JSON.stringify(rows));
+if (!process.argv.includes('--cross-check'))
+  writeFileSync(join(dir, up ? 'return.json' : 'verdict.json'), JSON.stringify(rows));
