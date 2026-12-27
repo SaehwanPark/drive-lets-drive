@@ -1,0 +1,416 @@
+{
+  "36762183b7d19b11e3e53f98": {
+    "id": "r32",
+    "angle": [
+      -90,
+      0.503
+    ],
+    "i": 0,
+    "state": "stock"
+  },
+  "ec782217799dbe0247147e91": {
+    "id": "r32",
+    "angle": [
+      90,
+      0.378
+    ],
+    "i": 1,
+    "state": "stock"
+  },
+  "8060dc8b25cab568215d64bb": {
+    "id": "r32",
+    "angle": [
+      -44.84,
+      0.08
+    ],
+    "i": 2,
+    "state": "stock"
+  },
+  "07fcf4d67824515a9eab1b73": {
+    "id": "r32",
+    "angle": [
+      44.48,
+      0.08
+    ],
+    "i": 3,
+    "state": "stock"
+  },
+  "48b9a03a4e6db389ddbfb4f7": {
+    "id": "r32",
+    "angle": [
+      -135.16,
+      0.08
+    ],
+    "i": 4,
+    "state": "stock"
+  },
+  "7765b6f4d5c975ba813fe63d": {
+    "id": "r32",
+    "angle": [
+      135.52,
+      0.08
+    ],
+    "i": 5,
+    "state": "stock"
+  },
+  "089905cc0ec2e3944a89152b": {
+    "id": "nsx",
+    "angle": [
+      -90,
+      0.503
+    ],
+    "i": 0,
+    "state": "stock"
+  },
+  "7fb6913f9c6d10247e160e21": {
+    "id": "nsx",
+    "angle": [
+      90,
+      0.378
+    ],
+    "i": 1,
+    "state": "stock"
+  },
+  "db7f0682df1c0b1674ce328f": {
+    "id": "nsx",
+    "angle": [
+      -44.84,
+      0.08
+    ],
+    "i": 2,
+    "state": "stock"
+  },
+  "a1d295dc444f356cbbb42b31": {
+    "id": "nsx",
+    "angle": [
+      44.48,
+      0.08
+    ],
+    "i": 3,
+    "state": "stock"
+  },
+  "b89aeb85ebc075f534da0f33": {
+    "id": "nsx",
+    "angle": [
+      -135.16,
+      0.08
+    ],
+    "i": 4,
+    "state": "stock"
+  },
+  "83c7fd1ce00c7cd62f6ca988": {
+    "id": "nsx",
+    "angle": [
+      135.52,
+      0.08
+    ],
+    "i": 5,
+    "state": "stock"
+  },
+  "5d652edefb83a147189cbefc": {
+    "id": "nsx",
+    "angle": [
+      -90,
+      0.503
+    ],
+    "i": 0,
+    "state": "up"
+  },
+  "7f45fb626d596572a3bb2ef1": {
+    "id": "nsx",
+    "angle": [
+      90,
+      0.378
+    ],
+    "i": 1,
+    "state": "up"
+  },
+  "8575069f105051b8a57d711a": {
+    "id": "nsx",
+    "angle": [
+      -135.16,
+      0.08
+    ],
+    "i": 4,
+    "state": "up"
+  },
+  "c8bc203791b48ca16c085173": {
+    "id": "nsx",
+    "angle": [
+      135.52,
+      0.08
+    ],
+    "i": 5,
+    "state": "up"
+  },
+  "bef1d31b7f6402a94cd981f7": {
+    "id": "nsx",
+    "angle": [
+      -90,
+      0.503
+    ],
+    "i": 0,
+    "state": "missing"
+  },
+  "bc69c91fd815c81cd32652e7": {
+    "id": "nsx",
+    "angle": [
+      90,
+      0.378
+    ],
+    "i": 1,
+    "state": "missing"
+  },
+  "294cbc710f31f1dd2340fd42": {
+    "id": "nsx",
+    "angle": [
+      -135.16,
+      0.08
+    ],
+    "i": 4,
+    "state": "missing"
+  },
+  "e00616e7bad341918e8692bb": {
+    "id": "nsx",
+    "angle": [
+      135.52,
+      0.08
+    ],
+    "i": 5,
+    "state": "missing"
+  },
+  "2112b0d71627a66851bd11fe": {
+    "id": "gc8",
+    "angle": [
+      -90,
+      0.503
+    ],
+    "i": 0,
+    "state": "stock"
+  },
+  "74131d344139ef7db8b05337": {
+    "id": "gc8",
+    "angle": [
+      90,
+      0.378
+    ],
+    "i": 1,
+    "state": "stock"
+  },
+  "8a375e6f378a37c55d8d51b2": {
+    "id": "gc8",
+    "angle": [
+      -44.84,
+      0.08
+    ],
+    "i": 2,
+    "state": "stock"
+  },
+  "a51a5af483eabcfe7d49f721": {
+    "id": "gc8",
+    "angle": [
+      44.48,
+      0.08
+    ],
+    "i": 3,
+    "state": "stock"
+  },
+  "fa5d2bf719be8be553187706": {
+    "id": "gc8",
+    "angle": [
+      -135.16,
+      0.08
+    ],
+    "i": 4,
+    "state": "stock"
+  },
+  "03d1241247f45063dc83bed3": {
+    "id": "gc8",
+    "angle": [
+      135.52,
+      0.08
+    ],
+    "i": 5,
+    "state": "stock"
+  },
+  "4776a87db1d93748958797ff": {
+    "id": "evo6",
+    "angle": [
+      -90,
+      0.503
+    ],
+    "i": 0,
+    "state": "stock"
+  },
+  "9d2f5d97c75c86473f8797ba": {
+    "id": "evo6",
+    "angle": [
+      90,
+      0.378
+    ],
+    "i": 1,
+    "state": "stock"
+  },
+  "3f6e2c6a224e741c4a3b2e01": {
+    "id": "evo6",
+    "angle": [
+      -44.84,
+      0.08
+    ],
+    "i": 2,
+    "state": "stock"
+  },
+  "32d42b35666e8b1fe50c02f7": {
+    "id": "evo6",
+    "angle": [
+      44.48,
+      0.08
+    ],
+    "i": 3,
+    "state": "stock"
+  },
+  "78cdde90b056eecb5939231c": {
+    "id": "evo6",
+    "angle": [
+      -135.16,
+      0.08
+    ],
+    "i": 4,
+    "state": "stock"
+  },
+  "e700e2a81a622912674e39a0": {
+    "id": "evo6",
+    "angle": [
+      135.52,
+      0.08
+    ],
+    "i": 5,
+    "state": "stock"
+  },
+  "f1bf3194d6f9cc450a129c49": {
+    "id": "ae86",
+    "angle": [
+      -90,
+      0.503
+    ],
+    "i": 0,
+    "state": "stock"
+  },
+  "80a253e8ec7d1df2c8647e49": {
+    "id": "ae86",
+    "angle": [
+      90,
+      0.378
+    ],
+    "i": 1,
+    "state": "stock"
+  },
+  "6ba2c78b81ac76bc7589dfff": {
+    "id": "ae86",
+    "angle": [
+      -44.84,
+      0.08
+    ],
+    "i": 2,
+    "state": "stock"
+  },
+  "80bff4bfe689c7dba5a300c1": {
+    "id": "ae86",
+    "angle": [
+      44.48,
+      0.08
+    ],
+    "i": 3,
+    "state": "stock"
+  },
+  "9633c72551a79bcfe288ac52": {
+    "id": "ae86",
+    "angle": [
+      -135.16,
+      0.08
+    ],
+    "i": 4,
+    "state": "stock"
+  },
+  "50a8e5c9d1bb4e55123a4be2": {
+    "id": "ae86",
+    "angle": [
+      135.52,
+      0.08
+    ],
+    "i": 5,
+    "state": "stock"
+  },
+  "ddf02620e718c7ac210d962f": {
+    "id": "ae86",
+    "angle": [
+      -90,
+      0.503
+    ],
+    "i": 0,
+    "state": "up"
+  },
+  "c349fcb304e97312c4eeff75": {
+    "id": "ae86",
+    "angle": [
+      90,
+      0.378
+    ],
+    "i": 1,
+    "state": "up"
+  },
+  "0caab666ad72704b0f523c05": {
+    "id": "ae86",
+    "angle": [
+      -135.16,
+      0.08
+    ],
+    "i": 4,
+    "state": "up"
+  },
+  "409393812933583da8e55309": {
+    "id": "ae86",
+    "angle": [
+      135.52,
+      0.08
+    ],
+    "i": 5,
+    "state": "up"
+  },
+  "34d9e4c0b3a5106a0ac078aa": {
+    "id": "ae86",
+    "angle": [
+      -90,
+      0.503
+    ],
+    "i": 0,
+    "state": "missing"
+  },
+  "9c6736856a65c57d85ade5ef": {
+    "id": "ae86",
+    "angle": [
+      90,
+      0.378
+    ],
+    "i": 1,
+    "state": "missing"
+  },
+  "d9e284b679377c45e09c1360": {
+    "id": "ae86",
+    "angle": [
+      -135.16,
+      0.08
+    ],
+    "i": 4,
+    "state": "missing"
+  },
+  "a2c0472ef55986bb67b2bdf6": {
+    "id": "ae86",
+    "angle": [
+      135.52,
+      0.08
+    ],
+    "i": 5,
+    "state": "missing"
+  }
+}

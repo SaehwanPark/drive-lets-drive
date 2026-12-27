@@ -106,10 +106,14 @@ export async function studio(id: CarId, file: string, gl: boolean) {
     cover = false,
     silhouette = false,
     lift = 0,
+    removeLamps = false,
   ) {
     for (const name of ['Lift_L', 'Lift_R']) {
       const arm = vehicle.bodyTiltGroup.getObjectByName(name);
-      if (arm) arm.rotation.x = lift * arm.userData.openRadians;
+      if (arm) {
+        arm.visible = !removeLamps;
+        arm.rotation.x = lift * arm.userData.openRadians;
+      }
     }
     vehicle.headMat.emissiveIntensity = lift * 2.5;
     const a = pose ?? angles[view];

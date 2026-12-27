@@ -115,8 +115,7 @@ try {
     const decel = await read();
     await page.keyboard.up('s');
     for (const { view: v, sound: a, hud } of [accel, decel]) {
-      const fitted = id === 'r32' || id === 'nsx' || id === 'gc8' || id === 'evo6';
-      const hz = fitted ? (a.motor.rpm! * spec.cylinders) / 120 : a.rates[2]! * 156,
+      const hz = (a.motor.rpm! * spec.cylinders) / 120,
         expected = (v.rpm * spec.cylinders) / 120;
       const offset = Math.max(
         ...v.mounts.map((m) => Math.max(Math.abs(m.ground), Math.abs(m.x), Math.abs(m.z))),
@@ -141,17 +140,17 @@ try {
       assert(
         a.state === 'running' &&
           a.rms > 0.0001 &&
-          a.rates.length === (fitted ? 0 : 4) &&
+          a.rates.length === 0 &&
           Math.abs(hz / expected - 1) < 0.14,
       );
     }
-    if (id === 'r32' || id === 'nsx' || id === 'gc8' || id === 'evo6') {
-      assert(accel.sound.motor.load! > 0.5 && decel.sound.motor.load! < 0.1);
-      if (id === 'nsx') {
-        assert.equal(accel.sound.motor.charge, 0);
-        assert.equal(decel.sound.motor.relief, 0);
-      } else assert(accel.sound.motor.charge! > decel.sound.motor.charge!);
-    }
+    assert(accel.sound.motor.load! > 0.5 && decel.sound.motor.load! < 0.1);
+    if (spec.induction === 'natural') {
+      for (const sample of [accel, decel]) {
+        assert.equal(sample.sound.motor.charge, 0);
+        assert.equal(sample.sound.motor.relief, 0);
+      }
+    } else assert(accel.sound.motor.charge! > decel.sound.motor.charge!);
     assert(accel.view.load > 0.5 && decel.view.load < 0.1 && decel.view.gear >= 2);
     await page.keyboard.press('Escape');
     await page.getByText('산길 메뉴').press('Enter');

@@ -71,7 +71,13 @@ def measure(folder):
     values = [p[coord] for p in verts]
     return max(values) - min(values)
 
+  extra = {}
+  if spec['id'] == 'ae86':
+    # Exclude mirrors and their stalks from the published body width.
+    points, _, _ = poly([o for o in components if not o.name.startswith(('Mirror', 'Arm'))])
+    extra['width'] = max(p.x for p in points) - min(p.x for p in points)
   return dict(
+    **extra,
     source=hashlib.sha256(src.read_bytes()).hexdigest(),
     size=[span(1), span(0), max(p.z for p in verts) + spec['ride']],
     nearest=nearest,

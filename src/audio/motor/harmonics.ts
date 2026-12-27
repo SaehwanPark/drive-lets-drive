@@ -1,3 +1,4 @@
+import { bank } from './bank';
 import { pathPhase } from './path-phase';
 import { flows } from './flows';
 import type { MotorControls, CombustionVoice } from './controls';
@@ -13,6 +14,7 @@ function voice(ctx: BaseAudioContext, into: AudioNode, spec: MountainSpec, part:
   const width = [3.1, 3.8, 6, 2.1][part]!;
   if (spec.engine === 'boxer4') flows(re, im, part);
   else if (spec.engine === 'inline4' && spec.induction === 'turbo') pathPhase(re, im, part);
+  else if (spec.engine === 'inline4' && spec.induction === 'natural') bank(re, im, part);
   else
     for (let order = 1; order < re.length; order++) {
       const spread = (order / count - center) / width;

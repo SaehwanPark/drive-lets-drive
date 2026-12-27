@@ -1,3 +1,4 @@
+import { Plenum } from './plenum';
 import { TwinScroll } from './twin-scroll';
 import { Boxer } from './boxer';
 import { Modes } from './six';
@@ -30,6 +31,7 @@ class PulseProcessor extends AudioWorkletProcessor {
     if (mid === undefined) this.motor = new Combustion(sampleRate, cylinders);
     else if (engine === 'boxer4') this.pair = new Boxer(sampleRate);
     else if (engine === 'inline4' && induction === 'turbo') this.pair = new TwinScroll(sampleRate);
+    else if (engine === 'inline4' && induction === 'natural') this.pair = new Plenum(sampleRate);
     else this.pair = new Modes(sampleRate, mid);
     this.port.onmessage = () => {
       this.active = false;

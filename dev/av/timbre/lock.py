@@ -32,10 +32,19 @@ if selected:
     layout = 'separate' if spec[2] in ('flat', 'vee') or spec[4] == 'parallel' else 'common'
     spec.append({'gc8': 'unequal', 'awd_rally': 'equal'}.get(model, layout))
   source_bytes += (home / script).read_bytes() + canonical(lag)
-if selected == ['evo6']:
+if selected in (['evo6'], ['ae86']):
   physical['evo6'][-1] = 'divided'
   script = 'divided.py'
   source_bytes += (home / script).read_bytes()
+if selected == ['ae86']:
+  gear={'ff_compact':'lift','ff_exec':'phase','ae86':'fixed'}
+  for model,spec in physical.items():
+    spec.append(gear.get(model,'other'))
+  script='induction.py'
+  source_bytes+=(home/script).read_bytes()
+  if '--compound' in sys.argv:
+    script='stages.py'
+    source_bytes+=(home/script).read_bytes()
 algorithm = digest(source_bytes)
 require(set(key) == set(physical) and len(key) == 18, 'wrong fleet')
 

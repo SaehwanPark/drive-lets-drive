@@ -91,8 +91,11 @@ try {
       writeFileSync(join(dst, view + '.jpg'), data);
       photos[view] = hash(data);
     }
-    const actuation = ['actuator', 'pivot'].includes(stage) ? sweep(name) : undefined;
-    if (car === 'nsx' && file && (actuation || stage === 'final')) {
+    const actuation =
+      ['actuator', 'pivot'].includes(stage) || (id === 'ae86' && stage === 'clearance')
+        ? sweep(name)
+        : undefined;
+    if ((car === 'nsx' || car === 'ae86') && file && (actuation || stage === 'final')) {
       for (const [label, view, sample] of [
         ['rise', 'nose', 13],
         ['return', 'front', 26],
@@ -164,26 +167,40 @@ try {
 }
 if (choices.length === 2) {
   const labels =
-    stage === 'seams'
-      ? ['nose', 'back', 'stripe', 'turn', 'road', 'stop']
-      : ['deck', 'tail'].includes(stage)
-        ? ['back', 'brake', 'road', 'stop', 'stripe', 'side']
-        : ['actuator', 'pivot'].includes(stage)
-          ? ['nose', 'rise', 'return', 'open', 'dawn']
-          : options.includes('--interior')
-            ? ['driver', 'wide', 'cockpit', 'steer']
-            : ['front', 'side', 'back', 'brake', 'road', 'stop'];
+    id === 'ae86' && stage === 'clearance'
+      ? ['front', 'side', 'back', 'turn', 'stripe', 'road', 'stop']
+      : stage === 'seams'
+        ? ['nose', 'back', 'stripe', 'turn', 'road', 'stop']
+        : ['deck', 'tail'].includes(stage)
+          ? ['back', 'brake', 'road', 'stop', 'stripe', 'side']
+          : ['actuator', 'pivot'].includes(stage)
+            ? ['nose', 'rise', 'return', 'open', 'dawn']
+            : options.includes('--interior')
+              ? ['driver', 'wide', 'cockpit', 'steer']
+              : ['front', 'side', 'back', 'brake', 'road', 'stop'];
   await boards(
     join(dir, gl ? 'comparison-gl' : 'comparison'),
     labels.map((v, i) => ({
-      refs: [
-        [7, 6],
-        [1, 3],
-        [0, 6],
-        [1, 2],
-        [0, 3],
-        [7, 2],
-      ][i] as [number, number],
+      refs:
+        id === 'ae86' && stage === 'clearance'
+          ? ([
+              [7, 6],
+              [1, 3],
+              [0, 6],
+              [1, 2],
+              [7, 6],
+              [0, 3],
+              [1, 2],
+            ][i] as [number, number])
+          : ([
+              [7, 6],
+              [1, 3],
+              [0, 6],
+              [1, 2],
+              [0, 3],
+              [7, 2],
+              [1, 2],
+            ][i] as [number, number]),
       samples: choices.map((c) => join(folder(c), v + '.jpg')) as [string, string],
     })),
   );
