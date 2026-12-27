@@ -10,6 +10,8 @@
 
 열린 20개 이슈의 Pass Gate 본문을 갱신했다. [#267](https://github.com/SaehwanPark/drive-lets-drive/issues/267) · [#268](https://github.com/SaehwanPark/drive-lets-drive/issues/268) · [#269](https://github.com/SaehwanPark/drive-lets-drive/issues/269) · [#270](https://github.com/SaehwanPark/drive-lets-drive/issues/270) · [#271](https://github.com/SaehwanPark/drive-lets-drive/issues/271) · [#272](https://github.com/SaehwanPark/drive-lets-drive/issues/272) · [#273](https://github.com/SaehwanPark/drive-lets-drive/issues/273) · [#274](https://github.com/SaehwanPark/drive-lets-drive/issues/274) · [#275](https://github.com/SaehwanPark/drive-lets-drive/issues/275) · [#276](https://github.com/SaehwanPark/drive-lets-drive/issues/276) · [#277](https://github.com/SaehwanPark/drive-lets-drive/issues/277) · [#278](https://github.com/SaehwanPark/drive-lets-drive/issues/278) · [#279](https://github.com/SaehwanPark/drive-lets-drive/issues/279) · [#280](https://github.com/SaehwanPark/drive-lets-drive/issues/280) · [#281](https://github.com/SaehwanPark/drive-lets-drive/issues/281) · [#282](https://github.com/SaehwanPark/drive-lets-drive/issues/282) · [#283](https://github.com/SaehwanPark/drive-lets-drive/issues/283) · [#284](https://github.com/SaehwanPark/drive-lets-drive/issues/284) · [#285](https://github.com/SaehwanPark/drive-lets-drive/issues/285) · [#286](https://github.com/SaehwanPark/drive-lets-drive/issues/286)
 
+76A의 전 차량 재시험과 76B의 두 Chrome 경로 요구도 #283·#284와 공통·개별 판정에서 삭제했다. 이미 판정한 채널을 재사용하고 미달하거나 식별 단서가 바뀐 채널에만 새 표본을 쓴다.
+
 [작업용 명령](../package.json) `build:av`와 `package:av`는 [모듈·번들 격리](../scripts/check-boundaries.mjs)와 [ZIP 내용 대조](../scripts/package-qa.py)를 유지한다. 성능·용량은 작업용 판정에서 제외한다. `-av.zip`은 배포용으로 지정할 수 없다. 기존 공개 빌드와 배포 검사는 유지한다.
 
 종료한 #249~#266의 판정과 원본은 보존한다. 아래 기록에서 77로 이관한 예산은 별도 최적화 대상으로 옮긴다. 66B 이후의 배포 폴더 초과와 67B의 885콜은 품질 원본을 보류할 이유가 없다. 직전 70A의 39.71MiB 폴더를 그대로 사용한 작업용 경계 검사에서 위반 0건이다. 성능만으로 탈락해 복원할 별도 시청각 후보는 기존 장부에서 발견되지 않았다. 차종 오인·가림·무음·기하 손상 결과는 유지한다.
@@ -210,6 +212,17 @@
 - **구현** GT2의 visor와 GT3의 shoe, 계기와 조향, GT3의 제동 플랩을 장착했다. 여섯 점화와 양쪽 배기, 터빈·금속 잔향과 개별 흡기를 나눴다. 저속·고회전과 페달 복귀에 연소별 압력 변화를 더했다.
 - **수정·통합** 높은 날개를 지붕과 분리했다. 두 차의 고정 회전에서 부하 변화가 있어야 타력으로 읽는다. 주체와 계측 분리 U 우세·윤곽 동등, 중앙 진로와 후미 단서 F 동등. 날개 320위치, 6개 기록·고스트와 잘못된 키 18개, 렌더러·역할별 차단과 복귀를 확인했다.
 - **검증** 각각 V 911·세부 10/10, 추적 4/4. S 9/10·10/10, 근접 각각 3/4. 전동 오인과 대조군 정답 0. 4000·7000rpm에서 네 배 성분 차 18.81dB 이상이다. 고정 윤거 바깥의 타이어 어깨와 저속 점화 주파수 중첩은 남는다. 초기 용량 초과는 77에서 다시 판정한다. 다음은 #267이다.
+
+<a id="s70b"></a>
+
+## 70B · 1.99.0 · 통과
+
+[#267](https://github.com/SaehwanPark/drive-lets-drive/issues/267) · [PR #305](https://github.com/SaehwanPark/drive-lets-drive/pull/305) · [ID.R의 휠 포드·가변 윙과 두 전동기](av-electric.md)
+
+- **설계** · 앞 음각과 날개 아래 통로가 읽히는 channel, 타이어와 바람을 남긴 wake를 선택했다. 둥근 중앙부와 차수 위주 설계는 포드와 감속 표현이 약했다.
+- **구현** · 두 포드 안의 C자 광선과 위에서 거는 날개, 앞뒤 축의 발진과 회생을 구현했다. 손상 시 대체 모델과 같은 틱 복귀, 상대 정보가 끊길 때 소거와 귀환을 확인했다.
+- **수정·통합** · 범프 간섭과 실내 바닥 틈을 spline과 pan으로 해결했다. 제동 차폐는 aperture, 사선 투영은 foreshorten, 타이어와 모터의 분리는 저역 분포를 채택했다. U·FH6의 경계와 안내를 실제 장면별로 대조했다.
+- **검증** · V 2/10 반려 후 새 10/10, 추적 4/4. S 10/10, 근접 4/4, 피치 0. Chrome 전후 1920틱 배터리 동일, 기존 기록과 고스트 보존. 기존 919를 전기로 오인하지 않았으나 연소 차종 오인은 70D의 확인 대상이다. 전기차 간 구분·사람 선호 미측정. 다음 #268.
 
 ## 기록 양식
 
