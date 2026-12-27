@@ -1,0 +1,4 @@
+/* Leave the driving canvas at the exact same crop as the visible HUD. */
+#hud-root {
+  visibility: hidden;
+}
