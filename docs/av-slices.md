@@ -310,8 +310,8 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 - 가정 A — 도어와 루프 비례가 핵심이다.
 - 가정 B — 차축 밖 질량과 실내 울림이 핵심이다.
-- [ ] 각각 V·S 통과. Civic과 구별되며 도심 승객과 도어·연석 사이 관통, 부품 변경 후 차종 뒤바뀜이 없다.
-- [ ] [독립 설계·구현](av-direction.md#ab), [두 작품과 실제 화면 비교](av-direction.md#visual), [동작과 복구](av-direction.md#checks)를 기록한다.
+- [x] 각각 V·S 통과. Civic과 구별되며 도심 승객과 도어·연석 사이 관통, 부품 변경 후 차종 뒤바뀜이 없다.
+- [x] [독립 설계·구현](av-direction.md#ab), [두 작품과 실제 화면 비교](av-direction.md#visual), [동작과 복구](av-direction.md#checks)를 기록한다.
 
 <a id="s71c"></a>
 

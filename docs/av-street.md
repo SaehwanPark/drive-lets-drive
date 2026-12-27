@@ -64,3 +64,51 @@
 - Civic 첫 V는 0/10이었다. [투영 비율과 지붕](data/av/71a/ff_compact/contrast)에서 밤의 번호판과 범퍼 반사를 분리했다. [측면](data/av/71a/ff_compact/pillars)에서 차체를 따라 차축까지 늘리면 Golf에 가깝다. 원래 축거를 유지한 `mounts`를 채택했다. 911 첫 V는 4/10이었다. [두 방법](data/av/71a/rr_classic/contrast) 모두 사선에서 Targa를 구분했지만 낮의 Silvia 혼동은 유리와 등화 사이의 그릴까지 본 `louver`가 해소했다. 두 방법 모두 별도 GT2 한 컷을 NSX로 읽었다. 실루엣과 부품 가림은 최종본 각 2/2다. Civic은 짧은 해치와 차축, 911은 양끝으로 내려가는 지붕과 차폭 대비 높이가 차이를 남겼다.
 - Civic 첫 S는 3/10·2/4였다. 저속은 AE86, 가속은 Silvia와 혼동했다. [고역 에너지와 터빈선 비교](data/av/71a/audio/ff_compact/breath.json)에서 실패한 다섯 구간 중 흡기 에너지 방식이 다섯 개, 회전선 방식이 0개를 회복했다. 별도 AE86를 Silvia로 읽은 한계도 있다. 911은 점화 차수와 별개로 크랭크 19.2차에 좁게 남는 성분을 봤다. [검색기](../dev/av/timbre/road.py)는 섞은 18개 사양과 공통 회전 구간, 익명 PCM만 읽는다. 판정에 쓴 옵션은 Civic `--breath`, 911 `--velocity`다.
 - 실패 표본은 개발용으로 전환해 새 표본에서 제외했다. 채널별 통과, 전동·연소 혼동 0건이다. 독립 자동 검색 결과로 자유 응답과 사람 체감은 미측정이다. [검증 도구](../dev/av/street)와 [저장한 자료](data/av/71a/audio/hashes.json)를 유지한다. 다음 71B에서는 Accord와 Golf의 고유 단서, 도심 도어·연석과 차량 교체를 확인한다.
+
+## 71B · Center City Sedan과 Schuylkill AWD
+
+1.102.0 `5fbabd94`의 도심 일반차가 기준이다. [도심 차량명](drive-fleet.md)과 저장 ID, 승객·배차 규칙, 주행 사양을 유지한다. 앞의 8대 표와 다음 자료를 참조한다.
+
+- [Honda 2002년형 Accord 24S 자료](https://global.honda/jp/news/2002/4021010-accord/image_download.html)의 전후·도어·계기판과 [24S 카탈로그](https://toyota.jp/ucar/catalog/brand-HONDA/car-ACCORD/200210/2003731/)에서 세단을 분리한다. 긴 뒤 문, 뒷좌석 머리받침과 분리된 트렁크, 가로로 당긴 앞등과 바깥으로 올라가는 뒤 어깨가 단서다.
+- [Golf R Mk7](https://www.volkswagen-newsroom.com/en/the-new-golf-r-2432)의 [실내](https://www.volkswagen-newsroom.com/en/the-new-golf-r-2432/interior-of-the-golf-r-2464)와 [TSI](https://www.volkswagen-newsroom.com/en/the-new-golf-r-2432/tsi-engine-of-the-golf-r-2447)를 참고한다. 두꺼운 뒤 기둥과 짧게 닫힌 해치, 네 개의 배기구와 어두운 센터 패널을 71A의 3도어와 구분한다.
+- 설계 A는 도어 경계·루프와 유리 면적으로, B는 앞뒤 차축 밖 길이와 실내 공간으로 차종을 구분한다. 같은 시점에서 익명으로 순서를 바꿔 낮은 어깨와 눈높이, 앞뒤 표정, 승객·연석과의 여유를 본다. 소리는 긴 중역과 차음, 과급·변속 복귀의 차이를 순정·튜닝 전후로 대조한다. V·S의 미공개 장면과 음원은 제작에서 제외한다.
+- Chrome 기본 WebGPU 1440×900 DPR 1, quality, 48kHz 스테레오에서 변경한 기능과 복구, 시각·음향만 확인한다. 기준선과 새 차 두 대의 증거를 재사용한다.
+
+### 71B · 1.103.0의 차체와 승차
+
+[Accord Euro CL9의 2003년형 사진](https://www.australiancar.reviews/images-honda-cl9-accord-euro-2003-08/)과 [당시 자료 3쪽](https://autocatalogarchive.com/wp-content/uploads/2023/07/Honda-Accord-Euro-2004-AU.pdf#page=3)에서 뒤 조명 안의 원형 반사경, 뒤 문 끝의 작은 유리, 중앙 콘솔을 봤다. 호주 사양의 방면과 내장은 일본 24S와 다를 수 있다. [Golf R 5도어의 측후면](https://www.australiancar.reviews/images-volkswagen-mk-7-golf-r-2014-17/)에서 짧은 지붕 끝과 양쪽 두 개씩의 배기구를 확인했다. 사진·로고를 모델에 쓰지 않았다.
+
+아래 순서는 각 행의 첫 후보가 처음 보인 위치다. 같은 장면을 좌우로 바꿔도 선택이 같았다.
+
+| 단계 | [Accord 원본](../assets/source/cars/ff_exec) · [장면](data/av/71b/ff_exec) | [Golf 원본](../assets/source/cars/awd_hatch) · [장면](data/av/71b/awd_hatch) |
+| --- | --- | --- |
+| 설계 | XYYXX. salon의 뒤 문과 세 번째 유리, 머리받침 뒤의 트렁크가 남는다. wedge의 1.479m 지붕은 뒤 창 끝이 바로 데크로 꺾였다. | XXYXX. vault의 1.537m 지붕에서 뒤 창이 너무 길어졌다. stump의 굵은 뒤 기둥과 넓은 아치에 짧은 해치가 맞았다. |
+| 구현 | XYYYXY. insignia의 원형 반사경·독립 안개등과 밝은 V자 콘솔을 채택했다. facet의 네 스포크와 연속 가로등은 일반차와 비슷했다. 두 안 모두 전타에서 회전계 첫 자리를 가렸다. | YYYYYX. prongs의 이중 U자 주간등과 푸른 선, 검은 중앙 패널이 rail의 직선등보다 뚜렷하다. 뒤 번호판과 왼쪽 등화의 법선, 앞 흡입구 돌출을 수정 대상으로 남겼다. |
+| 수정 | XXXXX. sweep의 모서리 램프는 뒤에서 옆으로 이어지고 cells의 세 줄은 끊어져 보였다. 스포크를 낮췄다. 두 안에서 동일한 정면 운전석 사진은 한 장만 보고 조향 중인 장면으로 비교했다. | YXXX. 번호판 홈과 안쪽으로 옮긴 흡입구는 맞았다. braid는 등화가 돌아 나오는 곳에서 법선이 뒤집혔다. rays도 번호판 때문에 전체 길이가 2.2mm 짧았다. YXYY에서 범퍼 가운데를 펴고 끝에서 되돌아오지 않는 curve를 채택했다. prism의 낱개 빛은 바깥쪽이 계단처럼 갈렸다. |
+| 주행 전후 | 기존 YXYYXY. 긴 뒤 문·올라오는 어깨와 두 쌍의 원형등이 1.102.0의 가로 띠를 대체한다. 길이 4.760m, 높이 1.507m, 눈 X −0.374m. | 기존 YYYYYX. 높은 왜건형 지붕과 뒷문 없는 측면에서 짧은 5도어와 휠 아치로 바뀐다. 길이 4.360m, 높이 1.487m, 눈 X −0.370m. |
+
+- U0·U1·U7과 F2·F3·F6의 [공식 장면](../dev/av/references.json)을 각 단계에 붙여 외곽, 창 안팎의 깊이, 등화와 계기를 읽는 순서, 움직일 때의 이음새를 대조했다. 채택본에서 U 대비 열세를 발견하지 못했다. 휠·아치 안쪽과 램프 면 사이의 시차는 더 분명했다. FH6에 견준 판단은 해당 구도에서 차종·진행 방향이 읽히는 정도에 한정한다. 배경의 밀도와 전체 작품에 대한 평가는 남아 있다.
+- [세단](data/av/71b/ff_exec/fascia/sweep/fit.json)과 [해치](data/av/71b/awd_hatch/sill/curve/fit.json) 각 8개 조향·압축 자세의 간섭은 0건, 눈과 내장재의 최소 거리는 149.5mm다. 전후 각 376틱에서 네 바퀴 접지, 모델 로드 실패와 재시도 후 복구를 확인했다. [일반차 선택 화면](../public/circuits/cars.webp)에도 같은 모델을 사용했다.
+- [시청 남쪽 승차](data/av/71b/curb/results.json)에서 Civic → 세단 → 세단 전 부품 2단계 → 해치 → 해치 전 부품 2단계로 바꿨다. [검사](../dev/av/street/pickup.ts)는 주행 모델 ID와 장착 차체 한 개, 손잡이 네 개, 실제 스킨과 보도 위 동작 반경 0.792m를 확인한다. 도로 경계까지 차체 여유 0.748m 이상, 고정된 문과 승객 동작 범위의 횡간격 1.933m 이상, 충돌 0건이다. [정차 장면](data/av/71b/curb/comparison.json) XY에서 머리 위 표식의 일부 가림이 있지만 보도 경계와 손이 분리된다. 게임은 문을 열지 않고 인물이 사라지는 방식이다. 마지막 해치로 417틱에 목적지 단계로 넘어갔다.
+
+
+### 71B · 흡배기와 변속
+
+[보관 음원](data/av/71b/audio)과 [제작 도구](../dev/av/street)를 함께 본다. 출력마다 48kHz 두 채널을 보관했다. 비교 파일은 −23 LUFS, X→Y와 Y→X다. 구간별 50ms RMS·피크와 원래 음량은 각 `pair.json`에 있다. PCM은 새로 합성했다.
+
+- 설계는 첫 변속 전후다. 세단은 [Y의 반사 경로](data/av/71b/audio/ff_exec/design/Y.wav)가 중역을 유지했다. X의 배음은 가속이 한 음색으로 길게 이어졌다. 해치는 [X의 독립된 터빈](data/av/71b/audio/awd_hatch/design/X.wav)이 Y보다 과급이 붙고 빠지는 구간을 명확히 나눴다.
+- 구현은 638틱 페달 해제와 738틱 복귀다. 세단은 [X](data/av/71b/audio/ff_exec/build/X.wav)의 두 쌍 러너와 공통 배기통을 골랐다. Y의 급한 압력 변화가 약한 부하에서도 튀었다. [합류부](../src/audio/motor/collector.ts)의 잔압과 차실 안 격벽을 함께 썼다. 해치는 [X](data/av/71b/audio/awd_hatch/build/X.wav)의 짧은 변속음과 압력 해제가 분명했다. Y에서는 흡·배기 맥동이 서로 묻혔다.
+- 해치의 첫 구현은 직렬 4기통의 번갈아 나는 소리가 너무 강해서 Evo VI와 혼동했다. [수정 X](data/av/71b/audio/awd_hatch/correction/X.wav)는 뒤 소음기 양쪽을 다른 배음으로 보강한다. 공통 감쇠만 바꾼 Y보다 재가속 때 고역과 짧은 배기음이 분리됐다. [최종본](../src/audio/motor/spool.ts)은 가상 동력 곡선에 손대지 않는다. [버린 맥동](../dev/av/street/pulse.ts)은 개발 경로에 둔다.
+- 마지막 비교에서 [세단 X](data/av/71b/audio/ff_exec/final/X.wav)는 이전 Y의 높은 흡기음보다 낮은 중역, [해치 X](data/av/71b/audio/awd_hatch/final/X.wav)는 이전 Y보다 짧은 압력 복귀가 선명하다. [세단 YY](data/av/71b/audio/ff_exec/cue)와 [해치 YX](data/av/71b/audio/awd_hatch/cue)의 변속·복귀 화면을 설계부터 수정까지 공통 사용했다. U1·F3 옆에서 기어와 회전 하강, U0·F6 옆에서 가속 재개와 바퀴 위치가 맞았다.
+- 각각 960틱에서 이전과 위치·입력에 따른 부하·속도·회전수·변속·제동·접지 기록이 같았다. 세단은 순정 466틱, 튜닝 423·848틱, 해치는 순정 242·477틱, 튜닝 195·362·894틱에 변속했다. [모듈 실패, 재시도와 연산 오류 대체음](data/av/71b/audio/recovery.json)을 확인했다. 해치의 배음만 다시 바꾼 뒤에는 같은 복구 증거를 사용했다.
+
+### 71B · 익명 판정
+
+| 대상 | V · 추적 | S · 동계열 | 높낮이 기준 | 남은 오답 |
+| --- | --- | --- | --- | --- |
+| Accord | [10/10 · 4/4](data/av/71b/ff_exec/blind/verdict.json) | [10/10 · 3/4](data/av/71b/audio/ff_exec/ear/results.json) | 2/10 · 2/4 | 동계열 변속 모름 |
+| Golf | [10/10 · 4/4](data/av/71b/awd_hatch/blind/verdict.json) | [8/10 · 3/4](data/av/71b/audio/awd_hatch/ear/results.json) | 0/10 · 0/4 | 저속 Accord, 부분 부하 Silvia, 동계열 변속 모름 |
+
+- 첫 V는 세단 0/10, 해치 6/10이었다. [축거와 길이](data/av/71b/ff_exec/contrast)만으로는 세단의 차축 연장을 잘못 읽었다. [램프 외곽과 중앙등](data/av/71b/ff_exec/pillars)은 해치를 찾았지만 Civic도 Golf로 분류했다. [실차 WRX STI의 높은 날개와 꺾인 렌즈](https://www.carsguide.com.au/car-reviews/2014-subaru-wrx-sti-review-28605), Accord의 원형 반사경, 두 해치의 바깥 등 위치를 구분했다. [날개 틈과 발광부 비교](data/av/71b/awd_hatch/contrast)는 두 안 모두 일곱 오류와 Civic을 구분하고 GC8 측면을 모름으로 남겼다. 트림별 날개 유무에 덜 민감한 `--bulbs`로 고정했다. 추가 [참조](../dev/av/identity/details.json)는 사진 속 돌출 날개와 원형 등화 가설이며 불확실한 항목은 비웠다. 양쪽 실루엣·부품 가림 각 2/2다.
+- 첫 S는 세단 4/10·2/4, 해치 0/10·0/4였다. [흡기](data/av/71b/audio/ff_exec/intake.json)에서 터빈선과 상단 배음만으로는 부족했다. [실린더 부피와 차수 균형](data/av/71b/audio/ff_exec/pressure.json)은 틀린 세단 여덟 구간과 Civic 두 구간을 구분했다. 에너지 방식과 달리 기존 해치 저속을 세단으로 혼동하지 않은 `--valves`를 택했다. 수정한 해치를 같은 방법으로 읽으면 1/10·0/4로 Silvia와 섞였다. [과급 시작과 배기 맥동](data/av/71b/audio/awd_hatch/manifold.json)에서 실패 열세 구간 중 여덟 개와 열한 개를 각각 구분했다. 저속과 같은 회전수의 차이를 추가로 잡은 `--ports`를 해치에 썼다. 별도 Civic 가속 한 구간을 Silvia로 판단한 한계가 있다.
+- 두 채널 모두 실패한 자료를 개발용으로 전환하고 다음 판정에서 제외했다. 새 표본에 전동·연소 혼동은 없다. 사진과 차량 제원에 기반한 자동 검색은 모델별로 고정한 판독법의 결과다. 일반 인식률과 자유 응답, 실제 구매층 선호는 미측정이다. 다음 71C는 Silvia와 Supra의 측면·후면·배기, R32와의 식별을 다룬다.

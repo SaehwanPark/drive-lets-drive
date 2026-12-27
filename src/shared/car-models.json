@@ -4,6 +4,11 @@
     "bytes": 2556808,
     "sha256": "b544bfc4ab749745f57fee1cfeaa5d1dfb4f7f4281d3c1a16a60c3b60487c565"
   },
+  "awd_hatch": {
+    "path": "av/cars/awd_hatch.glb",
+    "bytes": 3494012,
+    "sha256": "925589a502b3ed59021bac1f783eafddd770d4576e89fb1d5b844d93e887a7bb"
+  },
   "evo": {
     "path": "av/cars/evo.glb",
     "bytes": 2902596,
@@ -18,6 +23,11 @@
     "path": "av/cars/ff_compact.glb",
     "bytes": 3343812,
     "sha256": "7b4c1c66c607750820a443fa6747f95fa1e8d704e2e55830c27e7e1f4f0cf482"
+  },
+  "ff_exec": {
+    "path": "av/cars/ff_exec.glb",
+    "bytes": 3579036,
+    "sha256": "df587bdce8b3d5d3cf546ec530063d57f420a9800c655dea355ad648f33a8778"
   },
   "gc8": {
     "path": "av/cars/gc8.glb",

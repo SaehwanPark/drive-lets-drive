@@ -46,6 +46,8 @@ function cabinRoof(p: Readonly<VehiclePreset>) {
   // borrows these physics parameters keeps its own eye and contour.
   if (!p.track && !p.mountain) {
     if (p.id === 'ff_compact') return 0.391;
+    if (p.id === 'ff_exec') return 0.438;
+    if (p.id === 'awd_hatch') return 0.436;
     if (p.id === 'rr_classic') return 0.333;
   }
   switch (p.track?.model) {

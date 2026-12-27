@@ -16,11 +16,11 @@ const layouts = {
   ff_exec: {
     block: -1.27,
     end: 2.34,
-    side: 0.58,
+    side: 0,
     eye: -0.374,
     cockpit: 0.245,
     hood: -1.02,
-    chase: 7.8500556508905595,
+    chase: 7.143170885834301,
   },
   fr_coupe: {
     block: -1.09,
@@ -47,7 +47,7 @@ const layouts = {
     eye: -0.37,
     cockpit: 0.154,
     hood: -0.82,
-    chase: 7.6034779325630755,
+    chase: 6.902441258807933,
   },
   awd_rally: {
     block: -1.29,

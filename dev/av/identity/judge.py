@@ -21,7 +21,10 @@ from protocol import digest, require, seal, inspect, freeze, score, canonical
 RNG = SystemRandom()
 RELIEF = ('scoop','cells')
 DECK=('louver','arc')
-ROAD=('scale','roof','mounts','belt')+DECK
+QUARTER=('spanfit','ends')
+APERTURE=('bulbs','bridge')
+OUTLINE=('datum','housing')+APERTURE
+ROAD=('scale','roof','mounts','belt')+DECK+QUARTER+OUTLINE
 FENCES=('fences','crowns')+ROAD
 PROJECTION = ('foreshorten', 'spanwise')+FENCES
 AERO = ('apex','daylight') + PROJECTION + RELIEF
@@ -112,6 +115,13 @@ def method(spacing, line=False, horizon=False, calibrated=None):
         references += (HERE / 'intakes.json').read_bytes()
     if calibrated in ROAD:
       detector+=(HERE/'body.py').read_bytes()
+      if calibrated in OUTLINE:
+        detector+=(HERE/'outline.py').read_bytes()
+        if calibrated in APERTURE:
+          detector+=(HERE/'aperture.py').read_bytes()
+          references+=(HERE/'details.json').read_bytes()
+      if calibrated in QUARTER:
+        detector+=(HERE/'quarter.py').read_bytes()
       if calibrated in DECK:
         detector+=(HERE/'deck.py').read_bytes()
       references+=(HERE/'form.json').read_bytes()
@@ -157,7 +167,12 @@ def decide(images, spacing=False, line=False, horizon=False, calibrated=None):
       shapes=json.loads((HERE/'form.json').read_bytes())
       require(shapes.keys()==sizes.keys(),'body styles')
       refs=[row+[shapes[key]] for row,key in zip(refs,ids)]
-      script='deck.py' if calibrated in DECK else 'body.py'
+      script='outline.py' if calibrated in OUTLINE else 'quarter.py' if calibrated in QUARTER else 'deck.py' if calibrated in DECK else 'body.py'
+      if calibrated in APERTURE:
+        details=json.loads((HERE/'details.json').read_bytes())
+        require(details.keys()==sizes.keys(),'rear details')
+        refs=[row+[details[key]] for row,key in zip(refs,ids)]
+        script='aperture.py'
     program = [str(HERE / script), calibrated]
   source = list(images)
   RNG.shuffle(source)

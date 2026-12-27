@@ -23,7 +23,7 @@ const coach = options.includes('--coach');
 const shape: View[] =
   stage === 'arch'
     ? ['turn', 'front', 'side']
-    : stage === 'tail'
+    : stage === 'tail' || stage === 'sill'
       ? ['back', 'side', 'stripe', 'brake']
       : stage === 'design'
         ? ['front', 'side', 'back', 'outline', 'stripe']
@@ -186,7 +186,9 @@ if (choices.length === 2) {
   const labels = form
     ? shape
     : coach
-      ? ['nose', 'back', 'stripe', 'turn', 'driver', 'steer']
+      ? stage === 'fascia' && id === 'ff_exec'
+        ? ['nose', 'back', 'stripe', 'turn', 'steer']
+        : ['nose', 'back', 'stripe', 'turn', 'driver', 'steer']
       : seat
         ? ['driver', 'steer']
         : stage === 'window'

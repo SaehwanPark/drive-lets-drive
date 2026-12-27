@@ -1,0 +1,20 @@
+{
+  "ff_compact": [false, false],
+  "ff_exec": [false, true],
+  "fr_coupe": [null, null],
+  "fr_grand": [true, true],
+  "awd_hatch": [false, false],
+  "awd_rally": [true, false],
+  "rr_targa": [false, false],
+  "rr_classic": [false, false],
+  "gc8": [null, false],
+  "evo6": [true, null],
+  "r32": [true, true],
+  "ae86": [false, false],
+  "nsx": [true, false],
+  "gt2": [true, false],
+  "gt3": [true, false],
+  "idr": [true, null],
+  "one": [null, null],
+  "evo": [true, null]
+}

@@ -32,7 +32,9 @@ if selected:
     layout = 'separate' if spec[2] in ('flat', 'vee') or spec[4] == 'parallel' else 'common'
     spec.append({'gc8': 'unequal', 'awd_rally': 'equal'}.get(model, layout))
   source_bytes += (home / script).read_bytes() + canonical(lag)
-road = '--velocity' in sys.argv or '--breath' in sys.argv
+boost=next((k for k in ['--ports','--boost'] if k in sys.argv),None)
+valves=next((k for k in ['--valves','--energy'] if k in sys.argv),None)
+road = bool(valves or boost) or '--velocity' in sys.argv or '--breath' in sys.argv
 if not road and selected in (['evo6'], ['ae86'], ['ff_compact'], ['ff_exec']):
   physical['evo6'][-1] = 'divided'
   script = 'divided.py'
@@ -61,6 +63,14 @@ if '--throats' in sys.argv or road:
     script='road.py'
     lag=['--breath'] if '--breath' in sys.argv else []
     source_bytes+=(home/script).read_bytes()+canonical(lag)
+    if valves:
+      script='valves.py'
+      lag=[valves]
+      source_bytes+=(home/'flow.py').read_bytes()+(home/script).read_bytes()+canonical(lag)
+    if boost:
+      script='boost.py'
+      lag=[boost]
+      source_bytes+=(home/'flow.py').read_bytes()+(home/script).read_bytes()+canonical(lag)
 if '--dual' in sys.argv:
   require(selected in (['one'], ['evo']),'hybrid order test')
   for model,spec in physical.items():
