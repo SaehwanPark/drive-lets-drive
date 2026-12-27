@@ -39,14 +39,10 @@ def freeze(folder):
       else:
         shutil.copy2(rel, stage / rel)
     (stage/'docs').symlink_to(repo/'docs', target_is_directory=True)
-    modules = stage/'node_modules'
-    modules.mkdir()
-    (modules/'.bin').symlink_to(repo/'node_modules/.bin', target_is_directory=True)
-    # The shipping checker resolves dependency IDs relative to this Vite root.
-    # Keep real paths for exactly the runtime packages. Dev tools resolve upward.
-    for name in json.loads((stage/'package.json').read_text())['dependencies']:
-      shutil.copytree((repo/'node_modules'/name).resolve(), modules/name,
-                      copy_function=os.link, symlinks=True)
+    # pnpm writes command shims when resolving a local workspace. Never
+    # share .bin with the caller, even through a directory symlink.
+    subprocess.run(['pnpm', 'install', '--offline', '--frozen-lockfile', '--ignore-scripts'],
+                   cwd=stage, check=True)
     subprocess.run(['pnpm', 'run', 'package:av'], cwd=stage, check=True)
     result = stage / 'artifacts'
     package = result / filename
