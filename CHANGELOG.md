@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.116.2] - 2026-12-27
+
+- Hold Z in the city to hear passing cars and street echoes on the side you see them. Release Z to return smoothly to the forward view. Turn directions stay relative to your car.
+
 ## [1.116.1] - 2026-12-27
 
 - Back up with S under the white reversing lights. Press W to light the brake lamps and hear the brakes as you slow down. Both cues clear when you drive forward again.

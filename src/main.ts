@@ -1044,8 +1044,8 @@ async function bootstrap(): Promise<void> {
         sim.getSnapshot(),
         false,
         cityInput?.npcs,
-        undefined,
-        false,
+        renderer?.view.mode,
+        renderer?.view.rear,
         activeScene === 'philly' ? phillySpace : undefined,
       );
       // Never hold the old route or a stale speed through the short

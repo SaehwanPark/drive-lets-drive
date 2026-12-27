@@ -103,6 +103,7 @@ export class StreetSound {
     t: number,
     space?: CitySpace,
     cars?: Readonly<NpcRenderBuffer>,
+    back = false,
   ) {
     if (!space) {
       if (this.active) this.silence(t);
@@ -110,7 +111,7 @@ export class StreetSound {
     }
     this.active = true;
     const p = this.position;
-    p.follow(space, v, cars);
+    p.follow(space, v, cars, back);
     this.engine.update(p, t);
     this.traffic.update(p, t);
     this.wake.level.setTargetAtTime(p.pass * 0.247, t, 0.048);

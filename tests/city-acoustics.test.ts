@@ -1,4 +1,5 @@
 import { it, expect } from 'vitest';
+import { createNpcRenderBuffer } from '../src/shared/phase2-types';
 import { StreetPosition } from '../src/audio/city-acoustics';
 import { PHILLY_GRAPH as graph, PHILLY_WORLD_LAYOUT as layout } from '../src/data/philly-city';
 
@@ -48,6 +49,48 @@ it('places returns at the nearest wall faces and gates the relay during pole rec
   sample(8202);
   sample(8208);
   expect(p.mast).toBe(mast.id);
+});
+
+it('turns the passing car and wall returns with the view without changing their paths', () => {
+  const space = {
+    graph: {
+      ...graph,
+      buildings: [-15, 22].map((centerX) => ({
+        ...graph.buildings[0]!,
+        centerX,
+        centerZ: 0,
+        halfWidthX: 5,
+        halfLengthZ: 8,
+        heightM: 24,
+        yawRad: 0,
+      })),
+    },
+    masts: [],
+  };
+  const v = {
+    position: { x: 0, y: 0, z: 0 },
+    rotation: { x: 0, y: 0, z: 0, w: 1 },
+    linearVelocity: { x: 0, y: 0, z: -14 },
+    simTimeSec: 1,
+  };
+  const cars = createNpcRenderBuffer(1);
+  cars.count = 1;
+  cars.posX[0] = 9;
+  cars.posZ[0] = 17;
+  cars.speedMs[0] = 10;
+  cars.yawRad[0] = Math.PI / 2;
+  const p = new StreetPosition();
+  p.follow(space, v, cars);
+  const { pass, pan } = p;
+  expect(pass).toBeGreaterThan(0);
+  expect(pan).toBeGreaterThan(0);
+  for (const back of [true, false]) {
+    p.follow(space, v, cars, back);
+    expect([...p.range]).toEqual([10, 17]);
+    expect([...p.side]).toEqual(back ? [1, -1] : [-1, 1]);
+    expect(p.pass).toBe(pass);
+    expect(p.pan).toBe(back ? -pan : pan);
+  }
 });
 
 it('matches both acoustic portals to opposing quay walls and leaves the diagonal approach open', () => {
