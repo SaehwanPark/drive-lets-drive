@@ -14,7 +14,7 @@ export class Delay {
   private cycle = 0;
   private speed = 880;
   private charge = 0;
-  private air = 0;
+  protected air = 0;
   private intake = 0;
   private foot = 0;
   private lift = 0;
@@ -30,12 +30,21 @@ export class Delay {
   private rev = 0;
   engine = 0;
   exhaust = 0;
-  constructor(private rate: number) {
+  constructor(protected rate: number) {
     this.line = new Float32Array(Math.round(rate * 0.00153));
     this.bell = new Resonance(rate, 181, 0.0047);
     this.pit = new Resonance(rate, 361, 0.0034);
     this.box = new Resonance(rate, 651, 0.0026);
     this.valve = new Resonance(rate, 1928, 0.0011);
+  }
+  protected coupling(
+    _angle: number,
+    _fire: number,
+    _charge: number,
+    _noise: number,
+    _speed: number,
+  ): number {
+    return 0;
   }
   sample(rpm: number, load: number, boost: number, release: number) {
     const dt = 1 / this.rate;
@@ -71,7 +80,8 @@ export class Delay {
       0.18 * Math.sin(theta * 2 + 0.7) +
       0.159 * Math.sin(theta * 3 - 0.42) +
       0.131 * Math.sin(theta + 0.2);
-    const bore = merged + 0.33 * head + pipe + alternating;
+    const extra = this.coupling(theta, impulse, this.charge, gas, this.speed);
+    const bore = merged + 0.33 * head + pipe + alternating + 0.52 * extra;
     this.ring += dt * 7060 * ((0.383 + 0.529 * this.foot + 0.233 * this.charge) * bore - this.ring);
     this.exhaustDc += dt * 105 * (this.ring - this.exhaustDc);
     this.exhaust = 0.236 * Math.tanh(this.ring - this.exhaustDc);
@@ -83,7 +93,7 @@ export class Delay {
     const resonator = this.box.ring(fire ? 1 : 0);
     const block =
       (0.069 + 0.11 * this.intake) *
-      (head + 0.22 * pipe + 0.213 * resonator + 0.18 * Math.sin(theta * 2));
+      (head + extra + 0.22 * pipe + 0.213 * resonator + 0.18 * Math.sin(theta * 2));
     const whine = Math.sin(this.rev * tau) * this.charge * (0.005 + 0.013 * this.wash);
     this.last += dt * 12740 * (block + knock + rush + whine - this.last);
     this.dc += dt * 119 * (this.last - this.dc);
