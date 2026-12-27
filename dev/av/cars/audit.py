@@ -73,6 +73,15 @@ def save(root, src, car, winner):
       labels = ['launch'] if name == 'live' else []
     elif stage in ('correction', 'movement'):
       labels = ['nose', 'back', 'brake']
+    # Preserve the exact in-house frames in each anonymous comparison too.
+    marks = {
+      value
+      for key in ('comparison', 'comparison-gl', 'reserve', 'correction', 'validation')
+      if (index := src / stage / (key + '.json')).exists()
+      for row in read(index)
+      for value in row['hashes']
+    }
+    labels = sorted(set(labels) | {k for k, h in data['photos'].items() if h in marks})
     for label in labels:
       take(path.parent.relative_to(src) / (label + '.jpg'))
     motion = path.parent / 'motion.json'
@@ -106,7 +115,7 @@ def save(root, src, car, winner):
   for name in ('trio','faults','hold1/blind','hold2/blind'):
     if (src/name).is_dir():
       copytree(src/name,root/name,dirs_exist_ok=True)
-  for name in ('metrology','projection'):
+  for name in ('metrology','projection','contacts'):
     for f in (src/name).glob('*'):
       if (f.suffix=='.jpg' and not f.name.startswith('comparison')) or f.suffix=='.gz':
         take(f.relative_to(src))
@@ -227,9 +236,12 @@ def check(root):
   contact = read(root / 'wheels/slopes.json')
   current = [x for x in contact if x['mode'] == 'local']
   assert len(current) == 3 and all(r['patches'] == 4 and max(map(abs, r['miss'])) < 0.001 for r in current)
+  frames = {sha(path) for path in root.rglob('*.jpg')} if car == 'evo6' else set()
   for path in root.glob('*/*.json'):
     if path.stem in ('comparison', 'comparison-gl', 'reserve', 'correction', 'validation'):
       for row in read(path):
+        if car == 'evo6' and path.parent.name != 'menu':
+          assert set(row['hashes']) <= frames, (path, row)
         assert sorted(row['xy']) == [0, 1] and row['xy'][::-1] == row['yx'] and len(set(row['hashes'])) == 2
   blind = root / 'blind'
   assert not read(blind / 'verdict.json')['development']

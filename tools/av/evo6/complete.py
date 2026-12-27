@@ -210,15 +210,20 @@ def cockpit(spec, p, m, c, half, hood=None):
 
 
 def build(spec, body, p, m, variant):
+  trim = import_module('evo6.' + variant) if variant in ('cups', 'prisms') else None
+  if trim:
+    variant = 'pocket'
   hood = import_module('evo6.' + variant) if variant in ('visor', 'pocket') else None
   assembly = {'visor': 'draft', 'pocket': 'pressing'}.get(variant, variant)
   module = import_module('evo6.' + assembly)
   top = module.build(p, m, hood is not None)
   for s in [-1, 1]:
-    face.make(p, m, s)
+    face.make(p, m, s, trim)
   ducts(p, m, top)
   deflector(p, m, top)
   flanks(p, m)
+  if trim:
+    trim.inside(p, m)
   m['fabric'] = material('BolsterBlue', 0x203865, 0.814)
 
   def panel(*args):

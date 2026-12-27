@@ -1,4 +1,9 @@
 {
+  "evo6": {
+    "path": "av/cars/evo6.glb",
+    "bytes": 3757000,
+    "sha256": "4273fd74acec0885ab70de095d572f70009dc5934d82efc1a6c85afbf396bc49"
+  },
   "gc8": {
     "path": "av/cars/gc8.glb",
     "bytes": 3864584,

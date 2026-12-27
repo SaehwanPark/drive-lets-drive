@@ -49,7 +49,7 @@ def zed(s, x, y, d=0):
   return s * (profile[s](y)[0] - 0.075 * u * u - 0.036 * u**6 - 0.17 * u**20 + d)
 
 
-def make(p, m, s):
+def make(p, m, s, trim=None):
   h = crest[s]
   floor = base[s]
 
@@ -148,17 +148,20 @@ def make(p, m, s):
     block('FrontPlate', (-0.492, 0.33, -2.149), (0.331, 0.165, 0.006), m['disc'], p, 0.002, (0, -0.099, 0))
     for side, t in [(-1, 'L'), (1, 'R')]:
       patch('Housing' + t, 0.534, 0.694, (0.343, 0.386), (0.836, 0.82), 'gasket', 0.006, side)
-      patch('Head_' + t, 0.547, 0.681, (0.361, 0.398), (0.699, 0.71), 'head', 0.013, side)
-      patch('Signal_F' + t, 0.548, 0.681, (0.707, 0.718), (0.827, 0.813), 'signal', 0.013, side)
       patch('SideSlot' + t, 0.14, 0.184, (0.525, 0.543), (0.747, 0.765), 'dark', 0.004, side)
-      for k, y in enumerate([0.57, 0.637, 0.667]):
-        rail(
-          'Prism' + str(k) + t,
-          [(x * side, y, zed(-1, x, y, 0.016)) for x in steps(40, 0.403, 0.696)],
-          0.0019,
-          m['reflector'],
-          p,
-        )
+      if trim:
+        trim.optic(p, m, side, t, patch)
+      else:
+        patch('Head_' + t, 0.547, 0.681, (0.361, 0.398), (0.699, 0.71), 'head', 0.013, side)
+        patch('Signal_F' + t, 0.548, 0.681, (0.707, 0.718), (0.827, 0.813), 'signal', 0.013, side)
+        for k, y in enumerate([0.57, 0.637, 0.667]):
+          rail(
+            'Prism' + str(k) + t,
+            [(x * side, y, zed(-1, x, y, 0.016)) for x in steps(40, 0.403, 0.696)],
+            0.0019,
+            m['reflector'],
+            p,
+          )
       x = side * 0.723
       for label, pr, mat in [
         (

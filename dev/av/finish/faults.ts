@@ -4,12 +4,15 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 const root = process.argv[2];
 assert(root);
+const target = process.argv.includes('--evo6')
+  ? 'evo6'
+  : process.argv.includes('--gc8')
+    ? 'gc8'
+    : 'r32';
 await session('finish-fault', async (open) => {
   for (const gl of [false, true])
-    for (const id of process.argv.includes('--gc8')
-      ? (['gc8', 'nsx'] as const)
-      : (['r32', 'nsx'] as const)) {
-      const other = id === 'nsx' && process.argv.includes('--gc8') ? 'gc8' : undefined;
+    for (const id of [target, 'nsx'] as const) {
+      const other = id === 'nsx' && target !== 'r32' ? target : undefined;
       const page = await open(gl);
       const { info, photos } = await page.evaluate(
         async ({ src, id, other }): ReturnType<typeof recovery> =>

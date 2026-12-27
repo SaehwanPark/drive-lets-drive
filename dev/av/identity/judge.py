@@ -19,6 +19,12 @@ sys.path.insert(0, str(BLIND))
 from protocol import digest, require, seal, inspect, freeze, score, canonical
 
 RNG = SystemRandom()
+FOUR = ('ellipse', 'angles')
+CALIBRATIONS = ('stand', 'bead', 'span', 'tilt') + FOUR
+
+
+def center_table(method):
+  return (HERE / ('stop.json' if method in FOUR else 'center.json')).read_bytes()
 
 
 def encode(p):
@@ -73,16 +79,18 @@ def method(spacing, line=False, horizon=False, calibrated=None):
   references = (BLIND / 'standards.json').read_bytes() + (HERE / 'shapes.json').read_bytes()
   if spacing:
     detector += (HERE / 'perspective.py').read_bytes() + b'spacing'
-    references += (HERE / 'center.json').read_bytes()
+    references += center_table(calibrated)
   if line:
     detector += (HERE / 'photometry.py').read_bytes() + b'horizontal'
   if horizon:
     detector += (HERE / 'spacing.py').read_bytes() + b'horizon'
   if calibrated:
-    require(horizon and calibrated in ('stand', 'bead', 'span', 'tilt'), 'calibration protocol')
+    require(horizon and calibrated in CALIBRATIONS, 'calibration protocol')
     detector += (HERE / 'stand.py').read_bytes() + calibrated.encode()
-    if calibrated in ('span', 'tilt'):
+    if calibrated in ('span', 'tilt') + FOUR:
       detector += (HERE / 'parallax.py').read_bytes()
+    if calibrated in FOUR:
+      detector += (HERE / 'intersection.py').read_bytes()
   return dict(algorithm=digest(detector), standard=digest(references))
 
 
@@ -95,7 +103,7 @@ def decide(images, spacing=False, line=False, horizon=False, calibrated=None):
   refs = [sizes[i] + shapes[i] for i in ids]
   program = [str(HERE / 'search.py')]
   if spacing:
-    aux = json.loads((HERE / 'center.json').read_bytes())
+    aux = json.loads(center_table(calibrated))
     require(aux.keys() == shapes.keys(), 'incomplete lighting profiles')
     refs = [r + [aux[key]] for r, key in zip(refs, ids)]
     program = [str(HERE / 'perspective.py'), 'spacing']
@@ -106,8 +114,9 @@ def decide(images, spacing=False, line=False, horizon=False, calibrated=None):
     require(line, 'missing paired lamp search')
     program = [str(HERE / 'spacing.py'), 'horizon']
   if calibrated:
-    require(horizon and calibrated in ('stand', 'bead', 'span', 'tilt'), 'calibration')
-    program = [str(HERE / ('parallax.py' if calibrated in ('span', 'tilt') else 'stand.py')), calibrated]
+    require(horizon and calibrated in CALIBRATIONS, 'calibration')
+    observer = 'parallax.py' if calibrated in ('span', 'tilt') else 'stand.py'
+    program = [str(HERE / ('intersection.py' if calibrated in FOUR else observer)), calibrated]
   source = list(images)
   RNG.shuffle(source)
 
@@ -216,7 +225,7 @@ def main(folder):
   # A new random token does not make a repeated view independent.
   excluded = set()
   for earlier in sys.argv[2:]:
-    if earlier in ('--spacing', '--line', '--horizon', '--stand', '--bead', '--span', '--tilt'):
+    if earlier in ('--spacing', '--line', '--horizon') or earlier.removeprefix('--') in CALIBRATIONS:
       continue
     old = json.loads((Path(earlier) / 'private/register.json').read_bytes())
     excluded.update(item['sha256'] for item in old['register'].values())
@@ -228,7 +237,7 @@ def main(folder):
   for f, image in images.items():
     if digest(image) != register[f]['sha256']:
       (root / 'private' / Path(f).name).write_bytes(image)
-  calibrated = next((name for name in ('stand', 'bead', 'span', 'tilt') if '--' + name in sys.argv), None)
+  calibrated = next((name for name in CALIBRATIONS if '--' + name in sys.argv), None)
   horizon = bool(calibrated) or '--horizon' in sys.argv
   line = horizon or '--line' in sys.argv
   spacing = line or '--spacing' in sys.argv
