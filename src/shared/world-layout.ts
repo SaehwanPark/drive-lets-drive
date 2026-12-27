@@ -43,6 +43,7 @@ export interface ConeDef {
 }
 
 export interface LaneMarkerDef {
+  readonly trainingMark?: 'edge' | 'guide' | 'gate' | 'stop';
   readonly x: number;
   readonly z: number;
   readonly halfWidthX: number;
@@ -52,6 +53,7 @@ export interface LaneMarkerDef {
 }
 
 export interface WorldLayout {
+  readonly training?: boolean;
   readonly circuit?: Track;
   readonly drivingRoads?: readonly RoadEdge[];
   readonly street?: ReturnType<typeof streetLayout>;

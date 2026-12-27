@@ -66,7 +66,7 @@ def export(root, out, course):
 if __name__ == '__main__':
   course, folder, dest, *study = sys.argv[sys.argv.index('--') + 1 :]
   assert bpy.app.version == (5, 3, 1) and bpy.app.build_hash == b'6dba84d904e6'
-  assert course in {'gp', 'ring', 'market'}
+  assert course in {'gp', 'ring', 'market', 'river'}
   source = Path(folder).resolve()
   if study:
     build(source, course, study[0])

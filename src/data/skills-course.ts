@@ -99,6 +99,7 @@ export function skillsLayout(surface: PracticeSurface = 'course'): WorldLayout {
           x: px + d * nx,
           z: pz + d * nz,
           yawRad,
+          trainingMark: d ? 'edge' : 'guide',
           halfWidthX: d ? 0.11 : 0.17,
           halfLengthZ: d ? 2.5 : 1.35,
           colorHex: d ? 0xedf4ff : 0x29e4ee,
@@ -114,6 +115,7 @@ export function skillsLayout(surface: PracticeSurface = 'course'): WorldLayout {
       x,
       z,
       yawRad,
+      trainingMark: box ? 'stop' : 'gate',
       halfWidthX: box ? 3 : radius,
       halfLengthZ: box ? (section === 'brake' ? 9 : 4.5) : 0.32,
       colorHex: box ? 0xfcb447 : 0x41e6ae,
@@ -124,6 +126,7 @@ export function skillsLayout(surface: PracticeSurface = 'course'): WorldLayout {
   return {
     ...WHITEBOX_TEST_TRACK,
     name: 'Driving Practice',
+    training: true,
     halfExtentM: size,
     spawnPos: { ...start, y: 0.85 },
     baseSurface: surface === 'course' ? 'asphalt' : surface,

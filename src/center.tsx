@@ -104,6 +104,7 @@ export async function openCenter(
     sim,
     renderer,
     draw,
+    exercise: subject === 'free' ? undefined : test,
     step: (raw) => test.step(raw),
     blocked: () => intro || !!test.fault || test.done,
     restart: () => {

@@ -13,7 +13,7 @@ import { StreetRange, streetRanges } from './street-range';
 import { NearbyInstances } from './nearby-instances';
 import { RoadLightPools } from './road-light-pools';
 
-function falloff(sharpness: number) {
+export function falloff(sharpness: number) {
   const n = 128;
   const data = new Uint8Array(n * n * 4);
   for (let i = 0; i < n * n; i++) {

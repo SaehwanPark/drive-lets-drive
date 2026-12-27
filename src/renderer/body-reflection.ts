@@ -46,6 +46,7 @@ const vectors = (length = slots) => Array.from({ length }, () => new Vector4());
 // moving sky as the backdrop lights the open parts of the paint and
 // windows. Keep the street lamps at the ends of their actual arms.
 export class BodyReflections {
+  private readonly spans;
   private readonly boxes = vectors();
   private readonly colors = vectors();
   private readonly lamps = vectors(8);
@@ -59,6 +60,7 @@ export class BodyReflections {
   private revision = -1;
 
   constructor(layout: WorldLayout, blocks: readonly BlockDesign[]) {
+    this.spans = layout.street?.spans ?? [];
     this.retail = !!layout.landmarks?.length;
     this.walls = blocks
       .map((b, i) => {
@@ -199,6 +201,27 @@ export class BodyReflections {
       .mul(smoothstep(58, facadeFadeEnd, range));
     const base = output.rgb.mul(this.glow.mul(glass ? 0.05 : 0.1).add(1));
     const finish = mix(base, film.mul(glass ? 0.27 : 0.665), skyWeight);
-    return vec4(mix(finish, reflection, weight).add(glow), output.a);
+    let surface = mix(finish, reflection, weight).add(glow);
+    // Clip the reflection to the deck before darkening the sky. Reflections
+    // move across the glass before the car itself enters the first portal.
+    for (const span of this.spans) {
+      const travel = float(7.86).sub(positionWorld.y).div(r.y.max(0.001));
+      const at = positionWorld.add(r.mul(travel));
+      const u = at.x.sub(span.west).div(span.pitch);
+      const gate = step(0.04, r.y)
+        .mul(step(0, travel))
+        .mul(step(travel, range))
+        .mul(step(span.west - 0.26, at.x))
+        .mul(step(at.x, span.east + 0.26))
+        .mul(step(at.z.sub(span.z).abs(), span.half));
+      const beam = fract(u.add(0.5)).sub(0.5).abs();
+      const ties = fract(u.mul(7).add(0.5)).sub(0.5).abs();
+      const iron = smoothstep(0.017, 0.041, beam)
+        .oneMinus()
+        .max(smoothstep(0.049, 0.149, ties).oneMinus().mul(0.73));
+      const steel = vec3(0.022, 0.041, 0.058).mul(this.glow.mul(-0.61).add(1));
+      surface = mix(surface, steel, gate.mul(iron).mul(glass ? 0.81 : 0.37));
+    }
+    return vec4(surface, output.a);
   }
 }

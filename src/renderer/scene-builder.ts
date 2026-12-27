@@ -1,3 +1,4 @@
+import type { RiverKit } from './river-kit';
 import { streetDepth } from './street-depth';
 import { perimeter, cutStone, QuayBeam } from './quay';
 import { CircuitReflection } from './circuit-reflection';
@@ -27,6 +28,8 @@ import type { buildCoachwork } from './vehicle-coachwork';
 import { buildVehicleMeshes, type BuiltVehicleMeshes } from './vehicle-rig';
 
 export interface BuiltWhiteboxScene {
+  readonly training: boolean;
+  readonly bridgeLights: ((night: number) => void) | undefined;
   readonly quayBeam: QuayBeam | undefined;
   readonly skyline: CircuitReflection | undefined;
   readonly rear: ReturnType<typeof buildCircuitRoad>;
@@ -51,6 +54,7 @@ export function buildWhiteboxScene(
   coachwork?: typeof buildCoachwork,
   bend?: Bend,
   venue?: Venue,
+  river?: RiverKit,
 ): BuiltWhiteboxScene {
   const useNodes = backendName !== 'WebGL2';
   // Flat attributes use the first vertex in WebGPU and the last in WebGL2.
@@ -80,19 +84,23 @@ export function buildWhiteboxScene(
   disposables.push(asphaltTex);
   const floorGeom = new THREE.PlaneGeometry(layout.halfExtentM * 2, layout.halfExtentM * 2);
   floorGeom.rotateX(-Math.PI * 0.5);
+  const course = layout.training && river;
   const floorMat =
-    useNodes && layout.landmarks?.length && layout.street && layout.baseSurface === 'asphalt'
-      ? forecourt(layout, asphaltTex, disposables)
-      : new THREE.MeshStandardMaterial({
-          map: asphaltTex,
-          color: 0xffffff,
-          roughness: 0.9,
-          metalness: 0.04,
-        });
+    course && useNodes && layout.baseSurface === 'asphalt'
+      ? course.yardSurface(layout, disposables)
+      : useNodes && layout.landmarks?.length && layout.street && layout.baseSurface === 'asphalt'
+        ? forecourt(layout, asphaltTex, disposables)
+        : new THREE.MeshStandardMaterial({
+            map: asphaltTex,
+            color: 0xffffff,
+            roughness: 0.9,
+            metalness: 0.04,
+          });
   if (layout.landmarks?.length) {
     floorMat.color.setRGB(0.957, 0.954, 0.944);
     asphaltTex.repeat.set(rep * 1.68, rep * 1.68);
   }
+  if (course) course.shoulder(layout, scene, disposables);
   const floorMesh = new THREE.Mesh(floorGeom, floorMat);
   if (layout.street) streetDepth(floorMesh, 'ground');
   floorMesh.receiveShadow = true;
@@ -176,10 +184,16 @@ export function buildWhiteboxScene(
   if (!layout.street) {
     const markerGeom = new THREE.PlaneGeometry(1, 1);
     markerGeom.rotateX(-Math.PI * 0.5);
-    const markerMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    const markerMesh = new THREE.InstancedMesh(markerGeom, markerMat, layout.laneMarkers.length);
-    for (let i = 0; i < layout.laneMarkers.length; i += 1) {
-      const m = layout.laneMarkers[i];
+    const markerMat =
+      course && useNodes
+        ? course.yardPaint(disposables)
+        : new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const paint = course
+      ? layout.laneMarkers.filter((m) => m.trainingMark !== 'edge')
+      : layout.laneMarkers;
+    const markerMesh = new THREE.InstancedMesh(markerGeom, markerMat, paint.length);
+    for (let i = 0; i < paint.length; i += 1) {
+      const m = paint[i];
       if (!m) continue;
       dummy.position.set(m.x, 0.016, m.z);
       dummy.rotation.set(0, m.yawRad, 0);
@@ -232,8 +246,13 @@ export function buildWhiteboxScene(
   }
 
   // Instanced destructible cones (1 draw call!)
-  const coneGeom = new THREE.ConeGeometry(0.22, 0.72, 10);
-  const coneMat = new THREE.MeshStandardMaterial({ color: 0xff5a1f, roughness: 0.55 });
+  const model = course ? course.cone : undefined;
+  const coneGeom = model?.clone() ?? new THREE.ConeGeometry(0.22, 0.72, 10);
+  const coneMat = new THREE.MeshStandardMaterial({
+    color: model ? 0xffffff : 0xff5a1f,
+    vertexColors: !!model,
+    roughness: 0.51,
+  });
   const coneInstances = new THREE.InstancedMesh(coneGeom, coneMat, layout.cones.length);
   coneInstances.castShadow = true;
   coneInstances.receiveShadow = true;
@@ -295,6 +314,8 @@ export function buildWhiteboxScene(
   if (track?.closed && track.id !== 'lab')
     trackSide(track, scene, disposables, batches!, skyline, clearance, venue);
   return {
+    training: !!layout.training,
+    bridgeLights: river?.install(layout, scene, disposables),
     quayBeam,
     rear,
     skyline,

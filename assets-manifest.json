@@ -2131,6 +2131,51 @@
       "lazy": true
     },
     {
+      "path": "src/renderer/training-yard.ts",
+      "purpose": "Procedural aggregate, braking rubber and gate paint for the driving school.",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/river-kit.ts",
+      "purpose": "Riveted bridge houses, quayside light and training ground placement.",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "assets/source/venues/river.blend",
+      "purpose": "Original riveted through truss, waterfront lanterns and Philadelphia driving school.",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "assets/source/venues/river.json",
+      "purpose": "Metre scale, names and triangle counts for the river and training modules.",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural data)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/venues/river.glb",
+      "purpose": "Schuylkill crossing and driving school modules with embedded vertex colours.",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/venues",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "src/renderer/market.ts",
       "purpose": "Street-specific alignment of new shop signs, landings and entrance lights.",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",

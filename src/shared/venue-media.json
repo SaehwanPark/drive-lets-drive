@@ -13,5 +13,10 @@
     "path": "av/venues/market.glb",
     "bytes": 130800,
     "sha256": "9539bd3339cfb351b0d9b89b88cbe8352249f83647399446dd44ecc13beae8ad"
+  },
+  "river": {
+    "path": "av/venues/river.glb",
+    "bytes": 399584,
+    "sha256": "dc9e90f8ad7330dcda550c8b65654874e509bf30a66ec0210b4fbfc50e44e21a"
   }
 }

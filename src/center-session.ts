@@ -2,6 +2,8 @@ import { changeView, restoreView, lookBack } from './drive-camera';
 import { dismissView } from './hud/view-notice';
 import type { ViewCommand } from './shared/drive-view';
 import { ProceduralAudioEngine } from './audio';
+import type { CitySpace } from './audio/city-acoustics';
+import type { Gate } from './data/skills-course';
 import type { HeadlessSimulation } from './core';
 import { InputAdapter, type InputAdapterCallbacks } from './input/input-adapter';
 import type { RendererController, CityRenderInput } from './renderer';
@@ -26,6 +28,8 @@ export interface SessionHooks {
   menu?(event: KeyboardEvent): boolean;
   controls?: InputAdapterCallbacks;
   city?(): CityRenderInput;
+  space?: CitySpace;
+  exercise?: { readonly gate: Gate } | undefined;
   competitionVolume?: number | undefined;
   competitors?: CityRenderInput['npcs'] | undefined;
 }
@@ -111,6 +115,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   function restart() {
     input.suspend();
     hooks.restart();
+    if (hooks.exercise) audio.resetExercise();
     audio.retryVehicle();
     renderer.resetVisuals(sim.getSnapshot());
     if (paused) audio.setPaused(false);
@@ -132,7 +137,10 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     if (hooks.blocked()) return;
     input.advanceTick(raw, sim.getSnapshot());
     renderer.launch.onInput(raw);
+    const before = hooks.exercise?.gate;
     hooks.step(raw);
+    const next = hooks.exercise?.gate;
+    if (before && next && before !== next) audio.exercise(sim.getSnapshot(), before, next);
   };
   let stopped = false,
     request = 0;
@@ -173,6 +181,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
         hooks.competitors ?? city?.npcs,
         renderer.view.mode,
         renderer.view.rear,
+        hooks.space,
       );
       if (still || refresh || now - lastHUD >= 50) {
         lastHUD = now;

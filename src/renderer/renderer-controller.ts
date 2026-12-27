@@ -121,7 +121,7 @@ export class RendererController {
     }
     this.lights = cityOverlays ? new VehicleLights(cityOverlays.group, built.quayBeam) : null;
     this.sky =
-      (cityOverlays || road) && renderer.backendName !== 'WebGL2'
+      (cityOverlays || road || built.training) && renderer.backendName !== 'WebGL2'
         ? new CitySky(built.scene, renderer, !!road)
         : null;
     this.view = new DriverView(built, preset);
@@ -193,6 +193,10 @@ export class RendererController {
         : layout.circuit?.id === 'north' || layout.circuit?.id === 'south'
           ? await import('./eifel').then((m) => m.eifel()).catch(() => undefined)
           : undefined;
+    const river =
+      layout.training || layout.street?.spans.length
+        ? await import('./river-kit').then((m) => m.loadRiver()).catch(() => undefined)
+        : undefined;
     let renderer: ActiveRenderer | undefined;
     let built;
     try {
@@ -204,6 +208,7 @@ export class RendererController {
         coachwork,
         bend,
         venue,
+        river,
       );
     } catch (error) {
       renderer?.dispose();
@@ -211,6 +216,7 @@ export class RendererController {
     } finally {
       bend?.dispose();
       venue?.dispose();
+      river?.dispose();
     }
     const market =
       roadGraph && layout.landmarks?.length
@@ -493,6 +499,7 @@ export class RendererController {
     this.glow += (stageLighting.nightGlowFactor - this.glow) * blend;
 
     updateSignalLights(veh, snapshot, this.glow);
+    this.built.bridgeLights?.(this.glow);
     this.built.batches?.roadside?.(this.glow, this.interpPos, this.rivals[0]?.car.state.position);
 
     // Convert the palette and sun angles only on stage changes. Keep interpolating from the current light even
@@ -519,8 +526,10 @@ export class RendererController {
     this.currentSkyColor.lerp(this.targetSkyColor, blend);
     this.built.scene.background = this.currentSkyColor;
     this.built.fog.color.lerp(this.targetFogColor, blend);
-    this.built.fog.near += (stageLighting.fogNear - this.built.fog.near) * blend;
-    this.built.fog.far += (stageLighting.fogFar - this.built.fog.far) * blend;
+    this.built.fog.near +=
+      ((this.built.training ? 284 : stageLighting.fogNear) - this.built.fog.near) * blend;
+    this.built.fog.far +=
+      ((this.built.training ? 1180 : stageLighting.fogFar) - this.built.fog.far) * blend;
     this.built.sunLight.color.lerp(this.targetSunColor, blend);
     this.built.sunLight.intensity +=
       (stageLighting.sunIntensity - this.built.sunLight.intensity) * blend;

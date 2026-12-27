@@ -3,7 +3,12 @@ import type { VehicleSnapshot } from '../shared/types';
 import type { NpcRenderBuffer } from '../shared/phase2-types';
 import { evaluateSignalAspect, type RoadGraph } from '../shared/road-graph';
 import type { SignalMast } from '../shared/street-layout';
-export type CitySpace = { readonly graph: RoadGraph; readonly masts: readonly SignalMast[] };
+import { deckCover, type Span } from '../shared/river-span';
+export type CitySpace = {
+  readonly graph: RoadGraph;
+  readonly masts: readonly SignalMast[];
+  readonly spans?: readonly Span[];
+};
 
 // Reflect once from the closest point of the actual facade on each side.
 // The unoccluded street and the gaps between buildings remain quiet.
@@ -11,6 +16,8 @@ export class StreetPosition {
   readonly range = new Float64Array(2);
   readonly level = new Float64Array(2);
   readonly side = new Float64Array(2);
+  deck = 0;
+  rib = 0;
   pass = 0;
   pan = 0;
   speed = 0;
@@ -20,7 +27,7 @@ export class StreetPosition {
   private last = -1;
   reset() {
     this.last = -1;
-    this.pass = this.click = 0;
+    this.deck = this.rib = this.pass = this.click = 0;
     this.mast = '';
     this.level.fill(0);
   }
@@ -69,6 +76,27 @@ export class StreetPosition {
         this.side[k] = pan;
       }
     }
+    this.deck = this.rib = 0;
+    if (space.spans)
+      for (let i = 0; i < space.spans.length; i++) {
+        const span = space.spans[i]!;
+        const deck = deckCover(span, x, z);
+        if (!deck) continue;
+        this.deck = deck;
+        this.rib = 0.5 + 0.5 * Math.cos(((x - span.west) * 2 * Math.PI) / span.pitch);
+        for (let s = -1; s <= 1; s += 2) {
+          const distance = Math.max(0.5, span.half - s * (z - span.z));
+          const pan = s * fore;
+          const amount = (deck * (0.23 + 0.44 * this.rib) * 19) / (distance + 12);
+          const k = pan >= 0 ? 1 : 0;
+          if (amount > this.level[k]!) {
+            this.range[k] = distance;
+            this.side[k] = pan;
+            this.level[k] = amount;
+          }
+        }
+        break;
+      }
     this.pass = this.pan = this.speed = 0;
     if (cars)
       for (let j = 0; j < cars.count; j++) {
