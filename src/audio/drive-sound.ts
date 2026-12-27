@@ -1,3 +1,4 @@
+import { motorSpec } from './motor/spec';
 import { Installation } from './motor/installation';
 import { hasInstallation } from './motor/anchors';
 import type { DriveView } from '../shared/drive-view';
@@ -116,7 +117,8 @@ export class DriveSound {
     model?: Legend,
     spec?: MountainSpec,
   ) {
-    if (hasInstallation(spec)) this.installation = new Installation(ctx, drive, spec);
+    const motor = motorSpec(model, spec);
+    if (hasInstallation(motor)) this.installation = new Installation(ctx, drive, motor);
     const motorFilter = ctx.createBiquadFilter();
     motorFilter.type = 'lowpass';
     motorFilter.frequency.value = 380;

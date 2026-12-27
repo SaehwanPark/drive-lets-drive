@@ -1,0 +1,20 @@
+{
+  "ff_compact": null,
+  "ff_exec": null,
+  "fr_coupe": null,
+  "fr_grand": null,
+  "awd_hatch": null,
+  "awd_rally": null,
+  "rr_targa": null,
+  "rr_classic": null,
+  "gc8": null,
+  "evo6": null,
+  "r32": null,
+  "ae86": null,
+  "nsx": null,
+  "gt2": [0, 1, false],
+  "gt3": [100, 2, true],
+  "idr": [0, 1, false],
+  "one": null,
+  "evo": [0, 1, false]
+}

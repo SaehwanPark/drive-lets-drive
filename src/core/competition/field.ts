@@ -45,6 +45,7 @@ export class CircuitField {
     this.sound = {
       ...createNpcRenderBuffer(entries.length - 1),
       firingHz: new Float32Array(entries.length - 1),
+      models: entries.slice(1).map(({ preset }) => preset.track?.model),
       powertrains: this.physics.snapshots.slice(1),
       ...(track.id === 'haruna' ? { routeMetres: new Float64Array(entries.length - 1) } : {}),
     };

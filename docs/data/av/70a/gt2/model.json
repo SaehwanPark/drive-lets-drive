@@ -1,0 +1,87 @@
+{
+  "car": "gt2",
+  "chosen": "visor",
+  "master": "699f883d3e27b40861ee5bad02a69376aaf98dec47a65f68de4bccca312a62e1",
+  "contract": {
+    "id": "gt2",
+    "steer": 35,
+    "wheels": [
+      {
+        "label": "FL",
+        "center": [
+          -0.795,
+          -0.27094066455696203,
+          -1.21
+        ],
+        "radius": 0.356,
+        "width": 0.265
+      },
+      {
+        "label": "FR",
+        "center": [
+          0.795,
+          -0.27094066455696203,
+          -1.21
+        ],
+        "radius": 0.356,
+        "width": 0.265
+      },
+      {
+        "label": "RL",
+        "center": [
+          -0.795,
+          -0.27094066455696203,
+          1.2429999999999999
+        ],
+        "radius": 0.356,
+        "width": 0.325
+      },
+      {
+        "label": "RR",
+        "center": [
+          0.795,
+          -0.27094066455696203,
+          1.2429999999999999
+        ],
+        "radius": 0.356,
+        "width": 0.325
+      }
+    ],
+    "halfLength": 2.2745,
+    "halfWidth": 0.94,
+    "ride": 0.626940664556962,
+    "height": 1.297,
+    "drop": 0.333,
+    "rim": 0.17,
+    "cameras": {
+      "Eye": [
+        -0.342,
+        0.423,
+        0.19
+      ],
+      "Hood": [
+        0,
+        0.615,
+        -0.9145000000000001
+      ],
+      "Chase": [
+        0,
+        1.65,
+        7.0376708858343004
+      ]
+    }
+  },
+  "normalized": {
+    "sha256": "71e3e1286fc7bf0990a74d894307cc67f127d8034bcd04053800ad55306239e0",
+    "nodes": 521,
+    "vertices": 260012,
+    "triangles": 369760,
+    "images": {}
+  },
+  "packed": {
+    "path": "av/cars/gt2.glb",
+    "bytes": 3645792,
+    "sha256": "1dea6b7b5c77813c4af3b589b30515e36bcdeba87c11caa8b7f0dd96021d9c41"
+  },
+  "preview": "d723175cd6e44cb02e90c9dbdc8d4155f490aff7ed58e2791812bff9dc06f6b1"
+}

@@ -1,3 +1,4 @@
+import { PressureRipples } from './pressure-ripples';
 import { Plenum } from './plenum';
 import { TwinScroll } from './twin-scroll';
 import { Boxer } from './boxer';
@@ -29,6 +30,8 @@ class PulseProcessor extends AudioWorkletProcessor {
     super();
     const { mid, cylinders, engine, induction } = options.processorOptions;
     if (mid === undefined) this.motor = new Combustion(sampleRate, cylinders);
+    else if (engine === 'boxer6')
+      this.pair = new PressureRipples(sampleRate, induction === 'twin-turbo');
     else if (engine === 'boxer4') this.pair = new Boxer(sampleRate);
     else if (engine === 'inline4' && induction === 'turbo') this.pair = new TwinScroll(sampleRate);
     else if (engine === 'inline4' && induction === 'natural') this.pair = new Plenum(sampleRate);

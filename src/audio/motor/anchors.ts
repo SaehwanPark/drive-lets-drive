@@ -1,9 +1,27 @@
 import type { DriveView } from '../../shared/drive-view';
-import type { MountainSpec } from '../../shared/types';
+import type { MotorSpec } from './spec';
 
 // Listener offsets and emitters in metres, relative to the axle midpoint.
 // Z is positive rearward. Match each authored cabin and hood camera.
 const layouts = {
+  gt2: {
+    block: 1.57,
+    end: 2.26,
+    side: 0,
+    eye: -0.342,
+    cockpit: 0.19,
+    hood: -0.9145,
+    chase: 7.0376708858343004,
+  },
+  gt3: {
+    block: 1.55,
+    end: 2.27,
+    side: 0,
+    eye: -0.348,
+    cockpit: 0.147,
+    hood: -0.926,
+    chase: 7.069137772259969,
+  },
   ae86: {
     block: -0.981,
     end: 1.984,
@@ -43,11 +61,11 @@ const layouts = {
   nsx: { block: 0.91, end: 2.11, side: 0, eye: 0.344, cockpit: 0.025, hood: -0.855, chase: 6.905 },
 };
 export function hasInstallation(
-  spec?: MountainSpec,
-): spec is MountainSpec & { id: keyof typeof layouts } {
+  spec?: MotorSpec,
+): spec is MotorSpec & { id: keyof typeof layouts } {
   return !!spec && Object.hasOwn(layouts, spec.id);
 }
-function layout(spec?: MountainSpec) {
+function layout(spec?: MotorSpec) {
   return hasInstallation(spec) ? layouts[spec.id] : layouts.r32;
 }
 
@@ -59,13 +77,13 @@ export class EngineAnchors {
   z = 0;
   endX = 0;
   endZ = 0;
-  constructor(spec: MountainSpec) {
+  constructor(spec: MotorSpec) {
     const source = layout(spec);
     this.block = source.block;
     this.outletX = source.side;
     this.outlet = source.end;
   }
-  locate(view: DriveView, listener: MountainSpec | undefined, turn: number, x = 0, z = 0, yaw = 0) {
+  locate(view: DriveView, listener: MotorSpec | undefined, turn: number, x = 0, z = 0, yaw = 0) {
     const camera = layout(listener);
     const dx = x - (view === 'cockpit' ? camera.eye : 0);
     const dz = z - camera[view];

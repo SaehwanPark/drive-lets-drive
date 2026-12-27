@@ -1,0 +1,337 @@
+{
+  "sha256": "449c9058793fe1527205c092ea1dc1fca5ba41b1142a06cec243e90b3ab52b1b",
+  "motions": {
+    "FlapPivot": [
+      [
+        -0.0,
+        1.388088483712643,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -0.888084582452776,
+        1.3912998031592068,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -1.776169164905552,
+        1.3944941352820095,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -2.664253747358328,
+        1.3976708840346035,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -3.552338329811104,
+        1.4008292745566067,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -4.44042291226388,
+        1.4039684127783474,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -5.328507494716656,
+        1.4070875834440884,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -6.216592077169432,
+        1.410186130902737,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -7.104676659622208,
+        1.4132632206892666,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -7.992761242074985,
+        1.4163181375479397,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -8.88084582452776,
+        1.419350166223019,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -9.768930406980536,
+        1.4223585914587673,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -10.657014989433312,
+        1.4253426979994472,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -11.54509957188609,
+        1.428301651380032,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -12.433184154338864,
+        1.4312348555540737,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -13.32126873679164,
+        1.4341415952658352,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -14.209353319244416,
+        1.4370210956549343,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -15.097437901697193,
+        1.439872820279568,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -15.98552248414997,
+        1.4426959346747097,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -16.873607066602744,
+        1.4454898427939114,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -17.76169164905552,
+        1.448253769776791,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -18.649776231508298,
+        1.4510083984350857,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -19.53786081396107,
+        1.4537354897474941,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -20.425945396413848,
+        1.456430632970303,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -21.314029978866625,
+        1.459093351266354,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -22.2021145613194,
+        1.4617228101706203,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -23.09019914377218,
+        1.464318473241299,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -23.97828372622495,
+        1.4668796848272976,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -24.86636830867773,
+        1.469405908486813,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -25.754452891130505,
+        1.4718964885687527,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -26.64253747358328,
+        1.4743507694220241,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -27.530622056036055,
+        1.4767682146048244,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ],
+      [
+        -28.418706638488832,
+        1.4791482280707058,
+        [
+          "EndL / BearingL",
+          "EndR / BearingR",
+          "LinkL / UpperPlane",
+          "LinkR / UpperPlane"
+        ]
+      ]
+    ]
+  }
+}

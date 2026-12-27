@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildVehicleMeshes, updateSignalLights } from '../../../src/renderer/vehicle-rig';
+import { trackBody } from '../../../src/renderer/track-body';
 import { parts } from '../../../src/renderer/vehicle-parts';
 import { decodeModel } from '../../../src/renderer/vehicle-decoder';
 import type { Disposable } from '../../../src/renderer/mesh-batch';
@@ -58,7 +59,7 @@ export async function studio(id: CarId, file: string, gl: boolean) {
   scene.add(floor, key, kicker, new T.HemisphereLight(0xfffcf3, 0x746d69, 1.42));
   const stage = new T.Group();
   const owned: Disposable[] = [];
-  const vehicle = buildVehicleMeshes(p, owned, true);
+  const vehicle = buildVehicleMeshes(p, owned, true, false, p.track ? trackBody : undefined);
   const { wheelPivots, bodyMat, glassMat, plateMesh } = vehicle;
   const map = plateMesh.material.map;
   plateMesh.material.map = null;

@@ -151,6 +151,9 @@ export async function road(
       wheelTurn: r.view.cabin?.group.getObjectByName('Handwheel')?.rotation.z,
       expectTurn: r.view.cabin && v.steeringAngleRad * r.view.cabin.layout.ratio,
       dialSpeed: r.view.cabin?.dials.speed,
+      dialRpm: r.view.cabin?.dials.rpm,
+      rpm: v.engineRpm,
+      flap: body?.getObjectByName('FlapPivot')?.rotation.x,
       seat: r.view.cabin?.layout.x,
     };
   }

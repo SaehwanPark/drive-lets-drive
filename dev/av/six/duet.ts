@@ -10,9 +10,10 @@ import { ensure, until, tick } from '../load/check';
 import type { Example } from '../motor/trace';
 import '../../../src/hud/styles.css';
 
-export async function duet(id: Example) {
+export async function duet(id: Example | 'gt2' | 'gt3') {
   const p = mountainPreset(id);
-  const other = mountainPreset(id === 'r32' ? 'nsx' : 'r32');
+  const opponent = id === 'gt2' ? 'gt3' : id === 'gt3' ? 'gt2' : id === 'r32' ? 'nsx' : 'r32';
+  const other = mountainPreset(opponent);
   const track = straight(false, 5);
   const layout = circuitLayout(track, 80);
   const sim = await HeadlessSimulation.create({
@@ -29,7 +30,7 @@ export async function duet(id: Example) {
       preset,
       mode: 'Sport',
       start: 80 + i * 2,
-      lateral: i * 1.8,
+      lateral: i * (p.track ? 2.24 : 1.8),
       speed: 16.6666667,
     })),
     71,
@@ -43,9 +44,9 @@ export async function duet(id: Example) {
   const local = r['media'],
     rival = r['rivals'][0]!['media'];
   await until(() => !local['pending'] && !rival['pending'], 'both bodies');
-  ensure(local.current?.id === id && rival.current?.parts.id === w.mountain!.id, 'bodies');
+  ensure(local.current?.id === id && rival.current?.parts.id === opponent, 'bodies');
   r.resetVisuals(v);
-  const audio = new ProceduralAudioEngine(undefined, 'contest', p.mountain, field.sound);
+  const audio = new ProceduralAudioEngine(p.track?.model, 'contest', p.mountain, field.sound);
   audio.setMix({ ...DEFAULT_MIX, guidance: 0, radio: 0 });
   audio.unlock();
   const mix = audio['mixer']!,
@@ -114,7 +115,10 @@ export async function duet(id: Example) {
       };
     });
     ensure(
-      sources[0]!.rpm === v.engineRpm && Math.abs(sources[1]!.rpm / w.engineRpm - 1) < 0.03,
+      sources[0]!.car === id &&
+        sources[1]!.car === opponent &&
+        sources[0]!.rpm === v.engineRpm &&
+        Math.abs(sources[1]!.rpm / w.engineRpm - 1) < 0.03,
       'wrong engine',
     );
     return { jpg, stage, view: r.view.mode, at: v.tick, voices, rms, sources };

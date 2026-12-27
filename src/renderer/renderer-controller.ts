@@ -578,7 +578,7 @@ export class RendererController {
     const driver = !target && city?.titleTime === undefined;
     const rear = driver && this.view.rear;
     const cabin = this.view.display(driver && !rear);
-    this.media.current?.animate(cabin, stageLighting.nightGlowFactor > 0, frameDtSec);
+    this.media.current?.animate(cabin, stageLighting.nightGlowFactor > 0, frameDtSec, snapshot);
     if (city?.titleTime !== undefined)
       this.cameraRig.titleView(this.interpPos, this.interpQuat, city.titleTime);
     else

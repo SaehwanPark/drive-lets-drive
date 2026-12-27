@@ -247,8 +247,8 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 - 가정 A — 기본 차체 세대 차이가 지배한다.
 - 가정 B — 기능성 공력 부품과 배기 배치가 지배한다.
-- [ ] 각각 V·S 통과. 911 정답과 GT2·GT3 세부 정답을 분리한다. 4,000rpm과 고회전에서 구별하며 기록·고스트를 보존한다.
-- [ ] [독립 설계·구현](av-direction.md#ab), [두 작품과 실제 화면 비교](av-direction.md#visual), [동작과 복구](av-direction.md#checks)를 기록한다.
+- [x] 각각 V·S 통과. 911 정답과 GT2·GT3 세부 정답을 분리한다. 4,000rpm과 고회전에서 구별하며 기록·고스트를 보존한다.
+- [x] [독립 설계·구현](av-direction.md#ab), [두 작품과 실제 화면 비교](av-direction.md#visual), [동작과 복구](av-direction.md#checks)를 기록한다.
 
 <a id="s70b"></a>
 

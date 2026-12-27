@@ -11,6 +11,7 @@ import type { NpcRenderBuffer } from '../shared/phase2-types';
 import type { SimEvent, VehicleSnapshot, MountainSpec } from '../shared/types';
 import { CUE_VOICES, Cues } from './cues';
 import { DRIVE_VOICES, DriveSound } from './drive-sound';
+import { motorSpec } from './motor/spec';
 import { TRAFFIC_VOICES, TrafficSound } from './traffic-sound';
 
 const circuitVoices = DRIVE_VOICES + (TRAFFIC_VOICES - 1) + 1;
@@ -67,6 +68,7 @@ class Mixer {
       this.pass?.traffic.input ?? this.traffic,
       circuit,
       entries,
+      motorSpec(model, spec),
     );
     this.cues = new Cues(this.ctx, this.guidance, this.road, circuit);
     this.engine = new DriveSound(

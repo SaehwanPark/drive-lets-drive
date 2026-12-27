@@ -1,0 +1,87 @@
+{
+  "car": "gt3",
+  "chosen": "shoe",
+  "master": "bd27ae02cc8af112f25d6b2d2fef5e9df3b94cfd3122d2957daa221b978e5b5f",
+  "contract": {
+    "id": "gt3",
+    "steer": 35,
+    "wheels": [
+      {
+        "label": "FL",
+        "center": [
+          -0.795,
+          -0.2712511075949367,
+          -1.21
+        ],
+        "radius": 0.356,
+        "width": 0.275
+      },
+      {
+        "label": "FR",
+        "center": [
+          0.795,
+          -0.2712511075949367,
+          -1.21
+        ],
+        "radius": 0.356,
+        "width": 0.275
+      },
+      {
+        "label": "RL",
+        "center": [
+          -0.795,
+          -0.2712511075949367,
+          1.2469999999999999
+        ],
+        "radius": 0.356,
+        "width": 0.335
+      },
+      {
+        "label": "RR",
+        "center": [
+          0.795,
+          -0.2712511075949367,
+          1.2469999999999999
+        ],
+        "radius": 0.356,
+        "width": 0.335
+      }
+    ],
+    "halfLength": 2.286,
+    "halfWidth": 0.95,
+    "ride": 0.6272511075949367,
+    "height": 1.322,
+    "drop": 0.333,
+    "rim": 0.169,
+    "cameras": {
+      "Eye": [
+        -0.348,
+        0.444,
+        0.147
+      ],
+      "Hood": [
+        0,
+        0.615,
+        -0.9259999999999999
+      ],
+      "Chase": [
+        0,
+        1.65,
+        7.069137772259969
+      ]
+    }
+  },
+  "normalized": {
+    "sha256": "a24b7e1f119929b9f4a871334109f2816b2f1cb3e66336336b3a9687ade35c26",
+    "nodes": 462,
+    "vertices": 247199,
+    "triangles": 354384,
+    "images": {}
+  },
+  "packed": {
+    "path": "av/cars/gt3.glb",
+    "bytes": 3501680,
+    "sha256": "fbc13ad2736d11d83886fcf4060e78f3182c02f168a930aaec6dd39ea16d1437"
+  },
+  "preview": "d723175cd6e44cb02e90c9dbdc8d4155f490aff7ed58e2791812bff9dc06f6b1"
+}

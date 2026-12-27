@@ -3,6 +3,18 @@ import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { mountainPreset } from '../../../src/shared/mountain-cars';
 import { MotorControls } from '../../../src/audio/motor/controls';
+import { motorSpec } from '../../../src/audio/motor/spec';
+import { Throttle } from './throttle';
+import { CrossoverSix } from './crossover-six';
+import { Poppet } from '../../../src/audio/motor/six-intake';
+import { Columns } from './six-ducts';
+import { Titanium } from '../../../src/audio/motor/titanium';
+import { Vanes } from './turbine';
+import { PressureRipples } from '../../../src/audio/motor/pressure-ripples';
+import { Shells } from './colours';
+import { Tracts } from './flat-tract';
+import { RearSix } from '../../../src/audio/motor/rear-six';
+import { Orders, Reflection } from './flat-study';
 import { Plenum } from '../../../src/audio/motor/plenum';
 import { Crossover } from './crossover';
 import { PortWindow } from './port-window';
@@ -27,7 +39,80 @@ export interface Voice {
   sample(rpm: number, load: number, charge: number, release: number): void;
 }
 type Model = new (rate: number) => Voice;
+const turbo = process.env.DRIVE_AUDIO_CAR === 'gt2';
 const sessions: Record<string, Record<string, Model>> = {
+  resonators: {
+    mouths: class extends Throttle {
+      constructor(rate: number) {
+        super(rate, turbo);
+      }
+    },
+    bridge: class extends CrossoverSix {
+      constructor(rate: number) {
+        super(rate, turbo);
+      }
+    },
+  },
+  horns: {
+    valves: class extends Poppet {
+      constructor(rate: number) {
+        super(rate, turbo);
+      }
+    },
+    columns: class extends Columns {
+      constructor(rate: number) {
+        super(rate, turbo);
+      }
+    },
+  },
+  silencers: {
+    skin: class extends Titanium {
+      constructor(rate: number) {
+        super(rate, true);
+      }
+    },
+    vanes: class extends Vanes {
+      constructor(rate: number) {
+        super(rate, true);
+      }
+    },
+  },
+  pressure: {
+    events: class extends PressureRipples {
+      constructor(rate: number) {
+        super(rate, turbo);
+      }
+    },
+    walls: class extends Shells {
+      constructor(rate: number) {
+        super(rate, turbo);
+      }
+    },
+  },
+  headers: {
+    ports: class extends RearSix {
+      constructor(rate: number) {
+        super(rate, turbo);
+      }
+    },
+    tracts: class extends Tracts {
+      constructor(rate: number) {
+        super(rate, turbo);
+      }
+    },
+  },
+  banks: {
+    orders: class extends Orders {
+      constructor(rate: number) {
+        super(rate, turbo);
+      }
+    },
+    reflection: class extends Reflection {
+      constructor(rate: number) {
+        super(rate, turbo);
+      }
+    },
+  },
   tracts: { plenum: Plenum, ducts: Crossover },
   cam: { window: PortWindow, primaries: Primaries },
   liner: { elastic: Elastic, vent: TwinScroll },
@@ -40,7 +125,12 @@ const sessions: Record<string, Record<string, Model>> = {
 };
 const [root, stage] = process.argv.slice(2);
 const id = process.env.DRIVE_AUDIO_CAR;
-assert(root && stage && (id === 'gc8' || id === 'evo6' || id === 'ae86') && sessions[stage]);
+assert(
+  root &&
+    stage &&
+    (id === 'gc8' || id === 'evo6' || id === 'ae86' || id === 'gt2' || id === 'gt3') &&
+    sessions[stage],
+);
 const { trace }: { trace: number[][] } = JSON.parse(
   readFileSync(join(root, 'base', id + '.json'), 'utf8'),
 );
@@ -50,7 +140,9 @@ for (const [name, Model] of Object.entries(sessions[stage]!)) {
   mkdirSync(dir, { recursive: true });
   for (const held of [false, true]) {
     const model = new Model(48000);
-    const control = new MotorControls(mountainPreset(id).mountain!);
+    const control = new MotorControls(
+      motorSpec(mountainPreset(id).track?.model, mountainPreset(id).mountain)!,
+    );
     const data = new Float32Array(384000 * (held ? 1 : 2)),
       dry = new Float32Array(384000 * 2);
     for (let i = 0; i < 960; i += 2) {

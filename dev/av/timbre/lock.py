@@ -37,14 +37,25 @@ if selected in (['evo6'], ['ae86']):
   script = 'divided.py'
   source_bytes += (home / script).read_bytes()
 if selected == ['ae86']:
-  gear={'ff_compact':'lift','ff_exec':'phase','ae86':'fixed'}
-  for model,spec in physical.items():
-    spec.append(gear.get(model,'other'))
-  script='induction.py'
-  source_bytes+=(home/script).read_bytes()
+  gear = {'ff_compact': 'lift', 'ff_exec': 'phase', 'ae86': 'fixed'}
+  for model, spec in physical.items():
+    spec.append(gear.get(model, 'other'))
+  script = 'induction.py'
+  source_bytes += (home / script).read_bytes()
   if '--compound' in sys.argv:
-    script='stages.py'
-    source_bytes+=(home/script).read_bytes()
+    script = 'stages.py'
+    source_bytes += (home / script).read_bytes()
+if '--throats' in sys.argv:
+  require(selected in (['gt2'], ['gt3']), 'unexpected comparison')
+  physical['evo6'][-1] = 'divided'
+  gear = {'ff_compact': 'lift', 'ff_exec': 'phase', 'ae86': 'fixed'}
+  for model, spec in physical.items():
+    spec.extend([gear.get(model, 'other'), 'individual' if model == 'gt3' else 'shared'])
+  for script in ['divided.py', 'induction.py', 'stages.py', 'throats.py']:
+    source_bytes += (home / script).read_bytes()
+  if '--cadence' in sys.argv:
+    script = 'cadence.py'
+    source_bytes += (home / script).read_bytes()
 algorithm = digest(source_bytes)
 require(set(key) == set(physical) and len(key) == 18, 'wrong fleet')
 

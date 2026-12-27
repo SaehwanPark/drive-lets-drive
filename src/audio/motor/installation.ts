@@ -1,6 +1,7 @@
 import { clamp, yawFromQuat } from '../../shared/math';
 import type { DriveView } from '../../shared/drive-view';
-import type { VehicleSnapshot, MountainSpec } from '../../shared/types';
+import type { MotorSpec } from './spec';
+import type { VehicleSnapshot } from '../../shared/types';
 import type { NpcRenderBuffer } from '../../shared/phase2-types';
 import { EngineAnchors } from './anchors';
 import { StrokeEngine } from './engine';
@@ -12,7 +13,12 @@ export class Installation {
   private readonly tail;
   private readonly anchors;
   private audible = false;
-  constructor(ctx: BaseAudioContext, output: AudioNode, spec: MountainSpec) {
+  constructor(
+    ctx: BaseAudioContext,
+    output: AudioNode,
+    private readonly spec: MotorSpec,
+    private readonly listener?: MotorSpec,
+  ) {
     this.block = new Partition(ctx, output);
     this.tail = new Partition(ctx, output);
     this.anchors = new EngineAnchors(spec);
@@ -21,7 +27,7 @@ export class Installation {
   }
   local(v: Readonly<VehicleSnapshot>, now: number, view: DriveView, back: boolean) {
     const cabin = view === 'cockpit';
-    this.anchors.locate(view, v.mountain, back ? Math.PI : v.freelookYaw);
+    this.anchors.locate(view, this.spec, back ? Math.PI : v.freelookYaw);
     this.pan(
       cabin ? 1.64 : view === 'hood' ? 1.4 : 6.82,
       cabin ? 2.4 : view === 'hood' ? 2.7 : 5.3,
@@ -59,7 +65,7 @@ export class Installation {
       z = cars.posZ[index]! - v.position.z;
     this.anchors.locate(
       view,
-      v.mountain,
+      this.listener ?? v.mountain,
       back ? Math.PI : v.freelookYaw,
       x * cos - z * sin,
       x * sin + z * cos,

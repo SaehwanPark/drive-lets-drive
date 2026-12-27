@@ -12,7 +12,9 @@ await session(
   'six',
   async (open) => {
     for (const gl of [false, true]) {
-      for (const id of ['r32', 'nsx'] as const) {
+      for (const id of process.argv.includes('--manthey')
+        ? (['gt2', 'gt3'] as const)
+        : (['r32', 'nsx'] as const)) {
         fault.offline = true;
         const page = await open(gl);
         const folder = join(root, (gl ? 'gl-' : 'gpu-') + id);

@@ -13,6 +13,10 @@ it('selects the public vehicle, excluding donor chassis', () => {
   expect(modelFor('gc8')?.shell.path).toBe('av/cars/gc8.glb');
   expect(modelFor('ae86')?.shell.path).toBe('av/cars/ae86.glb');
   expect(modelFor('evo6')?.shell.path).toBe('av/cars/evo6.glb');
+  for (const id of ['gt2', 'gt3'] as const) {
+    expect(modelFor(id)?.shell.path).toBe('av/cars/' + id + '.glb');
+    expect(carId(mountainPreset(id))).toBe(id);
+  }
   expect(modelFor('r32')?.shell.path).toBe('av/cars/r32.glb');
   for (const id of fleet) {
     const model = modelFor(carId(mountainPreset(id)));

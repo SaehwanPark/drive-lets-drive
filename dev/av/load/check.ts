@@ -67,7 +67,11 @@ export function inject() {
   };
 }
 
-export function inspect(car: BuiltVehicleMeshes, ownership: 'borrowed' | 'whole' = 'borrowed') {
+export function inspect(
+  car: BuiltVehicleMeshes,
+  ownership: 'borrowed' | 'whole' = 'borrowed',
+  track = false,
+) {
   const body = car.bodyTiltGroup.getObjectByName('Body');
   ensure(body && !car.plateMesh.visible, 'Exclusive body');
   const pieces = new Set<THREE.Material | THREE.BufferGeometry | THREE.Texture>();
@@ -117,6 +121,15 @@ export function inspect(car: BuiltVehicleMeshes, ownership: 'borrowed' | 'whole'
       'Scale ' + id,
     );
     steer.traverseVisible(scan);
+  }
+  if (track) {
+    const substitute = body.getObjectByProperty('material', car.plateMesh.material);
+    ensure(
+      substitute instanceof THREE.Mesh && !substitute.visible && !live.has(car.plateMesh.material),
+      'Circuit plate was exposed',
+    );
+    ensure(substitute.geometry === car.plateMesh.geometry, 'Circuit plate lease');
+    live.add(substitute.material);
   }
   ensure(
     Math.max(...offsets) < 1e-6 && maps.size === 2 && live.size === borrowed.length,

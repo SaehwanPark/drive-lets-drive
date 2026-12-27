@@ -21,6 +21,9 @@ assert.equal(carId(p), id);
 const seat = cabinLayout(p);
 const suspension = p.suspension;
 const compression = (p.massKg * 9.81) / (4 * suspension.springRateNm);
+// The Legends contact patch uses a fixed effective rolling radius. Only
+// the sidewalls and the crown above the seated eye use the body dimensions.
+const section = id === 'gt2' ? [265, 325] : id === 'gt3' ? [275, 335] : undefined;
 const wheels = ['FL', 'FR', 'RL', 'RR'].map((label, i) => ({
   label,
   center: [
@@ -29,7 +32,7 @@ const wheels = ['FL', 'FR', 'RL', 'RR'].map((label, i) => ({
     i < 2 ? -p.frontAxleZM : p.rearAxleZM,
   ],
   radius: wheelRadius(p, i),
-  width: tyreWidthScale(p, i) * 0.21,
+  width: section ? section[i < 2 ? 0 : 1]! / 1000 : tyreWidthScale(p, i) * 0.21,
 }));
 const ride = wheels[0]!.radius - wheels[0]!.center[1]!;
 const lens = new NearChase(p);
@@ -41,7 +44,7 @@ const spec = {
   halfLength: p.halfLengthM,
   halfWidth: p.halfWidthM,
   ride,
-  height: seat.roof + ride,
+  height: id === 'gt2' ? 1.297 : id === 'gt3' ? 1.322 : seat.roof + ride,
   drop: seat.drop,
   rim: seat.rim,
   cameras: {

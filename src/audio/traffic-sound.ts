@@ -1,3 +1,4 @@
+import { motorSpec } from './motor/spec';
 import { Installation } from './motor/installation';
 import { hasInstallation } from './motor/anchors';
 import type { DriveView } from '../shared/drive-view';
@@ -20,10 +21,12 @@ export class TrafficSound {
     out: AudioNode,
     circuit = false,
     entries?: Readonly<NpcRenderBuffer>,
+    listener?: ReturnType<typeof motorSpec>,
   ) {
-    this.rivals = entries?.powertrains?.map((v) =>
-      hasInstallation(v.mountain) ? new Installation(ctx, out, v.mountain) : undefined,
-    );
+    this.rivals = entries?.powertrains?.map((v, i) => {
+      const spec = motorSpec(entries.models?.[i], v.mountain);
+      return hasInstallation(spec) ? new Installation(ctx, out, spec, listener) : undefined;
+    });
     const motor = motorSample(ctx, 64, 0.62);
     this.voices = Array.from({ length: LOCAL_VOICES }, (_, i) => {
       const panner = ctx.createPanner();
