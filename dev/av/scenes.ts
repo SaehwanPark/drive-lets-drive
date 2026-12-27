@@ -50,7 +50,7 @@ export function controls(clip: Clip) {
     digest: hash(data),
   };
 }
-export async function enter(page: Page, url: string, clip: Clip, gl: boolean) {
+export async function enter(page: Page, url: string, clip: Clip, gl?: boolean) {
   const { id, light, start } = clip;
   const input = controls(clip);
   const city = id === 'city',
@@ -60,7 +60,7 @@ export async function enter(page: Page, url: string, clip: Clip, gl: boolean) {
     ? await zipSite(folder).observe(page, url, true)
     : await observeContest(page, url, build);
   await page.addInitScript(installClock, 1000 / 60);
-  await page.addInitScript(installDrawCounter, gl);
+  if (gl !== undefined) await page.addInitScript(installDrawCounter, gl);
   await recordPage(page, start / 2 + frames, false);
   await page.addInitScript(
     ({ save, settings, view, issued }) => {
