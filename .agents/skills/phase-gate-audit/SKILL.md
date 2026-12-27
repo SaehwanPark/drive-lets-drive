@@ -9,7 +9,7 @@ description: >-
 
 *운전하자운전*의 아키텍처 불변식, 엔지니어링 품질, 로드맵 통과 기준이 코드와 문서에서 깨지지 않았는지 증거 기반으로 감사한다.
 
-**Phase 63~77** · [av-direction](../av-direction/SKILL.md)과 [공통 기준](../../../docs/av-direction.md#criteria)이 아래 일반 절차보다 우선한다. [슬라이스별 체크](../../../docs/av-slices.md)와 Phase 종합 기준, V·S, 두 안의 독립 증거와 장면 비교를 감사한다. 63~76에는 성능 수치 미측정이나 사람 평가 부재를 차단 사유로 보고하지 않는다.
+**Phase 63~77** · [av-direction](../av-direction/SKILL.md)과 [공통 기준](../../../docs/av-direction.md#criteria)이 아래 일반 절차보다 우선한다. [슬라이스별 체크](../../../docs/av-slices.md)와 Phase 종합 기준, V·S, 두 안의 독립 증거와 장면 비교를 감사한다. [단일 표준 검증](../../../docs/av-direction.md#checks) 밖의 측정과 사람 평가 부재를 차단 사유로 보고하지 않는다. 기존 통과 증거를 재사용한다.
 
 ## 기준 문서
 
