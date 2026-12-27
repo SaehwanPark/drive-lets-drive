@@ -14,7 +14,9 @@ import '../../../src/hud/circuit.css';
 import { rim } from './rim';
 import { lens } from './lens';
 
-export const choices = { attention, load, rim, lens };
+import { ray } from './ray';
+import { facet } from './facet';
+export const choices = { attention, load, rim, lens, ray, facet };
 export type Plan = keyof typeof choices | 'base';
 export const sites = [
   1909, 1926, 1942, 1956, 1966, 1974, 1978, 1981, 1985, 1990, 1999, 2010, 2021, 2040,

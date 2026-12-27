@@ -37,7 +37,7 @@ export function haloTexture() {
 
 export function lens(r: RendererController, game: Battle) {
   const sky = r['sky']!;
-  const updates = [];
+  const updates: (() => void)[] = [];
   const texture = haloTexture();
   for (const car of [r['built'].vehicle, r['rivals'][0]!['media'].current!.vehicle]) {
     for (const mat of [car.bodyMat, car.glassMat]) {

@@ -22,7 +22,7 @@ export function rim(r: RendererController, game: Battle) {
   const retro = r['built'].scene.getObjectByName('Haruna reflectors') as Mesh;
   const level = uniform(1);
   if (retro.material instanceof MeshStandardNodeMaterial && retro.material.emissiveNode) {
-    retro.material.emissiveNode = retro.material.emissiveNode.mul(level);
+    retro.material.emissiveNode = (retro.material.emissiveNode as Node<'vec3'>).mul(level);
     retro.material.needsUpdate = true;
   }
   for (const car of [r['built'].vehicle, r['rivals'][0]!['media'].current!.vehicle]) {
