@@ -34,23 +34,35 @@
 
 [미니 시티](https://saehwanpark.github.io/drive-lets-drive/?track=mini_city)에서는 차량과 부품을 무료로 바꿔 볼 수 있습니다. [회색 트랙](https://saehwanpark.github.io/drive-lets-drive/?track=whitebox)에서는 조향과 제동을 연습할 수 있습니다. [같은 거리의 전후 화면](docs/visual-comparison.md)에서 바뀐 차체와 상점, 가로수와 야간 조명을 볼 수 있습니다.
 
-## 다음 개발 계획
+## 1.114.2 로컬 후보와 주행 영상
 
-[Phase 63~77 로드맵](docs/roadmap.md#av)은 이름 없이도 알아볼 수 있는 차체와 소리, 하루나산과 서킷·도심의 주행 장면을 목표로 합니다. [현재 화면과 소리 감사](docs/vehicle-av-audit.md)에서 출발해 Blender로 R32와 NSX를 먼저 제작할 계획입니다. [차량별 제작표](docs/av-production.md) · [단계별 판정과 진행 상황](docs/av-results.md)
+[Phase 63~77](docs/roadmap.md#av)에서 차고부터 경기 결과까지 18대의 외형과 소리, 하루나산·서킷·도심의 주행 장면을 다듬었습니다. [1.114.2](docs/av-candidate.md)는 로컬에서 확인한 후보입니다. 공개 웹 버전은 그대로입니다.
+
+- [주행 기록실](docs/data/av/76b/index.html)에서 남쪽 8대 경기와 7개 주행 구간을 볼 수 있습니다. 저장소에서 HTML을 열고 **소리 켜기**를 선택하면 게임음이 재생됩니다. 버전 버튼으로 같은 시점의 이전 화면과 비교할 수 있습니다.
+- [차량별 비교](docs/data/av/76a/index.html) · [첫 실행부터 복귀까지](docs/data/av/76b/session.mp4) · [하루나 심야 추월](docs/data/av/76b/down.mp4) · [제작과 검증 결과](docs/av-results.md)
 
 플레이어의 참여는 개발 조건에 포함하지 않습니다. 제품 완성 뒤 자발적으로 들어온 의견은 자동 검증과 구분합니다.
 
 ## 로컬에서 실행하기
 
-설치 없이 [웹 버전](https://saehwanpark.github.io/drive-lets-drive/)을 열 수 있습니다. 로컬에서 실행하려면 Node.js와 Python 3를 준비하고 저장소 루트에서 아래 명령을 실행한 뒤 [로컬 게임](http://127.0.0.1:8751/)을 여세요. 빌드한 ZIP은 `artifacts/`에 있습니다.
+설치 없이 [웹 버전](https://saehwanpark.github.io/drive-lets-drive/)을 열 수 있습니다. 로컬 후보는 저장소 루트에서 아래 명령을 실행한 뒤 [로컬 게임](http://127.0.0.1:8751/)을 여세요. `artifacts/`에 같은 버전의 AV ZIP이 있으면 재사용합니다. 새로 만들 때는 Node.js와 pnpm, 압축 해제와 실행에는 Python 3가 필요합니다.
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm run package:release
-version=$(node -p "require('./package.json').version")
-python3 -m zipfile -e "artifacts/drive-lets-drive-$version.zip" "artifacts/game-$version"
-python3 -m http.server 8751 --bind 127.0.0.1 --directory "artifacts/game-$version"
+version=$(python3 -c 'import json; print(json.load(open("package.json"))["version"])')
+archive="artifacts/drive-lets-drive-$version-av.zip"
+game="artifacts/game-$version-av"
+if [ "$version" = 1.114.2 ] && [ -f artifacts/av/76b/candidate/site/index.html ]; then
+  game=artifacts/av/76b/candidate/site
+elif [ ! -f "$game/index.html" ]; then
+  if [ ! -f "$archive" ]; then
+    pnpm install --frozen-lockfile && pnpm run package:av
+  fi
+  python3 -m zipfile -e "$archive" "$game"
+fi
+[ -f "$game/index.html" ] && python3 -m http.server 8751 --bind 127.0.0.1 --directory "$game"
 ```
+
+이미 풀어 둔 [1.114.2 원본](docs/av-candidate.md)이 있으면 그 폴더를 먼저 사용합니다. 개발 중에는 `pnpm run dev`를 사용합니다. 공개 배포 검사는 별도의 `pnpm run package:release` 절차에 남아 있습니다.
 
 서버를 종료하려면 터미널에서 `Ctrl+C`를 누르세요. 8751번 포트가 이미 사용 중이라면 명령과 주소에서 모두 같은 빈 포트로 변경하세요. GitHub Pages와 로컬 주소는 저장 공간이 다릅니다. 영업 기록과 무충돌 완주 트로피는 **백업**(영어판 **Backups**)으로 옮길 수 있습니다. 산길과 서킷의 기록·고스트, 챔피언십과 라이벌 진행은 주행한 사이트에 남습니다. 이전 타이틀의 영어판 [v1.0.0](https://github.com/SaehwanPark/drive-lets-drive/releases/tag/v1.0.0)은 도심 주행만 포함합니다.
 
@@ -149,7 +161,7 @@ pnpm run dev
 
 - **스택:** Vite + TypeScript(`strict`) + Three.js(`WebGPURenderer` + WebGL2 폴백, TSL) + 싱글스레드 Rapier WASM + 분리형 DOM HUD + Web Audio API
 - **구조 원칙:** `Physics`, `Traffic`, `Navigation`, `Audio`, `Renderer`, `HUD` 모듈 간 직접 참조 금지(이벤트 버스·읽기 전용 스냅샷 통신), 도시 데이터는 City Data Pack으로 분리
-- **예산 목표:** 120Hz 고정 타임스텝 + 보간, 메인 루프 제로 할당, 드로우 콜 ≤100, 초기 로딩 ≤20MB, 최종 ZIP ≤50MB
+- **공개 배포 시의 예산 목표** · 120Hz 고정 타임스텝 + 보간, 메인 루프 제로 할당, 드로우 콜 ≤100, 초기 로딩 ≤20MB, 최종 ZIP ≤50MB
 - **검증 전략:** 개발 전용 헤드리스 시뮬레이션·MCP 서버로 AI 테스트 플레이를 수행해 물리 이상·교착·밸런스를 선검증하고(프로덕션 번들 제외), 주행감·재미는 선택적 사람 평가로 별도 기록
 
 ## 로드맵 개요
@@ -168,6 +180,7 @@ pnpm run dev
 12. **Phase 26~40** · [서킷 대회](docs/competition-release.md)에 고스트, 배틀, 레이스와 챔피언십을 추가하고 [심야 추격전](docs/track-duel-results.md#night)에서 판정과 코너 안내를 확인했습니다.
 13. **Phase 41~50** · [하루나산](docs/haruna.md)에서 양방향 타임 어택과 배틀, 왕복, 라이벌 종합전을 추가했습니다. [일본차 5대](docs/haruna-cars.md)의 사양과 [단계별 검사](docs/mountain-results.md)를 기록했습니다.
 14. **Phase 51~62** · 세 지역과 운전 연습을 첫 화면에서 고를 수 있습니다. 배틀 판정과 결승 대기, 계기와 지도, 18대의 [운전석](docs/drive-camera.md), [무충돌 트로피 90개](docs/drive-clean.md#case)를 검증하고 [새 주소](docs/drive-pages.md)로 옮겼습니다.
+15. **Phase 63~77** · [18대 외형과 음향](docs/av-atlas.md), [주행과 결과](docs/av-master.md), [기존 저장과 같은 패키지의 최종 판정](docs/av-candidate.md)을 확인했습니다.
 
 ## 문서 안내
 

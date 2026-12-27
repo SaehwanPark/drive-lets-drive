@@ -8,7 +8,7 @@
 
 ## Phase 63~77 · 이름 없이 알아보는 차와 주행 세계
 
-[1.84.1 감사](vehicle-av-audit.md) · [공통 Pass Gate](av-direction.md#criteria) · [차량과 Blender](av-production.md) · [38개 세부 계획](av-slices.md) · [판정 장부](av-results.md)
+**38개 슬라이스 완료** · [1.114.2 로컬 후보](av-candidate.md) · [주행 기록실](data/av/76b/index.html) · [1.84.1 감사](vehicle-av-audit.md) · [공통 Pass Gate](av-direction.md#criteria) · [차량과 Blender](av-production.md) · [38개 세부 계획](av-slices.md) · [판정 장부](av-results.md)
 
 포르자 호라이즌 6 구매층이 동급 이상으로 느낄 시청각 품질을 최우선으로 둔다. 62A를 기준으로 아래 순서대로 진행한다. 매 설계·구현·수정에서 서로 다른 가정의 두 안을 독립 제작해 비교하고, 우마무스메와 실제 화면을 대조해 우위를 확보한다. 사람에게 입력이나 결정을 요구하거나 기다리지 않는다. [현행 Pass Gate](av-direction.md#checks)는 Phase 77까지 동일하다. 표준 환경에서 변경한 기능의 정상 동작·복구와 시각·음향 품질만 판정한다. 메모리·FPS·p95 프레임 시간·드로콜 등 성능 수치와 예산은 통과·보류·되돌림의 근거에서 제외한다. 실제 문제가 생긴 조건만 별도 수정한다. 통과 기록은 [판정 장부](av-results.md)와 각 이슈에서 확인한다.
 
@@ -28,7 +28,7 @@
 | [74 · 필라델피아와 운전 연습](av-slices.md#phase-74) | [✓ 74A #279](https://github.com/SaehwanPark/drive-lets-drive/issues/279) → [✓ 74B #280](https://github.com/SaehwanPark/drive-lets-drive/issues/280) | 차에서 본 거리와 도보 높이의 근접부가 일관된다. 도심 영업과 연습에서 필요한 정보를 놓치지 않는다. |
 | [75 · 첫 화면부터 경기 결과까지](av-slices.md#phase-75) | [✓ 75A #281](https://github.com/SaehwanPark/drive-lets-drive/issues/281) → [✓ 75B #282](https://github.com/SaehwanPark/drive-lets-drive/issues/282) | 이름 없이 차량을 고를 수 있고 주행 중 중복 계기와 전환 방해가 없다. 우마무스메와의 장면별 우위를 확인한다. |
 | [76 · 최적화 전 품질 확정](av-slices.md#phase-76) | [✓ 76A #283](https://github.com/SaehwanPark/drive-lets-drive/issues/283) → [✓ 76B #284](https://github.com/SaehwanPark/drive-lets-drive/issues/284) | 차종별 V·S와 통합 주행에서 FH6 동급 이상, 우마무스메 비교 우위를 독립 판정한다. 미달 장면을 수정한 뒤 같은 빌드로 확정한다. |
-| [77 · 품질 보존과 배포 후보](av-slices.md#phase-77) | [✓ 77A #285](https://github.com/SaehwanPark/drive-lets-drive/issues/285) → [77B #286](https://github.com/SaehwanPark/drive-lets-drive/issues/286) | 76B의 품질 원본을 지킨다. 표준 환경에서 정상 동작·복구와 시청각 완성도를 판정하고 공개 배포는 별도로 둔다. |
+| [77 · 품질 보존과 배포 후보](av-slices.md#phase-77) | [✓ 77A #285](https://github.com/SaehwanPark/drive-lets-drive/issues/285) → [✓ 77B #286](https://github.com/SaehwanPark/drive-lets-drive/issues/286) | 76B의 품질 원본을 지킨다. 표준 환경에서 정상 동작·복구와 시청각 완성도를 판정하고 공개 배포는 별도로 둔다. |
 
 ---
 
