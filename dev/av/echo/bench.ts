@@ -12,7 +12,9 @@ import { pcm, type Example } from '../motor/trace';
 import { ensure, until } from '../load/check';
 import '../../../src/hud/styles.css';
 
-export const variants = { face: Face, chamber: Chamber };
+import { Scatter } from '../../../src/audio/pass/scatter';
+import { Courses } from './courses';
+export const variants = { face: Face, chamber: Chamber, courses: Courses, scatter: Scatter };
 type Plan = keyof typeof variants | 'dry';
 
 export async function bench(id: Example, up: boolean) {
