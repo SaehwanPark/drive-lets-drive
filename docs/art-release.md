@@ -53,13 +53,13 @@
 
 | 영상 | 시점 | 확인한 동작 |
 | --- | --- | --- |
-| [합류 · 13초](images/art/1.39.0/merge-60.mp4) | 4초 14프레임, 6초 10프레임 | 구역이 바뀌어도 점포와 가로등이 한꺼번에 나타나지 않는다. |
-| [야간 승차 · 12초](images/art/1.39.0/old-city-60.mp4) | 3초 18프레임, 5초 22프레임 | 승객과 정차 표식을 본 뒤 차가 멈출 때까지의 바퀴 회전을 비교한다. |
-| [GP 제동 · 12초](images/art/1.39.0/S2-60.mp4) | 4초 21프레임, 6초 | 타이어음과 제동판, 코너 안쪽의 잔디 경계를 확인한다. |
-| [북쪽 숲길 · 12초](images/art/1.39.0/S3-60.mp4) | 3초 37프레임, 8초 | 약 150km/h에서 전경의 관목과 먼 능선의 움직임을 구분한다. |
-| [카루셀 · 12초](images/art/1.39.0/S4-60.mp4) | 4초 57프레임, 6초 41프레임 | 콘크리트 진입 때 차체 경사와 네 바퀴 아래 그늘이 함께 바뀐다. |
-| [남쪽 경사 · 12초](images/art/1.39.0/S6-60.mp4) | 9초 25프레임 | 1.38.0에서 차체 그림자가 51.25mm 솟던 지점이다. 노면의 꺾임을 따라간다. |
-| [GP 방호벽 · 12초](images/art/1.39.0/rail-60.mp4) | 5초 20프레임, 7초 40프레임 | 의도한 잔디 진입과 충격이다. 460프레임에 충격음과 차체 흔들림을 확인한다. |
+| [합류 · 13초](https://github.com/SaehwanPark/drive-lets-drive/blob/1255dfaae8ba6f17cf390531c4cbfe57e7e6d904/docs/images/art/1.39.0/merge-60.mp4) | 4초 14프레임, 6초 10프레임 | 구역이 바뀌어도 점포와 가로등이 한꺼번에 나타나지 않는다. |
+| [야간 승차 · 12초](https://github.com/SaehwanPark/drive-lets-drive/blob/1255dfaae8ba6f17cf390531c4cbfe57e7e6d904/docs/images/art/1.39.0/old-city-60.mp4) | 3초 18프레임, 5초 22프레임 | 승객과 정차 표식을 본 뒤 차가 멈출 때까지의 바퀴 회전을 비교한다. |
+| [GP 제동 · 12초](https://github.com/SaehwanPark/drive-lets-drive/blob/1255dfaae8ba6f17cf390531c4cbfe57e7e6d904/docs/images/art/1.39.0/S2-60.mp4) | 4초 21프레임, 6초 | 타이어음과 제동판, 코너 안쪽의 잔디 경계를 확인한다. |
+| [북쪽 숲길 · 12초](https://github.com/SaehwanPark/drive-lets-drive/blob/1255dfaae8ba6f17cf390531c4cbfe57e7e6d904/docs/images/art/1.39.0/S3-60.mp4) | 3초 37프레임, 8초 | 약 150km/h에서 전경의 관목과 먼 능선의 움직임을 구분한다. |
+| [카루셀 · 12초](https://github.com/SaehwanPark/drive-lets-drive/blob/1255dfaae8ba6f17cf390531c4cbfe57e7e6d904/docs/images/art/1.39.0/S4-60.mp4) | 4초 57프레임, 6초 41프레임 | 콘크리트 진입 때 차체 경사와 네 바퀴 아래 그늘이 함께 바뀐다. |
+| [남쪽 경사 · 12초](https://github.com/SaehwanPark/drive-lets-drive/blob/1255dfaae8ba6f17cf390531c4cbfe57e7e6d904/docs/images/art/1.39.0/S6-60.mp4) | 9초 25프레임 | 1.38.0에서 차체 그림자가 51.25mm 솟던 지점이다. 노면의 꺾임을 따라간다. |
+| [GP 방호벽 · 12초](https://github.com/SaehwanPark/drive-lets-drive/blob/1255dfaae8ba6f17cf390531c4cbfe57e7e6d904/docs/images/art/1.39.0/rail-60.mp4) | 5초 20프레임, 7초 40프레임 | 의도한 잔디 진입과 충격이다. 460프레임에 충격음과 차체 흔들림을 확인한다. |
 
 비교본은 WebGPU의 85초다. 별도로 1.26.0·1.38.0·1.39.0을 두 렌더러에서 녹화해 [42개 원본의 30,600프레임](metrics/1.39.0-motion/summary.json.gz)을 검사했다. 48kHz의 한 프레임은 채널당 800샘플이다. [방호벽 충격음](art-motion.md#소리가-나는-시점)은 해당 화면의 481번 샘플에서 시작했다. 압축기 지연을 더해도 769번으로 같은 화면 안이다. 60fps 녹화는 물리 두 틱마다 한 장씩 뽑은 결과다. 실시간 성능은 아래의 독립 측정을 쓴다.
 

@@ -1,5 +1,7 @@
 # Phase 63~77 · 차량과 주행 장면 제작 순서
 
+> **이력 전용 · 비교 범위 정정 (2026-12-27)**: 이 문서의 우마무스메 비교는 드라이빙 게임과 무관한 기준 혼입으로 기각됐다. 현재 제작·검수의 요구나 참조자료가 아니다. 당시 기능·기록·재현 자료는 보존한다. [현행 드라이빙 참조 범위](av-direction.md#visual)만 적용한다.
+
 > **2026-12-27 · 과거 제작/기술 증거**: 사용자 결정과 [1.116.7 독립 감사](av-independent-audit-1167.md)에 따라 기존 절대 시청각 목표는 실패로 판정한다. 아래 기록·기능 성과·후보 ZIP은 그대로 보존하며 미적 합격이나 확대 지시로 사용하지 않는다. 현재는 [Phase 78의 신규 대표 기준점](av-reference-rebuild.md)만 적용한다.
 
 [로드맵](roadmap.md#av) · [공통 Pass Gate](av-direction.md#criteria) · [V·S 판정](av-direction.md#identity) · [제작표](av-production.md) · [결과 기록](av-results.md)

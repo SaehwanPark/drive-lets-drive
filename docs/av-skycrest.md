@@ -1,5 +1,7 @@
 # 66A · Skycrest GT-32의 독립 차체
 
+> **역사 기록 전용:** 당시의 참조·판정·재현 절차이며 [현행 드라이빙 참조 범위](av-direction.md#visual)의 입력·기준이 아니다. 우마무스메와 비운전 게임 인용 및 옛 `dev/av/references.json`은 현행의 필수·선택·간접 참조에서 전면 배제한다.
+
 [이슈 #255](https://github.com/SaehwanPark/drive-lets-drive/issues/255) · [제작표](av-production.md) · [차량별 판정](av-direction.md#identity) · [순정과 게임의 차이](haruna-cars.md#r32-결과)
 
 ## 먼저 고정한 조건

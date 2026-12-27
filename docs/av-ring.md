@@ -1,5 +1,7 @@
 # 73C · 북쪽 카루셀과 1968년 남쪽 코스
 
+> **역사 기록 전용:** 당시의 참조·판정·재현 절차이며 [현행 드라이빙 참조 범위](av-direction.md#visual)의 입력·기준이 아니다. 우마무스메와 비운전 게임 인용 및 옛 `dev/av/references.json`은 현행의 필수·선택·간접 참조에서 전면 배제한다.
+
 [코스와 자료 범위](circuit-sources.md) · [기존 접촉면](art-circuits.md) · [판정 기준](av-direction.md#criteria) · [진행표](av-slices.md#s73c)
 
 ## 판단 기준

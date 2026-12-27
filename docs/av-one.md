@@ -1,5 +1,7 @@
 # Race Plus의 통로와 변속 · Phase 70C
 
+> **이력 전용 · 비교 범위 정정 (2026-12-27)**: 이 문서의 우마무스메 비교는 드라이빙 게임과 무관한 기준 혼입으로 기각됐다. 현재 제작·검수의 요구나 참조자료가 아니다. 당시 기능·기록·재현 자료는 보존한다. [현행 드라이빙 참조 범위](av-direction.md#visual)만 적용한다.
+
 [직전 1.99.0](av-electric.md) `88e0faa0`과 [1.84.1 원본](av-baseline.md)을 보존한다. [2022년 양산 제원](https://media.mercedes-benz.com/en/article/f2612158-3abe-409c-8b75-6581489ee0f2), [2024년 기록차](https://media.mbusa.com/news/629090-min-mercedes-amg-one-breaks-its-own-lap-record-on-the-nurburgring-nordschleife), [AMG ONE 공식 사진과 소리](https://www.mercedes-amg.com/en/amg-one), [내연기관](https://www.mercedes-amg.com/en/technical-briefing-combustion-engine)과 [전동계](https://www.mercedes-amg.com/en/technical-briefing-hybrid-system)를 대조한다. 자료는 열람만 한다. 외부 표식·녹음·메시를 게임에 넣지 않는다.
 
 - [이전 물리](legends-hybrid.md)의 축거 2720mm, 길이·폭·높이 4756·2010·1261mm를 기준으로 한다. 19·20인치 휠과 시각 폭 285·335mm를 적용하고 게임의 실효 반경 348mm, 앞뒤 하강 37·30mm, 윤거와 시점은 유지한다. 은색 측면과 빨간 서킷 사선의 창·펜더 경계를 맞추고 정면 3셀, 뒷등과 중앙 배기, 보닛에서 보이는 루버, 조향할 때 계기와 도로의 경계를 비교한다.

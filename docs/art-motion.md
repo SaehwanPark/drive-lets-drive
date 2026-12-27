@@ -10,13 +10,13 @@
 
 | 장면 | 시간 | 관찰 지점 |
 | --- | --- | --- |
-| [도심 합류 · 13초](images/art/1.39.0/merge-60.mp4) | 4초 14프레임, 6초 10프레임 | 교량 위 가로등과 신호등이 한꺼번에 나타나던 두 경계다. 10초 08프레임에서 수면의 반사와 교차로 진입 방향을 비교한다. |
-| [심야 승차 · 12초](images/art/1.39.0/old-city-60.mp4) | 3초 18프레임, 5초 22프레임 | 보도에 서 있는 승객과 승차 표식을 확인한다. 자동 제동이 시작된 뒤 두 버전의 정지 시간과 출발 위치가 달라진다. |
-| [GP 제동 · 12초](images/art/1.39.0/S2-60.mp4) | 4초 21프레임, 6초 | 타이어 소리가 바뀌고 왼쪽 100m 표지가 보인다. 연석과 잔디의 경계를 따라 코너 안쪽을 본다. |
-| [북쪽 고속 숲길 · 12초](images/art/1.39.0/S3-60.mp4) | 3초 37프레임, 8초 | 시속 150km 안팎에서 전경의 관목과 먼 수관이 넘어가는 지점, 풀과 차선의 연속성을 확인한다. |
-| [카루셀 · 12초](images/art/1.39.0/S4-60.mp4) | 4초 57프레임, 6초 41프레임 | 기울어진 콘크리트로 진입한다. 이음매의 방향과 차체 경사, 네 바퀴 아래 그림자의 위치를 비교한다. |
-| [남쪽 경사 · 12초](images/art/1.39.0/S6-60.mp4) | 9초 25프레임 | 직전 후보에서 차체 밑 그림자가 한 프레임 사이에 51.25mm 솟았던 위치다. 오른쪽은 경사와 차체의 이동을 따라간다. |
-| [GP 방호벽 접촉 · 12초](images/art/1.39.0/rail-60.mp4) | 5초 20프레임, 7초 40프레임 | 고의로 잔디에 들어가며 타이어 소리가 바뀐다. 충격음의 시작과 차체 흔들림, 이어지는 복귀 궤적을 확인한다. |
+| [도심 합류 · 13초](https://github.com/SaehwanPark/drive-lets-drive/blob/1255dfaae8ba6f17cf390531c4cbfe57e7e6d904/docs/images/art/1.39.0/merge-60.mp4) | 4초 14프레임, 6초 10프레임 | 교량 위 가로등과 신호등이 한꺼번에 나타나던 두 경계다. 10초 08프레임에서 수면의 반사와 교차로 진입 방향을 비교한다. |
+| [심야 승차 · 12초](https://github.com/SaehwanPark/drive-lets-drive/blob/1255dfaae8ba6f17cf390531c4cbfe57e7e6d904/docs/images/art/1.39.0/old-city-60.mp4) | 3초 18프레임, 5초 22프레임 | 보도에 서 있는 승객과 승차 표식을 확인한다. 자동 제동이 시작된 뒤 두 버전의 정지 시간과 출발 위치가 달라진다. |
+| [GP 제동 · 12초](https://github.com/SaehwanPark/drive-lets-drive/blob/1255dfaae8ba6f17cf390531c4cbfe57e7e6d904/docs/images/art/1.39.0/S2-60.mp4) | 4초 21프레임, 6초 | 타이어 소리가 바뀌고 왼쪽 100m 표지가 보인다. 연석과 잔디의 경계를 따라 코너 안쪽을 본다. |
+| [북쪽 고속 숲길 · 12초](https://github.com/SaehwanPark/drive-lets-drive/blob/1255dfaae8ba6f17cf390531c4cbfe57e7e6d904/docs/images/art/1.39.0/S3-60.mp4) | 3초 37프레임, 8초 | 시속 150km 안팎에서 전경의 관목과 먼 수관이 넘어가는 지점, 풀과 차선의 연속성을 확인한다. |
+| [카루셀 · 12초](https://github.com/SaehwanPark/drive-lets-drive/blob/1255dfaae8ba6f17cf390531c4cbfe57e7e6d904/docs/images/art/1.39.0/S4-60.mp4) | 4초 57프레임, 6초 41프레임 | 기울어진 콘크리트로 진입한다. 이음매의 방향과 차체 경사, 네 바퀴 아래 그림자의 위치를 비교한다. |
+| [남쪽 경사 · 12초](https://github.com/SaehwanPark/drive-lets-drive/blob/1255dfaae8ba6f17cf390531c4cbfe57e7e6d904/docs/images/art/1.39.0/S6-60.mp4) | 9초 25프레임 | 직전 후보에서 차체 밑 그림자가 한 프레임 사이에 51.25mm 솟았던 위치다. 오른쪽은 경사와 차체의 이동을 따라간다. |
+| [GP 방호벽 접촉 · 12초](https://github.com/SaehwanPark/drive-lets-drive/blob/1255dfaae8ba6f17cf390531c4cbfe57e7e6d904/docs/images/art/1.39.0/rail-60.mp4) | 5초 20프레임, 7초 40프레임 | 고의로 잔디에 들어가며 타이어 소리가 바뀐다. 충격음의 시작과 차체 흔들림, 이어지는 복귀 궤적을 확인한다. |
 
 합류 화면은 수면 반사와 신호등을 보기 좋은 기준 구간이다. 이 시드에서 전방 30m 안에 접근한 차량의 등화를 평가할 수는 없다. [실제 근접 주행](metrics/1.39.0-ramp.json.gz)과 [브레이크등·방향지시등](metrics/1.39.0-traffic-lamps.json.gz)은 별도로 판단한다.
 
