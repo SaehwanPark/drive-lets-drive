@@ -74,4 +74,6 @@ def assemble(spec, root, body, coach, m, variant):
 
     dash = finish(coach, m, variant)
     pillar = import_module('gc8.' + variant) if variant in ('press', 'frame') else None
+    if variant in ('arch','saddle'):
+      from . import press as pillar
     cabin(spec, body, m, dash, 'lower', spokes=(0.23, 2.9124, 4.7124), pillar=pillar)

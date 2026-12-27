@@ -26,7 +26,7 @@ def opening(u, t):
   return u + q * (0.112 - 0.131 * t**5 - 0.032 * max(0, 1 - t * 7) ** 2)
 
 
-def seams(p, m):
+def seams(p, m, stay=True):
   for s in (-1, 1):
     for i, (a, b) in enumerate([(-1.706, -0.866), (1.576, 1.706)]):
       rail(
@@ -36,7 +36,7 @@ def seams(p, m):
         m['seal'],
         p,
       )
-    block('EndStay' + str(s), (s * 0.679, 1.188, 2.02), (0.031, 0.073, 0.276), m['coat'], p, 0.014)
+    if stay: block('EndStay' + str(s), (s * 0.679, 1.188, 2.02), (0.031, 0.073, 0.276), m['coat'], p, 0.014)
     block('SillReturn' + str(s), (s * 0.79, 0.185, 1.729), (0.089, 0.047, 0.105), m['coat'], p, 0.019)
   block('Luggage', (0, 0.503, 1.831), (1.519, 0.547, 0.378), m['liner'], p, 0.049)
   block('FrontCradle', (0, 0.428, -1.837), (1.529, 0.523, 0.31), m['liner'], p, 0.044)

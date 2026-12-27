@@ -166,7 +166,7 @@ def front(p, m, detail=False):
       add('Flute' + str(n), 0.452 + n * 0.022, 0.606, 0.002, 0.096, 0.024, 'reflector', 0.001, 0.036, 0.19)
 
 
-def rear(p, m, detail=None):
+def rear(p, m, detail=None, revision=False):
   trim = badge(p, m, 1)
   if detail:
     detail.plate(p, m)
@@ -176,12 +176,16 @@ def rear(p, m, detail=None):
     block('Registration', (0, 0.38, 2.173), (0.33, 0.165, 0.004), m['disc'], p, 0.0018)
   trim('DeckLock', 0, 0.731, 0.028, 0.024, 0.004, 'dark', 0.01)
   trim('LockCore', 0, 0.731, 0.016, 0.015, 0.006, 'foil', 0.007)
-  trim('Lip', 0, 0.837, 0.899, 0.009, 0.004, 'dark', 0.004)
+  if not revision: trim('Lip', 0, 0.837, 0.899, 0.009, 0.004, 'dark', 0.004)
   for h, t in ((-1, 'L'), (1, 'R')):
 
     def add(name, x, y, w, height, depth, mat, r=0.012):
       trim(name + t, h * x, y, w, height, depth, mat, r, -0.026 * h, 0.074 * h)
 
+    if revision:
+      from .saloon import cluster
+      cluster(add)
+      continue
     add('Socket', 0.543, 0.703, 0.506, 0.216, 0.009, 'gasket', 0.045)
     add('Lens', 0.543, 0.705, 0.49, 0.201, 0.012, 'lacquer', 0.041)
     add('Tail', 0.544, 0.748, 0.462, 0.095, 0.016, 'run', 0.031)
