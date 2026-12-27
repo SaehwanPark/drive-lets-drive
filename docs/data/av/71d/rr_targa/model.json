@@ -1,0 +1,88 @@
+{
+  "car": "rr_targa",
+  "chosen": "ramp",
+  "setup": "standard",
+  "master": "167d0b21b410d0139ef8fecb2bf20cbc8b10a6e4e889176b26dc771d77f23641",
+  "contract": {
+    "id": "rr_targa",
+    "steer": 35,
+    "wheels": [
+      {
+        "label": "FL",
+        "center": [
+          -0.8,
+          -0.6440892857142857,
+          -1.31
+        ],
+        "radius": 0.33,
+        "width": 0.21
+      },
+      {
+        "label": "FR",
+        "center": [
+          0.8,
+          -0.6440892857142857,
+          -1.31
+        ],
+        "radius": 0.33,
+        "width": 0.21
+      },
+      {
+        "label": "RL",
+        "center": [
+          -0.8,
+          -0.6440892857142857,
+          1.26
+        ],
+        "radius": 0.33,
+        "width": 0.21
+      },
+      {
+        "label": "RR",
+        "center": [
+          0.8,
+          -0.6440892857142857,
+          1.26
+        ],
+        "radius": 0.33,
+        "width": 0.21
+      }
+    ],
+    "halfLength": 2.18,
+    "halfWidth": 0.91,
+    "ride": 0.9740892857142858,
+    "height": 1.2540892857142858,
+    "drop": 0.344,
+    "rim": 0.182,
+    "cameras": {
+      "Eye": [
+        -0.343,
+        0.12100000000000002,
+        0.04
+      ],
+      "Hood": [
+        0,
+        0.615,
+        -0.8200000000000001
+      ],
+      "Chase": [
+        0,
+        1.65,
+        6.881667873589004
+      ]
+    }
+  },
+  "normalized": {
+    "sha256": "4cfc3cd8292f961800c6853838073f2b006fefefa24e94d30fc88c99a8774a65",
+    "nodes": 519,
+    "vertices": 291977,
+    "triangles": 421704,
+    "images": {}
+  },
+  "packed": {
+    "path": "av/cars/rr_targa.glb",
+    "bytes": 3525144,
+    "sha256": "55ed784c5600c342d95de4d82df5eac72491e84d69077c9114640b0a6551936c"
+  },
+  "preview": "d736476a69eefcf6150fdf7e58c1933eea3dda31ca7496e6f897e7cabeab3ede"
+}
