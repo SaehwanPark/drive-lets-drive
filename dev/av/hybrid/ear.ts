@@ -84,7 +84,8 @@ export async function stand(model: 'one' | 'evo') {
         const rev = Math.min(1, rpm / 9000);
         hybrid.engineKW = (six ? 422 : 529.56) * torque * rev;
         hybrid.crankKW = six ? Math.min(120, (rpm * Math.PI * 166) / 30000) * torque : 0;
-        hybrid.frontKW = (six ? 240 : 323.62) * load * Math.min(1, electric.motorRpm / 10800);
+        hybrid.frontKW =
+          (six ? 240 : load > 0.7 ? 323.62 : 0) * load * Math.min(1, electric.motorRpm / 10800);
         hybrid.generatorKW = (six ? 90 : 50) * torque * Math.max(0, (rev - 0.48) / 0.52);
         hybrid.compressorKW = six ? 32 * load * Math.max(0, 1 - rev / 0.48) : 0;
         hybrid.outputKW = hybrid.engineKW + hybrid.crankKW + hybrid.frontKW;

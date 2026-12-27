@@ -45,12 +45,12 @@ def sketch(trace, kind):
   return np.stack([channel(415), channel(599)], axis=1)
 
 
-def compare(folder, pair):
+def compare(folder, pair, starts=(2.65, 8.05)):
   folder.mkdir(parents=True, exist_ok=True)
   levels = {}
   for label, signal in pair.items():
     items = []
-    for sample, a in enumerate([2.65, 8.05]):
+    for sample, a in enumerate(starts):
       base = int(a * 48000)
       audio, data = normalize(signal[base : base + 144000])
       (folder / (label + str(sample) + '.wav')).write_bytes(audio)

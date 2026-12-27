@@ -65,7 +65,16 @@ export function hasInstallation(
 ): spec is MotorSpec & { id: keyof typeof layouts } {
   return !!spec && Object.hasOwn(layouts, spec.id);
 }
-export type ListeningPosition = MotorSpec | 'idr' | 'one';
+export type ListeningPosition = MotorSpec | 'idr' | 'one' | 'evo';
+const evo = {
+  block: -1.44,
+  end: 2.19,
+  side: 0,
+  eye: 0.092,
+  cockpit: 0.062,
+  hood: -1.179,
+  chase: 7.322137772259969,
+};
 const one = {
   block: -1.31,
   end: 2.373,
@@ -87,6 +96,7 @@ const idr = {
 function layout(spec?: ListeningPosition) {
   if (spec === 'idr') return idr;
   if (spec === 'one') return one;
+  if (spec === 'evo') return evo;
   return hasInstallation(spec) ? layouts[spec.id] : layouts.r32;
 }
 

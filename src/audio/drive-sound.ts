@@ -12,7 +12,6 @@ import type { MountainSpec, VehicleSnapshot } from '../shared/types';
 const tau = 2 * Math.PI;
 const sampleRate = 24000;
 const cylinders = [32, 88, 156, 224] as const;
-const v4Bands = [92, 184] as const;
 export const DRIVE_VOICES = cylinders.length + 3;
 
 /** One second of integral firing cycles at each reference RPM. Small
@@ -82,23 +81,10 @@ export function skidIntensity(grip: number) {
   return clamp01((grip - 0.95) / 0.22);
 }
 
-// Integer rotor orders keep both hybrid axle loops continuous.
-function rotor(ctx: BaseAudioContext, out: AudioNode, order: number) {
-  const buffer = ctx.createBuffer(1, sampleRate, sampleRate);
-  const wave = buffer.getChannelData(0);
-  for (let i = 0; i < sampleRate; i++) {
-    const t = (tau * i) / sampleRate;
-    const phase = t * order * 105 + 0.068 * Math.sin(t * 11);
-    wave[i] =
-      0.78 * Math.sin(phase) + 0.14 * Math.sin(2 * phase + 0.47) + 0.08 * Math.cos(phase - t * 26);
-  }
-  return loop(ctx, buffer, out);
-}
 export class DriveSound {
   readonly installation?: Installation;
   private readonly bands;
   private readonly motor;
-  private readonly hybrid;
   private readonly cutoff;
   readonly electric?: ElectricPosition;
   private readonly scrub;
@@ -124,25 +110,15 @@ export class DriveSound {
     motorFilter.Q.value = 0.61;
     motorFilter.connect(drive);
     this.cutoff = motorFilter.frequency;
-    this.bands = model === 'evo' ? v4Bands : cylinders;
-    if (model === 'evo')
-      this.hybrid = {
-        axle: rotor(ctx, drive, 4),
-        turbo: rotor(ctx, drive, 8),
-      };
+    this.bands = cylinders;
     this.motor =
-      model === 'idr' || model === 'one' || this.installation
+      model === 'idr' || model === 'one' || model === 'evo' || this.installation
         ? []
         : this.bands.map((hz, i) =>
-            loop(
-              ctx,
-              motorSample(ctx, hz, this.hybrid ? 0.65 + i * 0.69 : 0.26 + i * 0.35),
-              motorFilter,
-              i * 0.171,
-            ),
+            loop(ctx, motorSample(ctx, hz, 0.26 + i * 0.35), motorFilter, i * 0.171),
           );
     const noise = roadNoise(ctx);
-    if (model === 'idr' || model === 'one')
+    if (model === 'idr' || model === 'one' || model === 'evo')
       this.electric = new ElectricPosition(ctx, drive, noise, undefined, model);
     this.scrub = roadBand(ctx, noise, road, 1.2, 0);
     this.skid = roadBand(ctx, noise, road, 11.6, 1.21);
@@ -158,33 +134,14 @@ export class DriveSound {
     back = false,
   ) {
     this.installation?.local(v, now, view, back);
-    const e = v.track?.electric;
     this.electric?.local(v, now, view, back);
     const rpm = clamp01((v.engineRpm - 750) / Math.max(v.maxRpm - 750, 1));
-    const h = v.track?.hybrid;
-    const sprint = v.track?.cylinders === 4;
-    const load = h
-      ? clamp01((h.engineKW + h.crankKW) / (sprint ? 529.56 : 542))
-      : clamp01(v.engineLoad);
+    const load = clamp01(v.engineLoad);
     const firing = Math.max(
       28,
       (v.engineRpm * (v.mountain?.cylinders ?? v.track?.cylinders ?? 4)) / 120,
     );
     const boost = v.track?.boost ?? 0;
-    if (h && e && this.hybrid) {
-      // The axle order follows the front motors through gear changes.
-      // The turbine is an estimate from spool and energy flow, not wheel speed.
-      const { axle, turbo } = this.hybrid;
-      const motion = clamp01((v.speedMs - 0.25) / 3);
-      axle.rate.setTargetAtTime(clamp(e.motorRpm / 6300, 0.025, 8), now, 0.025);
-      axle.level.setTargetAtTime(
-        motion * (0.13 * Math.sqrt(clamp01(h.frontKW / 323.62)) + 0.093 * clamp01(e.regenKW / 360)),
-        now,
-        0.024,
-      );
-      turbo.rate.setTargetAtTime(0.52 + 1.88 * boost, now, 0.023);
-      turbo.level.setTargetAtTime(0.026 * boost + 0.022 * clamp01(h.generatorKW / 50), now, 0.022);
-    }
     // Rebalance the existing engine layers. Keep the four-stroke firing rate.
     const flat = v.mountain?.engine === 'boxer4';
     const band = rpm * (this.bands.length - 1) * (flat ? 0.77 : 1);

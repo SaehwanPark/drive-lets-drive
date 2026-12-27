@@ -27,7 +27,7 @@ export class TrafficSound {
   ) {
     let air: AudioBuffer | undefined;
     this.electric = entries?.models?.map((id) =>
-      id === 'idr' || id === 'one'
+      id === 'idr' || id === 'one' || id === 'evo'
         ? new ElectricPosition(ctx, out, (air ??= roadNoise(ctx)), listener, id)
         : undefined,
     );
