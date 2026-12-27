@@ -1,6 +1,12 @@
 import { TrackPosition, type Track } from '../../shared/circuit/track';
 import { edge } from '../../shared/circuit/ribbon';
-import { cutFirst, cutLast, escarpmentSide, valleyBend } from '../../shared/haruna-section';
+import {
+  cutFirst,
+  cutLast,
+  cutMirror,
+  escarpmentSide,
+  valleyBend,
+} from '../../shared/haruna-section';
 import { clamp, yawFromQuat } from '../../shared/math';
 import type { DriveView } from '../../shared/drive-view';
 import type { VehicleSnapshot } from '../../shared/types';
@@ -13,7 +19,11 @@ export class PassTerrain {
   trees = 0;
   valley = 0;
   side = 0;
+  orientation = 1;
   range = 5;
+  stone = 5;
+  leftRange = 6.7;
+  rightRange = 6.7;
   s = 0;
   station = 0;
   view: DriveView = 'chase';
@@ -24,7 +34,11 @@ export class PassTerrain {
   get index() {
     return this.listener.index;
   }
-  sample(v: Readonly<VehicleSnapshot>, view: DriveView, back = false) {
+  sample(
+    v: Readonly<Pick<VehicleSnapshot, 'position' | 'rotation' | 'freelookYaw'>>,
+    view: DriveView,
+    back = false,
+  ) {
     const { track, listener } = this;
     const points = track.points,
       p = v.position;
@@ -77,7 +91,15 @@ export class PassTerrain {
     const yaw = yawFromQuat(v.rotation) + (back ? Math.PI : v.freelookYaw);
     const x = a.rx + (b.rx - a.rx) * u,
       z = a.rz + (b.rz - a.rz) * u;
-    this.side = right * clamp((x * Math.cos(yaw) - z * Math.sin(yaw)) / Math.hypot(x, z), -1, 1);
-    this.range = clamp(1.27 + Math.abs(edge(a, right * 4)) - right * listener.lateral, 1.27, 10);
+    this.orientation = clamp((x * Math.cos(yaw) - z * Math.sin(yaw)) / Math.hypot(x, z), -1, 1);
+    this.side = right * this.orientation;
+    // The planted bands lie 2–3.4 m beyond the rails. Their mean distance
+    // remains continuous when the last wall sample (and its sign) vanishes.
+    const grove = (edge(a, 4) - edge(a, -4)) * 0.5 + 2.7;
+    this.leftRange = Math.max(1.27, Math.abs(edge(a, -4)) + 2.7 + listener.lateral);
+    this.rightRange = Math.max(1.27, edge(a, 4) + 2.7 - listener.lateral);
+    const bank = sign * (k < cutMirror ? 1 : -1);
+    this.stone = clamp(Math.abs(edge(a, bank * 4)) + 1.27 - bank * listener.lateral, 1.27, 10);
+    this.range = grove + (this.stone - grove) * this.wall;
   }
 }

@@ -4,7 +4,8 @@ import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import assert from 'node:assert/strict';
-const dir = join(process.argv[2]!, 'drive');
+const woods = process.argv.includes('--woods');
+const dir = join(process.argv[2]!, woods ? 'woods' : 'drive');
 await session('echo', async (open) => {
   for (const up of [false, true]) {
     const d = up ? 'up' : 'down';
@@ -12,8 +13,8 @@ await session('echo', async (open) => {
     mkdirSync(output, { recursive: true });
     const page = await open();
     const scene = await page.evaluateHandle(
-      async ({ path, up }): ReturnType<typeof roll> => (await import(path)).roll(up),
-      { path: '/dev/av/echo/roll.ts', up },
+      async ({ path, up, woods }): ReturnType<typeof roll> => (await import(path)).roll(up, woods),
+      { path: '/dev/av/echo/roll.ts', up, woods },
     );
     const { stills, trace, ...info } = await scene.evaluate((f) => f.info);
     const expected = JSON.parse(
@@ -25,7 +26,10 @@ await session('echo', async (open) => {
     writeFileSync(join(output, 'run.json.gz'), gzipSync(JSON.stringify(info)));
     for (const [key, jpg] of Object.entries(stills))
       writeFileSync(join(output, key + '.jpg'), Buffer.from(jpg, 'base64'));
-    for (const [pair, name] of ['mirror', 'granite', 'mirror-tone', 'granite-tone'].entries()) {
+    for (const [pair, name] of (woods
+      ? ['twin', 'mean', 'twin-tone', 'mean-tone']
+      : ['mirror', 'granite', 'mirror-tone', 'granite-tone']
+    ).entries()) {
       const chunks: Buffer[] = [];
       for (let from = 0; from < info.size; from += 48000 * 4)
         chunks.push(

@@ -8,12 +8,13 @@ import { DriveSound } from '../../../src/audio/drive-sound';
 import { TrafficSound } from '../../../src/audio/traffic-sound';
 import { PassSound } from '../../../src/audio/pass/sound';
 import { Scatter } from '../../../src/audio/pass/scatter';
+import { Mean } from './mean';
 import { Granite } from './granite';
 import { ensure, until } from '../load/check';
 import { pcm } from '../motor/trace';
 import '../../../src/hud/styles.css';
 
-export async function roll(up: boolean) {
+export async function roll(up: boolean, woods = false) {
   const ref = parseTrack(await (await fetch('/circuits/haruna.json')).json(), 'haruna');
   const track = up ? reverseRoute(ref) : ref;
   const at = (k: number) => (up ? ref.points.length - 1 - k : k);
@@ -67,12 +68,16 @@ export async function roll(up: boolean) {
     other = ctx.createGain();
   a.gain.value = b.gain.value = 0.65;
   own.connect(a);
-  own.connect(b);
+  if (!woods) own.connect(b);
   const pass = new PassSound(ctx, own, a, track, 1);
-  const alt = new Granite(ctx, b);
+  const alt = woods ? new Mean(ctx, b, false) : new Granite(ctx, b);
+  const local = woods ? new Mean(ctx, b) : undefined;
+  const car = ctx.createGain();
+  car.connect(pass.engine.input);
+  if (local) car.connect(local.input);
   other.connect(pass.traffic.input);
   other.connect(alt.input);
-  const drive = new DriveSound(ctx, pass.engine.input, ctx.createGain(), undefined, p.mountain);
+  const drive = new DriveSound(ctx, car, ctx.createGain(), undefined, p.mountain);
   const street = new TrafficSound(ctx, other, true, field.sound);
   const sources = [drive.installation!.source, street['rivals']![0]!.source];
   await Promise.all(sources.map((e) => e.prepare()));
@@ -82,7 +87,10 @@ export async function roll(up: boolean) {
     level = ctx.createGain();
   tone.frequency.value = 200;
   level.gain.value = 0.12;
-  const checks = [new Scatter(ctx, pair(4), false), new Granite(ctx, pair(6))];
+  const checks = [
+    new Scatter(ctx, pair(4), false),
+    woods ? new Mean(ctx, pair(6), false) : new Granite(ctx, pair(6)),
+  ];
   tone.connect(level);
   for (const t of checks) level.connect(t.input);
   tone.start();
@@ -141,6 +149,7 @@ export async function roll(up: boolean) {
         pass.update(v, time, view, back, field.sound);
         const t = pass.terrain;
         alt.update(t, time);
+        local?.update(t, time);
         for (const check of checks) check.update(t, time);
         drive.update(v, time, false, view, back);
         street.update(v, time, field.sound, view, back, pass.weights);
@@ -160,6 +169,7 @@ export async function roll(up: boolean) {
           rival.engineRpm,
           rival.position.x,
           rival.position.z,
+          ...(local ? [t.stone, t.leftRange, t.rightRange] : []),
         ]);
         if (change || j === 7) {
           r.renderFrame(v, 1, 1 / 60, 1000 / 60, 1, empty, empty, 0);
@@ -187,6 +197,7 @@ export async function roll(up: boolean) {
     street.dispose();
     pass.dispose();
     alt.dispose();
+    local?.dispose();
     for (const t of checks) t.dispose();
     r.dispose();
     sim.dispose();

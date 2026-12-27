@@ -115,6 +115,10 @@ if __name__ == '__main__':
     examples = ['down-turn', 'up-exit', 'down-long', 'up-long']
   if root.name == 'adjust':
     examples = ['down-near', 'up-near', 'down-left', 'up-right', 'down-rear', 'up-rear']
+  if root.name == 'woods':
+    from changes import woods
+
+    examples = woods
   if root.name == 'drive':
     from changes import reviews
 
