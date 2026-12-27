@@ -282,8 +282,8 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 - 가정 A — 포드 사이 실루엣이 핵심이다.
 - 가정 B — 캐노피와 수직 핀이 핵심이다.
-- [ ] V·S 통과. 무채색·무음에서 ID.R과 구분한다. 다섯 대 모두 기존 도전·개인 기록·고스트와 선택 화면을 확인한다.
-- [ ] [독립 설계·구현](av-direction.md#ab), [두 작품과 실제 화면 비교](av-direction.md#visual), [동작과 복구](av-direction.md#checks)를 기록한다.
+- [x] V·S 통과. 무채색·무음에서 ID.R과 구분한다. 다섯 대 모두 기존 도전·개인 기록·고스트와 선택 화면을 확인한다.
+- [x] [독립 설계·구현](av-direction.md#ab), [두 작품과 실제 화면 비교](av-direction.md#visual), [동작과 복구](av-direction.md#checks)를 기록한다.
 
 <a id="phase-71"></a>
 
