@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomInt } from 'node:crypto';
 import fixtures from './fixtures.json';
-import type { stand } from './bench';
+import type { stand, Variation } from './bench';
 
 import { isCar, type CarId } from '../../../src/shared/fleet';
 const root = process.argv[2]!;
@@ -15,7 +15,7 @@ const random = () => randomInt(1 << 24) / (1 << 24);
 // Development A/B only. Never reuse these draws in a held-out ballot.
 const alternative = process.argv.find((s) => s.startsWith('--elastic='))?.slice(10);
 if (alternative && selection !== 'evo6') throw Error('unexpected pair');
-const cases: import('./bench').Variation[] = alternative
+const cases: Variation[] = alternative
   ? JSON.parse(readFileSync(join(alternative, 'variations.json'), 'utf8'))
   : fixtures.map(() => ({
       drift: (random() - 0.5) * 0.028,

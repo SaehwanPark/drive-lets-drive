@@ -1,4 +1,4 @@
-"""Seal the owned frames, blind audio and decision inputs for Phase 69A."""
+"""Seal the owned frames, blind audio and decision inputs for Phase 69."""
 
 from pathlib import Path
 import sys, shutil, subprocess
@@ -18,6 +18,27 @@ pairs = {
 judges = ['flanks', 'period']
 car = 'gc8'
 rivals = ['evo6', 'awd_rally']
+phase = '69a'
+rematch = []
+road_cars = [car, 'evo6', 'r32']
+shifts = [249, 475]
+if '--evo6' in sys.argv:
+  phase = '69b'
+  car = 'evo6'
+  rivals = ['ae86', 'gc8']
+  road_cars = [car, *rivals]
+  shifts = [298, 473, 923]
+  pairs = {
+    'scroll': ['chambers', 'sweep'],
+    'valves': ['gates', 'fins'],
+    'throat': ['leaf', 'cavity'],
+    'liner': ['elastic', 'vent'],
+    'rescue': ['spacing', 'flows'],
+    'roughsound': ['prior', 'fitted'],
+    'finalsound': ['prior', 'fitted'],
+  }
+  judges = ['rotation', 'interval']
+  rematch = ['elastic', 'vent']
 
 
 def orders(file):
@@ -45,11 +66,20 @@ def save(src, root):
     else:
       shutil.copyfile(f, dest)
 
-  for name in ['recover.json', 'haruna-audio.txt', 'timbre.json', 'rivals/order.json']:
+  if phase != '69a':
+    for f in (src / 'rpm').iterdir():
+      if f.suffix == '.json' or (f.suffix == '.wav' and f.stem[-1].isdigit()):
+        keep(f)
+  for name in [
+    'recover.json',
+    'haruna-audio.txt',
+    'timbre.json',
+    'rivals/order.json' if phase == '69a' else 'lab/timbre.json',
+  ]:
     keep(src / name)
   for id in [car, *rivals]:
     keep(src / 'base' / (id + '.json'))
-    if id != car:
+    if id != car and phase == '69a':
       keep(src / 'rivals' / id / 'measure.json')
       keep(src / 'rivals' / id / (id + '-pedal.wav'))
   motion = {}
@@ -71,7 +101,7 @@ def save(src, root):
         if file.exists():
           motion[str(file.relative_to(src))] = orders(file)
   (root / 'orders.json').write_bytes(canonical(motion))
-  for name in [*judges, 'ear']:
+  for name in [*judges, *rematch, 'ear']:
     for f in (src / name).rglob('*'):
       if f.suffix in ('.json', '.jpg') or (name == 'ear' and f.suffix == '.wav'):
         keep(f)
@@ -98,19 +128,29 @@ def check(root):
   for k in ['native', 'fitted']:
     record = read(root / 'finalsound' / k / 'measure.json')['held']
     assert abs(record['drive'][0] - 4000 / 30) < 0.01 and abs(record['coast'][0] - 4000 / 30) < 1
-  for s in stats['mounts/runner/separate.pcm']['sources']:
-    assert -20 < s['relative'][2] < -8 and s['relative'][3] == 0
-  order = read(root / 'rivals/order.json')
-  assert order[0] == order[1][::-1] and {Path(p).name for p in order[0]} == {car, *rivals}
+  if phase == '69a':
+    for s in stats['mounts/runner/separate.pcm']['sources']:
+      assert -20 < s['relative'][2] < -8 and s['relative'][3] == 0
+    order = read(root / 'rivals/order.json')
+    assert order[0] == order[1][::-1] and {Path(p).name for p in order[0]} == {car, *rivals}
+  else:
+    from rpm import check as same_rpm
+
+    same_rpm(root / 'rpm', verify_audio)
+    for s in stats['liner/vent/separate.pcm']['sources']:
+      assert -21 < s['relative'][1] < -10 and s['relative'][3] == 0
+    for row, name in zip(read(root / 'lab/timbre.json'), ['sound', 'control'], strict=True):
+      board(row, [root / v / (name + '.jpg') for v in rematch])
+    assert read(root / 'elastic/variations.json') == read(root / 'vent/variations.json')
   for id in [car, *rivals]:
     info = read(root / 'base' / (id + '.json'))
     assert [t[0] for t in info['trace']] == list(range(1, 961))
     if id == car:
-      assert info['shifts'] == [249, 475]
-    else:
+      assert info['shifts'] == shifts
+    elif phase == '69a':
       d = root / 'rivals' / id
       verify_audio(d / (id + '-pedal.wav'), read(d / 'measure.json')[id]['clips']['pedal'])
-  for id in [car,'evo6','r32']:
+  for id in road_cars:
     assert id + ' menu returned, audio context closed' in (root / 'haruna-audio.txt').read_text()
   rec = read(root / 'recover.json')
   assert rec['blocked'] == 1 and 'attempt=1' in rec['urls'][1]
@@ -124,14 +164,20 @@ def check(root):
   for row, name in zip(read(root / 'timbre.json'), ['sound', 'control'], strict=True):
     board(row, [root / v / (name + '.jpg') for v in judges])
   older = set()
-  for v in judges:
+  for v in [*judges, *rematch]:
     d = root / v
     receipt = read(d / 'receipts.json')
     assert digest((d / 'diagnostic.json').read_bytes()) == receipt['diagnostic']
     assert digest((d / 'private/locked.json').read_bytes()) == receipt['locked']
     assert digest((d / 'private/register.json').read_bytes()) == receipt['register']
     hashes = set(read(d / 'levels.json'))
-    assert len(hashes) == 28 and (not older or hashes == older)
+    assert len(hashes) == 28
+    if v in judges:
+      assert not older or hashes == older
+    if phase == '69b' and v != 'interval':
+      assert receipt['algorithm'] == read(root / 'ear/receipts.json')['algorithm']
+      counts = read(d / 'results.json')['counts']
+      assert all(s['passGate'] for s in counts.values()) == (v == 'vent')
     older.update(hashes)
   d = root / 'ear'
   levels = read(d / 'levels.json')
@@ -143,12 +189,14 @@ def check(root):
   print(
     'Verified',
     len(seal(root)),
-    'files, two 8s signals, 3 road traces, five pairs, two channels and one independent holdout',
+    'files, two 8s signals, 3 road traces,',
+    len(pairs),
+    'pairs, two channels and one independent holdout',
   )
 
 
 if __name__ == '__main__':
-  root = Path('docs/data/av/69a/audio')
-  if len(sys.argv) == 3 and sys.argv[1] == '--save':
-    save(Path(sys.argv[2]), root)
+  root = Path('docs/data/av') / phase / 'audio'
+  if '--save' in sys.argv:
+    save(Path(sys.argv[sys.argv.index('--save') + 1]), root)
   check(root)
