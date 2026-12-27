@@ -202,6 +202,27 @@ describe('headless simulation & MCP session contracts', () => {
     }
   });
 
+  it('lights the brakes independently of reverse drive and releases them in first gear', async ({
+    onTestFinished,
+  }) => {
+    const sim = await HeadlessSimulation.create({ layout: WHITEBOX_TEST_TRACK });
+    onTestFinished(() => sim.dispose());
+    const v = sim.getSnapshot();
+    const reverse = makeInput(0, 1);
+    const forward = makeInput(1);
+    for (let i = 0; i < 120; i++) sim.step(reverse);
+    expect(v.forwardSpeedMs).toBeLessThan(-1);
+    expect(v).toMatchObject({ gear: -1, reverseLightsOn: true, brakingLightsOn: false });
+    sim.step(makeInput(0, 0, 0, 1));
+    expect(v).toMatchObject({ handbrakeActive: true, brakingLightsOn: true });
+    sim.step(makeInput());
+    expect(v.brakingLightsOn).toBe(false);
+    sim.step(forward);
+    expect(v).toMatchObject({ gear: -1, reverseLightsOn: true, brakingLightsOn: true });
+    for (let i = 0; i < 240 && v.gear < 0; i++) sim.step(forward);
+    expect(v).toMatchObject({ gear: 1, reverseLightsOn: false, brakingLightsOn: false });
+  });
+
   it('releases the curb stop without feeding its last movement into tire forces', async () => {
     const layout = WHITEBOX_TEST_TRACK;
     const sim = await HeadlessSimulation.create({ layout, seed: 42, presetId: 'ff_compact' });
@@ -211,9 +232,11 @@ describe('headless simulation & MCP session contracts', () => {
       sim.beginKinematicPose(x + 0.1, sim.getSnapshot().position.y, z - 0.04, 0.02);
       sim.step(makeInput());
       expect(sim.getSnapshot().speedMs).toBeGreaterThan(1);
+      expect(sim.getSnapshot()).toMatchObject({ autoStopActive: true, brakingLightsOn: true });
       sim.endKinematicPose();
       sim.step(makeInput());
       const released = sim.getSnapshot();
+      expect(released).toMatchObject({ autoStopActive: false, brakingLightsOn: false });
       expect(released.groundedWheels).toBe(4);
       expect(released.maxGripUtilization).toBeLessThan(0.01);
       expect(released.speedMs).toBeLessThan(0.01);

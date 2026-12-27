@@ -1,6 +1,11 @@
 import { clamp01 } from '../shared/math';
 import type { CollisionEvent, VehicleSnapshot } from '../shared/types';
 
+// The gearbox can change direction before the car stops rolling.
+export function brakingIntensity(forwardSpeedMs: number, longG: number) {
+  return clamp01(-Math.sign(forwardSpeedMs) * longG);
+}
+
 // Continuous rubber and the short metal response share a noise exciter,
 // but have separate resonances and envelopes. Never pan a whole car just
 // because one of its four tyres left the pavement.
@@ -101,7 +106,9 @@ export class ContactSound {
     this.stones.hz.setTargetAtTime(270 + v.speedMs * 13, now, 0.014);
     this.stones.level.setTargetAtTime(0.56 * play * clamp01(stones), now, stones ? 0.005 : 0.013);
     const decel =
-      v.groundedWheels && v.brakingLightsOn ? play * clamp01(-v.weightTransfer.longG) : 0;
+      v.groundedWheels && v.brakingLightsOn
+        ? play * brakingIntensity(v.forwardSpeedMs, v.weightTransfer.longG)
+        : 0;
     this.brake.hz.setTargetAtTime(143 + Math.min(625, 13 * v.speedMs), now, 0.019);
     this.brake.level.setTargetAtTime(0.53 * decel, now, 0.023);
     this.priority = now - this.struck < 0.18 || drag > 0.12 || play * stones > 0.16 || decel > 0.58;

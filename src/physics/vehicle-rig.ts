@@ -96,6 +96,10 @@ const ZERO_VELOCITY = { x: 0, y: 0, z: 0 };
 const AIR_DENSITY = 1.225;
 const GRAVITY = 9.81;
 
+function serviceBrakeInput(gear: number, input: Readonly<ProcessedInputFrame>) {
+  return gear === -1 ? input.throttle : input.brake;
+}
+
 interface ConeBodyEntry {
   body: RAPIER.RigidBody;
   colliderHandle: number;
@@ -1055,6 +1059,7 @@ export class VehiclePhysicsRig {
     const loadBlend = processed.brake || processed.handbrake ? 0 : driveLoadBlend(forwardSpeed);
     // Divide out TCS as well as the pedal. A torque cut is not extra grip.
     const drivePedal = processed.throttle * this.drivetrainState.tcsFactor;
+    const brakePedal = serviceBrakeInput(this.drivetrainState.gear, processed);
     let drivenSlipAccum = 0;
     let drivenCount = 0;
     let maxLockSlip = 0;
@@ -1222,10 +1227,7 @@ export class VehiclePhysicsRig {
       );
       if (requested - driveForceN > peakAvailableN * 0.02) processed.tcsActive = true;
       const brakeBias = isFront ? this.preset.frontBrakeBias : 1.0 - this.preset.frontBrakeBias;
-      const serviceBrakeN =
-        this.drivetrainState.gear === -1
-          ? processed.throttle * this.preset.brakeForceMaxN * brakeBias * 0.5
-          : processed.brake * this.preset.brakeForceMaxN * brakeBias * 0.5;
+      const serviceBrakeN = brakePedal * this.preset.brakeForceMaxN * brakeBias * 0.5;
       const handbrakeN = !isFront ? processed.handbrake * this.preset.handbrakeForceN * 0.5 : 0;
       const engineBrakeN = !isFront ? driveOut.engineBrakeRearExtraN * 0.5 : 0;
       const totalBrakeMag = serviceBrakeN + handbrakeN + engineBrakeN;
@@ -2104,7 +2106,9 @@ export class VehiclePhysicsRig {
     snap.tcsActive = this.scratchProcessedInput.tcsActive;
     snap.handbrakeActive = this.scratchProcessedInput.handbrake > 0.25;
     snap.brakingLightsOn =
-      this.kinematicOverride || this.scratchProcessedInput.brake > 0.1 || snap.handbrakeActive;
+      this.kinematicOverride ||
+      serviceBrakeInput(snap.gear, this.scratchProcessedInput) > 0.1 ||
+      snap.handbrakeActive;
     snap.reverseLightsOn = this.kinematicOverride
       ? forwardSpeed < -0.05
       : this.drivetrainState.gear === -1;
