@@ -7,6 +7,7 @@ export interface WaitingPlace {
   readonly x: number;
   readonly z: number;
   readonly style: number;
+  readonly curb: number;
 }
 
 // Use the same slabs as the render batch. Require a whole clear disc for
@@ -66,7 +67,7 @@ export function waitingPlaces(graph: RoadGraph, layout: WorldLayout) {
         const x = pos.x + (curb + inset) * anchor.rightX - back * anchor.dirX;
         const z = pos.z + (curb + inset) * anchor.rightZ - back * anchor.dirZ;
         if (clear(x, z)) {
-          places.push({ anchor, x, z, style: index % 3 });
+          places.push({ anchor, x, z, style: index % 3, curb });
           break find;
         }
       }

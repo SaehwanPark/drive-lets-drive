@@ -94,7 +94,14 @@ it('marks the full stop without stretching the passenger sign along a long curb'
     const size = sign.scale.clone();
     expect(sign.visible).toBe(true);
     expect(pad.rotation.y).toBe(zone.yawRad);
+    const boarding = { ...zone, pickupProgress: 0.6 };
+    stop.update(boarding, 10, 0, 1);
+    expect(sign.visible).toBe(true); // Sign-only pickups keep their guide.
+    stop.update(boarding, 10, 0, 1, boarding.pickupProgress);
+    expect(sign.visible).toBe(false);
     stop.update({ ...zone, lengthM: 24, purpose: 'dropoff' }, 10, 0, 1);
+    expect(sign.visible).toBe(true);
+    expect(sign.material.opacity).toBe(1);
     expect(pad.scale.toArray()).toEqual([3.8, 1, 24]);
     expect(sign.scale).toEqual(size);
     expect(sign.material.map).not.toBe(pickup);

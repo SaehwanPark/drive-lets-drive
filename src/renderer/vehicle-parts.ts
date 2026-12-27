@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { nightOptics, type MountainLight } from './haruna-optics';
+import { passengerDoor, type PassengerDoor } from './passenger-door';
 import { vehicleFinish } from './coach-materials';
 import { airBrake } from './air-brake';
 import type { VehicleSnapshot } from '../shared/types';
@@ -19,6 +20,7 @@ export function parts(
   expected: CarId = 'fr_coupe',
   strict = true,
   light?: MountainLight,
+  city = false,
 ) {
   function node(name: string) {
     const part = root.getObjectByName(name);
@@ -108,6 +110,7 @@ export function parts(
   const wheel = cabin?.getObjectByName('Handwheel');
   const loadPointer = expected === 'fr_coupe' ? cabin?.getObjectByName('LoadPointer') : undefined;
   if (cabin && (!parent || !wheel)) throw Error('Missing driver assembly');
+  let door: PassengerDoor | undefined;
   let installed: Cockpit | undefined;
   let optics: ReturnType<typeof nightOptics> | undefined;
   let film: ReturnType<typeof vehicleFinish> | undefined;
@@ -142,6 +145,9 @@ export function parts(
   }
   return {
     id: expected,
+    get door() {
+      return door;
+    },
     finish(textures: SurfaceMaps) {
       maps = textures;
       ground.map = textures.grain;
@@ -164,6 +170,7 @@ export function parts(
       if (cabin) {
         film = vehicleFinish(vehicle, body);
         film.apply();
+        if (city) door = passengerDoor(body);
         if (light) optics = nightOptics(vehicle, body, light);
       }
       animate();
@@ -175,6 +182,7 @@ export function parts(
       return !!optics;
     },
     dispose() {
+      door?.dispose();
       optics?.dispose();
       display();
       film?.dispose();
@@ -198,6 +206,7 @@ export async function prepareVehicle(
   signal: AbortSignal,
   id: CarId,
   light?: MountainLight,
+  city = false,
 ) {
   const [geometry, color, roughness] = await Promise.all([
     readMedia(media.shell, signal),
@@ -212,7 +221,7 @@ export async function prepareVehicle(
       !root.getObjectByName('Cabin')?.getObjectByName('InnerTrim')
     )
       throw Error('Missing cockpit');
-    const prepared = parts(root, vehicle, id, true, light);
+    const prepared = parts(root, vehicle, id, true, light, city);
     prepared.finish(await decodeMaps(renderer, color, roughness, signal));
     return prepared;
   } catch (error) {

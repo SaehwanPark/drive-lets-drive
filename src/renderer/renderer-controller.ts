@@ -171,7 +171,15 @@ export class RendererController {
     return this.media.replace(async (signal) => {
       const { prepareVehicle } = await import('./vehicle-parts');
       signal.throwIfAborted();
-      return prepareVehicle(media, this.built.vehicle, this.renderer, signal, id, this.passLight);
+      return prepareVehicle(
+        media,
+        this.built.vehicle,
+        this.renderer,
+        signal,
+        id,
+        this.passLight,
+        !!this.cityOverlays,
+      );
     });
   }
 
@@ -591,11 +599,12 @@ export class RendererController {
         this.glow,
         snapshot.poles,
       );
+      const yaw = yawOfQuat(this.interpQuat);
       this.lights?.update(
         this.glow,
         this.interpPos.x,
         this.interpPos.z,
-        yawOfQuat(this.interpQuat),
+        yaw,
         veh.footprint.x,
         veh.footprint.y,
         snapshot.brakingLightsOn,
@@ -614,6 +623,8 @@ export class RendererController {
         snapshot.poles,
         TIME_STAGE_META[timeOfDay].clockStartHour,
         this.currentSkyColor,
+        this.media.current?.door,
+        yaw,
       );
     }
 

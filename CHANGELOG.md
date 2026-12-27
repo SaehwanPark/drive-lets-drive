@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.115.0] - 2026-12-27
+
+- Let city passengers lower their hand, step off the kerb and board through the passenger door before the existing departure cue.
+
 ## [1.114.2] - 2026-12-27
 
 - Stage an isolated audiovisual master and link seven driving scenes, their game audio and return paths to the same local package.

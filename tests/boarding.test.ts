@@ -1,3 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { passengerDoor } from '../src/renderer/passenger-door';
 import { it, expect, vi } from 'vitest';
 import * as THREE from 'three';
 import { PHILLY_GRAPH as graph, PHILLY_WORLD_LAYOUT as layout } from '../src/data/philly-city';
@@ -45,7 +49,7 @@ it('keeps every waiting passenger on a clear sidewalk slab and off the expresswa
   }
 });
 
-it('keeps a planted stance through the wave and clears it as the door opens or the car encroaches', () => {
+it('keeps the waiting stance and clears the fallback passenger on departure or encroachment', () => {
   const group = new THREE.Group(),
     places = waitingPlaces(graph, layout),
     actor = new WaitingPassenger(group, places);
@@ -99,6 +103,72 @@ it('keeps a planted stance through the wave and clears it as the door opens or t
       expect(mesh.visible).toBe(false);
     }
   } finally {
+    actor.dispose();
+  }
+});
+
+it('steps down, enters the open right door and releases the car on a cancelled pickup', async () => {
+  const bytes = readFileSync('public/av/cars/rr_classic.glb');
+  const { scene } = await new GLTFLoader()
+    .setMeshoptDecoder(MeshoptDecoder)
+    .parseAsync(Uint8Array.from(bytes).buffer, '');
+  const place = waitingPlaces(graph, layout).find((p) => p.anchor.id === 'anc_cc_city_hall_n')!;
+  const { anchor: a } = place;
+  const zone = {
+    active: true,
+    purpose: 'pickup' as const,
+    x: a.pos.x,
+    z: a.pos.z,
+    yawRad: a.yawRad,
+    widthM: a.widthM,
+    lengthM: a.lengthM,
+    pickupProgress: 0,
+    boarding: 0,
+  };
+  const group = new THREE.Group(),
+    actor = new WaitingPassenger(group, [place]);
+  const person = group.getObjectByName('Waiting passenger') as THREE.SkinnedMesh<
+    THREE.BufferGeometry,
+    THREE.MeshStandardMaterial
+  >;
+  const door = passengerDoor(scene)!;
+  scene.position.set(zone.x, 0.958, zone.z);
+  const sample = (progress: number, braking: number) => {
+    zone.pickupProgress = progress;
+    zone.boarding = braking;
+    actor.update(zone, zone.x, zone.z, 1, 0, door);
+    group.updateMatrixWorld(true);
+    person.skeleton.update();
+  };
+  try {
+    sample(0.53, 0);
+    expect(person.position.x).toBeLessThan(place.x - 1);
+    expect(person.material.opacity).toBe(1);
+    const point = new THREE.Vector3();
+    let lowest = Infinity;
+    for (let i = 0; i < person.geometry.getAttribute('position').count; i++) {
+      person.getVertexPosition(i, point).applyMatrix4(person.matrixWorld);
+      lowest = Math.min(lowest, point.y);
+    }
+    expect(lowest).toBeGreaterThanOrEqual(-1e-5);
+    sample(0.84, 0.55);
+    expect(door.angle).toBeGreaterThan(1);
+    expect(person.position.x).toBeGreaterThan(zone.x + door.width);
+    sample(0.92, 0.79);
+    expect(person.position.x).toBeLessThan(zone.x + door.width);
+    expect(person.position.z).toBeLessThan(zone.z + door.rear);
+    expect(person.material.opacity).toBe(1);
+    zone.active = false;
+    sample(0, 0);
+    expect(person.visible).toBe(false);
+    expect(door.angle).toBe(0);
+    expect(scene.getObjectByName('WingR')!.visible).toBe(true);
+    zone.active = true;
+    sample(0, 0);
+    expect(person.position.toArray()).toEqual([place.x, sidewalk.height, place.z]);
+    expect(person.visible).toBe(true);
+  } finally {
+    door.dispose();
     actor.dispose();
   }
 });

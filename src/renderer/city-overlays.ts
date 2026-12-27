@@ -3,6 +3,7 @@ import { StreetRange } from './street-range';
 import { TIME_STAGE_META } from '../shared/time-cycle';
 import { riverPlane } from './quay';
 import { waitingPlaces } from './boarding';
+import type { PassengerDoor } from './passenger-door';
 import { WaitingPassenger } from './waiting-passenger';
 import { lawn } from './civic-ground';
 import { shopApron } from './plaza';
@@ -308,6 +309,8 @@ export class CityOverlays {
     poles?: PoleSnapshot,
     clockHour = TIME_STAGE_META.midday.clockStartHour,
     sky?: THREE.Color,
+    door?: PassengerDoor,
+    yaw?: number,
   ): void {
     this.range.center.set(x, z);
     for (let i = 0; i < this.nearby.length; i++) this.nearby[i]!.update(x, z, simTimeSec, poles);
@@ -338,8 +341,8 @@ export class CityOverlays {
     this.chevronMesh.instanceMatrix.needsUpdate = true;
     if (this.chevronMesh.instanceColor) this.chevronMesh.instanceColor.needsUpdate = true;
 
-    this.curb.update(curbZone, x, z, simTimeSec);
-    this.passenger?.update(curbZone, x, z, simTimeSec, nightGlowFactor);
+    this.passenger?.update(curbZone, x, z, simTimeSec, nightGlowFactor, door, yaw);
+    this.curb.update(curbZone, x, z, simTimeSec, this.passenger?.walkingProgress);
 
     // Active trouble barricades
     const tCount = Math.min(troubles.length, MAX_TROUBLE_PROPS);
