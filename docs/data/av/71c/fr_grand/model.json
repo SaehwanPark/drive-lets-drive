@@ -1,0 +1,88 @@
+{
+  "car": "fr_grand",
+  "chosen": "oval",
+  "setup": "standard",
+  "master": "83047409f12c47bc0224454a22ae98642011ebadc6b7c4a4038b287ec4b72195",
+  "contract": {
+    "id": "fr_grand",
+    "steer": 35,
+    "wheels": [
+      {
+        "label": "FL",
+        "center": [
+          -0.83,
+          -0.6569494318181818,
+          -1.42
+        ],
+        "radius": 0.34,
+        "width": 0.21
+      },
+      {
+        "label": "FR",
+        "center": [
+          0.83,
+          -0.6569494318181818,
+          -1.42
+        ],
+        "radius": 0.34,
+        "width": 0.21
+      },
+      {
+        "label": "RL",
+        "center": [
+          -0.83,
+          -0.6569494318181818,
+          1.38
+        ],
+        "radius": 0.34,
+        "width": 0.21
+      },
+      {
+        "label": "RR",
+        "center": [
+          0.83,
+          -0.6569494318181818,
+          1.38
+        ],
+        "radius": 0.34,
+        "width": 0.21
+      }
+    ],
+    "halfLength": 2.34,
+    "halfWidth": 0.95,
+    "ride": 0.9969494318181817,
+    "height": 1.2869494318181818,
+    "drop": 0.333,
+    "rim": 0.177,
+    "cameras": {
+      "Eye": [
+        -0.364,
+        0.12600000000000003,
+        0.288
+      ],
+      "Hood": [
+        0,
+        0.615,
+        -0.9799999999999998
+      ],
+      "Chase": [
+        0,
+        1.65,
+        7.123137772259969
+      ]
+    }
+  },
+  "normalized": {
+    "sha256": "b9ed739357d4d57a0d1f17596a859c9820ae22fc8ca313fa4ecc6c999c2f9b4e",
+    "nodes": 463,
+    "vertices": 298292,
+    "triangles": 445760,
+    "images": {}
+  },
+  "packed": {
+    "path": "av/cars/fr_grand.glb",
+    "bytes": 3884936,
+    "sha256": "b766cfb8fc6c851b8f8cb2394d5b0996b0c446dc5ed1e75b72a1283be52e324b"
+  },
+  "preview": "e6287dd2bb837c9819368b266862f6458bea8acfa0fc928e5333a7e715c3ac21"
+}

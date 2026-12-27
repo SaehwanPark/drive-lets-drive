@@ -23,6 +23,8 @@ it('selects the public vehicle, excluding donor chassis', () => {
     'rr_classic',
     'ff_exec',
     'awd_hatch',
+    'fr_coupe',
+    'fr_grand',
   ] as const) {
     expect(modelFor(id)?.shell.path).toBe('av/cars/' + id + '.glb');
     expect(carId(mountainPreset(id))).toBe(id);
@@ -30,7 +32,7 @@ it('selects the public vehicle, excluding donor chassis', () => {
   expect(modelFor('r32')?.shell.path).toBe('av/cars/r32.glb');
   for (const id of fleet) {
     const model = modelFor(carId(mountainPreset(id)));
-    if (model && id !== 'fr_coupe') expect(model.shell.path).toBe('av/cars/' + id + '.glb');
+    if (model) expect(model.shell.path).toBe('av/cars/' + id + '.glb');
   }
   expect(mountainPreset('nsx').id).toBe('fr_coupe');
 });

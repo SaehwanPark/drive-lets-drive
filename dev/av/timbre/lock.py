@@ -34,7 +34,9 @@ if selected:
   source_bytes += (home / script).read_bytes() + canonical(lag)
 boost=next((k for k in ['--ports','--boost'] if k in sys.argv),None)
 valves=next((k for k in ['--valves','--energy'] if k in sys.argv),None)
-road = bool(valves or boost) or '--velocity' in sys.argv or '--breath' in sys.argv
+rotor=next((k for k in ['--bank','--voice','--space','--plenum','--rotors','--duct','--orbit','--relief'] if k in sys.argv),None)
+retained=next((s.split('=',1)[1] for s in sys.argv if s.startswith('--keep-sound=')),None)
+road = bool(valves or boost or rotor or retained) or '--velocity' in sys.argv or '--breath' in sys.argv
 if not road and selected in (['evo6'], ['ae86'], ['ff_compact'], ['ff_exec']):
   physical['evo6'][-1] = 'divided'
   script = 'divided.py'
@@ -71,6 +73,15 @@ if '--throats' in sys.argv or road:
       script='boost.py'
       lag=[boost]
       source_bytes+=(home/'flow.py').read_bytes()+(home/script).read_bytes()+canonical(lag)
+    if rotor:
+      script='rotors.py'
+      lag=[rotor]
+      source_bytes+=(home/'flow.py').read_bytes()+(home/script).read_bytes()+canonical(lag)
+    if retained:
+      require(len(selected)==1 and not (rotor or boost or valves) and Path(retained).name==retained,'matched supplement')
+      script='close.py'
+      lag=['--groups'] if '--groups' in sys.argv else []
+      source_bytes+=(home/'flow.py').read_bytes()+(home/script).read_bytes()+canonical(lag)
 if '--dual' in sys.argv:
   require(selected in (['one'], ['evo']),'hybrid order test')
   for model,spec in physical.items():
@@ -100,7 +111,7 @@ def source(root, denied):
     records = json.loads((p / 'private/register.json').read_text())
     seen.update(t['sha256'] for t in records['register'].values())
   prior = []
-  for k in range(len(fixtures)):
+  for k in range(10 if retained else 0,len(fixtures)):
     for car in [*fleet, 'pitch']:
       path = root / (car + '-' + str(k) + '.pcm')
       src = np.fromfile(path, '<f4').astype(float).reshape(-1, 2)
@@ -184,7 +195,30 @@ def summarize(result):
   return data
 
 
+def combine(root, result):
+  # A fresh, separately sealed close panel supersedes all four old
+  # comparisons and their pitch controls. Keep the ten primary answers
+  # intact, including every miss. Do not run the primary search again.
+  previous=root.parent/retained
+  receipt=json.loads((previous/'receipts.json').read_bytes())
+  first,free=score(previous,receipt['register'],receipt['locked'])
+  spec=fleet[0]
+  require(not free and first['rows']==result['rows'] and first['columns']==result['columns'],'fleet drift')
+  require(receipt['physical']==digest(canonical(physical)) and receipt['fixtures']==digest(canonical(fixtures)),'source drift')
+  data=summarize(first)
+  require(data[spec+'-sound']['passGate'] and not data[spec+'-close']['passGate'],'already passed or missing primary')
+  old=[t for t in first['trials'] if t[1]<10]
+  require(sorted((t[0],t[1],t[2]) for t in old)==sorted((c,k,spec) for c in ('sound','control') for k in range(10)),'primary set')
+  require(sorted((t[0],t[1],t[2]) for t in result['trials'])==sorted((c,k,spec) for c in ('close','control') for k in range(10,14)),'close set')
+  result['matrix']['sound']=first['matrix']['sound']
+  for tag,k,car,pick in old:
+    if tag=='control':
+      result['matrix'][tag][result['rows'].index(car)][result['columns'].index(pick)]+=1
+  result['trials']=sorted(result['trials']+old)
+  result['primary']=dict(path=retained,register=receipt['register'],locked=receipt['locked'])
+
 def run(root, denied):
+  if retained:denied.append(root.parent/retained)
   if not (root / 'receipts.json').exists():
     receipt = source(root, denied)
     report = judge(root, receipt)
@@ -211,6 +245,7 @@ def run(root, denied):
     report = judge(root, receipt)
     require(digest(canonical(report)) == receipts['diagnostic'], 'replay drift')
   result, free = score(root, receipt, lock)
+  if retained:combine(root,result)
   require(not free and len(result['trials']) == len(fixtures) * (len(fleet) + 1), 'answers')
   data = summarize(result)
   print(json.dumps(data))

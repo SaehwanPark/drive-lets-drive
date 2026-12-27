@@ -321,8 +321,8 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 - 가정 A — 후면 램프와 데크가 결정한다.
 - 가정 B — 캐빈 위치와 측면 곡률이 결정한다.
-- [ ] 각각 V·S 통과. R32·NSX와 뒤 3/4 및 음원 단독에서 구별한다. 차고 전환과 도심 재진입을 확인한다.
-- [ ] [독립 설계·구현](av-direction.md#ab), [두 작품과 실제 화면 비교](av-direction.md#visual), [동작과 복구](av-direction.md#checks)를 기록한다.
+- [x] 각각 V·S 통과. R32·NSX와 뒤 3/4 및 음원 단독에서 구별한다. 차고 전환과 도심 재진입을 확인한다.
+- [x] [독립 설계·구현](av-direction.md#ab), [두 작품과 실제 화면 비교](av-direction.md#visual), [동작과 복구](av-direction.md#checks)를 기록한다.
 
 <a id="s71d"></a>
 

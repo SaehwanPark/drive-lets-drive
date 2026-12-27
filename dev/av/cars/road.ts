@@ -8,7 +8,8 @@ import { mountainPreset } from '../../../src/shared/mountain-cars';
 import { circuitLayout, parseTrack, reverseRoute } from '../../../src/shared/circuit/track';
 import { HeadlessSimulation } from '../../../src/core/simulation';
 import { RendererController } from '../../../src/renderer';
-import { parts } from '../../../src/renderer/vehicle-parts';
+import { parts, prepareVehicle } from '../../../src/renderer/vehicle-parts';
+import { mediaFor } from '../../../src/shared/vehicle-media';
 import { decodeModel } from '../../../src/renderer/vehicle-decoder';
 import { DriveMeter } from '../../../src/hud/DriveMeter';
 import { makeInput } from '../../headless/scenarios';
@@ -51,7 +52,11 @@ export async function road(
   vehicle.plateMesh.material.color.setHex(0xb1b1b1);
   if (!live) {
     slot.clear();
-    if (file) {
+    if (id === 'fr_coupe' && file === '/study/legacy.glb') {
+      await slot.replace(async (signal) =>
+        prepareVehicle(mediaFor(id)!, vehicle, r['renderer'], signal, id),
+      );
+    } else if (file) {
       const art = parts(
         await decodeModel(await (await fetch(file)).arrayBuffer()),
         vehicle,
@@ -153,6 +158,8 @@ export async function road(
       dialSpeed: r.view.cabin?.dials.speed,
       dialRpm: r.view.cabin?.dials.rpm,
       rpm: v.engineRpm,
+      pointer: r.view.cabin?.group.getObjectByName('LoadPointer')?.rotation.z,
+      demand: v.engineLoad,
       drag: body?.getObjectByName('DragPivot')?.rotation.x,
       targetDrag: v.track?.electric?.wingRad,
       targetVent: v.track?.hybrid?.ventRad,

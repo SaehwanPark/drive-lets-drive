@@ -1,3 +1,4 @@
+import { Blowdown } from './blowdown';
 import { Collector } from './collector';
 import { Spool } from './spool';
 import { HatchFour, AirSix } from './tailpipe';
@@ -39,6 +40,8 @@ class PulseProcessor extends AudioWorkletProcessor {
     super();
     const { id, mid, cylinders, engine, induction } = options.processorOptions;
     if (mid === undefined) this.motor = new Combustion(sampleRate, cylinders);
+    else if (id === 'fr_coupe' || id === 'fr_grand')
+      this.pair = new Blowdown(sampleRate, { cylinders: id === 'fr_coupe' ? 4 : 6 });
     else if (id === 'ff_compact') this.pair = new HatchFour(sampleRate);
     else if (id === 'ff_exec') this.pair = new Collector(sampleRate);
     else if (id === 'awd_hatch') this.pair = new Spool(sampleRate);

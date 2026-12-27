@@ -1,0 +1,26 @@
+[
+  {
+    "phase": "start",
+    "owned": "fr_coupe",
+    "graphics": "quality",
+    "gpu": true,
+    "motor": "fr_coupe",
+    "rate": 48000
+  },
+  {
+    "phase": "switch",
+    "owned": "fr_grand",
+    "graphics": "quality",
+    "gpu": true,
+    "motor": "fr_grand",
+    "rate": 48000
+  },
+  {
+    "phase": "resume",
+    "owned": "fr_grand",
+    "graphics": "quality",
+    "gpu": true,
+    "motor": "fr_grand",
+    "rate": 48000
+  }
+]

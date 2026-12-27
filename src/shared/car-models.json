@@ -29,6 +29,16 @@
     "bytes": 3579036,
     "sha256": "df587bdce8b3d5d3cf546ec530063d57f420a9800c655dea355ad648f33a8778"
   },
+  "fr_coupe": {
+    "path": "av/cars/fr_coupe.glb",
+    "bytes": 3540724,
+    "sha256": "1b91ad5379b70bc212fc9823fbadbca04f320dde15b683dba41db45d76789431"
+  },
+  "fr_grand": {
+    "path": "av/cars/fr_grand.glb",
+    "bytes": 3884936,
+    "sha256": "b766cfb8fc6c851b8f8cb2394d5b0996b0c446dc5ed1e75b72a1283be52e324b"
+  },
   "gc8": {
     "path": "av/cars/gc8.glb",
     "bytes": 3864584,
