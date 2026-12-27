@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.116.6] - 2026-12-27
+
+- The skills test tells you when to hold your speed or slow down after reaching 50 km/h. A “Speeding −6” notice and one short sound mark the actual deduction. The notice stays visible even when muted.
+
 ## [1.116.5] - 2026-12-27
 
 - In free practice, keep S or ↓ held as you pause while braking. Braking resumes immediately. Release and press again to reverse once you stop.

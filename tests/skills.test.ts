@@ -1,8 +1,43 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { grade, SkillsTest } from '../src/core/skills-test';
 import { CENTER_SEED, skillsLayout } from '../src/data/skills-course';
 import { HeadlessSimulation } from '../src/core/simulation';
 import { makeInput } from '../dev/headless/scenarios';
+
+it('marks only the actual speeding deduction, even when other penalties coincide', async () => {
+  const sim = await HeadlessSimulation.create({ layout: skillsLayout(), seed: CENTER_SEED });
+  try {
+    const test = new SkillsTest(sim);
+    const input = makeInput(1);
+    const vehicle = sim.getSnapshot();
+    const sample = { speedKmh: 68, totalCollisions: 0, destructiblesHit: 0 };
+    vi.spyOn(sim, 'getSnapshot').mockImplementation(() => ({ ...vehicle, ...sample }));
+    for (let i = 0; i < 59; i++) test.step(input);
+    sample.speedKmh = 67;
+    sample.totalCollisions = sample.destructiblesHit = 1;
+    test.step(input);
+    expect(test.score).toBe(94); // Contact and cone alone also cost six.
+    expect(test.lastSpeedPenaltyTick).toBe(-Infinity);
+
+    sample.speedKmh = 68;
+    for (let i = 0; i < 59; i++) test.step(input);
+    expect(test.score).toBe(94);
+    sample.totalCollisions++;
+    test.step(input);
+    expect(test.score).toBe(84);
+    expect(test.lastSpeedPenaltyTick).toBe(120);
+    test.step(input);
+    sample.speedKmh = 41;
+    test.step(input);
+    expect(test.lastSpeedPenaltyTick).toBe(120);
+    expect(test.acceleration).toBeGreaterThan(0);
+    test.restart();
+    expect(test.lastSpeedPenaltyTick).toBe(-Infinity);
+    expect(test.acceleration).toBe(0);
+  } finally {
+    sim.dispose();
+  }
+});
 
 it('requires every gate, rolls back the current section and keeps exact grade boundaries', async () => {
   expect([100, 95, 94, 85, 84, 70, 69, 60, 59].map(grade)).toEqual([

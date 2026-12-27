@@ -130,6 +130,7 @@ class Mixer {
   apply(mix: Readonly<AudioMix>, live: boolean, retry = false) {
     const now = this.ctx.currentTime;
     if (!live || !mix.guidance) this.spotter?.clear();
+    if (!mix.guidance) this.cues.clearSpeedPenalty();
     this.master.gain.setTargetAtTime(live ? mix.master : 0, now, 0.016);
     if (this.scene !== 'city' && live)
       this.effects ??= new CircuitEffects(
@@ -380,6 +381,10 @@ export class ProceduralAudioEngine {
     const mixer = this.mixer;
     if (mixer && this.live && mixer.ctx.state === 'running')
       mixer.cues.exercise(v, from, to, mixer.ctx.currentTime);
+  }
+  speedPenalty() {
+    const mixer = this.mixer;
+    if (this.live && this.mix.guidance && mixer?.ctx.state === 'running') mixer.cues.speedPenalty();
   }
   resetExercise() {
     const mixer = this.mixer;
