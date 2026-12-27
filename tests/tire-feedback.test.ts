@@ -6,6 +6,7 @@ import { rollingError } from '../dev/headless/rolling-check';
 import { SkidMarkPool } from '../src/renderer/skid-marks';
 import { VEHICLE_PRESETS } from '../src/shared/presets';
 import { applyUpgradeLoadout } from '../src/shared/upgrades';
+import { skidPressure } from '../src/shared/skid-contact';
 import { isRollingSpeed, rollingGrip, tireCue } from '../src/shared/tire-feedback';
 
 const track = {
@@ -60,6 +61,46 @@ it('clears scrub on regaining elastic grip even when combined utilization stays 
   other.slipRatio = -0.07;
   v.brakingLightsOn = true;
   expect(tireCue(v, 1, 0.1)).toBe('scrub');
+});
+
+it('keeps wheelspin distinct from drag and stops depositing rubber on recovery', async ({
+  onTestFinished,
+}) => {
+  const sim = await HeadlessSimulation.create({ layout: track });
+  const marks = new SkidMarkPool();
+  onTestFinished(() => {
+    marks.dispose();
+    sim.dispose();
+  });
+  const v = { ...structuredClone(sim.getSnapshot()), groundedWheels: 1 };
+  const wheel = v.wheels[0];
+  wheel.grounded = true;
+  wheel.normalLoadN = 3600;
+  wheel.gripUtilization = 1;
+  wheel.slipRatio = 0.25;
+  for (const cue of ['quiet', 'scrub', 'lock'] as const) {
+    v.tireCue = cue;
+    expect(skidPressure(v)).toBe(0);
+    marks.update(v);
+  }
+  expect(marks.mesh.count).toBe(0);
+  v.tireCue = 'spin';
+  expect(skidPressure(v)).toBe(1);
+  marks.update(v);
+  expect(marks.mesh.count).toBe(1);
+
+  wheel.slipRatio = -0.25;
+  v.tireCue = 'lock';
+  expect(skidPressure(v)).toBeGreaterThan(0);
+  v.tireCue = 'slide';
+  expect(skidPressure(v)).toBe(0);
+  wheel.slipAngleRad = -0.2;
+  expect(skidPressure(v)).toBeGreaterThan(0);
+  v.tireCue = 'quiet';
+  wheel.worldPos.z -= 1;
+  marks.update(v);
+  expect(skidPressure(v)).toBe(0);
+  expect(marks.mesh.count).toBe(1);
 });
 
 it('recovers tuned cars already spinning as they decelerate across 65 km/h', async ({

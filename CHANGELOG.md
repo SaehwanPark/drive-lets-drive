@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.116.0] - 2026-12-27
+
+- Hear a rough drag and see narrow tracks when a wheel locks. As the brakes release, a higher squeal and wider, swept marks reveal whether the car is still sliding sideways.
+
 ## [1.115.2] - 2026-12-27
 
 - Carry the shade and reflected brickwork of City Hall North Plaza across the street and car as the view opens onto the intersection.
