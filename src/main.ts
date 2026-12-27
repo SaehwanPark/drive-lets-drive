@@ -78,6 +78,7 @@ async function bootstrap(): Promise<void> {
   if (direct || (!import.meta.env.DEV && !licensed())) activeScene = 'philly';
   const issuedHere = direct && (await school(direct)) === 'shift';
 
+  const phillySpace = { graph: PHILLY_GRAPH, masts: PHILLY_WORLD_LAYOUT.street!.signals };
   const audio = ProceduralAudioEngine.city(savedProgression.activeVehicleId);
   audio.setMuted(settings.current.muted);
   audio.setMix(settings.current.mix);
@@ -1027,7 +1028,14 @@ async function bootstrap(): Promise<void> {
     }
 
     if (!title && !paused) {
-      audio.update(sim.getSnapshot(), false, cityInput?.npcs);
+      audio.update(
+        sim.getSnapshot(),
+        false,
+        cityInput?.npcs,
+        undefined,
+        false,
+        activeScene === 'philly' ? phillySpace : undefined,
+      );
       // Never hold the old route or a stale speed through the short
       // alignment, door-open and early-departure transitions.
       const current = sim.getSnapshot();

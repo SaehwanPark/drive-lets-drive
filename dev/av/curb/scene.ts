@@ -93,8 +93,14 @@ export async function streetView(shots: { tag: string; frame: Still }[], plan: s
         marker: marker.visible ? project(marker.position, view) : null,
         pad: pad.visible ? project(pad.position, view) : null,
         lights: found.sort((a, b) => a.depth - b.depth).slice(0, 3),
+        lampCount: signals['bloom']?.count,
+        fill: street['passenger']!['curbLight']?.intensity,
         fallen: signals['poles'].count - signals['lights'].count,
       };
+      if (plan === 'full') {
+        ensure(meta.lampCount === signals['lights'].count, 'halo follows lamp');
+        if (tag.startsWith('gone')) ensure(meta.fill === 0, 'light out');
+      }
       if (tag.startsWith('near')) ensure(passenger.visible && pad.visible, 'pickup');
       if (tag.startsWith('gone')) ensure(!passenger.visible, 'on board');
       if (['upright', 'down', 'restored'].includes(tag))

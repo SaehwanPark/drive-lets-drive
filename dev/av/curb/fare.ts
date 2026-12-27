@@ -244,3 +244,21 @@ if (!process.argv[3] || process.argv[3] === 'pole') {
     city.dispose();
   }
 }
+
+if (!process.argv[3] || process.argv[3] === 'rails') {
+  const city = await open();
+  try {
+    const e = graph.edges.find((e) => e.surface === 'trolley_rail')!;
+    city.sim.teleportToPose(
+      e.startX + e.rightX * 2.54 + e.dirX * 23,
+      e.startZ + e.rightZ * 2.54 + e.dirZ * 23,
+      e.yawRad,
+    );
+    const pedal = makeInput(0.37);
+    for (let i = 0; i < 124; i++) city.step(pedal);
+    hold(city, 'rail');
+    save('rails', { rail: frames.rail });
+  } finally {
+    city.dispose();
+  }
+}

@@ -193,7 +193,8 @@ export class CityOverlays {
       this.nearby.push(
         buildShopfronts(blocks, this.group, this.disposables, this.facades.night, this.range),
       );
-      this.sconce = market?.install(blocks, this.group, this.range, this.nearby, this.disposables);
+      if (market)
+        this.sconce = market.install(blocks, this.group, this.range, this.nearby, this.disposables);
       this.streetLights = buildStreetscape(
         graph,
         layout,
@@ -317,7 +318,7 @@ export class CityOverlays {
     this.facades.update(nightGlowFactor, sky);
     this.builtLandmarks?.update(nightGlowFactor, clockHour);
 
-    this.signals.update(x, z, simTimeSec, poles);
+    this.signals.update(x, z, simTimeSec, poles, nightGlowFactor);
     this.traffic.update(npcs, blinkOn, nightGlowFactor);
 
     // 3D Floor Navigation Chevrons

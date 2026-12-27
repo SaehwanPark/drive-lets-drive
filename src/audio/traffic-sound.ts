@@ -24,6 +24,7 @@ export class TrafficSound {
     circuit = false,
     entries?: Readonly<NpcRenderBuffer>,
     listener?: ListeningPosition,
+    noise?: AudioNode,
   ) {
     let air: AudioBuffer | undefined;
     this.electric = entries?.models?.map((id) =>
@@ -54,6 +55,7 @@ export class TrafficSound {
     filter.Q.value = 0.48;
     filter.connect(out);
     this.bed = loop(ctx, roadNoise(ctx, 2), filter);
+    if (noise) this.bed.source.connect(noise);
   }
 
   get extraVoices() {

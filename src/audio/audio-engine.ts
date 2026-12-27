@@ -13,6 +13,8 @@ import type { SimEvent, VehicleSnapshot, MountainSpec, VehicleId } from '../shar
 import { CUE_VOICES, Cues } from './cues';
 import { DRIVE_VOICES, DriveSound } from './drive-sound';
 import { motorSpec } from './motor/spec';
+import { StreetSound } from './streets';
+import type { CitySpace } from './city-acoustics';
 import { TRAFFIC_VOICES, TrafficSound } from './traffic-sound';
 
 const circuitVoices = DRIVE_VOICES + (TRAFFIC_VOICES - 1) + 2;
@@ -40,6 +42,7 @@ class Mixer {
   readonly induction = new Induction(this.ctx, this.drive);
   private readonly engine: DriveSound;
   private readonly street: TrafficSound;
+  private readonly avenue?: StreetSound;
   private readonly pass?: PassSound;
   private readonly pit?: PitReturns;
   readonly cues: Cues;
@@ -68,19 +71,28 @@ class Mixer {
       );
     if (circuit && course?.id === 'gp')
       this.pit = new PitReturns(this.ctx, course, this.induction.input, this.traffic);
+    if (!circuit && street)
+      this.avenue = new StreetSound(this.ctx, this.induction.input, this.traffic);
     this.street = new TrafficSound(
       this.ctx,
-      this.pass?.traffic.input ?? this.pit?.rivals.input ?? this.traffic,
+      this.pass?.traffic.input ??
+        this.pit?.rivals.input ??
+        this.avenue?.traffic.inlet ??
+        this.traffic,
       circuit,
       entries,
       model === 'idr' || model === 'one' || model === 'evo'
         ? model
         : motorSpec(model, spec, street),
+      this.avenue?.noise,
     );
     this.cues = new Cues(this.ctx, this.guidance, this.road, circuit);
     this.engine = new DriveSound(
       this.ctx,
-      this.pass?.engine.input ?? this.pit?.driver.input ?? this.induction.input,
+      this.pass?.engine.input ??
+        this.pit?.driver.input ??
+        this.avenue?.engine.inlet ??
+        this.induction.input,
       this.road,
       model,
       spec,
@@ -121,6 +133,7 @@ class Mixer {
       this.ducked = false;
       this.effects?.silence(now);
       this.pit?.silence(now);
+      this.avenue?.silence(now);
     }
     this.live = live;
     this.road.gain.setTargetAtTime(mix.drive, now, 0.021);
@@ -165,6 +178,7 @@ class Mixer {
     cars?: Readonly<NpcRenderBuffer>,
     view?: DriveView,
     back = false,
+    space?: CitySpace,
   ) {
     if (!this.live || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
@@ -180,6 +194,7 @@ class Mixer {
     this.induction.update(this.model ?? v.mountain?.id ?? v.presetId);
     this.pass?.update(v, now, view ?? 'chase', back, cars);
     this.pit?.update(v, now, view ?? 'chase', back);
+    this.avenue?.update(v, now, space, cars);
     this.street.update(v, now, cars, view, back, this.pass?.weights);
     this.effects?.update(v, now, cars, this.pass?.weights, back);
     this.cues.hazard(v.hazardLightsOn, v.simTimeSec, now);
@@ -218,6 +233,7 @@ class Mixer {
     this.cues.panel.dispose();
     this.pass?.dispose();
     this.pit?.dispose();
+    this.avenue?.dispose();
     this.induction.dispose();
     this.effects?.dispose();
     this.track.pause();
@@ -309,9 +325,10 @@ export class ProceduralAudioEngine {
     cars?: Readonly<NpcRenderBuffer>,
     view?: DriveView,
     back = false,
+    space?: CitySpace,
   ) {
     this.setPaused(paused);
-    this.mixer?.update(snapshot, this.mix, cars, view, back);
+    this.mixer?.update(snapshot, this.mix, cars, view, back, space);
   }
 
   retryVehicle() {
