@@ -1,0 +1,529 @@
+{
+  "issue": 345,
+  "game": "1.116.4",
+  "commit": "fe0437e28ba11c5f783d44a294016249a562135b",
+  "platform": "Mac Studio · Apple M1 Max",
+  "chrome": "159.0.8154.113",
+  "viewport": [
+    1440,
+    900
+  ],
+  "dpr": 1,
+  "canvas": [
+    1440,
+    900
+  ],
+  "webgpu": true,
+  "graphics": "quality",
+  "camera": {
+    "mode": "cockpit",
+    "fov": 64
+  },
+  "view": "cockpit",
+  "hz": 48000,
+  "channels": 2,
+  "state": "running",
+  "mix": {
+    "master": 0.65,
+    "drive": 0.78,
+    "traffic": 0.65,
+    "guidance": 0.88,
+    "radio": 0
+  },
+  "radioMusic": false,
+  "muted": false,
+  "setup": {
+    "grid": "mix-south-2",
+    "driver": "r32",
+    "opponent": "evo",
+    "course": "south",
+    "time": "midday",
+    "format": "open",
+    "level": "Pro",
+    "start": "standing",
+    "position": "front",
+    "laps": 1,
+    "seed": 71,
+    "key": "W, 105 ms during countdown"
+  },
+  "takes": {
+    "1": "guidance on, X and Y share one live race",
+    "2": "M before retry, M again while still alongside"
+  },
+  "clock": "tick at 120 Hz from GO, at in seconds from the Web Audio context. HUD sampling is independent.",
+  "race": [
+    {
+      "take": 1,
+      "tick": 0,
+      "at": 1.669333,
+      "countdown": 359,
+      "throttle": 0.16,
+      "speed": 0,
+      "place": 1
+    },
+    {
+      "take": 1,
+      "tick": 0,
+      "at": 4.656,
+      "countdown": 0,
+      "throttle": 0,
+      "speed": 0,
+      "place": 1
+    },
+    {
+      "take": 1,
+      "tick": 1,
+      "at": 4.677333,
+      "countdown": 0,
+      "throttle": 0,
+      "speed": 0.2943,
+      "place": 1
+    },
+    {
+      "take": 1,
+      "tick": 160,
+      "at": 6.005333,
+      "countdown": 0,
+      "throttle": 0,
+      "speed": 0.423399,
+      "place": 1
+    },
+    {
+      "take": 1,
+      "tick": 200,
+      "at": 6.336,
+      "countdown": 0,
+      "throttle": 0,
+      "speed": 0.449014,
+      "place": 1
+    },
+    {
+      "take": 1,
+      "tick": 260,
+      "at": 6.837333,
+      "countdown": 0,
+      "throttle": 0,
+      "speed": 0.487532,
+      "place": 2
+    },
+    {
+      "take": 2,
+      "tick": 0,
+      "at": 7.434667,
+      "countdown": 359,
+      "throttle": 0.16,
+      "speed": 0,
+      "place": 1
+    },
+    {
+      "take": 2,
+      "tick": 0,
+      "at": 10.437333,
+      "countdown": 0,
+      "throttle": 0,
+      "speed": 0,
+      "place": 1
+    },
+    {
+      "take": 2,
+      "tick": 1,
+      "at": 10.437333,
+      "countdown": 0,
+      "throttle": 0,
+      "speed": 0.2943,
+      "place": 1
+    },
+    {
+      "take": 2,
+      "tick": 160,
+      "at": 11.770667,
+      "countdown": 0,
+      "throttle": 0,
+      "speed": 0.423399,
+      "place": 1
+    },
+    {
+      "take": 2,
+      "tick": 200,
+      "at": 12.101333,
+      "countdown": 0,
+      "throttle": 0,
+      "speed": 0.449014,
+      "place": 1
+    },
+    {
+      "take": 2,
+      "tick": 260,
+      "at": 12.602667,
+      "countdown": 0,
+      "throttle": 0,
+      "speed": 0.487532,
+      "place": 2
+    }
+  ],
+  "changes": [
+    {
+      "take": 1,
+      "tick": 174,
+      "at": 6.12,
+      "side": "left",
+      "entry": "left",
+      "place": 1,
+      "muted": false,
+      "gapAhead": null,
+      "gapBehind": 4.722593,
+      "view": "cockpit",
+      "results": false
+    },
+    {
+      "take": 1,
+      "tick": 212,
+      "at": 6.437333,
+      "side": "left",
+      "entry": null,
+      "place": 2,
+      "muted": false,
+      "gapAhead": 0.129407,
+      "gapBehind": null,
+      "view": "cockpit",
+      "results": false
+    },
+    {
+      "take": 1,
+      "tick": 242,
+      "at": 6.688,
+      "side": null,
+      "entry": null,
+      "place": 2,
+      "muted": false,
+      "gapAhead": 4.881859,
+      "gapBehind": null,
+      "view": "cockpit",
+      "results": false
+    },
+    {
+      "take": 2,
+      "tick": 0,
+      "at": 7.434667,
+      "side": null,
+      "entry": null,
+      "place": 1,
+      "muted": true,
+      "gapAhead": null,
+      "gapBehind": 12.825848,
+      "view": "cockpit",
+      "results": false
+    },
+    {
+      "take": 2,
+      "tick": 174,
+      "at": 11.888,
+      "side": "left",
+      "entry": "left",
+      "place": 1,
+      "muted": true,
+      "gapAhead": null,
+      "gapBehind": 4.722593,
+      "view": "cockpit",
+      "results": false
+    },
+    {
+      "take": 2,
+      "tick": 212,
+      "at": 12.202667,
+      "side": "left",
+      "entry": null,
+      "place": 2,
+      "muted": true,
+      "gapAhead": 0.129407,
+      "gapBehind": null,
+      "view": "cockpit",
+      "results": false
+    },
+    {
+      "take": 2,
+      "tick": 242,
+      "at": 12.453333,
+      "side": null,
+      "entry": null,
+      "place": 2,
+      "muted": false,
+      "gapAhead": 4.881859,
+      "gapBehind": null,
+      "view": "cockpit",
+      "results": false
+    }
+  ],
+  "audio": [
+    {
+      "take": 1,
+      "tick": 0,
+      "at": 0,
+      "state": "enabled"
+    },
+    {
+      "take": 1,
+      "tick": 174,
+      "at": 6.122667,
+      "play": "left"
+    },
+    {
+      "take": 1,
+      "tick": 325,
+      "at": 7.381333,
+      "state": "muted"
+    },
+    {
+      "take": 2,
+      "tick": 233,
+      "at": 12.384,
+      "state": "enabled"
+    }
+  ],
+  "hud": [
+    {
+      "take": 1,
+      "tick": 173,
+      "at": 6.106667,
+      "clock": "P1 / 2\nLAP 1/1\n0:01.442\n앞\n—\n뒤\n4.8 m",
+      "muted": false
+    },
+    {
+      "take": 1,
+      "tick": 179,
+      "at": 6.16,
+      "clock": "무전 · 왼쪽에 차량\nP1 / 2\nLAP 1/1\n0:01.492\n앞\n—\n뒤\n4.2 m",
+      "muted": false
+    },
+    {
+      "take": 1,
+      "tick": 205,
+      "at": 6.378667,
+      "clock": "무전 · 왼쪽에 차량\nP1 / 2\nLAP 1/1\n0:01.708\n앞\n—\n뒤\n0.9 m",
+      "muted": false
+    },
+    {
+      "take": 1,
+      "tick": 213,
+      "at": 6.445333,
+      "clock": "무전 · 왼쪽에 차량\nP2 / 2\nLAP 1/1\n0:01.775\n앞\n0.3 m\n뒤\n—",
+      "muted": false
+    },
+    {
+      "take": 1,
+      "tick": 233,
+      "at": 6.613333,
+      "clock": "무전 · 왼쪽에 차량\nP2 / 2\nLAP 1/1\n0:01.942\n앞\n3.4 m\n뒤\n—",
+      "muted": false
+    },
+    {
+      "take": 1,
+      "tick": 241,
+      "at": 6.682667,
+      "clock": "무전 · 왼쪽에 차량\nP2 / 2\nLAP 1/1\n0:02.008\n앞\n4.7 m\n뒤\n—",
+      "muted": false
+    },
+    {
+      "take": 1,
+      "tick": 249,
+      "at": 6.746667,
+      "clock": "P2 / 2\nLAP 1/1\n0:02.075\n앞\n6.1 m\n뒤\n—",
+      "muted": false
+    },
+    {
+      "take": 2,
+      "tick": 169,
+      "at": 11.84,
+      "clock": "P1 / 2\nLAP 1/1\n0:01.408\n앞\n—\n뒤\n5.3 m",
+      "muted": true
+    },
+    {
+      "take": 2,
+      "tick": 175,
+      "at": 11.893333,
+      "clock": "무전 · 왼쪽에 차량\nP1 / 2\nLAP 1/1\n0:01.458\n앞\n—\n뒤\n4.6 m",
+      "muted": true
+    },
+    {
+      "take": 2,
+      "tick": 227,
+      "at": 12.325333,
+      "clock": "무전 · 왼쪽에 차량\nP2 / 2\nLAP 1/1\n0:01.892\n앞\n2.4 m\n뒤\n—",
+      "muted": true
+    },
+    {
+      "take": 2,
+      "tick": 235,
+      "at": 12.394667,
+      "clock": "무전 · 왼쪽에 차량\nP2 / 2\nLAP 1/1\n0:01.958\n앞\n3.7 m\n뒤\n—",
+      "muted": false
+    },
+    {
+      "take": 2,
+      "tick": 247,
+      "at": 12.490667,
+      "clock": "P2 / 2\nLAP 1/1\n0:02.058\n앞\n5.8 m\n뒤\n—",
+      "muted": false
+    }
+  ],
+  "comparison": {
+    "X": {
+      "source": "game limiter, interaural level and delay, falling pulse",
+      "sourceSHA256": "dd728671a746ab22dcad4ce0a3425c0efaedf1b025d8a1baeb68ca02a667e006"
+    },
+    "Y": {
+      "source": "parallel matched limiter, damped hollow impact, softer pan",
+      "sourceSHA256": "2eb4b97be1bb669525a9bf5255f65522bd64a0aaa5ea24522b0ddb55b4ec5a4f"
+    },
+    "orders": [
+      "XY",
+      "YX"
+    ],
+    "choices": [
+      "X",
+      "X"
+    ],
+    "recording": "48 kHz PCM16 stereo. Normal and recovery clips begin 180 ms before each entry. Cue taps include guidance and master gain, before the limiter. Own and rival taps are before master gain.",
+    "samplesPerChannel": 53760,
+    "gaps": 0,
+    "method": "Separate pulses require 25 ms of digital silence. L/R is 20 log10 of RMS ratio. Cue and mix use the first 160 ms from entry. Other taps use the whole clip. Pitch estimates use rising zero crossings 5–25 and 75–95 ms from cue onset.",
+    "measurements": {
+      "variants": {
+        "X": {
+          "singlePulseSamples": [
+            8769,
+            14527
+          ],
+          "cueOnsetMs": 2.688,
+          "cueEndMs": 122.646,
+          "cue": {
+            "rms": [
+              0.049239,
+              0.011118
+            ],
+            "peak": 0.164861,
+            "L/R_dB": 12.93
+          },
+          "mix": {
+            "rms": [
+              0.062119,
+              0.02778
+            ],
+            "peak": 0.208228,
+            "L/R_dB": 6.99
+          },
+          "cueFirstLastHz": [
+            1724,
+            1147
+          ]
+        },
+        "Y": {
+          "singlePulseSamples": [
+            8769,
+            15389
+          ],
+          "cueOnsetMs": 2.688,
+          "cueEndMs": 140.604,
+          "cue": {
+            "rms": [
+              0.043466,
+              0.026672
+            ],
+            "peak": 0.225196,
+            "L/R_dB": 4.24
+          },
+          "mix": {
+            "rms": [
+              0.056813,
+              0.039027
+            ],
+            "peak": 0.27076,
+            "L/R_dB": 3.26
+          },
+          "cueFirstLastHz": [
+            804,
+            802
+          ]
+        }
+      },
+      "windowFromEntryMs": [
+        0,
+        160
+      ],
+      "firstLastDifferentMixSample": [
+        9057,
+        15677
+      ],
+      "referenceSample": 8640,
+      "own": {
+        "rms": [
+          0.032968,
+          0.024535
+        ],
+        "peak": 0.111789,
+        "L/R_dB": 2.57
+      },
+      "rival": {
+        "rms": [
+          0.02913,
+          0.024167
+        ],
+        "peak": 0.135807,
+        "L/R_dB": 1.62
+      },
+      "feedback": {
+        "rms": [
+          0.0,
+          0.0
+        ],
+        "peak": 0.0,
+        "L/R_dB": null
+      },
+      "recoveryCue": {
+        "rms": [
+          0.0,
+          0.0
+        ],
+        "peak": 0.0,
+        "L/R_dB": null
+      },
+      "recoveryFeedback": {
+        "rms": [
+          0.0,
+          0.0
+        ],
+        "peak": 0.0,
+        "L/R_dB": null
+      },
+      "unmuteSample": 32448,
+      "mutedOutput": {
+        "rms": [
+          0.0,
+          0.0
+        ],
+        "peak": 0.0,
+        "L/R_dB": null
+      },
+      "restoredOutput": {
+        "rms": [
+          0.029271,
+          0.022486
+        ],
+        "peak": 0.11475,
+        "L/R_dB": 2.29
+      }
+    }
+  },
+  "pageErrors": [],
+  "sha256": {
+    "alongside-1164-before.jpg": "b6ba880e2233f354ea4b0229f23b79a89e8832b45f761a01cee02c5f381574ab",
+    "alongside-1164-held.jpg": "cfe54f925b951a75dbe045d0586cf9362691e1b7b8b670ba4852c900c5990aa1",
+    "alongside-1164-clear.jpg": "c4a2853615967bb2221f1735c109113adcb2324324c2c72dfb256bb52d283ffb",
+    "alongside-1164-muted.jpg": "4efa8fee9298e007dc6db1467125ab4774c4837130f1ac27c697cdb323c633a2",
+    "alongside-1164-mix.wav": "42ae9f89878e8c97ce2fa0eb85a97d4e9cb0efe32bc10ddd5c646db04f342d10",
+    "alongside-1164-cue.wav": "a13f2e50c66a640bd50ebddbada18ee8531575b01f037819322a99da638922b6",
+    "alongside-1164-alt-mix.wav": "3b45bd7596291b51f602529c04ecf4a73e195ae9715e02721112499473a73f28",
+    "alongside-1164-alt-cue.wav": "5b9ca4c72834fb015039b51b4dd08125ca7d1974a74e64fa48f77b27d6ad6bbe",
+    "alongside-1164-recovery.wav": "845c71f8f15f0cdd58b6b337c77cb39aca3f21594c36ae0152c98209eba22277"
+  }
+}
