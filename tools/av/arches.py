@@ -45,10 +45,10 @@ def inset(name, p, m, at, outline, mat, stroke=0.006, seal='seal'):
       )
   y, z = (sum(col) / len(outline) for col in zip(*outline))
   mid = at(y, z)
-  rows = [[tuple(mix(u, v, t) for u, v in zip(mid, q)) for q in points] for t in (0.001, 1)]
+  rows = [[at(mix(y, q[1], t), mix(z, q[2], t)) for q in points] for t in steps(12, 0.001, 1)]
   sheet(name, rows, mat, p, wrap=True, flip=mid[0] > 0)
   if stroke:
-    rail(name + 'Edge', points + points[:1], stroke, m[seal], p)
+    m.get('edging', rail)(name + 'Edge', points + points[:1], stroke, m[seal], p)
 
 
 def monocoque(p, m, axles, r, profiles, side, sweep, chin=0.137):
@@ -91,7 +91,9 @@ def monocoque(p, m, axles, r, profiles, side, sweep, chin=0.137):
       return h * (width + side(y, z, crest, edge) + dx), y, z + sweep(z)
 
     for i, c in enumerate(axles):
-      arc(c, h, r, 0.356, lambda y, z: abs(skin(y, z)[0]), m['seal'], p, k + str(i), depth=0.39)
+      m.get('arch', arc)(
+        c, h, r, 0.356, lambda y, z: abs(skin(y, z)[0]), m['seal'], p, k + str(i), depth=0.39
+      )
     grid = []
     for z in zs:
       peak = profile(z)[3]
@@ -183,7 +185,7 @@ def canopy(p, m, contour, belts, split, openings, glazing, railwidth=0.018):
         + [a[-1] for a in reversed(grid[1])]
         + grid[1][0][-2:0:-1]
       )
-      rail('SashEdge' + k + str(i), path + path[:1], 0.008, m['gloss'], p)
+      m.get('edging', rail)('SashEdge' + k + str(i), path + path[:1], 0.008, m['gloss'], p)
     edge = [side(h, z, 1) for z in steps(102, *[a[0] for a in (contour[0], contour[-1])])]
     rail('Gutter' + k, edge, railwidth, m['coat'], p)
 
@@ -221,7 +223,7 @@ def projector(p, m, h, k, center, rx, ry, angle, offset, quad=True):
       ring(
         'Pin' + str(i),
         [(0.083, 0.013), (0.072, 0.021), (0.002, 0.024)],
-        'reverse',
+        'reflector',
         0.676 * rx * cos(t),
         0.676 * ry * sin(t),
       )
@@ -276,7 +278,7 @@ def optic(p, m, at, h, k, x, z, rx, rz, skew=0, convex=0.024):
     section(
       'Socket' + str(i), [(0.139, 0.014), (0.12, 0.026), (0.083, 0.028), (0.002, 0.027)], 'lens', dx, dz, 32
     )
-    section('Spot' + str(i), [(0.088, 0.026), (0.074, 0.031), (0.004, 0.031)], 'reverse', dx, dz, 32)
+    section('Spot' + str(i), [(0.088, 0.026), (0.074, 0.031), (0.004, 0.031)], 'reflector', dx, dz, 32)
 
 
 def door(p, m, panel, h, k, z0, z1, line, glass):

@@ -16,8 +16,8 @@ import type { Sample } from './lab';
 import '../../../src/hud/styles.css';
 
 export async function recovery(
-  id: Sample | 'gc8' | 'evo6' | 'ae86',
-  rivalId?: 'gc8' | 'evo6' | 'ae86',
+  id: Sample | 'gc8' | 'evo6' | 'ae86' | 'gt2' | 'gt3',
+  rivalId?: 'gc8' | 'evo6' | 'ae86' | 'gt2' | 'gt3',
 ) {
   const other = rivalId ?? (id === 'nsx' ? 'r32' : 'nsx');
   const track = reverseRoute(
@@ -150,8 +150,8 @@ export async function recovery(
       model.bodyMat.color.getHex() === cars[1]!.spec.bodyColorHex,
     'swapped coat',
   );
-  const releaseCar = inspect(model, 'whole');
-  function lamps(root: typeof car, expected: Sample | 'gc8' | 'evo6' | 'ae86') {
+  const releaseCar = inspect(model, 'whole', !!cars[1]!.spec.track);
+  function lamps(root: typeof car, expected: Sample | 'gc8' | 'evo6' | 'ae86' | 'gt2' | 'gt3') {
     const list: Sprite[] = [];
     root.bodyTiltGroup.traverse((o) => {
       if (o instanceof Sprite && o.name === 'Tail scatter') list.push(o);

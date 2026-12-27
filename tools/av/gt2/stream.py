@@ -77,7 +77,7 @@ def front(p, m):
   rail('Chin', [face(x, 0.134, 0.016) for x in steps(74, -0.8, 0.8)], 0.021, m['carbon'], p)
 
 
-def back(p, m):
+def back(p, m, lens=None):
   def rear(x, y, d):
     return x, y, 2.244 - 0.179 * (x / 0.727) ** 4 + d
 
@@ -142,19 +142,27 @@ def back(p, m):
       axis=2,
       center=(h * 0.525, 0.296, 0),
     )
-    for n, y, d, r, a, b, mat in [
-      ('Lens', 0.697, 0.007, 0.047, 0.288, 0.772, 'gloss'),
-      ('Brake_', 0.715, 0.048, 0.014, 0.287, 0.784, 'stop'),
-      ('Signal_R', 0.686, 0.052, 0.008, 0.545, 0.733, 'signal'),
-    ]:
-      rail(n + k, [lamps(h * x, y + 0.043 * (x - 0.32), d) for x in steps(40, a, b)], r, m[mat], p)
+    if lens:
+      lens(p, m, h, k)
+    else:
+      for n, y, d, r, a, b, mat in [
+        ('Lens', 0.697, 0.007, 0.047, 0.288, 0.772, 'gloss'),
+        ('Brake_', 0.715, 0.048, 0.014, 0.287, 0.784, 'stop'),
+        ('Signal_R', 0.686, 0.052, 0.008, 0.545, 0.733, 'signal'),
+      ]:
+        rail(n + k, [lamps(h * x, y + 0.043 * (x - 0.32), d) for x in steps(40, a, b)], r, m[mat], p)
     rail('Marker' + k, [rear(h * x, 0.463, 0.026) for x in steps(32, 0.524, 0.689)], 0.011, m['run'], p)
     for j in range(3):
       fin(
         'Strake' + k + str(j),
         h * (0.08 + 0.125 * j),
         0.012,
-        [(0.22, 2.037), (0.227, 2.268), (0.102, 2.264), (0.088, 1.889)],
+        [
+          (0.22, 2.037),
+          (0.227, 2.2746 if lens else 2.268),
+          (0.102, 2.2746 if lens else 2.264),
+          (0.088, 1.889),
+        ],
         m['trim'],
         p,
       )

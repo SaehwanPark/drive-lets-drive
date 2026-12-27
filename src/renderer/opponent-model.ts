@@ -60,7 +60,7 @@ export async function prepareOpponent(
         vehicle.positionWheels(v.wheels, start);
         updateSignalLights(vehicle, v, glow);
         vehicle.headMat.emissiveIntensity = headlight;
-        parts.animate(undefined, on, dt);
+        parts.animate(undefined, on, dt, v);
         parts.observe(glow);
       },
       dispose() {

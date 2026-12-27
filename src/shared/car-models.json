@@ -14,6 +14,16 @@
     "bytes": 3864584,
     "sha256": "4599e4f74f2fd23dbef9edf130e6d22a7675acfb3c30bfb29f4bb094bb6b6d87"
   },
+  "gt2": {
+    "path": "av/cars/gt2.glb",
+    "bytes": 3645792,
+    "sha256": "1dea6b7b5c77813c4af3b589b30515e36bcdeba87c11caa8b7f0dd96021d9c41"
+  },
+  "gt3": {
+    "path": "av/cars/gt3.glb",
+    "bytes": 3501680,
+    "sha256": "fbc13ad2736d11d83886fcf4060e78f3182c02f168a930aaec6dd39ea16d1437"
+  },
   "nsx": {
     "path": "av/cars/nsx.glb",
     "bytes": 2985628,

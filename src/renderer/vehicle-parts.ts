@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { nightOptics, type MountainLight } from './haruna-optics';
 import { vehicleFinish } from './coach-materials';
+import { airBrake } from './air-brake';
+import type { VehicleSnapshot } from '../shared/types';
 import { lampLift } from './lamp-lift';
 import type { Cockpit } from './cockpit';
 import type { CarId } from '../shared/fleet';
@@ -27,6 +29,7 @@ export function parts(
   if (coupe.userData.model !== expected) throw Error('Wrong vehicle');
   const body = node('Body');
   const lift = lampLift(body, strict && (expected === 'nsx' || expected === 'ae86'));
+  const flap = airBrake(body, strict && expected === 'gt3');
   const plate = vehicle.plateMesh.clone();
   const bounds = new THREE.Box3().setFromObject(node('Registration'));
   bounds.getCenter(plate.position);
@@ -97,7 +100,8 @@ export function parts(
     if (inside) inside.useModel(cabin, wheel);
     installed = inside;
   }
-  function animate(inside?: Cockpit, lights?: boolean, dt = 0) {
+  function animate(inside?: Cockpit, lights?: boolean, dt = 0, state?: Readonly<VehicleSnapshot>) {
+    if (state) flap?.(state, dt);
     if (lights !== undefined) lift?.(lights, dt);
     display(inside);
     film?.update();
@@ -136,7 +140,9 @@ export function parts(
             expected === 'nsx' ||
             expected === 'gc8' ||
             expected === 'evo6' ||
-            expected === 'ae86')
+            expected === 'ae86' ||
+            expected === 'gt2' ||
+            expected === 'gt3')
         )
           optics = nightOptics(vehicle, body, light);
       }

@@ -72,10 +72,16 @@ def measure(folder):
     return max(values) - min(values)
 
   extra = {}
-  if spec['id'] == 'ae86':
+  if spec['id'] in ('gt2', 'gt3'):
+    points, _, _ = poly([o for o in components if o.name.startswith('Roof')])
+    extra['crown'] = max(p.z for p in points) + spec['ride']
+  if spec['id'] in ('ae86', 'gt2', 'gt3'):
     # Exclude mirrors and their stalks from the published body width.
     points, _, _ = poly([o for o in components if not o.name.startswith(('Mirror', 'Arm'))])
     extra['width'] = max(p.x for p in points) - min(p.x for p in points)
+    if spec['id'] in ('gt2', 'gt3'):
+      values, _, _ = poly([o for o in components if not o.name.startswith(('Mirror', 'Arm'))])
+      extra['bounds'] = [min(v.y for v in values), max(v.y for v in values), max(v.x for v in values)]
   return dict(
     **extra,
     source=hashlib.sha256(src.read_bytes()).hexdigest(),

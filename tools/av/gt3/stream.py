@@ -7,10 +7,12 @@ from surface import steps
 from .roof import shell
 
 
-def cool(p, m, panel, at):
+def cool(p, m, panel, at, face=None):
   def front(x, y, d):
     return x, y, -2.244 + 0.242 * (x / 0.746) ** 4 - d
 
+  if face:
+    front = face
   mouth('Centre', p, m, front, 0, 0.27, 0.836, 0.195, 0.038, lip='gloss', depth=0.022)
   rail('Lip', [front(x, 0.126, 0.014) for x in steps(98, -0.807, 0.807)], 0.025, m['carbon'], p)
   for h, k in HANDS:
@@ -36,8 +38,8 @@ def cool(p, m, panel, at):
     for j in range(2):
       block(
         f'Plane{k}{j}',
-        (h * 0.862, 0.22 + j * 0.119, -1.912),
-        (0.146, 0.019, 0.372),
+        (h * (0.8296 if face else 0.862), 0.22 + j * 0.119, -1.912),
+        (0.132 if face else 0.146, 0.019, 0.372),
         m['carbon'],
         p,
         0.009,
@@ -72,7 +74,7 @@ def cool(p, m, panel, at):
     )
 
 
-def dorsal(p, m):
+def dorsal(p, m, hinge=None):
   fin(
     'Sail',
     0,
@@ -90,15 +92,18 @@ def dorsal(p, m):
     p,
     0.006,
   )
-  fin(
-    'Foil',
-    0,
-    1.814,
-    [(1.292, 2.055), (1.319, 2.061), (1.397, 2.272), (1.374, 2.272)],
-    m['carbon'],
-    p,
-    0.005,
-  )
+  if hinge:
+    hinge(p, m)
+  else:
+    fin(
+      'Foil',
+      0,
+      1.814,
+      [(1.292, 2.055), (1.319, 2.061), (1.397, 2.272), (1.374, 2.272)],
+      m['carbon'],
+      p,
+      0.005,
+    )
   for h, k in HANDS:
     for j in range(3):
       y = 1.303 - j * j * 0.006

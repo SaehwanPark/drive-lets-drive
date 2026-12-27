@@ -19,7 +19,8 @@ sys.path.insert(0, str(BLIND))
 from protocol import digest, require, seal, inspect, freeze, score, canonical
 
 RNG = SystemRandom()
-REAR = ('absence', 'contrast')
+AERO = ('apex','daylight')
+REAR = ('absence', 'contrast') + AERO
 FOUR = ('ellipse', 'angles') + REAR
 CALIBRATIONS = ('stand', 'bead', 'span', 'tilt') + FOUR
 
@@ -94,6 +95,9 @@ def method(spacing, line=False, horizon=False, calibrated=None):
       detector += (HERE / 'intersection.py').read_bytes()
     if calibrated in REAR:
       detector += (HERE / 'exposure.py').read_bytes()
+    if calibrated in AERO:
+      detector += (HERE / 'aero.py').read_bytes()
+      references += (HERE / 'foils.json').read_bytes()
   return dict(algorithm=digest(detector), standard=digest(references))
 
 
@@ -120,6 +124,11 @@ def decide(images, spacing=False, line=False, horizon=False, calibrated=None):
     require(horizon and calibrated in CALIBRATIONS, 'calibration')
     observer = 'parallax.py' if calibrated in ('span', 'tilt') else 'stand.py'
     script = 'exposure.py' if calibrated in REAR else 'intersection.py' if calibrated in FOUR else observer
+    if calibrated in AERO:
+      wings = json.loads((HERE / 'foils.json').read_bytes())
+      require(wings.keys() == sizes.keys(), 'wing reference')
+      refs = [row+[wings[key]] for row,key in zip(refs,ids)]
+      script='aero.py'
     program = [str(HERE / script), calibrated]
   source = list(images)
   RNG.shuffle(source)
@@ -209,6 +218,10 @@ def report_rows(totals, register, results, dev):
   count = sum(counts[k] for k in ('front', 'back', 'side', 'day', 'night'))
   chase = counts['day'] + counts['night']
   print(count, '/10', chase, '/4', counts)
+  if all(row['spec'] in ('gt2','gt3') for row in register.values()):
+    family = sum(results[f]['choice'] in ('gt2','gt3','rr_classic','rr_targa') for f in register if Path(f).parent.name=='visual')
+    print('911',family,'/10, exact',count,'/10')
+    if not dev:require(family>=8 and count>=7,'911 family or generation')
   if dev:
     return
   require(

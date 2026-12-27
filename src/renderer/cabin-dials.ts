@@ -18,9 +18,14 @@ const speedX = 179,
   rpmX = width - speedX;
 const unit = 0.336 / width;
 
+function centerTach(layout: CabinLayout) {
+  return layout.id === 'gt2' || layout.id === 'gt3';
+}
+
 function dialAtlas(layout: CabinLayout, maxThousands: number) {
   const { style, electric, scale: topSpeed } = layout;
   const accent = '#' + layout.accent.toString(16).padStart(6, '0');
+  const rev = centerTach(layout) ? width / 2 : rpmX;
   const classic = style === 'classic';
   const dark = classic ? '#1d1916' : style === 'sport' ? '#171421' : '#080e16';
   const source = document.createElement('canvas');
@@ -107,9 +112,9 @@ function dialAtlas(layout: CabinLayout, maxThousands: number) {
     }
   } else {
     dial(speedX, topSpeed, topSpeed / 8, '', false);
-    dial(rpmX, maxThousands, maxThousands > 10 ? 2 : 1, '×1000', true);
+    dial(rev, maxThousands, maxThousands > 10 ? 2 : 1, '×1000', true);
     if (style === 'performance') {
-      for (const x of [speedX, rpmX])
+      for (const x of [speedX, rev])
         for (let i = 0; i < 15; i++)
           ring(
             x,
@@ -121,6 +126,8 @@ function dialAtlas(layout: CabinLayout, maxThousands: number) {
           );
     }
   }
+  c.save();
+  c.translate(rpmX - rev, 0);
   c.fillStyle = accent;
   c.fillRect(357, 25, 310, 6);
   c.fillStyle = '#304156';
@@ -131,6 +138,7 @@ function dialAtlas(layout: CabinLayout, maxThousands: number) {
   c.strokeStyle = accent;
   c.lineWidth = 5;
   c.strokeRect(564, 52, 92, 90);
+  c.restore();
   // Stamp the fixed glyph atlas once. Updating the dash never repaints
   // or reuploads the canvas, including the most rapidly changing RPM.
   for (let i = 0; i < gearSymbols.length; i++)
@@ -164,10 +172,11 @@ export class CabinDials {
     this.geometry.setIndex(index);
     this.rect(0, 0, 0, width, face, 0);
     this.source(0, 0, 0, width, face);
-    for (let i = 0; i < 3; i++) this.rect(1 + i, 355 + i * 66, 38, 67, 118, 0.001);
-    this.rect(4, 577, 53, 66, 87, 0.001);
-    for (let i = 0; i < 5; i++) this.rect(5 + i, 356 + i * 41, 225, 40, 81, 0.001);
-    for (let i = 10; i < 12; i++) this.source(i, 490, 26, 3, 3);
+    const offset = centerTach(layout) ? rpmX - width / 2 : 0;
+    for (let i = 0; i < 3; i++) this.rect(1 + i, offset + 355 + i * 66, 38, 67, 118, 0.001);
+    this.rect(4, offset + 577, 53, 66, 87, 0.001);
+    for (let i = 0; i < 5; i++) this.rect(5 + i, offset + 356 + i * 41, 225, 40, 81, 0.001);
+    for (let i = 10; i < 12; i++) this.source(i, offset + 490, 26, 3, 3);
     this.mesh = new T.Mesh(
       this.geometry,
       new T.MeshBasicMaterial({
@@ -239,7 +248,7 @@ export class CabinDials {
     this.source(4, 78 * gear + 1, 352, 76, 150);
     this.digits(9, rpm, 5);
     this.needle(40, speedX, speed / this.layout.scale);
-    this.needle(44, rpmX, rpm / this.rpmLimit);
+    this.needle(44, centerTach(this.layout) ? width / 2 : rpmX, rpm / this.rpmLimit);
     this.position.needsUpdate = this.uv.needsUpdate = true;
   }
   dispose() {
