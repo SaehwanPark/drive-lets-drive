@@ -66,7 +66,7 @@ it('attaches to each emitter in local space and restores the previous paint and 
   for (const m of [geo, mat, car.bodyMat, car.glassMat]) m.dispose();
 });
 
-for (const id of ['r32', 'nsx', 'ae86'] as const)
+for (const id of ['r32', 'nsx', 'ae86', 'evo6', 'gc8', 'fr_grand'] as const)
   it(id + ' follows the correct brake source without raising other installations', () => {
     const sample = {
       mountain: mountainPreset(id).mountain!,
@@ -76,9 +76,9 @@ for (const id of ['r32', 'nsx', 'ae86'] as const)
     expect(passLevel(undefined, true)).toBe(1);
     expect(passLevel(sample, true)).toBe(1);
     sample.engineLoad = 1;
-    expect(passLevel(sample, false)).toBeCloseTo(id === 'ae86' ? 1 : 1.108);
-    expect(passLevel(sample, true)).toBeCloseTo(id === 'ae86' ? 1 : 1.14);
+    expect(passLevel(sample, false)).toBeCloseTo(id === 'fr_grand' ? 1 : 1.108);
+    expect(passLevel(sample, true)).toBeCloseTo(id === 'fr_grand' ? 1 : 1.14);
     sample.brakingLightsOn = true;
-    expect(passLevel(sample, false)).toBe(id === 'ae86' ? 1 : 1.146);
-    expect(passLevel(sample, true)).toBe(id === 'ae86' ? 1 : 1.25);
+    expect(passLevel(sample, false)).toBe(id === 'fr_grand' ? 1 : 1.146);
+    expect(passLevel(sample, true)).toBe(id === 'fr_grand' ? 1 : 1.25);
   });

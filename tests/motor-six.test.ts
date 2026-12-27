@@ -5,8 +5,8 @@ import { Modes } from '../src/audio/motor/six';
 
 it('only attaches the new voices to their own vehicles', () => {
   expect(hasInstallation()).toBe(false);
-  expect(hasInstallation(mountainPreset('ae86').mountain)).toBe(false);
-  for (const id of ['r32', 'nsx'] as const)
+  expect(hasInstallation(mountainPreset('fr_coupe').mountain)).toBe(false);
+  for (const id of ['r32', 'nsx', 'ae86', 'gc8', 'evo6'] as const)
     expect(hasInstallation(mountainPreset(id).mountain)).toBe(true);
 });
 

@@ -3,6 +3,10 @@ import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { mountainPreset } from '../../../src/shared/mountain-cars';
 import { MotorControls } from '../../../src/audio/motor/controls';
+import { Plenum } from '../../../src/audio/motor/plenum';
+import { Crossover } from './crossover';
+import { PortWindow } from './port-window';
+import { Primaries } from './primaries';
 import { Ports } from './ports';
 import { Delay } from './delay';
 import { Case } from './case';
@@ -24,6 +28,8 @@ export interface Voice {
 }
 type Model = new (rate: number) => Voice;
 const sessions: Record<string, Record<string, Model>> = {
+  tracts: { plenum: Plenum, ducts: Crossover },
+  cam: { window: PortWindow, primaries: Primaries },
   liner: { elastic: Elastic, vent: TwinScroll },
   throat: { leaf: Leaf, cavity: Rigid },
   valves: { gates: Gates, fins: Fins },
@@ -34,7 +40,7 @@ const sessions: Record<string, Record<string, Model>> = {
 };
 const [root, stage] = process.argv.slice(2);
 const id = process.env.DRIVE_AUDIO_CAR;
-assert(root && stage && (id === 'gc8' || id === 'evo6') && sessions[stage]);
+assert(root && stage && (id === 'gc8' || id === 'evo6' || id === 'ae86') && sessions[stage]);
 const { trace }: { trace: number[][] } = JSON.parse(
   readFileSync(join(root, 'base', id + '.json'), 'utf8'),
 );

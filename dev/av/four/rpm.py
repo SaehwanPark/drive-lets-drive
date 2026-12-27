@@ -70,6 +70,11 @@ def check(root, verify):
     road = np.array(report['road'])
     assert road.shape == (480, 5) and np.array_equal(road[:, 0], np.arange(2, 961, 2))
     if name == 'ae86':
+      if report["worklet"]:
+        for tick in read('../base/' + name + '.json')['shifts']:
+          index=tick//2
+          assert road[index-1,2]>.98 and road[index,0]-tick in (1,2)
+          assert road[index,2]==0 and road[index+4,2]>.98
       assert report['induction'] == 'natural' and not np.any(a[:, 4:]) and not np.any(road[:, 3:])
     else:
       assert report['induction'] == 'turbo' and report['worklet']

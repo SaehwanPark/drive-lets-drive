@@ -3,6 +3,8 @@ import { DriveSound } from '../../../src/audio/drive-sound';
 import { pcm, pull } from '../motor/trace';
 import { ensure } from '../load/check';
 import { pathPhase } from '../../../src/audio/motor/path-phase';
+import { bank } from '../../../src/audio/motor/bank';
+import { portsWave } from './ports-wave';
 import { progression } from './progression';
 import { spacing } from './spacing';
 import { flows } from '../../../src/audio/motor/flows';
@@ -14,13 +16,17 @@ export async function ride(id: MountainCar, version: Native, fixed: boolean) {
   let index = 0;
   if (version === 'spacing' || version === 'flows') {
     const build =
-      id === 'evo6'
+      id === 'ae86'
         ? version === 'spacing'
-          ? pathPhase
-          : progression
-        : version === 'spacing'
-          ? spacing
-          : flows;
+          ? bank
+          : portsWave
+        : id === 'evo6'
+          ? version === 'spacing'
+            ? pathPhase
+            : progression
+          : version === 'spacing'
+            ? spacing
+            : flows;
     ctx.createPeriodicWave = (real, imag, options) => {
       const x = new Float32Array(real),
         y = new Float32Array(imag);
