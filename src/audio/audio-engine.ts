@@ -1,4 +1,6 @@
 import type { Feedback } from '../shared/circuit/finish';
+import type { Alongside } from '../shared/circuit/race';
+import { AlongsideSound } from './alongside-sound';
 import { FinishSound } from './finish-sound';
 import { Ignition } from './ignition';
 import type { CarId } from '../shared/fleet';
@@ -51,6 +53,7 @@ class Mixer {
   private readonly pit?: PitReturns;
   readonly cues: Cues;
   readonly finish?: FinishSound;
+  readonly spotter?: AlongsideSound;
   private effects?: CircuitEffects;
   private readonly track = new Audio();
   private requested = false;
@@ -67,6 +70,7 @@ class Mixer {
   ) {
     const circuit = this.scene !== 'city';
     if (circuit) this.finish = new FinishSound(this.ctx, this.ceiling);
+    if (this.scene === 'contest') this.spotter = new AlongsideSound(this.guidance);
     if (circuit && course && hasCut(course))
       this.pass = new PassSound(
         this.ctx,
@@ -125,6 +129,7 @@ class Mixer {
 
   apply(mix: Readonly<AudioMix>, live: boolean, retry = false) {
     const now = this.ctx.currentTime;
+    if (!live || !mix.guidance) this.spotter?.clear();
     this.master.gain.setTargetAtTime(live ? mix.master : 0, now, 0.016);
     if (this.scene !== 'city' && live)
       this.effects ??= new CircuitEffects(
@@ -269,6 +274,13 @@ export class ProceduralAudioEngine {
   }
   clearFeedback() {
     this.mixer?.finish?.clear();
+    this.mixer?.spotter?.clear();
+  }
+  alongside(side: Alongside) {
+    const mixer = this.mixer;
+    if (!side) mixer?.spotter?.clear();
+    else if (this.live && this.mix.guidance && mixer?.ctx.state === 'running')
+      mixer.spotter?.play(side);
   }
   private paused = false;
   private muted = false;
