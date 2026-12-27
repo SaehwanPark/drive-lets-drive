@@ -1,0 +1,797 @@
+{
+  "archive": {
+    "zip": "7671347872e2db37d096dd57e7a2152c3a0ab5435c69bb741fc4480e2b2db7b4",
+    "revision": "d4154c3536862121421aafe0c468ac03efb5f62d",
+    "version": "1.114.2",
+    "files": {
+      "ASSETS_LICENSE.md": {
+        "sha256": "303594b04754d1f7a2915089050bedb04cbb6262df60e74ed9c36b550eb7e2b2",
+        "bytes": 87713
+      },
+      "LICENSE": {
+        "sha256": "9c58fa8e2f9294f4fb7d0009ab09b3b08f58667a27af7ea5246949f6ad78eb74",
+        "bytes": 1099
+      },
+      "assets/basis_transcoder-VXdx5NbI.wasm": {
+        "sha256": "6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a",
+        "bytes": 527333
+      },
+      "assets/basis_transcoder-o4Hde_L7.js": {
+        "sha256": "8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1",
+        "bytes": 57529
+      },
+      "assets/circuit-DeyMoH-Y.css": {
+        "sha256": "e16d04171ce06d0a45b6d4e2a86274bbd8a2ebac68b553b5d6f01986d7e569fb",
+        "bytes": 19390
+      },
+      "assets/circuit-dYjQvTAu.js": {
+        "sha256": "34c1e000b84f29b8fda0fa7d367caa0cc0cf8b36e9bfe897b2af7ee98e0d3e25",
+        "bytes": 185819
+      },
+      "assets/circuit-session-D4ICafEy.js": {
+        "sha256": "3108fb52421d2527f52e9ccaba82fae88826af731f19f56ced00b286655a9a4a",
+        "bytes": 84927
+      },
+      "assets/circuit-session-Dqxsh5aw.css": {
+        "sha256": "2c989ab83e66bb4a285fd7f9134bba9544b1e2f98a7bb0d1a7ced328553f91a6",
+        "bytes": 8126
+      },
+      "assets/cockpit-BbL8Tvlr.js": {
+        "sha256": "d6147c8f120dd0002fc904f33d06c0665e6a8daee657c3d2175ef2c048e26a12",
+        "bytes": 16498
+      },
+      "assets/eifel-BFwX4Bg1.js": {
+        "sha256": "1fdefdfad48be7d48859112695d9a521d31e3788e0d094f24efe4c0dac230449",
+        "bytes": 3080
+      },
+      "assets/gp-straight-CELyn4qQ.js": {
+        "sha256": "0e44972e7a755df40b1412850bb46c3e273e5f2f0efa23747d6bd577805e92a9",
+        "bytes": 2123
+      },
+      "assets/haruna-kit-Dedy94pY.js": {
+        "sha256": "13cab8a66550ca4157a5723d22f0f5fa0d2d4b3116e6b22f6a8c372ec456b617",
+        "bytes": 11606
+      },
+      "assets/haruna-mesh-BUkbrEsw.js": {
+        "sha256": "73bba244a008c14c141a8392e5804687bef84138c0b1c5e4c6984c652e16f5e4",
+        "bytes": 2419
+      },
+      "assets/index-CY2amMyY.js": {
+        "sha256": "84d72ee0989ed018eb7797f7a81122e80aa93ce63003eacef73d4c10548c5af8",
+        "bytes": 1126657
+      },
+      "assets/index-DRoz-GL5.css": {
+        "sha256": "a3e484c6b7baffa1f6b186770879b228a5bf90c7acf948d4ad7752bcf79c24be",
+        "bytes": 46242
+      },
+      "assets/market-VBaQmcAo.js": {
+        "sha256": "df70b677422df9cb3e4724189bd082b0373f897b7ca8356fc4e2e101138d4524",
+        "bytes": 1661
+      },
+      "assets/math-DWKeq7mW.js": {
+        "sha256": "294972efe73e96d4b1aa9139f41b12018017c3421d87eca542f4f998f9ae3410",
+        "bytes": 933
+      },
+      "assets/mesh-batch-BEcqvvw-.js": {
+        "sha256": "dca763de1ad6a3428ee0803816bd0bdbb52e57cf61bb05d55ecfc6e72cd8994f",
+        "bytes": 1778
+      },
+      "assets/mountain-session-DaOQOnQ9.js": {
+        "sha256": "235842c078045b95bc84a8902da46d6891229cb4fe10bcc7bdb094db39cf445a",
+        "bytes": 25023
+      },
+      "assets/mountain-session-GV9cbtSa.css": {
+        "sha256": "88ec05ba2d7ecf316c8df80c94504ed9aa82d5cecc1a26f3778bd3e1472789b9",
+        "bytes": 4904
+      },
+      "assets/opponent-model-DeibQyfV.js": {
+        "sha256": "5a651b65f2b684987825327d8644014abc6b877033a3279a52be789d4c19a79c",
+        "bytes": 1011
+      },
+      "assets/pulse-processor-BKYPXaQV.js": {
+        "sha256": "d86a9a8cbcae1656ff7cc540ba17d9fdea60563cc0994bd7e8964135570e0b1e",
+        "bytes": 35059
+      },
+      "assets/pulse-processor-CSebIGmb.js": {
+        "sha256": "77114d45f3676e05c5d2bd4fc691046d43ec8bb9e5ab7df073d9ff85bd432a82",
+        "bytes": 87
+      },
+      "assets/ribbon-izNsfmi7.js": {
+        "sha256": "0ce18408e3eab41e1c9f7149e1e530616feee3405fe7f387e1b841ab02374e50",
+        "bytes": 907
+      },
+      "assets/river-kit-hxL_MYek.js": {
+        "sha256": "8580752ced45293d05c64c0f995473874115e4d7dba7b72b6d3dd358d4503e64",
+        "bytes": 8480
+      },
+      "assets/surface-light-C8qkDxog.js": {
+        "sha256": "e71926108b478221db88b7bafef4dce16b4e15bc9d4fad2c134a9746395b8159",
+        "bytes": 856
+      },
+      "assets/textures-DU_3NCIn.js": {
+        "sha256": "e959357e44244b05d1f1f8b13787241a4b00812cdf189997552d1d65a154e4b3",
+        "bytes": 5588
+      },
+      "assets/track-body-CP9q2DN7.js": {
+        "sha256": "aed63107976e8dcfb1ef0a2ccc3c4904b7d7abc5f882cfa78751ac303170fa87",
+        "bytes": 19480
+      },
+      "assets/vehicle-coachwork-DXv8TyFu.js": {
+        "sha256": "25e2c6b3a8171b07f6cbb25a70193ffb72a53d97ea9ff39f8671da59776aee7c",
+        "bytes": 22575
+      },
+      "assets/vehicle-decoder-kSFqFbo7.js": {
+        "sha256": "c1316f8ebc1e687aea908b7eff87c014967c0b8196522849472d8709c542a981",
+        "bytes": 944
+      },
+      "assets/vehicle-media-95yjJkR9.js": {
+        "sha256": "862121204b7f7331bd1b8a033d0aa274733c9a22244c996fc13a76435c99e8fe",
+        "bytes": 4039
+      },
+      "assets/vehicle-panels-Cq0yMyEH.js": {
+        "sha256": "9fa268e4c450196f194608d6a77884d8d13b7737e3e8dacbe615c2f6de109203",
+        "bytes": 5849
+      },
+      "assets/vehicle-parts-DFh50dei.js": {
+        "sha256": "641774bf9d9c8c65adfda65b99760d9f140230d21050f3dbf8e7430d9c6594e2",
+        "bytes": 10500
+      },
+      "assets/vendor-rapier-Bk9zrqjz.js": {
+        "sha256": "bc3e488e3bbd06ab331ed72f95fef36cb950e4b34bcf7a4cf502c9d3c7a8f3ed",
+        "bytes": 4332610
+      },
+      "assets/vendor-three-D2fS4Ukt.js": {
+        "sha256": "aa487e5afa7efc701a2304a323316589add610d80997ff3ea6dade56a2857c9d",
+        "bytes": 1369861
+      },
+      "assets/vendor-ui-DtPKZO3g.js": {
+        "sha256": "3d8baa8bbefd0e76c0c3460bbb2026f5848614da83b4782bdae9f44f32557fe1",
+        "bytes": 14061
+      },
+      "assets/venue-kit-CFd945Y2.js": {
+        "sha256": "3aff1ed26ed3f78b4536fcd5641ee604243d67cb8e0cef9fd9c5c3f04cb8091f",
+        "bytes": 585
+      },
+      "assets/venue-media-DYlZaHWu.js": {
+        "sha256": "2efdfc500b5c07e56613c54dd4c4871d13dc0b24e8ddb57dc50a6a0c99cd3391",
+        "bytes": 504
+      },
+      "assets-manifest.json": {
+        "sha256": "a0b7880640290eb1c348ee850cbc514ee2f1872eb79a535f2679185a86536cf2",
+        "bytes": 132842
+      },
+      "audio/after-hours.ogg": {
+        "sha256": "6f99c9bbfda48fbb99eba6d33bb254861fb8a987dbb14d321375c79d919ac245",
+        "bytes": 1942298
+      },
+      "audio/circuit-impact.ogg": {
+        "sha256": "8bcf3604b9b75330dd1fc21209b42a5492969f98241295b0734a2b3b183d1369",
+        "bytes": 6432
+      },
+      "audio/circuit-kerb.ogg": {
+        "sha256": "0482a2f8ec3693a0ab1e17c924cff1b777829664690e782557fc31dcc84fd12a",
+        "bytes": 39944
+      },
+      "audio/circuit-shift.ogg": {
+        "sha256": "cc2235107e06f6b139ff0f6533f87bb9c85591ba8f4c035d816bfd1afaa0b555",
+        "bytes": 3913
+      },
+      "audio/circuit-tribune.ogg": {
+        "sha256": "9f644bee669377eb97c0bdd0bf8eb027bd84123947525830fd3f69ee692e5670",
+        "bytes": 73559
+      },
+      "audio/circuit-tyre.ogg": {
+        "sha256": "8b33a6d88e34617eb8c372c2bbf35522658a8b5967fe9442d50485bb6ba1a37b",
+        "bytes": 28699
+      },
+      "audio/circuit-wake.ogg": {
+        "sha256": "45e73801836642692e74ee5d9223b1a3768639635d43d22e5c0a0b232e87c4a0",
+        "bytes": 38517
+      },
+      "audio/last-apex.ogg": {
+        "sha256": "fb64e3d88714af35582715a3346ecde007ac0575904b9982001565756ef61391",
+        "bytes": 1926841
+      },
+      "av/cars/ae86.glb": {
+        "sha256": "b544bfc4ab749745f57fee1cfeaa5d1dfb4f7f4281d3c1a16a60c3b60487c565",
+        "bytes": 2556808
+      },
+      "av/cars/awd_hatch.glb": {
+        "sha256": "925589a502b3ed59021bac1f783eafddd770d4576e89fb1d5b844d93e887a7bb",
+        "bytes": 3494012
+      },
+      "av/cars/awd_rally.glb": {
+        "sha256": "f2995c8b92bef670af4c8a9dc25df69cca77b5b06ac1a54338e262cc35d74ea0",
+        "bytes": 3655092
+      },
+      "av/cars/evo.glb": {
+        "sha256": "2d8d2703e190bad7064394fd2162650e117401fdbdbcfef8db6a5a3350744c73",
+        "bytes": 2902596
+      },
+      "av/cars/evo6.glb": {
+        "sha256": "4273fd74acec0885ab70de095d572f70009dc5934d82efc1a6c85afbf396bc49",
+        "bytes": 3757000
+      },
+      "av/cars/ff_compact.glb": {
+        "sha256": "7b4c1c66c607750820a443fa6747f95fa1e8d704e2e55830c27e7e1f4f0cf482",
+        "bytes": 3343812
+      },
+      "av/cars/ff_exec.glb": {
+        "sha256": "df587bdce8b3d5d3cf546ec530063d57f420a9800c655dea355ad648f33a8778",
+        "bytes": 3579036
+      },
+      "av/cars/fr_coupe.glb": {
+        "sha256": "1b91ad5379b70bc212fc9823fbadbca04f320dde15b683dba41db45d76789431",
+        "bytes": 3540724
+      },
+      "av/cars/fr_grand.glb": {
+        "sha256": "b766cfb8fc6c851b8f8cb2394d5b0996b0c446dc5ed1e75b72a1283be52e324b",
+        "bytes": 3884936
+      },
+      "av/cars/gc8.glb": {
+        "sha256": "4599e4f74f2fd23dbef9edf130e6d22a7675acfb3c30bfb29f4bb094bb6b6d87",
+        "bytes": 3864584
+      },
+      "av/cars/gt2.glb": {
+        "sha256": "1dea6b7b5c77813c4af3b589b30515e36bcdeba87c11caa8b7f0dd96021d9c41",
+        "bytes": 3645792
+      },
+      "av/cars/gt3.glb": {
+        "sha256": "fbc13ad2736d11d83886fcf4060e78f3182c02f168a930aaec6dd39ea16d1437",
+        "bytes": 3501680
+      },
+      "av/cars/idr.glb": {
+        "sha256": "23f4cc73f8615810186057e8f9906838a4e152be2862ba9e1aa8e07cee3c101d",
+        "bytes": 1631484
+      },
+      "av/cars/nsx.glb": {
+        "sha256": "92ed8ddcc2a9510ab98d5874da00534e30d6b4f4f9a271496a45284988b7ee62",
+        "bytes": 2985628
+      },
+      "av/cars/one.glb": {
+        "sha256": "e062a4aecbf32d89aa199ff51daca9c64e8c11ac3caf08824d6fe37bf28a0b78",
+        "bytes": 3956988
+      },
+      "av/cars/r32.glb": {
+        "sha256": "0606db6fb54c422eb232b4d53ee99ac99883f377829cf70f87a2f2734a27797a",
+        "bytes": 2759544
+      },
+      "av/cars/rr_classic.glb": {
+        "sha256": "2876b941ce25bd55fa99905d30ef47f33f52f2b89c1c60b822c7262e557b7c0c",
+        "bytes": 3355896
+      },
+      "av/cars/rr_targa.glb": {
+        "sha256": "55ed784c5600c342d95de4d82df5eac72491e84d69077c9114640b0a6551936c",
+        "bytes": 3525144
+      },
+      "av/haruna/bend.glb": {
+        "sha256": "e1922e18c6b96bf95aa494ddf68f2db8eca26ef1bceb42723238e94107be613e",
+        "bytes": 546764
+      },
+      "av/haruna/landscape.glb": {
+        "sha256": "39175229b7846ad46419da1c71433039f43bd7244ff26758b6aabc4bb2bcbfdd",
+        "bytes": 2537784
+      },
+      "av/ignition/ae86.ogg": {
+        "sha256": "a96f7e9ec376a2697afdac142d8d71ecd935cebe6721bd8da352e2ca7530adb7",
+        "bytes": 27880
+      },
+      "av/ignition/awd_hatch.ogg": {
+        "sha256": "8ecf796942e19b90e090c7a200440ac5b85d81502373ccda045dad020abbc5e7",
+        "bytes": 19929
+      },
+      "av/ignition/awd_rally.ogg": {
+        "sha256": "fe787d7f80aa86708e9a6df6007b20234057adced235e2eb36c1039cd5a71a9b",
+        "bytes": 21356
+      },
+      "av/ignition/evo.ogg": {
+        "sha256": "bb91d29d500b5eb4217c8adf02f6fa7e51065ab23a3f9aca2fdf248eef24bd7d",
+        "bytes": 19502
+      },
+      "av/ignition/evo6.ogg": {
+        "sha256": "31713afd443fc81869d9dd30a820cf8b7811684ef2194a9be3bef19e7ad7a42e",
+        "bytes": 24282
+      },
+      "av/ignition/ff_compact.ogg": {
+        "sha256": "b9dc27feea9729535f795e0adb6f231a5729ab4c3d3fd55a6ba62f843700ebbc",
+        "bytes": 19549
+      },
+      "av/ignition/ff_exec.ogg": {
+        "sha256": "fefaee44cadd0942053f7b920d99f27048358c960d00862e8465069281bd19bd",
+        "bytes": 19937
+      },
+      "av/ignition/fr_coupe.ogg": {
+        "sha256": "67de5595ecc6785357eadccdccfdc49b9fd43c21be87d99c24fc7217db7d5d58",
+        "bytes": 20142
+      },
+      "av/ignition/fr_grand.ogg": {
+        "sha256": "9528e733e0b8e564dc561a290d221ae74be919dfb2fd54d8e27e4079926b2595",
+        "bytes": 20350
+      },
+      "av/ignition/gc8.ogg": {
+        "sha256": "4dc411d046751eb87ffc904f6dc0a0eda4e6431bd830efdcdb834236b3c59cc6",
+        "bytes": 20409
+      },
+      "av/ignition/gt2.ogg": {
+        "sha256": "09da4c8d36db0e9177f396692a1d6362473bd839a67dba880e7a7f6a6e426125",
+        "bytes": 19461
+      },
+      "av/ignition/gt3.ogg": {
+        "sha256": "040c87ae14b30283d0d972a0b8fec7bce983fea963a8bda45a9c267a1d3bc0e3",
+        "bytes": 20233
+      },
+      "av/ignition/idr.ogg": {
+        "sha256": "5b861ea4f449f88a6f1c2f47b4996d75a32a63b14a64ceab0e534d260e39bbea",
+        "bytes": 24592
+      },
+      "av/ignition/nsx.ogg": {
+        "sha256": "3ab611b403d808186c42dbca56674cee54ec56431804aa0ebcc5e1423ed30179",
+        "bytes": 22221
+      },
+      "av/ignition/one.ogg": {
+        "sha256": "5901b9ddca08d6471cabfcd3c2b0d126c057374f9abe70654909ff777bb590d0",
+        "bytes": 19372
+      },
+      "av/ignition/r32.ogg": {
+        "sha256": "c3f3d81d1636e60deaf57a6e42158383e4e4c8f52c74bbc79b27cad36dbb177c",
+        "bytes": 21509
+      },
+      "av/ignition/rr_classic.ogg": {
+        "sha256": "b0539ca24cf4a2d44d47e04c5d2c57f14a53edb06bc67c0195013fa6826a5598",
+        "bytes": 20117
+      },
+      "av/ignition/rr_targa.ogg": {
+        "sha256": "14c9ecdfb3a4d5f626d61208b04d95fd451800662b8bc300f8ae5dea61fa39f4",
+        "bytes": 20260
+      },
+      "av/pilot/coupe.glb": {
+        "sha256": "62e16c0efd63a09151005f2726265684995803f8ac95a8a4476843d8654d7295",
+        "bytes": 602880
+      },
+      "av/pilot/finish.ktx2": {
+        "sha256": "69b80c047e1fa0da39e8a3d27986c685334e21b1faa5a3f7647eff87aaff3903",
+        "bytes": 163957
+      },
+      "av/pilot/grain.ktx2": {
+        "sha256": "ceb1df1c64743d52115b13316257ff43a315f95c9c599a02c6b12cd70e944436",
+        "bytes": 167391
+      },
+      "av/pilot/intake.ogg": {
+        "sha256": "ae7671237d1796b54f494184abd7e07003c04bad760cab9583dc4afdce88dd58",
+        "bytes": 3046
+      },
+      "av/venues/gp.glb": {
+        "sha256": "339459a278b3dd3680c09e84fba3c4d015a3b0979529a07eff4b4dda1118ce80",
+        "bytes": 143120
+      },
+      "av/venues/market.glb": {
+        "sha256": "9539bd3339cfb351b0d9b89b88cbe8352249f83647399446dd44ecc13beae8ad",
+        "bytes": 130800
+      },
+      "av/venues/ring.glb": {
+        "sha256": "25e5ef83e14cd50e59fb755ea1eb1ec2a8ed85a7e0f19584433d3612f6a3c1f5",
+        "bytes": 243524
+      },
+      "av/venues/river.glb": {
+        "sha256": "dc9e90f8ad7330dcda550c8b65654874e509bf30a66ec0210b4fbfc50e44e21a",
+        "bytes": 399584
+      },
+      "circuits/cars.webp": {
+        "sha256": "a966746765bcff38a2453776d72c84e37e6ad2196a242919bb8a47b0abf101d6",
+        "bytes": 520672
+      },
+      "circuits/ghosts/gp-awd_hatch.bin": {
+        "sha256": "28a193c8549cea913907745b53571ae7f886ea7b968feef0ced379a6cf79c0e6",
+        "bytes": 29862
+      },
+      "circuits/ghosts/gp-awd_rally.bin": {
+        "sha256": "1326200f94715bcd9e23fa0b46de23b2810baa5ff49035556c398a9814753672",
+        "bytes": 28826
+      },
+      "circuits/ghosts/gp-evo.bin": {
+        "sha256": "c71caedd9177a7b61de2c1c9850faee0c92cf3fa5d317494ce1a30cd6ff443b4",
+        "bytes": 15344
+      },
+      "circuits/ghosts/gp-ff_compact.bin": {
+        "sha256": "539949f7d1db176e9ba6c504c1f12d3819fbcce44e687806b04e74e388759573",
+        "bytes": 31094
+      },
+      "circuits/ghosts/gp-ff_exec.bin": {
+        "sha256": "83b7ae00294699c92b795c425aaf1c517c9b0b78ecfff5bc4d208b59c03dee65",
+        "bytes": 31374
+      },
+      "circuits/ghosts/gp-fr_coupe.bin": {
+        "sha256": "4b22eeb165c51eca45479aa42bfff9d8cca164babe444fa8275cf84406351c8d",
+        "bytes": 29820
+      },
+      "circuits/ghosts/gp-fr_grand.bin": {
+        "sha256": "062e4f867d3eba7a86045ca9ae4ebca1cc4490d82ecb6d78f8daf419971dcd7f",
+        "bytes": 29484
+      },
+      "circuits/ghosts/gp-gt2.bin": {
+        "sha256": "c9aac78a99d7ef44c8770989056dd4ec0863d14d0a1751df684024e60c261383",
+        "bytes": 19012
+      },
+      "circuits/ghosts/gp-gt3.bin": {
+        "sha256": "4fbc8a85f620638c13972ee5ad39e70bd73139844688eb83a6bd16702d05b7bb",
+        "bytes": 19152
+      },
+      "circuits/ghosts/gp-idr.bin": {
+        "sha256": "802f649b1cc238724cfa17d165d50ec71c96f27d76f5fc56e359f2512c7f12f4",
+        "bytes": 16688
+      },
+      "circuits/ghosts/gp-one.bin": {
+        "sha256": "cc471f43522eda66e53bbbbd97f51b2791ba9a00a8b677b90f86b659fe1102fa",
+        "bytes": 18256
+      },
+      "circuits/ghosts/gp-rr_classic.bin": {
+        "sha256": "e0f4a70a1fa2b90651cc005502db0a65d827c7da94c8aa4a60148d789fa9fed9",
+        "bytes": 28994
+      },
+      "circuits/ghosts/gp-rr_targa.bin": {
+        "sha256": "68eda3f8950f9ed2dcf0281d1d98ba85fd60482ca83aef74839ed8a01dc5a2be",
+        "bytes": 29386
+      },
+      "circuits/ghosts/north-awd_hatch.bin": {
+        "sha256": "f63bd48d630850936a9a89726becbd3d353ab8d8401dc2733fde99b9c4146609",
+        "bytes": 110124
+      },
+      "circuits/ghosts/north-awd_rally.bin": {
+        "sha256": "5f0184a644fced118e801edd9d966444d9842d4996fdc865cc2e212fb22b05b2",
+        "bytes": 107198
+      },
+      "circuits/ghosts/north-evo.bin": {
+        "sha256": "934201341163a998f09b6649e006b379eeafb3e73498b14d6d916ae93b018272",
+        "bytes": 44800
+      },
+      "circuits/ghosts/north-ff_compact.bin": {
+        "sha256": "b35813501628627ef51cdb3e9d4053e75e4ec03247cb0c2eb71a132c89c52339",
+        "bytes": 114618
+      },
+      "circuits/ghosts/north-ff_exec.bin": {
+        "sha256": "03afb309d154ee056c0d5f99298e1eb2841524768c01ccf0a35cfa855cba3286",
+        "bytes": 114870
+      },
+      "circuits/ghosts/north-fr_coupe.bin": {
+        "sha256": "c80baf4df5c50509beb2456f43033f7bcdb00212fcb24ed01426e7fe5de5322a",
+        "bytes": 109928
+      },
+      "circuits/ghosts/north-fr_grand.bin": {
+        "sha256": "d8c231c44a2999a5997f6ef201530ddbc4529531dca6e6ef09c1592d32b041f7",
+        "bytes": 108752
+      },
+      "circuits/ghosts/north-gt2.bin": {
+        "sha256": "0bb4f0b1837d3116a7d0755bece6510d37b6cf0cdb6c80784696234af513426b",
+        "bytes": 56756
+      },
+      "circuits/ghosts/north-gt3.bin": {
+        "sha256": "4a1992c79ecdf5739cce7fe6f65ec236e044b518e282df913fadcc9054cfeff2",
+        "bytes": 56924
+      },
+      "circuits/ghosts/north-idr.bin": {
+        "sha256": "0635f902fef731056395276f3e7721361bcb3e1468fbd9cebb674eeafa4f8e1f",
+        "bytes": 51184
+      },
+      "circuits/ghosts/north-one.bin": {
+        "sha256": "a7a1fc07c26d4346f635fc06d502d8be25ad1245e12aa0960a5fe4822b12df78",
+        "bytes": 54502
+      },
+      "circuits/ghosts/north-rr_classic.bin": {
+        "sha256": "f29be5a27a5bb955ccad84b1ae8ce171ea73d23dbb4074dd3012a18ae47106c9",
+        "bytes": 107184
+      },
+      "circuits/ghosts/north-rr_targa.bin": {
+        "sha256": "41d6b44193ffb734df8fce58191664e3a39af01854fd08d5187ff3a8f34dd849",
+        "bytes": 108528
+      },
+      "circuits/ghosts/south-awd_hatch.bin": {
+        "sha256": "05c1484c852b920079e62752db1dd95f0397d7cf444c11eed37cff5f16db8c06",
+        "bytes": 39270
+      },
+      "circuits/ghosts/south-awd_rally.bin": {
+        "sha256": "af5117f5a204d10b754dade2dedbf5b9d0cf162dc1f90521fdeda7b88bf3b356",
+        "bytes": 37674
+      },
+      "circuits/ghosts/south-evo.bin": {
+        "sha256": "523994bf15c587d97767fc8165261ac8592e1b06ff8f5479c3975b7d90a6ef9b",
+        "bytes": 19894
+      },
+      "circuits/ghosts/south-ff_compact.bin": {
+        "sha256": "de271b77ca35db7d08320a6e23a68caec95bdff8b17de50bf6c68f820d84dabf",
+        "bytes": 41202
+      },
+      "circuits/ghosts/south-ff_exec.bin": {
+        "sha256": "24cdb8bbae44750443abfdddf6c081b007522f36463fc77b984a01d614bad112",
+        "bytes": 41188
+      },
+      "circuits/ghosts/south-fr_coupe.bin": {
+        "sha256": "744fc83e28e565286c8e76deffe4a3c72507c46d969ed79a93b179722f2dad3d",
+        "bytes": 38962
+      },
+      "circuits/ghosts/south-fr_grand.bin": {
+        "sha256": "fcb163d85dbcb4cb5cee9b6529514c3fce030c20bf788adcee80267575072f68",
+        "bytes": 38458
+      },
+      "circuits/ghosts/south-gt2.bin": {
+        "sha256": "f1741da599454742295b70112c42c6f86acf7b45ab67c592274c293ec75a5e61",
+        "bytes": 25046
+      },
+      "circuits/ghosts/south-gt3.bin": {
+        "sha256": "3fad08ea1d9f153a2e6395afcd97890fd088efd6ea721704fe743b77a6fb48f3",
+        "bytes": 25200
+      },
+      "circuits/ghosts/south-idr.bin": {
+        "sha256": "d6d8c3d822dbeafc8538ebb27c1de656083f4c448bbe979128352622337947de",
+        "bytes": 22022
+      },
+      "circuits/ghosts/south-one.bin": {
+        "sha256": "c5f61fbba63d8fcdf3047593bf9b4727051a8a16781546cf05c33c0840742f07",
+        "bytes": 23842
+      },
+      "circuits/ghosts/south-rr_classic.bin": {
+        "sha256": "4a2a952f0759dc0dd7794c9d33cd9e1feea662819e3f6f3987a00307aa3d85ef",
+        "bytes": 37702
+      },
+      "circuits/ghosts/south-rr_targa.bin": {
+        "sha256": "f4218d4b88d3ad2812ed776db2f2c44ea9016e5cda2e7625e11ea93bbf7013fa",
+        "bytes": 38500
+      },
+      "circuits/gp.json": {
+        "sha256": "bd6118b07fdb5acc8abb3a94b01a46a0091de134b3a539fda98f7ad54b9b55d1",
+        "bytes": 95641
+      },
+      "circuits/haruna.json": {
+        "sha256": "0accb401fe84c307ba5e195bd348a520cf87d3a4926cc67418f21ceaad8c95e5",
+        "bytes": 169826
+      },
+      "circuits/legends.webp": {
+        "sha256": "bf19b159d055f07f9b077a83f0994436240e1208aa6d83f114d1aee08afa8dc5",
+        "bytes": 311054
+      },
+      "circuits/north.json": {
+        "sha256": "675502a769c25ad5cb7d0db11d77931fb33ba53b167345f2dd978b08f75f067f",
+        "bytes": 420387
+      },
+      "circuits/south.json": {
+        "sha256": "a856b095193d18458653726dabb4b2253bf5a0ca36632849e72e5868dd385f84",
+        "bytes": 138811
+      },
+      "circuits/sports.webp": {
+        "sha256": "2b2664c8292b049cfe688d418c2eb27914d849e0a23a64099fbf9799447720e8",
+        "bytes": 318592
+      },
+      "drive-card.jpg": {
+        "sha256": "9de70bcc668a3a7bf6fc3adc70bf00566fa647ea7a108a041436810a5d5a8d65",
+        "bytes": 226533
+      },
+      "drive-lets-drive-en.svg": {
+        "sha256": "35da4000e3742d746f3e96aa23ec5a7b612e860556f78a2d43ebbf952e1dfb41",
+        "bytes": 1415
+      },
+      "drive-lets-drive-ko.svg": {
+        "sha256": "e4260292bfb70adb89aa695adb61475611aa56bc530c6829e196ad89f343b471",
+        "bytes": 1247
+      },
+      "favicon.svg": {
+        "sha256": "fa14411cd065b80c6fb364443e47b8bc2a5f389cc4005d4907cb9173bd8f6173",
+        "bytes": 320
+      },
+      "fonts/figtree-latin-wght-normal.woff2": {
+        "sha256": "4ba7d3d096695818fe0686be4f1e82c6b05134e18a22260336130335027462dd",
+        "bytes": 20156
+      },
+      "index.html": {
+        "sha256": "d18c4bdd35557136dad81e20e56ffcb9f02cd08ef094db3bea5ff51773b3e4b5",
+        "bytes": 4216
+      },
+      "licenses/@dimforge/rapier3d-compat/LICENSE": {
+        "sha256": "4c05555705e3efde601fb1252ae48f1d63992af8a8fb8947745b7fa834e8f519",
+        "bytes": 11343
+      },
+      "licenses/circuit-index.json": {
+        "sha256": "5ee1463151897762bd7e4a57f5a1b196bb7f2b27e6f665b2a4ad222bc9b62411",
+        "bytes": 22044
+      },
+      "licenses/decoder/basis.txt": {
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "bytes": 11357
+      },
+      "licenses/decoder/meshopt.md": {
+        "sha256": "f03037ca7bad1e3eb7f4a63fa6084a8baabd5ba30d3c239a9a7f35705d873e26",
+        "bytes": 1079
+      },
+      "licenses/figtree/OFL.txt": {
+        "sha256": "ee23e6c84000126692e112ff067b456470493349f993ceaa8b4d3766dd6fad5d",
+        "bytes": 4498
+      },
+      "licenses/gp.csv": {
+        "sha256": "3e3eb2b5e5a5d60a3616f8fb827877952a826873cab73bdd1d97b0be414ff822",
+        "bytes": 40292
+      },
+      "licenses/gp.json": {
+        "sha256": "bd6118b07fdb5acc8abb3a94b01a46a0091de134b3a539fda98f7ad54b9b55d1",
+        "bytes": 95641
+      },
+      "licenses/haruna.json": {
+        "sha256": "0accb401fe84c307ba5e195bd348a520cf87d3a4926cc67418f21ceaad8c95e5",
+        "bytes": 169826
+      },
+      "licenses/north.csv": {
+        "sha256": "ddab899ace31ef959635860083f7e292e24861825406d3d82c38b1ced9355e9d",
+        "bytes": 175068
+      },
+      "licenses/north.json": {
+        "sha256": "675502a769c25ad5cb7d0db11d77931fb33ba53b167345f2dd978b08f75f067f",
+        "bytes": 420387
+      },
+      "licenses/philly-pack.json": {
+        "sha256": "6ad6428764df93b19889ca86437ff9b5080289202f5a9aa348448cb69762a670",
+        "bytes": 204818
+      },
+      "licenses/preact/LICENSE": {
+        "sha256": "1fe6958409c8c257a70c587a18b6f7f412b179b456630790d30b2ec9a8e4b7d4",
+        "bytes": 1087
+      },
+      "licenses/south.csv": {
+        "sha256": "bbfb9e0678afa653315912b3f007684932867377dd7499345a647ce181ba2456",
+        "bytes": 62225
+      },
+      "licenses/south.json": {
+        "sha256": "a856b095193d18458653726dabb4b2253bf5a0ca36632849e72e5868dd385f84",
+        "bytes": 138811
+      },
+      "licenses/three/LICENSE": {
+        "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+        "bytes": 1081
+      },
+      "licenses/vite/LICENSE.md": {
+        "sha256": "6f406a29f2fb7082b2a912cd0a4da7f90f4e1fa8f2ab02db252b1c651b600435",
+        "bytes": 110067
+      }
+    }
+  },
+  "scenes": {
+    "city": {
+      "tick0": 7740,
+      "cueFrame": 115,
+      "input": "0d56336cb12758fc368c5a07b5a8784b79a9372198b806fd5e775e2d5f0e90c2",
+      "roster": [
+        "rr_classic"
+      ],
+      "sources": {
+        "picture.mp4": "77a8b0feaa908ed6dc6f5282e939319a93dc477b4cf21d39c7a6aaa8fe53f874",
+        "sound.pcm": "31fe87ec8e9f43d52e5f15ceaf3ea01f6b89a136ada939da0993dd563d22f3d0",
+        "entry.jpg": "44f9f81e736106c10ef9810491b4f350fb1fe117700462a7b1700772523bb0b4",
+        "cue.jpg": "422cf57fe71327e25f4b581486e5335275e6b2aca121c2ac795011fba6d294ec",
+        "road.jpg": "13db0d0f2aae294f92466ed58fe1a39f02dd31f5f8237630aca9c133a9263ba7",
+        "after.jpg": "eb6ee4967edc55b3b5e8432028a99b0a80abe269c6b0f2a774393b835681a070"
+      },
+      "mp4": "895d43f0872d1be20c164945f434044df5519cbd0a72b13bdff0b259de84d1b3",
+      "flac": "c79958d76bceb608fc06b4db8e9b2e6e0cd97e7e70b7778816f6c85bd63cfe31"
+    },
+    "gp": {
+      "tick0": 2220,
+      "cueFrame": 104,
+      "input": "f6973fa6a94c1b1ebe53480b3e87e8e29546056473f4b340c47725f129ba4970",
+      "roster": [
+        "r32",
+        "evo",
+        "ff_compact",
+        "one",
+        "idr",
+        "gc8",
+        "gt3",
+        "fr_grand"
+      ],
+      "sources": {
+        "picture.mp4": "d6ba70695c6632812dce106d60bd6aec7414cfb8b4fe307047c3d388042f7fc3",
+        "sound.pcm": "347fe429f2b64cc309777ff0d48c69429136f6ad8a7f701bb3585dd2cd599074",
+        "entry.jpg": "ba91f6d2bc4306b1ff49c5087b23b1216c829a9d5500b2b7fc1086c22b266a4b",
+        "cue.jpg": "73a53fd7d83c84224d5b2c71b770a09d8d49bba6bd17ec90b2aa145424c241e4",
+        "road.jpg": "38d88f1def0159669dd0a83176c46435e916332c0cccfa6f501134caf4372ad0",
+        "after.jpg": "3c5a4b4d1e3607043e0154b332a79b58552378334ec23d71e8215c51d4f1a638"
+      },
+      "mp4": "7064e579f4d640806a11b2fa1b6caedaba9367c3fb7eb6d4556904b051f4c82c",
+      "flac": "12f604f2552f1c90118a9af0984292c40fe99a7fdf65fdbe1b4fdb5080c1e99c"
+    },
+    "north": {
+      "tick0": 6720,
+      "cueFrame": 97,
+      "input": "e9a6e315be0b963a497f85a3205e6978b0dc4b395192618972cbae89f5b8f07d",
+      "roster": [
+        "r32",
+        "ff_compact"
+      ],
+      "sources": {
+        "picture.mp4": "b38f4ae533ff6e4c6032671d044edaa98cc7070160cecbaa2560be8c82e1718d",
+        "sound.pcm": "10ded8f3fa316a1f0fe5be78fa6fa74651694157d25c2acdc5fd878439b410fb",
+        "entry.jpg": "277f90402275c050b527855731219a03d26c20f3840deec606b8d85e6c158b8d",
+        "cue.jpg": "03375628e2f89d7aee4095db10c943f3e33be05ffc424d5ddfaf4de4209a920e",
+        "road.jpg": "2b0a249dec56ebb14f64ef97181d819f97f3cc838a0a1022d26ba0a16ee4e791",
+        "after.jpg": "6a8f61fc72efb2758098a7f351cb4d337518e4ef7aceccb357c323e86d15c430"
+      },
+      "mp4": "824f8e3a8aeabe96cbc58a93fac4088426e7d1d3749bee7f82053adc49028825",
+      "flac": "93fcbc3d62a36ec555094165c913f4f565ef4d09903cb61a85a59f9a97a23da8"
+    },
+    "south": {
+      "tick0": 300,
+      "cueFrame": 112,
+      "input": "f1f5799b2ef08a5d03d68e4bdf186e5ec605bb941b9e1d78755e0eeb95b6593b",
+      "roster": [
+        "r32",
+        "ff_compact"
+      ],
+      "sources": {
+        "picture.mp4": "d9d375a497492e745319aee3cc0991c497e2c0d9fa4061107597fed1b41dc843",
+        "sound.pcm": "07bc59b8349e08d0139cb1cbc9224dba81c2f0d2117fdda38007ee4bd8db7914",
+        "entry.jpg": "72935e37bf2380fea1b4673e5d909134d698fec0c7e1b1747ac05eff7edbb59c",
+        "cue.jpg": "46743132e89a887b33b5a4906001d6be2f0d02ccc5171d060ed2467384865cda",
+        "road.jpg": "f214acb38426e3e2b7e60de4d35024b18f461f3fb418729baad8ac69333bcd88",
+        "after.jpg": "b67f46c74aaa988d958fb771e6ca1e8a998b8b0a8ef90981535110e574dbb5de"
+      },
+      "mp4": "7c2706bbf1a0f52eb658994be64869ba8daa62fd1786428f38d8bd0e4e33718d",
+      "flac": "98b8b88427a1e6935018ce6012a9271f795a224a54bee910c84cc42ab26b4985"
+    },
+    "down": {
+      "tick0": 420,
+      "cueFrame": 180,
+      "input": "467de4392c83fd83802c4450bf2d81aaf91f8d55e9c4aaa59e5f87d92d1ee32b",
+      "roster": [
+        "evo",
+        "ff_compact"
+      ],
+      "sources": {
+        "picture.mp4": "8c618922eefd4869b62741fe2702b8dfbdf11322749e0bb76ea679bb3f5cee97",
+        "sound.pcm": "4868a02c087f1f438ff12ada80d9ac03590ae6ce02484ef033bb1915ac6ab9d0",
+        "entry.jpg": "8a4aaa4b635bf4473d5345fe602cf2dd1dc1d458b9b88b802275ed652776ac9f",
+        "cue.jpg": "0756ec10d4ee3a691bcb00442a67c1091c65c84acce12c2e25ea176f17df9da2",
+        "road.jpg": "e85543ed885be14882c6ed16cb50dc8f4b74793a81e03c07c1dbb13eb668ecd7",
+        "after.jpg": "eae22db7a3a0c96e7b36088f4b22025d98baf80f8ac6c841a52b702b4aaadceb"
+      },
+      "mp4": "617f703567d4fd766faa56d7f5d057d759cbb62191c8e5bda5b89a559e3143e8",
+      "flac": "b92281a4cba303bf07d6d7a8a8bad0cc59f2890c8eb9e7aea7e331d58ffbcff5"
+    },
+    "up": {
+      "tick0": 1920,
+      "cueFrame": 186,
+      "input": "52fba5b7c7b1a73ae093c9402a3b1e23d76b8a85091a988b09087f900b8282ba",
+      "roster": [
+        "evo",
+        "ff_compact"
+      ],
+      "sources": {
+        "picture.mp4": "c4b9df21ff3ba51678936ed09e1203dea14ba3141c33712dbe9e8d266e1b4ba0",
+        "sound.pcm": "84a9a11c1431aad91100a38fc02ea67ea9423f7ddb139a291456a19851dedcd0",
+        "entry.jpg": "cead5077e4681d9b31443246f4b57a7a610ff621c952fbe41202e2c581c3805d",
+        "cue.jpg": "050c4af2816c3ae0bfb2342416b4207e1c025387fc2111c61c52d8be2361308b",
+        "road.jpg": "4c14132eca807fdcd911635a4ded865c084186cf760fca55cb7d7a902e15c251",
+        "after.jpg": "eb9feb198659d9842c5a59340049854275592f24992d83f8f2f44ee31e953e4c"
+      },
+      "mp4": "115bf03dc915761fdb24eca755d059b48fd458c88d35d3210a7962d7292ff182",
+      "flac": "565bb7278241625c666631af2fa59022708098cb119e15e9e6be0f286bc00032"
+    },
+    "practice": {
+      "tick0": 0,
+      "cueFrame": 193,
+      "input": "b69ce5b200a65027d22b55b4f7b8fa7a51a8f8c037b8ddf5968d62637e64a75a",
+      "roster": [
+        "rr_classic"
+      ],
+      "sources": {
+        "picture.mp4": "1cb040222737bf5a1b179e15c4e0d8b4621482934ccf116747a04d584f7974f6",
+        "sound.pcm": "ed6581f344372f6fcc1d7cb6e6593d160c7bba628716fdc61a5e4be4238b2292",
+        "entry.jpg": "ab5ba410faa07e621438afc28aac620de2fb75025ab083e6b95560b77173e08e",
+        "cue.jpg": "7f67c6201745de34495a35d3b722fc8f87f7ba8e0a8d1b92b2bdf9cdfa43539e",
+        "road.jpg": "a703b2414a648e0ab4d2e5bf6e47bff1dcbaacdee2af0b53d57c86b204a76e8b",
+        "after.jpg": "7cbff0a3dd639009c394dd7ba441a2e25e8a245df5c8cdcdd27bcd304c222025"
+      },
+      "mp4": "cc8c3487fcd56cc9b5e29aff111c3b358eeba0826a52f2f88a42135cd8d414b1",
+      "flac": "2d0d2e5e55122e037d4aa6a908814479e68f9e907336f6bfe464820b49045552"
+    }
+  },
+  "reel": {
+    "name": "drive-lets-drive-1.114.2-reel.mp4",
+    "sha256": "db246c286aaf3490e162f206ec36bc88c30d52870f595d208db5ecea61270f1c"
+  },
+  "traces": "5af0e0764a853d8fee60d271426d8fa9ccf6901c3e888566bd3861891bd86cbb"
+}

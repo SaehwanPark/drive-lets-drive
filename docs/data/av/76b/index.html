@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>주행 기록실 · 운전하자운전</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --accent: #ffc650;
+        --line: #323b43;
+        --dim: #a5b2bb;
+        font:
+          15px system-ui,
+          sans-serif;
+        background: #101419;
+        color: #edf2f5;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      h1,
+      h2 {
+        margin: 0;
+      }
+      body {
+        max-width: 1550px;
+        margin: auto;
+        padding: 0 3vw 1rem;
+      }
+      header,
+      article,
+      section,
+      footer,
+      .tools,
+      .switch,
+      nav button,
+      .marks {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header,
+      section,
+      footer {
+        justify-content: space-between;
+      }
+      header {
+        height: 60px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 14px;
+      }
+      header h1 {
+        font-size: 1.24rem;
+        letter-spacing: -0.05em;
+      }
+      header h1::before {
+        content: '';
+        display: inline-block;
+        width: 25px;
+        height: 16px;
+        margin: 0 14px 0 5px;
+        background: linear-gradient(
+          90deg,
+          var(--accent) 20%,
+          transparent 20% 28%,
+          var(--accent) 28% 56%,
+          transparent 56% 64%,
+          var(--accent) 64%
+        );
+        transform: skew(-28deg);
+      }
+      small,
+      span,
+      a,
+      output {
+        color: var(--dim);
+      }
+      small {
+        font-size: 0.84rem;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+      button {
+        cursor: pointer;
+        color: inherit;
+        font: inherit;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: #192028;
+        padding: 0.54rem 0.9rem;
+        white-space: nowrap;
+      }
+      button:enabled:hover,
+      a:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.35;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 3px;
+      }
+      button[aria-pressed='true'],
+      button[aria-pressed='true']:hover {
+        background: var(--accent);
+        border-color: transparent;
+        color: #182024;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(212px, 19%) minmax(0, 1fr);
+        gap: 3vw;
+      }
+      aside {
+        min-width: 0;
+      }
+      aside > small {
+        display: block;
+        letter-spacing: 0.13em;
+        margin: 10px 0 20px;
+        color: #b9c3cc;
+      }
+      nav {
+        display: grid;
+        gap: 6px;
+      }
+      nav button {
+        font-weight: 650;
+        background: transparent;
+        border-color: transparent;
+        text-align: left;
+        padding: clamp(6px, 1.27vh, 18px) 0.9rem;
+        font-size: 1.06rem;
+      }
+      nav small,
+      output {
+        font-variant-numeric: tabular-nums;
+      }
+      nav b small {
+        display: block;
+        font-weight: 450;
+        margin-top: 4px;
+      }
+      nav [aria-pressed='true'] small {
+        color: #42381c;
+      }
+      nav button > small {
+        font:
+          600 0.86rem ui-monospace,
+          monospace;
+      }
+      article {
+        min-width: 0;
+        display: block;
+        width: min(100%, max(560px, (100svh - 284px) * 1.6));
+        margin: auto;
+      }
+      section {
+        padding-bottom: 12px;
+      }
+      h2 {
+        font-size: 1.46rem;
+        line-height: 1.3;
+        letter-spacing: -0.04em;
+      }
+      h2 small {
+        font-weight: 450;
+        letter-spacing: 0;
+        margin-left: 14px;
+      }
+      video {
+        width: 100%;
+        display: block;
+        aspect-ratio: 8/5;
+        background: #06090b;
+        object-fit: contain;
+      }
+      input[type='range'] {
+        accent-color: var(--accent);
+        min-width: 40px;
+        width: 100%;
+        cursor: pointer;
+      }
+      output {
+        white-space: nowrap;
+        font:
+          500 0.87rem ui-monospace,
+          monospace;
+      }
+      .tools {
+        margin: 14px 0 12px;
+      }
+      .marks {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .marks button {
+        background: transparent;
+        font-size: 0.89rem;
+        padding: 6px 10px;
+        border-radius: 4px;
+      }
+      .marks button[aria-current] {
+        background: #47381b;
+        border-color: var(--accent);
+        color: #ffe5a9;
+      }
+      .marks button[aria-current] small {
+        color: #ffdf8d;
+      }
+      .marks small {
+        margin-left: 6px;
+        font-size: 0.75rem;
+        font-variant-numeric: tabular-nums;
+      }
+      footer {
+        margin-top: 10px;
+        font-size: 0.85rem;
+        color: var(--dim);
+        border-top: 1px solid var(--line);
+        padding-top: 10px;
+        flex-wrap: wrap;
+      }
+      footer div {
+        display: flex;
+        gap: 20px;
+      }
+      #error {
+        color: #ffc592;
+      }
+      #play {
+        min-width: 5.7rem;
+        background: #e4edf2;
+        color: #14212e;
+        font-weight: 650;
+      }
+      #sound {
+        min-width: 6rem;
+      }
+      #play:enabled:hover {
+        background: var(--accent);
+      }
+      @media (max-width: 960px) {
+        main {
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+        }
+        aside > small,
+        nav b small,
+        header small,
+        h2 small {
+          display: none;
+        }
+        nav {
+          display: flex;
+          overflow-x: auto;
+        }
+        nav button {
+          font-size: 0.9rem;
+        }
+        header {
+          height: 56px;
+          margin-bottom: 8px;
+        }
+        h2 {
+          font-size: 1.15rem;
+        }
+        .tools {
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        .tools input {
+          order: -1;
+          flex-basis: 100%;
+        }
+        .switch {
+          gap: 4px;
+        }
+        .switch button {
+          padding: 6px;
+        }
+        article {
+          width: 100%;
+        }
+        output {
+          margin-left: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>운전하자운전　<span>주행 기록실</span></h1>
+      <small>PHASE 76B　　 1440 × 900　 /　 48 kHz STEREO</small>
+    </header>
+    <main>
+      <aside>
+        <small>주행 장면　 /　 08</small>
+        <nav aria-label="장면 선택"></nav>
+      </aside>
+      <article>
+        <section>
+          <h2></h2>
+          <div class="switch" role="group" aria-label="같은 장면의 버전 전환">
+            <button id="old">1.84.1</button><button id="now">1.114.2</button>
+          </div>
+        </section>
+        <video playsinline preload="auto" aria-label="게임 화면"></video
+        ><audio preload="auto"></audio>
+        <div class="tools">
+          <button id="play">재생</button><button id="sound">소리 켜기</button
+          ><input
+            type="range"
+            min="0"
+            max="4"
+            value="0"
+            step="any"
+            aria-label="재생 위치"
+          /><output></output>
+        </div>
+        <div class="marks" role="group" aria-label="사건으로 이동"></div>
+        <div role="alert" id="error"></div>
+      </article>
+    </main>
+    <footer>
+      <span>Space　재생 · 일시 정지　　 ← →　장면 내 이동　　 M　게임음</span>
+      <div>
+        <a id="clean" target="_blank">HUD 없는 원본</a><a id="audiofile">무손실 음원</a
+        ><a id="movie">영상 열기</a><a href="master.json">출처와 해시</a>
+      </div>
+    </footer>
+    <script>
+      const scenes = [
+        [
+          'session',
+          '남쪽 8대 경기',
+          '첫 실행부터 복귀까지',
+          null,
+          [0, '첫 화면'],
+          [0.54, '차량 선택'],
+          [3.28, '출발 준비'],
+          [8.03, '가속'],
+          [8.69, '기권 결과'],
+          [9.96, '메뉴'],
+          [11.13, '홈 복귀'],
+        ],
+        [
+          'city',
+          '필라델피아',
+          '한낮 · 승차와 출발',
+          7740,
+          [7972, '승차 정렬'],
+          [8174, '운전 인계'],
+        ],
+        [
+          'gp',
+          'GP 서킷',
+          '심야 · 8대 제동',
+          2220,
+          [2408, '8번 관문'],
+          [2430, '제동'],
+          [2581, '9번 관문'],
+        ],
+        [
+          'north',
+          '북쪽 코스',
+          '한낮 · 숲속 굽잇길',
+          6720,
+          [6915, '24번 관문'],
+          [6986, '제동'],
+          [7166, '제동 완화'],
+        ],
+        [
+          'south',
+          '남쪽 코스',
+          '노을 · 선두 교체',
+          300,
+          [425, '출발선'],
+          [525, '선두 판정'],
+          [528, '1위 표시'],
+          [686, '3단 변속'],
+        ],
+        [
+          'down',
+          '하루나 다운힐',
+          '심야 · 추월',
+          420,
+          [622, '앞서기'],
+          [662, '차체 분리'],
+          [781, '추월 판정'],
+          [786, '추월 표시'],
+        ],
+        [
+          'up',
+          '하루나 업힐',
+          '아침 · 추월',
+          1920,
+          [2137, '앞서기'],
+          [2175, '차체 분리'],
+          [2294, '추월 판정'],
+          [2298, '추월 표시'],
+        ],
+        [
+          'practice',
+          '운전 연습',
+          '한낮 · 출발과 변속',
+          0,
+          [61, '가속'],
+          [387, '2단 변속'],
+          [390, '2단 표시'],
+          [397, '제동'],
+        ],
+      ];
+      const $ = (s) => document.querySelector(s),
+        v = $('video'),
+        sound = $('audio'),
+        seek = $('input'),
+        play = $('#play'),
+        toggle = $('#sound');
+      const key = (t) => Math.min(239, Math.max(0, Math.floor(t * 60 + 1e-6)));
+      const current = () => scenes[index],
+        live = () => index === 0;
+      let index = 0,
+        old = false,
+        generation = 0,
+        audible = false;
+      function points(i, base) {
+        const events = scenes[i].slice(4);
+        if (base) return events;
+        const order = { south: [528, 526], down: [786, 782], up: [2298, 2294] }[scenes[i][0]];
+        return events.map(([t, label]) =>
+          order && order[0] === t ? [order[1], label] : [t, label],
+        );
+      }
+      function pause() {
+        v.pause();
+        sound.pause();
+        play.textContent = '재생';
+      }
+      function level() {
+        v.muted = old || !audible;
+        sound.muted = !old || !audible;
+        toggle.textContent = audible ? '소리 끄기' : '소리 켜기';
+        toggle.setAttribute('aria-pressed', audible);
+      }
+      function clock() {
+        const t = v.currentTime,
+          start = current()[3],
+          i = key(t);
+        seek.value = t;
+        $('output').textContent = live()
+          ? t.toFixed(2) + ' / ' + Number(seek.max).toFixed(2) + ' s'
+          : start + 2 * i + 1 + '–' + (start + 2 * i + 2) + ' 틱';
+        for (const b of $('.marks').children) {
+          const selected = live() ? Math.abs(+b.dataset.at - t) < 0.1 : +b.dataset.at === i;
+          if (selected) b.setAttribute('aria-current', 'step');
+          else b.removeAttribute('aria-current');
+        }
+        if (!v.paused) requestAnimationFrame(clock);
+      }
+      function jump(t) {
+        pause();
+        v.currentTime = Math.max(0, Math.min(t, live() ? Number(seek.max) : 239.5 / 60));
+        if (old) sound.currentTime = v.currentTime;
+        clock();
+      }
+      function go() {
+        if (!v.paused) return pause();
+        if (v.ended || v.currentTime >= Number(seek.max) - 0.002) jump(0);
+        const token = generation;
+        const tasks = [v.play()];
+        if (old) {
+          sound.currentTime = v.currentTime;
+          tasks.push(sound.play());
+        }
+        Promise.all(tasks)
+          .then(() => {
+            if (token === generation && !v.paused) {
+              play.textContent = '일시 정지';
+              clock();
+            }
+          })
+          .catch((e) => {
+            if (token === generation && e.name !== 'AbortError') {
+              pause();
+              $('#error').textContent = '파일을 재생할 수 없습니다. 영상과 음원 경로를 확인하세요.';
+            }
+          });
+      }
+      function pick(i, baseline = false, t = 0) {
+        pause();
+        index = i;
+        old = baseline && !live();
+        const token = ++generation;
+        const [id, title, sub, start] = current(),
+          marks = points(i, old),
+          path = (old ? '../63a/' : '') + id;
+        $('#error').textContent = '';
+        $('h2').innerHTML = title + '<small>' + sub + '</small>';
+        document
+          .querySelectorAll('nav button')
+          .forEach((b, j) => b.setAttribute('aria-pressed', j === index));
+        $('#old').disabled = live();
+        $('#old').setAttribute('aria-pressed', old);
+        $('#now').setAttribute('aria-pressed', !old);
+        const target = $('.marks');
+        target.replaceChildren();
+        for (const [mark, label] of marks) {
+          const node = document.createElement('button');
+          node.innerHTML = label + '<small>' + (live() ? mark.toFixed(2) + 's' : mark) + '</small>';
+          node.dataset.at = live() ? mark : Math.floor((mark - start - 1) / 2);
+          node.onclick = () =>
+            jump(live() ? mark : (Math.floor((mark - start - 1) / 2) + 0.5) / 60);
+          target.append(node);
+        }
+        seek.max = live() ? 11.7 : 4;
+        seek.value = 0;
+        $('#movie').href = path + '.mp4';
+        $('#audiofile').hidden = live();
+        $('#audiofile').href = path + (old ? '.wav' : '.flac');
+        $('#clean').hidden = live() || old;
+        $('#clean').href = id + '-road.jpg';
+        v.onloadedmetadata = () => {
+          if (token === generation) {
+            seek.max = v.duration;
+            jump(t);
+          }
+        };
+        if (old) sound.src = path + '.wav';
+        else {
+          sound.removeAttribute('src');
+          sound.load();
+        }
+        v.src = path + '.mp4';
+        level();
+        clock();
+      }
+      scenes.forEach(([, name, subtitle], i) => {
+        const b = document.createElement('button');
+        b.innerHTML =
+          '<small>0' + (i + 1) + '</small><b>' + name + '<small>' + subtitle + '</small></b>';
+        b.onclick = () => pick(i, old);
+        $('nav').append(b);
+      });
+      $('#old').onclick = () => {
+        if (!old) pick(index, true, (key(v.currentTime) + 0.5) / 60);
+      };
+      $('#now').onclick = () => {
+        if (old) pick(index, false, (key(v.currentTime) + 0.5) / 60);
+      };
+      sound.onerror = () => {
+        if (old) $('#error').textContent = '기준선 음원을 열지 못했습니다.';
+      };
+      v.onended = () => {
+        pause();
+        clock();
+      };
+      v.onerror = () => {
+        $('#error').textContent = '이 장면의 MP4 파일을 열지 못했습니다.';
+      };
+      seek.oninput = () => jump(+seek.value);
+      play.onclick = v.onclick = go;
+      toggle.onclick = () => {
+        audible = !audible;
+        level();
+      };
+      document.addEventListener('keydown', (e) => {
+        if (
+          e.altKey ||
+          e.metaKey ||
+          e.ctrlKey ||
+          e.target === seek ||
+          e.target.closest('a') ||
+          (e.key === ' ' && e.target.closest('button'))
+        )
+          return;
+        if (e.key === ' ') {
+          e.preventDefault();
+          go();
+        }
+        if (e.key.toLowerCase() === 'm') toggle.click();
+        if (['ArrowRight', 'ArrowLeft'].includes(e.key)) {
+          e.preventDefault();
+          const d = e.key === 'ArrowRight' ? 1 : -1;
+          jump(live() ? v.currentTime + d / 10 : (key(v.currentTime) + d + 0.5) / 60);
+        }
+      });
+      const requested = scenes.findIndex((s) => s[0] === location.hash.slice(1));
+      pick(Math.max(0, requested));
+    </script>
+  </body>
+</html>

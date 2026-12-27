@@ -1,0 +1,725 @@
+{
+  "complete": true,
+  "log": [
+    [
+      0,
+      "audio",
+      48000
+    ],
+    [
+      15,
+      "first",
+      ""
+    ],
+    [
+      481,
+      "playing",
+      "r32.ogg"
+    ],
+    [
+      496,
+      "choice",
+      ""
+    ],
+    [
+      1727,
+      "pause",
+      "r32.ogg"
+    ],
+    [
+      1728,
+      "ended",
+      "r32.ogg"
+    ],
+    [
+      3145,
+      "mixer",
+      48000
+    ],
+    [
+      3163,
+      "context",
+      "running"
+    ],
+    [
+      3166,
+      "grid",
+      ""
+    ],
+    [
+      8029,
+      "driving",
+      ""
+    ],
+    [
+      8390,
+      "pause",
+      ""
+    ],
+    [
+      8456,
+      "result",
+      ""
+    ],
+    [
+      9847,
+      "context",
+      "closed"
+    ],
+    [
+      9850,
+      "return",
+      ""
+    ],
+    [
+      10984,
+      "home",
+      ""
+    ]
+  ],
+  "roster": [
+    "r32",
+    "evo",
+    "ff_compact",
+    "one",
+    "idr",
+    "gc8",
+    "gt3",
+    "fr_grand"
+  ],
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "chrome": "159.0.8154.113",
+  "audio": "25ae4d9304d49011cc1a4841b57b5a18b88318f47b13b5db0f173af9b8996468",
+  "errors": [],
+  "receipt": {
+    "version": "1.114.2",
+    "revision": "d4154c3536862121421aafe0c468ac03efb5f62d",
+    "zip": "7671347872e2db37d096dd57e7a2152c3a0ab5435c69bb741fc4480e2b2db7b4",
+    "files": {
+      "index.html": "d18c4bdd35557136dad81e20e56ffcb9f02cd08ef094db3bea5ff51773b3e4b5",
+      "assets/math-DWKeq7mW.js": "294972efe73e96d4b1aa9139f41b12018017c3421d87eca542f4f998f9ae3410",
+      "assets/vendor-ui-DtPKZO3g.js": "3d8baa8bbefd0e76c0c3460bbb2026f5848614da83b4782bdae9f44f32557fe1",
+      "assets/index-DRoz-GL5.css": "a3e484c6b7baffa1f6b186770879b228a5bf90c7acf948d4ad7752bcf79c24be",
+      "assets/mesh-batch-BEcqvvw-.js": "dca763de1ad6a3428ee0803816bd0bdbb52e57cf61bb05d55ecfc6e72cd8994f",
+      "assets/vehicle-panels-Cq0yMyEH.js": "9fa268e4c450196f194608d6a77884d8d13b7737e3e8dacbe615c2f6de109203",
+      "assets/ribbon-izNsfmi7.js": "0ce18408e3eab41e1c9f7149e1e530616feee3405fe7f387e1b841ab02374e50",
+      "assets/vehicle-coachwork-DXv8TyFu.js": "25e2c6b3a8171b07f6cbb25a70193ffb72a53d97ea9ff39f8671da59776aee7c",
+      "assets/vehicle-media-95yjJkR9.js": "862121204b7f7331bd1b8a033d0aa274733c9a22244c996fc13a76435c99e8fe",
+      "assets/surface-light-C8qkDxog.js": "e71926108b478221db88b7bafef4dce16b4e15bc9d4fad2c134a9746395b8159",
+      "drive-lets-drive-ko.svg": "e4260292bfb70adb89aa695adb61475611aa56bc530c6829e196ad89f343b471",
+      "assets/textures-DU_3NCIn.js": "e959357e44244b05d1f1f8b13787241a4b00812cdf189997552d1d65a154e4b3",
+      "assets/index-CY2amMyY.js": "84d72ee0989ed018eb7797f7a81122e80aa93ce63003eacef73d4c10548c5af8",
+      "assets/vendor-three-D2fS4Ukt.js": "aa487e5afa7efc701a2304a323316589add610d80997ff3ea6dade56a2857c9d",
+      "assets/vendor-rapier-Bk9zrqjz.js": "bc3e488e3bbd06ab331ed72f95fef36cb950e4b34bcf7a4cf502c9d3c7a8f3ed",
+      "assets/venue-kit-CFd945Y2.js": "3aff1ed26ed3f78b4536fcd5641ee604243d67cb8e0cef9fd9c5c3f04cb8091f",
+      "assets/vehicle-decoder-kSFqFbo7.js": "c1316f8ebc1e687aea908b7eff87c014967c0b8196522849472d8709c542a981",
+      "assets/venue-media-DYlZaHWu.js": "2efdfc500b5c07e56613c54dd4c4871d13dc0b24e8ddb57dc50a6a0c99cd3391",
+      "assets/river-kit-hxL_MYek.js": "8580752ced45293d05c64c0f995473874115e4d7dba7b72b6d3dd358d4503e64",
+      "favicon.svg": "fa14411cd065b80c6fb364443e47b8bc2a5f389cc4005d4907cb9173bd8f6173",
+      "av/venues/river.glb": "dc9e90f8ad7330dcda550c8b65654874e509bf30a66ec0210b4fbfc50e44e21a",
+      "assets/market-VBaQmcAo.js": "df70b677422df9cb3e4724189bd082b0373f897b7ca8356fc4e2e101138d4524",
+      "av/venues/market.glb": "9539bd3339cfb351b0d9b89b88cbe8352249f83647399446dd44ecc13beae8ad",
+      "assets/vehicle-parts-DFh50dei.js": "641774bf9d9c8c65adfda65b99760d9f140230d21050f3dbf8e7430d9c6594e2",
+      "av/pilot/grain.ktx2": "ceb1df1c64743d52115b13316257ff43a315f95c9c599a02c6b12cd70e944436",
+      "av/pilot/finish.ktx2": "69b80c047e1fa0da39e8a3d27986c685334e21b1faa5a3f7647eff87aaff3903",
+      "av/cars/ff_compact.glb": "7b4c1c66c607750820a443fa6747f95fa1e8d704e2e55830c27e7e1f4f0cf482",
+      "assets/basis_transcoder-o4Hde_L7.js": "8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1",
+      "assets/basis_transcoder-VXdx5NbI.wasm": "6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a",
+      "fonts/figtree-latin-wght-normal.woff2": "4ba7d3d096695818fe0686be4f1e82c6b05134e18a22260336130335027462dd",
+      "assets/circuit-session-Dqxsh5aw.css": "2c989ab83e66bb4a285fd7f9134bba9544b1e2f98a7bb0d1a7ced328553f91a6",
+      "assets/circuit-DeyMoH-Y.css": "e16d04171ce06d0a45b6d4e2a86274bbd8a2ebac68b553b5d6f01986d7e569fb",
+      "assets/circuit-session-D4ICafEy.js": "3108fb52421d2527f52e9ccaba82fae88826af731f19f56ced00b286655a9a4a",
+      "assets/circuit-dYjQvTAu.js": "34c1e000b84f29b8fda0fa7d367caa0cc0cf8b36e9bfe897b2af7ee98e0d3e25",
+      "circuits/cars.webp": "a966746765bcff38a2453776d72c84e37e6ad2196a242919bb8a47b0abf101d6",
+      "circuits/sports.webp": "2b2664c8292b049cfe688d418c2eb27914d849e0a23a64099fbf9799447720e8",
+      "circuits/legends.webp": "bf19b159d055f07f9b077a83f0994436240e1208aa6d83f114d1aee08afa8dc5",
+      "av/ignition/r32.ogg": "c3f3d81d1636e60deaf57a6e42158383e4e4c8f52c74bbc79b27cad36dbb177c",
+      "circuits/south.json": "a856b095193d18458653726dabb4b2253bf5a0ca36632849e72e5868dd385f84",
+      "assets/eifel-BFwX4Bg1.js": "1fdefdfad48be7d48859112695d9a521d31e3788e0d094f24efe4c0dac230449",
+      "assets/haruna-mesh-BUkbrEsw.js": "73bba244a008c14c141a8392e5804687bef84138c0b1c5e4c6984c652e16f5e4",
+      "av/venues/ring.glb": "25e5ef83e14cd50e59fb755ea1eb1ec2a8ed85a7e0f19584433d3612f6a3c1f5",
+      "av/cars/r32.glb": "0606db6fb54c422eb232b4d53ee99ac99883f377829cf70f87a2f2734a27797a",
+      "assets/track-body-CP9q2DN7.js": "aed63107976e8dcfb1ef0a2ccc3c4904b7d7abc5f882cfa78751ac303170fa87",
+      "assets/opponent-model-DeibQyfV.js": "5a651b65f2b684987825327d8644014abc6b877033a3279a52be789d4c19a79c",
+      "av/cars/one.glb": "e062a4aecbf32d89aa199ff51daca9c64e8c11ac3caf08824d6fe37bf28a0b78",
+      "assets/pulse-processor-CSebIGmb.js": "77114d45f3676e05c5d2bd4fc691046d43ec8bb9e5ab7df073d9ff85bd432a82",
+      "av/cars/idr.glb": "23f4cc73f8615810186057e8f9906838a4e152be2862ba9e1aa8e07cee3c101d",
+      "av/cars/evo.glb": "2d8d2703e190bad7064394fd2162650e117401fdbdbcfef8db6a5a3350744c73",
+      "audio/circuit-shift.ogg": "cc2235107e06f6b139ff0f6533f87bb9c85591ba8f4c035d816bfd1afaa0b555",
+      "audio/circuit-impact.ogg": "8bcf3604b9b75330dd1fc21209b42a5492969f98241295b0734a2b3b183d1369",
+      "audio/circuit-tribune.ogg": "9f644bee669377eb97c0bdd0bf8eb027bd84123947525830fd3f69ee692e5670",
+      "audio/circuit-tyre.ogg": "8b33a6d88e34617eb8c372c2bbf35522658a8b5967fe9442d50485bb6ba1a37b",
+      "audio/circuit-wake.ogg": "45e73801836642692e74ee5d9223b1a3768639635d43d22e5c0a0b232e87c4a0",
+      "audio/circuit-kerb.ogg": "0482a2f8ec3693a0ab1e17c924cff1b777829664690e782557fc31dcc84fd12a",
+      "av/cars/gc8.glb": "4599e4f74f2fd23dbef9edf130e6d22a7675acfb3c30bfb29f4bb094bb6b6d87",
+      "av/cars/gt3.glb": "fbc13ad2736d11d83886fcf4060e78f3182c02f168a930aaec6dd39ea16d1437",
+      "av/cars/fr_grand.glb": "b766cfb8fc6c851b8f8cb2394d5b0996b0c446dc5ed1e75b72a1283be52e324b"
+    },
+    "cached": [],
+    "ranges": [
+      "av/ignition/r32.ogg bytes 0-21508/21509",
+      "av/ignition/r32.ogg bytes 0-21508/21509"
+    ]
+  },
+  "video": "c0db29053436177b878b662c4fb2b55c9a3965b73c10069a9cac949ae6ec3d9e",
+  "cuts": "c2cb9dd73f379125e74c60e86772327b3fb810c507bd7d1aaec583f919230570",
+  "marks": {
+    "choice": {
+      "roles": [
+        [
+          "3D 주행 화면",
+          null,
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "top": 0,
+            "right": 1440,
+            "bottom": 900,
+            "left": 0
+          }
+        ],
+        [
+          "Proto 919 Evolution",
+          "evo",
+          {
+            "x": 125.09375,
+            "y": 260.328125,
+            "width": 71.46875,
+            "height": 31.75,
+            "top": 260.328125,
+            "right": 196.5625,
+            "bottom": 292.078125,
+            "left": 125.09375
+          }
+        ],
+        [
+          "Civic Hatch (FF)",
+          "ff_compact",
+          {
+            "x": 125.09375,
+            "y": 312.6875,
+            "width": 71.46875,
+            "height": 31.75,
+            "top": 312.6875,
+            "right": 196.5625,
+            "bottom": 344.4375,
+            "left": 125.09375
+          }
+        ],
+        [
+          "Apex One Hybrid",
+          "one",
+          {
+            "x": 125.09375,
+            "y": 365.046875,
+            "width": 71.46875,
+            "height": 31.75,
+            "top": 365.046875,
+            "right": 196.5625,
+            "bottom": 396.796875,
+            "left": 125.09375
+          }
+        ],
+        [
+          "Volt ID-X",
+          "idr",
+          {
+            "x": 125.09375,
+            "y": 417.40625,
+            "width": 71.46875,
+            "height": 31.75,
+            "top": 417.40625,
+            "right": 196.5625,
+            "bottom": 449.15625,
+            "left": 125.09375
+          }
+        ],
+        [
+          "Impulse WR-6",
+          "gc8",
+          {
+            "x": 125.09375,
+            "y": 469.765625,
+            "width": 71.46875,
+            "height": 31.75,
+            "top": 469.765625,
+            "right": 196.5625,
+            "bottom": 501.515625,
+            "left": 125.09375
+          }
+        ],
+        [
+          "Flat Six GT3-R",
+          "gt3",
+          {
+            "x": 125.09375,
+            "y": 522.125,
+            "width": 71.46875,
+            "height": 31.75,
+            "top": 522.125,
+            "right": 196.5625,
+            "bottom": 553.875,
+            "left": 125.09375
+          }
+        ],
+        [
+          "Parkway GT (FR)",
+          "fr_grand",
+          {
+            "x": 125.09375,
+            "y": 574.484375,
+            "width": 71.46875,
+            "height": 31.75,
+            "top": 574.484375,
+            "right": 196.5625,
+            "bottom": 606.234375,
+            "left": 125.09375
+          }
+        ],
+        [
+          "Skycrest GT-32",
+          "r32",
+          {
+            "x": 125.09375,
+            "y": 626.84375,
+            "width": 71.46875,
+            "height": 31.75,
+            "top": 626.84375,
+            "right": 196.5625,
+            "bottom": 658.59375,
+            "left": 125.09375
+          }
+        ]
+      ],
+      "text": "주행 준비 중…\n← 메인 메뉴\n챔피언십 · 라이벌\n솔로\n배틀\n레이스\n전체 · 18\n일반 · 8\n스포츠 · 5\nLegends · 5\n01 GP-Strecke\n02 Nordschleife\n03 Südschleife\n출발 순서\n상대 차량 선택\nP1\nAI 1\nCivic Hatch (FF)\nCenter City Sedan (FF)\nBroad St Coupe (FR)\nParkway GT (FR)\nSchuylkill AWD\nFairmount Turbo (AWD)\nRittenhouse S (RR)\n911 Heritage (RR)\nFlat Six GT2-R\nFlat Six GT3-R\nVolt ID-X\nApex One Hybrid\nProto 919 Evolution\nImpulse WR-6\nLance Evo VI\nSkycrest GT-32\nThunder Apex 86\nNexis NA-1\nP2\nAI 2\nCivic Hatch (FF)\nCenter City Sedan (FF)\nBroad St Coupe (FR)\nParkway GT (FR)\nSchuylkill AWD\nFairmount Turbo (AWD)\nRittenhouse S (RR)\n911 Heritage (RR)\nFlat Six GT2-R\nFlat Six GT3-R\nVolt ID-X\nApex One Hybrid\nProto 919 Evolution\nImpulse WR-6\nLance Evo VI\nSkycrest GT-32\nThunder Apex 86\nNexis NA-1\nP3\nAI 3\nCivic Hatch (FF)\nCenter City Sedan (FF)\nBroad St Coupe (FR)\nParkway GT (FR)\nSchuylkill AWD\nFairmount Turbo (AWD)\nRittenhouse S (RR)\n911 Heritage (RR)\nFlat Six GT2-R\nFlat Six GT3-R\nVolt ID-X\nApex One Hybrid\nProto 919 Evolution\nImpulse WR-6\nLance Evo VI\nSkycrest GT-32\nThunder Apex 86\nNexis NA-1\nP4\nAI 4\nCivic Hatch (FF)\nCenter City Sedan (FF)\nBroad St Coupe (FR)\nParkway GT (FR)\nSchuylkill AWD\nFairmount Turbo (AWD)\nRittenhouse S (RR)\n911 Heritage (RR)\nFlat Six GT2-R\nFlat Six GT3-R\nVolt ID-X\nApex One Hybrid\nProto 919 Evolution\nImpulse WR-6\nLance Evo VI\nSkycrest GT-32\nThunder Apex 86\nNexis NA-1\nP5\nAI 5\nCivic Hatch (FF)\nCenter City Sedan (FF)\nBroad St Coupe (FR)\nParkway GT (FR)\nSchuylkill AWD\nFairmount Turbo (AWD)\nRittenhouse S (RR)\n911 Heritage (RR)\nFlat Six GT2-R\nFlat Six GT3-R\nVolt ID-X\nApex One Hybrid\nProto 919 Evolution\nImpulse WR-6\nLance Evo VI\nSkycrest GT-32\nThunder Apex 86\nNexis NA-1\nP6\nAI 6\nCivic Hatch (FF)\nCenter City Sedan (FF)\nBroad St Coupe (FR)\nParkway GT (FR)\nSchuylkill AWD\nFairmount Turbo (AWD)\nRittenhouse S (RR)\n911 Heritage (RR)\nFlat Six GT2-R\nFlat Six GT3-R\nVolt ID-X\nApex One Hybrid\nProto 919 Evolution\nImpulse WR-6\nLance Evo VI\nSkycrest GT-32\nThunder Apex 86\nNexis NA-1\nP7\nAI 7\nCivic Hatch (FF)\nCenter City Sedan (FF)\nBroad St Coupe (FR)\nParkway GT (FR)\nSchuylkill AWD\nFairmount Turbo (AWD)\nRittenhouse S (RR)\n911 Heritage (RR)\nFlat Six GT2-R\nFlat Six GT3-R\nVolt ID-X\nApex One Hybrid\nProto 919 Evolution\nImpulse WR-6\nLance Evo VI\nSkycrest GT-32\nThunder Apex 86\nNexis NA-1\nP8\n나\nSkycrest GT-32\n‹\n16 / 18\n›\n정지\n한 바퀴\n7.747 km\n고저차\n149 m\n주행 거리\n7.75 km\n© OpenStreetMap contributors · ODbL / © GeoBasis-DE / LVermGeoRP 2026\n지도\nK\n자유 편성\nSport · P8 / 8\n차량\nCivic Hatch (FF)\nCenter City Sedan (FF)\nBroad St Coupe (FR)\nParkway GT (FR)\nSchuylkill AWD\nFairmount Turbo (AWD)\nRittenhouse S (RR)\n911 Heritage (RR)\nFlat Six GT2-R\nFlat Six GT3-R\nVolt ID-X\nApex One Hybrid\nProto 919 Evolution\nImpulse WR-6\nLance Evo VI\nSkycrest GT-32\nThunder Apex 86\nNexis NA-1\n시간대\n아침\n낮\n노을\n심야\n랩 수 · 기본 2\n1\n2\n3\n4\n5\n참가 대수\n2\n4\n6\n8\nAI 난이도\nRookie\nClub\nPro\nExpert\n편성\n원메이크\n동급전\n자유 편성\n출발 방식\n정지 출발\n롤링 출발\n출발 위치\n선두\n중간\n후미\n무작위\n\n3초 뒤 출발합니다. 첫 통과부터 1랩입니다.\n배터리 보충 없이 검증한 상한은 5랩입니다.\n\n끄기\n간결\n자세히\n안전 주행\n스포츠\n한계 주행\n대회 음악\n끄기\n15%\n30%\n45%\n60%\n75%\n90%\n100%\n레이스 시작\nEnter / Start ❯❯",
+      "size": [
+        1440,
+        900,
+        1
+      ],
+      "height": [
+        900,
+        900
+      ],
+      "jpg": "c9703e112b5ac845aade8f4209a2549b58ad8ec0a4af89319dfad43b798b7526"
+    },
+    "driving": {
+      "roles": [
+        [
+          "3D 주행 화면",
+          null,
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "top": 0,
+            "right": 1440,
+            "bottom": 900,
+            "left": 0
+          }
+        ],
+        [
+          "진행 방향이 위인 코스 지도",
+          null,
+          {
+            "x": 27.625,
+            "y": 635.203125,
+            "width": 252,
+            "height": 177.59375,
+            "top": 635.203125,
+            "right": 279.625,
+            "bottom": 812.796875,
+            "left": 27.625
+          }
+        ],
+        [
+          "28 km/h · 기어 1",
+          null,
+          {
+            "x": 566.8125,
+            "y": 790.859375,
+            "width": 306.359375,
+            "height": 105.265625,
+            "top": 790.859375,
+            "right": 873.171875,
+            "bottom": 896.125,
+            "left": 566.8125
+          }
+        ]
+      ],
+      "text": "P8 / 8\nLAP 1/1\n0:01.392\n앞\n13.5 m\n뒤\n—\nM\nN\nV\nⅡ Esc\nStart / Ziel 110 m\n7.64 / 7.747 km\nK\n지도\n전방 150 m\n1\nkm/h\n28\n2925 RPM\n클린 도전 대기\nAWD · Sport",
+      "size": [
+        1440,
+        900,
+        1
+      ],
+      "height": [
+        900,
+        900
+      ],
+      "jpg": "30e006951794a38df07f0a393995660974dce018019c1254162a2afe8277156d"
+    },
+    "first": {
+      "roles": [
+        [
+          "3D 주행 화면",
+          null,
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "top": 0,
+            "right": 1440,
+            "bottom": 900,
+            "left": 0
+          }
+        ]
+      ],
+      "text": "한국어\nEnglish\n도심 주행\n필라델피아\nEnter\n서킷 주행\n뉘르부르크링\nC\n산길 주행\n하루나산\nH\n운전 연습\n자유 연습\n설정\n백업\n제작 정보\n트로피\n0/90\nB\nTab\n이동\nEnter\n선택",
+      "size": [
+        1440,
+        900,
+        1
+      ],
+      "height": [
+        900,
+        900
+      ],
+      "jpg": "499e1f7406b930c66d512c39f5fd0ddc9fdbb2e4a06ff2ec586826eda9eda817"
+    },
+    "grid": {
+      "roles": [
+        [
+          "3D 주행 화면",
+          null,
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "top": 0,
+            "right": 1440,
+            "bottom": 900,
+            "left": 0
+          }
+        ],
+        [
+          "진행 방향이 위인 코스 지도",
+          null,
+          {
+            "x": 27.625,
+            "y": 635.203125,
+            "width": 252,
+            "height": 177.59375,
+            "top": 635.203125,
+            "right": 279.625,
+            "bottom": 812.796875,
+            "left": 27.625
+          }
+        ],
+        [
+          "0 km/h · 기어 1",
+          null,
+          {
+            "x": 566.8125,
+            "y": 790.859375,
+            "width": 306.359375,
+            "height": 105.265625,
+            "top": 790.859375,
+            "right": 873.171875,
+            "bottom": 896.125,
+            "left": 566.8125
+          }
+        ]
+      ],
+      "text": "P8 / 8\nLAP 1/1\n0:00.000\n앞\n12.8 m\n뒤\n—\nM\nN\nV\nⅡ Esc\n3\nStart / Ziel 115 m\n7.63 / 7.747 km\nK\n지도\n전방 150 m\n1\nkm/h\n0\n850 RPM\n클린 도전 대기\nAWD · Sport",
+      "size": [
+        1440,
+        900,
+        1
+      ],
+      "height": [
+        900,
+        900
+      ],
+      "jpg": "f8479a02088bf6e1f3adfbb40b825479d57b8488808801f06e887e7c5f4eee8c"
+    },
+    "home": {
+      "roles": [
+        [
+          "3D 주행 화면",
+          null,
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "top": 0,
+            "right": 1440,
+            "bottom": 900,
+            "left": 0
+          }
+        ]
+      ],
+      "text": "한국어\nEnglish\n도심 주행\n필라델피아\nEnter\n서킷 주행\n뉘르부르크링\nC\n산길 주행\n하루나산\nH\n운전 연습\n자유 연습\n설정\n백업\n제작 정보\n트로피\n0/90\nB\nTab\n이동\nEnter\n선택",
+      "size": [
+        1440,
+        900,
+        1
+      ],
+      "height": [
+        900,
+        900
+      ],
+      "jpg": "c5e0243b8a571b6b81a4150d89136f63d82c9bb857fcd839469861ffb8dc6175"
+    },
+    "pause": {
+      "roles": [
+        [
+          "3D 주행 화면",
+          null,
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "top": 0,
+            "right": 1440,
+            "bottom": 900,
+            "left": 0
+          }
+        ],
+        [
+          "34 km/h · 기어 1",
+          null,
+          {
+            "x": 566.8125,
+            "y": 790.859375,
+            "width": 306.359375,
+            "height": 105.265625,
+            "top": 790.859375,
+            "right": 873.171875,
+            "bottom": 896.125,
+            "left": 566.8125
+          }
+        ]
+      ],
+      "text": "P8 / 8\nLAP 1/1\n0:01.675\n앞\n13.5 m\n뒤\n—\nM\nN\nV\nⅡ Esc\n1\nkm/h\n34\n3692 RPM\n클린 도전 대기\nAWD · Sport\n레이스 · 8 대 · 1 LAP\n일시정지\n\nR 또는 패드 Y로 복구하면 실격됩니다.\n\n대회 음악\n끄기\n15%\n30%\n45%\n60%\n75%\n90%\n100%\n계속 주행\nEsc\n레이스 재시작\n기권",
+      "size": [
+        1440,
+        900,
+        1
+      ],
+      "height": [
+        900,
+        900
+      ],
+      "jpg": "a90330f0f4a23fa380b6c132d299433c716a25d511493a0fd33ba5b980415274"
+    },
+    "result": {
+      "roles": [
+        [
+          "3D 주행 화면",
+          null,
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "top": 0,
+            "right": 1440,
+            "bottom": 900,
+            "left": 0
+          }
+        ],
+        [
+          "진행 방향이 위인 코스 지도",
+          null,
+          {
+            "x": 27.625,
+            "y": 635.203125,
+            "width": 252,
+            "height": 177.59375,
+            "top": 635.203125,
+            "right": 279.625,
+            "bottom": 812.796875,
+            "left": 27.625
+          }
+        ],
+        [
+          "34 km/h · 기어 1",
+          null,
+          {
+            "x": 566.8125,
+            "y": 790.859375,
+            "width": 306.359375,
+            "height": 105.265625,
+            "top": 790.859375,
+            "right": 873.171875,
+            "bottom": 896.125,
+            "left": 566.8125
+          }
+        ]
+      ],
+      "text": "레이스 · 8 대 · 1 LAP · 기권\n미완주\n순위\t참가자\t랩\t기록\n–\tAI 1 · Proto 919 Evolution\t0\t계산 중\n–\tAI 2 · Civic Hatch (FF)\t0\t계산 중\n–\tAI 3 · Apex One Hybrid\t0\t계산 중\n–\tAI 4 · Volt ID-X\t0\t계산 중\n–\tAI 5 · Impulse WR-6\t0\t계산 중\n–\tAI 6 · Flat Six GT3-R\t0\t계산 중\n–\tAI 7 · Parkway GT (FR)\t0\t계산 중\n–\t나 · Skycrest GT-32\t0\t미완주\n다시 대결\nR\n서킷 선택으로 Esc",
+      "size": [
+        1440,
+        900,
+        1
+      ],
+      "height": [
+        900,
+        900
+      ],
+      "jpg": "0d1c6670f1786be98276fd539016b9e94578f8940c41cad2d6221f239ebbd5d8"
+    },
+    "return": {
+      "roles": [
+        [
+          "3D 주행 화면",
+          null,
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "top": 0,
+            "right": 1440,
+            "bottom": 900,
+            "left": 0
+          }
+        ],
+        [
+          "Proto 919 Evolution",
+          "evo",
+          {
+            "x": 125.09375,
+            "y": 260.328125,
+            "width": 71.46875,
+            "height": 31.75,
+            "top": 260.328125,
+            "right": 196.5625,
+            "bottom": 292.078125,
+            "left": 125.09375
+          }
+        ],
+        [
+          "Civic Hatch (FF)",
+          "ff_compact",
+          {
+            "x": 125.09375,
+            "y": 312.6875,
+            "width": 71.46875,
+            "height": 31.75,
+            "top": 312.6875,
+            "right": 196.5625,
+            "bottom": 344.4375,
+            "left": 125.09375
+          }
+        ],
+        [
+          "Apex One Hybrid",
+          "one",
+          {
+            "x": 125.09375,
+            "y": 365.046875,
+            "width": 71.46875,
+            "height": 31.75,
+            "top": 365.046875,
+            "right": 196.5625,
+            "bottom": 396.796875,
+            "left": 125.09375
+          }
+        ],
+        [
+          "Volt ID-X",
+          "idr",
+          {
+            "x": 125.09375,
+            "y": 417.40625,
+            "width": 71.46875,
+            "height": 31.75,
+            "top": 417.40625,
+            "right": 196.5625,
+            "bottom": 449.15625,
+            "left": 125.09375
+          }
+        ],
+        [
+          "Impulse WR-6",
+          "gc8",
+          {
+            "x": 125.09375,
+            "y": 469.765625,
+            "width": 71.46875,
+            "height": 31.75,
+            "top": 469.765625,
+            "right": 196.5625,
+            "bottom": 501.515625,
+            "left": 125.09375
+          }
+        ],
+        [
+          "Flat Six GT3-R",
+          "gt3",
+          {
+            "x": 125.09375,
+            "y": 522.125,
+            "width": 71.46875,
+            "height": 31.75,
+            "top": 522.125,
+            "right": 196.5625,
+            "bottom": 553.875,
+            "left": 125.09375
+          }
+        ],
+        [
+          "Parkway GT (FR)",
+          "fr_grand",
+          {
+            "x": 125.09375,
+            "y": 574.484375,
+            "width": 71.46875,
+            "height": 31.75,
+            "top": 574.484375,
+            "right": 196.5625,
+            "bottom": 606.234375,
+            "left": 125.09375
+          }
+        ],
+        [
+          "Skycrest GT-32",
+          "r32",
+          {
+            "x": 125.09375,
+            "y": 626.84375,
+            "width": 71.46875,
+            "height": 31.75,
+            "top": 626.84375,
+            "right": 196.5625,
+            "bottom": 658.59375,
+            "left": 125.09375
+          }
+        ]
+      ],
+      "text": "주행 준비 중…\n← 메인 메뉴\n챔피언십 · 라이벌\n솔로\n배틀\n레이스\n전체 · 18\n일반 · 8\n스포츠 · 5\nLegends · 5\n01 GP-Strecke\n02 Nordschleife\n03 Südschleife\n출발 순서\n상대 차량 선택\nP1\nAI 1\nCivic Hatch (FF)\nCenter City Sedan (FF)\nBroad St Coupe (FR)\nParkway GT (FR)\nSchuylkill AWD\nFairmount Turbo (AWD)\nRittenhouse S (RR)\n911 Heritage (RR)\nFlat Six GT2-R\nFlat Six GT3-R\nVolt ID-X\nApex One Hybrid\nProto 919 Evolution\nImpulse WR-6\nLance Evo VI\nSkycrest GT-32\nThunder Apex 86\nNexis NA-1\nP2\nAI 2\nCivic Hatch (FF)\nCenter City Sedan (FF)\nBroad St Coupe (FR)\nParkway GT (FR)\nSchuylkill AWD\nFairmount Turbo (AWD)\nRittenhouse S (RR)\n911 Heritage (RR)\nFlat Six GT2-R\nFlat Six GT3-R\nVolt ID-X\nApex One Hybrid\nProto 919 Evolution\nImpulse WR-6\nLance Evo VI\nSkycrest GT-32\nThunder Apex 86\nNexis NA-1\nP3\nAI 3\nCivic Hatch (FF)\nCenter City Sedan (FF)\nBroad St Coupe (FR)\nParkway GT (FR)\nSchuylkill AWD\nFairmount Turbo (AWD)\nRittenhouse S (RR)\n911 Heritage (RR)\nFlat Six GT2-R\nFlat Six GT3-R\nVolt ID-X\nApex One Hybrid\nProto 919 Evolution\nImpulse WR-6\nLance Evo VI\nSkycrest GT-32\nThunder Apex 86\nNexis NA-1\nP4\nAI 4\nCivic Hatch (FF)\nCenter City Sedan (FF)\nBroad St Coupe (FR)\nParkway GT (FR)\nSchuylkill AWD\nFairmount Turbo (AWD)\nRittenhouse S (RR)\n911 Heritage (RR)\nFlat Six GT2-R\nFlat Six GT3-R\nVolt ID-X\nApex One Hybrid\nProto 919 Evolution\nImpulse WR-6\nLance Evo VI\nSkycrest GT-32\nThunder Apex 86\nNexis NA-1\nP5\nAI 5\nCivic Hatch (FF)\nCenter City Sedan (FF)\nBroad St Coupe (FR)\nParkway GT (FR)\nSchuylkill AWD\nFairmount Turbo (AWD)\nRittenhouse S (RR)\n911 Heritage (RR)\nFlat Six GT2-R\nFlat Six GT3-R\nVolt ID-X\nApex One Hybrid\nProto 919 Evolution\nImpulse WR-6\nLance Evo VI\nSkycrest GT-32\nThunder Apex 86\nNexis NA-1\nP6\nAI 6\nCivic Hatch (FF)\nCenter City Sedan (FF)\nBroad St Coupe (FR)\nParkway GT (FR)\nSchuylkill AWD\nFairmount Turbo (AWD)\nRittenhouse S (RR)\n911 Heritage (RR)\nFlat Six GT2-R\nFlat Six GT3-R\nVolt ID-X\nApex One Hybrid\nProto 919 Evolution\nImpulse WR-6\nLance Evo VI\nSkycrest GT-32\nThunder Apex 86\nNexis NA-1\nP7\nAI 7\nCivic Hatch (FF)\nCenter City Sedan (FF)\nBroad St Coupe (FR)\nParkway GT (FR)\nSchuylkill AWD\nFairmount Turbo (AWD)\nRittenhouse S (RR)\n911 Heritage (RR)\nFlat Six GT2-R\nFlat Six GT3-R\nVolt ID-X\nApex One Hybrid\nProto 919 Evolution\nImpulse WR-6\nLance Evo VI\nSkycrest GT-32\nThunder Apex 86\nNexis NA-1\nP8\n나\nSkycrest GT-32\n‹\n16 / 18\n›\n시동음\n한 바퀴\n7.747 km\n고저차\n149 m\n주행 거리\n7.75 km\n© OpenStreetMap contributors · ODbL / © GeoBasis-DE / LVermGeoRP 2026\n지도\nK\n자유 편성\nSport · P8 / 8\n차량\nCivic Hatch (FF)\nCenter City Sedan (FF)\nBroad St Coupe (FR)\nParkway GT (FR)\nSchuylkill AWD\nFairmount Turbo (AWD)\nRittenhouse S (RR)\n911 Heritage (RR)\nFlat Six GT2-R\nFlat Six GT3-R\nVolt ID-X\nApex One Hybrid\nProto 919 Evolution\nImpulse WR-6\nLance Evo VI\nSkycrest GT-32\nThunder Apex 86\nNexis NA-1\n시간대\n아침\n낮\n노을\n심야\n랩 수 · 기본 2\n1\n2\n3\n4\n5\n참가 대수\n2\n4\n6\n8\nAI 난이도\nRookie\nClub\nPro\nExpert\n편성\n원메이크\n동급전\n자유 편성\n출발 방식\n정지 출발\n롤링 출발\n출발 위치\n선두\n중간\n후미\n무작위\n\n3초 뒤 출발합니다. 첫 통과부터 1랩입니다.\n배터리 보충 없이 검증한 상한은 5랩입니다.\n\n끄기\n간결\n자세히\n안전 주행\n스포츠\n한계 주행\n대회 음악\n끄기\n15%\n30%\n45%\n60%\n75%\n90%\n100%\n레이스 시작\nEnter / Start ❯❯",
+      "size": [
+        1440,
+        900,
+        1
+      ],
+      "height": [
+        900,
+        900
+      ],
+      "jpg": "a6c73251fd3d6bba82ef0114d57cdf9f8c20f1b828593ebe6cb68cfe7797bd3e"
+    }
+  }
+}
