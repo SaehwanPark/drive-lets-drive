@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>차량 판정표 · 운전하자운전</title>
+    <style>
+      /* sheet */
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><span class="stripe"></span> DRIVE <i>/</i> LAB</div>
+      <strong>차량 판정표</strong>
+      <button id="mask" aria-pressed="false">이름 가리기</button>
+      <button id="summary">혼동표</button>
+    </header>
+    <main>
+      <nav class="tools" aria-label="표본 선택">
+        <label>대상<select id="primary"></select></label>
+        <label>비교<select id="peer"></select></label>
+        <div class="switch" role="group" aria-label="비교할 매체">
+          <button data-mode="visual">외형</button>
+          <button data-mode="paired">함께</button>
+          <button data-mode="sound">음향</button>
+        </div>
+        <button id="reverse">⇄　순서 전환</button>
+      </nav>
+      <section id="results">
+        <div id="headline">
+          <span id="counter"></span>
+          <h1 id="title"></h1>
+          <span id="match"></span>
+          <button id="previous" aria-label="이전 표본">←</button>
+          <button id="next" aria-label="다음 표본">→</button>
+          <button id="miss">다음 오답</button>
+        </div>
+        <div id="cards"></div>
+        <div id="status" role="status"></div>
+        <div id="steps" role="group" aria-label="조건"></div>
+        <footer>
+          <span id="explain">자동 판정 · 외형과 소리는 따로 잠근 표본입니다.</span>
+          <a href="verdicts.json">판정 원본</a>
+        </footer>
+      </section>
+      <section id="grid" hidden aria-label="차종별 혼동표"></section>
+    </main>
+    <script type="application/json" id="album">
+      <!-- sheet -->
+    </script>
+    <script type="module">
+      /* viewer */
+    </script>
+  </body>
+</html>

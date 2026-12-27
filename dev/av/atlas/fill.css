@@ -1,0 +1,36 @@
+/* Full-width rear studies, with one marker over the active car. */
+.track .photo img {
+  object-fit: cover;
+  object-position: center 80%;
+}
+.track .photo {
+  height: clamp(240px, 36vh, 420px);
+}
+#cards article {
+  position: relative;
+  background: #09131c;
+  outline: 1px solid #354d62;
+}
+#cards h2 {
+  font-size: 18px;
+  height: 54px;
+}
+#cards article:has([aria-pressed='true']) .photo::after {
+  position: absolute;
+  top: 54px;
+  left: 49%;
+  content: '';
+  width: 0;
+  height: 0;
+  border: 20px solid transparent;
+  border-top: 24px solid var(--accent);
+}
+#steps button[class='risk'] {
+  border-top: 3px solid var(--hot);
+}
+#steps {
+  gap: 1px;
+}
+#steps button {
+  border-radius: 0;
+}

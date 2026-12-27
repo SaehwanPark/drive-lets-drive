@@ -1,0 +1,24 @@
+/* Preserve both road edges. Track shots alone use a dark surround. */
+.track .photo img {
+  background: #060c13;
+}
+.track .photo,
+.track .photo img {
+  height: clamp(240px, 40vh, 440px);
+}
+#cards article:has([aria-pressed='true']) h2 {
+  background: #24443d;
+}
+#steps button:nth-child(even) {
+  margin-right: 4px;
+}
+#steps button:nth-child(odd) {
+  border-radius: 8px 3px 3px 8px;
+}
+#steps button:nth-child(even) {
+  border-radius: 3px 8px 8px 3px;
+}
+#steps button:nth-child(11),
+#steps button:nth-child(15) {
+  border-left: 3px solid var(--soft);
+}
