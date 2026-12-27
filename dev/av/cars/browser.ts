@@ -45,10 +45,11 @@ export async function game(
   at = 0,
   night = false,
   broken = false,
+  live = true,
 ): Promise<JSHandle<Awaited<ReturnType<typeof road>>>> {
   return page.evaluateHandle(
-    async ({ src, id, at, night, broken }): ReturnType<typeof road> =>
-      (await import(src)).road(id, '', true, at, night, broken),
-    { src: '/dev/av/cars/road.ts', id, at, night, broken },
+    async ({ src, id, at, night, broken, live }): ReturnType<typeof road> =>
+      (await import(src)).road(id, '', live, at, night, broken),
+    { src: '/dev/av/cars/road.ts', id, at, night, broken, live },
   );
 }

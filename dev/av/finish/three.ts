@@ -16,13 +16,17 @@ const draws = [
   ...[-1, 1].map((s) => [(s * randomInt(5, 20)) / 1000, randomInt(20, 151) / 1000]),
 ] as [number, number][];
 const key: Record<string, unknown> = {};
+const trio = process.argv.includes('--sedans')
+  ? (['gc8', 'awd_rally', 'evo6'] as const)
+  : (['r32', 'nsx', 'fr_coupe'] as const);
 await session('coupe-family', async (open) => {
-  for (const id of ['r32', 'nsx', 'fr_coupe'] as const) {
+  for (const id of trio) {
+    const model = modelFor(id);
     const p = await open();
     const l = await p.evaluateHandle(
       async ({ src, id, file }): ReturnType<typeof studio> =>
         (await import(src)).studio(id, file, false),
-      { src: '/dev/av/cars/studio.ts', id, file: '/' + modelFor(id)!.shell.path },
+      { src: '/dev/av/cars/studio.ts', id, file: model ? '/' + model.shell.path : '' },
     );
     for (const [i, angle] of draws.entries()) {
       const token = randomBytes(12).toString('hex');

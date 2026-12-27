@@ -1,3 +1,4 @@
+import { hasInstallation } from '../motor/anchors';
 import type { Track } from '../../shared/circuit/track';
 import type { DriveView } from '../../shared/drive-view';
 import type { NpcRenderBuffer } from '../../shared/phase2-types';
@@ -12,7 +13,7 @@ export function passLevel(
   v: Readonly<Pick<VehicleSnapshot, 'mountain' | 'engineLoad' | 'brakingLightsOn'>> | undefined,
   other: boolean,
 ) {
-  if (!v || (v.mountain?.id !== 'r32' && v.mountain?.id !== 'nsx')) return 1;
+  if (!v || !hasInstallation(v.mountain)) return 1;
   if (v.brakingLightsOn) return other ? 1.25 : 1.146;
   return 1 + Math.max(0, Math.min(1, v.engineLoad)) * (other ? 0.14 : 0.108);
 }

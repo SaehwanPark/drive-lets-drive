@@ -14,6 +14,14 @@ shape = json.loads((here.parent / 'identity/shapes.json').read_text())
 standards = {s: [shape[s][1], shape[s][2], size[s][1]] for s in ('r32', 'nsx')}
 # Original 1.84.1 design, with no claim about an S15's physical dimensions.
 standards['fr_coupe'] = [2700, 1620, None]
+if '--sedans' in sys.argv:
+  # Compare the still-shipping Fairmount rig with the two JDM four-door
+  # benchmarks. Its 1.84.1 wheelbase is 1340 + 1300, half-track is 820 mm.
+  standards = {s: [shape[s][1], shape[s][2], size[s][1]] for s in ('gc8', 'evo6')}
+  standards['awd_rally'] = [2640, 1640, None]
+mode = next((m for m in ('angle', 'norm') if '--' + m in sys.argv), None)
+if mode:
+  program = here / 'orthogonal.py'
 ids, sources = list(standards), list(root.glob('*.png'))
 assert len(sources) == 18
 rng = SystemRandom()
@@ -25,7 +33,9 @@ def ballot(ids, sources):
   payload = [[standards[i] for i in ids], [b64encode(f.read_bytes()).decode('ascii') for f in sources]]
   with TemporaryDirectory() as empty:
     raw = subprocess.check_output(
-      [sys.executable, '-I', str(program)], input=json.dumps(payload).encode(), cwd=empty
+      [sys.executable, '-I', '-B', str(program)] + ([mode] if mode else []),
+      input=json.dumps(payload).encode(),
+      cwd=empty,
     )
   predictions = {}
   for file, (index, measure, rank) in zip(sources, json.loads(raw), strict=True):
@@ -46,10 +56,12 @@ def ballot(ids, sources):
 
 responses = ballot(ids, sources)
 assert responses == ballot(ids[::-1], sources[::-1])
-ledger = root / 'answers.json'
+ledger = root / ((mode or 'answers') + '.json')
 locked = dict(
   replies=responses, detector=hashlib.sha256(program.read_bytes()).hexdigest(), reference=standards
 )
+if mode:
+  locked.update(mode=mode, feet=hashlib.sha256((here / 'axles.py').read_bytes()).hexdigest())
 if ledger.exists():
   assert json.loads(ledger.read_text()) == locked
 else:

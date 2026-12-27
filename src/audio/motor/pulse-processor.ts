@@ -1,3 +1,4 @@
+import { Boxer } from './boxer';
 import { Modes } from './six';
 import { Combustion } from './combustion';
 
@@ -18,13 +19,19 @@ class PulseProcessor extends AudioWorkletProcessor {
     ];
   }
   private readonly motor;
-  private readonly six;
+  private readonly pair;
   private active = true;
-  constructor(options: { processorOptions: { cylinders: number; mid?: boolean } }) {
+  constructor(options: {
+    processorOptions: { cylinders: number; mid?: boolean; engine?: string };
+  }) {
     super();
     const { mid, cylinders } = options.processorOptions;
     if (mid === undefined) this.motor = new Combustion(sampleRate, cylinders);
-    else this.six = new Modes(sampleRate, mid);
+    else
+      this.pair =
+        options.processorOptions.engine === 'boxer4'
+          ? new Boxer(sampleRate)
+          : new Modes(sampleRate, mid);
     this.port.onmessage = () => {
       this.active = false;
     };
@@ -38,14 +45,14 @@ class PulseProcessor extends AudioWorkletProcessor {
     const dst = outputs[0]![0]!;
     const rpm = params.rpm![0]!,
       load = params.load![0]!;
-    if (this.six) {
+    if (this.pair) {
       const tail = outputs[0]![1]!;
       const charge = params.charge![0]!,
         relief = params.relief![0]!;
       for (let i = 0; i < dst.length; i++) {
-        this.six.sample(rpm, load, charge, relief);
-        dst[i] = this.six.engine;
-        tail[i] = this.six.exhaust;
+        this.pair.sample(rpm, load, charge, relief);
+        dst[i] = this.pair.engine;
+        tail[i] = this.pair.exhaust;
       }
     } else for (let i = 0; i < dst.length; i++) dst[i] = this.motor!.sample(rpm, load);
     return true;

@@ -52,7 +52,7 @@ def fixed(path):
 def process(root, stage, variant):
   folder = root / stage / variant
   stats = {}
-  for car in ['r32', 'nsx']:
+  for car in [os.environ['DRIVE_AUDIO_CAR']] if 'DRIVE_AUDIO_CAR' in os.environ else ['r32','nsx']:
     info = json.loads((root / 'base' / f'{car}.json').read_text())
     first = info['shifts'][0]
     start = first * 400 - rate
@@ -78,7 +78,9 @@ def process(root, stage, variant):
 def listen(folder, names):
   order = json.loads((folder / 'comparison.json').read_text())
   table = []
-  for idx, (car, case) in enumerate([('r32', 'shift'), ('r32' if os.getenv('DRIVE_SAME_CAR') else 'nsx', 'pedal')]):
+  focus=os.getenv('DRIVE_AUDIO_CAR')
+  pair=focus or ('r32' if os.getenv('DRIVE_SAME_CAR') else 'nsx')
+  for idx,(car,case) in enumerate([(focus or 'r32','shift'),(pair,'pedal')]):
     for side in ['xy', 'yx']:
       parts = []
       for i in order[idx][side]:

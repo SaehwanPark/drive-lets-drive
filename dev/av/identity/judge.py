@@ -68,7 +68,7 @@ def plates(src, label, cases):
   return samples, cut
 
 
-def method(spacing, line=False, horizon=False):
+def method(spacing, line=False, horizon=False, calibrated=None):
   detector = (HERE / 'search.py').read_bytes() + (HERE / 'lenses.py').read_bytes()
   references = (BLIND / 'standards.json').read_bytes() + (HERE / 'shapes.json').read_bytes()
   if spacing:
@@ -78,10 +78,15 @@ def method(spacing, line=False, horizon=False):
     detector += (HERE / 'photometry.py').read_bytes() + b'horizontal'
   if horizon:
     detector += (HERE / 'spacing.py').read_bytes() + b'horizon'
+  if calibrated:
+    require(horizon and calibrated in ('stand', 'bead', 'span', 'tilt'), 'calibration protocol')
+    detector += (HERE / 'stand.py').read_bytes() + calibrated.encode()
+    if calibrated in ('span', 'tilt'):
+      detector += (HERE / 'parallax.py').read_bytes()
   return dict(algorithm=digest(detector), standard=digest(references))
 
 
-def decide(images, spacing=False, line=False, horizon=False):
+def decide(images, spacing=False, line=False, horizon=False, calibrated=None):
   sizes = json.loads((BLIND / 'standards.json').read_bytes())
   shapes = json.loads((HERE / 'shapes.json').read_bytes())
   require(shapes.keys() == sizes.keys() and len(sizes) == 18, 'standards')
@@ -100,6 +105,9 @@ def decide(images, spacing=False, line=False, horizon=False):
   if horizon:
     require(line, 'missing paired lamp search')
     program = [str(HERE / 'spacing.py'), 'horizon']
+  if calibrated:
+    require(horizon and calibrated in ('stand', 'bead', 'span', 'tilt'), 'calibration')
+    program = [str(HERE / ('parallax.py' if calibrated in ('span', 'tilt') else 'stand.py')), calibrated]
   source = list(images)
   RNG.shuffle(source)
 
@@ -142,7 +150,8 @@ def verify(root):
   require(type(line) is bool, 'exposure method flag')
   horizon = report.get('horizon', False)
   require(type(horizon) is bool, 'recheck flag')
-  for name, d in method(spacing, line, horizon).items():
+  calibrated = report.get('calibrated')
+  for name, d in method(spacing, line, horizon, calibrated).items():
     require(report[name] == d, 'different ' + name)
   ghosts = []
   for file, entry in register.items():
@@ -162,7 +171,7 @@ def verify(root):
     else (root / 'questions' / f).read_bytes()
     for f in register
   }
-  results = decide(images, spacing, line, horizon)
+  results = decide(images, spacing, line, horizon, calibrated)
   old = json.loads(gzip.decompress((root / 'ratings.json.gz').read_bytes()))
   require(results == old, 'changed ranking or order')
   answers = json.loads((root / 'private/locked.json').read_bytes())['answers']
@@ -207,7 +216,7 @@ def main(folder):
   # A new random token does not make a repeated view independent.
   excluded = set()
   for earlier in sys.argv[2:]:
-    if earlier in ('--spacing', '--line', '--horizon'):
+    if earlier in ('--spacing', '--line', '--horizon', '--stand', '--bead', '--span', '--tilt'):
       continue
     old = json.loads((Path(earlier) / 'private/register.json').read_bytes())
     excluded.update(item['sha256'] for item in old['register'].values())
@@ -219,10 +228,11 @@ def main(folder):
   for f, image in images.items():
     if digest(image) != register[f]['sha256']:
       (root / 'private' / Path(f).name).write_bytes(image)
-  horizon = '--horizon' in sys.argv
+  calibrated = next((name for name in ('stand', 'bead', 'span', 'tilt') if '--' + name in sys.argv), None)
+  horizon = bool(calibrated) or '--horizon' in sys.argv
   line = horizon or '--line' in sys.argv
   spacing = line or '--spacing' in sys.argv
-  result = decide(images, spacing, line, horizon)
+  result = decide(images, spacing, line, horizon, calibrated)
   lock = freeze(
     root, receipt, {f: dict(choice=answer['choice'], free=None) for f, answer in result.items()}
   )
@@ -237,7 +247,8 @@ def main(folder):
     spacing=spacing,
     line=line,
     horizon=horizon,
-    **method(spacing, line, horizon),
+    calibrated=calibrated,
+    **method(spacing, line, horizon, calibrated),
   )
   (root / 'ratings.json.gz').write_bytes(gzip.compress(canonical(result), mtime=0))
   (root / 'verdict.json').write_bytes(canonical(verdict))

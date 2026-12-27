@@ -1,4 +1,9 @@
 {
+  "gc8": {
+    "path": "av/cars/gc8.glb",
+    "bytes": 3864584,
+    "sha256": "4599e4f74f2fd23dbef9edf130e6d22a7675acfb3c30bfb29f4bb094bb6b6d87"
+  },
   "nsx": {
     "path": "av/cars/nsx.glb",
     "bytes": 2985628,

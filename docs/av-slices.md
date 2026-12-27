@@ -208,8 +208,8 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 - 가정 A — 창틀과 전면 함몰이 가장 강하다.
 - 가정 B — 펜더와 보닛·엔진 맥동이 가장 강하다.
-- [ ] V·S 통과. 파란색과 금색 휠을 제거해도 GC8로 식별한다. Fairmount와 에보 VI를 함께 비교한다.
-- [ ] [독립 설계·구현](av-direction.md#ab), [두 작품과 실제 화면 비교](av-direction.md#visual), [동작과 복구](av-direction.md#checks)를 기록한다.
+- [x] V·S 통과. 파란색과 금색 휠을 제거해도 GC8로 식별한다. Fairmount와 에보 VI를 함께 비교한다.
+- [x] [독립 설계·구현](av-direction.md#ab), [두 작품과 실제 화면 비교](av-direction.md#visual), [동작과 복구](av-direction.md#checks)를 기록한다.
 
 <a id="s69b"></a>
 

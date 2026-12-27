@@ -1,3 +1,4 @@
+import { flows } from './flows';
 import type { MotorControls, CombustionVoice } from './controls';
 import type { MountainSpec } from '../../shared/types';
 
@@ -9,15 +10,17 @@ function voice(ctx: BaseAudioContext, into: AudioNode, spec: MountainSpec, part:
   const count = spec.cylinders;
   const center = [0.85, 2.4, 6.8, 0.55][part]!;
   const width = [3.1, 3.8, 6, 2.1][part]!;
-  for (let order = 1; order < re.length; order++) {
-    const spread = (order / count - center) / width;
-    const magnitude =
-      Math.exp(-spread * spread) *
-      (order % count === 0 ? 1 : order % (count / 2) === 0 ? 0.32 : 0.09);
-    const phase = order * (0.81 + part * 0.47) + Math.sin(order * 3.55);
-    im[order] = Math.sin(phase) * magnitude;
-    re[order] = Math.cos(phase) * magnitude;
-  }
+  if (spec.engine === 'boxer4') flows(re, im, part);
+  else
+    for (let order = 1; order < re.length; order++) {
+      const spread = (order / count - center) / width;
+      const magnitude =
+        Math.exp(-spread * spread) *
+        (order % count === 0 ? 1 : order % (count / 2) === 0 ? 0.32 : 0.09);
+      const phase = order * (0.81 + part * 0.47) + Math.sin(order * 3.55);
+      im[order] = Math.sin(phase) * magnitude;
+      re[order] = Math.cos(phase) * magnitude;
+    }
   const source = ctx.createOscillator();
   source.setPeriodicWave(ctx.createPeriodicWave(re, im));
   const filter = ctx.createBiquadFilter();

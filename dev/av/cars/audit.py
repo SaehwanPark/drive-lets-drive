@@ -98,11 +98,18 @@ def save(root, src, car, winner):
         f.suffix == '.jpg' and not f.name.startswith('comparison') and not f.name.endswith('.preview.jpg')
       ):
         take(f.relative_to(src))
-  for folder in ('dev', 'trial', 'control', 'updated'):
+  for folder in ('sketch', 'dev', 'trial', 'control', 'updated'):
     origin = src / folder / 'blind'
     if origin.exists():
       for f in ('verdict.json', 'private/register.json', 'private/locked.json', 'ratings.json.gz'):
         take(Path(folder) / 'blind' / f)
+  for name in ('trio','faults','hold1/blind','hold2/blind'):
+    if (src/name).is_dir():
+      copytree(src/name,root/name,dirs_exist_ok=True)
+  for name in ('metrology','projection'):
+    for f in (src/name).glob('*'):
+      if (f.suffix=='.jpg' and not f.name.startswith('comparison')) or f.suffix=='.gz':
+        take(f.relative_to(src))
   copytree(src / 'valid/blind', root / 'blind', dirs_exist_ok=True)
   report = Model(Path('assets/normalized/av/cars') / (car + '.glb'), True).report
   model = read(Path('src/shared/car-models.json'))[car]
@@ -169,6 +176,9 @@ def check(root):
     abs(v['touch']) < 0.001 and not v['conflicts'] for v in fit['cases']
   )
   assert read(best[0].parent / 'shots.json.gz')['source'] == meta['normalized']['sha256']
+  if car not in ('r32','nsx'):
+    assert abs(fit['size'][2] - contract['height'])<.001
+    assert abs(fit['size'][0] - 2*contract['halfLength'])<.001
   if car == 'nsx':
     assert abs(fit['size'][2] - contract['height']) < 0.001
     for i, wheel in enumerate(contract['wheels']):

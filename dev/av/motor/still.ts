@@ -4,10 +4,11 @@ import { join } from 'node:path';
 import { boards } from '../boards';
 
 const [root, stage, ...names] = process.argv.slice(2) as [string, string, ...string[]];
+const focus = process.env.DRIVE_AUDIO_CAR;
 const browser = await chromium.launch({ channel: 'chrome' });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 try {
-  for (const id of ['r32', 'nsx']) {
+  for (const id of focus ? [focus] : ['r32', 'nsx']) {
     const { trace, at } = JSON.parse(readFileSync(join(root, 'base', id + '.json'), 'utf8'));
     for (const name of names) {
       const out = join(root, stage, name);
@@ -63,12 +64,20 @@ if (names.length === 2)
   await boards(join(root, stage, 'comparison'), [
     {
       refs: [0, 3],
-      samples: names.map((n) => join(root, stage, n, 'r321.jpg')) as [string, string],
+      samples: names.map((n) => join(root, stage, n, (focus ?? 'r32') + '1.jpg')) as [
+        string,
+        string,
+      ],
     },
     {
       refs: [1, 6],
       samples: names.map((n) =>
-        join(root, stage, n, process.env.DRIVE_SAME_CAR ? 'r324.jpg' : 'nsx4.jpg'),
+        join(
+          root,
+          stage,
+          n,
+          focus ? focus + '4.jpg' : process.env.DRIVE_SAME_CAR ? 'r324.jpg' : 'nsx4.jpg',
+        ),
       ) as [string, string],
     },
   ]);

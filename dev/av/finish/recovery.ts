@@ -15,8 +15,8 @@ import { ensure, until, tick, inspect } from '../load/check';
 import type { Sample } from './lab';
 import '../../../src/hud/styles.css';
 
-export async function recovery(id: Sample) {
-  const other = id === 'r32' ? 'nsx' : 'r32';
+export async function recovery(id: Sample | 'gc8', rivalId?: 'gc8') {
+  const other = rivalId ?? (id === 'nsx' ? 'r32' : 'nsx');
   const track = reverseRoute(
     parseTrack(await (await fetch('/circuits/haruna.json')).json(), 'haruna'),
   );
@@ -148,7 +148,7 @@ export async function recovery(id: Sample) {
     'swapped coat',
   );
   const releaseCar = inspect(model, 'whole');
-  function lamps(root: typeof car, expected: Sample) {
+  function lamps(root: typeof car, expected: Sample | 'gc8') {
     const list: Sprite[] = [];
     root.bodyTiltGroup.traverse((o) => {
       if (o instanceof Sprite && o.name === 'Tail scatter') list.push(o);

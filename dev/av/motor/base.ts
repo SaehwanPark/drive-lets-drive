@@ -1,19 +1,22 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { session, game } from '../cars/browser';
+import { modelFor } from '../../../src/shared/vehicle-media';
+import { isCar } from '../../../src/shared/fleet';
 import type { original } from './old';
 import assert from 'node:assert/strict';
 
 const root = process.argv[2]!;
 mkdirSync(root, { recursive: true });
 await session('motor', async (open) => {
-  for (const id of ['r32', 'nsx'] as const) {
+  for (const id of process.argv.length > 3 ? process.argv.slice(3) : ['r32', 'nsx']) {
+    assert(isCar(id));
     const page = await open();
     const { bytes, shifts, trace } = await page.evaluate(
       async ({ path, id }): ReturnType<typeof original> => (await import(path)).original(id),
       { path: '/dev/av/motor/old.ts', id },
     );
-    const v = await game(page, id);
+    const v = await game(page, id, 0, false, false, !!modelFor(id));
     const first = shifts[0]!;
     console.log(id, shifts, trace[first - 1]?.slice(4, 7));
     const at = [

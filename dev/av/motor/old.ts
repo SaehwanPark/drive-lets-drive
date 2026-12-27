@@ -1,7 +1,7 @@
 import { DriveSound } from '../../../src/audio/drive-sound';
-import { pull, pcm, type Example } from './trace';
+import { pull, pcm } from './trace';
 
-export async function original(id: Example) {
+export async function original(id: Parameters<typeof pull>[0]) {
   const ctx = new OfflineAudioContext(2, 48000 * 8, 48000);
   const motor = new DriveSound(ctx, ctx.destination, ctx.createGain());
   const ticks = await pull(id, (v) => {

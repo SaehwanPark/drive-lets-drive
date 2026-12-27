@@ -1,6 +1,6 @@
 import { HeadlessSimulation } from '../../../src/core/simulation';
 import { circuitLayout } from '../../../src/shared/circuit/track';
-import { mountainPreset } from '../../../src/shared/mountain-cars';
+import { mountainPreset, type MountainCar } from '../../../src/shared/mountain-cars';
 import { straight } from '../../legends/straight';
 import { makeInput } from '../../headless/scenarios';
 import type { VehicleSnapshot } from '../../../src/shared/types';
@@ -8,7 +8,7 @@ import type { VehicleSnapshot } from '../../../src/shared/types';
 export type Example = 'r32' | 'nsx';
 
 export async function pull(
-  id: Example,
+  id: MountainCar,
   read: (v: Readonly<VehicleSnapshot>) => void,
   reserve: boolean | 'check' = false,
 ) {
