@@ -1,0 +1,66 @@
+/* Sequential listening bench with a single large, switched image. */
+#cards {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  position: relative;
+}
+#cards article {
+  grid-column: 2;
+  align-self: stretch;
+}
+#cards article:first-child {
+  grid-row: 1;
+}
+#cards .photo {
+  width: 60.5%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+#cards img {
+  height: 100%;
+  position: absolute;
+}
+#cards article:last-child .photo {
+  visibility: hidden;
+}
+#cards:has(article:last-child [aria-pressed='true']) article:last-child .photo {
+  visibility: visible;
+}
+#cards article:has([aria-pressed='true']) {
+  box-shadow: inset 4px 0 0 #f9ce5a;
+  background: #203a45;
+}
+#cards .foot {
+  display: grid;
+  gap: 16px;
+}
+#cards .answers {
+  margin: 0;
+  gap: 24px;
+}
+#cards .audio button {
+  width: 50%;
+  padding: 15px 0;
+}
+#cards .bar {
+  height: 5px;
+}
+#cards article {
+  min-height: 193px;
+}
+#cards article .photo::after {
+  content: attr(data-show);
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  font-size: 25px;
+  padding: 4px 15px;
+  background: #0b1f33;
+  color: #fff;
+  border-radius: 100px;
+}

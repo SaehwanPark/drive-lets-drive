@@ -1,0 +1,186 @@
+{
+  "design": [
+    {
+      "refs": [
+        0,
+        2
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "2126e4852bb0722f7ebeaf0fb71cca9513dc09253e7dc1f7145e42d8896db628",
+        "9444a2476c807068759cd0ba647c71a3e2f19a4dc9d32d6f1199396c3a756580"
+      ],
+      "names": [
+        "bench/nose.jpg",
+        "field/nose.jpg"
+      ]
+    },
+    {
+      "refs": [
+        1,
+        6
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "dfb8d9afc77579a9df4519267904e65bdfd12092900ea408c05944ed261875dc",
+        "04dcdc44618b4ec6612d9d081103b4382357b16ce6d1fe33a8da3cf4c28e041c"
+      ],
+      "names": [
+        "bench/edge.jpg",
+        "field/edge.jpg"
+      ]
+    }
+  ],
+  "works": [
+    {
+      "refs": [
+        0,
+        4
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "90de570c0cde829d2766ca3ac0223c89a498f060fb62c8953316a9aa531c22a4",
+        "13d913d73737fc8aa9578bd512924ec6260406543bff2761d30054786449ff4d"
+      ],
+      "names": [
+        "stage/back.jpg",
+        "focus/back.jpg"
+      ]
+    },
+    {
+      "refs": [
+        1,
+        5
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "18c926e742bc4aae0f6faa1e3f52e246f53e62f163abcc8f76fd64b8fb339fd8",
+        "712c38bcd7723580df99e2cf37ca7f1c0f4482596da242cd02662b282f19f2dc"
+      ],
+      "names": [
+        "stage/night.jpg",
+        "focus/night.jpg"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "refs": [
+        0,
+        3
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "564a9b5b81a626c9beaa78d9f608f3c567db6282f8c0c916a808a94cba03d408",
+        "655acb6fa22017659170831f7e0b08411b67db3cb462b18f1bdc52ed5caef484"
+      ],
+      "names": [
+        "window/light.jpg",
+        "fill/light.jpg"
+      ]
+    },
+    {
+      "refs": [
+        7,
+        5
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "cab8bfec65d79a27afca2af7cd35c304f6cd5335826af070e641d48ee1ef72f4",
+        "bbf526300afd1ea686d04ad96ca581f6632424a6895926fba090eeaaf74ea0ae"
+      ],
+      "names": [
+        "window/dark.jpg",
+        "fill/dark.jpg"
+      ]
+    }
+  ],
+  "live": [
+    {
+      "refs": [
+        0,
+        2
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "cfecb0d2eb399dc36d41184b58bb253a95388abe27b6c218048b79d4835b0032",
+        "c629bede6f1d434b27f8d963ce59074614d7eca4752170edcf519fb989a55316"
+      ],
+      "names": [
+        "final/one.jpg",
+        "final/cover.jpg"
+      ]
+    },
+    {
+      "refs": [
+        10,
+        6
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "008e1fc568f25a0ee4b474342f8511514ceb18c7d59aee3aa918e5975da12831",
+        "cfecb0d2eb399dc36d41184b58bb253a95388abe27b6c218048b79d4835b0032"
+      ],
+      "names": [
+        "final/answers.jpg",
+        "final/one.jpg"
+      ]
+    }
+  ]
+}

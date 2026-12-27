@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>차량 판정표 · 운전하자운전</title>
+    <style>
+      :root {
+  color-scheme: dark;
+  --bg: #0a121b;
+  --panel: #162433;
+  --soft: #aabac9;
+  --rule: #304251;
+  --accent: #f9ce5a;
+  --green: #79ebd2;
+  --hot: #ff997c;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  background: var(--bg);
+  color: #f2f6fc;
+  font:
+    500 16px/1.45 system-ui,
+    sans-serif;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.018em;
+}
+header,
+main {
+  max-width: 1640px;
+  margin: auto;
+  padding-inline: 3vw;
+}
+header,
+nav,
+h2,
+label,
+#headline,
+footer,
+.audio,
+.answers,
+.switch {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+header {
+  height: 78px;
+  border-bottom: 1px solid var(--rule);
+}
+header strong {
+  margin-right: auto;
+  font-size: 18px;
+  border-left: 1px solid var(--rule);
+  padding-left: 22px;
+}
+.brand {
+  font: 900 italic 24px/1 system-ui;
+  letter-spacing: -0.045em;
+  padding-right: 12px;
+}
+.brand i {
+  color: var(--accent);
+}
+.stripe {
+  display: inline-block;
+  width: 22px;
+  height: 0.72em;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 5px, transparent 5px 8px);
+  transform: skew(-17deg);
+  margin-right: 7px;
+}
+button,
+select {
+  font: inherit;
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  background: #162432;
+  color: #edf5ff;
+  cursor: pointer;
+  padding: 10px 18px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+button:hover,
+select:hover {
+  border-color: #a8d5de;
+  background: #263b50;
+}
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+button[aria-pressed='true'],
+#summary {
+  background: var(--accent);
+  color: #111925;
+  border-color: var(--accent);
+}
+.tools {
+  margin-top: 22px;
+}
+.tools label {
+  color: var(--soft);
+  gap: 10px;
+  font-size: 15px;
+}
+.tools label + label {
+  margin-left: 10px;
+}
+select {
+  width: min(19vw, 330px);
+  height: 46px;
+}
+.switch {
+  margin-left: auto;
+  gap: 0;
+}
+.switch button {
+  border-radius: 0;
+}
+.switch button:first-child {
+  border-radius: 7px 0 0 7px;
+}
+.switch button:last-child {
+  border-radius: 0 7px 7px 0;
+}
+#headline {
+  margin: 23px 0 16px;
+  min-height: 53px;
+}
+h1 {
+  font-size: 30px;
+  margin: 0;
+  letter-spacing: -0.045em;
+}
+#counter {
+  color: var(--accent);
+  font:
+    750 15px ui-monospace,
+    monospace;
+  letter-spacing: 0.02em;
+  padding-right: 6px;
+}
+#match {
+  margin-right: auto;
+  color: var(--soft);
+  font-size: 15px;
+  margin-left: 8px;
+}
+#previous,
+#next {
+  font-size: 22px;
+  line-height: 24px;
+  padding-inline: 14px;
+}
+#miss {
+  color: #ffb39c;
+}
+#cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+article {
+  background: var(--panel);
+  border-radius: 10px;
+  overflow: hidden;
+  min-width: 0;
+}
+h2 {
+  margin: 0;
+  height: 63px;
+  letter-spacing: -0.035em;
+  font-size: 20px;
+  padding: 0 20px;
+}
+em {
+  color: var(--green);
+  font-weight: 900;
+  font-size: 22px;
+}
+[data-panel='B'] em {
+  color: var(--accent);
+}
+small {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--soft);
+  letter-spacing: -0.01em;
+}
+h2 small {
+  margin-left: auto;
+}
+.photo {
+  height: clamp(250px, 36vh, 430px);
+  background: #0c1722;
+  display: grid;
+  place-items: center;
+}
+.photo img {
+  display: block;
+  width: 100%;
+  height: clamp(250px, 36vh, 430px);
+  object-fit: contain;
+  background: white;
+}
+.listen {
+  display: grid;
+  text-align: center;
+  font:
+    600 14px ui-monospace,
+    monospace;
+  color: #a7bdcb;
+}
+.listen b {
+  font: 900 italic 100px/1 system-ui;
+  color: var(--green);
+  margin-bottom: 16px;
+}
+[data-panel='B'] .listen b {
+  color: var(--accent);
+}
+.bar {
+  background: linear-gradient(90deg, var(--accent) var(--played, 0%), #273946 var(--played, 0%));
+  height: 4px;
+}
+.foot {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-height: 82px;
+}
+.audio {
+  gap: 7px;
+}
+.audio button {
+  padding: 10px 14px;
+  font-size: 15px;
+  background: transparent;
+}
+.audio button:first-child {
+  background: var(--green);
+  color: #062223;
+  border-color: transparent;
+}
+.audio span {
+  display: inline-block;
+  width: 22px;
+}
+.audio button[aria-pressed='true'] {
+  color: #132029;
+  background: var(--accent);
+}
+.answers {
+  margin-left: auto;
+  gap: 16px;
+  font-size: 15px;
+}
+.answer {
+  display: grid;
+}
+.answer small {
+  font-size: 12px;
+}
+.answer b {
+  white-space: nowrap;
+}
+.verdict {
+  color: var(--green);
+}
+.warn {
+  color: var(--hot);
+}
+#status {
+  color: var(--hot);
+  font-size: 15px;
+}
+#status:not(:empty) {
+  padding-top: 8px;
+}
+#steps {
+  display: grid;
+  grid-template-columns: repeat(18, 1fr);
+  gap: 6px;
+  margin-top: 22px;
+}
+#steps button {
+  font-size: 14px;
+  padding: 16px 0;
+  position: relative;
+}
+button.risk:after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  left: calc(50% - 3px);
+  height: 5px;
+  width: 5px;
+  border-radius: 100%;
+  background: var(--hot);
+}
+button.risk[aria-pressed='true']:after {
+  background: #773929;
+}
+footer {
+  font-size: 14px;
+  margin-top: 18px;
+  color: var(--soft);
+  justify-content: space-between;
+  padding-bottom: 20px;
+}
+a {
+  color: var(--green);
+}
+#grid {
+  padding: 25px 0;
+  overflow: auto;
+}
+#grid p {
+  color: var(--soft);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+  text-align: center;
+}
+th,
+td {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+}
+th {
+  font-weight: 700;
+  padding: 4px 7px;
+  color: #cedde7;
+}
+th:first-child {
+  text-align: left;
+  padding-left: 15px;
+  white-space: nowrap;
+}
+td {
+  color: #668292;
+  min-width: 36px;
+}
+td button {
+  width: 100%;
+  padding: 4px 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+}
+td button.right {
+  background: #0d453f;
+  color: #a1ffda;
+}
+td button.warn {
+  background: #532e2e;
+}
+td button:hover {
+  color: #131f28;
+  background: var(--accent);
+}
+tr:hover th {
+  color: var(--accent);
+}
+@media (max-width: 1120px) {
+  nav,
+  #headline,
+  header {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  header {
+    padding-block: 14px;
+  }
+  .tools select {
+    width: 29vw;
+  }
+  #cards {
+    grid-template-columns: 1fr;
+  }
+  #steps {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  h2 {
+    height: auto;
+    padding: 14px;
+  }
+  .answers {
+    margin: 0 auto;
+  }
+}
+
+/* Preserve both road edges. Track shots alone use a dark surround. */
+.track .photo img {
+  background: #060c13;
+}
+.track .photo,
+.track .photo img {
+  height: clamp(240px, 40vh, 440px);
+}
+#cards article:has([aria-pressed='true']) h2 {
+  background: #24443d;
+}
+#steps button:nth-child(even) {
+  margin-right: 4px;
+}
+#steps button:nth-child(odd) {
+  border-radius: 8px 3px 3px 8px;
+}
+#steps button:nth-child(even) {
+  border-radius: 3px 8px 8px 3px;
+}
+#steps button:nth-child(11),
+#steps button:nth-child(15) {
+  border-left: 3px solid var(--soft);
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><span class="stripe"></span> DRIVE <i>/</i> LAB</div>
+      <strong>차량 판정표</strong>
+      <button id="mask" aria-pressed="false">이름 가리기</button>
+      <button id="summary">혼동표</button>
+    </header>
+    <main>
+      <nav class="tools" aria-label="표본 선택">
+        <label>대상<select id="primary"></select></label>
+        <label>비교<select id="peer"></select></label>
+        <div class="switch" role="group" aria-label="비교할 매체">
+          <button data-mode="visual">외형</button>
+          <button data-mode="paired">함께</button>
+          <button data-mode="sound">음향</button>
+        </div>
+        <button id="reverse">⇄　순서 전환</button>
+      </nav>
+      <section id="results">
+        <div id="headline">
+          <span id="counter"></span>
+          <h1 id="title"></h1>
+          <span id="match"></span>
+          <button id="previous" aria-label="이전 표본">←</button>
+          <button id="next" aria-label="다음 표본">→</button>
+          <button id="miss">다음 오답</button>
+        </div>
+        <div id="cards"></div>
+        <div id="status" role="status"></div>
+        <div id="steps" role="group" aria-label="조건"></div>
+        <footer>
+          <span id="explain">자동 판정 · 외형과 소리는 따로 잠근 표본입니다.</span>
+          <a href="verdicts.json">판정 원본</a>
+        </footer>
+      </section>
+      <section id="grid" hidden aria-label="차종별 혼동표"></section>
+    </main>
+    <script type="application/json" id="album">
+      {"source":"75a/identity.json","roster":"8d55ac89a81f21661b75d042a93005ca51c0e57435f63736a9780e9bba6bded0","free":null,"cars":[{"id":"ff_compact","label":"Civic Hatch (FF)","target":"EG6","phase":"71a","samples":{"visual":[{"path":"71a/ff_compact/blind/questions/visual/9814a7a14545f120702a6715dd17a8f4.png","answer":"ff_compact"},{"path":"71a/ff_compact/blind/questions/visual/f89eea8e43d7955925a0e886b0bb8181.png","answer":"ff_compact"},{"path":"71a/ff_compact/blind/questions/visual/05cf8581f29f60aeeea052e150f99e47.png","answer":"ff_compact"},{"path":"71a/ff_compact/blind/questions/visual/9085a78b57f384f3d9970f86df4453a4.png","answer":"ff_compact"},{"path":"71a/ff_compact/blind/questions/visual/0eb24a6bb0df1ded8f469255b46793c4.png","answer":"ff_compact"},{"path":"71a/ff_compact/blind/questions/visual/c6f17ec65445655815c4586bfab876b1.png","answer":"ff_compact"},{"path":"71a/ff_compact/blind/questions/visual/e466e088f08a21c84fbacf6653f6bf66.png","answer":"ff_compact"},{"path":"71a/ff_compact/blind/questions/visual/e52edc2246e9a62853f0142a3237e1e4.png","answer":"ff_compact"},{"path":"71a/ff_compact/blind/questions/visual/b355d6c10e19d8d937a7211abce1d437.png","answer":"ff_compact"},{"path":"71a/ff_compact/blind/questions/visual/7d6ee0cfb6bd8c09a84e1a6352d4cd0e.png","answer":"ff_compact"}],"sound":[{"path":"71a/audio/ff_compact/ear/questions/sound/5a077de2d1804de413b81169b1255524.wav","answer":"ff_exec"},{"path":"71a/audio/ff_compact/ear/questions/sound/81156019ae532d2d84a652e7db28e03d.wav","answer":"ff_compact"},{"path":"71a/audio/ff_compact/ear/questions/sound/c46c8201b18e74165f0b13cda5d01e3f.wav","answer":"ff_compact"},{"path":"71a/audio/ff_compact/ear/questions/sound/966cfa32aba37ac7decc46be9f81a013.wav","answer":"ff_compact"},{"path":"71a/audio/ff_compact/ear/questions/sound/11e26bb1bbcd6dd9903baee40f7d2784.wav","answer":"ff_compact"},{"path":"71a/audio/ff_compact/ear/questions/sound/67f7602afd14ecffbe09726211a0044f.wav","answer":"ff_compact"},{"path":"71a/audio/ff_compact/ear/questions/sound/3b3c16a4031b23f81724e5834e2c026c.wav","answer":"ff_compact"},{"path":"71a/audio/ff_compact/ear/questions/sound/12a101567ab63c85800969ab704a09f4.wav","answer":"ff_compact"},{"path":"71a/audio/ff_compact/ear/questions/sound/481b98c42788a3e952e1bcbe6a1dd1d4.wav","answer":"ff_compact"},{"path":"71a/audio/ff_compact/ear/questions/sound/6417f5d50fdb25c0a1030a3486db2f92.wav","answer":"ff_compact"}],"close":[{"path":"71a/audio/ff_compact/ear/questions/close/07c8de643a4a0e9b33b4af4aa3956998.wav","answer":"ff_compact"},{"path":"71a/audio/ff_compact/ear/questions/close/5e6f0db43078e92fbbbc47a2ad6629fb.wav","answer":"ff_compact"},{"path":"71a/audio/ff_compact/ear/questions/close/535cec0f767e20fdb032a2bdd7d2c283.wav","answer":"ff_compact"},{"path":"71a/audio/ff_compact/ear/questions/close/46ea74886e7ce9a94029d1ead744ea5f.wav","answer":"ff_compact"}],"control":[{"path":"71a/audio/ff_compact/ear/questions/control/8a98e05c6895207588a50fbfc142983a.wav","answer":"awd_hatch"},{"path":"71a/audio/ff_compact/ear/questions/control/d68efe148366513797c1ef1d50caf87d.wav","answer":"awd_hatch"},{"path":"71a/audio/ff_compact/ear/questions/control/7f9ae695a9ec457891e57f363cf428b4.wav","answer":"awd_hatch"},{"path":"71a/audio/ff_compact/ear/questions/control/ac6bfe39304777b80329ad978adeded2.wav","answer":"awd_hatch"},{"path":"71a/audio/ff_compact/ear/questions/control/c92ed792852632f324e73dd56320fa58.wav","answer":"awd_hatch"},{"path":"71a/audio/ff_compact/ear/questions/control/f3df7a028077dfe2b8febd526c98bda0.wav","answer":"fr_coupe"},{"path":"71a/audio/ff_compact/ear/questions/control/bb270044763a71e908dc88ea9683f9de.wav","answer":"awd_hatch"},{"path":"71a/audio/ff_compact/ear/questions/control/6c0e8d669f723a010ab2df93fff549f1.wav","answer":"ff_exec"},{"path":"71a/audio/ff_compact/ear/questions/control/8d2fcda14246219a59043f772249f11c.wav","answer":"awd_hatch"},{"path":"71a/audio/ff_compact/ear/questions/control/a566591f86d0360e7f99f86c18b1fa64.wav","answer":"ff_exec"},{"path":"71a/audio/ff_compact/ear/questions/control/bfea69f473f31fa09eb182d4d930a916.wav","answer":"awd_hatch"},{"path":"71a/audio/ff_compact/ear/questions/control/880cf77da7079327b59a1b4b4333a9ba.wav","answer":"awd_hatch"},{"path":"71a/audio/ff_compact/ear/questions/control/ae61a7b127c52e0772c28891a2112eee.wav","answer":"fr_coupe"},{"path":"71a/audio/ff_compact/ear/questions/control/d836ff948be19fe07cdc2d065dfb3723.wav","answer":"?"}],"silhouette":[{"path":"71a/ff_compact/blind/questions/silhouette/8c3b9acdfeaacb27b1221503b75835f2.png","answer":"ff_compact"},{"path":"71a/ff_compact/blind/questions/silhouette/2b37e8cd1cf24a0147863c8ea4891195.png","answer":"ff_compact"}],"covered":[{"path":"71a/ff_compact/blind/questions/covered/ac676f076fecf65d9fb1dc6ced8bd352.png","answer":"ff_compact"},{"path":"71a/ff_compact/blind/questions/covered/e89355b42711f09676f8353c4d4adb5e.png","answer":"ff_compact"}]},"paired":["!","ff_compact","ff_compact","ff_compact","ff_compact","ff_compact","ff_compact","ff_compact","ff_compact","ff_compact"],"chase":4,"errors":0,"V":true,"S":true},{"id":"ff_exec","label":"Center City Sedan (FF)","target":"CL9","phase":"71b","samples":{"visual":[{"path":"71b/ff_exec/blind/questions/visual/9c8abf4eb02816d23d2e33c9e1e4b293.png","answer":"ff_exec"},{"path":"71b/ff_exec/blind/questions/visual/e56138e93c2a238bbcf36f9e00257bcd.png","answer":"ff_exec"},{"path":"71b/ff_exec/blind/questions/visual/d8c2350622fb090d32800144b98632e9.png","answer":"ff_exec"},{"path":"71b/ff_exec/blind/questions/visual/b9d97c427b8a0025dfcf6a3d74d99aeb.png","answer":"ff_exec"},{"path":"71b/ff_exec/blind/questions/visual/88f8fe449564fb1f94095c4104182c9f.png","answer":"ff_exec"},{"path":"71b/ff_exec/blind/questions/visual/6d63f7f40cb043e089c804bd5bf89c65.png","answer":"ff_exec"},{"path":"71b/ff_exec/blind/questions/visual/ba46e88e51e3006b59f0404aaf488667.png","answer":"ff_exec"},{"path":"71b/ff_exec/blind/questions/visual/af490ade26b806ba208bbb91dac4d671.png","answer":"ff_exec"},{"path":"71b/ff_exec/blind/questions/visual/b1e563063c65813d156c6390ab0313dd.png","answer":"ff_exec"},{"path":"71b/ff_exec/blind/questions/visual/4d29bdf0f77bece336fe0d78443a8744.png","answer":"ff_exec"}],"sound":[{"path":"71b/audio/ff_exec/ear/questions/sound/4a5b48eb26877552472406002c75b001.wav","answer":"ff_exec"},{"path":"71b/audio/ff_exec/ear/questions/sound/62219fee63315b253852c0134d537efe.wav","answer":"ff_exec"},{"path":"71b/audio/ff_exec/ear/questions/sound/48f0d3c48620ca363f1f9f67c62d130d.wav","answer":"ff_exec"},{"path":"71b/audio/ff_exec/ear/questions/sound/a9213558d68737af7d9519845e2bf366.wav","answer":"ff_exec"},{"path":"71b/audio/ff_exec/ear/questions/sound/c81adc00f70493e2e740d7e03b803291.wav","answer":"ff_exec"},{"path":"71b/audio/ff_exec/ear/questions/sound/db67cb8a744ddb2863e319a9e1c7c921.wav","answer":"ff_exec"},{"path":"71b/audio/ff_exec/ear/questions/sound/2606caa4702f232f8a6be123c80bcd3d.wav","answer":"ff_exec"},{"path":"71b/audio/ff_exec/ear/questions/sound/9dd8b6674ac45d4c9dc9172b648ec5b4.wav","answer":"ff_exec"},{"path":"71b/audio/ff_exec/ear/questions/sound/2970c194cca0ffc560e2bc4196e7a99c.wav","answer":"ff_exec"},{"path":"71b/audio/ff_exec/ear/questions/sound/b391692dc04d87f7e44130a441d6c913.wav","answer":"ff_exec"}],"close":[{"path":"71b/audio/ff_exec/ear/questions/close/1a0064f9d280934abe504c89a3d9f7be.wav","answer":"ff_exec"},{"path":"71b/audio/ff_exec/ear/questions/close/40c39d4614dabab2c8898d7f7ccb2a66.wav","answer":"ff_exec"},{"path":"71b/audio/ff_exec/ear/questions/close/b86146eca28264761b684264e523e184.wav","answer":"ff_exec"},{"path":"71b/audio/ff_exec/ear/questions/close/9cbfabb20fffb27578bedfea32d27889.wav","answer":"?"}],"control":[{"path":"71b/audio/ff_exec/ear/questions/control/e1d593d2117325f95cdf998109fdabf8.wav","answer":"?"},{"path":"71b/audio/ff_exec/ear/questions/control/a8b90855b0fdaf0c985da2dcdcf8c543.wav","answer":"?"},{"path":"71b/audio/ff_exec/ear/questions/control/27705c922fc9f45cdee80bc196ffd544.wav","answer":"ff_exec"},{"path":"71b/audio/ff_exec/ear/questions/control/43e226aefa2205ac0a5713912065dd35.wav","answer":"awd_hatch"},{"path":"71b/audio/ff_exec/ear/questions/control/872ab4b5854a8e6c5a96e198eece44b9.wav","answer":"awd_hatch"},{"path":"71b/audio/ff_exec/ear/questions/control/dd54bfee533fefdd94124c8e3a924bb2.wav","answer":"awd_hatch"},{"path":"71b/audio/ff_exec/ear/questions/control/171f626285b102c93851353a9e17bc1a.wav","answer":"ff_exec"},{"path":"71b/audio/ff_exec/ear/questions/control/ad001edf446a159637c76efa613867cc.wav","answer":"?"},{"path":"71b/audio/ff_exec/ear/questions/control/df3f5313393a3b3abf490b39c053f22d.wav","answer":"awd_hatch"},{"path":"71b/audio/ff_exec/ear/questions/control/f5a0d188bd78e62fc3aafe3980fc50bb.wav","answer":"?"},{"path":"71b/audio/ff_exec/ear/questions/control/142665bf5b81fbdf216b815f98f017ef.wav","answer":"?"},{"path":"71b/audio/ff_exec/ear/questions/control/2f9d742da2d74ff33b4e0341c9b0282e.wav","answer":"ff_exec"},{"path":"71b/audio/ff_exec/ear/questions/control/68c14047b68e2db91264ebe5b35ff397.wav","answer":"ff_exec"},{"path":"71b/audio/ff_exec/ear/questions/control/b1e2e263c0163df52dd7518963f21053.wav","answer":"awd_hatch"}],"silhouette":[{"path":"71b/ff_exec/blind/questions/silhouette/411df69c8f782894439b20a841f3091d.png","answer":"ff_exec"},{"path":"71b/ff_exec/blind/questions/silhouette/43eabb022c2a955285904732cab744f5.png","answer":"ff_exec"}],"covered":[{"path":"71b/ff_exec/blind/questions/covered/5c04db5c8d7588e79899def1e63efb42.png","answer":"ff_exec"},{"path":"71b/ff_exec/blind/questions/covered/b0ae3fa54ca00d8f05d10bfc9030a902.png","answer":"ff_exec"}]},"paired":["ff_exec","ff_exec","ff_exec","ff_exec","ff_exec","ff_exec","ff_exec","ff_exec","ff_exec","ff_exec"],"chase":4,"errors":0,"V":true,"S":true},{"id":"fr_coupe","label":"Broad St Coupe (FR)","target":"S15","phase":"71c","samples":{"visual":[{"path":"71c/fr_coupe/blind/questions/visual/b89b762dd719bb920e97194c31c8db7c.png","answer":"fr_coupe"},{"path":"71c/fr_coupe/blind/questions/visual/4da14881db8afb3fbce603afceaadb3d.png","answer":"fr_coupe"},{"path":"71c/fr_coupe/blind/questions/visual/9123380b167676373252ef162601e73c.png","answer":"fr_coupe"},{"path":"71c/fr_coupe/blind/questions/visual/1826b45bd372a681cb3df93a60d6b756.png","answer":"fr_coupe"},{"path":"71c/fr_coupe/blind/questions/visual/1fff03b22e6a52955836009ac05e8750.png","answer":"fr_coupe"},{"path":"71c/fr_coupe/blind/questions/visual/a13a752e762d83967be6868d462e9651.png","answer":"fr_coupe"},{"path":"71c/fr_coupe/blind/questions/visual/1d0461c9a5f9ad73f70ae2424096c019.png","answer":"fr_coupe"},{"path":"71c/fr_coupe/blind/questions/visual/288b9ad778b7947f19a2e3f409a462b3.png","answer":"fr_coupe"},{"path":"71c/fr_coupe/blind/questions/visual/2de8d2c87b394d27d69d908fde22390e.png","answer":"fr_coupe"},{"path":"71c/fr_coupe/blind/questions/visual/acc6eceb67f578df604ec7b9ac7fcf45.png","answer":"fr_coupe"}],"sound":[{"path":"71c/audio/fr_coupe/ear/questions/sound/ad505fa563ee6a09051a501786767009.wav","answer":"evo6"},{"path":"71c/audio/fr_coupe/ear/questions/sound/15641a84499487c8acbf1294769d8f40.wav","answer":"fr_coupe"},{"path":"71c/audio/fr_coupe/ear/questions/sound/bfa2ab679a8400dce9d43214d76f4539.wav","answer":"fr_coupe"},{"path":"71c/audio/fr_coupe/ear/questions/sound/0063e2de8540aa5ec21dbf0a17a8d081.wav","answer":"fr_coupe"},{"path":"71c/audio/fr_coupe/ear/questions/sound/c66f154555eaab3507fae413aa636d0e.wav","answer":"fr_coupe"},{"path":"71c/audio/fr_coupe/ear/questions/sound/7dc85c0dda30969eca932c76dd379f1f.wav","answer":"fr_coupe"},{"path":"71c/audio/fr_coupe/ear/questions/sound/193699bad2240c0ac9cd4f322090968f.wav","answer":"fr_coupe"},{"path":"71c/audio/fr_coupe/ear/questions/sound/37f6675da1c9b15d04f35529bf811466.wav","answer":"fr_coupe"},{"path":"71c/audio/fr_coupe/ear/questions/sound/edaf6a469ff9983fe5e75034fe333ce7.wav","answer":"fr_coupe"},{"path":"71c/audio/fr_coupe/ear/questions/sound/1f3049dd9093eec8ee9ce314eb9ea44f.wav","answer":"fr_coupe"}],"close":[{"path":"71c/audio/fr_coupe/ear/questions/close/3b20f50e8e0d37aa0c362b06b7a02d4a.wav","answer":"ae86"},{"path":"71c/audio/fr_coupe/ear/questions/close/572144759a7a65fa461ebd49af854bf0.wav","answer":"fr_coupe"},{"path":"71c/audio/fr_coupe/ear/questions/close/7dd58d4152b1d662e92ef3870ffe40ce.wav","answer":"fr_coupe"},{"path":"71c/audio/fr_coupe/ear/questions/close/8301add995044f3667e3d6ff5be5e6f0.wav","answer":"fr_coupe"}],"control":[{"path":"71c/audio/fr_coupe/ear/questions/control/ef836667de35f6d600800e92b2b78175.wav","answer":"?"},{"path":"71c/audio/fr_coupe/ear/questions/control/f36f6cdf5bebd22f44d96b6efd7890e6.wav","answer":"?"},{"path":"71c/audio/fr_coupe/ear/questions/control/6b23e11d0957a4563573a27c874b9e48.wav","answer":"?"},{"path":"71c/audio/fr_coupe/ear/questions/control/cf4defb3b34c9fe431c43bf0c92f24ee.wav","answer":"?"},{"path":"71c/audio/fr_coupe/ear/questions/control/c37dce25ff33aac0e37fb040844239f8.wav","answer":"?"},{"path":"71c/audio/fr_coupe/ear/questions/control/9c9140451bb7f77810ffbdc46eb4c5b1.wav","answer":"?"},{"path":"71c/audio/fr_coupe/ear/questions/control/1b4ba67bea56495dad5bf47f5b690ae1.wav","answer":"evo6"},{"path":"71c/audio/fr_coupe/ear/questions/control/5e35e8c09c6f2c86c05baa58ebfbeee6.wav","answer":"?"},{"path":"71c/audio/fr_coupe/ear/questions/control/2f0d050e20cf8225dbbee3eaac5102a9.wav","answer":"?"},{"path":"71c/audio/fr_coupe/ear/questions/control/11e2472a954e558d1fcc9a11c286df4e.wav","answer":"?"},{"path":"71c/audio/fr_coupe/ear/questions/control/8db17f5eedc0ffedbbbbb97f6a56781e.wav","answer":"?"},{"path":"71c/audio/fr_coupe/ear/questions/control/c3dee76b1efa9e457fe46546200ea9e8.wav","answer":"evo6"},{"path":"71c/audio/fr_coupe/ear/questions/control/19c368f6a56d3f8cd5c525799ac70220.wav","answer":"fr_coupe"},{"path":"71c/audio/fr_coupe/ear/questions/control/4a0435c72a4cd3c969562080a0d1d026.wav","answer":"?"}],"silhouette":[{"path":"71c/fr_coupe/blind/questions/silhouette/5975713d3b8972cce9b17d3566e6f0bc.png","answer":"fr_coupe"},{"path":"71c/fr_coupe/blind/questions/silhouette/939d038ab3c91af1e6100b8453561e84.png","answer":"fr_coupe"}],"covered":[{"path":"71c/fr_coupe/blind/questions/covered/7a4a048c05539a201a6f7ef3ce76cfd2.png","answer":"fr_coupe"},{"path":"71c/fr_coupe/blind/questions/covered/6c2c184860899a4ca0236e46883407f7.png","answer":"fr_coupe"}]},"paired":["!","fr_coupe","fr_coupe","fr_coupe","fr_coupe","fr_coupe","fr_coupe","fr_coupe","fr_coupe","fr_coupe"],"chase":4,"errors":0,"V":true,"S":true},{"id":"fr_grand","label":"Parkway GT (FR)","target":"JZA80","phase":"71c","samples":{"visual":[{"path":"71c/fr_grand/blind/questions/visual/5ca22434628af29aff36986343f3cd7c.png","answer":"fr_grand"},{"path":"71c/fr_grand/blind/questions/visual/3b401685f8be7aac0b0627118a7cc2c7.png","answer":"fr_grand"},{"path":"71c/fr_grand/blind/questions/visual/bd0396d0d3efbc1f26e4b8c7e7a1afef.png","answer":"fr_grand"},{"path":"71c/fr_grand/blind/questions/visual/8c4677e57bbe981159ef7ac7db0199ab.png","answer":"fr_grand"},{"path":"71c/fr_grand/blind/questions/visual/45a5eb40aa1ecbb572cbf4a9fea990ce.png","answer":"fr_grand"},{"path":"71c/fr_grand/blind/questions/visual/587fdd02a21eb1faa3eb20bfcc99a8bd.png","answer":"fr_grand"},{"path":"71c/fr_grand/blind/questions/visual/1a4b2427d192430782a53b9ce81e6509.png","answer":"fr_grand"},{"path":"71c/fr_grand/blind/questions/visual/5eac44c503d7acc0747f37eb40770ea6.png","answer":"fr_grand"},{"path":"71c/fr_grand/blind/questions/visual/8792c391d8e3386bde1a92680eb025ff.png","answer":"fr_grand"},{"path":"71c/fr_grand/blind/questions/visual/ed019d0d01a99538d603da690031ee61.png","answer":"fr_grand"}],"sound":[{"path":"71c/audio/fr_grand/orbit/questions/sound/ea53e5a897989a10d206d75b4057c2d8.wav","answer":"fr_grand"},{"path":"71c/audio/fr_grand/orbit/questions/sound/01453fbc8be8ad214c74d4f46f585956.wav","answer":"fr_grand"},{"path":"71c/audio/fr_grand/orbit/questions/sound/1138c4ada359ce13217a8909d32d0c53.wav","answer":"r32"},{"path":"71c/audio/fr_grand/orbit/questions/sound/184485845c8c0535e59193a9ef5ab710.wav","answer":"fr_grand"},{"path":"71c/audio/fr_grand/orbit/questions/sound/4d2e1a2d038880d8f107bbdfda04e28d.wav","answer":"fr_grand"},{"path":"71c/audio/fr_grand/orbit/questions/sound/61ea171029d8057a513f9262291cd45e.wav","answer":"fr_grand"},{"path":"71c/audio/fr_grand/orbit/questions/sound/139687946eff0147dc77b70f5c7427bc.wav","answer":"fr_grand"},{"path":"71c/audio/fr_grand/orbit/questions/sound/69a34e3117335098e6b7b79f8e74f1ab.wav","answer":"fr_grand"},{"path":"71c/audio/fr_grand/orbit/questions/sound/5d52a181c37f0f496f51327be23390cb.wav","answer":"fr_grand"},{"path":"71c/audio/fr_grand/orbit/questions/sound/ea2ec33036da3b5f8b0b07eba47bf829.wav","answer":"fr_grand"}],"close":[{"path":"71c/audio/fr_grand/ear/questions/close/26fd4d08f38d57b24b7055ac23105ff6.wav","answer":"fr_grand"},{"path":"71c/audio/fr_grand/ear/questions/close/97fb64806e8a9d2a34987fcee7d8508c.wav","answer":"fr_grand"},{"path":"71c/audio/fr_grand/ear/questions/close/9d015bd837f6b46cd093b2587d71435a.wav","answer":"fr_grand"},{"path":"71c/audio/fr_grand/ear/questions/close/c9dca0ba210a40706539ae89decc2a75.wav","answer":"fr_grand"}],"control":[{"path":"71c/audio/fr_grand/orbit/questions/control/292e32659bcf1dfc91ab6cb915d6404e.wav","answer":"?"},{"path":"71c/audio/fr_grand/orbit/questions/control/969af53730bacda0cde082c0cc72c779.wav","answer":"?"},{"path":"71c/audio/fr_grand/orbit/questions/control/ba49b9e9e4fc98f6fd18416668eb1a7c.wav","answer":"fr_coupe"},{"path":"71c/audio/fr_grand/orbit/questions/control/0139d516374a287cb13e10fa9006568c.wav","answer":"?"},{"path":"71c/audio/fr_grand/orbit/questions/control/dafca681423466aa5ac47937a4d94c7d.wav","answer":"?"},{"path":"71c/audio/fr_grand/orbit/questions/control/5464ad8b9bf566e27cb04ec9ae57bae0.wav","answer":"?"},{"path":"71c/audio/fr_grand/orbit/questions/control/ecfbd5b9293d3c487d23bc7bcd95458e.wav","answer":"fr_coupe"},{"path":"71c/audio/fr_grand/orbit/questions/control/74997ff8d1474c38878d43adc4a38da5.wav","answer":"?"},{"path":"71c/audio/fr_grand/orbit/questions/control/f14bdf505819b8ccd9ae3c9dd7106fda.wav","answer":"?"},{"path":"71c/audio/fr_grand/orbit/questions/control/978606db54d339990d7d87764ae22991.wav","answer":"?"},{"path":"71c/audio/fr_grand/ear/questions/control/def5d6cd7b0efd7675a4212f600fc29e.wav","answer":"?"},{"path":"71c/audio/fr_grand/ear/questions/control/546a2e3f5234d69a1c6abf4356e71723.wav","answer":"?"},{"path":"71c/audio/fr_grand/ear/questions/control/220c8761fe800b03ac3fe3975fa5495f.wav","answer":"?"},{"path":"71c/audio/fr_grand/ear/questions/control/c1ea79f6dc56ae1753e499051ce96398.wav","answer":"?"}],"silhouette":[{"path":"71c/fr_grand/blind/questions/silhouette/1cd94cee0910cddf7d24a7087533156a.png","answer":"fr_grand"},{"path":"71c/fr_grand/blind/questions/silhouette/9c23abd196ab0e166fe79507c9a5dbcc.png","answer":"fr_grand"}],"covered":[{"path":"71c/fr_grand/blind/questions/covered/49867a39fd7f5ce0fc8103dc0ccba14b.png","answer":"fr_grand"},{"path":"71c/fr_grand/blind/questions/covered/d99e806d53c540c89dbf3ec8b6fd5869.png","answer":"fr_grand"}]},"paired":["fr_grand","fr_grand","!","fr_grand","fr_grand","fr_grand","fr_grand","fr_grand","fr_grand","fr_grand"],"chase":4,"errors":0,"V":true,"S":true},{"id":"awd_hatch","label":"Schuylkill AWD","target":"Golf 7 R","phase":"71b","samples":{"visual":[{"path":"71b/awd_hatch/blind/questions/visual/772db06fc78e0e9f2f732fd7f8366ebe.png","answer":"awd_hatch"},{"path":"71b/awd_hatch/blind/questions/visual/2d92ddf32b3740b32c11310c3c1554b0.png","answer":"awd_hatch"},{"path":"71b/awd_hatch/blind/questions/visual/b33bb243898a292e6dc206572c15e4dd.png","answer":"awd_hatch"},{"path":"71b/awd_hatch/blind/questions/visual/5827f1e2beb1a16f72b0739a06e84102.png","answer":"awd_hatch"},{"path":"71b/awd_hatch/blind/questions/visual/e6173b3f9d08750ac47ffe3d0ff95bdd.png","answer":"awd_hatch"},{"path":"71b/awd_hatch/blind/questions/visual/d57b925e1bc121fe35034eb62ffad446.png","answer":"awd_hatch"},{"path":"71b/awd_hatch/blind/questions/visual/0069c35eaf4407d56c18e7084a2e490a.png","answer":"awd_hatch"},{"path":"71b/awd_hatch/blind/questions/visual/52f7b946f251f14d40cb9c40554f18ac.png","answer":"awd_hatch"},{"path":"71b/awd_hatch/blind/questions/visual/44920f7245f6051a3f38891329c55b01.png","answer":"awd_hatch"},{"path":"71b/awd_hatch/blind/questions/visual/6143244886ffd67e40290cddebc35535.png","answer":"awd_hatch"}],"sound":[{"path":"71b/audio/awd_hatch/ear/questions/sound/bb010619b50c31b861cb86ba25606966.wav","answer":"awd_hatch"},{"path":"71b/audio/awd_hatch/ear/questions/sound/cf977af470ac2ac54a433b65aec6b3cb.wav","answer":"ff_exec"},{"path":"71b/audio/awd_hatch/ear/questions/sound/2d329e917f21083dbf2868bcec8d91a0.wav","answer":"fr_coupe"},{"path":"71b/audio/awd_hatch/ear/questions/sound/d185ec00af2a10f233c59c1fd9bb041f.wav","answer":"awd_hatch"},{"path":"71b/audio/awd_hatch/ear/questions/sound/6b30a498746859ad5f39ad3d07a0a34a.wav","answer":"awd_hatch"},{"path":"71b/audio/awd_hatch/ear/questions/sound/1b00c7962a4c804a142ae6672fbd60b3.wav","answer":"awd_hatch"},{"path":"71b/audio/awd_hatch/ear/questions/sound/574a6633783f85e7beccb099971425b0.wav","answer":"awd_hatch"},{"path":"71b/audio/awd_hatch/ear/questions/sound/d94fcce21daecd10012e13f05222989f.wav","answer":"awd_hatch"},{"path":"71b/audio/awd_hatch/ear/questions/sound/a7976ff2fd8d08307c7dc407dc3e7238.wav","answer":"awd_hatch"},{"path":"71b/audio/awd_hatch/ear/questions/sound/727e63696e2a32fbe3c1ab5c6ffdf274.wav","answer":"awd_hatch"}],"close":[{"path":"71b/audio/awd_hatch/ear/questions/close/d845b757c7cbb3a30240bb4970305ce7.wav","answer":"awd_hatch"},{"path":"71b/audio/awd_hatch/ear/questions/close/4b7a0e53d73caa391f0e2ec778d1f182.wav","answer":"awd_hatch"},{"path":"71b/audio/awd_hatch/ear/questions/close/456c0146b5477ca2b686ebf649121304.wav","answer":"awd_hatch"},{"path":"71b/audio/awd_hatch/ear/questions/close/6356e44ff24ce5d40a401120b8e155f1.wav","answer":"?"}],"control":[{"path":"71b/audio/awd_hatch/ear/questions/control/378f5bba982bffca1dad2e6e73b9d6d7.wav","answer":"ff_exec"},{"path":"71b/audio/awd_hatch/ear/questions/control/5d3fbf2116dde4af58e5b2a0cf3a834d.wav","answer":"ff_exec"},{"path":"71b/audio/awd_hatch/ear/questions/control/efb8062de2b0f63d75bfc11b42302b72.wav","answer":"ff_exec"},{"path":"71b/audio/awd_hatch/ear/questions/control/6b08ad883adeb3c8bb31bb1f1c56dc56.wav","answer":"ff_exec"},{"path":"71b/audio/awd_hatch/ear/questions/control/61382e71f5fbaa67b463901f6279be42.wav","answer":"fr_coupe"},{"path":"71b/audio/awd_hatch/ear/questions/control/c255e586355e4a05bcb61dffcc1df3c3.wav","answer":"ff_exec"},{"path":"71b/audio/awd_hatch/ear/questions/control/6cca110261fc681d056d57a6614a6e78.wav","answer":"ff_exec"},{"path":"71b/audio/awd_hatch/ear/questions/control/1f30269c7560187da0cce8614d761e60.wav","answer":"ff_exec"},{"path":"71b/audio/awd_hatch/ear/questions/control/0533df875f8f8ce20addb8216d09fc7d.wav","answer":"ff_exec"},{"path":"71b/audio/awd_hatch/ear/questions/control/cba2ea27dd847421d743bae6dd024e62.wav","answer":"fr_coupe"},{"path":"71b/audio/awd_hatch/ear/questions/control/c53fa151ec1804c8e702933672f238b9.wav","answer":"ff_exec"},{"path":"71b/audio/awd_hatch/ear/questions/control/fbaae1e1812bb89f4f37909a87170c1a.wav","answer":"ff_exec"},{"path":"71b/audio/awd_hatch/ear/questions/control/c3d4fe88d3b806db1bb65a32510f4316.wav","answer":"ff_exec"},{"path":"71b/audio/awd_hatch/ear/questions/control/0f36c977dce09bc6c46b1080f486f395.wav","answer":"fr_coupe"}],"silhouette":[{"path":"71b/awd_hatch/blind/questions/silhouette/d2a6719756b5e9db63362af1e40a60b0.png","answer":"awd_hatch"},{"path":"71b/awd_hatch/blind/questions/silhouette/988cd0d4fb9cb76c710c64ee50f478f8.png","answer":"awd_hatch"}],"covered":[{"path":"71b/awd_hatch/blind/questions/covered/4e11c1ba11f722ae8fc1f17efd18ba5c.png","answer":"awd_hatch"},{"path":"71b/awd_hatch/blind/questions/covered/8c164d23dd2410d4627b5e23a10fcb45.png","answer":"awd_hatch"}]},"paired":["awd_hatch","!","!","awd_hatch","awd_hatch","awd_hatch","awd_hatch","awd_hatch","awd_hatch","awd_hatch"],"chase":4,"errors":0,"V":true,"S":true},{"id":"awd_rally","label":"Fairmount Turbo (AWD)","target":"VAB","phase":"71d","samples":{"visual":[{"path":"71d/awd_rally/blind/questions/visual/f2127a10e030b5d4580c79e27f70a8a8.png","answer":"awd_rally"},{"path":"71d/awd_rally/blind/questions/visual/9ef159bd5a7fa244b9aeddf59ea87b6d.png","answer":"awd_rally"},{"path":"71d/awd_rally/blind/questions/visual/912dd51df3108478d34f7033a08db560.png","answer":"awd_rally"},{"path":"71d/awd_rally/blind/questions/visual/d073eb221a3f19cf80254a0c39141efa.png","answer":"awd_rally"},{"path":"71d/awd_rally/blind/questions/visual/4fc213228f53773563f3b10a52a318ca.png","answer":"awd_rally"},{"path":"71d/awd_rally/blind/questions/visual/61f080a5cefe4ed4391fabe8e8064226.png","answer":"awd_rally"},{"path":"71d/awd_rally/blind/questions/visual/4556ceeb1eee152d74f08ae12705016b.png","answer":"awd_rally"},{"path":"71d/awd_rally/blind/questions/visual/a079fce64a2d51ddd565538f1b86a7df.png","answer":"awd_rally"},{"path":"71d/awd_rally/blind/questions/visual/bbd8f23f9b545a0a41cd3f4aa2142e82.png","answer":"awd_rally"},{"path":"71d/awd_rally/blind/questions/visual/1dce89f4eca34497f18796f9599517af.png","answer":"awd_rally"}],"sound":[{"path":"71d/audio/awd_rally/ear/questions/sound/1b1b63cc0f30c5e14b1f0b5eb77a0941.wav","answer":"gc8"},{"path":"71d/audio/awd_rally/ear/questions/sound/939803f8f96341557fc3f5a4c027a164.wav","answer":"awd_rally"},{"path":"71d/audio/awd_rally/ear/questions/sound/dd54727908b72a1a386114ae9de676c9.wav","answer":"awd_rally"},{"path":"71d/audio/awd_rally/ear/questions/sound/499ec0fac3f7de7c82275f0380ef4461.wav","answer":"awd_rally"},{"path":"71d/audio/awd_rally/ear/questions/sound/e69316a2690305be4da7c2dfc6a1ca4e.wav","answer":"awd_rally"},{"path":"71d/audio/awd_rally/ear/questions/sound/6d24d6be8955f727cd578f76b62b768b.wav","answer":"awd_rally"},{"path":"71d/audio/awd_rally/ear/questions/sound/c81c421cd60d313cc2c7bfaeb3089b3b.wav","answer":"awd_rally"},{"path":"71d/audio/awd_rally/ear/questions/sound/afca0e52a5759c7da540eb7a5e0f0025.wav","answer":"awd_rally"},{"path":"71d/audio/awd_rally/ear/questions/sound/736b72eb65d1363744a414cee6967b15.wav","answer":"awd_rally"},{"path":"71d/audio/awd_rally/ear/questions/sound/a46d70cae1be4ef87f6b4a1322861477.wav","answer":"awd_rally"}],"close":[{"path":"71d/audio/awd_rally/ear/questions/close/ef5f4c1c4cf9bacb87e91953249f1eb1.wav","answer":"awd_rally"},{"path":"71d/audio/awd_rally/ear/questions/close/72878e81f55ac0791e5e79a85cba230a.wav","answer":"awd_rally"},{"path":"71d/audio/awd_rally/ear/questions/close/51ea6f7f764166c6d528aed517fbd4cf.wav","answer":"awd_rally"},{"path":"71d/audio/awd_rally/ear/questions/close/90e686e3a9e36b2aa1574ece4287f831.wav","answer":"awd_rally"}],"control":[{"path":"71d/audio/awd_rally/ear/questions/control/b09ee735a29cfa740c8b8c9ec8b98807.wav","answer":"ff_exec"},{"path":"71d/audio/awd_rally/ear/questions/control/e1417214c746f3a4babbadc02a97e190.wav","answer":"ff_exec"},{"path":"71d/audio/awd_rally/ear/questions/control/fc1416ebb5f4e7054c91b11487ed182e.wav","answer":"awd_hatch"},{"path":"71d/audio/awd_rally/ear/questions/control/d01aaaa0e1060b3a00ef8a3acd99013e.wav","answer":"ff_exec"},{"path":"71d/audio/awd_rally/ear/questions/control/886ef252eb2c88fb5bac9cf0afe63aee.wav","answer":"awd_hatch"},{"path":"71d/audio/awd_rally/ear/questions/control/436a9b91096c581c0587b5f62ec6cdba.wav","answer":"awd_hatch"},{"path":"71d/audio/awd_rally/ear/questions/control/a0e597ac291b87e6c9c3f86e43977230.wav","answer":"ff_exec"},{"path":"71d/audio/awd_rally/ear/questions/control/8e93b4931f6291a2a4c4f364633e59e4.wav","answer":"ff_exec"},{"path":"71d/audio/awd_rally/ear/questions/control/1c45954698ba4148ec56907e3567efca.wav","answer":"awd_hatch"},{"path":"71d/audio/awd_rally/ear/questions/control/9df565f4832ab532f3496a6414ea77d4.wav","answer":"?"},{"path":"71d/audio/awd_rally/ear/questions/control/9f05b3d0501433202362e37a3a6fd0ee.wav","answer":"ff_exec"},{"path":"71d/audio/awd_rally/ear/questions/control/e1f932261d5d2fcb401b30f18fa60a1e.wav","answer":"ff_exec"},{"path":"71d/audio/awd_rally/ear/questions/control/39c7d08eab5919eb2573bb2f80e81e10.wav","answer":"awd_hatch"},{"path":"71d/audio/awd_rally/ear/questions/control/37a783abe7595bc6f176a1beeb6d8830.wav","answer":"awd_hatch"}],"silhouette":[{"path":"71d/awd_rally/blind/questions/silhouette/4599a4525963f06221769048501aeced.png","answer":"awd_rally"},{"path":"71d/awd_rally/blind/questions/silhouette/3c9db3f834b813ac9a14f72b4ff04f6b.png","answer":"awd_rally"}],"covered":[{"path":"71d/awd_rally/blind/questions/covered/ab6cddc1e45204ce27e3441f95d9761f.png","answer":"awd_rally"},{"path":"71d/awd_rally/blind/questions/covered/21410e4ff35b49defbb1d78fd26e9652.png","answer":"awd_rally"}]},"paired":["!","awd_rally","awd_rally","awd_rally","awd_rally","awd_rally","awd_rally","awd_rally","awd_rally","awd_rally"],"chase":4,"errors":0,"V":true,"S":true},{"id":"rr_targa","label":"Rittenhouse S (RR)","target":"991 Targa 4S","phase":"71d","samples":{"visual":[{"path":"71d/rr_targa/blind/questions/visual/e57dc028a4e217652794a623a1092daf.png","answer":"rr_targa"},{"path":"71d/rr_targa/blind/questions/visual/a904b2b371adf5ec492bc66ce87ca152.png","answer":"rr_targa"},{"path":"71d/rr_targa/blind/questions/visual/0af9729a155203ac19ad9afe6dc20844.png","answer":"rr_targa"},{"path":"71d/rr_targa/blind/questions/visual/e6583397fc2ab68be218d79c448db2ca.png","answer":"rr_targa"},{"path":"71d/rr_targa/blind/questions/visual/4863572caecaf2e4b72072fb3ca2e343.png","answer":"rr_targa"},{"path":"71d/rr_targa/blind/questions/visual/5b6a687a1f92e6e224f22bd57336ea0e.png","answer":"rr_targa"},{"path":"71d/rr_targa/blind/questions/visual/02876ecc7032344cd9fc58cb7a422d6d.png","answer":"rr_targa"},{"path":"71d/rr_targa/blind/questions/visual/98bd558277f28c65f5ae3468fb165b44.png","answer":"rr_targa"},{"path":"71d/rr_targa/blind/questions/visual/7099e7cf413a6fca0d68ef7e03ef145e.png","answer":"rr_targa"},{"path":"71d/rr_targa/blind/questions/visual/2c957a5eac43dd3de320a61e55b6be94.png","answer":"rr_targa"}],"sound":[{"path":"71d/audio/rr_targa/ear/questions/sound/b78727864f8bcd6a75ff175a0e5fe6da.wav","answer":"rr_targa"},{"path":"71d/audio/rr_targa/ear/questions/sound/1e2c7e4cf0ab650ec9d646bdaac6686d.wav","answer":"rr_targa"},{"path":"71d/audio/rr_targa/ear/questions/sound/bd462b672ef34ab33ca278d1bbb4dbe7.wav","answer":"rr_targa"},{"path":"71d/audio/rr_targa/ear/questions/sound/5de5c2fc47c928840d0567394d477e0e.wav","answer":"rr_targa"},{"path":"71d/audio/rr_targa/ear/questions/sound/91fdbab1d3491e61d290c30fd5365f4e.wav","answer":"rr_targa"},{"path":"71d/audio/rr_targa/ear/questions/sound/6faaf98209d901a1c62b80490409699a.wav","answer":"rr_targa"},{"path":"71d/audio/rr_targa/ear/questions/sound/000da35b8ca23fff3f210e96f82d5d6f.wav","answer":"rr_targa"},{"path":"71d/audio/rr_targa/ear/questions/sound/e1d5d30eeca5c1e88372f84d0792ae45.wav","answer":"rr_targa"},{"path":"71d/audio/rr_targa/ear/questions/sound/902ce957c39d2574cce3b5b465ef660d.wav","answer":"rr_targa"},{"path":"71d/audio/rr_targa/ear/questions/sound/f41b1f0cfa93c3cdaa5168072c080890.wav","answer":"rr_targa"}],"close":[{"path":"71d/audio/rr_targa/slope/questions/close/3bc8a30fc2a33cad8e50deae48fdd5ec.wav","answer":"?"},{"path":"71d/audio/rr_targa/slope/questions/close/6998a709995e54a4dc6fd066aee32365.wav","answer":"rr_targa"},{"path":"71d/audio/rr_targa/slope/questions/close/69a148e9c83dcee92647b578774e326e.wav","answer":"rr_targa"},{"path":"71d/audio/rr_targa/slope/questions/close/300e1d8e82df368ed954b81e276a863d.wav","answer":"rr_targa"}],"control":[{"path":"71d/audio/rr_targa/ear/questions/control/4259a5de829c9b1715823d76b101f93c.wav","answer":"fr_grand"},{"path":"71d/audio/rr_targa/ear/questions/control/f385305a162269022cc7d8c51bc2a415.wav","answer":"ff_exec"},{"path":"71d/audio/rr_targa/ear/questions/control/67bf0cb89068a03c4ea9daab2019e3c0.wav","answer":"awd_hatch"},{"path":"71d/audio/rr_targa/ear/questions/control/fcf38f14762bbbbed3d4589b9a7757ca.wav","answer":"fr_grand"},{"path":"71d/audio/rr_targa/ear/questions/control/421a918c26bcf3f8640c669c10f5e73d.wav","answer":"fr_grand"},{"path":"71d/audio/rr_targa/ear/questions/control/53b1914fffc90ce1897ce329971ed646.wav","answer":"fr_grand"},{"path":"71d/audio/rr_targa/ear/questions/control/abb4971ff9834f396562521c9779f44c.wav","answer":"awd_hatch"},{"path":"71d/audio/rr_targa/ear/questions/control/420de5827fc221e24110d28f0aa61394.wav","answer":"fr_grand"},{"path":"71d/audio/rr_targa/ear/questions/control/73eab4e909bd517b507195e680286653.wav","answer":"?"},{"path":"71d/audio/rr_targa/ear/questions/control/f0b946640bdf79e0f9f598f12b8b5f84.wav","answer":"?"},{"path":"71d/audio/rr_targa/slope/questions/control/ba81c87211d6c15d49c630ba54ca115a.wav","answer":"awd_hatch"},{"path":"71d/audio/rr_targa/slope/questions/control/7510e26aaf473f86e66614cccaaa0ef0.wav","answer":"awd_hatch"},{"path":"71d/audio/rr_targa/slope/questions/control/76e74913383af54ff016da81ada765c4.wav","answer":"fr_grand"},{"path":"71d/audio/rr_targa/slope/questions/control/4e3ae1e9d28dda6b0cc5b59af5167416.wav","answer":"fr_grand"}],"silhouette":[{"path":"71d/rr_targa/blind/questions/silhouette/bb343cb81bfd431f58eb62007e4a9195.png","answer":"rr_targa"},{"path":"71d/rr_targa/blind/questions/silhouette/97b05c767a4118119e3d89a73c5f9ae4.png","answer":"rr_targa"}],"covered":[{"path":"71d/rr_targa/blind/questions/covered/98c554aab40d2205e424bc0b9793c5d9.png","answer":"rr_targa"},{"path":"71d/rr_targa/blind/questions/covered/351a34bdc2b358f308364ea1e9c41ffe.png","answer":"rr_targa"}]},"paired":["rr_targa","rr_targa","rr_targa","rr_targa","rr_targa","rr_targa","rr_targa","rr_targa","rr_targa","rr_targa"],"chase":4,"errors":0,"V":true,"S":true},{"id":"rr_classic","label":"911 Heritage (RR)","target":"964 RS","phase":"71a","samples":{"visual":[{"path":"71a/rr_classic/blind/questions/visual/80cc253174682affa80a4afa82d0eb1d.png","answer":"rr_classic"},{"path":"71a/rr_classic/blind/questions/visual/8dd882a69960a081dc6110e5a6dbdccb.png","answer":"rr_classic"},{"path":"71a/rr_classic/blind/questions/visual/9b15ffeda661e19265d4f97adff9ef59.png","answer":"rr_classic"},{"path":"71a/rr_classic/blind/questions/visual/afc28c1f04b6778aed410db6979fe89a.png","answer":"rr_classic"},{"path":"71a/rr_classic/blind/questions/visual/09d01bcdbcd64e32f16c9dbf8c1138c4.png","answer":"rr_classic"},{"path":"71a/rr_classic/blind/questions/visual/4a53daab10debeecbd53ab0d435f8024.png","answer":"rr_classic"},{"path":"71a/rr_classic/blind/questions/visual/8821d8eecd504f24f998190c7d3910e8.png","answer":"rr_classic"},{"path":"71a/rr_classic/blind/questions/visual/ce6a35916b3de8a2678b94222f11756b.png","answer":"rr_classic"},{"path":"71a/rr_classic/blind/questions/visual/defb6125cce6f4beb87f663b839a7c76.png","answer":"rr_classic"},{"path":"71a/rr_classic/blind/questions/visual/f09049bcf26cfb804caaf670e18cadb4.png","answer":"rr_classic"}],"sound":[{"path":"71a/audio/rr_classic/ear/questions/sound/48d04583b8b3cc67973ca98be6fdd24b.wav","answer":"rr_classic"},{"path":"71a/audio/rr_classic/ear/questions/sound/e1d6c77548c585d771dc5fd752f4817c.wav","answer":"rr_classic"},{"path":"71a/audio/rr_classic/ear/questions/sound/42a1a5ffeb54666ec599005edbf391c4.wav","answer":"rr_classic"},{"path":"71a/audio/rr_classic/ear/questions/sound/64eab54242249bba0fb40ef8a104d3fc.wav","answer":"rr_classic"},{"path":"71a/audio/rr_classic/ear/questions/sound/5f8cded32d4c1bd10bdbc333719b6afc.wav","answer":"rr_classic"},{"path":"71a/audio/rr_classic/ear/questions/sound/62624e51e1877227d603742db241b0bc.wav","answer":"rr_classic"},{"path":"71a/audio/rr_classic/ear/questions/sound/452779647eb4f9f057afaccf96e183fc.wav","answer":"rr_classic"},{"path":"71a/audio/rr_classic/ear/questions/sound/803603ecd208201f54e9ea29d2a28e6b.wav","answer":"rr_classic"},{"path":"71a/audio/rr_classic/ear/questions/sound/9d0b58550ea0523e0c5249a36d30e0fd.wav","answer":"rr_classic"},{"path":"71a/audio/rr_classic/ear/questions/sound/e6778c930a1c6dcb35b640bbe99eb6ef.wav","answer":"rr_classic"}],"close":[{"path":"71a/audio/rr_classic/ear/questions/close/f7f5c3339f2543d9b30e1b019db49c69.wav","answer":"awd_rally"},{"path":"71a/audio/rr_classic/ear/questions/close/cf5fe7b360b6a5cbfd7ff06c1ef860cc.wav","answer":"rr_classic"},{"path":"71a/audio/rr_classic/ear/questions/close/752496f2003f243b606fac4bafce9bf3.wav","answer":"rr_classic"},{"path":"71a/audio/rr_classic/ear/questions/close/98ed40ce25a9e7cad69cc9d7c9d0623a.wav","answer":"rr_classic"}],"control":[{"path":"71a/audio/rr_classic/ear/questions/control/5e79b28cfa62a662211081f50a7fdc2c.wav","answer":"fr_grand"},{"path":"71a/audio/rr_classic/ear/questions/control/f6fd118db31d6eafb13718a9879a8724.wav","answer":"fr_grand"},{"path":"71a/audio/rr_classic/ear/questions/control/3d4d8cf7f02e80a5cbc85cb50b661e36.wav","answer":"fr_grand"},{"path":"71a/audio/rr_classic/ear/questions/control/45e107b93f7432779bbd12956c645412.wav","answer":"fr_grand"},{"path":"71a/audio/rr_classic/ear/questions/control/aeca39e0225cdee6abf4e32895acd1aa.wav","answer":"fr_grand"},{"path":"71a/audio/rr_classic/ear/questions/control/58b7615c031cb28489f6acbadd1e4429.wav","answer":"fr_grand"},{"path":"71a/audio/rr_classic/ear/questions/control/f57c20e32fb08b39d87510a0b8656423.wav","answer":"fr_grand"},{"path":"71a/audio/rr_classic/ear/questions/control/d97e621422eee4037a4fd2784bf7d0ab.wav","answer":"fr_grand"},{"path":"71a/audio/rr_classic/ear/questions/control/6cd159dd75cc8dfec7ab9d4b1223d843.wav","answer":"fr_grand"},{"path":"71a/audio/rr_classic/ear/questions/control/6103a36b429affd7f82761782e6fbf60.wav","answer":"?"},{"path":"71a/audio/rr_classic/ear/questions/control/a3bd205324609e3e834c891b23958c9f.wav","answer":"awd_hatch"},{"path":"71a/audio/rr_classic/ear/questions/control/a4e0cffbd049ee881d6c27cc6b49c80b.wav","answer":"fr_grand"},{"path":"71a/audio/rr_classic/ear/questions/control/22ded7a58b0d2fd76d9397f34212e7ef.wav","answer":"fr_grand"},{"path":"71a/audio/rr_classic/ear/questions/control/40f83cdd56e49fde4fcf4b4e29abbc52.wav","answer":"fr_grand"}],"silhouette":[{"path":"71a/rr_classic/blind/questions/silhouette/6e57e45aaedb51980a48e156bf17c929.png","answer":"rr_classic"},{"path":"71a/rr_classic/blind/questions/silhouette/578b3b03c9bb7992dd87bfb1f918b619.png","answer":"rr_classic"}],"covered":[{"path":"71a/rr_classic/blind/questions/covered/a5d36fe256bf5451bb95df686937d70e.png","answer":"rr_classic"},{"path":"71a/rr_classic/blind/questions/covered/e740870718e5eb8eba61c986bcb276cf.png","answer":"rr_classic"}]},"paired":["rr_classic","rr_classic","rr_classic","rr_classic","rr_classic","rr_classic","rr_classic","rr_classic","rr_classic","rr_classic"],"chase":4,"errors":0,"V":true,"S":true},{"id":"gc8","label":"Impulse WR-6","target":"GC8 STi VI","phase":"69a","samples":{"visual":[{"path":"69a/blind/questions/visual/bf177c7f62d04e40910749bf8201a201.png","answer":"gc8"},{"path":"69a/blind/questions/visual/e30cdc2996ab821372074348adc9100b.png","answer":"gc8"},{"path":"69a/blind/questions/visual/db19527007fbedd0e8244ef9c9327adf.png","answer":"gc8"},{"path":"69a/blind/questions/visual/36b1f3db54b453e83f5afa32f0e22039.png","answer":"gc8"},{"path":"69a/blind/questions/visual/3a1e7eed569b24aa89c974d605c2c22b.png","answer":"gc8"},{"path":"69a/blind/questions/visual/209b1f96eae4043bec3f93cf2bdc7f9b.png","answer":"gc8"},{"path":"69a/blind/questions/visual/889e2d7de13ca70cd18af9e9ed3eab81.png","answer":"gc8"},{"path":"69a/blind/questions/visual/b54e72b24bb16bbc839f263368e96223.png","answer":"gc8"},{"path":"69a/blind/questions/visual/ab701fa9ae4075bb40701de86ac503f1.png","answer":"gc8"},{"path":"69a/blind/questions/visual/9e2d4068b38dc4f617bfa81a451df1e6.png","answer":"gc8"}],"sound":[{"path":"69a/audio/ear/questions/sound/1517835094e178f2f67b95b96279eb7f.wav","answer":"gc8"},{"path":"69a/audio/ear/questions/sound/62e1e80f7186f7e8d9755e99db0064e2.wav","answer":"gc8"},{"path":"69a/audio/ear/questions/sound/85ef08512e42a215ac9ae5c82a9c58dc.wav","answer":"gc8"},{"path":"69a/audio/ear/questions/sound/ab7748475e82fc79bb4ba94a4704b41b.wav","answer":"gc8"},{"path":"69a/audio/ear/questions/sound/0222a4767bfd40573fcb4e219de31199.wav","answer":"gc8"},{"path":"69a/audio/ear/questions/sound/d7cd1dcee395bd010dc7fc0155f9989e.wav","answer":"gc8"},{"path":"69a/audio/ear/questions/sound/9ae7db9820e9c9e100132574f9b152b9.wav","answer":"gc8"},{"path":"69a/audio/ear/questions/sound/849e06157502b4a3eee178fb6b78e768.wav","answer":"gc8"},{"path":"69a/audio/ear/questions/sound/56627ed649edef5cc93f0231a18a7d85.wav","answer":"gc8"},{"path":"69a/audio/ear/questions/sound/b1d5d7031b15e86a5fb6137f1e43c134.wav","answer":"?"}],"close":[{"path":"69a/audio/ear/questions/close/e12ea4c4f24f0425071fe1a2733a064f.wav","answer":"gc8"},{"path":"69a/audio/ear/questions/close/0b7bb220dcfad120886279c73e64922f.wav","answer":"gc8"},{"path":"69a/audio/ear/questions/close/4f3624e0a4a96c19decaa50bf6397298.wav","answer":"gc8"},{"path":"69a/audio/ear/questions/close/9f0cdb7b21e850ad144e823e77ccd72f.wav","answer":"gc8"}],"control":[{"path":"69a/audio/ear/questions/control/cddfec99edc21b142731da63eed1dc3e.wav","answer":"ff_exec"},{"path":"69a/audio/ear/questions/control/ca4d5fb873619fbb6b021fcb53f26d66.wav","answer":"awd_hatch"},{"path":"69a/audio/ear/questions/control/68d95dbcea80553ff77018fd403e312d.wav","answer":"?"},{"path":"69a/audio/ear/questions/control/4914f7e57d01aa84f1bd95ef6c5a50e9.wav","answer":"ff_exec"},{"path":"69a/audio/ear/questions/control/e478f43d9323f68da62da259d66ed25f.wav","answer":"ff_exec"},{"path":"69a/audio/ear/questions/control/7a5438efa02a361cc696f9624c9c2031.wav","answer":"?"},{"path":"69a/audio/ear/questions/control/6931789c7e276035644ca1a2630201dc.wav","answer":"ff_exec"},{"path":"69a/audio/ear/questions/control/139cedc1871a16a558a2409c40f630e1.wav","answer":"ff_exec"},{"path":"69a/audio/ear/questions/control/d0e55937a61510b0aaf618f29cb19dc5.wav","answer":"ff_exec"},{"path":"69a/audio/ear/questions/control/576f5c7c5ea13e71182871c8995192ea.wav","answer":"ff_exec"},{"path":"69a/audio/ear/questions/control/8b2281203ad118ef665609902a130430.wav","answer":"ff_exec"},{"path":"69a/audio/ear/questions/control/e9c560f3a2d178c662583a881bac30f2.wav","answer":"ff_exec"},{"path":"69a/audio/ear/questions/control/6a5a78db35a6f1d094333dfd2c38b7db.wav","answer":"ff_exec"},{"path":"69a/audio/ear/questions/control/44a7e2a6d72cb59a8d421e2ed6bbe897.wav","answer":"ff_exec"}],"silhouette":[{"path":"69a/blind/questions/silhouette/e382e325dc1e205cbb57079da98f6135.png","answer":"gc8"},{"path":"69a/blind/questions/silhouette/e690faccfc61bf1ae4806294cf647a1c.png","answer":"gc8"}],"covered":[{"path":"69a/blind/questions/covered/cdba0aa518a9828ea7735ca1c8418efe.png","answer":"gc8"},{"path":"69a/blind/questions/covered/697b0b9633382ce1742eea27256b0580.png","answer":"gc8"}]},"paired":["gc8","gc8","gc8","gc8","gc8","gc8","gc8","gc8","gc8","?"],"chase":4,"errors":0,"V":true,"S":true},{"id":"evo6","label":"Lance Evo VI","target":"Evo VI GSR","phase":"69b","samples":{"visual":[{"path":"69b/blind/questions/visual/2019b4e95e9ec850b96cccea683ef7ce.png","answer":"evo6"},{"path":"69b/blind/questions/visual/f8fc99225b48e153ae63eb5b3ab34067.png","answer":"evo6"},{"path":"69b/blind/questions/visual/c096ced80173bbc064cbb0f040585912.png","answer":"evo6"},{"path":"69b/blind/questions/visual/c7a5d660f67b84af7e6adda5d56d7cf8.png","answer":"evo6"},{"path":"69b/blind/questions/visual/288b3a9b0d93b791b34c3c4adafb022c.png","answer":"evo6"},{"path":"69b/blind/questions/visual/1fe0a0f9959c2ff7703b6c230fd345c3.png","answer":"evo6"},{"path":"69b/blind/questions/visual/ef08db4c72c9ca2c81920b0d9dc052d5.png","answer":"evo6"},{"path":"69b/blind/questions/visual/9391bb62ce41a5ad89db8ea607204974.png","answer":"evo6"},{"path":"69b/blind/questions/visual/3c5a87f2fe6202f53aa11784319d14fe.png","answer":"evo6"},{"path":"69b/blind/questions/visual/9707996253ee51b57efcc3ed1fc737d5.png","answer":"evo6"}],"sound":[{"path":"69b/audio/ear/questions/sound/d285101411e16a02cac9ac3d37eedfa0.wav","answer":"evo6"},{"path":"69b/audio/ear/questions/sound/abb39a1b31e7396a3d6c6a9327c1b226.wav","answer":"evo6"},{"path":"69b/audio/ear/questions/sound/fc2eac69e698622d8333de57bb008870.wav","answer":"evo6"},{"path":"69b/audio/ear/questions/sound/09a74b77c3106ea592672414c0e584c2.wav","answer":"evo6"},{"path":"69b/audio/ear/questions/sound/6f9b65d2ec946cce24e64df940d5b7ce.wav","answer":"evo6"},{"path":"69b/audio/ear/questions/sound/89fc3ac8847e5f18ae0c94764e65afeb.wav","answer":"evo6"},{"path":"69b/audio/ear/questions/sound/b439573910d448c77425f45d774c9e51.wav","answer":"evo6"},{"path":"69b/audio/ear/questions/sound/565a7084f8f0b52f79e20a48c673b762.wav","answer":"evo6"},{"path":"69b/audio/ear/questions/sound/cd16818b6d632d91337451b509cb0b85.wav","answer":"evo6"},{"path":"69b/audio/ear/questions/sound/8520ac77591e2c534a73bcec8d5f87bc.wav","answer":"ff_exec"}],"close":[{"path":"69b/audio/ear/questions/close/80d83201ffd6a111ae3925eca840c540.wav","answer":"evo6"},{"path":"69b/audio/ear/questions/close/41f03c001a5d4901e99e520fef9826cb.wav","answer":"ff_exec"},{"path":"69b/audio/ear/questions/close/220ae33676550a1d27adbd7173514d79.wav","answer":"evo6"},{"path":"69b/audio/ear/questions/close/25e80b56d0b11d8195f5cb6355561ca9.wav","answer":"evo6"}],"control":[{"path":"69b/audio/ear/questions/control/4790fe483433a8f83d08d4e8dff90203.wav","answer":"ff_exec"},{"path":"69b/audio/ear/questions/control/9c01218a9ab09f06916072ba268f84c3.wav","answer":"awd_hatch"},{"path":"69b/audio/ear/questions/control/66616e9bbbe67762269baf993da26827.wav","answer":"?"},{"path":"69b/audio/ear/questions/control/6af53facf7be5521da9fe5c129c86764.wav","answer":"ff_exec"},{"path":"69b/audio/ear/questions/control/21f322bfd796a45eeff65d7b21dd4466.wav","answer":"ff_exec"},{"path":"69b/audio/ear/questions/control/38f13cbe9697ac19658cf27baf6c8e17.wav","answer":"?"},{"path":"69b/audio/ear/questions/control/c4ca558e0c26f68f404f709e2da37680.wav","answer":"ff_exec"},{"path":"69b/audio/ear/questions/control/98cf3e08309c38552650005d97c17a69.wav","answer":"ff_exec"},{"path":"69b/audio/ear/questions/control/243fc74d510a372d21eac3fd8aac2882.wav","answer":"ff_exec"},{"path":"69b/audio/ear/questions/control/31fb75811eda1f6e6f83ebdc07ac87a9.wav","answer":"ff_exec"},{"path":"69b/audio/ear/questions/control/424585a6a43a89b0ee0dc99555f6ad69.wav","answer":"ff_exec"},{"path":"69b/audio/ear/questions/control/97572f75f0a6fb69d8cb0c81c98d38d5.wav","answer":"ff_exec"},{"path":"69b/audio/ear/questions/control/92f7d98d462efe9a263ae4ce6a8c0516.wav","answer":"ff_exec"},{"path":"69b/audio/ear/questions/control/8da403a317a3ec3d5a7b4a1ebd4392b4.wav","answer":"ff_exec"}],"silhouette":[{"path":"69b/blind/questions/silhouette/63dbf07630ed8c556f76bf0c7f6be6d9.png","answer":"evo6"},{"path":"69b/blind/questions/silhouette/6abbd061ae1792ba5c3135dcc7345c5c.png","answer":"evo6"}],"covered":[{"path":"69b/blind/questions/covered/1f008fda27a6f67865c1db4739eae6c4.png","answer":"evo6"},{"path":"69b/blind/questions/covered/746a2ea1f846a5ae7f25a86cfad427a3.png","answer":"evo6"}]},"paired":["evo6","evo6","evo6","evo6","evo6","evo6","evo6","evo6","evo6","!"],"chase":4,"errors":0,"V":true,"S":true},{"id":"r32","label":"Skycrest GT-32","target":"R32 GT-R","phase":"68c","samples":{"visual":[{"path":"68c/v1/r32/blind/questions/visual/a72b12f7ca6142294d22afa427b8d5a0.png","answer":"r32"},{"path":"68c/v1/r32/blind/questions/visual/e76079a4302aa62bd0d7e3ae2d4c9ce0.png","answer":"r32"},{"path":"68c/v1/r32/blind/questions/visual/e81b41c6e4e3f60821d32dba399d113b.png","answer":"r32"},{"path":"68c/v1/r32/blind/questions/visual/9ab514835674718e30a3b836408fa4cf.png","answer":"r32"},{"path":"68c/v1/r32/blind/questions/visual/6ad2705053bbc8aadbed2a00a9cc7fa1.png","answer":"r32"},{"path":"68c/v1/r32/blind/questions/visual/57cb8c1a6d864e79de695bdcb8e1228a.png","answer":"r32"},{"path":"68c/v1/r32/blind/questions/visual/913699a36bfef64f20d5a484a44cb414.png","answer":"r32"},{"path":"68c/v1/r32/blind/questions/visual/b76fc4059af5ddd46eaad563a318caf8.png","answer":"r32"},{"path":"68c/v1/r32/blind/questions/visual/c24b91ff503d9d89dc0b0ebbfeaedbe5.png","answer":"r32"},{"path":"68c/v1/r32/blind/questions/visual/7dd9eedadd15004e590fc48367d88a84.png","answer":"r32"}],"sound":[{"path":"68c/take1/questions/sound/3d559d467141381af8ec6ab91c899ecb.wav","answer":"r32"},{"path":"68c/take1/questions/sound/36331b2ca1fe83b619a602ff7ef16347.wav","answer":"r32"},{"path":"68c/take1/questions/sound/21002ee99204d15bff47631b7c36942b.wav","answer":"r32"},{"path":"68c/take1/questions/sound/c519c8d54ca75a6f6b9fc495da2c9e2e.wav","answer":"r32"},{"path":"68c/take1/questions/sound/9043c8695a19a04e5edd5211fb623810.wav","answer":"r32"},{"path":"68c/take1/questions/sound/78d57d6da06e0a4b10a4ae472c9d804d.wav","answer":"r32"},{"path":"68c/take1/questions/sound/dce8e5cc964ad921e1b7636a5cf0aacb.wav","answer":"r32"},{"path":"68c/take1/questions/sound/f1c9a0eaca6d9896a9f06d21ea177c1d.wav","answer":"r32"},{"path":"68c/take1/questions/sound/a19c5a4e76db65e75685f5da4a2cbdfe.wav","answer":"r32"},{"path":"68c/take1/questions/sound/4ec1d07c8d1ee39770a975e651fddacd.wav","answer":"r32"}],"close":[{"path":"68c/take1/questions/close/e91bed9311ba9261ac2fe609910b8fef.wav","answer":"?"},{"path":"68c/take1/questions/close/77b73d24ca25c42435fda0883d00b857.wav","answer":"r32"},{"path":"68c/take1/questions/close/17103a66a618bc114ddbaae71bef6882.wav","answer":"r32"},{"path":"68c/take1/questions/close/fd13c4d353fc04ef367e69c37da9348e.wav","answer":"r32"}],"control":[{"path":"68c/take1/questions/control/847f7815de8d97f7133e98b45f1550c5.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/446a15f982131b0389a70adc27263526.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/3d62e12b43b47504ca5dac80d27a4e9f.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/dc24a916b9857add3e7171bea26e6e66.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/bb74fb23089730a82605afa0dda438ce.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/79038e3f9d1d94790c3ab669c404a78c.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/46bae0f8cdc80430638e505717fbdf38.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/d64bf70aac22520646c69caefe5eb090.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/6ed3d7bd6171a9d0a5bc6452fd394ea7.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/48589f45c2971bc3a4dacc0ab3e46612.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/892cf2c06e11a7197da56353f27daca1.wav","answer":"ff_exec"},{"path":"68c/take1/questions/control/f19bb66ed33e6660345d28963a73c383.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/de246539f7f0b846d0bfa88e76216b51.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/9520a82c9503730d1c0c60cee68bb1ee.wav","answer":"fr_grand"}],"silhouette":[{"path":"68c/v1/r32/blind/questions/silhouette/f962c4c4792cdc9f831dc1fa9599800e.png","answer":"r32"},{"path":"68c/v1/r32/blind/questions/silhouette/54ac705d4506f8a5c9663ae56d05a193.png","answer":"r32"}],"covered":[{"path":"68c/v1/r32/blind/questions/covered/3a1f75093dd87925b1ac97269e54fd13.png","answer":"r32"},{"path":"68c/v1/r32/blind/questions/covered/28670349877d0a3c8d0f6ea7d43bfa3e.png","answer":"r32"}]},"paired":["r32","r32","r32","r32","r32","r32","r32","r32","r32","r32"],"chase":4,"errors":0,"V":true,"S":true},{"id":"ae86","label":"Thunder Apex 86","target":"AE86 Trueno","phase":"69c","samples":{"visual":[{"path":"69c/blind/questions/visual/be2c2a132baea3b562f33604645d5951.png","answer":"ae86"},{"path":"69c/blind/questions/visual/2c524551d1cd6554cb9ec1b67eea9b17.png","answer":"ae86"},{"path":"69c/blind/questions/visual/748c653bdbdbbb67e30759b3cc336429.png","answer":"ae86"},{"path":"69c/blind/questions/visual/b3ccb47312391ff465dc72eb0e096f5f.png","answer":"ae86"},{"path":"69c/blind/questions/visual/d61056bac439bdfe8f239702b9769da7.png","answer":"ae86"},{"path":"69c/blind/questions/visual/593f0d6538bf8e3620205e9c18f4aaa7.png","answer":"ae86"},{"path":"69c/blind/questions/visual/1f8bd6b636cf300ab730adb17e430144.png","answer":"ae86"},{"path":"69c/blind/questions/visual/09661ee9126a2ff03c0f2b4a5d03b5b1.png","answer":"ae86"},{"path":"69c/blind/questions/visual/2d139f9584a8d4f4081fae24395b5d83.png","answer":"ae86"},{"path":"69c/blind/questions/visual/67192a01a209257996f4c3d402ce778a.png","answer":"ae86"}],"sound":[{"path":"69c/audio/ear/questions/sound/6f50be0d3803238971ba7622821401a9.wav","answer":"ae86"},{"path":"69c/audio/ear/questions/sound/57f38e089b277ec17bd3ab6c6b226288.wav","answer":"ae86"},{"path":"69c/audio/ear/questions/sound/2e6f03d974b062254eab3fe2e6812046.wav","answer":"ae86"},{"path":"69c/audio/ear/questions/sound/151b3507f48b3f921a3c14661f424bb7.wav","answer":"ae86"},{"path":"69c/audio/ear/questions/sound/66ba56958ae8fe3189a4e4d4a3a688fd.wav","answer":"ae86"},{"path":"69c/audio/ear/questions/sound/e3306765d4fc21f56f163d5ed908db83.wav","answer":"ae86"},{"path":"69c/audio/ear/questions/sound/858df6ee75bc910a63a7b3b563f6660a.wav","answer":"?"},{"path":"69c/audio/ear/questions/sound/6d106074450b20cc286cbf370bf3b1e4.wav","answer":"ae86"},{"path":"69c/audio/ear/questions/sound/3d8a087c97c4abc03dd565249cd66499.wav","answer":"ae86"},{"path":"69c/audio/ear/questions/sound/24022a43f454d14c37bf83bce05185c8.wav","answer":"fr_grand"}],"close":[{"path":"69c/audio/ear/questions/close/3ad479dab29511312d3df836cd4f2225.wav","answer":"ae86"},{"path":"69c/audio/ear/questions/close/54f792b86f428196feef43d110177221.wav","answer":"?"},{"path":"69c/audio/ear/questions/close/cfb2af0ff433d99009f6fa1164138c21.wav","answer":"ae86"},{"path":"69c/audio/ear/questions/close/27b1c9e8034da7dcea77ced0e1e096fc.wav","answer":"ae86"}],"control":[{"path":"69c/audio/ear/questions/control/e78a4d8aa67acbbcd12ac8b3a8a66548.wav","answer":"awd_hatch"},{"path":"69c/audio/ear/questions/control/0e65953ef67e2031fb103905299f7c36.wav","answer":"awd_hatch"},{"path":"69c/audio/ear/questions/control/ce9f5b5ebbeb9fc31799b4ae55434351.wav","answer":"awd_hatch"},{"path":"69c/audio/ear/questions/control/c7931bbee41445e40ff9bad52df2cecc.wav","answer":"awd_hatch"},{"path":"69c/audio/ear/questions/control/75c1421e5263e88ca0e0162b66d1f1d1.wav","answer":"awd_hatch"},{"path":"69c/audio/ear/questions/control/ec395cd5f61fe1eef9771f6ce320c659.wav","answer":"awd_hatch"},{"path":"69c/audio/ear/questions/control/d93787d8ba0f464eaaaaeaa08085bab5.wav","answer":"ff_exec"},{"path":"69c/audio/ear/questions/control/5f429ccef8539b9e7e172bd47b0c05d4.wav","answer":"ff_exec"},{"path":"69c/audio/ear/questions/control/2f695c1b83db706877a600e2ea86911b.wav","answer":"awd_hatch"},{"path":"69c/audio/ear/questions/control/3e3f37eeca15ae2eebdca353265da6be.wav","answer":"ff_exec"},{"path":"69c/audio/ear/questions/control/d352e10caecca906c5e08856e23c0d02.wav","answer":"awd_hatch"},{"path":"69c/audio/ear/questions/control/ffd3c8adae329bd464b7b10f86516e05.wav","answer":"ff_exec"},{"path":"69c/audio/ear/questions/control/249c1fed763ba1f07fce5020a6eb603c.wav","answer":"awd_hatch"},{"path":"69c/audio/ear/questions/control/423d129bf310e34508e1fad7192f79b6.wav","answer":"awd_hatch"}],"silhouette":[{"path":"69c/blind/questions/silhouette/f223b1f0f0a80282f2c3cf04d87c5c4d.png","answer":"ae86"},{"path":"69c/blind/questions/silhouette/00d363984aeda365eb21f7d7ce7006c0.png","answer":"ae86"}],"covered":[{"path":"69c/blind/questions/covered/a871b2e74cfc488e2af685f4c63ff83b.png","answer":"ae86"},{"path":"69c/blind/questions/covered/efe861327c2a1ab96ebe26f10e1485bb.png","answer":"ae86"}]},"paired":["ae86","ae86","ae86","ae86","ae86","ae86","?","ae86","ae86","!"],"chase":4,"errors":0,"V":true,"S":true},{"id":"nsx","label":"Nexis NA-1","target":"NSX NA1","phase":"68c","samples":{"visual":[{"path":"68c/v1/nsx/blind/questions/visual/80537f695b41a40cf9ef9430688fc3fc.png","answer":"nsx"},{"path":"68c/v1/nsx/blind/questions/visual/1629aabbec5d6a9c6f148e9e07ef3d7c.png","answer":"nsx"},{"path":"68c/v1/nsx/blind/questions/visual/dbcace3877b63aad2732860bbb0cef9a.png","answer":"nsx"},{"path":"68c/v1/nsx/blind/questions/visual/fea058a7f72d0598710cc0776a426783.png","answer":"nsx"},{"path":"68c/v1/nsx/blind/questions/visual/755357591e920afe9db0a5657fd85b15.png","answer":"nsx"},{"path":"68c/v1/nsx/blind/questions/visual/2c97e8bbfcf414dc4895016705c89c84.png","answer":"nsx"},{"path":"68c/v1/nsx/blind/questions/visual/d9211ca7b473caf95d9553412201f5a3.png","answer":"nsx"},{"path":"68c/v1/nsx/blind/questions/visual/e589d6bffc4c36d351b7f0cd111adbe2.png","answer":"nsx"},{"path":"68c/v1/nsx/blind/questions/visual/935e4e45dc3963a21f7086a1953bb3ba.png","answer":"nsx"},{"path":"68c/v1/nsx/blind/questions/visual/99480a86fdff00a9a36f23c5df88bce8.png","answer":"nsx"}],"sound":[{"path":"68c/take1/questions/sound/f7772d68cb293ff2ba1b105501fc1e33.wav","answer":"nsx"},{"path":"68c/take1/questions/sound/e5a86c0141ad3a93a52ad98a67ea9347.wav","answer":"nsx"},{"path":"68c/take1/questions/sound/88539e9bc7e0db48aad963642c0b5559.wav","answer":"nsx"},{"path":"68c/take1/questions/sound/598ef11128e7aff574e8aaebb3a2bf6d.wav","answer":"nsx"},{"path":"68c/take1/questions/sound/b9267702785eb6f58b91d04348fdbff7.wav","answer":"nsx"},{"path":"68c/take1/questions/sound/d3f408e1cd33e067a8ad85ddbb0e84a8.wav","answer":"nsx"},{"path":"68c/take1/questions/sound/74b86a2663f00f082f6507599a7ab1a4.wav","answer":"nsx"},{"path":"68c/take1/questions/sound/b457516be6cdcfdf2c3b0f41f03a1c54.wav","answer":"nsx"},{"path":"68c/take1/questions/sound/26daabf67a1a7f1a93346ae06a657bb9.wav","answer":"nsx"},{"path":"68c/take1/questions/sound/6cefb155349e3083ce5a170943df05bc.wav","answer":"nsx"}],"close":[{"path":"68c/take1/questions/close/3b4e6f9ed962713890620cd4886659fd.wav","answer":"?"},{"path":"68c/take1/questions/close/4d28439c67a85fa1489f349bc05cd4ef.wav","answer":"nsx"},{"path":"68c/take1/questions/close/592f6fc425a3e9b90aa88d69bb51ad8e.wav","answer":"nsx"},{"path":"68c/take1/questions/close/d1a28ecf55535a533aea47c2852524b2.wav","answer":"nsx"}],"control":[{"path":"68c/take1/questions/control/847f7815de8d97f7133e98b45f1550c5.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/446a15f982131b0389a70adc27263526.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/3d62e12b43b47504ca5dac80d27a4e9f.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/dc24a916b9857add3e7171bea26e6e66.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/bb74fb23089730a82605afa0dda438ce.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/79038e3f9d1d94790c3ab669c404a78c.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/46bae0f8cdc80430638e505717fbdf38.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/d64bf70aac22520646c69caefe5eb090.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/6ed3d7bd6171a9d0a5bc6452fd394ea7.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/48589f45c2971bc3a4dacc0ab3e46612.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/892cf2c06e11a7197da56353f27daca1.wav","answer":"ff_exec"},{"path":"68c/take1/questions/control/f19bb66ed33e6660345d28963a73c383.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/de246539f7f0b846d0bfa88e76216b51.wav","answer":"fr_grand"},{"path":"68c/take1/questions/control/9520a82c9503730d1c0c60cee68bb1ee.wav","answer":"fr_grand"}],"silhouette":[{"path":"68c/v1/nsx/blind/questions/silhouette/dbcbbd3b21076b1ad8f5b8ddaee01297.png","answer":"nsx"},{"path":"68c/v1/nsx/blind/questions/silhouette/faa944adaf95ed4a7efc66d1788e12bf.png","answer":"nsx"}],"covered":[{"path":"68c/v1/nsx/blind/questions/covered/f77da223cdb5df22d2a35e9fa832275d.png","answer":"nsx"},{"path":"68c/v1/nsx/blind/questions/covered/82b15fffa3818b1d711ddc8bbeac8a9e.png","answer":"nsx"}]},"paired":["nsx","nsx","nsx","nsx","nsx","nsx","nsx","nsx","nsx","nsx"],"chase":4,"errors":0,"V":true,"S":true},{"id":"gt2","label":"Flat Six GT2-R","target":"991.2 GT2 RS MR","phase":"70a","samples":{"visual":[{"path":"70a/gt2/blind/questions/visual/7d1d82c6b77d0556b86bcf7cf8390340.png","answer":"gt2"},{"path":"70a/gt2/blind/questions/visual/fd27ca8a7a734e513053ef57ef16d236.png","answer":"gt2"},{"path":"70a/gt2/blind/questions/visual/7ca53b98c0c6292882beb99155292e42.png","answer":"gt2"},{"path":"70a/gt2/blind/questions/visual/b8e932ba621f6e75eb29b869ab5e10ec.png","answer":"gt2"},{"path":"70a/gt2/blind/questions/visual/dca3870f0f7ec4e1d95908cf015ce45c.png","answer":"gt2"},{"path":"70a/gt2/blind/questions/visual/6378b993de706725706b8e05993b8f08.png","answer":"gt2"},{"path":"70a/gt2/blind/questions/visual/8e3f8503d8cf1e9ab6c2268780147c27.png","answer":"gt2"},{"path":"70a/gt2/blind/questions/visual/2523aa9aec070b9db55c135115de05d6.png","answer":"gt2"},{"path":"70a/gt2/blind/questions/visual/eae90d52c09c262b41956aed927d6951.png","answer":"gt2"},{"path":"70a/gt2/blind/questions/visual/2413efcd052663831da8cb10f4d1ecb1.png","answer":"gt2"}],"sound":[{"path":"70a/audio/gt2/ear/questions/sound/92f0db943f34d42b800e35c4d70e312e.wav","answer":"gt2"},{"path":"70a/audio/gt2/ear/questions/sound/b0662fd1d46c27532beae038e3187639.wav","answer":"gt2"},{"path":"70a/audio/gt2/ear/questions/sound/de068553daffc5b0421067a48cd1fc3c.wav","answer":"gt2"},{"path":"70a/audio/gt2/ear/questions/sound/6b782f009c65d2454a0898fad548a115.wav","answer":"gt2"},{"path":"70a/audio/gt2/ear/questions/sound/05c7fe7394f2a9816a97b776791aacf8.wav","answer":"gt2"},{"path":"70a/audio/gt2/ear/questions/sound/b06f14628fae44f85b44582bbeb2698b.wav","answer":"gt2"},{"path":"70a/audio/gt2/ear/questions/sound/cf4fb61db0d8c0f12d169647ded2a4e4.wav","answer":"gt2"},{"path":"70a/audio/gt2/ear/questions/sound/ebfbdfe2546a2abeb968ae0b7d6bba1b.wav","answer":"gt2"},{"path":"70a/audio/gt2/ear/questions/sound/e45280e886e5452816c73d3c925104b5.wav","answer":"gt2"},{"path":"70a/audio/gt2/ear/questions/sound/b0f96dc4871d03e73726ad9874f50961.wav","answer":"rr_targa"}],"close":[{"path":"70a/audio/gt2/ear/questions/close/433b7d0da689f6bc3df771f4b4a903cf.wav","answer":"awd_rally"},{"path":"70a/audio/gt2/ear/questions/close/72ee347d0c7083ac1b709f6c7e6756d0.wav","answer":"gt2"},{"path":"70a/audio/gt2/ear/questions/close/5d84cb9688a8f2c8e5cbf0548475e402.wav","answer":"gt2"},{"path":"70a/audio/gt2/ear/questions/close/d915e55e6ec326b11fac42963682e3f3.wav","answer":"gt2"}],"control":[{"path":"70a/audio/gt2/ear/questions/control/519f3f81821de82e518065bac3cd6a70.wav","answer":"fr_grand"},{"path":"70a/audio/gt2/ear/questions/control/aa239cac8e2368e93e924ca728aeeed7.wav","answer":"fr_grand"},{"path":"70a/audio/gt2/ear/questions/control/561317dc2a92fcdad49d952f782d7b83.wav","answer":"fr_grand"},{"path":"70a/audio/gt2/ear/questions/control/2882985759b53c199cdeafd85b5a0b72.wav","answer":"fr_grand"},{"path":"70a/audio/gt2/ear/questions/control/9365bee20eee3d90799a695fe7575f09.wav","answer":"fr_grand"},{"path":"70a/audio/gt2/ear/questions/control/df75cb66de242b61d90c16c569e033a5.wav","answer":"fr_grand"},{"path":"70a/audio/gt2/ear/questions/control/b5b007284bd858d17d994937597a7c08.wav","answer":"fr_grand"},{"path":"70a/audio/gt2/ear/questions/control/3fdfff5352e499da215e848a8ab22491.wav","answer":"fr_grand"},{"path":"70a/audio/gt2/ear/questions/control/f03048cc6c4548e7386591c773bac298.wav","answer":"fr_grand"},{"path":"70a/audio/gt2/ear/questions/control/976cfe021118bd75bc068368fa8f439b.wav","answer":"?"},{"path":"70a/audio/gt2/ear/questions/control/3eb36b174e8f8091976231cd1138e950.wav","answer":"awd_hatch"},{"path":"70a/audio/gt2/ear/questions/control/e347bb4062677cfbd21f99ecd582098c.wav","answer":"fr_grand"},{"path":"70a/audio/gt2/ear/questions/control/9ec1de46f17c0df2b012f961ad58536c.wav","answer":"fr_grand"},{"path":"70a/audio/gt2/ear/questions/control/a6ba55ceedf39b6e6d66e4fa92925434.wav","answer":"fr_grand"}],"silhouette":[{"path":"70a/gt2/blind/questions/silhouette/b564c560c5c8d2934851522c42a61cd3.png","answer":"gt2"},{"path":"70a/gt2/blind/questions/silhouette/8747f36944377d83f174def614332f6d.png","answer":"gt2"}],"covered":[{"path":"70a/gt2/blind/questions/covered/823e5698fa81985c3e3fbd1edb2f5354.png","answer":"gt2"},{"path":"70a/gt2/blind/questions/covered/d101b8a11b3940ce85c591e9509a7a04.png","answer":"gt2"}]},"paired":["gt2","gt2","gt2","gt2","gt2","gt2","gt2","gt2","gt2","!"],"chase":4,"errors":0,"V":true,"S":true},{"id":"gt3","label":"Flat Six GT3-R","target":"992.1 GT3 RS MR","phase":"70a","samples":{"visual":[{"path":"70a/gt3/blind/questions/visual/9a13ddbfaf2705279fd8824030370200.png","answer":"gt3"},{"path":"70a/gt3/blind/questions/visual/6bd8c9e9a2935106b7f3ba79faa40b67.png","answer":"gt3"},{"path":"70a/gt3/blind/questions/visual/350cbc6f20518172a90c6a5c1e0c6c6e.png","answer":"gt3"},{"path":"70a/gt3/blind/questions/visual/d218258ad1a51f539f7372bb5a73b5e1.png","answer":"gt3"},{"path":"70a/gt3/blind/questions/visual/f06958af3c81e06b8c95c4b671355cdf.png","answer":"gt3"},{"path":"70a/gt3/blind/questions/visual/8d6911c50ef29b04fb959db23cfd7897.png","answer":"gt3"},{"path":"70a/gt3/blind/questions/visual/e137e91dffd95d1207627766ea9ccd65.png","answer":"gt3"},{"path":"70a/gt3/blind/questions/visual/bf67850f42747fa1375d7a50f6553bbf.png","answer":"gt3"},{"path":"70a/gt3/blind/questions/visual/4e3920d12dc5d25b95d363bd8d9e4e59.png","answer":"gt3"},{"path":"70a/gt3/blind/questions/visual/dfb13b5147d2b8f7eb69cf76becaa03e.png","answer":"gt3"}],"sound":[{"path":"70a/audio/gt3/ear/questions/sound/01aaa98977feab8b36a418b78e1a5bcb.wav","answer":"gt3"},{"path":"70a/audio/gt3/ear/questions/sound/7a6f7b3cf5a3d66f69bcdecec4a512f5.wav","answer":"gt3"},{"path":"70a/audio/gt3/ear/questions/sound/0f1d4378fff960f228d2d372d9e7c85e.wav","answer":"gt3"},{"path":"70a/audio/gt3/ear/questions/sound/c2827eab397321c445f167a22cd19bd8.wav","answer":"gt3"},{"path":"70a/audio/gt3/ear/questions/sound/a7bf630f80095cb8ed21fe81f02f4508.wav","answer":"gt3"},{"path":"70a/audio/gt3/ear/questions/sound/164140a38bb9b8161ff15008ded84824.wav","answer":"gt3"},{"path":"70a/audio/gt3/ear/questions/sound/fab8dce47596662b6e391ef094974306.wav","answer":"gt3"},{"path":"70a/audio/gt3/ear/questions/sound/9d0cc266f0326a2c92dab14dc691e3da.wav","answer":"gt3"},{"path":"70a/audio/gt3/ear/questions/sound/2f63fe078b649d8860a2e004971c2766.wav","answer":"gt3"},{"path":"70a/audio/gt3/ear/questions/sound/785c41b2d68bc6bde3f1b94e691dfdf7.wav","answer":"gt3"}],"close":[{"path":"70a/audio/gt3/ear/questions/close/63f1aad848aac1e4e5f524358b1525fc.wav","answer":"awd_rally"},{"path":"70a/audio/gt3/ear/questions/close/a7b90364ea561f37d2e753f18fb25938.wav","answer":"gt3"},{"path":"70a/audio/gt3/ear/questions/close/7975f83bdec3a5a74e3ff6dd6ec75294.wav","answer":"gt3"},{"path":"70a/audio/gt3/ear/questions/close/651d8cdf3c09d1d04ab91e040ce95170.wav","answer":"gt3"}],"control":[{"path":"70a/audio/gt3/ear/questions/control/945bfde4d1d938272d7b59bc0ca9b83e.wav","answer":"fr_grand"},{"path":"70a/audio/gt3/ear/questions/control/b133660be5f1e685313cfebdd00fea97.wav","answer":"fr_grand"},{"path":"70a/audio/gt3/ear/questions/control/812712a8f38959fd7656ec50d02dde68.wav","answer":"fr_grand"},{"path":"70a/audio/gt3/ear/questions/control/b2f572846229e602ea7c96857316d342.wav","answer":"fr_grand"},{"path":"70a/audio/gt3/ear/questions/control/d60d225f56343aa4e216fe9aa58cc758.wav","answer":"fr_grand"},{"path":"70a/audio/gt3/ear/questions/control/965ec8a5e8accbba4e411b1292f410aa.wav","answer":"fr_grand"},{"path":"70a/audio/gt3/ear/questions/control/fa5bffa3e03c6051b87f56547c7ad01f.wav","answer":"fr_grand"},{"path":"70a/audio/gt3/ear/questions/control/b7ee4638b3e776b4de6f99d53cc0e36a.wav","answer":"fr_grand"},{"path":"70a/audio/gt3/ear/questions/control/10610f504331fea5612093f4748298bd.wav","answer":"fr_grand"},{"path":"70a/audio/gt3/ear/questions/control/9dc49887a05ef05be87853ce7a1732df.wav","answer":"?"},{"path":"70a/audio/gt3/ear/questions/control/c301aaa51b472409c46645b37e978b50.wav","answer":"awd_hatch"},{"path":"70a/audio/gt3/ear/questions/control/802d3d697497eb59913a03fa1f61e637.wav","answer":"fr_grand"},{"path":"70a/audio/gt3/ear/questions/control/e9d7dd1ed8686371f4713f9a1575eff0.wav","answer":"fr_grand"},{"path":"70a/audio/gt3/ear/questions/control/fb756c306e28c115c4c21ca6f159faeb.wav","answer":"fr_grand"}],"silhouette":[{"path":"70a/gt3/blind/questions/silhouette/ddefd4e00d5a73b7983efcabc219d881.png","answer":"gt3"},{"path":"70a/gt3/blind/questions/silhouette/e64962cabbfb43758643fb0deebc97b4.png","answer":"gt3"}],"covered":[{"path":"70a/gt3/blind/questions/covered/bcd0e961bb785023d5a13b20c228bf2e.png","answer":"gt3"},{"path":"70a/gt3/blind/questions/covered/3892cd27da2da8126df0063b12025ef4.png","answer":"gt3"}]},"paired":["gt3","gt3","gt3","gt3","gt3","gt3","gt3","gt3","gt3","gt3"],"chase":4,"errors":0,"V":true,"S":true},{"id":"idr","label":"Volt ID-X","target":"ID.R","phase":"70b","samples":{"visual":[{"path":"70b/blind/questions/visual/f9d1aa66e85d5dff5672171167af95dc.png","answer":"idr"},{"path":"70b/blind/questions/visual/efbe2b185e21cad6ff49cc3f0eee9e24.png","answer":"idr"},{"path":"70b/blind/questions/visual/5bf937b62abbf9049e8fcf426d48fc7e.png","answer":"idr"},{"path":"70b/blind/questions/visual/09c1896bad0f380c38ccd2e91a37898b.png","answer":"idr"},{"path":"70b/blind/questions/visual/45d58c876107d780a2dfe8924bd6a02e.png","answer":"idr"},{"path":"70b/blind/questions/visual/f043a968db74d143e1b121d3847da4ae.png","answer":"idr"},{"path":"70b/blind/questions/visual/1a7211cb1ff813461b234f411cfd4ad5.png","answer":"idr"},{"path":"70b/blind/questions/visual/1885ac6401378c58e5ba7040518028d6.png","answer":"idr"},{"path":"70b/blind/questions/visual/f1df3e6be6cacd87acac7d41f2b678dd.png","answer":"idr"},{"path":"70b/blind/questions/visual/017482dd7fdd3c5d0b26c7eb04f6d95e.png","answer":"idr"}],"sound":[{"path":"70b/audio/ear/questions/sound/e56369cc752a560cde7de9ed1906492e.wav","answer":"idr"},{"path":"70b/audio/ear/questions/sound/33ec6a1a6cf4f3fda0a1be54900298af.wav","answer":"idr"},{"path":"70b/audio/ear/questions/sound/719813ab40064635604eb69a5f44cb3f.wav","answer":"idr"},{"path":"70b/audio/ear/questions/sound/995894394cbabbda5e3a1d15ba527abd.wav","answer":"idr"},{"path":"70b/audio/ear/questions/sound/0dd34b952e1a3adb95ad0158bc8c4274.wav","answer":"idr"},{"path":"70b/audio/ear/questions/sound/18d797c9d7d28d9fefd27e7883cbdc6c.wav","answer":"idr"},{"path":"70b/audio/ear/questions/sound/3137f915471df7922ce9153719c4a1c1.wav","answer":"idr"},{"path":"70b/audio/ear/questions/sound/f5ffa73c7b03373b22b8e63add8d3f2c.wav","answer":"idr"},{"path":"70b/audio/ear/questions/sound/e7da7fe387eda15a54b3c23f94155b29.wav","answer":"idr"},{"path":"70b/audio/ear/questions/sound/675d5af03e7b813762f0f9568bb4b79d.wav","answer":"idr"}],"close":[{"path":"70b/audio/ear/questions/close/cbd635900d0b664e44950fefa3cd20e8.wav","answer":"idr"},{"path":"70b/audio/ear/questions/close/995fc4c3776ebc66d5a9b0d9c301556c.wav","answer":"idr"},{"path":"70b/audio/ear/questions/close/006d4e46d5c16cd7b9ed8ece3c16b1d4.wav","answer":"idr"},{"path":"70b/audio/ear/questions/close/ee7c4c2f273dafd1337536b7e1582873.wav","answer":"idr"}],"control":[{"path":"70b/audio/ear/questions/control/7bffae3d3a88cbe118d905e9b7ecf246.wav","answer":"ff_exec"},{"path":"70b/audio/ear/questions/control/ed049c90f49058f3a477f5b59208c237.wav","answer":"?"},{"path":"70b/audio/ear/questions/control/f5b493907f65483fd118c6020e9d421b.wav","answer":"fr_grand"},{"path":"70b/audio/ear/questions/control/df03fa5c92a601f9cf03b0cd8958dbe2.wav","answer":"fr_grand"},{"path":"70b/audio/ear/questions/control/5c197519bc09e8659f2bc77ebb277332.wav","answer":"fr_grand"},{"path":"70b/audio/ear/questions/control/7e5702a3b1c83eed3b6f3beb1d2cf7b8.wav","answer":"?"},{"path":"70b/audio/ear/questions/control/c5e89e7abb01683358323a28ad2ccdfb.wav","answer":"fr_grand"},{"path":"70b/audio/ear/questions/control/6715a5e03144b368492cd88d811898a6.wav","answer":"?"},{"path":"70b/audio/ear/questions/control/16c1e6e3b51f59d49f30edbcc9ad0ba2.wav","answer":"?"},{"path":"70b/audio/ear/questions/control/d8b6be4ccafa26b4388411de1af222ac.wav","answer":"?"},{"path":"70b/audio/ear/questions/control/1bd23e817da4fcfa50bf4cf772790f5b.wav","answer":"ff_exec"},{"path":"70b/audio/ear/questions/control/b3c9fd1d628ac628d653f842dcc295b3.wav","answer":"fr_grand"},{"path":"70b/audio/ear/questions/control/6fda624773387a2f64c821ad1c82e860.wav","answer":"?"},{"path":"70b/audio/ear/questions/control/eca8cb0e0540c3ebf75139bd740a7773.wav","answer":"?"}],"silhouette":[{"path":"70b/blind/questions/silhouette/7777149392d78b030cbb963e428084d4.png","answer":"idr"},{"path":"70b/blind/questions/silhouette/2a202ab9aa22de2044f7a17a073eebc8.png","answer":"idr"}],"covered":[{"path":"70b/blind/questions/covered/37b03ac422f7ad5ceef6b3158b5a8117.png","answer":"idr"},{"path":"70b/blind/questions/covered/342967387b6f7a6481b35a5e33daa01c.png","answer":"idr"}]},"paired":["idr","idr","idr","idr","idr","idr","idr","idr","idr","idr"],"chase":4,"errors":0,"V":true,"S":true},{"id":"one","label":"Apex One Hybrid","target":"AMG ONE","phase":"70c","samples":{"visual":[{"path":"70c/blind/questions/visual/db6f16830e25eb96e05bd65f632b1649.png","answer":"one"},{"path":"70c/blind/questions/visual/96c2fa041c4642dd4b548c9b1a293b6d.png","answer":"one"},{"path":"70c/blind/questions/visual/6c009a5b49c22e5d17b80561fdda2b0a.png","answer":"one"},{"path":"70c/blind/questions/visual/1004ed3fde9f1c6be1a13196478dd0f7.png","answer":"one"},{"path":"70c/blind/questions/visual/f3d111f9e51dee3930181be5af650bf1.png","answer":"one"},{"path":"70c/blind/questions/visual/1491a2c6c86c39b5ced84444db78157c.png","answer":"one"},{"path":"70c/blind/questions/visual/00208fca4406b3f2b27dfa9b4ec7f720.png","answer":"one"},{"path":"70c/blind/questions/visual/dd3e06184e5fab1e0d9bd02caf612c84.png","answer":"one"},{"path":"70c/blind/questions/visual/6a0adcbb5fac4dd971a1515385b21953.png","answer":"one"},{"path":"70c/blind/questions/visual/01ede3b247d029a695bb6ca0b3762b86.png","answer":"one"}],"sound":[{"path":"70c/audio/ear/questions/sound/b13fb8e02c48fc32159a0060210a1d2a.wav","answer":"nsx"},{"path":"70c/audio/ear/questions/sound/52fde9aae2354930bd8de900e8171e80.wav","answer":"nsx"},{"path":"70c/audio/ear/questions/sound/5318da1e6015bec86cec6ce2a51df93c.wav","answer":"one"},{"path":"70c/audio/ear/questions/sound/a71fed72c9957c3fdb54572ffea63a63.wav","answer":"one"},{"path":"70c/audio/ear/questions/sound/526e87d7471ecbd3938fb017fcc4cba7.wav","answer":"one"},{"path":"70c/audio/ear/questions/sound/c6af384f046eea0efcf5c99021dc11ba.wav","answer":"one"},{"path":"70c/audio/ear/questions/sound/1a03f1ab151ec5b3c5bbe535058ee7c0.wav","answer":"one"},{"path":"70c/audio/ear/questions/sound/a046ee0a48168b1eea0597bc803f30de.wav","answer":"one"},{"path":"70c/audio/ear/questions/sound/4acabaa8a2c769fada77be48e902a564.wav","answer":"one"},{"path":"70c/audio/ear/questions/sound/5cf5be8fa74acc497b7de74618aa89f3.wav","answer":"one"}],"close":[{"path":"70c/audio/ear/questions/close/f93cd438bfe920642be99e8a9cc1768e.wav","answer":"?"},{"path":"70c/audio/ear/questions/close/c348fad414934e74595ae0664bb46dc7.wav","answer":"one"},{"path":"70c/audio/ear/questions/close/acd0b6c4f5634b40afa3240ced306ac6.wav","answer":"one"},{"path":"70c/audio/ear/questions/close/963b994600c037190ec361e35a82102c.wav","answer":"one"}],"control":[{"path":"70c/audio/ear/questions/control/1cddda7d4824c16d1ff980b2587aa6fb.wav","answer":"fr_grand"},{"path":"70c/audio/ear/questions/control/c660b5567d5e4d50769a7bbe2f401e9f.wav","answer":"fr_grand"},{"path":"70c/audio/ear/questions/control/e14785075176b11a4ed9eab20d69cc61.wav","answer":"fr_grand"},{"path":"70c/audio/ear/questions/control/522cde0227feda16380718291ef4ffd8.wav","answer":"fr_grand"},{"path":"70c/audio/ear/questions/control/24644cecac6a90c38aae70098a550849.wav","answer":"fr_grand"},{"path":"70c/audio/ear/questions/control/4a226e385a5296d81d0a1158cfc0e4ad.wav","answer":"fr_grand"},{"path":"70c/audio/ear/questions/control/c39cc8001f47ae088fd6fba37a350384.wav","answer":"fr_grand"},{"path":"70c/audio/ear/questions/control/82da54554de46e75435e60d4b3381c67.wav","answer":"fr_grand"},{"path":"70c/audio/ear/questions/control/61ba637946605ff802ca55e89fb84d37.wav","answer":"fr_grand"},{"path":"70c/audio/ear/questions/control/00d118ceeb8cb4976fad91267df6dafb.wav","answer":"?"},{"path":"70c/audio/ear/questions/control/72f72bdb53c8b09fd420f87b703a69b1.wav","answer":"ff_exec"},{"path":"70c/audio/ear/questions/control/9fe7b8912553da5c34591d0dea78428a.wav","answer":"fr_grand"},{"path":"70c/audio/ear/questions/control/899d3fa4773bfbde86e83c1b101781c5.wav","answer":"fr_grand"},{"path":"70c/audio/ear/questions/control/c19db0e03b330bd54ca1525517f732d9.wav","answer":"one"}],"silhouette":[{"path":"70c/blind/questions/silhouette/33774dccd04af445d1f6534fdefffdcf.png","answer":"one"},{"path":"70c/blind/questions/silhouette/45beae6d77ba7009eef489af0df9e6e5.png","answer":"one"}],"covered":[{"path":"70c/blind/questions/covered/8bae3087397907886b82cba84ebea3ec.png","answer":"one"},{"path":"70c/blind/questions/covered/7fbe533421c748fe64b56158d2d8a873.png","answer":"one"}]},"paired":["!","!","one","one","one","one","one","one","one","one"],"chase":4,"errors":0,"V":true,"S":true},{"id":"evo","label":"Proto 919 Evolution","target":"919 Evo","phase":"70d","samples":{"visual":[{"path":"70d/blind/questions/visual/9f6fe5170ccd1991eca5b5def2b7f980.png","answer":"evo"},{"path":"70d/blind/questions/visual/e39ff43a2c519d34736d77924dd72493.png","answer":"evo"},{"path":"70d/blind/questions/visual/79a58aac0ce8c2915eadd8a30689877b.png","answer":"evo"},{"path":"70d/blind/questions/visual/e1a4e7380f8dcdbdf9dff333188ca664.png","answer":"evo"},{"path":"70d/blind/questions/visual/0132c39b2c42474eaca9035d68765e00.png","answer":"evo"},{"path":"70d/blind/questions/visual/cf8055ce6f3f641a0f223391b487dd0a.png","answer":"evo"},{"path":"70d/blind/questions/visual/c7ca23630d88695d675f3fd6bfe114f6.png","answer":"evo"},{"path":"70d/blind/questions/visual/6775a5a8b1ea80d1348fb2de155d796a.png","answer":"evo"},{"path":"70d/blind/questions/visual/b3d311859289a7835793e7b91182df98.png","answer":"evo"},{"path":"70d/blind/questions/visual/68a72528e66fedcc5ed0a01ad45593e4.png","answer":"evo"}],"sound":[{"path":"70d/audio/ear/questions/sound/add7f6c156f634f612dc34a8fb0d3a46.wav","answer":"evo"},{"path":"70d/audio/ear/questions/sound/32e16d864f5b9a664f4dbeda10d8c0cb.wav","answer":"evo"},{"path":"70d/audio/ear/questions/sound/4c093b24165a54430d208dd199154f85.wav","answer":"evo"},{"path":"70d/audio/ear/questions/sound/f93c614a99d3ab6334acc680f0194a88.wav","answer":"evo"},{"path":"70d/audio/ear/questions/sound/02c9243c05803ee8772bb05540160022.wav","answer":"evo"},{"path":"70d/audio/ear/questions/sound/71c7f704de3a2ae1b984fe3b617c0efd.wav","answer":"evo"},{"path":"70d/audio/ear/questions/sound/b1c539904d7eaecf282d509779e30d18.wav","answer":"evo"},{"path":"70d/audio/ear/questions/sound/b8d8c483b6ece3deb5f803c48a77c947.wav","answer":"evo"},{"path":"70d/audio/ear/questions/sound/ee9a4636ecdbdaab2dd19e17126016db.wav","answer":"evo"},{"path":"70d/audio/ear/questions/sound/99dac76ebdff000cf8ddd8b8f79f6329.wav","answer":"evo"}],"close":[{"path":"70d/audio/ear/questions/close/006dfeb3791cb3e0b46a632a10cb4b45.wav","answer":"evo"},{"path":"70d/audio/ear/questions/close/63bc2181cb88c2096769c957b3c188d5.wav","answer":"evo"},{"path":"70d/audio/ear/questions/close/383e4978621690114c3736e310f22446.wav","answer":"evo"},{"path":"70d/audio/ear/questions/close/00bfbff9c45fdc605e1c791556f885b3.wav","answer":"evo"}],"control":[{"path":"70d/audio/ear/questions/control/7a855baf250762d9e76132538abdb471.wav","answer":"ff_exec"},{"path":"70d/audio/ear/questions/control/acdae5fd5e59ae606453b29b6d69ef48.wav","answer":"ff_exec"},{"path":"70d/audio/ear/questions/control/bb004d5af6e7ce60bac47ebbf5bfef90.wav","answer":"ff_exec"},{"path":"70d/audio/ear/questions/control/42eb7045c43294a8c47f97882ead7783.wav","answer":"ff_exec"},{"path":"70d/audio/ear/questions/control/9ac5a1ddce3b4de27c33a1ef77fe0623.wav","answer":"ff_exec"},{"path":"70d/audio/ear/questions/control/6b880df8a6433d8cf24c3cd5fc6dae68.wav","answer":"ff_exec"},{"path":"70d/audio/ear/questions/control/8dae42a506d30530b89c1520adaa7686.wav","answer":"ff_exec"},{"path":"70d/audio/ear/questions/control/cd79bbde8634e4a09e81b086c557c2c1.wav","answer":"ff_exec"},{"path":"70d/audio/ear/questions/control/2020eccf1f2f057ec1c3d2ec098bd691.wav","answer":"ff_exec"},{"path":"70d/audio/ear/questions/control/42c7ba5a5503faf890386cd8f3d898e3.wav","answer":"ff_exec"},{"path":"70d/audio/ear/questions/control/7abe92e6d208569c8d0534d7e8af5084.wav","answer":"ff_exec"},{"path":"70d/audio/ear/questions/control/1b2bc3f06569643da77c7e0221005b57.wav","answer":"ff_exec"},{"path":"70d/audio/ear/questions/control/ecc8e31c6fdc460e41c28ce64c1079e4.wav","answer":"ff_exec"},{"path":"70d/audio/ear/questions/control/393ac01e82988bdf3aaef619dadcfc1e.wav","answer":"ff_exec"}],"silhouette":[{"path":"70d/blind/questions/silhouette/f15ebac7dfde87ca200df3964c24c2e9.png","answer":"evo"},{"path":"70d/blind/questions/silhouette/dcd79c869d758cbdc385d8f859e507aa.png","answer":"evo"}],"covered":[{"path":"70d/blind/questions/covered/8ccb36f61f79880968a603650b1f423b.png","answer":"evo"},{"path":"70d/blind/questions/covered/600d6ad9dbcee12e13756f7a6fd2881a.png","answer":"evo"}]},"paired":["evo","evo","evo","evo","evo","evo","evo","evo","evo","evo"],"chase":4,"errors":0,"V":true,"S":true}],"matrix":{"rows":["ff_compact","ff_exec","fr_coupe","fr_grand","awd_hatch","awd_rally","rr_targa","rr_classic","gc8","evo6","r32","ae86","nsx","gt2","gt3","idr","one","evo"],"columns":["ff_compact","ff_exec","fr_coupe","fr_grand","awd_hatch","awd_rally","rr_targa","rr_classic","gc8","evo6","r32","ae86","nsx","gt2","gt3","idr","one","evo","?","!"],"values":{"visual":[[10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,10,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,10,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,10,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,10,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,10,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,10,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,10,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,10,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,0,0]],"sound":[[9,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,9,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],[0,0,0,9,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],[0,1,1,0,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,9,0,0,1,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,10,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,10,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,9,0,0,0,0,0,0,0,0,0,1,0],[0,1,0,0,0,0,0,0,0,9,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,10,0,0,0,0,0,0,0,0,0],[0,0,0,1,0,0,0,0,0,0,0,8,0,0,0,0,0,0,1,0],[0,0,0,0,0,0,0,0,0,0,0,0,10,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,9,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,8,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,0,0]],"close":[[4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0],[0,0,3,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0],[0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0],[0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,1,0],[0,0,0,0,0,1,0,3,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0],[0,1,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,1,0],[0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,1,0],[0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,1,0],[0,0,0,0,0,1,0,0,0,0,0,0,0,3,0,0,0,0,0,0],[0,0,0,0,0,1,0,0,0,0,0,0,0,0,3,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,1,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0]],"paired":[[9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[0,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[0,0,0,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[0,0,0,0,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2],[0,0,0,0,0,9,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[0,0,0,0,0,0,10,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,10,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,9,0,0,0,0,0,0,0,0,0,1,0],[0,0,0,0,0,0,0,0,0,9,0,0,0,0,0,0,0,0,0,1],[0,0,0,0,0,0,0,0,0,0,10,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,8,0,0,0,0,0,0,1,1],[0,0,0,0,0,0,0,0,0,0,0,0,10,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,9,0,0,0,0,0,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,0,0,2],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,0,0]],"covered":[[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0]],"silhouette":[[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0]]}}}
+    </script>
+    <script type="module">
+      const get = (id) => document.getElementById(id);
+const { cars, matrix } = JSON.parse(get('album').textContent);
+const labels = {
+    visual: '외형',
+    sound: '음향',
+    paired: '결합',
+    close: '동계열',
+    silhouette: '윤곽',
+    covered: '부품 가림',
+};
+const views = ['앞 ¾', '뒤 ¾', '낮 추적', '심야 추적', '정측면'];
+const states = ['저속', '부분 부하', '전가속', '타력·재가속', '통과'];
+const near = ['저회전', '부하 전환', '고회전', '변속·회생'];
+const index = (id) => cars.findIndex((car) => car.id === id);
+const label = (id) => id === '?' ? '모름' : id === '!' ? '불일치' : cars[index(id)].target;
+const audio = new Audio();
+const left = get('primary'), right = get('peer');
+const cards = get('cards'), grid = get('grid');
+const modes = Array.from(document.querySelectorAll('[data-mode]'));
+const one = (pos) => cars[pos];
+const query = new URLSearchParams(location.search);
+const blind = query.get('hide') === '1';
+let main = Math.max(0, index(query.get('car') ?? 'awd_hatch'));
+let idx = Number(query.get('at') ?? 1);
+if (!Number.isInteger(idx) || idx < 0 || idx > 17)
+    idx = 1;
+let other = -1, hidden = blind, reversed = false;
+let mode = 'paired';
+let table = 'sound';
+let active = null;
+let revision = 0;
+const choose = (idx) => idx < 10 ? 'paired' : idx < 14 ? 'close' : idx < 16 ? 'silhouette' : 'covered';
+function imageKind(n) {
+    return n < 10 ? 'visual' : n < 16 ? 'silhouette' : 'covered';
+}
+function primaryAnswer(c, i) {
+    if (i < 10)
+        return mode === 'paired' ? c.paired[i] : c.samples[mode][i].answer;
+    return i < 14 ? c.samples.close[i - 10].answer : c.samples[imageKind(i)][i % 2].answer;
+}
+function condition(i) {
+    if (i < 10) {
+        const view = views[i >> 1], state = states[i >> 1];
+        const name = mode === 'visual' ? view : mode === 'sound' ? state : view + '　/　' + state;
+        return name + '　' + ((i % 2) + 1);
+    }
+    return i < 14 ? '동계열　/　' + near[i - 10] : labels[choose(i)] + '　' + ((i % 2) + 1);
+}
+function encoded(value) {
+    return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
+}
+function option(id, name) {
+    return '<option value="' + id + '">' + encoded(name) + '</option>';
+}
+function stop() {
+    revision++;
+    audio.pause();
+    if (active) {
+        active.setAttribute('aria-pressed', 'false');
+        active.querySelector('span').textContent = '▶';
+        active.closest('article').style.removeProperty('--played');
+        active = null;
+    }
+}
+function broken() {
+    stop();
+    get('status').textContent =
+        '재생이 차단됐거나 파일이 없습니다. 다시 재생하거나 다른 표본을 선택할 수 있습니다.';
+}
+async function play(button) {
+    const same = button === active;
+    stop();
+    if (same)
+        return;
+    const request = revision;
+    get('status').textContent = '';
+    active = button;
+    button.setAttribute('aria-pressed', 'true');
+    button.querySelector('span').textContent = '■';
+    audio.src = button.dataset.clip;
+    try {
+        await audio.play();
+    }
+    catch {
+        if (request === revision)
+            broken();
+    }
+}
+audio.onended = stop;
+audio.ontimeupdate = () => {
+    if (active && audio.duration)
+        active
+            .closest('article')
+            .style.setProperty('--played', (100 * audio.currentTime) / audio.duration + '%');
+};
+window.addEventListener('pagehide', stop);
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden)
+        stop();
+});
+function clips(player) {
+    const sample = player.samples;
+    const pic = idx < 14 ? sample.visual[idx < 10 ? idx : idx - 10 + 4] : sample[imageKind(idx)][idx % 2];
+    const track = idx < 10 ? sample.sound[idx] : sample.close[idx - 10];
+    const control = sample.control[idx];
+    return { pic, track, control };
+}
+function answer(car, tag, result) {
+    return ('<div class="answer"><small>' +
+        tag +
+        '</small><b class="' +
+        (result !== car.id ? 'warn' : '') +
+        '">' +
+        encoded(label(result)) +
+        '</b></div>');
+}
+function clip(path, name) {
+    return ('<button data-clip="../' +
+        encoded(path) +
+        '" aria-pressed="false"><span>▶</span>' +
+        name +
+        '</button>');
+}
+function panel(car, tag) {
+    const { pic, track, control } = clips(car);
+    const visual = idx >= 14 || (mode !== 'sound' && idx < 10);
+    const sound = mode !== 'visual' && idx < 14;
+    const match = primaryAnswer(car, idx);
+    const name = hidden ? (car === one(main) ? '대상' : '비교') : encoded(car.label);
+    const score = hidden ? '' : encoded(car.target);
+    const image = visual
+        ? '<img alt="표본 ' + tag + '" src="../' + encoded(pic.path) + '">'
+        : '<div class="listen"><b>' + tag + '</b><span>48 kHz　/　STEREO</span></div>';
+    const line = sound && track && control
+        ? '<div class="audio">' +
+            clip(track.path, tag + '　주행음') +
+            clip(control.path, '피치 대조') +
+            '</div>'
+        : '';
+    const results = hidden
+        ? ''
+        : (visual ? answer(car, idx >= 14 ? labels[choose(idx)] : '외형', pic.answer) : '') +
+            (sound && track ? answer(car, idx >= 10 ? '동계열' : '음향', track.answer) : '');
+    const cue = hidden
+        ? ''
+        : match === car.id
+            ? '일치'
+            : match === '?'
+                ? '모름'
+                : match === '!'
+                    ? '불일치'
+                    : '오답';
+    return ('<article data-panel="' +
+        tag +
+        '"><h2><em>' +
+        tag +
+        '</em>' +
+        name +
+        '<small>' +
+        score +
+        '</small></h2>' +
+        '<div class="photo">' +
+        image +
+        '</div><div class="bar"></div>' +
+        '<div class="foot">' +
+        line +
+        '<div class="answers">' +
+        results +
+        (hidden ? '' : '<b class="verdict ' + (match === car.id ? '' : 'warn') + '">' + cue + '</b>') +
+        '</div></div></article>');
+}
+function opponent() {
+    if (other >= 0 && other !== main)
+        return other;
+    const car = one(main);
+    for (const value of [
+        primaryAnswer(car, idx),
+        ...(idx < 10 && mode !== 'visual' ? [car.samples.sound[idx].answer] : []),
+        ...car.paired.map((_, i) => car.samples.sound[i].answer),
+        ...car.samples.close.map((c) => c.answer),
+    ]) {
+        if (value !== car.id && index(value) >= 0)
+            return index(value);
+    }
+    return (main + 1) % cars.length;
+}
+function render() {
+    stop();
+    get('status').textContent = '';
+    const car = one(main);
+    const idx2 = opponent();
+    const names = cars.map((c, i) => option(i, hidden ? '표본 ' + (i + 1) : c.label));
+    left.innerHTML = names.join('');
+    left.value = String(main);
+    right.innerHTML =
+        option(-1, hidden ? '자동 비교' : autoName(car)) + names.filter((_, i) => i !== main).join('');
+    right.value = String(other);
+    get('mask').textContent = hidden ? '답 보기' : '이름 가리기';
+    get('mask').setAttribute('aria-pressed', String(hidden));
+    get('summary').hidden = hidden;
+    for (const m of modes)
+        m.setAttribute('aria-pressed', String(m.dataset.mode === mode));
+    get('title').textContent = condition(idx);
+    get('counter').textContent = String(idx + 1).padStart(2, '0') + ' / 18';
+    get('match').textContent = hidden ? '' : tally(car);
+    get('miss').hidden = hidden;
+    cards.classList.toggle('track', idx >= 4 && idx < 8);
+    const pair = [car, one(idx2)];
+    if (reversed)
+        pair.reverse();
+    cards.innerHTML = layout(pair);
+    for (const img of Array.from(cards.querySelectorAll('img'))) {
+        img.onerror = () => {
+            if (!img.isConnected)
+                return;
+            img.replaceWith('그림을 열 수 없습니다. 다른 표본을 선택하세요.');
+        };
+    }
+    get('steps').innerHTML = Array.from({ length: 18 }, (_, i) => {
+        const label = i < 10
+            ? (mode === 'visual'
+                ? ['앞', '뒤', '낮', '밤', '옆']
+                : ['저속', '부분', '전가속', '타력', '통과'])[i >> 1] + String((i % 2) + 1)
+            : i < 14
+                ? '동계열' + (i - 9)
+                : i < 16
+                    ? '윤곽' + (i - 13)
+                    : '가림' + (i - 15);
+        return ('<button data-test="' +
+            i +
+            '" title="' +
+            condition(i) +
+            '" aria-pressed="' +
+            (i === idx) +
+            '" class="' +
+            (!hidden && primaryAnswer(car, i) !== car.id ? 'risk' : '') +
+            '">' +
+            label +
+            '</button>');
+    }).join('');
+    get('explain').textContent = hidden
+        ? '이름과 판정을 숨겼습니다.'
+        : idx < 10
+            ? '독립 표본 · 소리와 사진은 별도 기록입니다. 자동 판정만 집계했습니다.'
+            : idx < 14
+                ? '동계열 · 차종별 네 조건을 단독 비교합니다.'
+                : '측면 반례 · 두 표본은 본 판정과 분리합니다.';
+}
+function autoName(car) {
+    const answer = primaryAnswer(car, idx);
+    if (index(answer) >= 0 && answer !== car.id)
+        return '오답 상대 · ' + label(answer);
+    const sound = idx < 10 ? car.samples.sound[idx]?.answer : undefined;
+    if (mode !== 'visual' && sound && index(sound) >= 0 && sound !== car.id)
+        return '음향 오답 · ' + label(sound);
+    return '참고 상대 · ' + one(opponent()).target;
+}
+function tally(car) {
+    const hits = (c) => car.samples[c].filter((v) => v.answer === car.id).length;
+    return 'V ' + hits('visual') + '/10　S ' + hits('sound') + '/10　동계열 ' + hits('close') + '/4';
+}
+function layout(pair) {
+    const a = panel(pair[0], 'A'), b = panel(pair[1], 'B');
+    return a + b;
+}
+function select(n, focus = false) {
+    idx = (n + 18) % 18;
+    if (idx >= 14)
+        mode = 'visual';
+    else if (idx >= 10)
+        mode = 'sound';
+    render();
+    if (focus)
+        get('steps')
+            .querySelector('[data-test="' + idx + '"]')
+            ?.focus();
+}
+function showTable(on) {
+    stop();
+    grid.hidden = !on;
+    get('results').hidden = on;
+    document.querySelector('.tools').hidden = on;
+    get('summary').textContent = on ? '비교로 복귀' : '혼동표';
+    get('mask').hidden = on;
+    if (!on) {
+        render();
+        return;
+    }
+    const cols = matrix.columns;
+    const idFor = (i) => (i === 18 ? '?' : i === 19 ? '≠' : String(i + 1).padStart(2, '0'));
+    const heads = cols
+        .map((id, i) => '<th title="' + encoded(label(id)) + '">' + idFor(i) + '</th>')
+        .join('');
+    const body = matrix.values[table].map((row, i) => {
+        const name = one(i).target;
+        const cells = row.map((n, j) => {
+            if (!n)
+                return '<td>·</td>';
+            const text = name + ' → ' + label(cols[j]) + ' ' + n;
+            return ('<td><button data-row="' +
+                i +
+                '" data-col="' +
+                j +
+                '" class="' +
+                (i === j ? 'right' : 'warn') +
+                '" aria-label="' +
+                encoded(text) +
+                '" title="' +
+                encoded(text) +
+                '">' +
+                n +
+                '</button></td>');
+        });
+        return '<tr><th>' + idFor(i) + '　' + encoded(name) + '</th>' + cells.join('') + '</tr>';
+    });
+    grid.innerHTML =
+        '<nav>' +
+            Object.entries(labels)
+                .map(([k, v]) => '<button data-channel="' +
+                k +
+                '" aria-pressed="' +
+                (k === table) +
+                '">' +
+                v +
+                '</button>')
+                .join('') +
+            '</nav><p>행은 대상, 열은 선택한 번호입니다. 숫자를 누르면 해당 조건이 열립니다.　? 모름　≠ 불일치</p>' +
+            '<table><thead><tr><th>대상 / 답</th>' +
+            heads +
+            '</tr></thead><tbody>' +
+            body.join('') +
+            '</tbody></table>';
+}
+function jump(row, col) {
+    const target = matrix.columns[col];
+    const car = one(row);
+    const pos = table === 'paired'
+        ? car.paired.indexOf(target)
+        : car.samples[table].findIndex((m) => m.answer === target);
+    if (pos < 0)
+        return;
+    const offset = { visual: 0, sound: 0, paired: 0, close: 10, silhouette: 14, covered: 16 };
+    main = row;
+    idx = pos + offset[table];
+    mode =
+        table === 'paired' ? 'paired' : table === 'sound' || table === 'close' ? 'sound' : 'visual';
+    other = row !== col && col < cars.length ? col : -1;
+    reversed = false;
+    showTable(false);
+    get('summary').focus();
+}
+function miss() {
+    for (let offset = 1; offset <= cars.length * 14; offset++) {
+        const pos = main * 14 + Math.min(idx, 13) + offset;
+        const selected = one(Math.floor(pos / 14) % cars.length);
+        const j = pos % 14;
+        if (j < 10
+            ? selected.paired[j] !== selected.id
+            : selected.samples.close[j - 10].answer !== selected.id) {
+            main = index(selected.id);
+            other = -1;
+            mode = j < 10 ? 'paired' : 'sound';
+            select(j);
+            return;
+        }
+    }
+}
+left.onchange = () => {
+    main = Number(left.value);
+    other = -1;
+    render();
+};
+right.onchange = () => {
+    other = Number(right.value);
+    render();
+};
+get('mask').onclick = () => {
+    hidden = !hidden;
+    render();
+};
+get('reverse').onclick = () => {
+    reversed = !reversed;
+    render();
+};
+get('summary').onclick = () => showTable(grid.hidden);
+get('previous').onclick = () => select(idx - 1);
+get('next').onclick = () => select(idx + 1);
+get('miss').onclick = miss;
+for (const tab of modes)
+    tab.onclick = () => {
+        mode = tab.dataset.mode;
+        if ((idx >= 14 && mode !== 'visual') || (idx >= 10 && idx < 14 && mode !== 'sound'))
+            idx = mode === 'visual' ? 4 : 0;
+        render();
+    };
+document.addEventListener('click', (e) => {
+    const button = e.target.closest('button');
+    if (!button)
+        return;
+    const { clip, test, channel, row, col } = button.dataset;
+    if (clip)
+        void play(button);
+    if (test)
+        select(Number(test), true);
+    if (channel) {
+        table = channel;
+        showTable(true);
+        grid.querySelector('[aria-pressed=true]')?.focus();
+    }
+    if (row && col)
+        jump(Number(row), Number(col));
+});
+document.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.metaKey ||
+        e.target instanceof HTMLSelectElement)
+        return;
+    if (e.key === 'Escape') {
+        if (grid.hidden)
+            stop();
+        else
+            showTable(false);
+    }
+    if (grid.hidden && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        select(idx - 1, true);
+    }
+    if (grid.hidden && e.key === 'ArrowRight') {
+        e.preventDefault();
+        select(idx + 1, true);
+    }
+});
+render();
+export {};
+
+    </script>
+  </body>
+</html>
