@@ -161,7 +161,19 @@ function trackFinish(noise: THREE.DataTexture) {
     .mul(resin.mul(0.7).add(0.3));
   const base = attribute('color', 'vec3');
   const metal = base.mul(grit.mul(0.38).add(weather.mul(0.22)).add(0.971));
-  mat.colorNode = slab.select(base.mul(concrete), metal);
+  // Rust washed down from the flange pools against a chipped joint.
+  // Isolated arcs of polished steel follow the rail, never the road centre.
+  const oxide = smoothstep(0.035, 0.267, edge)
+    .oneMinus()
+    .mul(smoothstep(0.24, 0.72, rain.g))
+    .mul(resin);
+  const dark = vec3(0.23, 0.101, 0.051).mul(patch);
+  const scoring = uv().x.mul(116).add(uv().y.mul(1.62)).sin().mul(0.066).add(0.93);
+  const seamDust = smoothstep(0, 0.157, seam).oneMinus().mul(detail.g);
+  mat.colorNode = slab.select(
+    mix(base.mul(concrete), dark, oxide.mul(0.51)),
+    metal.mul(scoring.sub(seamDust.mul(0.57))),
+  );
   mat.normalNode = transformNormalToView(
     vec3(grit.mul(0.21), 1, rough.mul(0.18))
       .mul(vec3(polish.oneMinus(), 1, polish.oneMinus()))
@@ -172,6 +184,6 @@ function trackFinish(noise: THREE.DataTexture) {
     rough.mul(0.25).add(0.812).sub(track.mul(0.32)).clamp(0.416, 0.954),
     mix(rain.g.mul(0.255).add(0.512), 0.249, polish),
   );
-  mat.emissiveNode = vec3(0.031, 0.035, 0.045).mul(polish);
+  mat.emissiveNode = vec3(0.071, 0.087, 0.096).mul(polish).mul(scoring);
   return mat;
 }

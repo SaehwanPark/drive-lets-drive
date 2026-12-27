@@ -98,6 +98,11 @@ function model() {
     const y = 0.887 + i * 0.139;
     oval(body, 0xcbb889, [0, y, 0.132 + Math.abs(1.081 - y) * 0.16], [0.012, 0.012, 0.012]);
   }
+  for (const side of [-1, 1]) {
+    limb(body, shade, [0.14 * side, 1.388, 0.106], [0.044 * side, 1.154, 0.139], 0.022, 0.008);
+    limb(body, shade, [0.174 * side, 1.031, 0.07], [0.087 * side, 0.927, 0.128], 0.011, 0.009);
+    oval(head, 0xd69f52, [side * 0.098, 1.552, 0.031], [0.009, 0.014, 0.009]);
+  }
   // Shoulder strap, leather satchel, flap, clasp and piping.
   const leather = 0x663a2c;
   limb(body, leather, [-0.155, 1.438, 0.102], [0.213, 1.018, 0.162], 0.022, 0.021);
@@ -154,6 +159,12 @@ function model() {
     oval(head, hair, [s * 0.092, 1.634, 0.019], [0.014, 0.056, 0.025]);
     oval(head, hair, [s * 0.036, 1.613, 0.092], [0.012, 0.005, 0.006]);
     limb(head, hair, [s * 0.018, 1.634, 0.098], [s * 0.057, 1.634, 0.08], 0.005, 0.003);
+  }
+  for (const s of [-1, 1]) {
+    oval(head, 0xf3ddbd, [s * 0.039, 1.614, 0.093], [0.013, 0.007, 0.006]);
+    oval(head, hair, [s * 0.038, 1.614, 0.099], [0.0055, 0.006, 0.004]);
+    oval(head, 0xfffbf2, [s * 0.038 - 0.002, 1.617, 0.104], [0.002, 0.002, 0.001]);
+    limb(head, hair, [s * 0.063, 1.672, 0.071], [s * 0.101, 1.574, 0.042], 0.024, 0.005);
   }
   oval(head, skin, [0, 1.593, 0.099], [0.014, 0.023, 0.014]);
   oval(head, 0x914745, [0, 1.558, 0.09], [0.023, 0.005, 0.004]);
@@ -225,6 +236,8 @@ export class WaitingPassenger {
       transparent: true,
     }),
   );
+  private readonly curbLight = new THREE.PointLight(0xffdfa1, 0, 8, 2);
+  private readonly satchel?: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
   private readonly reduce =
     typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   private current: WaitingPlace | undefined;
@@ -232,6 +245,7 @@ export class WaitingPassenger {
   constructor(
     group: THREE.Group,
     private readonly places: WaitingPlace[],
+    fittings?: THREE.BufferGeometry,
   ) {
     const mesh = this.figure;
     mesh.name = 'Waiting passenger';
@@ -240,8 +254,20 @@ export class WaitingPassenger {
     mesh.visible = false;
     mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.88, 0), 1.15);
     this.feet.position.y = 0.006;
+    if (fittings) {
+      this.satchel = new THREE.Mesh(
+        fittings.clone(),
+        new THREE.MeshStandardMaterial({
+          vertexColors: true,
+          transparent: true,
+          roughness: 0.51,
+          metalness: 0.22,
+        }),
+      );
+      mesh.add(this.satchel);
+    }
     mesh.add(this.feet);
-    group.add(mesh);
+    group.add(mesh, this.curbLight);
   }
   update(zone: Readonly<CurbZoneVisual>, x: number, z: number, t: number, night: number) {
     const mesh = this.figure;
@@ -262,6 +288,7 @@ export class WaitingPassenger {
         }
       }
     }
+    this.curbLight.intensity = 0;
     const place = this.current;
     mesh.visible = false;
     if (!place || !zone.active || zone.purpose !== 'pickup') return;
@@ -279,9 +306,16 @@ export class WaitingPassenger {
     if (fade <= 0) return;
     mesh.visible = true;
     mesh.material.opacity = fade;
+    if (this.satchel) this.satchel.material.opacity = fade;
     mesh.material.emissive.setRGB(0.02 * night, 0.011 * night, 0.004 * night);
     this.feet.material.opacity = 0.46 * fade;
     const { anchor } = place;
+    this.curbLight.position.set(
+      place.x - anchor.rightX * 1.24 - anchor.dirX * 1.62,
+      3.38,
+      place.z - anchor.rightZ * 1.24 - anchor.dirZ * 1.62,
+    );
+    this.curbLight.intensity = fade * night * 11.5;
     const angle = THREE.MathUtils.clamp(
       Math.atan2(dx * anchor.rightX + dz * anchor.rightZ, -dx * anchor.dirX - dz * anchor.dirZ),
       -1.69,
@@ -300,6 +334,10 @@ export class WaitingPassenger {
     this.palm.rotation.z = 0.12 + near * 0.155 * Math.sin(phase - 0.65);
   }
   dispose() {
+    this.satchel?.geometry.dispose();
+    this.satchel?.material.dispose();
+    this.curbLight.removeFromParent();
+    this.curbLight.dispose();
     this.figure.skeleton.dispose();
     this.figure.geometry.dispose();
     this.figure.material.dispose();

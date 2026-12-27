@@ -67,7 +67,9 @@ function displayGlass(map: THREE.Texture, night: NonNullable<Night>) {
   const pane = reveal.mul(smoothstep(float(0.075).sub(aa), aa.add(0.075), joints));
 
   // Limit the parallax at oblique angles where the side jamb is visible.
-  const shift = gaze.mul(0.69).clamp(-1.6, 1.6);
+  // Doors sit behind the display. Limit room parallax at a recessed jamb;
+  // the near strip and the far shelves should not slide as one flat picture.
+  const shift = gaze.mul(mix(0.74, 1.45, isDoor)).clamp(-2.23, 2.23);
   const cells = width.div(6.2).round().max(1);
   const local = vec2(
     fract(x.add(shift.x).div(width).mul(cells)),
@@ -88,12 +90,36 @@ function displayGlass(map: THREE.Texture, night: NonNullable<Night>) {
     smoothstep(0.04, 0.19, stripe),
   );
   const mask = drawn.mul(smoothstep(2.26, 2.35, y).oneMinus()).mul(isDoor.oneMinus());
-  const cabinet = mix(interior, blind, mask).mul(shadow).mul(isDoor.mul(-0.84).add(1));
+  const cabinet = mix(interior, blind, mask).mul(shadow).mul(isDoor.mul(-0.53).add(1));
+  const recess = door.add(gaze.x.mul(0.32).clamp(-0.63, 0.63)).abs();
+  const jamb = smoothstep(half.sub(0.17), half, recess).mul(isDoor);
+  const sidelights = door.abs().sub(half.add(0.19)).abs();
+  const brass = smoothstep(0.021, 0.058, sidelights)
+    .oneMinus()
+    .mul(smoothstep(0.12, 0.21, y));
+  const rail = smoothstep(0.035, 0.087, y.sub(0.52).abs()).oneMinus().mul(isDoor.oneMinus());
+  const lampX = fract(x.add(gaze.x.mul(0.21)).div(unit))
+    .sub(0.5)
+    .abs()
+    .mul(unit);
+  const lampY = y.add(gaze.y.mul(0.21)).sub(2.59);
+  const line = smoothstep(0.008, 0.024, lampX).oneMinus().mul(step(0, lampY));
+  const bowl = max(lampX.sub(0.152).add(lampY.mul(0.48)), lampY.abs().sub(0.088));
+  const shade = smoothstep(aa.negate(), aa, bowl).oneMinus();
+  const wash = smoothstep(0.059, 0.53, lampX.mul(0.61).add(lampY.abs().mul(0.84))).oneMinus();
+  const bulb = shade.mul(0.95).add(wash.mul(0.28)).mul(pane).mul(mask.oneMinus());
+  const lift = smoothstep(1.39, 2.47, y).mul(nearEdge.clamp()).mul(pane);
+  const frame = vec3(0.558, 0.312, 0.128);
+  const key = vec3(1, 0.665, 0.318);
   const grazing = forward.div(eye.length().max(0.2)).clamp(0, 1).oneMinus().pow2();
   const ground = smoothstep(-0.96, 0.12, gaze.y);
   const horizon = mix(vec3(0.236, 0.329, 0.44), vec3(0.075, 0.115, 0.158), ground);
   const reflection = horizon.mul(grazing.mul(1.15).add(0.42)).mul(night.mul(-0.87).add(1));
-  const glass = cabinet.mul(0.176).add(reflection);
+  const glass = cabinet
+    .mul(0.318)
+    .add(reflection)
+    .mul(jamb.mul(0.75).oneMinus())
+    .mul(line.mul(0.52).oneMinus());
 
   // Brass door pull, polished frame edges and a stone footing. These
   // details stay on the solid plane, even at bumper height.
@@ -106,12 +132,15 @@ function displayGlass(map: THREE.Texture, night: NonNullable<Night>) {
   );
   const stone = mix(paint, vec3(0.426, 0.368, 0.301), step(0, nearEdge).oneMinus());
   const surround = mix(stone, trim, reveal).mul(smoothstep(0.01, 0.29, y).mul(0.58).add(0.42));
-  material.colorNode = mix(mix(surround, glass, pane), vec3(0.8, 0.52, 0.218), metal);
+  const edgework = mix(mix(surround, glass, pane), frame, brass.max(rail.mul(0.63)).mul(reveal));
+  material.colorNode = mix(edgework, vec3(0.8, 0.52, 0.218), metal);
   material.roughnessNode = mix(0.76, 0.239, pane);
   material.metalnessNode = pane.mul(0.278);
   material.emissiveNode = cabinet
     .mul(pane)
-    .mul(float(0.061).add(night.mul(0.39)).mul(drawn.mul(-0.83).add(1)));
+    .mul(float(0.072).add(night.mul(0.595)).mul(drawn.mul(-0.81).add(1)))
+    .add(key.mul(bulb).mul(night.mul(1.23).add(0.3)))
+    .add(key.mul(lift).mul(night.mul(0.084)));
   return material;
 }
 

@@ -54,7 +54,7 @@ export class CurbMarker {
     this.pad.material.opacity = 0.915 + 0.072 * Math.sin(time * 3);
     const dx = zone.x - x,
       dz = zone.z - z;
-    const size = Math.max(1.52, Math.min(5.6, Math.sqrt(dx * dx + dz * dz) * 0.085));
+    const size = Math.max(1.07, Math.min(5.6, Math.sqrt(dx * dx + dz * dz) * 0.081));
     if (size === this.sign.scale.x) return;
     this.sign.position.y = 0.94 + size * 0.24;
     this.sign.scale.set(size, size, 1);

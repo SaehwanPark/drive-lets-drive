@@ -1,0 +1,15 @@
+{
+  "axes": "Metres: +X driver right, +Y up, +Z forward. Origins on road centre or foot of prop.",
+  "components": {
+    "Basket": 464,
+    "Bulb": 12,
+    "Face": 32,
+    "Hood": 300,
+    "Iron": 536,
+    "Sign": 412,
+    "Steps": 1576,
+    "Travel": 222
+  },
+  "course": "market",
+  "study": "gaslight"
+}

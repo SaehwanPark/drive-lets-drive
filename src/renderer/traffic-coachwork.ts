@@ -27,6 +27,20 @@ export function trafficBody(body: Body) {
     trim.box(0x99b6c2, [0.8, 0.045, 0.41], [0, 0.468, 0.035]);
     glazing.box(glass, [0.94, 0.37, 0.998], [0, 0.172, 0]);
     trim.box(0x26303f, [0.83, 0.074, 1.003], [0, 0.393, 0]);
+    // Paired folding doors with a dark return, yellow grab bars and
+    // separate lower panes. The grille and reflectors stay on the rear cap.
+    for (const bay of [-0.379, 0.083]) {
+      for (const side of [-1, 1]) {
+        const z = bay + side * 0.035;
+        trim.box(0x142932, [0.009, 0.548, 0.066], [0.503, 0.046, z]);
+        trim.box(0x477080, [0.006, 0.295, 0.052], [0.509, 0.134, z]);
+        trim.box(0x263e4b, [0.005, 0.113, 0.045], [0.509, -0.123, z]);
+        trim.box(0xe4a340, [0.003, 0.312, 0.004], [0.514, 0.103, z - side * 0.019]);
+      }
+      trim.box(0xd8cfb3, [0.011, 0.022, 0.147], [0.503, -0.246, bay]);
+    }
+    for (let j = 0; j < 7; j++)
+      trim.box(seal, [0.196, 0.012, 0.003], [0.266, -0.026 + j * 0.023, 0.501]);
     // Keep the passenger windows separate from the split windscreen.
     trim.box(seal, [0.019, 0.347, 0.004], [0, 0.172, -0.5]);
     trim.box(0x293541, [0.94, 0.018, 1.001], [0, -0.008, 0]);
@@ -130,6 +144,12 @@ export function trafficBody(body: Body) {
       trim.box(seal, [0.025, 0.042, 0.395], [s * 0.48, -0.286, -0.006]);
       trim.box(0x566272, [0.013, 0.017, 0.046], [s * 0.493, 0.003, -0.012]);
       trim.box(0x566272, [0.013, 0.017, 0.046], [s * 0.493, 0.003, 0.186]);
+      // Polished mirror backs, turn strip, a separate belt-line seal
+      // and paired hood washers preserve scale at the zebra crossing.
+      trim.box(alloy, [0.067, 0.029, 0.005], [s * 0.462, 0.146, -0.211]);
+      trim.box(0xf1cc7e, [0.057, 0.006, 0.006], [s * 0.465, 0.144, -0.247]);
+      trim.box(seal, [0.018, 0.012, 0.009], [s * 0.22, 0.127, -0.295]);
+      trim.box(0x373b42, [0.009, 0.011, 0.363], [s * 0.449, 0.114, -0.021]);
       trim.box(seal, [0.083, 0.043, 0.032], [s * 0.462, 0.147, -0.23]);
     }
     trim.box(seal, [0.72, 0.296, 0.959], [0, -0.221, 0]);
@@ -142,6 +162,11 @@ export function trafficBody(body: Body) {
         [-0.104, 0.475, end * 0.433 - 0.058, end * 0.433 + 0.058, 0.043],
       );
       trim.box(seal, [0.861, 0.055, 0.096], [0, -0.323, end * 0.434]);
+    }
+    for (let i = 0; i < 12; i++) {
+      const x = (i - 5.5) * 0.033;
+      trim.box(0x6f7982, [0.006, 0.082, 0.005], [x, -0.174, -0.502]);
+      if (i % 2 === 0) trim.box(0x55616a, [0.009, 0.029, 0.006], [x, -0.044, -0.502]);
     }
     trim.box(seal, [0.419, 0.102, 0.009], [0, -0.174, -0.497]);
     trim.box(seal, [0.439, 0.059, 0.011], [0, -0.041, -0.496]);

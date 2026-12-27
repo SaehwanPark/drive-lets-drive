@@ -175,7 +175,23 @@ export function shopApron(
     smoothstep(0.19, 0.282, inward),
   );
   const mat = new MeshStandardNodeMaterial();
-  mat.colorNode = grain.rgb.mul(base).mul(light.mul(0.779).add(0.207)).mul(joint.mul(0.7).add(0.3));
+  const pos = attribute('position', 'vec3').xz.mul(2).mul(attribute('apronWidth', 'vec2'));
+  const along = edge.x.lessThan(edge.y).select(pos.y, pos.x);
+  const row = inward.div(0.627);
+  const offset = row.floor().mul(0.5);
+  const course = along.div(1.34).add(offset);
+  const chip = grain.b.mul(0.014);
+  const bed = row.add(0.5).fract().sub(0.5).abs().mul(0.627);
+  const bond = course.add(0.5).fract().sub(0.5).abs().mul(1.34);
+  const bevel = smoothstep(0.009, 0.027, bed.min(bond).add(chip));
+  const lot = course.floor().mul(0.79).add(row.floor().mul(0.379)).sin().mul(0.074).add(0.945);
+  const stoneHue = mix(base, vec3(0.92, 0.698, 0.486), grain.r.mul(0.32));
+  mat.colorNode = grain.rgb
+    .mul(stoneHue)
+    .mul(light.mul(0.779).add(0.207))
+    .mul(joint.mul(0.7).add(0.3))
+    .mul(bevel.mul(0.46).add(0.54))
+    .mul(lot);
   mat.roughnessNode = grain.g.mul(0.497).add(0.665);
   return mat;
 }

@@ -105,6 +105,7 @@ export class TrafficSignals {
   private readonly names?: StreetNames;
   private readonly poles;
   private readonly lights;
+  private readonly bloom;
   private readonly signals: Signal[] = [];
   private lastUpdate = -1;
   private revision = -1;
@@ -146,13 +147,40 @@ export class TrafficSignals {
       count,
     );
     this.lights.setColorAt(0, this.red);
+    // Only the front of a lit lens scatters. Reuse the exact transform,
+    // lamp colour and broken-mast omission for the soft part of the lens.
+    const fog = new Uint8Array(64 * 64 * 4);
+    for (let i = 0; i < 4096; i++) {
+      const d = Math.hypot((i % 64) - 31.5, Math.floor(i / 64) - 31.5) / 32;
+      fog.fill(255, i * 4, i * 4 + 3);
+      fog[i * 4 + 3] = Math.round(255 * Math.exp(-8 * d * d));
+    }
+    const lens = new THREE.DataTexture(fog, 64, 64);
+    lens.magFilter = lens.minFilter = THREE.LinearFilter;
+    lens.needsUpdate = true;
+    this.bloom = new THREE.InstancedMesh(
+      new THREE.PlaneGeometry(1.47, 1.47).translate(0, 0, 0.014),
+      range.light(streetRanges.signal, {
+        map: lens,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        toneMapped: false,
+      }),
+      count,
+    );
+    this.bloom.instanceMatrix = this.lights.instanceMatrix;
+    this.bloom.instanceColor = this.lights.instanceColor;
+    this.bloom.frustumCulled = false;
+    this.bloom.count = 0;
     this.poles.castShadow = this.poles.receiveShadow = true;
     this.poles.frustumCulled = this.lights.frustumCulled = false;
     this.poles.count = this.lights.count = 0;
-    group.add(this.poles, this.lights);
+    group.add(this.poles, this.lights, this.bloom);
   }
 
-  update(x: number, z: number, time: number, poles?: PoleSnapshot) {
+  update(x: number, z: number, time: number, poles?: PoleSnapshot, night = 0) {
+    this.bloom.material.opacity = 0.2 + night * 0.42;
     const revision = poles?.revision ?? 0;
     if (!this.falling && this.revision === revision && Math.abs(time - this.lastUpdate) < 0.125)
       return;
@@ -187,7 +215,7 @@ export class TrafficSignals {
       visible++;
     }
     this.names?.draw(visible);
-    this.lights.count = visible;
+    this.bloom.count = this.lights.count = visible;
     this.poles.instanceMatrix.needsUpdate = this.lights.instanceMatrix.needsUpdate = true;
     if (this.lights.instanceColor) this.lights.instanceColor.needsUpdate = true;
   }
@@ -195,7 +223,8 @@ export class TrafficSignals {
   dispose() {
     this.names?.dispose();
     this.lights.material.map?.dispose();
-    for (const obj of [this.poles, this.lights]) {
+    this.bloom.material.map?.dispose();
+    for (const obj of [this.poles, this.lights, this.bloom]) {
       obj.geometry.dispose();
       obj.material.dispose();
       obj.dispose();

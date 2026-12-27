@@ -1,0 +1,364 @@
+{
+  "sketch": [
+    {
+      "refs": [
+        0,
+        6
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "18e5c1e07b02ed1d286f69caa49156325638d08ed83f321e183febd098f948f7",
+        "e96146c18892fa2a56c2fec93ca7479c72a579929bd4247ba1f3d486632e7570"
+      ],
+      "names": [
+        "stool/near.jpg",
+        "display/near.jpg"
+      ]
+    },
+    {
+      "refs": [
+        7,
+        2
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "8dbbd98fd6d96751484811511c851b2a45bd33fc7b76de8c0e8377e1c07b85d7",
+        "2daaa04ee6689d5f831e3d4b31dfe5b350e4c9e81c0b76d9be57429805366299"
+      ],
+      "names": [
+        "stool/near-dark.jpg",
+        "display/near-dark.jpg"
+      ]
+    },
+    {
+      "refs": [
+        1,
+        3
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "b1bf3ee4bbf27952ab11fc18af49be4d2b3551850b3b3c2c3f876fbc495f10b7",
+        "307425bce0f6219d090b3efc1792dc036724f836fdad944ab8116752226d7863"
+      ],
+      "names": [
+        "stool/brick.jpg",
+        "display/brick.jpg"
+      ]
+    },
+    {
+      "refs": [
+        8,
+        6
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "c9cb29a7b942840c7e15b4ddef5a147037004af998a932dc2178ec9f7b94a236",
+        "dc9c3ef179659665b51f8b495a09e4a68938e837cbc149f4896a510a7e0db996"
+      ],
+      "names": [
+        "stool/near-walk.jpg",
+        "display/near-walk.jpg"
+      ]
+    }
+  ],
+  "built": [
+    {
+      "refs": [
+        0,
+        6
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "f13f9acb312c2edfb0c6cd7bd57f5dd390cc632a71bca0f9adf8772d9e82952f",
+        "5a0f765bc13fa1d989aa3631550b5dbc1d0dc44bbdf583bfcf979d5b448a27b8"
+      ],
+      "names": [
+        "gaslight/near.jpg",
+        "gallery/near.jpg"
+      ]
+    },
+    {
+      "refs": [
+        7,
+        2
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "01d48cf3d8bdc25643b0465707f2f56bf9a04dbd65c7b899274eb454066ccd0c",
+        "a681167000a7bcd490416ccfa2d8d3cfcccd861fde9116fca2a296e67cfd4bbb"
+      ],
+      "names": [
+        "gaslight/near-dark.jpg",
+        "gallery/near-dark.jpg"
+      ]
+    },
+    {
+      "refs": [
+        1,
+        3
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "867f64db4951b1dbecfa14e4498ae9ee778458ad6f51c1d224ac195f0c1dc641",
+        "034d9f7b0e837893d9eb590d2a519e640a5325e5c4f6a60bbaef559d5f1a7fdc"
+      ],
+      "names": [
+        "gaslight/brick.jpg",
+        "gallery/brick.jpg"
+      ]
+    },
+    {
+      "refs": [
+        8,
+        6
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "bbc9d06886899a721977bd7e59c4a4fe410e6da61c7e15c2cec31200beee8667",
+        "cceeb6e1588dd1afaef613b2e8bc77aa614a6c53668d30e3a4f9814274a23e0d"
+      ],
+      "names": [
+        "gaslight/near-walk.jpg",
+        "gallery/near-walk.jpg"
+      ]
+    }
+  ],
+  "window": [
+    {
+      "refs": [
+        0,
+        6
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "c11d220e999e3969b9f603aea26224ab5fe02e2da02dbf718b55b3aa3e02a053",
+        "4eafd257c71f8323fc3d934c2be713aa8b7662cbd34d4589a8b56977f8a6a929"
+      ],
+      "names": [
+        "amber/near.jpg",
+        "ribbon/near.jpg"
+      ]
+    },
+    {
+      "refs": [
+        7,
+        2
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "c385cf8223565306a76bd00193e2fc0d731adcc32c2e3563658d8b413b32ea5e",
+        "6fc95aad35a2ea26379eabfe907f506d7ecc1d34e119c0a649d1b4f63864f80d"
+      ],
+      "names": [
+        "amber/near-dark.jpg",
+        "ribbon/near-dark.jpg"
+      ]
+    },
+    {
+      "refs": [
+        1,
+        3
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "528441992758382998f19182d724deca55ba5665f789b6ff6cf516d1c50451ff",
+        "ff34b977e69f50d65a06abcf8bb8faeff07c08d927b6568bcf973852c86802b3"
+      ],
+      "names": [
+        "amber/brick.jpg",
+        "ribbon/brick.jpg"
+      ]
+    },
+    {
+      "refs": [
+        8,
+        2
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "f17777706b725b17c505342899f7f1ce50aa605f650e5d4f159d86e7c697c382",
+        "f08f580777b09a0550f4ae93d9928c6950718bbd06cd858ef79994df6c455e5b"
+      ],
+      "names": [
+        "amber/near-walk-dark.jpg",
+        "ribbon/near-walk-dark.jpg"
+      ]
+    }
+  ],
+  "street": [
+    {
+      "refs": [
+        1,
+        3
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "7ca7fb970b7a31cf56487518029762f9f7eb22dbeae7ee1806bb80bfbfbe2c10",
+        "46539e18d5e3c306ed594b55e5b4bf77f62c135d5518c1ed82ef1c8d019517c8"
+      ],
+      "names": [
+        "full/rail.jpg",
+        "bare/rail.jpg"
+      ]
+    },
+    {
+      "refs": [
+        0,
+        2
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "99382292e0cf44d0f9fa0952d00d31bbd175e26834c4f0b613f0e5620abb35e2",
+        "edc4e79f66a70d26f5461232d8b064844a900f43f84235135c7f6c6044c1fbc8"
+      ],
+      "names": [
+        "full/pass.jpg",
+        "bare/pass.jpg"
+      ]
+    }
+  ],
+  "join": [
+    {
+      "refs": [
+        0,
+        6
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "3ceb04fd1a40548c9b83e0c68d2a4d8dfb556b6afa65720f9a0bee6047ae5ed4",
+        "712da8a703f978a6b856c8da986c1d8e3f34b67c874e0115765ac16c0c90b777"
+      ],
+      "names": [
+        "full/pull.jpg",
+        "broken/pull.jpg"
+      ]
+    },
+    {
+      "refs": [
+        8,
+        2
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "ac3a003a0983f6179059f900c5c513208e1136387d569cdf956ff15f1d32f338",
+        "37524fc27c581656d6dd51be173893628ab38bac06f7abfa6b7ba0ba8cc31a00"
+      ],
+      "names": [
+        "full/brick-walk-dark.jpg",
+        "broken/brick-walk-dark.jpg"
+      ]
+    }
+  ]
+}
