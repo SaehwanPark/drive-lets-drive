@@ -115,7 +115,7 @@ def save(root, src, car, winner):
   for name in ('five','trio','faults','hold1/blind','hold2/blind'):
     if (src/name).is_dir():
       copytree(src/name,root/name,dirs_exist_ok=True)
-  for name in ('metrology','projection','contacts','exposure'):
+  for name in ('metrology','projection','contacts','exposure','aero'):
     for f in (src/name).glob('*'):
       if (f.suffix=='.jpg' and not f.name.startswith('comparison')) or f.suffix=='.gz':
         take(f.relative_to(src))
@@ -130,7 +130,7 @@ def save(root, src, car, winner):
     contract=read(master / 'contract.json'),
     normalized=report,
     packed=model,
-    preview=sha(Path('public/circuits/sports.webp')),
+    preview=sha(Path('public/circuits/legends.webp' if car in ('gt2','gt3','idr','one','evo') else 'public/circuits/sports.webp')),
   )
   (root / 'model.json').write_text(json.dumps(stats, indent=2) + '\n')
   files = {
@@ -199,12 +199,27 @@ def check(root):
   )
   assert read(best[0].parent / 'shots.json.gz')['source'] == meta['normalized']['sha256']
   if car not in ('r32','nsx'):
-    assert abs(fit['size'][2] - contract['height'])<.001
+    assert abs(fit.get('crown', fit['size'][2]) - contract['height'])<.001
     assert abs(fit['size'][0] - 2*contract['halfLength'])<.001
   if car == 'nsx':
     assert abs(fit['size'][2] - contract['height']) < 0.001
     for i, wheel in enumerate(contract['wheels']):
       assert abs(wheel['radius'] - (0.293 if i < 2 else 0.3157)) < 1e-6
+  if car in ('gt2','gt3'):
+    assert abs(fit['width'] - 2*contract['halfWidth'])<.001
+    assert abs(fit['crown'] - (1.297 if car=='gt2' else 1.322))<.001
+    assert all(abs(w['radius']-.356)<1e-6 for w in contract['wheels'])
+    if car=='gt3':
+      motion=read(best[0].parent/'motion.json')
+      assert motion['sha256']==fit['source']
+      sweep=motion['motions']['FlapPivot']
+      assert len(sweep)==33 and all(not row[2] for row in sweep)
+      from math import radians
+      assert all(abs(radians(row[0])+.52*i/32)<1e-6 for i,row in enumerate(sweep))
+    for path in root.glob('aero/*.json.gz'):
+      scored=read(path)
+      assert all(len(rows)==14 and all(x['match'] for x in rows) for rows in scored['sets'])
+    assert read(root/'blind/verdict.json')['calibrated']=='daylight'
   if car == 'ae86':
     assert abs(fit['width']-1.625)<.001
     assert all(abs(w['radius']-.2946)<1e-6 for w in contract['wheels'])
@@ -235,7 +250,13 @@ def check(root):
             assert row['lift'] == [angle, angle], (route, key, row['lift'])
           for wheel in row['wheels']:
             assert abs(wheel[4] - wheel[5]) < 1e-6 and abs(wheel[6]) < 0.001
+          if car=='gt3':
+            assert -.52<=row['flap']<=0
+            if key in ('road','stop'):
+              assert (row['flap']<0)==row['brake']
           if row['inside']:
+            if car in ('gt2','gt3'):
+              assert abs(row['dialRpm']-row['rpm'])<=.5
             assert row['modelSeat'] and abs(row['wheelTurn'] - row['expectTurn']) < 1e-7
             assert abs(row['dialSpeed'] - row['speed']) <= 1 and abs(row['seat'] - fit['seat']) < 0.001
       assert not rows['road']['brake'] and rows['stop']['brake'] and not rows['hood']['inside']
@@ -255,11 +276,11 @@ def check(root):
   contact = read(root / 'wheels/slopes.json')
   current = [x for x in contact if x['mode'] == 'local']
   assert len(current) == 3 and all(r['patches'] == 4 and max(map(abs, r['miss'])) < 0.001 for r in current)
-  frames = {sha(path) for path in root.rglob('*.jpg')} if car in ('evo6','ae86') else set()
+  frames = {sha(path) for path in root.rglob('*.jpg')} if car in ('evo6','ae86','gt2','gt3') else set()
   for path in root.glob('*/*.json'):
     if path.stem in ('comparison', 'comparison-gl', 'reserve', 'correction', 'validation'):
       for row in read(path):
-        if car in ('evo6','ae86') and path.parent.name != 'menu':
+        if car in ('evo6','ae86','gt2','gt3') and path.parent.name != 'menu':
           assert set(row['hashes']) <= frames, (path, row)
         assert sorted(row['xy']) == [0, 1] and row['xy'][::-1] == row['yx'] and len(set(row['hashes'])) == 2
   blind = root / 'blind'

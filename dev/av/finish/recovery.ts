@@ -240,6 +240,45 @@ export async function recovery(
   checkLift(true);
   ensure(!v.totalCollisions && !lead.totalCollisions, 'contact');
   ensure(local.material.visible && remote.material.visible, 'missing night scatter');
+  const flaps: number[][] = [];
+  const poses: Record<string, string> = {};
+  if (id === 'gt2' || id === 'gt3') {
+    for (let i = 0; i < 2; i++) field.stage(i, i ? second : first, 0, 30);
+    // Only one vehicle brakes. Reverse the role after a full return.
+    for (const who of [1, 0]) {
+      for (let j = 0; j < 40; j++) {
+        const stop = j < 17;
+        for (let t = 0; t < 2; t++)
+          field.step([makeInput(0, +(who === 0 && stop)), makeInput(0, +(who === 1 && stop))]);
+        for (const c of cars) c.loc.update(c.state.position);
+        frame(1 / 60);
+        const moving = who === 0 ? id === 'gt3' : other === 'gt3';
+        const wing = (id === 'gt3' ? car : model).bodyTiltGroup.getObjectByName('FlapPivot');
+        ensure(
+          wing && !(id === 'gt3' ? model : car).bodyTiltGroup.getObjectByName('FlapPivot'),
+          'flap installation',
+        );
+        ensure(
+          lead.speedKmh > 55 && v.speedKmh > 55 && !v.totalCollisions && !lead.totalCollisions,
+          'flap trial speed',
+        );
+        flaps.push([
+          v.tick,
+          who,
+          j,
+          v.speedKmh,
+          lead.speedKmh,
+          +v.brakingLightsOn,
+          +lead.brakingLightsOn,
+          wing.rotation.x,
+        ]);
+        if (!moving || j === 39) ensure(Math.abs(wing.rotation.x) < 1e-7, 'crossed or stuck flap');
+        if (moving && j === 16)
+          ensure(Math.abs(wing.rotation.x + 0.52) < 1e-7, 'incomplete extension');
+        if (moving && [0, 7, 16, 26, 39].includes(j)) poses['flap' + j] = photo();
+      }
+    }
+  }
   const count = [local.list.length, remote.list.length];
   const group = active.group;
   fault = 'late';
@@ -266,7 +305,7 @@ export async function recovery(
   window.fetch = original;
   sim.dispose();
   return {
-    info: { backend, count, spacing, gap, gap1, trace, released, attempts, eye },
-    photos: { fallback, loaded, day },
+    info: { backend, count, spacing, gap, gap1, trace, released, attempts, eye, flaps },
+    photos: { fallback, loaded, day, ...poses },
   };
 }
