@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.102.0] - 2026-12-27
+
+- Give the Civic Hatch and 911 Heritage new bodies, cockpits and engine sounds. Use the correct cylinder layout for all eight street cars and their race opponents.
+
 ## [1.101.0] - 2026-12-27
 
 - Give the 919 Hybrid Evo a sculpted canopy, active front and rear aero, a working cockpit and a V4 soundtrack with independent front-axle drive and regeneration.

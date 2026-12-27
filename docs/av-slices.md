@@ -299,8 +299,8 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 - 가정 A — 차축과 창 비율이 세대를 보여 준다.
 - 가정 B — 램프와 고유 엔진 위치가 세대를 보여 준다.
-- [ ] 각각 V·S 통과. Civic은 왜건, 911은 일반 쿠페와 혼동을 대조한다. 순정과 튜닝에서 소리만 달라지고 물리 사양은 유지한다.
-- [ ] [독립 설계·구현](av-direction.md#ab), [두 작품과 실제 화면 비교](av-direction.md#visual), [동작과 복구](av-direction.md#checks)를 기록한다.
+- [x] 각각 V·S 통과. Civic은 왜건, 911은 일반 쿠페와 혼동을 대조한다. 순정과 튜닝에서 소리만 달라지고 물리 사양은 유지한다.
+- [x] [독립 설계·구현](av-direction.md#ab), [두 작품과 실제 화면 비교](av-direction.md#visual), [동작과 복구](av-direction.md#checks)를 기록한다.
 
 <a id="s71b"></a>
 
