@@ -40,6 +40,21 @@ if '--evo6' in sys.argv:
   judges = ['rotation', 'interval']
   rematch = ['elastic', 'vent']
 
+if '--ae86' in sys.argv:
+  phase = '69c'
+  car = 'ae86'
+  rivals = ['evo6', 'gc8']
+  road_cars = [car, *rivals, 'nsx', 'r32']
+  shifts = [329, 785]
+  pairs = {
+    'cam': ['window', 'primaries'],
+    'tracts': ['plenum', 'ducts'],
+    'rescue': ['spacing', 'flows'],
+    'finalsound': ['prior', 'fitted'],
+  }
+  judges = ['balance', 'modulation']
+  rematch = ['manifold', 'blend']
+
 
 def orders(file):
   raw = np.fromfile(file, '<f4').reshape(384000, -1).astype(float)
@@ -101,7 +116,7 @@ def save(src, root):
         if file.exists():
           motion[str(file.relative_to(src))] = orders(file)
   (root / 'orders.json').write_bytes(canonical(motion))
-  for name in [*judges, *rematch, 'ear']:
+  for name in [*judges, *rematch, 'ear'] + (['coarse'] if phase == '69c' else []):
     for f in (src / name).rglob('*'):
       if f.suffix in ('.json', '.jpg') or (name == 'ear' and f.suffix == '.wav'):
         keep(f)
@@ -137,11 +152,34 @@ def check(root):
     from rpm import check as same_rpm
 
     same_rpm(root / 'rpm', verify_audio)
-    for s in stats['liner/vent/separate.pcm']['sources']:
-      assert -21 < s['relative'][1] < -10 and s['relative'][3] == 0
+    if phase == '69b':
+      for s in stats['liner/vent/separate.pcm']['sources']:
+        assert -21 < s['relative'][1] < -10 and s['relative'][3] == 0
+    else:
+      assert read(root / 'rpm/ae86.json')['worklet']
+      assert all(
+        s['relative'][1] < -24 and s['relative'][3] == 0
+        for s in stats['tracts/plenum/separate.pcm']['sources']
+      )
+      for trial in ['modulation', *rematch]:
+        report = read(root / trial / 'recall.json')
+        assert report['algorithm'] == read(root / trial / 'receipts.json')['algorithm']
+        assert len(report['rows']) == 98
+        assert all(
+          value['choice'] != 'idr' for value in report['rows'].values() if value['kind'] != 'control'
+        )
+        passes = all(
+          n >= (8 if key.endswith('sound') else 3) and n > control
+          for key, (n, control) in report['summary'].items()
+        )
+        assert passes == (trial == 'manifold')
+      assert (
+        read(root / 'manifold/receipts.json')['algorithm'] == read(root / 'ear/receipts.json')['algorithm']
+      )
+      assert all(not row['passGate'] for row in read(root / 'coarse/results.json')['counts'].values())
     for row, name in zip(read(root / 'lab/timbre.json'), ['sound', 'control'], strict=True):
       board(row, [root / v / (name + '.jpg') for v in rematch])
-    assert read(root / 'elastic/variations.json') == read(root / 'vent/variations.json')
+    assert read(root / rematch[0] / 'variations.json') == read(root / rematch[1] / 'variations.json')
   for id in [car, *rivals]:
     info = read(root / 'base' / (id + '.json'))
     assert [t[0] for t in info['trace']] == list(range(1, 961))
@@ -172,7 +210,7 @@ def check(root):
     assert digest((d / 'private/register.json').read_bytes()) == receipt['register']
     hashes = set(read(d / 'levels.json'))
     assert len(hashes) == 28
-    if v in judges:
+    if v in judges or phase == '69c':
       assert not older or hashes == older
     if phase == '69b' and v != 'interval':
       assert receipt['algorithm'] == read(root / 'ear/receipts.json')['algorithm']
@@ -185,7 +223,10 @@ def check(root):
   assert len(list((d / 'questions').rglob('*.wav'))) == 28
   for file in (d / 'questions').rglob('*.wav'):
     verify_audio(file, levels[digest(file.read_bytes())])
-  subprocess.run([sys.executable, '-B', str(home / 'timbre/lock.py'), str(d), '--car=' + car], check=True)
+  flags = ['--compound'] if phase == '69c' else []
+  subprocess.run(
+    [sys.executable, '-B', str(home / 'timbre/lock.py'), str(d), '--car=' + car, *flags], check=True
+  )
   print(
     'Verified',
     len(seal(root)),
