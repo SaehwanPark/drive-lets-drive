@@ -56,7 +56,9 @@ def build_files(graph, refs):
   return names
 
 
-def package(release=False):
+def package(release=False, *, av=False):
+  if av and release:
+    raise ValueError("An AV master cannot be a release archive")
   version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
   if not re.fullmatch(r"\d+\.\d+\.\d+", version):
     raise ValueError("Expected an a.b.c version in package.json")
@@ -97,7 +99,7 @@ def package(release=False):
   if extra:
     raise ValueError(f"Unreferenced production files {sorted(extra)}")
   OUT.mkdir(exist_ok=True)
-  suffix = "" if release else "-qa"
+  suffix = "-av" if av else "" if release else "-qa"
   output = OUT / f"drive-lets-drive-{version}{suffix}.zip"
   with TemporaryDirectory(dir=OUT) as temp:
     archive = Path(temp) / output.name
@@ -109,7 +111,7 @@ def package(release=False):
         item.external_attr = 0o100644 << 16
         bundle.writestr(item, path.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)
     size = archive.stat().st_size
-    if size > MAX_BYTES:
+    if not av and size > MAX_BYTES:
       raise ValueError(f"Game ZIP exceeds 50 MiB ({size} bytes)")
     with ZipFile(archive) as bundle:
       if bundle.namelist() != list(files):
@@ -126,5 +128,8 @@ def package(release=False):
 
 if __name__ == "__main__":
   parser = ArgumentParser(description=__doc__)
-  parser.add_argument("--release", action="store_true", help="write the public filename")
-  package(parser.parse_args().release)
+  target = parser.add_mutually_exclusive_group()
+  target.add_argument("--release", action="store_true", help="write the public filename")
+  target.add_argument("--av", action="store_true", help="private AV master, no distribution size gate")
+  args = parser.parse_args()
+  package(args.release, av=args.av)

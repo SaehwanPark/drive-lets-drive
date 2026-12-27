@@ -4,6 +4,16 @@
 
 [62A 기준](drive-candidate.md)과 각 슬라이스의 검증 결과를 구분한다. 완성 전 검토는 AI가 담당한다.
 
+## 70B부터 적용하는 판정 변경
+
+제품 완성 전 시청각 품질을 우선하라는 사용자 지시에 따라 [PR #305](https://github.com/SaehwanPark/drive-lets-drive/pull/305)에서 [에이전트 규칙](../AGENTS.md), [로드맵](roadmap.md#av), [공통 판정](av-direction.md#checks), [슬라이스와 77 종합](av-slices.md#phase-77)을 갱신했다. `.agents/skills`의 av-direction, phase-gate-audit, vertical-slice-ship, ai-playtest, render-perf-budget, asset-pipeline에 같은 우선순위를 반영했다. 정상 동작·복구와 시청각 품질로 판정한다. 다른 해상도·기기·렌더러에서 반복하지 않는다.
+
+열린 20개 이슈의 Pass Gate 본문을 갱신했다. [#267](https://github.com/SaehwanPark/drive-lets-drive/issues/267) · [#268](https://github.com/SaehwanPark/drive-lets-drive/issues/268) · [#269](https://github.com/SaehwanPark/drive-lets-drive/issues/269) · [#270](https://github.com/SaehwanPark/drive-lets-drive/issues/270) · [#271](https://github.com/SaehwanPark/drive-lets-drive/issues/271) · [#272](https://github.com/SaehwanPark/drive-lets-drive/issues/272) · [#273](https://github.com/SaehwanPark/drive-lets-drive/issues/273) · [#274](https://github.com/SaehwanPark/drive-lets-drive/issues/274) · [#275](https://github.com/SaehwanPark/drive-lets-drive/issues/275) · [#276](https://github.com/SaehwanPark/drive-lets-drive/issues/276) · [#277](https://github.com/SaehwanPark/drive-lets-drive/issues/277) · [#278](https://github.com/SaehwanPark/drive-lets-drive/issues/278) · [#279](https://github.com/SaehwanPark/drive-lets-drive/issues/279) · [#280](https://github.com/SaehwanPark/drive-lets-drive/issues/280) · [#281](https://github.com/SaehwanPark/drive-lets-drive/issues/281) · [#282](https://github.com/SaehwanPark/drive-lets-drive/issues/282) · [#283](https://github.com/SaehwanPark/drive-lets-drive/issues/283) · [#284](https://github.com/SaehwanPark/drive-lets-drive/issues/284) · [#285](https://github.com/SaehwanPark/drive-lets-drive/issues/285) · [#286](https://github.com/SaehwanPark/drive-lets-drive/issues/286)
+
+[작업용 명령](../package.json) `build:av`와 `package:av`는 [모듈·번들 격리](../scripts/check-boundaries.mjs)와 [ZIP 내용 대조](../scripts/package-qa.py)를 유지한다. 성능·용량은 작업용 판정에서 제외한다. `-av.zip`은 배포용으로 지정할 수 없다. 기존 공개 빌드와 배포 검사는 유지한다.
+
+종료한 #249~#266의 판정과 원본은 보존한다. 아래 기록에서 77로 이관한 예산은 별도 최적화 대상으로 옮긴다. 66B 이후의 배포 폴더 초과와 67B의 885콜은 품질 원본을 보류할 이유가 없다. 직전 70A의 39.71MiB 폴더를 그대로 사용한 작업용 경계 검사에서 위반 0건이다. 성능만으로 탈락해 복원할 별도 시청각 후보는 기존 장부에서 발견되지 않았다. 차종 오인·가림·무음·기하 손상 결과는 유지한다.
+
 <a id="s63a"></a>
 
 ## 63A · 1.84.2 · 통과
