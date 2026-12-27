@@ -79,8 +79,10 @@ def method(spacing, line=False, horizon=False, calibrated=None):
   if horizon:
     detector += (HERE / 'spacing.py').read_bytes() + b'horizon'
   if calibrated:
-    require(horizon and calibrated in ('stand', 'bead'), 'calibration protocol')
+    require(horizon and calibrated in ('stand', 'bead', 'span', 'tilt'), 'calibration protocol')
     detector += (HERE / 'stand.py').read_bytes() + calibrated.encode()
+    if calibrated in ('span', 'tilt'):
+      detector += (HERE / 'parallax.py').read_bytes()
   return dict(algorithm=digest(detector), standard=digest(references))
 
 
@@ -104,8 +106,8 @@ def decide(images, spacing=False, line=False, horizon=False, calibrated=None):
     require(line, 'missing paired lamp search')
     program = [str(HERE / 'spacing.py'), 'horizon']
   if calibrated:
-    require(horizon and calibrated in ('stand', 'bead'), 'calibration')
-    program = [str(HERE / 'stand.py'), calibrated]
+    require(horizon and calibrated in ('stand', 'bead', 'span', 'tilt'), 'calibration')
+    program = [str(HERE / ('parallax.py' if calibrated in ('span', 'tilt') else 'stand.py')), calibrated]
   source = list(images)
   RNG.shuffle(source)
 
@@ -214,7 +216,7 @@ def main(folder):
   # A new random token does not make a repeated view independent.
   excluded = set()
   for earlier in sys.argv[2:]:
-    if earlier in ('--spacing', '--line', '--horizon', '--stand', '--bead'):
+    if earlier in ('--spacing', '--line', '--horizon', '--stand', '--bead', '--span', '--tilt'):
       continue
     old = json.loads((Path(earlier) / 'private/register.json').read_bytes())
     excluded.update(item['sha256'] for item in old['register'].values())
@@ -226,7 +228,7 @@ def main(folder):
   for f, image in images.items():
     if digest(image) != register[f]['sha256']:
       (root / 'private' / Path(f).name).write_bytes(image)
-  calibrated = 'stand' if '--stand' in sys.argv else 'bead' if '--bead' in sys.argv else None
+  calibrated = next((name for name in ('stand', 'bead', 'span', 'tilt') if '--' + name in sys.argv), None)
   horizon = bool(calibrated) or '--horizon' in sys.argv
   line = horizon or '--line' in sys.argv
   spacing = line or '--spacing' in sys.argv

@@ -6,11 +6,15 @@ const root = process.argv[2];
 assert(root);
 await session('finish-fault', async (open) => {
   for (const gl of [false, true])
-    for (const id of ['r32', 'nsx'] as const) {
+    for (const id of process.argv.includes('--gc8')
+      ? (['gc8', 'nsx'] as const)
+      : (['r32', 'nsx'] as const)) {
+      const other = id === 'nsx' && process.argv.includes('--gc8') ? 'gc8' : undefined;
       const page = await open(gl);
       const { info, photos } = await page.evaluate(
-        async ({ src, id }): ReturnType<typeof recovery> => (await import(src)).recovery(id),
-        { src: '/dev/av/finish/recovery.ts', id },
+        async ({ src, id, other }): ReturnType<typeof recovery> =>
+          (await import(src)).recovery(id, other),
+        { src: '/dev/av/finish/recovery.ts', id, other },
       );
       const dir = root + '/' + (gl ? 'gl' : 'gpu') + '/' + id;
       mkdirSync(dir, { recursive: true });

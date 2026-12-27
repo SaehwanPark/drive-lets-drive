@@ -5,10 +5,11 @@ import { readFileSync } from 'node:fs';
 import { boards } from '../boards';
 
 const root = process.argv[2]!,
-  dir = root + '/metrology/';
+  projection = process.argv.includes('--projection'),
+  dir = root + (projection ? '/projection/' : '/metrology/');
 const chrome = await chromium.launch({ channel: 'chrome' });
-const rows = ['side1', 'day1'];
-const options = ['stand', 'bead'];
+const rows = projection ? ['side0', 'side1'] : ['side1', 'day1'];
+const options = projection ? ['span', 'tilt'] : ['stand', 'bead'];
 try {
   const p = await chrome.newPage({ viewport: { width: 1440, height: 900 } });
   for (const name of options) {
@@ -17,11 +18,18 @@ try {
       const { readings: m } = marks.find(
         (r: { channel: string; case: string }) => r.channel === 'visual' && r.case === key,
       );
-      const image = readFileSync(root + '/updated/capture/' + key + '-image.png').toString(
-        'base64',
-      );
-      const measure =
-        key === 'side1'
+      const image = readFileSync(
+        root + (projection ? '/hold1/capture/' : '/updated/capture/') + key + '-image.png',
+      ).toString('base64');
+      const measure = projection
+        ? 'AXLE ' +
+          m.axle +
+          ' ± ' +
+          m.axleError.toFixed(1) +
+          ' mm &nbsp; HEIGHT ' +
+          m.height +
+          ' mm'
+        : key === 'side1'
           ? 'GLASS ' + (m.glass * 100).toFixed(1) + ' % &nbsp; AXLE ' + m.axle + ' mm'
           : 'STOP ' +
             (m.center ? (m.center[0] * 100).toFixed(1) + ' %' : '—') +
