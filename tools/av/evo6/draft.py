@@ -48,7 +48,7 @@ def top(u, z):
   return u * c, h - 0.023 * u * u, z
 
 
-def build(p, m):
+def build(p, m, revised=False):
   for t, s in [('L', -1), ('R', 1)]:
 
     def wall(z, u):
@@ -93,14 +93,14 @@ def build(p, m):
         flip=s < 0,
       )
     for label, u, r, key in [
-      ('Gutter', 1, 0.026, 'coat'),
+      ('Gutter', 1, 0.019 if revised else 0.026, 'coat'),
       ('Upper', 0.935, 0.014, 'seal'),
       ('Trim', 0, 0.012, 'seal'),
     ]:
       rail(label + t, [x(z, u) for z in steps(110, -0.775, 1.324)], r, m[key], p)
     for j, (a, b, thick) in enumerate(
       [
-        (-0.749, -0.775, 0.036),
+        (-0.749, -0.775, 0.021 if revised else 0.036),
         (0.196, 0.20, 0.011),
         (0.291, 0.284, 0.012),
         (0.972, 1.019, 0.009),

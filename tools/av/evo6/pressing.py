@@ -81,13 +81,19 @@ def side(sign, u, v):
   return x, y, z
 
 
-def build(p, m):
+def build(p, m, revised=False):
   for s, t in [(-1, 'L'), (1, 'R')]:
 
     def skin(z, y, d=0):
       return s * (width(y, z) + d), y, z
 
-    edges = [(-join, -join), (-0.779, -0.818), (0.181, 0.225), (0.793, 1.074), (join, join)]
+    edges = [
+      (-join, -join),
+      (-0.779, -0.818),
+      (0.22 if revised else 0.181, 0.225),
+      (1.042 if revised else 0.793, 1.074),
+      (join, join),
+    ]
     for k, (a, b) in enumerate(zip(edges, edges[1:])):
       # Use the actual arc as the lower course of a stamping. Each
       # longitudinal line runs all the way up to the shoulder.

@@ -86,7 +86,7 @@ def cosine(u):
 
 def ducts(p, m, top):
   def hood(x, z, d):
-    u = x / top(1,z)[0]
+    u = x / top(1, z)[0]
     x, y, z = top(u, z)
     return x, y + d, z
 
@@ -174,24 +174,27 @@ def flanks(p, m):
   block('Spare', (0, 0.321, 1.836), (1.504, 0.174, 0.353), m['liner'], p, 0.032)
 
 
-def cockpit(spec, p, m, c, half):
+def cockpit(spec, p, m, c, half, hood=None):
   # Continuous brow with the vents mounted above the angled centre stack.
-  rows = []
-  for u in steps(86, -1, 1):
-    x = c + half * u
-    y = -0.303 + 0.061 * max(0, 1 - (x / 0.309) ** 4) - 0.014 * u * u
-    rows.append(
-      [
-        (x, y - 0.028, -0.951),
-        (x, y, -0.769),
-        (x, y - 0.004, -0.621),
-        (x, y - 0.041, -0.54),
-        (x, y - 0.183, -0.539),
-        (x, y - 0.29, -0.65),
-      ]
-    )
-  sheet('Pad', rows, m['seat'], p)
-  block('Box', (c, -0.479, -0.676), (half * 2, 0.296, 0.294), m['seat'], p, 0.051)
+  if hood:
+    hood.instrument(spec, p, m, c, half)
+  else:
+    rows = []
+    for u in steps(86, -1, 1):
+      x = c + half * u
+      y = -0.303 + 0.061 * max(0, 1 - (x / 0.309) ** 4) - 0.014 * u * u
+      rows.append(
+        [
+          (x, y - 0.028, -0.951),
+          (x, y, -0.769),
+          (x, y - 0.004, -0.621),
+          (x, y - 0.041, -0.54),
+          (x, y - 0.183, -0.539),
+          (x, y - 0.29, -0.65),
+        ]
+      )
+    sheet('Pad', rows, m['seat'], p)
+    block('Box', (c, -0.479, -0.676), (half * 2, 0.296, 0.294), m['seat'], p, 0.051)
   block('Stack', (c, -0.456, -0.539), (0.263, 0.361, 0.119), m['trim'], p, 0.034, (-0.052, 0, 0))
   for s in [-1, 1]:
     vent('Console' + str(s), p, m, c + s * 0.055, -0.335, -0.479, 0.095, 0.056)
@@ -207,12 +210,18 @@ def cockpit(spec, p, m, c, half):
 
 
 def build(spec, body, p, m, variant):
-  module = import_module('evo6.' + variant)
-  top = module.build(p, m)
+  hood = import_module('evo6.' + variant) if variant in ('visor', 'pocket') else None
+  assembly = {'visor': 'draft', 'pocket': 'pressing'}.get(variant, variant)
+  module = import_module('evo6.' + assembly)
+  top = module.build(p, m, hood is not None)
   for s in [-1, 1]:
     face.make(p, m, s)
   ducts(p, m, top)
   deflector(p, m, top)
   flanks(p, m)
   m['fabric'] = material('BolsterBlue', 0x203865, 0.814)
-  cabin(spec, body, m, cockpit, 'lower', spokes=(0.163, pi - 0.163, pi * 1.5))
+
+  def panel(*args):
+    cockpit(*args, hood=hood)
+
+  cabin(spec, body, m, panel, 'lower', spokes=(0.163, pi - 0.163, pi * 1.5), pillar=hood)
