@@ -1,3 +1,4 @@
+import { HatchFour, AirSix } from './tailpipe';
 import { PressureRipples } from './pressure-ripples';
 import { Plenum } from './plenum';
 import { TwinScroll } from './twin-scroll';
@@ -25,11 +26,19 @@ class PulseProcessor extends AudioWorkletProcessor {
   private readonly pair;
   private active = true;
   constructor(options: {
-    processorOptions: { cylinders: number; mid?: boolean; engine?: string; induction?: string };
+    processorOptions: {
+      id?: string;
+      cylinders: number;
+      mid?: boolean;
+      engine?: string;
+      induction?: string;
+    };
   }) {
     super();
-    const { mid, cylinders, engine, induction } = options.processorOptions;
+    const { id, mid, cylinders, engine, induction } = options.processorOptions;
     if (mid === undefined) this.motor = new Combustion(sampleRate, cylinders);
+    else if (id === 'ff_compact') this.pair = new HatchFour(sampleRate);
+    else if (id === 'rr_classic') this.pair = new AirSix(sampleRate);
     else if (engine === 'boxer6')
       this.pair = new PressureRipples(sampleRate, induction === 'twin-turbo');
     else if (engine === 'boxer4') this.pair = new Boxer(sampleRate);

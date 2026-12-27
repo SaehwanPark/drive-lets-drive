@@ -8,7 +8,7 @@ import type { Legend } from '../shared/circuit/legends';
 import { DEFAULT_MIX, type AudioMix } from '../shared/audio-mix';
 import { clamp01 } from '../shared/math';
 import type { NpcRenderBuffer } from '../shared/phase2-types';
-import type { SimEvent, VehicleSnapshot, MountainSpec } from '../shared/types';
+import type { SimEvent, VehicleSnapshot, MountainSpec, VehicleId } from '../shared/types';
 import { CUE_VOICES, Cues } from './cues';
 import { DRIVE_VOICES, DriveSound } from './drive-sound';
 import { motorSpec } from './motor/spec';
@@ -53,6 +53,7 @@ class Mixer {
     spec?: MountainSpec,
     entries?: Readonly<NpcRenderBuffer>,
     course?: Track,
+    street?: VehicleId,
   ) {
     const circuit = this.scene !== 'city';
     if (circuit && course && hasCut(course))
@@ -68,7 +69,9 @@ class Mixer {
       this.pass?.traffic.input ?? this.traffic,
       circuit,
       entries,
-      model === 'idr' || model === 'one' || model === 'evo' ? model : motorSpec(model, spec),
+      model === 'idr' || model === 'one' || model === 'evo'
+        ? model
+        : motorSpec(model, spec, street),
     );
     this.cues = new Cues(this.ctx, this.guidance, this.road, circuit);
     this.engine = new DriveSound(
@@ -77,6 +80,7 @@ class Mixer {
       this.road,
       model,
       spec,
+      street,
     );
     this.ceiling.threshold.value = -2;
     this.ceiling.knee.value = 1;
@@ -210,6 +214,9 @@ class Mixer {
 }
 
 export class ProceduralAudioEngine {
+  static city(id: VehicleId) {
+    return new ProceduralAudioEngine(undefined, 'city', undefined, undefined, undefined, id);
+  }
   private mixer?: Mixer;
   private paused = false;
   private muted = false;
@@ -221,6 +228,7 @@ export class ProceduralAudioEngine {
     private readonly spec?: MountainSpec,
     private readonly entries?: Readonly<NpcRenderBuffer>,
     private readonly course?: Track,
+    private readonly street?: VehicleId,
   ) {}
   unlock() {
     const existing = this.mixer;
@@ -230,6 +238,7 @@ export class ProceduralAudioEngine {
       this.spec,
       this.entries,
       this.course,
+      this.street,
     ));
     if (mixer.ctx.state === 'suspended') void mixer.ctx.resume().catch(() => {});
     if (!existing || (mixer.needsGesture && navigator.userActivation.isActive))

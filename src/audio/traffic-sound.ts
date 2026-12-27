@@ -33,7 +33,7 @@ export class TrafficSound {
     );
     this.rivals = entries?.powertrains?.map((v, i) => {
       if (this.electric?.[i]) return;
-      const spec = motorSpec(entries.models?.[i], v.mountain);
+      const spec = motorSpec(entries.models?.[i], v.mountain, v.presetId);
       return hasInstallation(spec) ? new Installation(ctx, out, spec, listener) : undefined;
     });
     const motor = motorSample(ctx, 64, 0.62);

@@ -46,7 +46,12 @@ export class Pulse implements CombustionVoice {
       processorOptions: {
         cylinders: spec.cylinders,
         ...(separate
-          ? { mid: spec.position === 'mid', engine: spec.engine, induction: spec.induction }
+          ? {
+              id: spec.id,
+              mid: spec.position === 'mid',
+              engine: spec.engine,
+              induction: spec.induction,
+            }
           : {}),
       },
     }));

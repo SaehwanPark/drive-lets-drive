@@ -32,11 +32,12 @@ if selected:
     layout = 'separate' if spec[2] in ('flat', 'vee') or spec[4] == 'parallel' else 'common'
     spec.append({'gc8': 'unequal', 'awd_rally': 'equal'}.get(model, layout))
   source_bytes += (home / script).read_bytes() + canonical(lag)
-if selected in (['evo6'], ['ae86']):
+road = '--velocity' in sys.argv or '--breath' in sys.argv
+if not road and selected in (['evo6'], ['ae86'], ['ff_compact'], ['ff_exec']):
   physical['evo6'][-1] = 'divided'
   script = 'divided.py'
   source_bytes += (home / script).read_bytes()
-if selected == ['ae86']:
+if not road and selected in (['ae86'], ['ff_compact'], ['ff_exec']):
   gear = {'ff_compact': 'lift', 'ff_exec': 'phase', 'ae86': 'fixed'}
   for model, spec in physical.items():
     spec.append(gear.get(model, 'other'))
@@ -45,17 +46,21 @@ if selected == ['ae86']:
   if '--compound' in sys.argv:
     script = 'stages.py'
     source_bytes += (home / script).read_bytes()
-if '--throats' in sys.argv:
-  require(selected in (['gt2'], ['gt3']), 'unexpected comparison')
+if '--throats' in sys.argv or road:
+  require(road or selected in (['gt2'], ['gt3']), 'unexpected comparison')
   physical['evo6'][-1] = 'divided'
   gear = {'ff_compact': 'lift', 'ff_exec': 'phase', 'ae86': 'fixed'}
   for model, spec in physical.items():
     spec.extend([gear.get(model, 'other'), 'individual' if model == 'gt3' else 'shared'])
   for script in ['divided.py', 'induction.py', 'stages.py', 'throats.py']:
     source_bytes += (home / script).read_bytes()
-  if '--cadence' in sys.argv:
+  if '--cadence' in sys.argv or road:
     script = 'cadence.py'
     source_bytes += (home / script).read_bytes()
+  if road:
+    script='road.py'
+    lag=['--breath'] if '--breath' in sys.argv else []
+    source_bytes+=(home/script).read_bytes()+canonical(lag)
 if '--dual' in sys.argv:
   require(selected in (['one'], ['evo']),'hybrid order test')
   for model,spec in physical.items():

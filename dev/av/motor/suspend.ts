@@ -5,7 +5,7 @@ import type { MountainCar } from '../../../src/shared/mountain-cars';
 
 export async function exercise(id: MountainCar, stereo = false) {
   const p = mountainPreset(id);
-  const spec = motorSpec(p.track?.model, p.mountain)!;
+  const spec = motorSpec(p.track?.model, p.mountain, p.id)!;
   const ctx = new OfflineAudioContext(2, 48000 * 2, 48000);
   const merger = stereo ? ctx.createChannelMerger(2) : undefined;
   const block = ctx.createGain(),

@@ -11,8 +11,8 @@ export async function pull(
   id: MountainCar,
   read: (v: Readonly<VehicleSnapshot>) => void,
   reserve: boolean | 'check' = false,
+  p = mountainPreset(id),
 ) {
-  const p = mountainPreset(id);
   const sim = await HeadlessSimulation.create({
     layout: circuitLayout(straight(), 80),
     seed: 71,
