@@ -70,6 +70,26 @@ function setup() {
 }
 
 describe('passenger call constraints and scoring during a trip', () => {
+  it('starts the walk during coasting and clears both visual clocks on early departure', () => {
+    const { dispatch, spawn, step } = setup();
+    spawn({ ...trip, autoAccept: true });
+    const zone = dispatch.getCurbZoneVisual();
+    expect(zone.pickupProgress).toBe(0);
+    step({ carX: pickup.pos.x - 4 * pickup.dirX, carZ: pickup.pos.z - 4 * pickup.dirZ });
+    step({}, 60);
+    expect(dispatch.getCurbZoneVisual()).toBe(zone);
+    expect(zone.pickupProgress).toBeGreaterThan(0);
+    expect(zone.boarding).toBe(0);
+    step({}, 130);
+    expect(dispatch.getCurbZoneVisual().boarding).toBeGreaterThan(0);
+    step({ throttle: 1 }, 34);
+    expect(dispatch.getCurbZoneVisual()).toMatchObject({
+      purpose: 'dropoff',
+      pickupProgress: 0,
+      boarding: 0,
+    });
+  });
+
   it('rejects invalid or unreachable named routes without replacing an existing offer', () => {
     const { dispatch, spawn } = setup();
     const first = spawn(trip);

@@ -1,6 +1,6 @@
 # 1.114.2 로컬 후보 독립 비교감사
 
-[77B 후보](av-candidate.md) · [76B 기록실](data/av/76b/index.html) · [원 판정](av-master.md) · [보존 범위](av-preservation.md)
+[77B 후보](av-candidate.md) · [76B 기록실](data/av/76b/index.html) · [원 판정](av-master.md) · [보존 범위](av-preservation.md) · [후속 구현과 장면](av-audit-fixes.md)
 
 **가장 먼저 손볼 장면은 첫 승차다.** 정차 지점은 잘 보이는데 정작 손님이 차에 타는 순간이 약하다. 기존 검수가 확인한 차체 분리·진행로 가독성은 유효하다. 그 결과만으로 공간의 일관성이나 차 안의 마감까지 FH6와 동급이라고 판단할 수 없다.
 

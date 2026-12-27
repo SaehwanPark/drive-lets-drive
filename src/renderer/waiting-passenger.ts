@@ -1,13 +1,16 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MeshBatch, type Point } from './mesh-batch';
+import { reachForHandle } from './passenger-reach';
+import { joint, legJoints, stride, waist } from './passenger-stride';
+import type { PassengerDoor } from './passenger-door';
 import type { WaitingPlace } from './boarding';
 import type { CurbZoneVisual } from '../shared/phase2-types';
 import { sidewalk } from '../shared/street-border';
 import { createBlobShadowTexture } from './textures';
 
-// One skin and one material. The hand, elbow and chin rotate around their
-// own joints. Their bind positions are in metres above the sidewalk.
+// Bind positions in metres above each footfall. The pelvis carries the
+// coat and bag while the legs bend independently at the kerb and sill.
 const chin: Point = [0, 1.504, 0];
 const shoulder: Point = [-0.191, 1.397, 0];
 const elbow: Point = [-0.384, 1.23, 0.16];
@@ -46,27 +49,29 @@ function model() {
     const profile = rows.map(([height, radius]) => new THREE.Vector2(radius!, height!));
     g.add(new THREE.LatheGeometry(profile, 16).scale(1, 1, depth), color);
   }
+  const legs: MeshBatch[] = [];
   for (const side of [-1, 1]) {
-    const toe: Point = [side * 0.137, 0.041, side * 0.079 + 0.052];
-    const ankle: Point = [toe[0], 0.125, toe[2] - 0.064];
-    const knee: Point = [side * 0.115, 0.527, 0.03 + side * 0.069];
-    const hip: Point = [side * 0.096, 0.914, 0];
-    body.box(sole, [0.117, 0.037, 0.279], [toe[0], 0.0185, toe[2]], 0.017);
-    oval(body, trim, [toe[0], 0.062, toe[2]], [0.061, 0.057, 0.138]);
-    limb(body, trim, [toe[0], 0.048, ankle[2]], ankle, 0.062, 0.054);
-    limb(body, denim, ankle, knee, 0.055, 0.08);
+    const thigh = new MeshBatch(),
+      shin = new MeshBatch(),
+      shoe = new MeshBatch();
+    legs.push(thigh, shin, shoe);
+    const { toe, ankle, knee, hip } = legJoints(side);
+    shoe.box(sole, [0.117, 0.037, 0.279], [toe[0], 0.0185, toe[2]], 0.017);
+    oval(shoe, trim, [toe[0], 0.062, toe[2]], [0.061, 0.057, 0.138]);
+    limb(shoe, trim, [toe[0], 0.048, ankle[2]], ankle, 0.062, 0.054);
+    limb(shin, denim, ankle, knee, 0.055, 0.08);
     limb(
-      body,
+      shin,
       fabric,
       [ankle[0], 0.14, ankle[2]],
       [ankle[0], 0.177, ankle[2] + 0.003],
       0.059,
       0.061,
     );
-    oval(body, denim, knee, [0.08, 0.077, 0.08]);
-    limb(body, denim, knee, hip, 0.08, 0.108);
+    oval(shin, denim, knee, [0.08, 0.077, 0.08]);
+    limb(thigh, denim, knee, hip, 0.08, 0.108);
     for (let j = 0; j < 3; j++)
-      body.box(
+      shoe.box(
         sole,
         [0.065, 0.007, 0.009],
         [toe[0], 0.121 - j * 0.005, toe[2] - 0.004 + j * 0.019],
@@ -168,7 +173,7 @@ function model() {
   }
   oval(head, skin, [0, 1.593, 0.099], [0.014, 0.023, 0.014]);
   oval(head, 0x914745, [0, 1.558, 0.09], [0.023, 0.005, 0.004]);
-  const pieces = [body, head, sleeve, arm, hand].map((p, i) => {
+  const pieces = [body, head, sleeve, arm, hand, ...legs].map((p, i) => {
     const geo = p.build(),
       n = geo.getAttribute('position').count;
     const ids = new Uint16Array(n * 4),
@@ -206,13 +211,6 @@ function wardrobes(geo: THREE.BufferGeometry) {
   });
 }
 
-function joint(parent: THREE.Object3D, center: Point, origin: Point = [0, 0, 0]) {
-  const bone = new THREE.Bone();
-  bone.position.set(center[0] - origin[0], center[1] - origin[1], center[2] - origin[2]);
-  parent.add(bone);
-  return bone;
-}
-
 export class WaitingPassenger {
   private readonly figure = new THREE.SkinnedMesh(
     model(),
@@ -223,11 +221,14 @@ export class WaitingPassenger {
     }),
   );
   private readonly clothes = wardrobes(this.figure.geometry);
-  private readonly root = joint(this.figure, [0, 0, 0]);
-  private readonly face = joint(this.root, chin);
-  private readonly reach = joint(this.root, shoulder);
+  private readonly root = joint(this.figure, waist);
+  private readonly left = stride(this.figure, -1);
+  private readonly right = stride(this.figure, 1);
+  private readonly face = joint(this.root, chin, waist);
+  private readonly reach = joint(this.root, shoulder, waist);
   private readonly wave = joint(this.reach, elbow, shoulder);
   private readonly palm = joint(this.wave, wrist, elbow);
+  private readonly catchHandle = reachForHandle(this.reach, this.wave, this.palm);
   private readonly feet = new THREE.Mesh(
     new THREE.PlaneGeometry(0.7, 0.677).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({
@@ -249,7 +250,17 @@ export class WaitingPassenger {
   ) {
     const mesh = this.figure;
     mesh.name = 'Waiting passenger';
-    mesh.bind(new THREE.Skeleton([this.root, this.face, this.reach, this.wave, this.palm]));
+    mesh.bind(
+      new THREE.Skeleton([
+        this.root,
+        this.face,
+        this.reach,
+        this.wave,
+        this.palm,
+        ...this.left.bones,
+        ...this.right.bones,
+      ]),
+    );
     mesh.receiveShadow = mesh.castShadow = true;
     mesh.visible = false;
     mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.88, 0), 1.15);
@@ -264,12 +275,24 @@ export class WaitingPassenger {
           metalness: 0.22,
         }),
       );
-      mesh.add(this.satchel);
+      this.satchel.position.y = -waist[1];
+      this.root.add(this.satchel);
     }
     mesh.add(this.feet);
     group.add(mesh, this.curbLight);
   }
-  update(zone: Readonly<CurbZoneVisual>, x: number, z: number, t: number, night: number) {
+  get walkingProgress() {
+    return this.current ? (this.zone?.pickupProgress ?? 0) : 0;
+  }
+  update(
+    zone: Readonly<CurbZoneVisual>,
+    x: number,
+    z: number,
+    t: number,
+    night: number,
+    door?: PassengerDoor,
+    yaw = zone.yawRad,
+  ) {
     const mesh = this.figure;
     if (this.zone !== zone) {
       this.zone = zone;
@@ -279,7 +302,6 @@ export class WaitingPassenger {
           const p = this.places[i]!;
           if (p.anchor.pos.x === zone.x && p.anchor.pos.z === zone.z) {
             this.current = p;
-            mesh.position.set(p.x, sidewalk.height, p.z);
             const color = mesh.geometry.getAttribute('color');
             color.array.set(this.clothes[p.style]!);
             color.needsUpdate = true;
@@ -289,27 +311,76 @@ export class WaitingPassenger {
       }
     }
     this.curbLight.intensity = 0;
+
     const place = this.current;
     mesh.visible = false;
-    if (!place || !zone.active || zone.purpose !== 'pickup') return;
+    if (!place || !zone.active || zone.purpose !== 'pickup') return door?.swing(0);
+    const { smoothstep, lerp } = THREE.MathUtils;
+    const { anchor } = place;
     const dx = x - place.x,
       dz = z - place.z;
-    const squared = dx * dx + dz * dz;
-    if (squared >= 128 * 128 || squared <= 2.81 * 2.81) return;
-    const distance = Math.sqrt(squared);
+    const distance = Math.hypot(dx, dz);
+    if (distance >= 128 || distance <= 2.81) return door?.swing(0);
     const boarding = zone.boarding ?? 0;
+    const progress = zone.pickupProgress ?? boarding;
+    // Start walking during the coast. The door and the fold into the
+    // seat are timed to final braking, even on a very short approach.
+    const walk = smoothstep(progress, 0.015, 0.759);
+    const width = door?.width ?? 0.94;
+    const rear = door?.rear ?? 0.48;
+    const close = smoothstep(boarding, 0.8, 1);
+    const open = smoothstep(boarding, 0.245, 0.54);
+    const pull = smoothstep(boarding, 0, 0.224) * (1 - smoothstep(boarding, 0.365, 0.53));
+    const sit = smoothstep(boarding, 0.425, 0.74);
+    const lean = smoothstep(boarding, 0.36, 0.64);
+    const side = (place.x - zone.x) * anchor.rightX + (place.z - zone.z) * anchor.rightZ;
+    const startBack = (zone.x - place.x) * anchor.dirX + (zone.z - place.z) * anchor.dirZ;
+    const offset = lerp(side, width + 0.5, walk);
+    const behind = lerp(startBack, rear + 0.49, walk);
+    const across = door ? lerp(offset, 0.34, smoothstep(boarding, 0.59, 0.858)) : offset;
+    // Move past the trailing edge before crossing the sill.
+    const along = lerp(behind, Math.min(0.146, rear - 0.265), smoothstep(boarding, 0.415, 0.637));
+    const align = smoothstep(boarding, 0.15, 0.405);
+    const c = Math.cos(yaw),
+      s = Math.sin(yaw);
+    const targetX = x + across * c + along * s;
+    const targetZ = z - across * s + along * c;
+    const drop = sidewalk.height * smoothstep(offset - place.curb, -0.32, 0.27);
+    const gait = smoothstep(walk, 0, 0.1) * (1 - smoothstep(walk, 0.88, 1));
+    const ground =
+      drop -
+      (0.018 + 0.055 * Math.sin(walk * 4 * Math.PI) ** 2) * gait -
+      0.113 * pull -
+      0.435 * sit;
+    mesh.position.set(
+      lerp(
+        place.x + (offset - side) * anchor.rightX + (startBack - behind) * anchor.dirX,
+        targetX,
+        align,
+      ),
+      ground,
+      lerp(
+        place.z + (offset - side) * anchor.rightZ + (startBack - behind) * anchor.dirZ,
+        targetZ,
+        align,
+      ),
+    );
     const fade = Math.min(
-      1 - THREE.MathUtils.smoothstep(boarding, 0.34, 1),
+      1 - smoothstep(boarding, door ? 0.838 : 0.55, 0.92),
       (distance - 2.81) * 2.8,
       (128 - distance) * 0.046,
     );
+    door?.swing(1.24 * open * (1 - close));
     if (fade <= 0) return;
     mesh.visible = true;
     mesh.material.opacity = fade;
     if (this.satchel) this.satchel.material.opacity = fade;
     mesh.material.emissive.setRGB(0.02 * night, 0.011 * night, 0.004 * night);
-    this.feet.material.opacity = 0.46 * fade;
-    const { anchor } = place;
+    this.feet.position.y = drop - ground + 0.006;
+    this.feet.material.opacity = 0.46 * fade * (1 - lean);
+    this.left.pose(walk, 0.273, ground, offset - place.curb, sit);
+    this.right.pose(walk, 0.273, ground, offset - place.curb, sit);
+    this.root.rotation.x = 0.06 * gait + 0.44 * pull + 0.94 * lean - 0.063 * sit;
     this.curbLight.position.set(
       place.x - anchor.rightX * 1.24 - anchor.dirX * 1.62,
       3.38,
@@ -322,16 +393,28 @@ export class WaitingPassenger {
       -0.12,
     );
     const body = -0.49 + 0.45 * angle;
-    mesh.rotation.y = zone.yawRad + body;
+    const turn = smoothstep(progress, 0, 0.19);
+    const strideAngle = lerp(body, -1.76, turn);
+    mesh.rotation.y = zone.yawRad + lerp(strideAngle, -Math.PI, smoothstep(boarding, 0.31, 0.58));
     const near =
       THREE.MathUtils.smoothstep(distance, 3.8, 9) *
       (1 - THREE.MathUtils.smoothstep(distance, 27, 43));
     if (this.reduce?.matches) t = 0;
     const phase = t * 5.2 + place.style;
-    this.face.rotation.set(0.046 + 0.029 * Math.sin(t * 1.86), angle - body, -0.03);
-    this.reach.rotation.z = -0.43 - near * 0.38 + boarding * 1.04;
-    this.wave.rotation.z = 0.414 + boarding * 0.97 + near * (0.18 + 0.23 * Math.sin(phase));
-    this.palm.rotation.z = 0.12 + near * 0.155 * Math.sin(phase - 0.65);
+    this.face.rotation.set(
+      0.046 + 0.029 * Math.sin(t * 1.86) - 0.28 * lean,
+      lerp(angle - body, 0.12, turn),
+      -0.03,
+    );
+    const lower = smoothstep(progress, 0, 0.32);
+    this.reach.rotation.set(
+      -0.13 * lower + 0.24 * Math.sin(walk * 4 * Math.PI) * gait + 0.6 * lean,
+      0,
+      lerp(-0.43 - near * 0.38, 0.85, lower),
+    );
+    this.wave.rotation.set(0, 0, lerp(0.414 + near * (0.18 + 0.23 * Math.sin(phase)), 2.18, lower));
+    this.palm.rotation.set(0, 0, 0.12 + near * 0.155 * Math.sin(phase - 0.65));
+    if (door && pull > 0) this.catchHandle(door.handle, pull);
   }
   dispose() {
     this.satchel?.geometry.dispose();

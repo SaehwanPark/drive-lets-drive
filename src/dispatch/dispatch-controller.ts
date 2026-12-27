@@ -662,7 +662,7 @@ export class DispatchController {
     lengthM: 0,
   };
   private zoneAnchor: CurbAnchor | null = null;
-  private zone: CurbZoneVisual & { boarding?: number } = this.inactiveZone;
+  private zone: CurbZoneVisual & { pickupProgress?: number; boarding?: number } = this.inactiveZone;
 
   getCurbZoneVisual(): CurbZoneVisual {
     const pickup = this.phase === 'to_pickup' || this.phase === 'pickup_stop';
@@ -682,8 +682,11 @@ export class DispatchController {
         lengthM: a.lengthM,
       };
     }
-    this.zone.boarding =
-      this.phase === 'pickup_stop' ? this.curbMotion.boarding(this.curbElapsedSec) : 0;
+    const stopping = this.phase === 'pickup_stop';
+    this.zone.pickupProgress = stopping
+      ? Math.min(1, this.curbElapsedSec / this.curbMotion.duration)
+      : 0;
+    this.zone.boarding = stopping ? this.curbMotion.boarding(this.curbElapsedSec) : 0;
     return this.zone;
   }
 

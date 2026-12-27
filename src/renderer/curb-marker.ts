@@ -34,7 +34,7 @@ export class CurbMarker {
     group.add(this.pad, this.sign);
   }
 
-  update(zone: Readonly<CurbZoneVisual>, x: number, z: number, time: number) {
+  update(zone: Readonly<CurbZoneVisual>, x: number, z: number, time: number, walk = 0) {
     this.pad.visible = this.sign.visible = zone.active;
     if (!zone.active) return;
     // Dispatch retains the zone for the full approach. Only the pulse
@@ -51,7 +51,11 @@ export class CurbMarker {
       this.sign.position.z = zone.z - Math.sin(zone.yawRad) * side;
       this.sign.material.map = pickup ? this.pickup : this.drop;
     }
-    this.pad.material.opacity = 0.915 + 0.072 * Math.sin(time * 3);
+    // Hand the player's attention from the floating pin to the walking passenger.
+    const arrival = THREE.MathUtils.smoothstep(walk, 0.06, 0.4);
+    this.sign.material.opacity = 1 - arrival;
+    this.sign.visible = arrival < 1;
+    this.pad.material.opacity = (0.915 + 0.072 * Math.sin(time * 3)) * (1 - 0.8 * arrival);
     const dx = zone.x - x,
       dz = zone.z - z;
     const size = Math.max(1.07, Math.min(5.6, Math.sqrt(dx * dx + dz * dz) * 0.081));

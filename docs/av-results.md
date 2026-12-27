@@ -4,6 +4,8 @@
 
 **38개 완료** · [1.114.2 최종 판정과 ZIP](av-candidate.md) · [주행 기록실](data/av/76b/index.html) · [18대 외형·음향](av-atlas.md)
 
+[1차 비교감사 후속 판정](av-audit-fixes.md)에서 변경한 장면, 안별 결과와 대표 원본 해시를 확인할 수 있다.
+
 [62A 기준](drive-candidate.md)과 각 슬라이스의 검증 결과를 구분한다. 완성 전 검토는 AI가 담당한다.
 
 ## 70B부터 적용하는 판정 변경
