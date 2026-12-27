@@ -219,8 +219,8 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 - 가정 A — 전면 냉각 구조가 가장 강하다.
 - 가정 B — 옆모습과 윙의 빈 공간이 가장 강하다.
-- [ ] V·S 통과. 같은 회색·휠색에서 GC8과 구분하고 동일 RPM에서 AE86과 과급 차이를 확인한다.
-- [ ] [독립 설계·구현](av-direction.md#ab), [두 작품과 실제 화면 비교](av-direction.md#visual), [동작과 복구](av-direction.md#checks)를 기록한다.
+- [x] V·S 통과. 같은 회색·휠색에서 GC8과 구분하고 동일 RPM에서 AE86과 과급 차이를 확인한다.
+- [x] [독립 설계·구현](av-direction.md#ab), [두 작품과 실제 화면 비교](av-direction.md#visual), [동작과 복구](av-direction.md#checks)를 기록한다.
 
 <a id="s69c"></a>
 

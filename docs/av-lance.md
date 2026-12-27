@@ -79,3 +79,25 @@
 진동을 압력 곡선과 함께 줄이는 안과, 저속에서는 열린 관의 통기 때문에 벽 반사가 옅어지도록 위상을 통과시키는 안을 개발 주행과 별도 4천 회전에서 대조한다. 판정의 오차폭과 표본 수를 유지한다. 정속 반례·복귀 시점과 낮은 부하의 회전 단서, U0·1과 F3·6의 정보 순서와 경로 가림을 함께 본다.
 
 [관 보정](data/av/69b/audio/liner/comparison.json)에서 압력 비례는 XX·역순 YY다. [같은 변주와 같은 기준으로 다시 들은 두 안](data/av/69b/audio/lab/timbre.json)은 XY·역순 YX다. 압력 비례는 7/10·3/4, 통기 방식은 9/10·3/4다. 통기 방식의 배기 절반 차수 −17.2dB, 전개에서 1.5kHz 위 −22.9dB다. 발을 뗄 때 기본 회전과 가느다란 방출이 순서대로 들리고 저속 2개와 부분 부하 2개를 모두 구분했다. 통기 방식을 채택한다. 여전히 오른쪽 통과와 일정 회전을 자연흡기 세단으로 오인했다. U0·1보다 비교표가 차량을 가리는 면적이 작고 정보 순서 동등, F3·6과 차체 뒤쪽 및 차로 분리 동등이다. 음원과 판정식을 고정한 뒤 개발 자료를 제외하고 새로 제시한다.
+
+## 최종 음향과 복구 · 1.96.0
+
+- [통합 재비교](data/av/69b/audio/finalsound/comparison.json)는 기존 XX·역순 YY다. [기존](data/av/69b/audio/finalsound/prior/evo6-shift.wav)보다 [새 소리](data/av/69b/audio/finalsound/fitted/evo6-shift.wav)에서 변속 전의 얇은 고역과 직후 짧은 분출, 낮은 회전으로 돌아오는 순서가 양방향으로 구별된다. 298·300·318틱의 직전 50ms RMS/피크는 각각 −13.50/−6.28, −13.92/−6.78, −14.17/−7.35dBFS다. 638→650→738→746틱의 타력과 재가압 RMS −13.95→−19.69→−20.23→−14.41dBFS. U0·1과 하단 주체 가림 우세·보조 표시 순서 동등, F3·6과 진행선·차체 분리 동등. 음향의 실차 일치나 참조 게임과의 음향 우열로 확대하지 않는다.
+- 새 [봉인과 답](data/av/69b/audio/ear/receipts.json) 및 [오인표](data/av/69b/audio/ear/results.json)는 9/10, 유사 동력 3/4, 전동 혼동 0건, 음높이 대조 0/14다. 모두 −23.0003 LUFS, 4배 표본 피크 최대 0.40344, [50ms 구간](data/av/69b/audio/ear/levels.json)을 다시 읽었다. 오른쪽 통과와 4000rpm 운전석 정속이 자연흡기 세단으로 남았다. 앞서 본 음원과 중복 0건, 자유 응답 미측정. 비학습 검색의 결과이며 사람 인지도 조사가 아니다.
+- 같은 4000rpm으로 [GC8](data/av/69b/audio/rpm/shift0.wav)·[에보](data/av/69b/audio/rpm/shift1.wav)·[AE86](data/av/69b/audio/rpm/shift2.wav)과 역순을 비교했다. 공통 133.333Hz, 66.67Hz 상대 크기는 −10.55·−16.41·−29.46dB다. 240틱에 2→3단으로 바꾸고 50ms 공통 부하 차단, 640~738틱에는 가속을 놓았다. [에보](data/av/69b/audio/rpm/evo6.json)의 음향용 과급은 변속 직전 0.958에서 244틱 0.291, 252틱 0.503, 316틱 0.937로 돌아온다. [자연흡기](data/av/69b/audio/rpm/ae86.json)는 전 구간 과급과 방출이 0이다. 기존 자연흡기는 공용 4기통 버퍼 경로라 69C에서 다시 확인한다. 같은 960틱 실주행에서 에보의 세 변속도 모두 첫 새 기어 표본 0.672, 4틱 뒤 0.304, 36틱 뒤 0.848이다. 이벤트가 일어난 뒤 처음 만나는 짝수 틱에 음향이 갱신된다.
+- [404·처리 오류](data/av/69b/audio/recover.json)에서 엔진·배기 RMS 0.1128→0.0949·0.1507→0.1128→0.0949·0.1507, 종료 뒤 둘 다 0이다. 최종 전개·타력에서 대체음은 각각 1.75·1.79dB 작다. [하루나산](data/av/69b/audio/haruna-audio.txt) 세 차의 재진입·종료를 확인했다.
+
+## 재검사
+
+Python 3에 NumPy·SciPy·Pillow·pyloudnorm을 준비하고 저장소 루트에서 실행한다.
+
+```sh
+python3 -B dev/av/cars/audit.py docs/data/av/69b
+python3 -B dev/av/finish/trio.py docs/data/av/69b/trio --sedans --norm
+python3 -B dev/av/four/audit.py --evo6
+pnpm run circuit:cars -- --sports --check
+```
+
+시각 235개·음향 173개를 검산했다. 새 주행은 빈 경로 D에 `node --import tsx dev/av/motor/base.ts "$D/base" evo6 ae86 gc8`으로 입력열을 준비하고 `node --import tsx dev/av/four/crank.ts "$D"` 후 `python3 -B dev/av/four/rpm.py "$D/rpm"`을 쓴다. 새 판정은 [이전 절차](av-impulse.md)에서 차량을 evo6로 바꾸고 V는 `--ellipse`, S는 `--car=evo6 --pass`로 녹음하고 `--car=evo6`로 잠근다. 앞에서 사용한 V의 blind 및 S의 rotation·interval·elastic·vent·ear와 이전 보관 폴더를 제외 목록에 넣는다.
+
+Chrome 양쪽, 9파일 49건, 타입·변경 TS 린트·포맷, GC8 시각·음향 보관 판정과 Vite·라이선스·에셋 확인을 통과했다. 배포 폴더 30.44MiB로 경계 검사의 20MiB 제한은 실패했다. 77에서 처리하며 공개 배포하지 않는다.
