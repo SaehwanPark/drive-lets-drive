@@ -4,6 +4,61 @@ import { CENTER_SEED, skillsLayout } from '../src/data/skills-course';
 import { HeadlessSimulation } from '../src/core/simulation';
 import { makeInput } from '../dev/headless/scenarios';
 
+it('distinguishes an unmeasured stop, a cleared start and crossing the end of the box', async () => {
+  const sim = await HeadlessSimulation.create({ layout: skillsLayout(), seed: CENTER_SEED });
+  try {
+    const test = new SkillsTest(sim, 'brake');
+    const vehicle = sim.getSnapshot();
+    const snapshot = vi.spyOn(sim, 'getSnapshot');
+    const gas = makeInput(1);
+    const brake = makeInput(0, 1);
+    function at(z: number, speedKmh: number, input = brake, x = 210) {
+      snapshot.mockReturnValue({ ...vehicle, position: { ...vehicle.position, x, z }, speedKmh });
+      test.step(input);
+    }
+
+    at(170, 30, gas); // Peak speed alone cannot start or reset a measurement.
+    at(160, 15);
+    at(154.01, 3.99);
+    at(154, 4);
+    expect(test.fault).toBeNull();
+    at(154, 3.99);
+    expect(test.fault).toBe('brakeUnmeasured');
+
+    test.restart();
+    at(170, 30);
+    at(165, 20.01, gas);
+    at(150, 3);
+    expect(test.fault).toBe('brakeReset');
+    expect(test.braking).toBe(0);
+
+    test.restart();
+    at(150, 3);
+    expect(test.fault).toBe('brakeUnmeasured');
+
+    test.restart();
+    at(136, 4);
+    expect(test.fault).toBeNull();
+    at(135.99, 3.99);
+    expect(test.fault).toBe('brake');
+
+    test.restart();
+    at(170, 30);
+    at(165, 21, gas);
+    at(160, 15.01);
+    at(158, 20, gas);
+    at(140, 3.99, brake, 213.01);
+    expect(test.done).toBe(false);
+    at(136, 3.99, brake, 213);
+    expect(test.fault).toBeNull();
+    expect(test.done).toBe(true);
+    expect(test.braking).toBe(24);
+    expect(test.score).toBe(100);
+  } finally {
+    sim.dispose();
+  }
+});
+
 it('marks only the actual speeding deduction, even when other penalties coincide', async () => {
   const sim = await HeadlessSimulation.create({ layout: skillsLayout(), seed: CENTER_SEED });
   try {

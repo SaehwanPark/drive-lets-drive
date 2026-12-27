@@ -4,7 +4,14 @@ import { TireStatus } from './TireStatus';
 import { ExamNotice } from './ExamNotice';
 import type { SchoolActions } from '../driving-school';
 import type { SaveIssue } from '../shared/phase2-types';
-import { grade, SPEED_PENALTY, type SkillsTest, type Fault } from '../core/skills-test';
+import {
+  BRAKE_RESET_KMH,
+  BRAKE_START_KMH,
+  grade,
+  SPEED_PENALTY,
+  type SkillsTest,
+  type Fault,
+} from '../core/skills-test';
 import { sections, type Section, type PracticeSurface } from '../data/skills-course';
 import type { DriverSettings } from '../shared/driver-settings';
 import { DRIVING_MODE_ORDER, VEHICLE_PRESETS, type VehicleId } from '../shared/presets';
@@ -46,14 +53,37 @@ const guide: Record<Section, [string, string, string, string]> = {
     'Enter the yellow box at 30 km/h or less',
   ],
 };
-const faults: Record<Fault, [string, string]> = {
-  slow: ['50 km/h에 도달하지 못했습니다', 'Reach 50 km/h before the gate'],
-  brake: ['제동 구역을 지나쳤습니다', 'You passed the braking zone'],
-  miss: ['코스를 이탈했습니다', 'You missed the course'],
-  crash: ['강한 충돌이 발생했습니다', 'Heavy collision'],
-  fast: ['제한 속도를 크게 초과했습니다', 'Too far over the speed limit'],
-  stop: ['자동 정차에 실패했습니다', 'Missed the automatic stop'],
-  score: ['60점 미만입니다. 처음부터 다시 도전하세요', 'Below 60 points. Retry the full course'],
+type Translation = [string, string];
+const faults: Record<Fault, { reason: Translation; action?: Translation }> = {
+  slow: { reason: ['50 km/h에 도달하지 못했습니다', 'Reach 50 km/h before the gate'] },
+  brake: {
+    reason: ['제동 구역을 지나쳤습니다', 'You passed the braking zone'],
+    action: [
+      'S를 더 일찍 눌러 노란 구역 안에 멈추세요.',
+      'Press S earlier to stop in the yellow box.',
+    ],
+  },
+  brakeUnmeasured: {
+    reason: ['제동거리 측정이 시작되지 않았습니다', 'Braking distance not recorded'],
+    action: [
+      `${BRAKE_START_KMH} km/h를 넘을 때 S를 눌러 노란 구역 안에 멈추세요.`,
+      `Press S above ${BRAKE_START_KMH} km/h and stop in the yellow box.`,
+    ],
+  },
+  brakeReset: {
+    reason: ['제동거리 측정이 초기화됐습니다', 'Braking measurement reset'],
+    action: [
+      `${BRAKE_RESET_KMH} km/h를 넘는 속도에서 다시 가속했습니다. ${BRAKE_START_KMH} km/h를 넘을 때 S를 다시 눌러 노란 구역 안에 멈추세요.`,
+      `You accelerated again above ${BRAKE_RESET_KMH} km/h. Press S again above ${BRAKE_START_KMH} km/h and stop in the yellow box.`,
+    ],
+  },
+  miss: { reason: ['코스를 이탈했습니다', 'You missed the course'] },
+  crash: { reason: ['강한 충돌이 발생했습니다', 'Heavy collision'] },
+  fast: { reason: ['제한 속도를 크게 초과했습니다', 'Too far over the speed limit'] },
+  stop: { reason: ['자동 정차에 실패했습니다', 'Missed the automatic stop'] },
+  score: {
+    reason: ['60점 미만입니다. 처음부터 다시 도전하세요', 'Below 60 points. Retry the full course'],
+  },
 };
 const surfaces = {
   course: ['기본 코스', 'Course'],
@@ -105,6 +135,7 @@ export function CenterHud({
   const dx = v.position.x - target.x,
     dz = v.position.z - target.z;
   const angle = yawFromQuat(v.rotation) - Math.atan2(dx, dz);
+  const failure = test.fault && faults[test.fault];
   const modal = intro || paused || test.fault || test.done;
   const overLimit = !free && v.speedKmh > test.limit;
   const launch = !practice && test.section === 'launch';
@@ -216,8 +247,8 @@ export function CenterHud({
               {v.drivingMode}
             </small>
             <h1>
-              {test.fault
-                ? faults[test.fault][en]
+              {failure
+                ? failure.reason[en]
                 : test.done
                   ? (practice
                       ? t('연습 완료', 'Practice complete')
@@ -264,10 +295,10 @@ export function CenterHud({
                 )}
               </p>
             )}
-            {test.fault && (
+            {failure && (
               <p>
-                {instruction}
-                {test.retries > 0 && (
+                {failure.action?.[en] ?? instruction}
+                {!failure.action && test.retries > 0 && (
                   <>
                     <br />
                     {test.fault === 'slow'

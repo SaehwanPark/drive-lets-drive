@@ -20,9 +20,12 @@ import type { HeadlessSimulation } from './simulation';
 export function grade(score: number) {
   return score >= 95 ? 'S' : score >= 85 ? 'A' : score >= 70 ? 'B' : score >= 60 ? 'C' : 'F';
 }
-export type Fault = 'slow' | 'brake' | 'miss' | 'crash' | 'fast' | 'stop' | 'score';
+type BrakeFault = 'brake' | 'brakeUnmeasured' | 'brakeReset';
+export type Fault = 'slow' | BrakeFault | 'miss' | 'crash' | 'fast' | 'stop' | 'score';
 export type CenterSubject = Section | 'all' | 'free';
 export const SPEED_PENALTY = 6;
+export const BRAKE_START_KMH = 15;
+export const BRAKE_RESET_KMH = 20;
 
 export class SkillsTest {
   index = 0;
@@ -35,7 +38,7 @@ export class SkillsTest {
   lastSpeedPenaltyTick = -Infinity;
   braking = 0;
   topSpeed = 0;
-  private brakeStart = 0;
+  private brakeStart: number | 'waiting' | 'reset' = 'waiting';
   private startTime = -1;
   private contactCount = 0;
   private cones = 0;
@@ -99,13 +102,8 @@ export class SkillsTest {
     this.lastSpeedPenaltyTick = -Infinity;
     if (reset) this.acceleration = 0;
     if (reset || section === 'brake') this.braking = 0;
-    this.brakeStart =
-      this.contactCount =
-      this.cones =
-      this.overspeed =
-      this.stopTime =
-      this.brakeHold =
-        0;
+    this.brakeStart = 'waiting';
+    this.contactCount = this.cones = this.overspeed = this.stopTime = this.brakeHold = 0;
     this.sim.endKinematicPose();
     this.sim.reset(CENTER_SEED);
     const pose = sectionSpawn(section);
@@ -191,12 +189,18 @@ export class SkillsTest {
       return;
     }
     if (gate.section === 'brake') {
-      if (input.throttle > 0 && v.speedKmh > 20) this.brakeStart = 0;
-      if (!this.brakeStart && input.brake > 0 && v.speedKmh > 15) this.brakeStart = z;
-      if (z < 136 || (z <= 154 && v.speedKmh < 4 && !this.brakeStart)) this.fault = 'brake';
-      else if (v.speedKmh < 4 && z <= 154 && Math.abs(x - 210) <= 3 && this.brakeStart > z) {
-        this.braking = this.brakeStart - z;
-        this.advance();
+      if (input.throttle > 0 && v.speedKmh > BRAKE_RESET_KMH && typeof this.brakeStart === 'number')
+        this.brakeStart = 'reset';
+      if (input.brake > 0 && v.speedKmh > BRAKE_START_KMH && typeof this.brakeStart !== 'number')
+        this.brakeStart = z;
+      if (z < 136) this.fault = 'brake';
+      else if (z <= 154 && v.speedKmh < 4) {
+        if (this.brakeStart === 'waiting') this.fault = 'brakeUnmeasured';
+        else if (this.brakeStart === 'reset') this.fault = 'brakeReset';
+        else if (Math.abs(x - 210) <= 3 && this.brakeStart > z) {
+          this.braking = this.brakeStart - z;
+          this.advance();
+        }
       }
       return;
     }
