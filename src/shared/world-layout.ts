@@ -43,6 +43,7 @@ export interface ConeDef {
 }
 
 export interface LaneMarkerDef {
+  readonly trainingMark?: 'edge' | 'guide' | 'gate' | 'stop';
   readonly x: number;
   readonly z: number;
   readonly halfWidthX: number;

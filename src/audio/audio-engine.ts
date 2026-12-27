@@ -10,7 +10,7 @@ import { DEFAULT_MIX, type AudioMix } from '../shared/audio-mix';
 import { clamp01 } from '../shared/math';
 import type { NpcRenderBuffer } from '../shared/phase2-types';
 import type { SimEvent, VehicleSnapshot, MountainSpec, VehicleId } from '../shared/types';
-import { CUE_VOICES, Cues } from './cues';
+import { CUE_VOICES, Cues, type Target } from './cues';
 import { DRIVE_VOICES, DriveSound } from './drive-sound';
 import { motorSpec } from './motor/spec';
 import { StreetSound } from './streets';
@@ -335,6 +335,15 @@ export class ProceduralAudioEngine {
     this.mixer?.retryVehicle();
   }
 
+  exercise(v: Readonly<VehicleSnapshot>, from: Target, to: Target) {
+    const mixer = this.mixer;
+    if (mixer && this.live && mixer.ctx.state === 'running')
+      mixer.cues.exercise(v, from, to, mixer.ctx.currentTime);
+  }
+  resetExercise() {
+    const mixer = this.mixer;
+    if (mixer) mixer.cues.silence(mixer.ctx.currentTime);
+  }
   handleSimEvent(event: Readonly<SimEvent>) {
     const mixer = this.mixer;
     if (mixer && this.live && mixer.ctx.state === 'running') mixer.event(event);

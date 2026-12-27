@@ -78,7 +78,11 @@ async function bootstrap(): Promise<void> {
   if (direct || (!import.meta.env.DEV && !licensed())) activeScene = 'philly';
   const issuedHere = direct && (await school(direct)) === 'shift';
 
-  const phillySpace = { graph: PHILLY_GRAPH, masts: PHILLY_WORLD_LAYOUT.street!.signals };
+  const phillySpace = {
+    graph: PHILLY_GRAPH,
+    masts: PHILLY_WORLD_LAYOUT.street!.signals,
+    spans: PHILLY_WORLD_LAYOUT.street!.spans,
+  };
   const audio = ProceduralAudioEngine.city(savedProgression.activeVehicleId);
   audio.setMuted(settings.current.muted);
   audio.setMix(settings.current.mix);

@@ -230,6 +230,11 @@ export async function openRoad(
   }
   const session = runCenter(settings, {
     sim: city.sim,
+    space: {
+      graph: city.roadGraph,
+      masts: city.sim.layout.street!.signals,
+      spans: city.sim.layout.street!.spans,
+    },
     renderer,
     draw,
     step: (raw) => exam.step(raw),

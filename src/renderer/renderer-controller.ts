@@ -526,8 +526,10 @@ export class RendererController {
     this.currentSkyColor.lerp(this.targetSkyColor, blend);
     this.built.scene.background = this.currentSkyColor;
     this.built.fog.color.lerp(this.targetFogColor, blend);
-    this.built.fog.near += (stageLighting.fogNear - this.built.fog.near) * blend;
-    this.built.fog.far += (stageLighting.fogFar - this.built.fog.far) * blend;
+    this.built.fog.near +=
+      ((this.built.training ? 284 : stageLighting.fogNear) - this.built.fog.near) * blend;
+    this.built.fog.far +=
+      ((this.built.training ? 1180 : stageLighting.fogFar) - this.built.fog.far) * blend;
     this.built.sunLight.color.lerp(this.targetSunColor, blend);
     this.built.sunLight.intensity +=
       (stageLighting.sunIntensity - this.built.sunLight.intensity) * blend;

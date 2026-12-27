@@ -65,7 +65,7 @@ for (const road of ['arch', 'merge', 'bank'] as const)
       path: Point[] = [];
     const crashes: string[] = [];
     sim.eventBus.subscribe((e) => {
-      if (e.type === 'collision') crashes.push(e.targetId);
+      if (e.type === 'collision') crashes.push(e.targetId ?? e.targetKind);
     });
     function hold(key: string) {
       if (frames[key]) return;

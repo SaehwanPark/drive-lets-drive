@@ -49,3 +49,39 @@ it('places returns at the nearest wall faces and gates the relay during pole rec
   sample(8208);
   expect(p.mast).toBe(mast.id);
 });
+
+it('matches both acoustic portals to opposing quay walls and leaves the diagonal approach open', () => {
+  const { spans, rivers } = layout.street!;
+  const walls = rivers[0]!.walls;
+  const p = new StreetPosition();
+  const read = (x: number, z: number) => {
+    p.follow(
+      { graph, spans, masts: [] },
+      {
+        position: { x, y: 1, z },
+        simTimeSec: 1,
+        linearVelocity: { x: 10, y: 0, z: 0 },
+        rotation: { x: 0, y: -Math.SQRT1_2, z: 0, w: Math.SQRT1_2 },
+      },
+    );
+    return p.deck;
+  };
+  expect(spans).toHaveLength(2);
+  expect(read(-743.9, -406.8)).toBe(0);
+  for (const deck of spans) {
+    const { west, east, z, half } = deck;
+    for (const s of [-1, 1]) {
+      const wall = walls.find(
+        (w) =>
+          Math.abs(w.centerZ - z - s * half) < 0.01 &&
+          w.centerX - w.halfLengthZ <= west &&
+          w.centerX + w.halfLengthZ >= east,
+      );
+      expect(wall?.fixture).toBe('quay');
+    }
+    expect(read(west, z)).toBeCloseTo(0.5);
+    expect(read(west + deck.pitch, z)).toBe(1);
+    expect(p.rib).toBeCloseTo(1);
+    expect(read(east + 2, z)).toBe(0);
+  }
+});

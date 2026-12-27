@@ -4,6 +4,9 @@ import { color, positionWorld, texture, vec2, mix, vec3 } from 'three/tsl';
 import { SeededRng } from '../shared/math';
 import type { WorldLayout } from '../shared/world-layout';
 import { createCanvas } from './textures';
+import { streetLeaves } from './circuit-leaves';
+import { trunk } from './street-fixtures';
+import { crown } from './tree-canopy';
 import { MeshBatch, type Disposable } from './mesh-batch';
 
 // Fine aggregate, joint sealant and repairs have different scales from
@@ -75,7 +78,7 @@ function paths(layout: WorldLayout) {
     for (let z = -331; z < 380; z += 104) {
       if (rng.next() > 0.51) ctx.fillRect(x, z, 83.5, 103);
     }
-  const track = layout.laneMarkers.filter((s) => s.halfWidthX === 0.17);
+  const track = layout.laneMarkers.filter((s) => s.trainingMark === 'guide');
   const stripe = (d: number, w: number, paint: string, drift = 0) => {
     ctx.beginPath();
     const u = rng.range(0, 6);
@@ -89,8 +92,22 @@ function paths(layout: WorldLayout) {
     ctx.strokeStyle = paint;
     ctx.stroke();
   };
-  stripe(0, 14.1, '#84898d');
-  stripe(0, 12.42, '#c4c6c6');
+  for (let i = 0; i < 9; i++) {
+    const px = 140 + i * 17;
+    ctx.fillStyle = '#777873';
+    ctx.fillRect(px - 1, -348, 1.56, 634);
+    for (let j = 0; j < 26; j++) {
+      const z = -340 + j * 25;
+      ctx.fillStyle = '#c3ba98';
+      ctx.fillRect(px - 1.31, z, 0.202, 12);
+      ctx.fillStyle = '#898881';
+      ctx.fillRect(px, z, 8, 0.23);
+    }
+  }
+  stripe(0, 28, '#b6b4b3');
+  stripe(0, 18.7, '#858685');
+  stripe(0, 14.1, '#505353');
+  stripe(0, 12.42, '#939596');
   for (let i = 0; i < 20; i++) {
     const delta = rng.range(-0.62, 0.62);
     for (const s of [-1, 1])
@@ -142,10 +159,36 @@ export function yardPaint(owned: Disposable[]) {
 }
 
 export function shoulder(layout: WorldLayout, scene: THREE.Scene, owned: Disposable[]) {
+  windbreak(layout.halfExtentM, scene, owned);
   const b = new MeshBatch();
+  // Join the painted edges at their intersection, even on the inside of the slalom.
+  const spine = layout.laneMarkers.filter((m) => m.trainingMark === 'guide');
+  const finish = layout.laneMarkers.at(-1)!;
+  spine.push(finish);
+  for (let i = 1; i < spine.length; i++) {
+    const at = (j: number, d: number): [number, number, number] => {
+      const p = spine[j]!,
+        a = spine[Math.max(0, j - 1)]!.yawRad;
+      const nx = Math.cos(a) + Math.cos(p.yawRad),
+        nz = -Math.sin(a) - Math.sin(p.yawRad);
+      const shift = (d * 2) / Math.max(0.001, nx * nx + nz * nz);
+      return [p.x + nx * shift, 0.015, p.z + nz * shift];
+    };
+    for (const s of [-1, 1]) {
+      const line = (d: number, width: number, c: number) => {
+        const lo = s * d - width / 2,
+          hi = s * d + width / 2;
+        b.quad(c, at(i - 1, lo), at(i - 1, hi), at(i, hi), at(i, lo));
+      };
+      line(6, 0.22, 0xe9ece6);
+      line(7.48, 0.12, 0xffb62d);
+      line(7.72, 0.07, 0xffb62d);
+      if (i % 5 === 1) line(8.4, 1, 0xefe4c2);
+    }
+  }
   for (const m of layout.laneMarkers) {
-    if (m.halfWidthX < 1) continue;
-    const box = m.halfLengthZ > 1,
+    if (m.trainingMark !== 'gate' && m.trainingMark !== 'stop') continue;
+    const box = m.trainingMark === 'stop',
       half = m.halfWidthX;
     const put = (x: number, z: number, w: number, h: number, tint: number) => {
       b.add(
@@ -181,4 +224,45 @@ export function shoulder(layout: WorldLayout, scene: THREE.Scene, owned: Disposa
   mesh.receiveShadow = true;
   scene.add(mesh);
   owned.push(geo, mat);
+}
+
+function windbreak(edge: number, scene: THREE.Scene, owned: Disposable[]) {
+  const map = streetLeaves(),
+    leaves = new THREE.MeshLambertMaterial({
+      map,
+      side: THREE.DoubleSide,
+      alphaTest: 0.3,
+      vertexColors: true,
+    });
+  const bark = new THREE.MeshStandardMaterial({ color: 0x5b4945, roughness: 0.88 });
+  const rng = new SeededRng(75439);
+  const foliage = crown('spreading'),
+    stem = trunk();
+  const shade = new THREE.InstancedMesh(foliage, leaves, 332);
+  const posts = new THREE.InstancedMesh(stem, bark, 332);
+  const at = new THREE.Object3D(),
+    color = new THREE.Color();
+  let count = 0;
+  for (let side = 0; side < 4; side++) {
+    const angle = (side * Math.PI) / 2,
+      c = Math.cos(angle),
+      s = Math.sin(angle);
+    for (let j = -41; j <= 41; j++) {
+      const x = j * 9.2 + rng.range(-2, 2),
+        d = edge + rng.range(8.6, 12.9);
+      if ((j + side) % 16 < 4 && j > 0) continue;
+      const height = rng.range(1.25, 3.75);
+      at.position.set(c * x - s * d, 0, -s * x - c * d);
+      at.rotation.y = rng.range(0, 6);
+      at.scale.set(2.26, height, 2.26);
+      at.updateMatrix();
+      posts.setMatrixAt(count, at.matrix);
+      shade.setMatrixAt(count, at.matrix);
+      color.setHex([0x699240, 0x636832, 0x354d2a, 0x9a952c, 0x786024][Math.floor(rng.next() * 5)]!);
+      shade.setColorAt(count++, color);
+    }
+  }
+  posts.count = shade.count = count;
+  scene.add(shade, posts);
+  owned.push(shade, posts, map, leaves, bark, foliage, stem);
 }

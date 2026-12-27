@@ -1,0 +1,27 @@
+[
+  {
+    "mode": "skills",
+    "label": "fault",
+    "section": "launch",
+    "guide": "↑\n기능 시험 · 1 / 7 가속\n첫 관문 전에 50 km/h까지 가속하세요\n37 m",
+    "dialog": "제한 속도를 크게 초과했습니다",
+    "storage": "{\"schema\":2,\"license\":\"learner\",\"wallet\":875,\"totalEarnings\":0,\"completedCalls\":0,\"ratedCalls\":0,\"totalStars\":0,\"ownedVehicleIds\":[\"ff_compact\"],\"activeVehicleId\":\"ff_compact\",\"upgradesByVehicle\":{\"ff_compact\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"ff_exec\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"fr_coupe\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"fr_grand\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"awd_hatch\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"awd_rally\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"rr_targa\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"rr_classic\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0}}}",
+    "size": [
+      1440,
+      900,
+      1
+    ]
+  },
+  {
+    "mode": "skills",
+    "label": "skills-reset",
+    "section": "launch",
+    "guide": "↑\n기능 시험 · 1 / 7 가속\n첫 관문 전에 50 km/h까지 가속하세요\n100 m",
+    "storage": "{\"schema\":2,\"license\":\"learner\",\"wallet\":875,\"totalEarnings\":0,\"completedCalls\":0,\"ratedCalls\":0,\"totalStars\":0,\"ownedVehicleIds\":[\"ff_compact\"],\"activeVehicleId\":\"ff_compact\",\"upgradesByVehicle\":{\"ff_compact\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"ff_exec\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"fr_coupe\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"fr_grand\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"awd_hatch\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"awd_rally\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"rr_targa\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"rr_classic\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0}}}",
+    "size": [
+      1440,
+      900,
+      1
+    ]
+  }
+]

@@ -71,6 +71,41 @@ for (const plan of process.argv.slice(4)) {
             return execFileSync('git', ['show', '382fa398:src/renderer/' + file], {
               encoding: 'utf8',
             });
+          if (
+            draft &&
+            id.includes('/src/renderer/') &&
+            [
+              'renderer-controller.ts',
+              'scene-builder.ts',
+              'training-yard.ts',
+              'river-kit.ts',
+              'riverfront.ts',
+              'city-skyline.ts',
+            ].includes(file)
+          )
+            return execFileSync('git', ['show', 'f6923f01:src/renderer/' + file], {
+              encoding: 'utf8',
+            });
+          if (plan === 'opal' && id.includes('/src/renderer/')) {
+            const source = () => readFileSync(id, 'utf8');
+            if (file === 'river-kit.ts')
+              return source()
+                .replace('0xffac57', '0x3ca4fc')
+                .replace('0xffbe6d', '0x64cbff')
+                .replace('0x254659', '0x185771')
+                .replace(/0?\.236\s*\*\s*night/, '0.84 * night')
+                .replace(/night\s*\*\s*0?\.259/, 'night*.411')
+                .replace('11.13, 7.08', '6.52, 5.21');
+            if (file === 'training-yard.ts')
+              return source()
+                .replace('#939596', '#80a0b2')
+                .replace('#505353', '#355971')
+                .replace('0xffb62d', '0x32e4ee')
+                .replace('0xffb648', '0x29deee')
+                .replace('i % 5 === 1', 'i % 3 === 1')
+                .replace('0xe9ece6', '0xffbf49');
+            if (file === 'renderer-controller.ts') return source().replace('1180', '875');
+          }
           if (draft && id.endsWith('/src/shared/venue-media.json'))
             return JSON.stringify({
               ...JSON.parse(readFileSync(id, 'utf8')),

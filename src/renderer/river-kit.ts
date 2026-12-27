@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { falloff } from './light-pools';
+import { sidewalk } from '../shared/street-border';
 import { river } from '../shared/venue-media.json';
 import type { WorldLayout } from '../shared/world-layout';
 import type { Span } from '../shared/river-span';
@@ -68,7 +70,7 @@ class Instances {
       scene.add(m);
       owned.push(geo, m);
     }
-    return lenses;
+    return { lenses, iron };
   }
 }
 
@@ -158,9 +160,14 @@ function install(
     }
   }
   if (!kit) return;
-  const light = places.install(kit, scene, owned);
+  const { lenses, iron } = places.install(kit, scene, owned);
+  const cast = layout.street?.spans.length
+    ? poolLight(layout.street.spans, scene, owned)
+    : undefined;
   return (night: number) => {
-    light.color.setScalar(0.78 + night * 3.3);
+    lenses.color.setScalar(0.62 + night * 4.55);
+    iron.emissive.setHex(0x254659).multiplyScalar(0.236 * night);
+    cast?.(night);
   };
 }
 export type RiverKit = Awaited<ReturnType<typeof loadRiver>>;
@@ -173,5 +180,49 @@ export async function loadRiver() {
     dispose: () => file?.dispose(),
     cone: file?.pieces.Cone,
     install: install.bind(undefined, file?.pieces),
+  };
+}
+
+// A pair of lanterns hangs inside each portal. Cut the pool at the
+// parapet, keep the ground decal below the car and diffuse the glass.
+function poolLight(spans: readonly Span[], scene: THREE.Scene, owned: Disposable[]) {
+  const map = falloff(7.7);
+  const pool = new THREE.MeshBasicMaterial({
+    map,
+    color: 0xffac57,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const haze = new THREE.SpriteMaterial({
+    map,
+    color: 0xffbe6d,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const ground = new THREE.PlaneGeometry(11.13, 7.08).rotateX(-Math.PI / 2);
+  const apron = new THREE.PlaneGeometry(10.8, 3.61).rotateX(-Math.PI / 2);
+  owned.push(map, pool, haze, ground, apron);
+  for (const span of spans) {
+    for (let j = 0; j <= span.bays; j++) {
+      const x = span.west + span.pitch * j;
+      for (const s of [-1, 1]) {
+        const bank = span.z + span.half * s;
+        const light = new THREE.Sprite(haze);
+        light.position.set(x, 5.46, bank - s * 0.92);
+        light.scale.set(2.58, 2.88, 1);
+        const tile = new THREE.Mesh(ground, pool);
+        tile.position.set(x, 0.039, bank - 3.57 * s);
+        const walk = new THREE.Mesh(apron, pool);
+        walk.position.set(x, sidewalk.height + 0.006, bank - 2.04 * s);
+        scene.add(light, tile);
+        if (span.half < 9) scene.add(walk);
+      }
+    }
+  }
+  return (night: number) => {
+    pool.opacity = night * 0.259;
+    haze.opacity = night * 0.38;
   };
 }

@@ -1,9 +1,11 @@
 import { PanelImpact } from './panel-impact';
-import { clamp01 } from '../shared/math';
+import type { VehicleSnapshot } from '../shared/types';
+import { clamp01, yawFromQuat } from '../shared/math';
 import type { TurnManeuver } from '../shared/phase2-types';
 import type { SimEvent } from '../shared/types';
 
 export const CUE_VOICES = 5;
+export type Target = Readonly<{ x: number; z: number; section: string }>;
 
 /** A dedicated channel prevents a collision or a string of relay clicks from
  * cutting off a direction cue. Envelopes run on the audio clock. */
@@ -11,7 +13,7 @@ class Tone {
   private readonly hz;
   private readonly volume;
 
-  constructor(ctx: AudioContext, destination: AudioNode, shape: OscillatorType) {
+  constructor(ctx: BaseAudioContext, destination: AudioNode, shape: OscillatorType) {
     const source = ctx.createOscillator();
     source.type = shape;
     this.hz = source.frequency;
@@ -48,7 +50,7 @@ export class Cues {
   private nextClick = 0;
   quietUntil = 0;
 
-  constructor(ctx: AudioContext, guidance: AudioNode, road: AudioNode, circuit = false) {
+  constructor(ctx: BaseAudioContext, guidance: AudioNode, road: AudioNode, circuit = false) {
     const panner = ctx.createStereoPanner();
     panner.connect(guidance);
     this.pan = panner.pan;
@@ -83,6 +85,31 @@ export class Cues {
     this.quietUntil = now + 0.52;
   }
 
+  // The next mark changes only on an accepted gate. In particular the
+  // first slalom instruction must wait for a successful controlled stop.
+  exercise(v: Readonly<VehicleSnapshot>, from: Target, to: Target, now: number) {
+    if (!this.nav || !this.fare) return;
+    this.nav.cut(now);
+    this.fare.cut(now);
+    const yaw = yawFromQuat(v.rotation);
+    const lateral = (to.x - v.position.x) * Math.cos(yaw) - (to.z - v.position.z) * Math.sin(yaw);
+    const pan = Math.min(0.72, Math.max(-0.72, lateral / 7.8));
+    const stop = to.section === 'brake' || to.section === 'platform';
+    this.pan.setTargetAtTime(stop ? 0 : pan, now, 0.006);
+    const t = now + 0.009;
+    if (stop) {
+      this.nav.note(t, 619, 0.205, 0.17, 343);
+      this.fare.note(t + 0.105, 302, 0.104, 0.14, 226);
+    } else if (from.section === 'brake') {
+      this.fare.note(t, 469, 0.125, 0.095, 664);
+      this.nav.note(t + 0.074, 863, 0.187, 0.232, 910);
+    } else {
+      this.fare.note(t, 261, 0.066, 0.063, 122);
+      this.nav.note(t, pan < 0 ? 701 : 793, 0.14, 0.134, pan < 0 ? 583 : 929);
+    }
+    this.quietUntil = now + (stop || from.section === 'brake' ? 0.234 : 0.128);
+    return pan;
+  }
   hazard(active: boolean, time: number, now: number) {
     if (!this.relay) return;
     const on = active && Math.floor(time * 4.8) % 2 === 0;

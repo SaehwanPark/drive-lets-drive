@@ -7,6 +7,7 @@ export class WindowReturn {
   readonly inlet;
   readonly wet;
   private readonly taps;
+  private readonly ceiling;
   constructor(
     ctx: BaseAudioContext,
     out: AudioNode,
@@ -20,6 +21,18 @@ export class WindowReturn {
     cut.type = 'highpass';
     cut.frequency.value = 189;
     this.inlet.connect(cut);
+    // Early return from the underside of the steelwork. A separate
+    // path from the side walls keeps the roof overhead on both approaches.
+    const steel = ctx.createBiquadFilter(),
+      over = ctx.createDelay(0.1);
+    steel.type = 'peaking';
+    steel.frequency.value = 937;
+    steel.Q.value = 1.31;
+    steel.gain.value = 3.8;
+    over.delayTime.value = (2 * 6.65) / 343;
+    this.ceiling = ctx.createGain();
+    this.ceiling.gain.value = 0;
+    cut.connect(steel).connect(over).connect(this.ceiling).connect(this.wet);
     this.taps = [0, 1].map(() => {
       const tone = ctx.createBiquadFilter(),
         path = ctx.createDelay(0.27),
@@ -34,6 +47,7 @@ export class WindowReturn {
     });
   }
   update(p: StreetPosition, t: number) {
+    this.ceiling.gain.setTargetAtTime(p.deck * this.amount * (0.74 + 0.53 * p.rib), t, 0.032);
     for (let i = 0; i < 2; i++) {
       const tap = this.taps[i]!,
         range = p.range[i]!;
@@ -45,6 +59,7 @@ export class WindowReturn {
     }
   }
   silence(t: number) {
+    this.ceiling.gain.setTargetAtTime(0, t, 0.008);
     for (const tap of this.taps) tap.wall.gain.setTargetAtTime(0, t, 0.013);
   }
   dispose() {

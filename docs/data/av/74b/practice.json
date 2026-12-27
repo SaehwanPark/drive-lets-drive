@@ -1,0 +1,26 @@
+[
+  {
+    "mode": "practice",
+    "label": "free",
+    "section": "launch",
+    "guide": "자유 연습 · Civic Hatch (FF)\n자유롭게 주행하세요",
+    "storage": "{\"schema\":2,\"license\":\"learner\",\"wallet\":875,\"totalEarnings\":0,\"completedCalls\":0,\"ratedCalls\":0,\"totalStars\":0,\"ownedVehicleIds\":[\"ff_compact\"],\"activeVehicleId\":\"ff_compact\",\"upgradesByVehicle\":{\"ff_compact\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"ff_exec\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"fr_coupe\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"fr_grand\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"awd_hatch\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"awd_rally\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"rr_targa\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"rr_classic\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0}}}",
+    "size": [
+      1440,
+      900,
+      1
+    ]
+  },
+  {
+    "mode": "practice",
+    "label": "practice-reset",
+    "section": "launch",
+    "guide": "자유 연습 · Civic Hatch (FF)\n자유롭게 주행하세요",
+    "storage": "{\"schema\":2,\"license\":\"learner\",\"wallet\":875,\"totalEarnings\":0,\"completedCalls\":0,\"ratedCalls\":0,\"totalStars\":0,\"ownedVehicleIds\":[\"ff_compact\"],\"activeVehicleId\":\"ff_compact\",\"upgradesByVehicle\":{\"ff_compact\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"ff_exec\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"fr_coupe\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"fr_grand\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"awd_hatch\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"awd_rally\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"rr_targa\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0},\"rr_classic\":{\"suspension\":0,\"turbo\":0,\"tires\":0,\"brakes\":0}}}",
+    "size": [
+      1440,
+      900,
+      1
+    ]
+  }
+]
