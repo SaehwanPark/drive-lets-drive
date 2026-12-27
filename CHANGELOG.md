@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.116.5] - 2026-12-27
+
+- In free practice, keep S or ↓ held as you pause while braking. Braking resumes immediately. Release and press again to reverse once you stop.
+
 ## [1.116.4] - 2026-12-27
 
 - Hear a short cue on the side where a car draws alongside during a circuit race. A change of position won't repeat it. Turn down guidance audio or mute the game to keep just the radio message.

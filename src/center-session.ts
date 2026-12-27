@@ -26,6 +26,7 @@ export interface SessionHooks {
   place?(): number;
   verdict?(): Verdict | undefined;
   canPause?(): boolean;
+  keepBrakeOnPause?: boolean;
   /** Optional once-per-frame work after stepping, including results that need an immediate redraw. */
   settle?(): boolean;
   draw(paused: boolean): void;
@@ -115,7 +116,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     paused = !paused;
     dismissView();
     audio.setPaused(paused);
-    input.suspend();
+    input.suspend(hooks.keepBrakeOnPause && document.hasFocus());
     if (!paused) {
       audio.unlock();
       input.requestPointerLockIfNeeded();
@@ -188,7 +189,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     const changed = renderer.verdict !== verdict;
     if (changed && verdict) dismissView();
     renderer.verdict = verdict;
-    if (still && !stopped) input.suspend();
+    if (still && !stopped) input.suspend(paused && hooks.keepBrakeOnPause);
     if (renderer.spectator && renderer.view.rear) lookBack(renderer, settings.language, false);
     const snap = sim.getSnapshot();
     if (!stopped || !still || changed) {

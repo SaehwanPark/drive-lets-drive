@@ -4,7 +4,12 @@ import { MouseSteering } from './mouse-steering';
 import { keyThrottle } from './key-throttle';
 import { clamp, clamp01, expDamp } from '../shared/math';
 import type { AssistConfig } from '../shared/presets';
-import type { InputScheme, RawInputFrame, VehicleSnapshot } from '../shared/types';
+import {
+  AUTO_REVERSE_SPEED_MS,
+  type InputScheme,
+  type RawInputFrame,
+  type VehicleSnapshot,
+} from '../shared/types';
 
 export interface InputAdapterCallbacks {
   onReset?: () => void;
@@ -48,6 +53,9 @@ export class InputAdapter {
   private pointerLocked = false;
   private pedal = 0;
   private trigger = 0;
+  private liveBrake = 0;
+  private brakingS = false;
+  private brakingDown = false;
   private lastGamepadConnected = false;
   private inCircuit = false;
   private bumper = true;
@@ -116,8 +124,8 @@ export class InputAdapter {
   }
 
   /** Release the cursor for a modal without treating it as a lost lock. */
-  suspend(): void {
-    this.clearKeys();
+  suspend(keepBrake = false): void {
+    this.clearKeys(keepBrake);
     this.bumper = true;
     if (this.inCircuit) this.resetForCircuit();
     if (document.pointerLockElement === this.element) {
@@ -131,10 +139,11 @@ export class InputAdapter {
     this.rear = held;
     this.callbacks.onRear?.(held);
   }
-  clearKeys(): void {
+  clearKeys(keepBrake = false): void {
     this.lookBack(false);
     this.keysDown.clear();
-    this.pedal = this.trigger = 0;
+    if (!keepBrake) this.brakingS = this.brakingDown = false;
+    this.pedal = this.trigger = this.liveBrake = 0;
     this.mouse.reset();
     this.useMouseAxis = false;
     this.digitalSteer = this.scheme !== 'mouse_steer';
@@ -193,7 +202,7 @@ export class InputAdapter {
     }
 
     out.throttle = this.trigger;
-    out.brake = brake;
+    this.liveBrake = out.brake = brake;
     out.steer = clamp(steer, -1, 1);
     out.handbrake = handbrake;
     out.mouseSteerNorm = this.mouse.position;
@@ -215,6 +224,15 @@ export class InputAdapter {
       out.mouseSteerNorm = this.mouse.position;
       if (this.useMouseAxis) out.steer = this.mouse.steer;
     }
+    // Only a key sampled while braking forward may survive a manual pause.
+    // A frame can cross into reverse between ticks. Leave fresh inputs alone.
+    if (vehicle.gear > 0 && vehicle.forwardSpeedMs >= AUTO_REVERSE_SPEED_MS) {
+      this.brakingS ||= this.keysDown.has('KeyS');
+      this.brakingDown ||= this.keysDown.has('ArrowDown');
+    } else {
+      this.brakingS = this.brakingDown = false;
+    }
+    out.brake = this.brakingS || this.brakingDown ? 1 : this.liveBrake;
     const held = this.keysDown.has('KeyW') || this.keysDown.has('ArrowUp');
     this.pedal = held && out.brake === 0 ? keyThrottle(this.pedal, vehicle, out.steer) : 0;
     out.throttle = Math.max(this.trigger, this.pedal);
@@ -364,6 +382,8 @@ export class InputAdapter {
 
   private readonly handleKeyUp = (event: KeyboardEvent): void => {
     this.keysDown.delete(event.code);
+    if (event.code === 'KeyS') this.brakingS = false;
+    if (event.code === 'ArrowDown') this.brakingDown = false;
     if (!this.keysDown.has('KeyW') && !this.keysDown.has('ArrowUp')) this.pedal = 0;
   };
 

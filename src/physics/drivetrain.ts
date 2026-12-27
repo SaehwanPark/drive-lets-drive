@@ -1,5 +1,6 @@
 import { clamp, clamp01, expDamp } from '../shared/math';
 import type { DrivetrainConfig, DrivingModeParams } from '../shared/presets';
+import { AUTO_REVERSE_SPEED_MS } from '../shared/types';
 
 export interface DrivetrainState {
   gear: number; // -1 = R, 0 = N, forward gears
@@ -95,7 +96,12 @@ export function stepDrivetrain(
   }
 
   // Handle seamless reverse/forward auto direction switch when nearly stopped
-  if (state.gear >= 1 && forwardSpeedMs < 0.8 && brake > 0.35 && throttle < 0.05) {
+  if (
+    state.gear >= 1 &&
+    forwardSpeedMs < AUTO_REVERSE_SPEED_MS &&
+    brake > 0.35 &&
+    throttle < 0.05
+  ) {
     state.gear = -1;
     state.shiftCooldownSec = 0.25;
   } else if (state.gear === -1 && forwardSpeedMs > -0.8 && throttle > 0.2) {
