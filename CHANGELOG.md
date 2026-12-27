@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.112.0] - 2026-12-27
+
+- Carry the Schuylkill crossings into glass, water and engine reflections, and guide practice with weathered tarmac, striped cones and directional gate sounds.
+
 ## [1.111.0] - 2026-12-27
 
 - Give Philadelphia shops recessed displays and ironwork, light waiting passengers and passing traffic, and reflect street sounds from nearby facades.
