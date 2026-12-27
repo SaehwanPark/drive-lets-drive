@@ -7,7 +7,8 @@ import { createNpcRenderBuffer } from '../../../src/shared/phase2-types';
 import { DriveSound, loop, motorSample } from '../../../src/audio/drive-sound';
 import { TrafficSound } from '../../../src/audio/traffic-sound';
 import { straight } from '../../legends/straight';
-import { pcm, type Example } from '../motor/trace';
+import type { MountainCar } from '../../../src/shared/mountain-cars';
+import { pcm } from '../motor/trace';
 import fixtures from './fixtures.json';
 
 type Program = [string, number, number, number, 'chase' | 'cockpit' | 'left' | 'right'];
@@ -25,7 +26,7 @@ export async function stand(mountain = false) {
   });
   const sample = sim.getSnapshot();
   return {
-    async play(id: Example, k: number, variation: Variation, pitch: boolean) {
+    async play(id: MountainCar, k: number, variation: Variation, pitch: boolean) {
       const [action, a, b, pedal, view] = fixtures[k] as Program;
       const pass = action === 'pass';
       const camera = view === 'cockpit' ? 'cockpit' : 'chase';
@@ -102,11 +103,15 @@ export async function stand(mountain = false) {
           cars.posX[0] = off;
           cars.posZ[0] = gap + 6.905;
           cars.speedMs[0] = 12;
-          cars.firingHz[0] = v.engineRpm / 20;
+          cars.firingHz[0] = (v.engineRpm * mount.cylinders) / 120;
         }
         if (control) {
           const ratio = pass ? 1 + (12 * gap) / Math.hypot(gap, off) / 343 : 1;
-          control.rate.setTargetAtTime((v.engineRpm / 2400) * ratio, now, 0.006);
+          control.rate.setTargetAtTime(
+            ((v.engineRpm * mount.cylinders) / 14400) * ratio,
+            now,
+            0.006,
+          );
           control.level.setTargetAtTime(
             (0.12 + 0.14 * v.engineLoad) * (pass ? 3 / Math.hypot(off, gap) : 1),
             now,

@@ -6,7 +6,7 @@ import { MotorControls } from '../../../src/audio/motor/controls';
 import { Ports } from './ports';
 import { Delay } from './delay';
 import { Case } from './case';
-import { Runner } from './runner';
+import { Boxer } from '../../../src/audio/motor/boxer';
 import { Pipes } from './pipes';
 import { Series } from './series';
 
@@ -18,7 +18,7 @@ export interface Voice {
 type Model = new (rate: number) => Voice;
 const sessions: Record<string, Record<string, Model>> = {
   paths: { delay: Delay, ports: Ports },
-  mounts: { case: Case, runner: Runner },
+  mounts: { case: Case, runner: Boxer },
   plans: { pipes: Pipes, series: Series },
 };
 const [root, stage] = process.argv.slice(2);

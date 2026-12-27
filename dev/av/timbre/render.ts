@@ -5,7 +5,11 @@ import { randomInt } from 'node:crypto';
 import fixtures from './fixtures.json';
 import type { stand } from './bench';
 
+import { isCar, type CarId } from '../../../src/shared/fleet';
 const root = process.argv[2]!;
+const selection = process.argv.find((s) => s.startsWith('--car='))?.slice(6);
+if (selection !== undefined && !isCar(selection)) throw Error('unrecognised car');
+const ids: (CarId | 'pitch')[] = selection ? [selection, 'pitch'] : ['r32', 'nsx', 'pitch'];
 mkdirSync(root, { recursive: false });
 const random = () => randomInt(1 << 24) / (1 << 24);
 const cases = fixtures.map(() => ({
@@ -23,11 +27,11 @@ await session('timbre', async (open) => {
     { path: '/dev/av/timbre/bench.ts', pass: process.argv.includes('--pass') },
   );
   for (const [k, variation] of cases.entries()) {
-    for (const id of ['r32', 'nsx', 'pitch'] as const) {
+    for (const id of ids) {
       const raw = await booth.evaluate(
-        (b, { id, k, variation }) =>
-          b.play(id === 'pitch' ? 'r32' : id, k, variation, id === 'pitch'),
-        { id, k, variation },
+        (b, { id, k, variation, selected }) =>
+          b.play(id === 'pitch' ? selected : id, k, variation, id === 'pitch'),
+        { id, k, variation, selected: selection || 'r32' },
       );
       const sound = Buffer.from(raw, 'base64').subarray(variation.lead * 400 * 8);
       if (sound.length !== 144000 * 8) throw Error('duration');
@@ -35,5 +39,5 @@ await session('timbre', async (open) => {
     }
   }
   await booth.evaluate((b) => b.close());
-  console.log(cases.length, 'triples', await page.evaluate(() => navigator.userAgent));
+  console.log(cases.length, ids, await page.evaluate(() => navigator.userAgent));
 });

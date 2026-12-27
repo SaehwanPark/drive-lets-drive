@@ -1,12 +1,13 @@
 import { it, expect } from 'vitest';
 import { mountainPreset } from '../src/shared/mountain-cars';
-import { EngineAnchors, hasSix } from '../src/audio/motor/anchors';
+import { EngineAnchors, hasInstallation } from '../src/audio/motor/anchors';
 import { Modes } from '../src/audio/motor/six';
 
 it('only attaches the new voices to their own vehicles', () => {
-  expect(hasSix()).toBe(false);
-  expect(hasSix(mountainPreset('ae86').mountain)).toBe(false);
-  for (const id of ['r32', 'nsx'] as const) expect(hasSix(mountainPreset(id).mountain)).toBe(true);
+  expect(hasInstallation()).toBe(false);
+  expect(hasInstallation(mountainPreset('ae86').mountain)).toBe(false);
+  for (const id of ['r32', 'nsx'] as const)
+    expect(hasInstallation(mountainPreset(id).mountain)).toBe(true);
 });
 
 it.each(['r32', 'nsx'] as const)(

@@ -45,7 +45,7 @@ export class Pulse implements CombustionVoice {
       outputChannelCount: [separate ? 2 : 1],
       processorOptions: {
         cylinders: spec.cylinders,
-        ...(separate ? { mid: spec.position === 'mid' } : {}),
+        ...(separate ? { mid: spec.position === 'mid', engine: spec.engine } : {}),
       },
     }));
     const parameters = new Map<string, AudioParam>();

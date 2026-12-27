@@ -1,5 +1,5 @@
 import { Installation } from './motor/installation';
-import { hasSix } from './motor/anchors';
+import { hasInstallation } from './motor/anchors';
 import type { DriveView } from '../shared/drive-view';
 import type { Legend } from '../shared/circuit/legends';
 import { isSkidding } from '../shared/tire-feedback';
@@ -116,7 +116,7 @@ export class DriveSound {
     model?: Legend,
     spec?: MountainSpec,
   ) {
-    if (hasSix(spec)) this.installation = new Installation(ctx, drive, spec);
+    if (hasInstallation(spec)) this.installation = new Installation(ctx, drive, spec);
     const motorFilter = ctx.createBiquadFilter();
     motorFilter.type = 'lowpass';
     motorFilter.frequency.value = 380;

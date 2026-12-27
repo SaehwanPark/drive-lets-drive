@@ -1,5 +1,5 @@
 import { Installation } from './motor/installation';
-import { hasSix } from './motor/anchors';
+import { hasInstallation } from './motor/anchors';
 import type { DriveView } from '../shared/drive-view';
 import { clamp, yawFromQuat } from '../shared/math';
 import type { NpcRenderBuffer } from '../shared/phase2-types';
@@ -22,7 +22,7 @@ export class TrafficSound {
     entries?: Readonly<NpcRenderBuffer>,
   ) {
     this.rivals = entries?.powertrains?.map((v) =>
-      hasSix(v.mountain) ? new Installation(ctx, out, v.mountain) : undefined,
+      hasInstallation(v.mountain) ? new Installation(ctx, out, v.mountain) : undefined,
     );
     const motor = motorSample(ctx, 64, 0.62);
     this.voices = Array.from({ length: LOCAL_VOICES }, (_, i) => {
