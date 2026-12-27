@@ -1,5 +1,7 @@
 # 76A · 차종별 판정과 혼동
 
+> **2026-12-27 · 과거 제작/기술 증거**: 사용자 결정과 [1.116.7 독립 감사](av-independent-audit-1167.md)에 따라 기존 절대 시청각 목표는 실패로 판정한다. 아래 기록·기능 성과·후보 ZIP은 그대로 보존하며 미적 합격이나 확대 지시로 사용하지 않는다. 현재는 [Phase 78의 신규 대표 기준점](av-reference-rebuild.md)만 적용한다.
+
 [통과 기준](av-slices.md#s76a) · [독립 판정](av-direction.md#identity) · [이전 감사](vehicle-av-audit.md) · [차량 제작표](av-production.md)
 
 ## 입력과 결정 순서

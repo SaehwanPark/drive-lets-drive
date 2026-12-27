@@ -6,11 +6,15 @@
 
 <a id="av"></a>
 
-## Phase 63~77 · 이름 없이 알아보는 차와 주행 세계
+## Phase 78 · 대표 한 대와 한 구간의 절대 시청각 품질
+
+**현재 우선** · [독립 감사](av-independent-audit-1167.md) · [신규 절대 제작/검수 계획](av-reference-rebuild.md) · [총괄 #356](https://github.com/SaehwanPark/drive-lets-drive/issues/356). [#357~364 순차 실행](av-reference-rebuild.md#제작-순서-및-재작업-조건): R32와 대표 하루나산 기존 헤어핀 정본 → 신규 파츠별 Blender → 정적 차량/실내 조합 → 환경·주야/카메라와 접지 → 실제 청취 → 실제 게임 통합. 기존 기술적 성과·기록·후보 ZIP 보존. 절대 미감 미달/미확인은 원인으로 되돌린다. 대표 완성까지 전체 차량·장소 확장 금지. 우마무스메 의무 비교, 자동 V/S, 자기 PR 홍보를 합격 기준으로 쓰지 않는다.
+
+## Phase 63~77 · 이름 없이 알아보는 차와 주행 세계 (이력, 절대 미적 목표 실패)
 
 **38개 슬라이스 완료** · [1.114.2 로컬 후보](av-candidate.md) · [독립 비교감사](av-candidate-audit.md) · [감사 후속 결과](av-audit-fixes.md) · [1.115.2 비교감사](av-audit-1152.md) · [1.116.0 타이어 피드백](av-audit-1152.md#result) · [1.116.0 비교감사](av-audit-1160.md) · [1.116.1 후진 제동](av-audit-1160.md#result) · [1.116.1 비교감사](av-audit-1161.md) · [1.116.2 후방 보기와 교통음](av-audit-1161.md#result) · [1.116.2 롤링 출발 감사](av-audit-1162.md) · [1.116.3 롤링 출발 인계](av-audit-1162.md#result) · [1.116.3 병주 무전 감사](av-audit-1163.md) · [1.116.4 병주 방향음](av-audit-1163.md#result) · [1.116.4 재개 감사](av-audit-1164.md) · [1.116.5 자유 주행 제동 유지](av-audit-1164.md#result) · [1.116.5 기능 시험 감사](av-audit-1165.md) · [1.116.6 첫 관문과 과속 감점](av-audit-1165.md#result) · [1.116.6 지정 제동 감사](av-audit-1166.md) · [1.116.7 지정 제동 첫 결과](av-audit-1166.md#result) · [주행 기록실](data/av/76b/index.html) · [1.84.1 감사](vehicle-av-audit.md) · [공통 Pass Gate](av-direction.md#criteria) · [차량과 Blender](av-production.md) · [38개 세부 계획](av-slices.md) · [판정 장부](av-results.md)
 
-포르자 호라이즌 6 구매층이 동급 이상으로 느낄 시청각 품질을 최우선으로 둔다. 62A를 기준으로 아래 순서대로 진행한다. 매 설계·구현·수정에서 서로 다른 가정의 두 안을 독립 제작해 비교하고, 우마무스메와 실제 화면을 대조해 우위를 확보한다. 사람에게 입력이나 결정을 요구하거나 기다리지 않는다. [현행 Pass Gate](av-direction.md#checks)는 Phase 77까지 동일하다. 표준 환경에서 변경한 기능의 정상 동작·복구와 시각·음향 품질만 판정한다. 메모리·FPS·p95 프레임 시간·드로콜 등 성능 수치와 예산은 통과·보류·되돌림의 근거에서 제외한다. 실제 문제가 생긴 조건만 별도 수정한다. 통과 기록은 [판정 장부](av-results.md)와 각 이슈에서 확인한다.
+아래는 기존 기능·제작 및 과거 Pass Gate 결과의 역사적 장부다. [독립 감사](av-independent-audit-1167.md)에서 FH6 절대 미적 목표 실패를 판정했으며 신규 Phase 78의 조건만 현행이다. 표의 완료 표시는 당시 기술·제작 이슈의 종료이지 미감·시장 선호의 합격이 아니다. 기존 ZIP·버전·기능/회귀 근거는 그대로 보존한다.
 
 | Phase | 선행 순서와 이슈 | 종합 Pass Gate |
 | --- | --- | --- |

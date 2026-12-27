@@ -1,5 +1,7 @@
 # Phase 63~77 · 차량과 주행 장면 제작 순서
 
+> **2026-12-27 · 과거 제작/기술 증거**: 사용자 결정과 [1.116.7 독립 감사](av-independent-audit-1167.md)에 따라 기존 절대 시청각 목표는 실패로 판정한다. 아래 기록·기능 성과·후보 ZIP은 그대로 보존하며 미적 합격이나 확대 지시로 사용하지 않는다. 현재는 [Phase 78의 신규 대표 기준점](av-reference-rebuild.md)만 적용한다.
+
 [로드맵](roadmap.md#av) · [공통 Pass Gate](av-direction.md#criteria) · [V·S 판정](av-direction.md#identity) · [제작표](av-production.md) · [결과 기록](av-results.md)
 
 **전체 Pass Gate** · [기준 환경](av-direction.md#checks)을 고정한다. 표준 환경에서 변경한 기능의 정상 동작·복구와 시각·음향 품질만 판정한다. 메모리·FPS·p95 프레임 시간·드로콜 등 성능 수치와 예산은 통과·보류·되돌림의 근거에서 제외한다. 실행 불가·진행 차단 등 실제 오류는 해결한다.

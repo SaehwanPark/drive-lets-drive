@@ -1,5 +1,7 @@
 # Phase 63~77 판정 장부
 
+> **2026-12-27 · 과거 제작/기술 증거**: 사용자 결정과 [1.116.7 독립 감사](av-independent-audit-1167.md)에 따라 기존 절대 시청각 목표는 실패로 판정한다. 아래 기록·기능 성과·후보 ZIP은 그대로 보존하며 미적 합격이나 확대 지시로 사용하지 않는다. 현재는 [Phase 78의 신규 대표 기준점](av-reference-rebuild.md)만 적용한다.
+
 [계획과 순서](av-slices.md) · [공통 기준](av-direction.md) · [기준 후보](drive-candidate.md)
 
 **38개 완료** · [1.114.2 최종 판정과 ZIP](av-candidate.md) · [주행 기록실](data/av/76b/index.html) · [18대 외형·음향](av-atlas.md)
