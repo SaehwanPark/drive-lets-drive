@@ -27,3 +27,9 @@
 4. 도로 중심선과 물리 단면은 읽기 전용 가이드다. Blender에서 옹벽·교량·수목·건물 모듈을 만들고 구간별 고유 구조와 배치 시드를 분리한다. 진입·정점·탈출에서 시각 도로와 충돌 경계, 양방향 시야, 그림자·빛·소리 경계를 맞춘다. 지형의 폐쇄도와 좌우 반사면은 위치 자료로 전달한다. 렌더러에서 오디오를 호출하지 않는다.
 5. 음원은 각 차의 저속·부분 부하·전가속·타력·재가속을 구분한다. 흡기·배기·기계·구동계·회생의 레이어와 시점별 거리, RPM·부하·변속·점화 차수, 루프 경계와 실패 대체음을 기록한다. 같은 틱에서 화면과 음향이 반응하고 시점 전환으로 루프 위상이 초기화되지 않게 한다.
 6. 원본과 텍스처·음원은 버전·해시와 재생성 명령으로 추적한다. 대용량 원본은 자동 접근 가능한 허용 저장소에 보관하고 경로와 복구 절차를 남긴다. 64A에서 Blender 배경 실행용 내보내기 스크립트와 도구 버전을 고정한다. 64B에서 [기존 패킹 도구](../scripts/pack-assets.mjs)의 assets/normalized 입력에서 GLB·Meshopt, KTX2의 색상·선형 채널과 Opus까지 연결한다. 고품질 원본을 덮어쓰지 않는다.
+
+<a id="civic-dash"></a>
+
+### Civic 실내 마감 재생성
+
+[1.115.1의 송풍구와 계기 덮개](av-audit-fixes.md#civic)는 원본 [ff_compact.blend](../assets/source/cars/ff_compact/ff_compact.blend)를 읽은 뒤 [출력용 실내 형상](../tools/av/ff_compact/dashboard.py)을 적용한다. Blender 5.3.1에서 원본 파일의 SHA-256은 `9ed843ebbc326d3d44732c344cef4da61c9b17166fb32f1268e33f38c3a1bdaa`다. 재생성할 때는 `python3 tools/av/cars.py ff_compact`로 정규화본을 먼저 갱신한 뒤 `pnpm run assets:pack --only=public/av/cars/ff_compact.glb`로 이 차만 패킹한다. 기준 해시는 [차량 목록](../src/shared/car-models.json)의 ff_compact 항목에 있다.
