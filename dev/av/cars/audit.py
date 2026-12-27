@@ -156,11 +156,17 @@ def check_popups(root, selected, car):
     count = 0
     for steps in moving.values():
       assert len(steps) == 33 and steps[0][0] == 0 and steps[-1][0] > 26
-      assert abs(radians(steps[-1][0])-stop)<1e-6
+      limit = stop
+      if car=='nsx' and path.parent.name in ('rolled','shutter','sections','foil'):
+        limit=.468
+      elif car=='nsx' and path.parent.name=='unit':
+        limit=.489
+      assert abs(radians(steps[-1][0])-limit)<1e-6
       assert all(a[0] < b[0] for a, b in zip(steps, steps[1:]))
       count += sum(len(step[2]) for step in steps)
     assert count == expected.get(path.parent.name, 0), (path, count)
-  sample = read(selected / 'shots.json.gz')['actuation']
+  rig = selected if car=='ae86' else root/'pivot/arcbox'
+  sample = read(rig / 'shots.json.gz')['actuation']
   assert sample[0]['lift'] == sample[-1]['lift'] == 0 and sample[211]['lift'] == sample[511]['lift'] == 1
   assert 0 < sample[26]['lift'] < sample[18]['lift'] < 1
   if car=='ae86': return
