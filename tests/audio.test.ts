@@ -2,7 +2,16 @@ import { expect, it } from 'vitest';
 import { NearbyTraffic } from '../src/audio/nearby-traffic';
 import { createNpcRenderBuffer } from '../src/shared/phase2-types';
 import { VOICE_LIMIT } from '../src/audio/audio-engine';
+import { brakingIntensity } from '../src/audio/contact-sound';
 import { skidIntensity, scrubIntensity } from '../src/audio/drive-sound';
+
+it('excites the brake resonance only when acceleration opposes travel', () => {
+  expect(brakingIntensity(-8, -0.6)).toBe(0);
+  expect(brakingIntensity(-8, 0.6)).toBeCloseTo(0.6);
+  expect(brakingIntensity(8, -0.6)).toBeCloseTo(0.6);
+  expect(brakingIntensity(8, 0.6)).toBe(0);
+  expect(brakingIntensity(0, -0.6)).toBe(0);
+});
 
 it('keeps a voice on the same car across overtakes and packed buffer changes', () => {
   const cars = createNpcRenderBuffer(6);
