@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.106.0] - 2026-12-27
+
+- Let the sky roll over painted panels, carry window light into the cabin and ground the tyres on worn city and mountain roads.
+
 ## [1.105.0] - 2026-12-27
 
 - Give the Fairmount Turbo a deep hood scoop, a high wing and a twin-scroll boxer voice, and open the Rittenhouse S cabin to its rear flat-six.
