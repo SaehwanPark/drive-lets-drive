@@ -1,0 +1,212 @@
+{
+  "preview": "734104d5b27385d6db475368f5852a404b50399aeaf539fd515ca7236e1e00d6",
+  "keys": 15,
+  "stamps": 15,
+  "ghosts": 30,
+  "fleet": {
+    "gt2": {
+      "sources": [
+        "70a/gt2/blind/verdict.json",
+        "70a/audio/gt2/ear/results.json",
+        "70a/wing/retention.json"
+      ],
+      "visual": [
+        10,
+        10
+      ],
+      "chase": [
+        4,
+        4
+      ],
+      "sound": {
+        "correct": 9,
+        "items": 10,
+        "miss": [
+          [
+            9,
+            "rr_targa"
+          ]
+        ],
+        "passGate": true,
+        "pitch": 0
+      },
+      "close": {
+        "correct": 3,
+        "items": 4,
+        "miss": [
+          [
+            10,
+            "awd_rally"
+          ]
+        ],
+        "passGate": true,
+        "pitch": 0
+      },
+      "baseline": "23fa55b1bac5a688090cc8fdd3ecc59ca197cb5b",
+      "keys": {
+        "gp": "drive-lets-drive:lap:gp:1:4:legends:gt2:1:Sport:keyboard:100:75",
+        "north": "drive-lets-drive:lap:north:1:4:legends:gt2:1:Sport:keyboard:100:75",
+        "south": "drive-lets-drive:lap:south:1:4:legends:gt2:1:Sport:keyboard:100:75"
+      }
+    },
+    "gt3": {
+      "sources": [
+        "70a/gt3/blind/verdict.json",
+        "70a/audio/gt3/ear/results.json",
+        "70a/wing/retention.json"
+      ],
+      "visual": [
+        10,
+        10
+      ],
+      "chase": [
+        4,
+        4
+      ],
+      "sound": {
+        "correct": 10,
+        "items": 10,
+        "miss": [],
+        "passGate": true,
+        "pitch": 0
+      },
+      "close": {
+        "correct": 3,
+        "items": 4,
+        "miss": [
+          [
+            10,
+            "awd_rally"
+          ]
+        ],
+        "passGate": true,
+        "pitch": 0
+      },
+      "baseline": "23fa55b1bac5a688090cc8fdd3ecc59ca197cb5b",
+      "keys": {
+        "gp": "drive-lets-drive:lap:gp:1:4:legends:gt3:1:Sport:keyboard:100:75",
+        "north": "drive-lets-drive:lap:north:1:4:legends:gt3:1:Sport:keyboard:100:75",
+        "south": "drive-lets-drive:lap:south:1:4:legends:gt3:1:Sport:keyboard:100:75"
+      }
+    },
+    "idr": {
+      "sources": [
+        "70b/blind/verdict.json",
+        "70b/audio/ear/results.json",
+        "70b/retention.json"
+      ],
+      "visual": [
+        10,
+        10
+      ],
+      "chase": [
+        4,
+        4
+      ],
+      "sound": {
+        "correct": 10,
+        "items": 10,
+        "miss": [],
+        "passGate": true,
+        "pitch": 0
+      },
+      "close": {
+        "correct": 4,
+        "items": 4,
+        "miss": [],
+        "passGate": true,
+        "pitch": 0
+      },
+      "baseline": "3f072edce4f3e1da10a41b1aea83cdeded73ca0c",
+      "keys": {
+        "gp": "drive-lets-drive:lap:gp:1:4:legends:idr:1:Sport:keyboard:100:75",
+        "north": "drive-lets-drive:lap:north:1:4:legends:idr:1:Sport:keyboard:100:75",
+        "south": "drive-lets-drive:lap:south:1:4:legends:idr:1:Sport:keyboard:100:75"
+      }
+    },
+    "one": {
+      "sources": [
+        "70c/blind/verdict.json",
+        "70c/audio/ear/results.json",
+        "70c/retention.json"
+      ],
+      "visual": [
+        10,
+        10
+      ],
+      "chase": [
+        4,
+        4
+      ],
+      "sound": {
+        "correct": 8,
+        "items": 10,
+        "miss": [
+          [
+            0,
+            "nsx"
+          ],
+          [
+            1,
+            "nsx"
+          ]
+        ],
+        "passGate": true,
+        "pitch": 0
+      },
+      "close": {
+        "correct": 3,
+        "items": 4,
+        "miss": [
+          [
+            10,
+            "?"
+          ]
+        ],
+        "passGate": true,
+        "pitch": 1
+      },
+      "baseline": "88e0faa0ec05b284429ab54aedcaac241ef3a4b6",
+      "keys": {
+        "gp": "drive-lets-drive:lap:gp:1:4:legends:one:1:Sport:keyboard:100:75",
+        "north": "drive-lets-drive:lap:north:1:4:legends:one:1:Sport:keyboard:100:75",
+        "south": "drive-lets-drive:lap:south:1:4:legends:one:1:Sport:keyboard:100:75"
+      }
+    },
+    "evo": {
+      "sources": [
+        "70d/blind/verdict.json",
+        "70d/audio/ear/results.json",
+        "70d/retention.json"
+      ],
+      "visual": [
+        10,
+        10
+      ],
+      "chase": [
+        4,
+        4
+      ],
+      "sound": {
+        "correct": 10,
+        "items": 10,
+        "miss": [],
+        "passGate": true,
+        "pitch": 0
+      },
+      "close": {
+        "correct": 4,
+        "items": 4,
+        "miss": [],
+        "passGate": true,
+        "pitch": 0
+      },
+      "baseline": "0e7ac568191620cc0ea878987ef6e14674353e9b",
+      "keys": {
+        "gp": "drive-lets-drive:lap:gp:1:4:legends:evo:1:Sport:keyboard:100:75",
+        "north": "drive-lets-drive:lap:north:1:4:legends:evo:1:Sport:keyboard:100:75",
+        "south": "drive-lets-drive:lap:south:1:4:legends:evo:1:Sport:keyboard:100:75"
+      }
+    }
+  }
+}
