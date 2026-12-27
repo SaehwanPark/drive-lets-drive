@@ -1,3 +1,4 @@
+import { Showroom } from './CircuitCar';
 import { carName } from '../shared/fleet';
 import { lineUp } from '../data/circuit-grid';
 import type { ComponentChildren } from 'preact';
@@ -49,6 +50,7 @@ export function RaceLineup({
         return (
           <div key={slot} class={slot === 0 ? 'ct-player-entry' : ''}>
             <span>P{place + 1}</span>
+            <Showroom model={model} />
             {open && slot !== 0 ? <label for={'entry-' + slot}>{who}</label> : <span>{who}</span>}
             {open && slot !== 0 ? (
               <select

@@ -1,3 +1,4 @@
+import { Showroom, StartNote, type StartSample } from './CircuitCar';
 import { useText, fromCatalog, type Message } from './messages';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { VEHICLE_PRESET_ORDER, VEHICLE_PRESETS, type VehicleId } from '../shared/presets';
@@ -11,6 +12,8 @@ import {
 } from '../shared/upgrades';
 
 export interface GarageModalProps {
+  readonly en: boolean;
+  readonly sample: StartSample;
   readonly wallet: number;
   readonly ownedVehicleIds: readonly VehicleId[];
   readonly activeVehicleId: VehicleId;
@@ -115,6 +118,7 @@ export function GarageModal(props: GarageModalProps) {
                     disabled={!owned && !canBuy}
                     onClick={() => props.onSelectOrBuyVehicle(id)}
                   >
+                    <Showroom model={id} />
                     <div class="hud-vehicle-top">
                       <span class="hud-tier-badge">{preset.drivetrain.type}</span>
                       <strong>{preset.name}</strong>
@@ -147,6 +151,10 @@ export function GarageModal(props: GarageModalProps) {
             <h3>
               {t('Tuning ·')} {activePreset.name}
             </h3>
+            <div class="garage-bay">
+              <Showroom model={props.activeVehicleId} />
+              <StartNote model={props.activeVehicleId} en={props.en} sample={props.sample} />
+            </div>
             <div class="hud-meter-pair">
               <div>
                 <span>

@@ -13,3 +13,142 @@
 .ct-showroom.ct-legend-car {
   background-image: url('/circuits/legends.webp');
 }
+
+.car-browse,
+.car-step,
+.car-browse button,
+button.car-start-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65em;
+}
+.car-browse {
+  justify-content: space-between;
+  padding: 0.65em 0;
+  font-size: clamp(14px, 1.7vh, 20px);
+  color: #eff9ff;
+}
+.car-step output {
+  text-align: center;
+  min-width: 4.4em;
+  letter-spacing: 0.06em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.car-step button,
+button.car-start-note {
+  color: #e5f8ff;
+  border: 1px solid #9bb8c561;
+  border-radius: 8px;
+  background: #051427ad;
+  padding: 0.1em 0.85em;
+  height: 2.4em;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.car-step button {
+  font-size: 1.45em;
+  line-height: 1;
+  width: 1.85em;
+  height: 1.66em;
+  padding: 0 0 0.11em;
+}
+button.car-start-note {
+  font-size: clamp(14px, 1.7vh, 20px);
+  min-width: 7em;
+}
+.car-step button:hover,
+button.car-start-note:hover,
+.car-start-note[aria-pressed='true'] {
+  color: #ffda65;
+  border-color: currentColor;
+}
+.car-step button:focus-visible,
+button.car-start-note:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+button.car-start-note:disabled,
+.car-step button:disabled {
+  opacity: 0.76;
+  color: #c0d0e0;
+  cursor: default;
+}
+.car-start-note svg {
+  width: 1.44em;
+}
+.ct-showroom {
+  filter: drop-shadow(0 0.16em 0.14em #07132047);
+}
+.mp-paddock .ct-showroom,
+.garage-bay .ct-showroom,
+.hud-vehicle-card .ct-showroom,
+.ct-entry-list .ct-showroom {
+  position: static;
+  width: 100%;
+}
+
+/* Grazing light. A low horizon with a soft pool under the tyres. */
+.ct-guide .ct-bay,
+.mp-paddock .mp-deck,
+.garage-bay,
+.ct-guide .ct-pair-cars > div {
+  background:
+    radial-gradient(ellipse 46% 26% at 59% 77%, #051020ae, transparent 88%),
+    radial-gradient(ellipse at 66% 57%, #acd5db7a, transparent 55%),
+    linear-gradient(
+      174deg,
+      transparent 52%,
+      #8ab4bc26 52.3%,
+      #8fb1c633 54%,
+      #56869599 54.2%,
+      #102135 88%,
+      transparent
+    ),
+    repeating-linear-gradient(112deg, #142f40a6 0 43px, #618da21f 43px 45px);
+}
+.ct-guide .ct-bay .ct-showroom {
+  width: min(72%, 58vh);
+  bottom: 8%;
+  right: 1%;
+}
+.ct-guide .ct-bay .ct-map {
+  height: 48%;
+  width: 47%;
+  left: -2%;
+}
+.ct-guide .ct-pair-cars > div + div {
+  background:
+    radial-gradient(ellipse at 45% 48%, #ce9d505e, transparent 60%),
+    linear-gradient(174deg, transparent 52%, #efbe7840 52.4%, #122437 94%);
+}
+.mp-paddock .mp-challenger {
+  background:
+    radial-gradient(ellipse at 75% 66%, #d5a75d80, transparent 52%),
+    linear-gradient(174deg, transparent 48%, #ffde8142 48.3%, #112a3a);
+}
+.car-browse .car-step button,
+.car-browse .car-start-note {
+  border: 1px solid #b4d3df63;
+  color: #f7fbff;
+  background: #294155;
+  font-weight: 800;
+  height: 2.45em;
+}
+.car-browse .car-step button {
+  font-size: 1.46em;
+  height: 1.68em;
+  width: 2.3em;
+  padding: 0 0 0.12em;
+}
+.car-browse button:not(:disabled):hover,
+.car-browse .car-start-note[aria-pressed='true'] {
+  background: #1a2c37;
+  color: #ffda65;
+  border-color: currentColor;
+}
+.hud-vehicle-list .is-active {
+  background: linear-gradient(103deg, #86663799, #322920);
+}

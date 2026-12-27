@@ -1,0 +1,94 @@
+/* Independent menu treatment. Keep controls in reach, edge light travels
+   across the bay while the route and elevation share the far wall. */
+.ct-guide > .ct-bay,
+.mp-paddock .mp-deck,
+.garage-bay,
+.ct-guide .ct-pair-cars > div {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 70% 65%, #acf3df57, transparent 58%),
+    linear-gradient(110deg, #0c1f32 38%, #31636a);
+  border-inline-start: 4px solid #ffcf55;
+}
+.ct-bay:before,
+.mp-deck:before,
+.garage-bay:before,
+.ct-pair-cars > div:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    114deg,
+    transparent 45%,
+    #ffda885c 45.2%,
+    #ffe3b611 84%,
+    transparent 84.2%
+  );
+  animation: spot 0.26s ease-out;
+}
+@keyframes spot {
+  from {
+    translate: -24% 0;
+  }
+  to {
+    translate: 0;
+  }
+}
+.ct-guide .ct-bay .ct-map {
+  height: 78%;
+  top: 14%;
+  left: 0;
+  width: 41%;
+}
+.ct-guide .ct-bay .ct-showroom {
+  width: 62%;
+  right: 1%;
+  bottom: 23%;
+}
+.ct-guide .ct-bay .ct-track-name {
+  left: 3%;
+  bottom: 4%;
+}
+.ct-bay .ct-bay-car {
+  font-size: 2.32vw;
+  top: 11%;
+  right: 5%;
+}
+.ct-guide .ct-bay .ct-stamp {
+  top: 5%;
+  right: 5%;
+}
+.mp-paddock .mp-deck {
+  display: flex;
+  flex-direction: column;
+  padding: 1vw;
+}
+.mp-deck .ct-showroom {
+  order: -1;
+}
+.mp-deck small,
+.mp-deck strong {
+  text-align: right;
+}
+.mp-paddock .mp-challenger {
+  flex-direction: row-reverse;
+}
+.hud-vehicle-card {
+  grid-template-columns: 1fr 0.38fr;
+  padding-block: 4px;
+}
+.hud-vehicle-card .ct-showroom {
+  grid-column: 2;
+}
+.garage-bay {
+  flex-direction: row-reverse;
+}
+.ct-guide .ct-pair-cars > div + div {
+  border-left: 4px solid #ffcf55;
+}
+.ct-guide .ct-pair-cars > div:first-child {
+  border-left-color: #89f3e2;
+}

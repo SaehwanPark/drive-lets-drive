@@ -1,0 +1,45 @@
+/* Sharp edge. Carry the light stripe from the bay to the selected row. */
+.ct-guide .ct-bay,
+.mp-paddock .mp-deck,
+.garage-bay,
+.ct-guide .ct-pair-cars > div {
+  background:
+    linear-gradient(164deg, transparent 49%, #5baac395 49.25%, #406479 65%, #102331 92%),
+    repeating-linear-gradient(116deg, #102334 0 34px, #223846 34px 35px);
+  box-shadow: inset 0 -2px #91f5ed;
+}
+.ct-guide .ct-bay .ct-showroom {
+  width: min(71%, 58vh);
+  bottom: 9%;
+  right: 1%;
+}
+.ct-guide .ct-bay .ct-map {
+  height: 51%;
+}
+.ct-guide .ct-pair-cars > div + div {
+  box-shadow: inset 0 -2px #ffce36;
+}
+.mp-paddock .mp-challenger {
+  background: linear-gradient(164deg, transparent 47%, #ffce3647 47.3%, #23323d);
+}
+.car-browse .car-step button,
+.car-browse .car-start-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #83e6d7;
+  color: #83e6d7;
+  font-size: 1em;
+  background: #0c1b2b;
+  border-radius: 5px;
+  height: 2.52em;
+  padding-inline: 1em;
+}
+.car-browse .car-step button {
+  width: 2.8em;
+  font-size: 1.26em;
+  height: 2em;
+}
+.hud-vehicle-list .is-active {
+  box-shadow: inset 4px 0 #ffce36;
+}

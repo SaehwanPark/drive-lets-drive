@@ -113,7 +113,7 @@ body {
 .hud-garage-modal {
   display: flex;
   flex-direction: column;
-  width: min(980px, 95vw);
+  width: min(1190px, 95vw);
   max-height: calc(100vh - 36px);
   background: #0e1a2d;
   border: 1px solid rgba(148, 163, 184, 0.35);
@@ -233,7 +233,6 @@ body {
 
 .hud-vehicle-card.is-active {
   border-color: var(--accent);
-  background: #2e2921;
 }
 
 .hud-vehicle-top {
@@ -508,4 +507,34 @@ body {
   position: absolute;
   right: var(--gutter);
   top: 4vh;
+}
+
+.garage-bay {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+
+  border-block: 1px solid #81bbd03b;
+  margin-bottom: 1em;
+}
+.garage-bay .ct-showroom {
+  width: min(67%, 35vh);
+}
+.hud-vehicle-card {
+  display: grid;
+  grid-template-columns: 20% minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  column-gap: 1em;
+}
+.hud-vehicle-card .ct-showroom {
+  grid-row: 1/4;
+  align-self: center;
+}
+@media (max-width: 900px) {
+  .garage-bay .ct-showroom {
+    width: 55%;
+  }
+  .hud-vehicle-card {
+    column-gap: 0.4em;
+  }
 }
