@@ -80,7 +80,13 @@ export class CircuitEffects {
     this.gear.setValueAtTime(0, (start + 1) / rate);
     return true;
   }
-  update(v: Readonly<VehicleSnapshot>, now: number, cars?: Readonly<NpcRenderBuffer>) {
+  update(
+    v: Readonly<VehicleSnapshot>,
+    now: number,
+    cars?: Readonly<NpcRenderBuffer>,
+    weights?: Float32Array,
+    back = false,
+  ) {
     if (this.tyre) {
       const grip = v.maxGripUtilization;
       const skid = isSkidding(v.tireCue);
@@ -117,6 +123,7 @@ export class CircuitEffects {
       const yaw = yawFromQuat(v.rotation),
         sin = Math.sin(yaw),
         cos = Math.cos(yaw);
+      const turn = weights ? (back ? Math.PI : v.freelookYaw) : 0;
       let level = 0,
         pan = 0,
         rate = 1;
@@ -130,10 +137,14 @@ export class CircuitEffects {
           const relative = other * Math.cos(cars.yawRad[i]! - yaw) - v.forwardSpeedMs;
           const speed = clamp01((other + v.speedMs - 9) / 43);
           const proximity = clamp01(1 - Math.hypot(behind / 15, lateral / 8));
-          const drive = speed * proximity * (0.19 + 0.79 * clamp01(Math.abs(relative) / 11));
+          const drive =
+            (weights?.[i] ?? 1) *
+            speed *
+            proximity *
+            (0.19 + 0.79 * clamp01(Math.abs(relative) / 11));
           if (drive <= level) continue;
           level = drive;
-          pan = clamp(lateral / 4, -0.94, 0.94);
+          pan = clamp((lateral * Math.cos(turn) - behind * Math.sin(turn)) / 4, -0.94, 0.94);
           rate = clamp(0.75 + speed * 0.27 + (relative * behind) / 480, 0.58, 1.42);
         }
       this.wake.level.setTargetAtTime(level, now, 0.035);

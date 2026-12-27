@@ -175,6 +175,8 @@ export interface TrafficSummarySnapshot {
 export interface NpcRenderBuffer {
   /** Circuit opponents have individual engines. Zero for a pure EV. */
   readonly firingHz?: Float32Array;
+  /** Arc length on the current pass, measured in the direction of travel. */
+  readonly routeMetres?: Float64Array;
   /** Same packed order as position. Each rig owns and refreshes its read-only snapshot. */
   readonly powertrains?: readonly Readonly<
     Pick<VehicleSnapshot, 'mountain' | 'gear' | 'simTimeSec' | 'engineLoad' | 'engineRpm'>

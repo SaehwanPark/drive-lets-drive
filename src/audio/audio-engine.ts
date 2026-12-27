@@ -1,3 +1,6 @@
+import type { Track } from '../shared/circuit/track';
+import { hasCut } from '../shared/haruna-section';
+import { PassSound } from './pass/sound';
 import type { DriveView } from '../shared/drive-view';
 import { Induction } from './induction';
 import { CircuitEffects, CIRCUIT_EFFECT_VOICES } from './circuit-effects';
@@ -35,6 +38,7 @@ class Mixer {
   readonly induction = new Induction(this.ctx, this.drive);
   private readonly engine: DriveSound;
   private readonly street: TrafficSound;
+  private readonly pass?: PassSound;
   readonly cues: Cues;
   private effects?: CircuitEffects;
   private readonly track = new Audio();
@@ -47,11 +51,31 @@ class Mixer {
     private readonly scene: Scene = 'city',
     spec?: MountainSpec,
     entries?: Readonly<NpcRenderBuffer>,
+    course?: Track,
   ) {
     const circuit = this.scene !== 'city';
-    this.street = new TrafficSound(this.ctx, this.traffic, circuit, entries);
+    if (circuit && course && hasCut(course))
+      this.pass = new PassSound(
+        this.ctx,
+        this.induction.input,
+        this.traffic,
+        course,
+        entries?.capacity ?? 0,
+      );
+    this.street = new TrafficSound(
+      this.ctx,
+      this.pass?.traffic.input ?? this.traffic,
+      circuit,
+      entries,
+    );
     this.cues = new Cues(this.ctx, this.guidance, this.road, circuit);
-    this.engine = new DriveSound(this.ctx, this.induction.input, this.road, model, spec);
+    this.engine = new DriveSound(
+      this.ctx,
+      this.pass?.engine.input ?? this.induction.input,
+      this.road,
+      model,
+      spec,
+    );
     this.ceiling.threshold.value = -2;
     this.ceiling.knee.value = 1;
     this.ceiling.ratio.value = 18;
@@ -74,7 +98,11 @@ class Mixer {
     const now = this.ctx.currentTime;
     this.master.gain.setTargetAtTime(live ? mix.master : 0, now, 0.016);
     if (this.scene !== 'city' && live)
-      this.effects ??= new CircuitEffects(this.ctx, this.road, this.traffic);
+      this.effects ??= new CircuitEffects(
+        this.ctx,
+        this.road,
+        this.pass?.traffic.input ?? this.traffic,
+      );
     if (!live && this.live) {
       this.cues.silence(now);
       this.effects?.silence(now);
@@ -133,9 +161,10 @@ class Mixer {
       this.balance(mix, now, duck ? 0.016 : 0.24);
     }
     this.induction.update(this.model ?? v.mountain?.id ?? v.presetId);
+    this.pass?.update(v, now, view ?? 'chase', back, cars);
     this.engine.update(v, now, this.effects?.hasTyre, view, back);
-    this.street.update(v, now, cars, view, back);
-    this.effects?.update(v, now, cars);
+    this.street.update(v, now, cars, view, back, this.pass?.weights);
+    this.effects?.update(v, now, cars, this.pass?.weights, back);
     this.cues.hazard(v.hazardLightsOn, v.simTimeSec, now);
   }
 
@@ -167,6 +196,7 @@ class Mixer {
   dispose() {
     this.engine.installation?.dispose();
     this.street.dispose();
+    this.pass?.dispose();
     this.induction.dispose();
     this.effects?.dispose();
     this.track.pause();
@@ -187,10 +217,17 @@ export class ProceduralAudioEngine {
     private readonly scene: Scene = 'city',
     private readonly spec?: MountainSpec,
     private readonly entries?: Readonly<NpcRenderBuffer>,
+    private readonly course?: Track,
   ) {}
   unlock() {
     const existing = this.mixer;
-    const mixer = (this.mixer ??= new Mixer(this.model, this.scene, this.spec, this.entries));
+    const mixer = (this.mixer ??= new Mixer(
+      this.model,
+      this.scene,
+      this.spec,
+      this.entries,
+      this.course,
+    ));
     if (mixer.ctx.state === 'suspended') void mixer.ctx.resume().catch(() => {});
     if (!existing || (mixer.needsGesture && navigator.userActivation.isActive))
       mixer.apply(this.mix, this.live, true);
