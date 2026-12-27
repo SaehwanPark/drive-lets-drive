@@ -176,7 +176,8 @@ def rear(p, m, detail=None, revision=False):
     block('Registration', (0, 0.38, 2.173), (0.33, 0.165, 0.004), m['disc'], p, 0.0018)
   trim('DeckLock', 0, 0.731, 0.028, 0.024, 0.004, 'dark', 0.01)
   trim('LockCore', 0, 0.731, 0.016, 0.015, 0.006, 'foil', 0.007)
-  if not revision: trim('Lip', 0, 0.837, 0.899, 0.009, 0.004, 'dark', 0.004)
+  if not revision:
+    trim('Lip', 0, 0.837, 0.899, 0.009, 0.004, 'dark', 0.004)
   for h, t in ((-1, 'L'), (1, 'R')):
 
     def add(name, x, y, w, height, depth, mat, r=0.012):
@@ -185,6 +186,7 @@ def rear(p, m, detail=None, revision=False):
     if revision:
       if revision is True:
         from .saloon import cluster
+
         cluster(add)
       else:
         revision.cluster(add)

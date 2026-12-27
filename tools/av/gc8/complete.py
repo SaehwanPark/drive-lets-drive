@@ -198,34 +198,43 @@ def dash(spec, p, m, c, half):
 
 def finish(p, m, variant):
   trim = import_module('gc8.' + variant) if variant in ('press', 'frame') else None
-  optics=import_module('gc8.'+variant) if variant in ('cove','jewel') else None
-  revision=optics or variant in ('arch','saddle')
+  optics = import_module('gc8.' + variant) if variant in ('cove', 'jewel', 'hem', 'inlay') else None
+  revision = optics or variant in ('arch', 'saddle')
   if revision:
     from . import press
-    trim=import_module('gc8.arch' if optics else 'gc8.'+variant)
+
+    trim = import_module('gc8.arch' if optics else 'gc8.' + variant)
   for s in (-1, 1):
     cap(p, m, s, press if revision else trim)
   front(p, m, bool(trim))
   rear(p, m, press if revision else trim, revision)
   details(p, m)
   if revision:
-    trim.wing(p,m,optics) if optics else trim.wing(p,m)
-    if optics: optics.returns(p,m)
+    if optics:
+      trim.wing(p, m, optics)
+    else:
+      trim.wing(p, m)
+    if optics:
+      optics.returns(p, m)
     else:
       from .saloon import returns
-      returns(p,m)
+
+      returns(p, m)
   else:
-    blade(p,m)
+    blade(p, m)
   scoop(p, m)
   if trim:
     from .panels import build
 
-    build(p, m, trim)
-    if revision: press.seams(p,m,False)
-    else:trim.seams(p, m)
+    build(p, m, trim, optics)
+    if revision:
+      press.seams(p, m, False)
+    else:
+      trim.seams(p, m)
   else:
     import_module('gc8.' + variant).build(p, m)
   if revision:
     from .saloon import instrument
+
     return instrument
   return dash

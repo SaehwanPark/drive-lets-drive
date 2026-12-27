@@ -44,7 +44,8 @@ def deck(v, z):
   return w * v, mix(a, h, v * v), z
 
 
-def build(p, m, trim=None):
+def build(p, m, trim=None, optics=None):
+  finish = getattr(optics, 'roof', None)
   for s, k in ((-1, 'L'), (1, 'R')):
 
     def wall(t, z):
@@ -84,6 +85,8 @@ def build(p, m, trim=None):
     ex, h, z = cubic(
       [(0.617, 1.298, -0.245), (0.628, 1.416, -0.08), (0.616, 1.409, 0.648), (0.611, 1.314, 0.902)], u
     )
+    if finish:
+      ex = finish(ex, u)
     return x * ex, h + 0.038 * (1 - x * x) - (0.01891 if trim else 0), z + 0.032 * x * x * (1 - 2 * u)
 
   sheet('Roof', [[canopy(x, u) for x in steps(46, -1, 1)] for u in steps(55)], m['coat'], p, flip=True)
@@ -140,4 +143,7 @@ def build(p, m, trim=None):
     for i in (0, 1):
       rail('Rubber' + name + str(i), [screen(x, i) for x in steps(42, -1, 1)], 0.013, m['seal'], p)
     for k in (-1, 1):
-      rail('Pillar' + name + str(k), [screen(k, t) for t in steps(26)], 0.026, m['coat'], p)
+      if finish:
+        optics.pillar(p, m, name, k, screen)
+      else:
+        rail('Pillar' + name + str(k), [screen(k, t) for t in steps(26)], 0.026, m['coat'], p)
