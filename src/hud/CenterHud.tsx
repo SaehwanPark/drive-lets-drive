@@ -109,7 +109,7 @@ export function CenterHud({
   const overLimit = !free && v.speedKmh > test.limit;
   const launch = !practice && test.section === 'launch';
   const reached = launch && test.acceleration > 0;
-  const title = reached ? t('50 km/h 달성', '50 km/h reached') : section[en];
+  const title = reached ? '· ' + t('50 km/h 달성', '50 km/h reached') : section[en];
   const showPenalty = !practice && !modal && (v.tick - test.lastSpeedPenaltyTick) * FIXED_DT < 1.5;
   let instruction = free
     ? t('자유롭게 주행하세요', 'Explore the circuit')
