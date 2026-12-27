@@ -9,7 +9,7 @@ import { dippedBeam } from './light-pools';
 // the dipped cutoff parallel to the actual grade under the car.
 export class HarunaLamps {
   readonly front = uniform(0);
-  readonly beam = dippedBeam();
+  readonly beam = dippedBeam(true);
   private readonly contact = new CircuitContact();
   private readonly surface = new THREE.Quaternion();
   private readonly foot = new THREE.Vector3();

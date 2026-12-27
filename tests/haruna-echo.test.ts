@@ -50,10 +50,19 @@ for (const track of [down, up]) {
   );
   it(direction + ' keeps the survey offsets once the wall falls away', () => {
     const room = new PassTerrain(track);
-    for (const n of [0, 100, 1881, 1909, 1931, 1940, 1981, 2009, 2040, 2075, 3234]) {
+    for (const n of [
+      0, 191, 465, 503, 1262, 1280, 1881, 1909, 1931, 1940, 1981, 2009, 2040, 2075, 2911, 2994,
+      3234,
+    ]) {
       room.sample(pose(track, n), 'chase');
       expect(room.station).toBeCloseTo(n, 4);
-      expect(room.trees + room.wall + room.valley).toBeCloseTo(n >= 1889 && n < 2069 ? 1 : 0, 2);
+      expect(room.trees + room.wall + room.valley + room.town).toBeCloseTo(1, 5);
+      if (n === 191) expect(room.valley).toBe(1);
+      if (n === 503) expect(room.trees).toBe(1);
+      if (n === 465 || n === 1262) expect(room.trees).toBeCloseTo(0.5, 3);
+      if (n === 1280) expect(room.side).toBeCloseTo(-sign, 3);
+      if (n === 2911) expect(room.town).toBeCloseTo(0.5, 3);
+      if (n === 2994) expect(room.town).toBe(1);
       if (n === 1981) expect(room.valley).toBeCloseTo(1);
       if (n === 1940 || n === 2009) {
         expect(room.trees).toBeCloseTo(1);

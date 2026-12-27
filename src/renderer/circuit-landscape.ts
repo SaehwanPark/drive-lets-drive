@@ -54,7 +54,15 @@ export function landscape(
   resources.push(...Object.values(maps));
   const works = bend?.installBend(bend.pieces, track, field, stands, scene, resources, maps);
   if (track.id === 'haruna') {
-    batches.roadside = harunaRoadside(track, field, scene, batches, resources, works?.light);
+    const ridge = bend?.landscape;
+    const windows = ridge?.installRidge(ridge.pieces, track, field, stands, scene, resources, maps);
+    const lights =
+      works &&
+      ((night: number) => {
+        works.light(night);
+        windows?.(night);
+      });
+    batches.roadside = harunaRoadside(track, field, scene, batches, resources, lights);
   }
   skyline?.canopy(stands);
   const side = cuttings(track, field);

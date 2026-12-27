@@ -231,9 +231,18 @@ export class VehicleLights {
 // One projected distribution instead of another pair of lights. Coordinates
 // are tangent angles in lamp space. Keep a little fill above the cutoff for
 // high reflectors, and extend the right shoulder of the low beam.
-export function dippedBeam() {
+export function dippedBeam(pass = false) {
   const halfAngle = 0.76;
   const lamp = new THREE.SpotLight(0xfff5e6, 0, 142, halfAngle, 0.92, 0.47);
+  if (pass) {
+    // Project real obstructions between the dipped beam and the next arm.
+    // Start just beyond the lamp housing to avoid self-shadowing the lens.
+    lamp.castShadow = true;
+    lamp.shadow.mapSize.set(1024, 1024);
+    lamp.shadow.camera.near = 0.47;
+    lamp.shadow.normalBias = 0.028;
+    lamp.shadow.bias = -0.000056;
+  }
   const size = 256;
   const data = new Uint8Array(size * size * 4);
   const slope = (p: number) => (((p + 0.5) * 2) / size - 1) * Math.tan(halfAngle);

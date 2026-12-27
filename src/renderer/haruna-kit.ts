@@ -3,6 +3,7 @@ import media from '../shared/haruna-media.json';
 import { readMedia } from '../shared/vehicle-media';
 import { decodeModel, releaseModel } from './vehicle-decoder';
 import { landform, installBend } from './haruna-cut';
+import { installRidge, landscapeNames } from './haruna-ridge';
 
 const components = [
   'Rail',
@@ -22,14 +23,14 @@ export type Bend = NonNullable<Awaited<ReturnType<typeof loadBend>>>;
 
 // Either all ten meshes are ready for the scene build or the original
 // roadside remains intact, including the original wall and mirror.
-export async function loadBend() {
+async function modules<K extends string>(info: typeof media.bend, names: readonly K[]) {
   const signal = AbortSignal.timeout(5500);
-  const file = await readMedia(media.bend, signal);
+  const file = await readMedia(info, signal);
   const root = await decodeModel(file);
   try {
     signal.throwIfAborted();
-    const pieces = {} as Modules;
-    for (const name of components) {
+    const pieces = {} as Record<K, THREE.BufferGeometry>;
+    for (const name of names) {
       const part = root.getObjectByName(name);
       if (!(part instanceof THREE.Mesh)) throw Error('Missing roadside module ' + name);
       const geo: THREE.BufferGeometry = part.geometry;
@@ -40,9 +41,30 @@ export async function loadBend() {
         throw Error('Incomplete roadside surface');
       pieces[name] = geo;
     }
-    return { pieces, landform, installBend, dispose: () => releaseModel(root) };
+    return { pieces, dispose: () => releaseModel(root) };
   } catch (e) {
     releaseModel(root);
     throw e;
   }
+}
+
+export async function loadBend() {
+  const [bend, land] = await Promise.all([
+    modules(media.bend, components).catch(() => undefined),
+    modules(media.landscape, landscapeNames).catch(() => undefined),
+  ]);
+  if (!bend) {
+    land?.dispose();
+    return;
+  }
+  return {
+    pieces: bend.pieces,
+    landform,
+    installBend,
+    landscape: land && { pieces: land.pieces, installRidge },
+    dispose() {
+      land?.dispose();
+      bend.dispose();
+    },
+  };
 }

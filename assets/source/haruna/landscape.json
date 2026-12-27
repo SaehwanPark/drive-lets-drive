@@ -1,0 +1,20 @@
+{
+  "axes": "X outward, Y up, Z forward, metres (export axes)",
+  "design": "garden",
+  "modules": {
+    "Bole0": 392,
+    "Bole1": 392,
+    "Crag0": 400,
+    "Crag1": 400,
+    "Grass0": 338,
+    "Grass1": 338,
+    "Inn0": 15788,
+    "Inn1": 13084,
+    "Room0": 568,
+    "Room1": 556,
+    "Spray0": 342,
+    "Spray1": 342,
+    "Summit": 26395
+  },
+  "triangles": 59335
+}

@@ -116,7 +116,7 @@ export class RendererController {
     this.cityOverlays = cityOverlays;
     if (road) {
       this.marks = new GuideMarks(built.scene);
-      this.headlights = dippedBeam();
+      this.headlights = dippedBeam(hasCut(road.track));
       built.scene.add(this.headlights, this.headlights.target);
     }
     this.lights = cityOverlays ? new VehicleLights(cityOverlays.group, built.quayBeam) : null;
