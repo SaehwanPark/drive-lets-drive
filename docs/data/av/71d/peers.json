@@ -1,0 +1,59 @@
+[
+  {
+    "case": 3,
+    "pair": [
+      "awd_rally",
+      "gc8"
+    ],
+    "hashes": [
+      "6260998b9d4bf28713e478f1730701444ca102434c5c24603a87bf543bdeea48",
+      "1b55edb0738871bfaa0cf85060ce8e966870a5a437920f20f4f42b871ffe3b8c"
+    ],
+    "xy": [
+      1,
+      0
+    ],
+    "yx": [
+      0,
+      1
+    ]
+  },
+  {
+    "case": 3,
+    "pair": [
+      "awd_rally",
+      "evo6"
+    ],
+    "hashes": [
+      "6260998b9d4bf28713e478f1730701444ca102434c5c24603a87bf543bdeea48",
+      "0564ec8897ca51dbbcfd62b26e9e06aacb9e625dab6a2ad06eb35ef174575430"
+    ],
+    "xy": [
+      1,
+      0
+    ],
+    "yx": [
+      0,
+      1
+    ]
+  },
+  {
+    "case": 3,
+    "pair": [
+      "rr_targa",
+      "rr_classic"
+    ],
+    "hashes": [
+      "e85479f30120156ea9ed86acf6a5a0c10540575071e0dd6789b341933d9893b7",
+      "43a597ecfc597ddf4a942c7df8d7a9f72d80e06da35ce0930b6906d39b9214ce"
+    ],
+    "xy": [
+      0,
+      1
+    ],
+    "yx": [
+      1,
+      0
+    ]
+  }
+]

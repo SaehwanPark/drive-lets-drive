@@ -1,0 +1,23 @@
+{
+  "checked": "2c4068f7347770ef96063fdac4c57d23b15839a8e232690e9b7145920b0c314e",
+  "geometry": "6786e8f3a4b288a68781adfa9dac390718f7177d884b073297985737a32f7497",
+  "old": "ba8ba4db6c7eb01b3a735c6581e11d64c12f1cc0087815bfa5957e0def24bf91",
+  "normalized": "2fe172d227372198fc86074861c425210688daa35a1b40a580bcdf265ac0a549",
+  "study": {
+    "path": "av/cars/awd_rally.glb",
+    "bytes": 3653724,
+    "sha256": "6ad2652f25890db1deefbe9666a315169d22d8f4fed84e72ee6507f376b58fb2"
+  },
+  "before": {
+    "FenderLEdge": "08a653940a91d865a877b61c05b5a00f017e748944937dd44fbd2ebed67b6ab0",
+    "FenderREdge": "c99be42a5dd5b50a068817cb42a74e42a6276a8175a0601adba7181af809aca4",
+    "ThroatL": "ff183806a55bf56162370fc1d0f58355ce2dbfbdafc3f7698af922ccbae2b8e0",
+    "ThroatR": "a0e4572be1ffcae79d7c1c8d66ad47866cf59a51a871b252cf4aff05f77cfde8"
+  },
+  "after": {
+    "FenderLEdge": "aa94c5b02b01f9edf7b699512536bc814b21f9f4e2b7b5796f3204e4f5024023",
+    "FenderREdge": "94b364ee68a7976c048b4bfd4aed44d223b5432d4ffd373ce7b811243f9c004b",
+    "ThroatL": "d983a12f0704d815e39678399ca11e2d41661d8ff2547f8eff3224ebf4800eb1",
+    "ThroatR": "b1850a73b71bc122c56061709e04756083b11973743b36a75afb820bb5ab3322"
+  }
+}

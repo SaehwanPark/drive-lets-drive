@@ -1,0 +1,69 @@
+{
+  "preview": "d736476a69eefcf6150fdf7e58c1933eea3dda31ca7496e6f897e7cabeab3ede",
+  "cars": [
+    {
+      "car": "ff_compact",
+      "phase": "71a",
+      "V": 10,
+      "S": 9,
+      "close": 4,
+      "tile": "ec3cef9b09d15c57122fc4f5e03954a5e0ff4c95069c76973662502eaeada47a"
+    },
+    {
+      "car": "ff_exec",
+      "phase": "71b",
+      "V": 10,
+      "S": 10,
+      "close": 3,
+      "tile": "62805571a45aae8694d1b673e0d39335e4623b4a24b6f7e1e7d32e9a18e99538"
+    },
+    {
+      "car": "fr_coupe",
+      "phase": "71c",
+      "V": 10,
+      "S": 9,
+      "close": 3,
+      "tile": "442db5e5035ca1214877bee6c33c72512a1c60c8a6d553013aeaf4c62c1cf129"
+    },
+    {
+      "car": "fr_grand",
+      "phase": "71c",
+      "V": 10,
+      "S": 9,
+      "close": 4,
+      "tile": "e5a58f6299e773a7d816bf26d0827c8d067959fc2739b1864f08cd75e6695371"
+    },
+    {
+      "car": "awd_hatch",
+      "phase": "71b",
+      "V": 10,
+      "S": 8,
+      "close": 3,
+      "tile": "adc0b7b0ffc401c4ecc6b5f6972a46f68687772937445b736169cd2ef0f401e2"
+    },
+    {
+      "car": "awd_rally",
+      "phase": "71d",
+      "V": 10,
+      "S": 9,
+      "close": 4,
+      "tile": "43274ca9727be91ba88044babc567d968f829b1e3f7e9f95e30a2f91f9446628"
+    },
+    {
+      "car": "rr_targa",
+      "phase": "71d",
+      "V": 10,
+      "S": 10,
+      "close": 3,
+      "tile": "41d67e636fdc6350bd44aad1c9b0ca0dbbeef5d847173f71eaa5f4cf4978e859"
+    },
+    {
+      "car": "rr_classic",
+      "phase": "71a",
+      "V": 10,
+      "S": 10,
+      "close": 3,
+      "tile": "4685d1a4e371020a47231c20c5b25e7ecb83a845a712b5a2fee1dedf269b5119"
+    }
+  ]
+}

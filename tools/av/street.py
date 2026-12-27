@@ -93,7 +93,24 @@ def hull(spec, p, m, stations, *, floor=0.137, bow=0.109, flare=0.021, swage=0.5
       assert edge > start + 0.002, (k, z, edge, start)
       skirt.append([panel(h, y, z) for y in steps(26, start, edge)])
     sheet('Wing' + k, skirt, m['coat'], p, flip=h < 0)
-    sheet('Shoulder' + k, [[deck(h, u, z) for u in steps(44)] for z in ordered], m['coat'], p, flip=h > 0)
+    if 'opening' in m:
+      # For an open roof carry the lip down into the tub. The belt line
+      # stays intact without running painted bonnet metal through a seat.
+      start, end, half = m['opening']
+      for tag, a, b, inside in [
+        ('Cowl', ends[0], start, 0),
+        ('Shoulder', start, end, half),
+        ('Shelf', end, ends[1], 0),
+      ]:
+        levels = [a] + [z for z in ordered if a < z < b] + [b]
+        grid = [[deck(h, u, z) for u in steps(44, inside / profile(z)[0], 1)] for z in levels]
+        sheet(tag + k, grid, m['coat'], p, flip=h > 0)
+        if inside:
+          rim = [row[0] for row in grid]
+          rail('SillSeal' + k, rim, 0.018, m['seal'], p)
+          sheet('InnerDoor' + k, [[(x, 0.221, z), (x, y, z)] for x, y, z in rim], m['seat'], p, flip=h > 0)
+    else:
+      sheet('Shoulder' + k, [[deck(h, u, z) for u in steps(44)] for z in ordered], m['coat'], p, flip=h > 0)
     for i, z in enumerate(ends):
       w, _, _, edge = profile(z)
       rows = []
@@ -197,11 +214,13 @@ def bumper(p, m, sign, length, width, wrap, sections):
   def at(direction, x, y, off):
     pocket = 0
     if sign > 0 and m.get('platePocket'):
-      pocket = .048 * min(1, max(0,(.27-abs(x))/.056)) * min(1,max(0,(.147-abs(y-.441))/.039))
+      pocket = (
+        0.048 * min(1, max(0, (0.27 - abs(x)) / 0.056)) * min(1, max(0, (0.147 - abs(y - 0.441)) / 0.039))
+      )
     side = abs(x)
     if sign > 0 and m.get('shelf'):
       # Nearly planar section behind the plate, blended into the corners.
-      shoulder = .291 if m['shelf']=='curve' else .364
+      shoulder = 0.291 if m['shelf'] == 'curve' else 0.364
       side = width * max(0, side - shoulder) / (width - shoulder)
     return x, y, sign * (length - profile(y)[0] - wrap * (side / width) ** 4 - pocket + off)
 
@@ -409,3 +428,39 @@ def turnback(p, m, h, k, at, panel, start, ending, corner, low, high, amber):
   sheet(
     'Tab' + k, [[path(y, 1, r) for r in [-0.027, 0]] for y in steps(8, low, high)], m['seal'], p, flip=h > 0
   )
+
+
+def overhang(spec, p, wide):
+  """Blend the exposed skin to the physical end planes and roof datum.
+  The camera, running gear, wells, driver and cabin are separate objects.
+  """
+  import bpy
+
+  bpy.context.view_layer.update()
+  shell = [
+    (o.data, p.matrix_world.inverted() @ o.matrix_world) for o in p.children_recursive if o.type == 'MESH'
+  ]
+  limits = [o @ v.co for data, o in shell for v in data.vertices]
+  nose = max(q.y for q in limits)
+  back = max(-q.y for q in limits)
+  roof = max(q.z for q in limits)
+  length = spec['halfLength']
+
+  def tuck(q, a, b, reach):
+    t = max(0, (q - a + reach) / reach)
+    return q + (b - a) * t * t * (3 - 2 * t)
+
+  reach = 0.414 if wide else 0.176
+  for data, transform in shell:
+    inv = transform.inverted()
+    for v in data.vertices:
+      q = transform @ v.co
+      if q.y > nose - reach:
+        q.y = tuck(q.y, nose, length, reach)
+      elif q.y < reach - back:
+        q.y = -tuck(-q.y, back, length, reach)
+      elif q.z < roof - 0.306:
+        continue
+      q.z = tuck(q.z, roof, spec['height'], 0.306 if wide else 0.121)
+      v.co = inv @ q
+    data.update()

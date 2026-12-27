@@ -18,6 +18,8 @@ def cabin(spec, body, m, panel, revision=None, spokes=(0.09, pi - 0.09, pi * 1.5
     stitch=material('Thread', 0x7B7374, 0.67),
     display=material('Digits', 0x6DA4A7, 0.33, 0, 0x3D777B),
   )
+  if m.get('upholstery'):
+    m['cloth'] = m['fabric'] = m['seat'] = m['upholstery']
   trim = mount('InnerTrim', parent=group) if revision else group
   for i, s in enumerate([-1, 1]):
     tag = str(i)
@@ -89,7 +91,7 @@ def cabin(spec, body, m, panel, revision=None, spokes=(0.09, pi - 0.09, pi * 1.5
     )
   if spec['id'] == 'nsx':
     block('Lining', (center, 0.15, 0.038), (half * 1.49, 0.013, 0.579), m['liner'], trim, 0.005)
-  else:
+  elif spec['id'] != 'rr_targa':
     block('Lining', (center, 0.185, 0.18), (half * 1.62, 0.071, 0.921), m['liner'], trim, 0.021)
   block('Tunnel', (center, -0.758, -0.22), (0.284, 0.205, 1.085), m['seat'], group, 0.037)
   rail('Shifter', [(center, -0.67, -0.28), (center, -0.56, -0.305)], 0.011, m['rim'], group)

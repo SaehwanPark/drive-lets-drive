@@ -118,7 +118,7 @@ def save(root, src, car, winner):
     if origin.exists():
       for f in ('verdict.json', 'private/register.json', 'private/locked.json', 'ratings.json.gz'):
         take(Path(folder) / 'blind' / f)
-  for name in ('five','trio','faults','hold1/blind','hold2/blind'):
+  for name in ('five','trio','faults','hold1/blind','hold2/blind','hold3/blind'):
     if (src/name).is_dir():
       copytree(src/name,root/name,dirs_exist_ok=True)
   for name in ('metrology','projection','contacts','exposure','aero','contrast','pillars','canopy','lens','glass'):
@@ -128,6 +128,9 @@ def save(root, src, car, winner):
   copytree(src / 'valid/blind', root / 'blind', dirs_exist_ok=True)
   normalized=Model(Path('assets/normalized/av/cars') / (car + '.glb'), True)
   report = normalized.report
+  if car=='awd_rally' and winner=='split':
+    from shading import record
+    record(root,src,normalized,read)
   if car=='idr':
     record_electric(root,src,normalized,Model,read,take)
   if car=='evo':
@@ -206,10 +209,16 @@ def check(root):
   master = Path('assets/source/cars') / car
   assert sha(master / (car + '.blend')) == meta['master'] and contract == read(master / 'contract.json')
   standard=meta.get('setup')=='standard'
-  kind='shots.json.gz' if car in ('idr','evo') else 'fit.json'
+  refined=car=='awd_rally' and meta['chosen']=='split'
+  study=meta['packed']
+  kind='shots.json.gz' if refined or car in ('idr','evo') else 'fit.json'
   best = list(root.glob('*/' + meta['chosen'] + '/'+kind))
   assert len(best)==1
-  if car=='idr':
+  if refined:
+    from shading import check as repaired
+    fit,study=repaired(root,meta,read,Model(Path('assets/normalized/av/cars/awd_rally.glb'),True))
+    assert read(root/'surface/live/shots.json.gz')['source']==meta['packed']['sha256']
+  elif car=='idr':
     fit=check_electric(root,meta,read)
   elif car=='evo':
     fit=read(root/'fascia2/fillet/fit.json')
@@ -254,16 +263,24 @@ def check(root):
   if car in ('nsx','ae86'):
     check_popups(root, best[0].parent, car)
   base = read(root / 'final/live/shots.json.gz')
-  assert base['source'] == meta['packed']['sha256']
+  assert base['source'] == study['sha256']
   for path in root.glob('*/*/shots.json.gz'):
     data = read(path)
     if path.parent.name not in ('coupe', 'skycrest', 'trueno'):
       if data.get('form'):
-        assert standard and path.parent.parent.name != 'final' and 'side' in data['photos'] and ('back' in data['photos'] or 'turn' in data['photos'])
+        assert standard and path.parent.parent.name != 'final'
+        if path.parent.parent.name in ('surface','bead'):
+          assert car=='awd_rally' and set(data['photos'])=={'nose','turn'}
+        elif path.parent.parent.name == 'press':
+          assert set(data['photos']) == {'nose', 'back', 'brake'}
+        else:
+          assert 'side' in data['photos'] and ('back' in data['photos'] or 'turn' in data['photos'])
       elif data.get('cabinStudy') or path.parent.parent.name in ('sight','window','gauge'):
         assert data['trace'][:342]==base['trace'][:342] and len(data['trace'])==354
         if data.get('cabinStudy'):
           assert data['backend']=='WebGPU' and {v['label'] for v in data['rows']}=={'driver','steer'}
+        elif path.parent.parent.name == 'window' and car == 'rr_targa':
+          assert data['trace']==read(root/'window/lift/shots.json.gz')['trace']
         else:
           assert data['trace']==read(best[0].parent/'shots.json.gz')['trace']
       else:
@@ -332,7 +349,7 @@ def check(root):
   assert (
     not src['dev']
     and src['id'] == car
-    and src['model']['shell'] == meta['packed']
+    and src['model']['shell'] == study
     and len(src['cases']) == 10
   )
   shown = read(blind / 'show.json')

@@ -19,8 +19,10 @@ export class Installation {
     private readonly spec: MotorSpec,
     private readonly listener?: ListeningPosition,
   ) {
-    this.block = new Partition(ctx, output, spec.id === 'ff_exec');
-    this.tail = new Partition(ctx, output, spec.id === 'ff_exec');
+    const boot = spec.id === 'ff_exec';
+    const open = spec.id === 'rr_targa';
+    this.block = new Partition(ctx, output, boot, open);
+    this.tail = new Partition(ctx, output, boot, open);
     this.anchors = new EngineAnchors(spec);
     this.source = new StrokeEngine(ctx, this.block.input, spec, this.tail.input);
     void this.source.prepare();

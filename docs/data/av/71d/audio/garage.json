@@ -1,0 +1,120 @@
+{
+  "path": "docs/data/drive/61a/saves.json.gz",
+  "slot": 2,
+  "original": [
+    "ff_compact",
+    "rr_classic"
+  ],
+  "active": "rr_classic",
+  "license": "issued",
+  "budget": 17670,
+  "remaining": 9700,
+  "cars": [
+    {
+      "id": "ff_compact",
+      "owned": true,
+      "price": 0,
+      "cost": 615,
+      "parts": {
+        "suspension": 1,
+        "turbo": 2,
+        "tires": 1,
+        "brakes": 1
+      },
+      "model": "7b4c1c66c607750820a443fa6747f95fa1e8d704e2e55830c27e7e1f4f0cf482"
+    },
+    {
+      "id": "ff_exec",
+      "owned": false,
+      "price": 180,
+      "cost": 465,
+      "parts": {
+        "suspension": 1,
+        "turbo": 1,
+        "tires": 1,
+        "brakes": 1
+      },
+      "model": "df587bdce8b3d5d3cf546ec530063d57f420a9800c655dea355ad648f33a8778"
+    },
+    {
+      "id": "fr_coupe",
+      "owned": false,
+      "price": 320,
+      "cost": 465,
+      "parts": {
+        "suspension": 1,
+        "turbo": 1,
+        "tires": 1,
+        "brakes": 1
+      },
+      "model": "1b91ad5379b70bc212fc9823fbadbca04f320dde15b683dba41db45d76789431"
+    },
+    {
+      "id": "fr_grand",
+      "owned": false,
+      "price": 720,
+      "cost": 465,
+      "parts": {
+        "suspension": 1,
+        "turbo": 1,
+        "tires": 1,
+        "brakes": 1
+      },
+      "model": "b766cfb8fc6c851b8f8cb2394d5b0996b0c446dc5ed1e75b72a1283be52e324b"
+    },
+    {
+      "id": "awd_hatch",
+      "owned": false,
+      "price": 520,
+      "cost": 465,
+      "parts": {
+        "suspension": 1,
+        "turbo": 1,
+        "tires": 1,
+        "brakes": 1
+      },
+      "model": "925589a502b3ed59021bac1f783eafddd770d4576e89fb1d5b844d93e887a7bb"
+    },
+    {
+      "id": "awd_rally",
+      "owned": false,
+      "price": 980,
+      "cost": 465,
+      "parts": {
+        "suspension": 1,
+        "turbo": 1,
+        "tires": 1,
+        "brakes": 1
+      },
+      "model": "f2995c8b92bef670af4c8a9dc25df69cca77b5b06ac1a54338e262cc35d74ea0"
+    },
+    {
+      "id": "rr_targa",
+      "owned": false,
+      "price": 1380,
+      "cost": 465,
+      "parts": {
+        "suspension": 1,
+        "turbo": 1,
+        "tires": 1,
+        "brakes": 1
+      },
+      "model": "55ed784c5600c342d95de4d82df5eac72491e84d69077c9114640b0a6551936c"
+    },
+    {
+      "id": "rr_classic",
+      "owned": true,
+      "price": 1850,
+      "cost": 465,
+      "parts": {
+        "suspension": 1,
+        "turbo": 1,
+        "tires": 1,
+        "brakes": 1
+      },
+      "model": "2876b941ce25bd55fa99905d30ef47f33f52f2b89c1c60b822c7262e557b7c0c"
+    }
+  ],
+  "selected": "rr_classic",
+  "legacyKept": true
+}

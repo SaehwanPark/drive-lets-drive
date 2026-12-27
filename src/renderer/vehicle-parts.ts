@@ -164,26 +164,7 @@ export function parts(
       if (cabin) {
         film = vehicleFinish(vehicle, body);
         film.apply();
-        if (
-          light &&
-          (expected === 'fr_coupe' ||
-            expected === 'fr_grand' ||
-            expected === 'ff_exec' ||
-            expected === 'awd_hatch' ||
-            expected === 'ff_compact' ||
-            expected === 'rr_classic' ||
-            expected === 'r32' ||
-            expected === 'nsx' ||
-            expected === 'gc8' ||
-            expected === 'evo6' ||
-            expected === 'ae86' ||
-            expected === 'gt2' ||
-            expected === 'gt3' ||
-            expected === 'idr' ||
-            expected === 'one' ||
-            expected === 'evo')
-        )
-          optics = nightOptics(vehicle, body, light);
+        if (light) optics = nightOptics(vehicle, body, light);
       }
       animate();
     },

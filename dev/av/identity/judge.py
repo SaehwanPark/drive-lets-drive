@@ -22,7 +22,9 @@ RNG = SystemRandom()
 RELIEF = ('scoop','cells')
 DECK=('louver','arc')
 QUARTER=('spanfit','ends')
-FAST=('contour','transom','bevel','flare','pedestal','sill')
+STANCE=('axles','silhouette')
+TOP=STANCE+('skylight','footprint','railspan','header')
+FAST=TOP+('contour','transom','bevel','flare','pedestal','sill')
 APERTURE=('bulbs','bridge')+FAST
 OUTLINE=('datum','housing')+APERTURE
 ROAD=('scale','roof','mounts','belt')+DECK+QUARTER+OUTLINE
@@ -122,6 +124,8 @@ def method(spacing, line=False, horizon=False, calibrated=None):
           detector+=(HERE/'aperture.py').read_bytes()
           references+=(HERE/'details.json').read_bytes()
           if calibrated in FAST:detector+=(HERE/'fast.py').read_bytes()
+          if calibrated in TOP:detector+=(HERE/'top.py').read_bytes()
+          if calibrated in STANCE:detector+=(HERE/'stance.py').read_bytes()
       if calibrated in QUARTER:
         detector+=(HERE/'quarter.py').read_bytes()
       if calibrated in DECK:
@@ -175,6 +179,8 @@ def decide(images, spacing=False, line=False, horizon=False, calibrated=None):
         require(details.keys()==sizes.keys(),'rear details')
         refs=[row+[details[key]] for row,key in zip(refs,ids)]
         script='fast.py' if calibrated in FAST else 'aperture.py'
+        if calibrated in TOP:script='top.py'
+        if calibrated in STANCE:script='stance.py'
     program = [str(HERE / script), calibrated]
   source = list(images)
   RNG.shuffle(source)

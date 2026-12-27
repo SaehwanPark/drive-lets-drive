@@ -332,8 +332,8 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 - 가정 A — 구조물의 외곽선이 핵심이다.
 - 가정 B — 실내 음향과 유리의 깊이가 핵심이다.
-- [ ] 각각 V·S 통과. GC8·에보 VI·911과의 혼동을 대조한다. 8대 소유·구매·튜닝과 이전 차고 저장을 복원한다.
-- [ ] [독립 설계·구현](av-direction.md#ab), [두 작품과 실제 화면 비교](av-direction.md#visual), [동작과 복구](av-direction.md#checks)를 기록한다.
+- [x] 각각 V·S 통과. GC8·에보 VI·911과의 혼동을 대조한다. 8대 소유·구매·튜닝과 이전 차고 저장을 복원한다.
+- [x] [독립 설계·구현](av-direction.md#ab), [두 작품과 실제 화면 비교](av-direction.md#visual), [동작과 복구](av-direction.md#checks)를 기록한다.
 
 <a id="phase-72"></a>
 
