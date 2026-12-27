@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import type { isolate } from './isolate';
-const data = [];
+const data: Awaited<ReturnType<typeof isolate>>[] = [];
 await session('night-mix', async (open) => {
   for (const [id, leader] of combinations) {
     const page = await open();
