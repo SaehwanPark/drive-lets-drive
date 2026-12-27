@@ -1358,7 +1358,7 @@
     {
       "path": "public/circuits/cars.webp",
       "purpose": "Eight original street-car previews rendered from playable vehicle models with Three.js",
-      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/circuit/studio.ts",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/av/paddock/sheets.ts",
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": true,
@@ -1367,7 +1367,7 @@
     {
       "path": "public/circuits/legends.webp",
       "purpose": "Five original Legends previews rendered from the playable circuit meshes",
-      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/circuit/studio.ts",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/av/paddock/sheets.ts",
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": true,
@@ -1375,8 +1375,8 @@
     },
     {
       "path": "public/circuits/sports.webp",
-      "purpose": "Five original sports car previews rendered from playable meshes with pnpm run circuit:cars -- --sports",
-      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/circuit/studio.ts",
+      "purpose": "Five original sports car previews rendered from the playable vehicle assemblies",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/av/paddock/sheets.ts",
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": true,
