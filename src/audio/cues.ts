@@ -7,6 +7,23 @@ import type { SimEvent } from '../shared/types';
 export const CUE_VOICES = 5;
 export type Target = Readonly<{ x: number; z: number; section: string }>;
 
+// A rough attack that settles into a single falling pitch, centred between
+// the directional gate cues. No stereo panning or shared tone automation.
+function speedPenaltyBuffer(ctx: BaseAudioContext) {
+  const rate = ctx.sampleRate;
+  const buffer = ctx.createBuffer(1, Math.round(rate * 0.14), rate);
+  const samples = buffer.getChannelData(0);
+  const tau = 2 * Math.PI;
+  for (let i = 0; i < samples.length; i++) {
+    const t = i / rate;
+    const phase = tau * (780 * t + 28 * (1 - Math.exp(-38 * t)));
+    const rasp = 1.35 * Math.sin(tau * 187 * t) * Math.exp(-34 * t);
+    const edge = Math.min(1, t / 0.003, (0.14 - t) / 0.018);
+    samples[i] = 0.24 * edge * Math.exp(-18 * t) * Math.sin(phase + rasp);
+  }
+  return buffer;
+}
+
 /** A dedicated channel prevents a collision or a string of relay clicks from
  * cutting off a direction cue. Envelopes run on the audio clock. */
 class Tone {
@@ -45,12 +62,19 @@ export class Cues {
   private readonly fare;
   private readonly impact;
   private readonly relay;
+  private penaltyBuffer?: AudioBuffer;
+  private penalty: AudioBufferSourceNode | undefined;
   private blink = false;
   private nextImpact = 0;
   private nextClick = 0;
   quietUntil = 0;
 
-  constructor(ctx: BaseAudioContext, guidance: AudioNode, road: AudioNode, circuit = false) {
+  constructor(
+    ctx: BaseAudioContext,
+    private readonly guidance: AudioNode,
+    road: AudioNode,
+    circuit = false,
+  ) {
     const panner = ctx.createStereoPanner();
     panner.connect(guidance);
     this.pan = panner.pan;
@@ -83,6 +107,20 @@ export class Cues {
       this.nav.note(t + 0.3, 784, 0.35, 0.24);
     } else this.nav.note(t, 740, 0.34, 0.28);
     this.quietUntil = now + 0.52;
+  }
+
+  speedPenalty() {
+    const ctx = this.guidance.context;
+    const source = ctx.createBufferSource();
+    source.buffer = this.penaltyBuffer ??= speedPenaltyBuffer(ctx);
+    source.connect(this.guidance);
+    source.start();
+    this.penalty = source;
+  }
+
+  clearSpeedPenalty() {
+    this.penalty?.stop();
+    this.penalty = undefined;
   }
 
   // The next mark changes only on an accepted gate. In particular the
@@ -184,6 +222,7 @@ export class Cues {
   }
 
   silence(now: number) {
+    this.clearSpeedPenalty();
     this.panel.silence(now);
     this.nav?.cut(now);
     this.fare?.cut(now);

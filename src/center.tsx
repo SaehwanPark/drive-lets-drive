@@ -106,7 +106,10 @@ export async function openCenter(
     draw,
     keepBrakeOnPause: subject === 'free',
     exercise: subject === 'free' ? undefined : test,
-    step: (raw) => test.step(raw),
+    step: (raw) => {
+      test.step(raw);
+      if (!practice && test.lastSpeedPenaltyTick === sim.getSnapshot().tick) session.speedPenalty();
+    },
     blocked: () => intro || !!test.fault || test.done,
     restart: () => {
       intro = false;

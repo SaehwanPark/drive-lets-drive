@@ -22,6 +22,7 @@ export function grade(score: number) {
 }
 export type Fault = 'slow' | 'brake' | 'miss' | 'crash' | 'fast' | 'stop' | 'score';
 export type CenterSubject = Section | 'all' | 'free';
+export const SPEED_PENALTY = 6;
 
 export class SkillsTest {
   index = 0;
@@ -31,6 +32,7 @@ export class SkillsTest {
   done = false;
   elapsed = 0;
   acceleration = 0;
+  lastSpeedPenaltyTick = -Infinity;
   braking = 0;
   topSpeed = 0;
   private brakeStart = 0;
@@ -94,6 +96,7 @@ export class SkillsTest {
     this.elapsed = reset ? 0 : this.checkpointTime;
     this.topSpeed = reset ? 0 : this.checkpointSpeed;
     this.startTime = -1;
+    this.lastSpeedPenaltyTick = -Infinity;
     if (reset) this.acceleration = 0;
     if (reset || section === 'brake') this.braking = 0;
     this.brakeStart =
@@ -154,7 +157,10 @@ export class SkillsTest {
       this.score -= 2;
     }
     if (v.speedKmh > this.limit + 2) {
-      if (++this.overspeed === 60) this.score -= 6;
+      if (++this.overspeed === 60) {
+        this.score -= SPEED_PENALTY;
+        this.lastSpeedPenaltyTick = v.tick;
+      }
       if (this.overspeed >= 120 && v.speedKmh > this.limit + 15) {
         this.fault = 'fast';
         return;

@@ -48,6 +48,20 @@
   color: var(--accent);
   white-space: nowrap;
 }
+.dc-launch {
+  min-width: min(16em, 32vw);
+}
+.dc-penalty:empty {
+  position: absolute;
+}
+.dc-penalty:not(:empty) {
+  padding: 0.45em 0.7em;
+  border-radius: 0.45em;
+  background: #ff9a8c;
+  color: var(--ink);
+  font-weight: 900;
+  white-space: nowrap;
+}
 .dc small {
   display: block;
   color: var(--mint);

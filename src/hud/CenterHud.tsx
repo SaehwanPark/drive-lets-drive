@@ -4,11 +4,11 @@ import { TireStatus } from './TireStatus';
 import { ExamNotice } from './ExamNotice';
 import type { SchoolActions } from '../driving-school';
 import type { SaveIssue } from '../shared/phase2-types';
-import { grade, type SkillsTest, type Fault } from '../core/skills-test';
+import { grade, SPEED_PENALTY, type SkillsTest, type Fault } from '../core/skills-test';
 import { sections, type Section, type PracticeSurface } from '../data/skills-course';
 import type { DriverSettings } from '../shared/driver-settings';
 import { DRIVING_MODE_ORDER, VEHICLE_PRESETS, type VehicleId } from '../shared/presets';
-import type { VehicleSnapshot } from '../shared/types';
+import { FIXED_DT, type VehicleSnapshot } from '../shared/types';
 import { yawFromQuat } from '../shared/math';
 import './center.css';
 
@@ -106,11 +106,24 @@ export function CenterHud({
     dz = v.position.z - target.z;
   const angle = yawFromQuat(v.rotation) - Math.atan2(dx, dz);
   const modal = intro || paused || test.fault || test.done;
-  const instruction = free
+  const overLimit = !free && v.speedKmh > test.limit;
+  const launch = !practice && test.section === 'launch';
+  const reached = launch && test.acceleration > 0;
+  const title = reached ? '· ' + t('50 km/h 달성', '50 km/h reached') : section[en];
+  const showPenalty = !practice && !modal && (v.tick - test.lastSpeedPenaltyTick) * FIXED_DT < 1.5;
+  let instruction = free
     ? t('자유롭게 주행하세요', 'Explore the circuit')
     : test.aligning
       ? t('자동 정차 중', 'Stopping automatically')
       : section[2 + en];
+  if (reached) {
+    const limit = test.limit + ' km/h';
+    instruction = overLimit
+      ? t(`제한 초과 · ${limit} 이하로 감속하세요`, `Over limit · Slow to ${limit} or less`)
+      : v.speedKmh < 50
+        ? t(`첫 관문을 통과하세요 · 제한 ${limit}`, `Pass the first gate · Limit ${limit}`)
+        : t(`속도를 유지하세요 · 제한 ${limit}`, `Hold your speed · Limit ${limit}`);
+  }
   const metrics = (
     <div class="dc-stats">
       <span>
@@ -130,16 +143,25 @@ export function CenterHud({
       <header>
         <div class="dc-card dc-guide">
           {!free && <strong style={{ transform: 'rotate(' + angle + 'rad)' }}>↑</strong>}
-          <div>
+          <div class={launch ? 'dc-launch' : undefined}>
             <small>
               {name} ·{' '}
               {free
                 ? VEHICLE_PRESETS[v.presetId].name
-                : sections.indexOf(test.section) + 1 + ' / 7  ' + section[en]}
+                : sections.indexOf(test.section) + 1 + ' / 7  ' + title}
             </small>
-            <div>{instruction}</div>
+            <div aria-live={practice ? undefined : 'polite'}>{instruction}</div>
           </div>
           {!free && <b>{Math.round(Math.hypot(dx, dz))} m</b>}
+          {!practice && (
+            <span class="dc-penalty" role="status">
+              {showPenalty && (
+                <b key={test.lastSpeedPenaltyTick}>
+                  {t('과속', 'Speeding')} −{SPEED_PENALTY}
+                </b>
+              )}
+            </span>
+          )}
         </div>
         <div class="dc-actions">
           <button onClick={retry}>{t('재시작', 'Retry')} · R</button>
@@ -164,12 +186,7 @@ export function CenterHud({
             frontWheelRad={v.wheels[0].steerAngleRad}
           />
         )}
-        <DriveMeter
-          kind="dc-speed"
-          source={v}
-          language={settings.language}
-          warning={!free && v.speedKmh > test.limit}
-        >
+        <DriveMeter kind="dc-speed" source={v} language={settings.language} warning={overLimit}>
           <div class="dc-tires">
             <TireStatus cue={v.tireCue} language={settings.language} />
           </div>
@@ -185,6 +202,7 @@ export function CenterHud({
           </small>
           {!free && (
             <span>
+              {!practice && !reached && overLimit && t('감속하세요 · ', 'Slow down · ')}
               {t('제한', 'Limit')} {test.limit}
             </span>
           )}

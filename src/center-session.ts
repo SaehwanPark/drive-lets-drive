@@ -248,6 +248,10 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   return {
     restart,
     alongside: (side: Alongside) => audio.alongside(side),
+    speedPenalty() {
+      audio.speedPenalty();
+      lastHUD = -Infinity;
+    },
     handoff() {
       audio.feedback('handoff');
       lastHUD = -Infinity; // Draw GO on the frame that transfers control.
