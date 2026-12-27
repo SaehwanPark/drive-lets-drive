@@ -88,6 +88,8 @@ function paintFilm(noise: THREE.DataTexture, reflective: boolean) {
   // opaque, with dark embedded flecks rather than cutout alpha.
   const film = reflective ? coat.mul(0.342).add(0.675) : coat.mul(0.528).add(0.452);
   mat.colorNode = color.mul(film).mul(grain.b.mul(0.112).add(0.94));
+  if (mat instanceof MeshStandardNodeMaterial)
+    mat.roughnessNode = coat.mul(-0.29).add(0.9).add(fray.mul(0.06));
   return mat;
 }
 

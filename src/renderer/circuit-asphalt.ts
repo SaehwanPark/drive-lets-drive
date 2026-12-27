@@ -1,4 +1,5 @@
 import { Matrix4, Vector3, type Quaternion } from 'three';
+import { paving } from './surface-light';
 import * as THREE from 'three';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import {
@@ -175,7 +176,11 @@ export function trackFinish(track: Track, resources: Disposable[]) {
   const verge = mix(cutGrass.mul(clippings.add(0.89)), blockColor, apron);
   mat.colorNode = mix(paved, verge, fade);
   mat.roughnessNode = mix(
-    float(0.83).add(fleck.mul(0.22)).sub(polish.mul(0.374)).sub(stripes.mul(0.11)),
+    paving(
+      float(0.83).add(fleck.mul(0.22)).sub(polish.mul(0.374)).sub(stripes.mul(0.11)),
+      polish.max(stripes),
+      fleck,
+    ),
     mix(0.964, 0.676, apron),
     fade,
   );

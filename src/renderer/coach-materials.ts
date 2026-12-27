@@ -1,18 +1,7 @@
 import * as T from 'three';
 import { MeshStandardNodeMaterial, MeshPhysicalNodeMaterial, type Node } from 'three/webgpu';
-import {
-  dot,
-  materialColor,
-  max,
-  mix,
-  normalView,
-  output,
-  positionViewDirection,
-  smoothstep,
-  uniform,
-  vec3,
-  vec4,
-} from 'three/tsl';
+import { materialColor, max, mix, output, smoothstep, uniform, vec3, vec4 } from 'three/tsl';
+import { bounce, shell, stopLight } from './surface-light';
 import type { BuiltVehicleMeshes } from './vehicle-rig';
 
 // Author separate diffuse floors for adjacent trim pieces and low spill
@@ -57,10 +46,10 @@ function paint(base: Node<'vec4'>) {
   const color = shoulder(base);
   const peak = max(max(color.r, color.g), color.b);
   const tint = materialColor.rgb.sqrt().mul(0.56).add(0.06);
-  return vec4(mix(color, tint, smoothstep(0.45, 1.1, peak).mul(0.55)), base.a);
+  return vec4(shell(mix(color, tint, smoothstep(0.45, 1.1, peak).mul(0.55)), false), base.a);
 }
 
-function trim(source: T.MeshStandardMaterial) {
+function trim(source: T.MeshStandardMaterial, interior?: Node<'float'>) {
   const cover = new MeshStandardNodeMaterial({
     color: source.color,
     emissive: source.emissive,
@@ -75,7 +64,10 @@ function trim(source: T.MeshStandardMaterial) {
     source.name === 'LensShell'
       ? vec3(0.35, 0.021, 0.041)
       : materialColor.rgb.sqrt().mul(0.42).add(0.028);
-  cover.outputNode = vec4(shoulder(output).mul(shade), output.a);
+  cover.outputNode = vec4(
+    interior ? bounce(shoulder(output), interior) : shoulder(output).mul(shade),
+    output.a,
+  );
   return cover;
 }
 
@@ -101,6 +93,8 @@ export function vehicleFinish(v: BuiltVehicleMeshes, body: T.Object3D) {
   const emissive = stop.emissive.clone(),
     metal = stop.metalness;
   const caps = new Map<T.MeshStandardMaterial, MeshStandardNodeMaterial>();
+  const night = uniform(0);
+  const inside = new Map<T.MeshStandardMaterial, MeshStandardNodeMaterial>();
   const originals = new Map<T.Mesh, T.MeshStandardMaterial>();
   const shaders = new Map<MeshStandardNodeMaterial, Node | null>();
   const power = uniform(0),
@@ -128,12 +122,10 @@ export function vehicleFinish(v: BuiltVehicleMeshes, body: T.Object3D) {
       replace(coat, paint((coat.outputNode ?? output) as Node<'vec4'>));
     if (glass instanceof MeshPhysicalNodeMaterial) {
       const base = (glass.outputNode ?? output) as Node<'vec4'>;
-      replace(glass, vec4(shoulder(base), base.a));
+      replace(glass, vec4(shell(shoulder(base), true), base.a));
     }
     if (stop instanceof MeshStandardNodeMaterial) {
-      const factor = dot(normalView, positionViewDirection).abs().mul(0.27).add(0.73);
-      const lens = shoulder(output).mul(vec3(0.22, 0.042, 0.045));
-      replace(stop, vec4(lens.add(vec3(0.95, 0.016, 0.021).mul(power).mul(factor)), output.a));
+      replace(stop, vec4(stopLight(shoulder(output), power), output.a));
     }
     if (signal instanceof MeshStandardNodeMaterial) {
       const peak = max(output.r, max(output.g, output.b));
@@ -144,9 +136,36 @@ export function vehicleFinish(v: BuiltVehicleMeshes, body: T.Object3D) {
       const shade = materialColor.rgb.sqrt().mul(0.42).add(0.028);
       replace(reverse, vec4(shoulder(output).mul(shade), output.a));
     }
+    // Inner trim starts hidden and is moved into the driver's view later.
+    // Keep its finish independent of shared exterior source materials.
+    const upholstery = new Set<T.Object3D>();
+    body.getObjectByName('Cabin')?.traverse((obj) => upholstery.add(obj));
+    if (nodes)
+      for (const mesh of upholstery) {
+        if (!(mesh instanceof T.Mesh) || !(mesh.material instanceof T.MeshStandardMaterial))
+          continue;
+        const mat = mesh.material;
+        if (
+          ![
+            'Leather',
+            'Suede',
+            'Satin',
+            'Felt',
+            'Weave',
+            'Rubber',
+            'BlackChrome',
+            'Thread',
+          ].includes(mat.name)
+        )
+          continue;
+        if (!inside.has(mat)) inside.set(mat, trim(mat, night));
+        originals.set(mesh, mat);
+        mesh.material = inside.get(mat)!;
+      }
     for (const group of [body, ...v.wheelPivots]) {
       group.traverseVisible((mesh) => {
         if (!(mesh instanceof T.Mesh) || !(mesh.material instanceof T.MeshStandardMaterial)) return;
+        if (upholstery.has(mesh)) return;
         const mat = mesh.material;
         const recipe = materials[mat.name];
         if (recipe) {
@@ -173,6 +192,9 @@ export function vehicleFinish(v: BuiltVehicleMeshes, body: T.Object3D) {
   }
   return {
     apply,
+    illuminate(glow: number) {
+      night.value = glow;
+    },
     update() {
       power.value = stop.emissiveIntensity;
       amber.value = signal.emissiveIntensity;
@@ -180,6 +202,7 @@ export function vehicleFinish(v: BuiltVehicleMeshes, body: T.Object3D) {
     dispose() {
       for (const [mesh, material] of originals) mesh.material = material;
       for (const material of caps.values()) material.dispose();
+      for (const material of inside.values()) material.dispose();
       for (const [mat, node] of shaders) {
         mat.outputNode = node;
         mat.needsUpdate = true;
