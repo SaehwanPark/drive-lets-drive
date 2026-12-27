@@ -1,4 +1,6 @@
 import { Matrix4, Vector3, type Quaternion } from 'three';
+import { concreteMix } from './karussell';
+import { slabFrequency } from '../shared/circuit/slabs';
 import { grating } from './gp-grating';
 import { repairs } from './gp-repairs';
 import { paving } from './surface-light';
@@ -103,15 +105,16 @@ export function trackFinish(track: Track, resources: Disposable[]) {
   const road = asphalt.mul(deposit.mul(0.39).add(0.805)).mul(aggregate).mul(repair.oneMinus());
   // Expansion joints, aggregate chips and trowel marks cross the bank. Use
   // the sound pulse spacing in metres, closing exactly on the timing line.
-  const joint = fract(s.mul(cycles(2.25)).add(stone.g.mul(0.014)))
+  const joint = fract(s.mul(slabFrequency(track.length)).add(stone.g.mul(0.014)))
     .sub(0.5)
     .abs();
-  const pixel = fwidth(s).mul(cycles(2.25)).max(0.002);
+  const pixel = fwidth(s).mul(slabFrequency(track.length)).max(0.002);
   const radius = pixel.mul(0.5);
   const slit = joint.add(radius).min(0.009).sub(joint.sub(radius).max(-0.009)).max(0);
   const gap = mix(slit.div(pixel), float(0.018), smoothstep(0.46, 1, pixel));
   const spall = smoothstep(0.006, 0.082, joint).oneMinus().mul(stone.g);
-  const slab = vec3(0.365, 0.333, 0.272)
+  const poured = track.id === 'north' ? concreteMix(track, resources) : vec3(0.365, 0.333, 0.272);
+  const slab = poured
     .mul(aggregate)
     .mul(gap.mul(0.78).add(spall.mul(0.41)).oneMinus())
     .mul(rake.r.mul(0.162).add(0.919));

@@ -1,3 +1,4 @@
+import type { Venue } from './venue-kit';
 import type { Bend } from './haruna-kit';
 import { harunaRoadside } from './haruna-roadside';
 import { opaqueCoverage } from './foliage';
@@ -47,11 +48,13 @@ export function landscape(
   skyline?: CircuitReflection,
   corner: 0 | 2 = 0,
   bend?: Bend,
+  venue?: Venue,
 ) {
   const field = relief(track, bend?.landform);
   const stands = grove(track, field);
   const maps = foliageMaps();
   resources.push(...Object.values(maps));
+  venue?.landscape?.(track, field, stands, scene, resources, maps);
   const works = bend?.installBend(bend.pieces, track, field, stands, scene, resources, maps);
   if (track.id === 'haruna') {
     const ridge = bend?.landscape;

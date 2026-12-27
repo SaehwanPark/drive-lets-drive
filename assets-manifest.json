@@ -2131,6 +2131,51 @@
       "lazy": true
     },
     {
+      "path": "src/renderer/karussell.ts",
+      "purpose": "Original scored concrete, aggregate flecks, spalls and patch marks across the bank.",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/eifel.ts",
+      "purpose": "Placement of the two courses’ timber and steel edging, low herbs and sculpted tree canopies.",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "assets/source/venues/ring.blend",
+      "purpose": "Original Eifel trackside kit with catch-wire braces, timberwork, a marshal post and layered conifer and orchard crowns.",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "assets/source/venues/ring.json",
+      "purpose": "Eifel kit scene units, module list and triangle counts.",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural data)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/venues/ring.glb",
+      "purpose": "Packed Eifel kit for the banked northern corner and the reconstructed southern valley.",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/venues",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "src/renderer/gp-straight.ts",
       "purpose": "Pit frontage, spectator grouping and fence stations",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",

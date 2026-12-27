@@ -3,5 +3,10 @@
     "path": "av/venues/gp.glb",
     "bytes": 143120,
     "sha256": "339459a278b3dd3680c09e84fba3c4d015a3b0979529a07eff4b4dda1118ce80"
+  },
+  "ring": {
+    "path": "av/venues/ring.glb",
+    "bytes": 243524,
+    "sha256": "25e5ef83e14cd50e59fb755ea1eb1ec2a8ed85a7e0f19584433d3612f6a3c1f5"
   }
 }

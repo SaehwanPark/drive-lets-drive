@@ -1,0 +1,16 @@
+{
+  "axes": "Metres: +X driver right, +Y up, +Z forward. Origins on road centre or foot of prop.",
+  "components": {
+    "Bole": 324,
+    "Cap": 146,
+    "Fringe": 178,
+    "Leaf": 374,
+    "Needle": 564,
+    "Rib": 1254,
+    "Shelter": 1794,
+    "Stay": 108,
+    "Truss": 576
+  },
+  "course": "ring",
+  "study": "witness"
+}

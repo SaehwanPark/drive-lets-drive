@@ -1,10 +1,21 @@
 import * as THREE from 'three';
 import { readMedia } from '../shared/vehicle-media';
 import { decodeModel, releaseModel } from './vehicle-decoder';
+import type { relief } from './circuit-relief';
+import type { grove } from './circuit-grove';
+import type { foliageMaps } from './circuit-leaves';
 import type { Track } from '../shared/circuit/track';
 import type { Disposable } from './mesh-batch';
 
 export interface Venue {
+  landscape?(
+    track: Track,
+    field: ReturnType<typeof relief>,
+    stands: ReturnType<typeof grove>,
+    scene: THREE.Scene,
+    resources: Disposable[],
+    maps: ReturnType<typeof foliageMaps>,
+  ): void;
   install(track: Track, scene: THREE.Scene, resources: Disposable[]): void;
   dispose(): void;
 }

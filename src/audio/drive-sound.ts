@@ -1,3 +1,5 @@
+import { SlabJoints } from './slab-joints';
+import type { Track } from '../shared/circuit/track';
 import { ContactSound } from './contact-sound';
 import { ElectricPosition } from './motor/electric-position';
 import { motorSpec } from './motor/spec';
@@ -91,6 +93,7 @@ export class DriveSound {
   readonly contact;
   private readonly scrub;
   private readonly skid;
+  private readonly joints?: SlabJoints;
   private readonly rumble;
   private readonly pan;
   private phase = 0;
@@ -103,6 +106,7 @@ export class DriveSound {
     model?: Legend,
     spec?: MountainSpec,
     private street?: VehicleId,
+    track?: Track,
   ) {
     if (model || spec) this.street = undefined;
     const motor = motorSpec(model, spec, this.street);
@@ -141,8 +145,10 @@ export class DriveSound {
     this.pan = ctx.createStereoPanner();
     this.pan.connect(road);
     this.rumble = roadBand(ctx, rolling, this.pan, 1.31);
+    if (track?.id === 'north') this.joints = new SlabJoints(ctx, rolling, road, track);
   }
   silence(now: number) {
+    this.joints?.silence(now);
     this.contact.silence(now);
     this.rumble.level.setTargetAtTime(0, now, 0.005);
     this.scrub.level.setTargetAtTime(0, now, 0.005);
@@ -223,10 +229,13 @@ export class DriveSound {
     this.time = v.simTimeSec;
     if (elapsed < 0 || elapsed > 0.25) this.phase = 0;
     else this.phase = (this.phase + elapsed * v.speedMs) % 900;
+    this.joints?.update(v, now, back);
     const pulse = kerb
       ? 0.8 + 0.36 * Math.cos((this.phase * tau) / 1.55)
       : concrete
-        ? 0.7 + 0.46 * Math.max(0, Math.cos((this.phase * tau) / 2.25)) ** 4
+        ? this.joints
+          ? 0.62
+          : 0.7 + 0.46 * Math.max(0, Math.cos((this.phase * tau) / 2.25)) ** 4
         : 1;
     const base = kerb ? 145 : grass ? 463 : concrete ? 78 : tag === 'trolley_rail' ? 261 : 96;
     this.rumble.frequency.setTargetAtTime(

@@ -279,7 +279,17 @@ export function buildWhiteboxScene(
     track?.id === 'haruna' && track.direction === 'reverse' ? reverseRoute(track) : track;
   const forest =
     country && country.id !== 'lab'
-      ? landscape(country, scene, disposables, batches!, useNodes, skyline, groundCorner, bend)
+      ? landscape(
+          country,
+          scene,
+          disposables,
+          batches!,
+          useNodes,
+          skyline,
+          groundCorner,
+          bend,
+          venue,
+        )
       : undefined;
   const clearance = new ChaseClearance(layout);
   if (track?.closed && track.id !== 'lab')
