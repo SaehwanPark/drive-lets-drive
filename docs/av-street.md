@@ -112,3 +112,11 @@
 - 첫 V는 세단 0/10, 해치 6/10이었다. [축거와 길이](data/av/71b/ff_exec/contrast)만으로는 세단의 차축 연장을 잘못 읽었다. [램프 외곽과 중앙등](data/av/71b/ff_exec/pillars)은 해치를 찾았지만 Civic도 Golf로 분류했다. [실차 WRX STI의 높은 날개와 꺾인 렌즈](https://www.carsguide.com.au/car-reviews/2014-subaru-wrx-sti-review-28605), Accord의 원형 반사경, 두 해치의 바깥 등 위치를 구분했다. [날개 틈과 발광부 비교](data/av/71b/awd_hatch/contrast)는 두 안 모두 일곱 오류와 Civic을 구분하고 GC8 측면을 모름으로 남겼다. 트림별 날개 유무에 덜 민감한 `--bulbs`로 고정했다. 추가 [참조](../dev/av/identity/details.json)는 사진 속 돌출 날개와 원형 등화 가설이며 불확실한 항목은 비웠다. 양쪽 실루엣·부품 가림 각 2/2다.
 - 첫 S는 세단 4/10·2/4, 해치 0/10·0/4였다. [흡기](data/av/71b/audio/ff_exec/intake.json)에서 터빈선과 상단 배음만으로는 부족했다. [실린더 부피와 차수 균형](data/av/71b/audio/ff_exec/pressure.json)은 틀린 세단 여덟 구간과 Civic 두 구간을 구분했다. 에너지 방식과 달리 기존 해치 저속을 세단으로 혼동하지 않은 `--valves`를 택했다. 수정한 해치를 같은 방법으로 읽으면 1/10·0/4로 Silvia와 섞였다. [과급 시작과 배기 맥동](data/av/71b/audio/awd_hatch/manifold.json)에서 실패 열세 구간 중 여덟 개와 열한 개를 각각 구분했다. 저속과 같은 회전수의 차이를 추가로 잡은 `--ports`를 해치에 썼다. 별도 Civic 가속 한 구간을 Silvia로 판단한 한계가 있다.
 - 두 채널 모두 실패한 자료를 개발용으로 전환하고 다음 판정에서 제외했다. 새 표본에 전동·연소 혼동은 없다. 사진과 차량 제원에 기반한 자동 검색은 모델별로 고정한 판독법의 결과다. 일반 인식률과 자유 응답, 실제 구매층 선호는 미측정이다. 다음 71C는 Silvia와 Supra의 측면·후면·배기, R32와의 식별을 다룬다.
+
+## 71C · Broad St Coupe와 Parkway GT
+
+1.103.0 `35700468`의 일반차 두 대가 출발점이다. 쿠페의 이전 시범 차체와 흡기 응답, GT의 이전 절차형 차체를 구분한다. R32와 NSX가 쓰는 같은 차대는 공여 관계다. 71B와 동일한 하나의 표준 환경에서 변경한 부분만 확인한다.
+
+- [1999년 Nissan 발표](https://global.nissannews.com/ja-JP/releases/release-9cd833c24c8642e8989dd682777da687-19990119-e_presskit?lang=en)와 [S15 Spec-R 사진](https://bringatrailer.com/listing/1999-nissan-silvia-spec-r-15/)에서 낮은 앞끝과 옆 유리, 안쪽으로 내려가는 뒤 조명, 둥근 송풍구와 작은 필러 계기를 대조한다. [b 패키지](https://gazoo.com/catalog/maker/NISSAN/SILVIA/199901/1501995/)의 뒤 스포일러는 선택품이다. 고정된 뒤 유리 와이퍼와 안개등을 살린다.
+- [Toyota의 1993년형 Supra RZ](https://global.toyota/en/download/41120952)와 [일본 출고 RZ 사진](https://toprankglobal.jp/stockdetail/117049/1993%20Toyota%20SUPRA)에서 옆 공기 통로와 도어, 감싸는 계기, 둥근 지붕에서 내려오는 뒤 유리, 아치형 윙과 좌우 네 등씩의 배열을 본다. 사진 속 교체된 소음기를 순정 음향 자료로 쓰지 않는다.
+- A는 렌즈 끝과 데크 높이에서, B는 캐빈 위치와 측면 굴곡에서 시작한다. 순서를 뒤집어 좁은 창의 판독, R32 원형 두 등·NSX 가로 띠와의 혼동, 운전자 시야를 본다. 소리는 같은 입력으로 앞쪽 단일 터보 직렬 4기통과 순차 과급 직렬 6기통의 응답·배기 공명을 비교한다. 차고·도심에서 모델과 음향의 소유권을 확인한다.
