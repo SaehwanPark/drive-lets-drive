@@ -7,7 +7,7 @@ export type Shaft = Readonly<
 
 // Angular orders, not cylinder samples. The low mesh tone comes through
 // the housing. The inverter carries a fixed clock with rotating sidebands.
-function rotor(ctx: BaseAudioContext, out: AudioNode, spectrum: number[]) {
+export function rotor(ctx: BaseAudioContext, out: AudioNode, spectrum: number[]) {
   const source = ctx.createOscillator();
   const gain = ctx.createGain();
   source.setPeriodicWave(
@@ -18,7 +18,13 @@ function rotor(ctx: BaseAudioContext, out: AudioNode, spectrum: number[]) {
   source.start();
   return { source, hz: source.frequency, level: gain.gain };
 }
-function air(ctx: BaseAudioContext, out: AudioNode, noise: AudioBuffer, phase: number, q: number) {
+export function air(
+  ctx: BaseAudioContext,
+  out: AudioNode | AudioParam,
+  noise: AudioBuffer,
+  phase: number,
+  q: number,
+) {
   const source = ctx.createBufferSource(),
     band = ctx.createBiquadFilter(),
     gain = ctx.createGain();
@@ -27,7 +33,9 @@ function air(ctx: BaseAudioContext, out: AudioNode, noise: AudioBuffer, phase: n
   band.type = 'bandpass';
   band.Q.value = q;
   gain.gain.value = 0;
-  source.connect(band).connect(gain).connect(out);
+  source.connect(band).connect(gain);
+  if ('setValueAtTime' in out) gain.connect(out);
+  else gain.connect(out);
   source.start(0, phase);
   return { source, hz: band.frequency, level: gain.gain };
 }

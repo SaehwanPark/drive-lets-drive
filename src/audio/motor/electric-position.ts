@@ -4,6 +4,7 @@ import type { VehicleSnapshot } from '../../shared/types';
 import type { NpcRenderBuffer } from '../../shared/phase2-types';
 import { EngineAnchors, type ListeningPosition } from './anchors';
 import { Partition } from './partition';
+import { RacePlus } from './one';
 import { Aperture } from './electric';
 
 // The two electrical machines face different acoustic openings. Panning,
@@ -12,7 +13,9 @@ export class ElectricPosition {
   private readonly front;
   private readonly rear;
   private readonly motor;
-  private readonly anchors = new EngineAnchors('idr');
+  private readonly anchors;
+  private readonly bay;
+  private readonly turbine;
   private audible = false;
 
   constructor(
@@ -20,32 +23,60 @@ export class ElectricPosition {
     output: AudioNode,
     noise: AudioBuffer,
     private readonly listener?: ListeningPosition,
+    private readonly model: 'idr' | 'one' = 'idr',
   ) {
     this.front = new Partition(ctx, output);
     this.rear = new Partition(ctx, output);
-    this.motor = new Aperture(ctx, this.front.input, this.rear.input, noise);
+    this.anchors = new EngineAnchors(model);
+    if (model === 'one') {
+      this.bay = new Partition(ctx, output);
+      this.turbine = new RacePlus(ctx, this.front.input, this.bay.input, this.rear.input, noise);
+    } else this.motor = new Aperture(ctx, this.front.input, this.rear.input, noise);
   }
 
   get voices() {
-    return this.motor.voices;
+    return this.motor?.voices ?? this.turbine!.voices;
   }
 
   private silence(now: number) {
     if (!this.audible) return;
     this.front.move(0, 0, 0, false, false, now);
+    this.bay?.move(0, 0, 0, false, false, now);
     this.rear.move(0, 0, 0, false, false, now);
     this.audible = false;
   }
   local(v: Readonly<VehicleSnapshot>, now: number, view: DriveView, back: boolean) {
     const e = v.track?.electric;
-    if (!e) return this.silence(now);
+    const h = v.track?.hybrid;
+    if (!e || (this.turbine && !h)) return this.silence(now);
     this.audible = true;
     const p = this.anchors;
-    p.locate(view, 'idr', back ? Math.PI : v.freelookYaw);
+    p.locate(view, this.model, back ? Math.PI : v.freelookYaw);
     const cabin = view === 'cockpit';
+    if (this.bay && this.turbine && h) {
+      this.front.move(p.x, p.z, cabin ? 1.76 : view === 'hood' ? 0.98 : 8.7, cabin, false, now);
+      this.bay.move(
+        p.x * 0.32 + p.endX * 0.68,
+        p.z * 0.32 + p.endZ * 0.68,
+        cabin ? 1.04 : view === 'hood' ? 2.24 : 6.95,
+        cabin,
+        false,
+        now,
+      );
+      this.rear.move(
+        p.endX,
+        p.endZ,
+        cabin ? 15.7 : view === 'hood' ? 3.12 : 5.49,
+        cabin,
+        true,
+        now,
+      );
+      this.turbine.update(h, e, v.engineRpm, v.track!.boost, Math.abs(v.speedMs), 1, now);
+      return;
+    }
     this.front.move(p.x, p.z, cabin ? 1.34 : view === 'hood' ? 0.93 : 8.6, cabin, false, now);
     this.rear.move(p.endX, p.endZ, cabin ? 1.11 : view === 'hood' ? 2.38 : 6.42, cabin, false, now);
-    this.motor.update(e, Math.abs(v.speedMs), 1, now);
+    this.motor?.update(e, Math.abs(v.speedMs), 1, now);
   }
 
   rival(
@@ -57,8 +88,11 @@ export class ElectricPosition {
     i: number,
     transmission = 1,
   ) {
-    const e = cars?.powertrains?.[i]?.track?.electric;
-    if (!cars || i >= cars.count || !e || transmission <= 0) return this.silence(now);
+    const unit = cars?.powertrains?.[i];
+    const e = unit?.track?.electric,
+      h = unit?.track?.hybrid;
+    if (!cars || i >= cars.count || !e || (this.turbine && !h) || transmission <= 0)
+      return this.silence(now);
     this.audible = true;
     const yaw = yawFromQuat(v.rotation),
       s = Math.sin(yaw),
@@ -83,11 +117,27 @@ export class ElectricPosition {
     const level = transmission * (cabin ? 1.85 : 2.96) * clamp((66 - Math.hypot(x, z)) / 22, 0, 1);
     this.front.move(p.x, p.z, level, false, false, now, true, cabin);
     this.rear.move(p.endX, p.endZ, level, false, false, now, true, cabin);
-    this.motor.update(e, Math.abs(speed), clamp(1 + closing / 343, 0.82, 1.23), now);
+    const ratio = clamp(1 + closing / 343, 0.82, 1.23);
+    this.motor?.update(e, Math.abs(speed), ratio, now);
+    if (h && this.turbine && this.bay) {
+      this.bay.move(
+        p.x * 0.32 + p.endX * 0.68,
+        p.z * 0.32 + p.endZ * 0.68,
+        level,
+        false,
+        false,
+        now,
+        true,
+        cabin,
+      );
+      this.turbine.update(h, e, unit.engineRpm, unit.track!.boost, Math.abs(speed), ratio, now);
+    }
   }
 
   dispose() {
-    this.motor.dispose();
+    this.motor?.dispose();
+    this.turbine?.dispose();
+    this.bay?.dispose();
     this.front.dispose();
     this.rear.dispose();
   }

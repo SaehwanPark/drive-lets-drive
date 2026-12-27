@@ -118,9 +118,11 @@ try {
     );
     const rows = [];
     if (seat || stage === 'window') await game.evaluate((g) => g.drive(342));
-    for (const label of seat || stage === 'window'
-      ? ['driver', 'steer']
-      : ['launch', 'grid', 'road', 'driver', 'wide', 'stop', 'hood', 'cockpit', 'steer']) {
+    const labels: string[] =
+      seat || stage === 'window'
+        ? ['driver', 'steer']
+        : ['launch', 'grid', 'road', 'driver', 'wide', 'stop', 'hood', 'cockpit', 'steer'];
+    for (const label of labels) {
       const data = await game.evaluate((g, x) => g.shot(x), label);
       const bytes = await page.screenshot({ path: join(dst, label + '.jpg'), quality: 96 });
       photos[label] = hash(bytes);

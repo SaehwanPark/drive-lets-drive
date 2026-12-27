@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { randomInt } from 'node:crypto';
 import fixtures from './fixtures.json';
 import type { stand, Variation } from './bench';
+import type { stand as hybridStand } from '../hybrid/ear';
 import type { stand as electricStand } from '../electric/ear';
 
 import { isCar, type CarId } from '../../../src/shared/fleet';
@@ -31,11 +32,18 @@ await session(
   'timbre',
   async (open) => {
     const page = await open();
-    if (selection === 'idr') {
-      const rig = await page.evaluateHandle(
-        async (path): ReturnType<typeof electricStand> => (await import(path)).stand(),
-        '/dev/av/electric/ear.ts',
-      );
+    if (selection === 'idr' || selection === 'one' || selection === 'evo') {
+      const rig =
+        selection !== 'idr'
+          ? await page.evaluateHandle(
+              async ({ path, model }): ReturnType<typeof hybridStand> =>
+                (await import(path)).stand(model),
+              { path: '/dev/av/hybrid/ear.ts', model: selection },
+            )
+          : await page.evaluateHandle(
+              async (path): ReturnType<typeof electricStand> => (await import(path)).stand(),
+              '/dev/av/electric/ear.ts',
+            );
       for (const [k, variation] of cases.entries())
         for (const id of ids) {
           const raw = await rig.evaluate((b, v) => b.play(v.k, v.variation, v.pitch), {
