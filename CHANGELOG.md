@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.104.0] - 2026-12-27
+
+- Give Broad St Coupe and Parkway GT distinct two-door cabins, lamps, wheel arches, exhaust pulses and turbo response. Carry the selected car from the garage into the next city shift.
+
 ## [1.103.0] - 2026-12-27
 
 - Give the Center City Sedan and Schuylkill AWD distinct four-door bodies, cabins, engine notes and shift sounds.

@@ -120,3 +120,38 @@
 - [1999년 Nissan 발표](https://global.nissannews.com/ja-JP/releases/release-9cd833c24c8642e8989dd682777da687-19990119-e_presskit?lang=en)와 [S15 Spec-R 사진](https://bringatrailer.com/listing/1999-nissan-silvia-spec-r-15/)에서 낮은 앞끝과 옆 유리, 안쪽으로 내려가는 뒤 조명, 둥근 송풍구와 작은 필러 계기를 대조한다. [b 패키지](https://gazoo.com/catalog/maker/NISSAN/SILVIA/199901/1501995/)의 뒤 스포일러는 선택품이다. 고정된 뒤 유리 와이퍼와 안개등을 살린다.
 - [Toyota의 1993년형 Supra RZ](https://global.toyota/en/download/41120952)와 [일본 출고 RZ 사진](https://toprankglobal.jp/stockdetail/117049/1993%20Toyota%20SUPRA)에서 옆 공기 통로와 도어, 감싸는 계기, 둥근 지붕에서 내려오는 뒤 유리, 아치형 윙과 좌우 네 등씩의 배열을 본다. 사진 속 교체된 소음기를 순정 음향 자료로 쓰지 않는다.
 - A는 렌즈 끝과 데크 높이에서, B는 캐빈 위치와 측면 굴곡에서 시작한다. 순서를 뒤집어 좁은 창의 판독, R32 원형 두 등·NSX 가로 띠와의 혼동, 운전자 시야를 본다. 소리는 같은 입력으로 앞쪽 단일 터보 직렬 4기통과 순차 과급 직렬 6기통의 응답·배기 공명을 비교한다. 차고·도심에서 모델과 음향의 소유권을 확인한다.
+
+### 71C · 1.104.0의 유리와 뒤 조명
+
+첫 표는 익명 비교판에서 채택한 칸을 위에서부터 적었다. 역순에서 같은 차를 다시 골랐다. 오른쪽 운전대인 일본 시장 참조와 게임의 왼쪽 운전석, 표에 명시한 축거 차이를 유지했다.
+
+| 장면 | Broad St Coupe | Parkway GT |
+| --- | --- | --- |
+| 설계 | [YYXYY](data/av/71c/fr_coupe/design) · sickle의 낮은 앞끝과 뒤로 짧아지는 옆창. ledge는 뒷좌석 위가 높아 세단처럼 보였다. | [XYXYY](data/av/71c/fr_grand/design) · bridge의 긴 유리와 뒤 어깨에서 이어지는 아치. hip은 뒤 유리가 짧고 윙이 지붕 아래로 묻혔다. |
+| 구현 | [YYYYYX](data/av/71c/fr_coupe/build) · knife는 아래로 꺾이는 붉은 렌즈와 호박색 윗줄, 둥근 안개등·세 송풍구를 살렸다. oval은 가는 한 줄과 넓은 흡기구로 앞끝이 무거웠다. | [YYXXYX](data/av/71c/fr_grand/build) · islands의 어두운 테두리에 방향·제동 두 개·후진등을 넣었다. tray의 흰 분리판과 직선형 대시보드는 실차의 깊이와 감싸는 느낌이 약했다. |
+| 수정 | [운전석](data/av/71c/fr_coupe/final/live/driver.jpg)의 작은 필러 바늘은 엔진 부하에 반응한다. 실차 과급 압력 계측은 모사하지 않는다. | [YYY](data/av/71c/fr_grand/arch) · 앞 방향지시등 가장자리가 안으로 뒤집혀 보였다. flute의 직선 마감보다 oval의 둥근 가장자리와 옆 흡기구 가로 살이 명확했다. |
+| 전후 | [XXYYYY](data/av/71c/fr_coupe/final) · 시범 모델의 짙은 뒤 띠와 큰 윙을 없앴다. 불러오는 동안에도 두 줄로 나뉜 방향·제동등을 쓴다. | [YYXYXX](data/av/71c/fr_grand/final) · 평평한 뒤판에서 볼록한 펜더로, 직사각형에서 각기 다른 반사판을 가진 둥근 등으로 바꿨다. |
+
+- [뒤 3/4 네 쌍](data/av/71c/angles.json)에서 새 차는 YYXX다. R32의 낮은 옆 받침과 큰 두 원, NSX의 가로 띠와 작은 지붕, 쿠페의 짧은 트렁크와 안쪽으로 내리는 등, GT의 윙 아래로 보이는 유리와 네 구획이 양 순서에서 구별된다. GT는 추적 제동 때 네 구획 중 가운데 두 개만 밝다.
+- [도심 전환](data/av/71c/garage/trip.json)은 별도 프로필에서 시작했다. [쿠페](data/av/71c/garage/start.jpg)로 첫 운행 후 G로 [GT](data/av/71c/garage/switch.jpg)를 선택하고 탭을 새로 불러 [같은 GT로 운행](data/av/71c/garage/resume.jpg)했다. 요청 목록이 비는 경우가 있어 실제 장착 직후의 차체, 음향 처리기의 차량 인자와 저장 ID를 읽었다. 세 번 모두 일치했다. [장착 관찰 코드](../dev/av/street/reentry.ts)는 개발 서버에만 들어간다.
+- 각 차의 조향·압축 8자세에서 교차 0, 경사면 네 바퀴 접지, 데이터 손상 시 기본 차체로 운전 후 재시도로 운전석과 등화 복구를 확인했다. [쿠페](data/av/71c/fr_coupe/wheels)와 [GT](data/av/71c/fr_grand/wheels)의 376틱 전후 속도는 각각 60.138·62.611km/h다. 차체 판정에서는 1440×900, DPR 1, Chrome 기본 WebGPU, `quality`를 썼다.
+- 매 단계에 붙인 [공식 화면](../dev/av/references.json) U0·U1·U7과 F2·F3·F6에서 중심의 외곽, 시선 흐름, 동작의 피드백과 표면 마감을 대조했다. 채택본은 뒤 유리 가장자리와 어두운 렌즈 안쪽, 차축·아치 사이 시차가 U보다 잘 분리됐고 나머지 축에서 열세를 찾지 못했다. F의 저녁 도로와 숲길에서는 조명 부호와 차 방향이 비슷한 정도로 읽혔다. 먼 배경의 세밀함과 전체 게임의 동등성은 판정 범위 밖이다.
+
+
+### 71C · 흡기·배기와 익명 판정
+
+[1993년 Toyota 발표](https://global.toyota/en/detail/7868203)의 순차 과급은 게임에서 3520~4298rpm 사이 부하에 따라 두 번째 터빈을 열고 닫는 음향으로 표현했다. 이 범위와 잔압의 감쇠는 연출값이다. 순정 녹음이나 원차 동력 곡선을 이식하지 않았다. 쿠페에는 [기존 흡기 응답](../src/shared/pilot-media.json)을 남겼다.
+
+- 48kHz 스테레오의 같은 주행에 두 가설을 맞춰 X·Y와 Y·X로 들었다. 두 차 모두 설계 X Scavenge가 Y Overlap의 고른 배음보다 페달을 놓을 때의 압력 변화가 또렷했다. 구현은 쿠페 X·GT Y의 Blowdown을 골랐다. 다른 안 Reflection은 통로 두 개에서 돌아오는 음이 주로 낮게 남아 두 차의 재가속이 비슷했다.
+- 첫 S에서 두 터보 4기통과 두 직렬 6기통이 각각 섞였다. 두 차 모두 수정 Y를 골랐다. X Midpipe의 지연 반사보다 [합류부](../src/audio/motor/blowdown.ts)의 배기 맥동을 바꾼 Y에서 4기통의 짧은 고역과 6기통의 낮은 회전음 위로 올라오는 두 터빈이 잘 갈렸다. [쿠페 YY](data/av/71c/audio/fr_coupe/cue)·[GT XY](data/av/71c/audio/fr_grand/cue)의 기어·회전수 하강과 738틱 이후의 복귀를 U1·F3, U0·F6 옆에서 확인했다.
+- [쿠페 전](data/av/71c/audio/fr_coupe/stock-before.ogg)과 [후 Y](data/av/71c/audio/fr_coupe/stock-after.ogg), [GT 전](data/av/71c/audio/fr_grand/stock-before.ogg)과 [후 X](data/av/71c/audio/fr_grand/stock-after.ogg)의 원래 음량은 주행 믹스다. 익명 비교에는 −23 LUFS에 맞춘 별도 WAV를 썼다. [R32·NSX와의 음원 단독 비교](data/av/71c/quartet.json)는 기존 S의 부분 부하 추적 3초씩을 재사용했다. 순서 XYYX에 각각 쿠페·쿠페·GT·GT가 있었다. 쿠페는 두 비교차보다 낮은 주기로 잘게 끊겼다. GT는 R32보다 낮은 울림이 넓고 NSX의 코맹맹한 중역보다 흡기 소리가 뒤로 물러났다. 순서를 바꿔도 같은 단서가 들렸다.
+- 순정·전 부품 2단계에서 각각 960틱의 물리 기록이 변경 전후 동일했다. [쿠페](data/av/71c/audio/fr_coupe/comparison.json)는 369·633과 306·497틱, [GT](data/av/71c/audio/fr_grand/comparison.json)는 383·800과 318·514틱에 변속했다. [처리기 404와 재시도, 오류 후 대체 출력](data/av/71c/audio/recovery.json)에서도 양 채널이 유지됐다.
+
+| 차량 | V · 추적 | S · 같은 동력원 | 오답 및 반례 |
+| --- | --- | --- | --- |
+| Broad St Coupe | [10/10 · 4/4](data/av/71c/fr_coupe/blind/verdict.json) | [9/10 · 3/4](data/av/71c/audio/fr_coupe/ear/results.json) | 측면·등화 가림에서 R32보다 짧고 낮은 뒤 데크. 저속은 Evo VI, 맞춘 부분 부하는 AE86으로 읽었다. 피치 대조 0·1. |
+| Parkway GT | [10/10 · 4/4](data/av/71c/fr_grand/blind/verdict.json) | [9/10 · 4/4](data/av/71c/audio/fr_grand/ear/results.json) | 측면·등화 가림에서 GT3와 달리 뒤로 긴 지붕에 윙이 따로 솟는다. 실내 부분 부하에서 R32로 읽었다. 피치 대조 0·0. |
+
+- V 첫 표본은 2·0개 정답이었다. [등화와 윤곽](data/av/71c/fr_coupe/contrast/pair.json)에서 유리 면적과 폭만 쓰는 안은 높은 윙을 해치백으로 혼동했다. [낮은 윙](data/av/71c/fr_grand/contrast/pair.json)의 그림자를 독립된 판으로 판독하고 [높이만 보는 안](data/av/71c/fr_grand/pillars/pair.json)보다 촬영각에 덜 의존하는 데크의 평평한 부분과 등화 경사·직경·간격을 택했다. `--pedestal`로 두 차 모두 새 표본에서 실루엣·가림 각 2/2다.
+- S 첫 표본은 5/10·1/4와 6/10·3/4였다. GT의 피치 대조가 9·3으로 더 높거나 같았다. [쿠페](data/av/71c/audio/fr_coupe)·[GT](data/av/71c/audio/fr_grand)의 rotor·stereo·azimuth·orbit 비교에서 흡기 에너지보다 차수 사이의 맥동과 좌우 음량의 변화가 유용했다. 방향의 부호를 빼면 실내에서 돌아보는 소리가 통과음으로 들려 두 번째 표본은 각각 7/10·3/4, 8/10·1/4였다. 머리 회전과 통과음을 구분해 `--orbit`으로 잠갔다.
+- GT의 [일반 10개](data/av/71c/audio/fr_grand/orbit/results.json)는 9개를 맞혔다. 이 결과와 오답은 그대로 보존했다. 2/4에 그친 동력원 비교에는 [기존 실패 자료와 독립 대조군](data/av/71c/audio/fr_grand/matched.json)으로 두 안을 비교했다. 동력원별 흡배기 차수는 유지하고 지정된 네 입력에서만 회전수를 추정했다. 고역 감쇠로 GT3를 다른 차로 단정한 안보다 모름을 택한 안을 사용했다. `render.ts --close-only`로 새 네 쌍만 생성하고 `lock.py --groups --keep-sound=orbit`으로 선행 답안과 잠금 해시를 연결했다. 두 방식 모두 18종, 모름 허용, 역순 판정과 대조음을 유지한다. 실패 자료는 판정에서 제외했다. 전동·연소 혼동은 없었다. 검색 결과가 실제 청취자의 인식률을 뜻하지 않는다.
