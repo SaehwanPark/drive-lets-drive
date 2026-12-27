@@ -61,15 +61,16 @@ export class TrafficSound {
     cars?: Readonly<NpcRenderBuffer>,
     view: DriveView = 'chase',
     back = false,
+    weights?: Float32Array,
   ) {
     const yaw = yawFromQuat(v.rotation);
     const sin = Math.sin(yaw),
       cos = Math.cos(yaw);
-    this.selection.update(v.position.x, v.position.z, cars);
+    this.selection.update(v.position.x, v.position.z, cars, weights);
     if (this.rivals)
       for (let i = 0; i < this.rivals.length; i++) {
         const active = this.selection.indices.includes(i);
-        this.rivals[i]?.rival(v, now, view, back, active ? cars : undefined, i);
+        this.rivals[i]?.rival(v, now, view, back, active ? cars : undefined, i, weights?.[i]);
       }
     this.bed?.level.setTargetAtTime(this.selection.crowd * 0.124, now, 0.32);
     for (let k = 0; k < this.voices.length; k++) {
@@ -98,7 +99,7 @@ export class TrafficSound {
           ? (bus ? 0.51 : 0.69) + speed * (bus ? 0.024 : 0.046)
           : clamp(hz / 64, 0.42, 5);
       voice.rate.setTargetAtTime(pitch * clamp(1 + closing / 343, 0.82, 1.23), now, 0.045);
-      const fade = clamp((66 - dist) / 22, 0, 1);
+      const fade = clamp((66 - dist) / 22, 0, 1) * (weights?.[i] ?? 1);
       voice.level.setTargetAtTime((hz === 0 ? 0 : bus ? 0.168 : 0.119) * fade, now, 0.045);
     }
   }

@@ -42,6 +42,7 @@ export class Installation {
     back: boolean,
     cars: Readonly<NpcRenderBuffer> | undefined,
     index: number,
+    transmission = 1,
   ) {
     const other = cars?.powertrains?.[index];
     if (!cars || !other || index >= cars.count) {
@@ -70,7 +71,7 @@ export class Installation {
       ((v.linearVelocity.x + speed * Math.sin(target)) * x +
         (v.linearVelocity.z + speed * Math.cos(target)) * z) /
       d;
-    const volume = (view === 'cockpit' ? 1.78 : 2.4) * clamp((66 - d) / 22, 0, 1);
+    const volume = transmission * (view === 'cockpit' ? 1.78 : 2.4) * clamp((66 - d) / 22, 0, 1);
     this.pan(volume, volume, false, now);
     this.source.update(other, now, clamp(1 + closing / 343, 0.82, 1.23));
   }

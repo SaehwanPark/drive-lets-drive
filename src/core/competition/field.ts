@@ -46,6 +46,7 @@ export class CircuitField {
       ...createNpcRenderBuffer(entries.length - 1),
       firingHz: new Float32Array(entries.length - 1),
       powertrains: this.physics.snapshots.slice(1),
+      ...(track.id === 'haruna' ? { routeMetres: new Float64Array(entries.length - 1) } : {}),
     };
     this.sound.count = entries.length - 1;
     const duelClearance =
@@ -153,6 +154,7 @@ export class CircuitField {
     for (let i = 1; i < this.cars.length; i++) {
       const v = this.cars[i]!.state;
       audio.id[i - 1] = i;
+      if (audio.routeMetres) audio.routeMetres[i - 1] = this.cars[i]!.loc.s;
       audio.posX[i - 1] = v.position.x;
       audio.posY[i - 1] = v.position.y;
       audio.posZ[i - 1] = v.position.z;

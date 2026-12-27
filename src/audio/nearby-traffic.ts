@@ -12,7 +12,7 @@ export class NearbyTraffic {
   readonly indices = new Int16Array(LOCAL_VOICES);
   crowd = 0;
 
-  update(x: number, z: number, cars?: Readonly<NpcRenderBuffer>) {
+  update(x: number, z: number, cars?: Readonly<NpcRenderBuffer>, weights?: Float32Array) {
     this.costs.fill(radiusSquared);
     this.closest.fill(-1);
     this.indices.fill(-1);
@@ -23,6 +23,7 @@ export class NearbyTraffic {
     }
     let active = 0;
     for (let i = 0; i < cars.count; i++) {
+      if (weights && !weights[i]) continue;
       const distance = (cars.posX[i]! - x) ** 2 + (cars.posZ[i]! - z) ** 2;
       if (distance < 165 * 165) active++;
       let j = LOCAL_VOICES - 1;

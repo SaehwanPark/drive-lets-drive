@@ -55,6 +55,14 @@ def render(folder):
       scene=json.loads(meta.read_text()),
     )
     if key in examples:
+      meter = ''
+      if folder.parent.name == 'folds':
+        # Show isolated rival RMS from -120 dBFS to 0, below the stereo mix.
+        meter = ',pad=iw:ih+40:0:0:black'
+        for i, (channel, color) in enumerate(zip(data[key]['scene']['levels'], ['0x72cbf8', '0xf3ab62'])):
+          width = round(max(0, 120 + float(db(channel[1] ** 2))) * 12)
+          if width:
+            meter += f',drawbox=x=0:y={1042 + i * 20}:w={width}:h=16:color={color}:t=fill'
       # Measurement strip below the game. Both channels use the same scale.
       subprocess.run(
         [
@@ -67,7 +75,9 @@ def render(folder):
           '-i',
           str(src.with_suffix('.wav')),
           '-filter_complex',
-          '[1:a]showwavespic=s=1440x140:split_channels=1:colors=0x72cbf8|0xf3ab62:scale=lin,format=rgb24[wave];[0:v][wave]vstack,format=yuvj444p',
+          '[1:a]showwavespic=s=1440x140:split_channels=1:colors=0x72cbf8|0xf3ab62:scale=lin,format=rgb24[wave];[0:v][wave]vstack'
+          + meter
+          + ',format=yuvj444p',
           '-frames:v',
           '1',
           '-q:v',
@@ -101,6 +111,8 @@ def listen(src, names):
 if __name__ == '__main__':
   _, action, path, *plans = sys.argv
   root = Path(path)
+  if root.name == 'folds':
+    examples = ['down-turn', 'up-exit', 'down-long', 'up-long']
   if action == 'render':
     for name in plans:
       render(root / name)
