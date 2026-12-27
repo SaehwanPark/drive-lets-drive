@@ -53,7 +53,9 @@ def measure(folder, *, front_bump=False):
     tyre = objects['Tyre_' + label]
     pivot = objects['Steer_' + label].matrix_world.translation
     p, tris, _ = poly([tyre])
-    ground = min(point.z for point in p) + spec['ride']
+    # Race Plus has different front and rear ride drops. Measure to
+    # each axle's own patch datum instead of a level body reference.
+    ground = min(point.z for point in p) + w['radius'] - w['center'][1]
     axle = max(abs(point.x - pivot.x) for point in p)
     radius = max((point.yz - pivot.yz).length for point in p)
     assert abs(ground) < 0.001 and abs(radius - w['radius']) < 0.001 and abs(2 * axle - w['width']) < 0.001
@@ -78,7 +80,7 @@ def measure(folder, *, front_bump=False):
   if spec['id'] in ('gt2', 'gt3'):
     points, _, _ = poly([o for o in components if o.name.startswith('Roof')])
     extra['crown'] = max(p.z for p in points) + spec['ride']
-  if spec['id'] in ('ae86', 'gt2', 'gt3'):
+  if spec['id'] in ('ae86', 'gt2', 'gt3', 'one'):
     # Exclude mirrors and their stalks from the published body width.
     points, _, _ = poly([o for o in components if not o.name.startswith(('Mirror', 'Arm'))])
     extra['width'] = max(p.x for p in points) - min(p.x for p in points)
