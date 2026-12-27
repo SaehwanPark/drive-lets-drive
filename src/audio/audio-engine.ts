@@ -1,5 +1,6 @@
 import type { Track } from '../shared/circuit/track';
 import { hasCut } from '../shared/haruna-section';
+import { PitReturns } from './gp-pits';
 import { PassSound } from './pass/sound';
 import type { DriveView } from '../shared/drive-view';
 import { Induction } from './induction';
@@ -40,6 +41,7 @@ class Mixer {
   private readonly engine: DriveSound;
   private readonly street: TrafficSound;
   private readonly pass?: PassSound;
+  private readonly pit?: PitReturns;
   readonly cues: Cues;
   private effects?: CircuitEffects;
   private readonly track = new Audio();
@@ -64,9 +66,11 @@ class Mixer {
         course,
         entries?.capacity ?? 0,
       );
+    if (circuit && course?.id === 'gp')
+      this.pit = new PitReturns(this.ctx, course, this.induction.input, this.traffic);
     this.street = new TrafficSound(
       this.ctx,
-      this.pass?.traffic.input ?? this.traffic,
+      this.pass?.traffic.input ?? this.pit?.rivals.input ?? this.traffic,
       circuit,
       entries,
       model === 'idr' || model === 'one' || model === 'evo'
@@ -76,7 +80,7 @@ class Mixer {
     this.cues = new Cues(this.ctx, this.guidance, this.road, circuit);
     this.engine = new DriveSound(
       this.ctx,
-      this.pass?.engine.input ?? this.induction.input,
+      this.pass?.engine.input ?? this.pit?.driver.input ?? this.induction.input,
       this.road,
       model,
       spec,
@@ -115,6 +119,7 @@ class Mixer {
       this.engine.silence(now);
       this.ducked = false;
       this.effects?.silence(now);
+      this.pit?.silence(now);
     }
     this.live = live;
     this.road.gain.setTargetAtTime(mix.drive, now, 0.021);
@@ -173,6 +178,7 @@ class Mixer {
     }
     this.induction.update(this.model ?? v.mountain?.id ?? v.presetId);
     this.pass?.update(v, now, view ?? 'chase', back, cars);
+    this.pit?.update(v, now, view ?? 'chase', back);
     this.street.update(v, now, cars, view, back, this.pass?.weights);
     this.effects?.update(v, now, cars, this.pass?.weights, back);
     this.cues.hazard(v.hazardLightsOn, v.simTimeSec, now);
@@ -210,6 +216,7 @@ class Mixer {
     this.street.dispose();
     this.cues.panel.dispose();
     this.pass?.dispose();
+    this.pit?.dispose();
     this.induction.dispose();
     this.effects?.dispose();
     this.track.pause();

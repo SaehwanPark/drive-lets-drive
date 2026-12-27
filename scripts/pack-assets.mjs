@@ -87,7 +87,7 @@ if (!check) {
             '-kn',
             '-km',
             '-ke',
-            ...(asset.path.startsWith('public/av/haruna/') ? ['-kv'] : []),
+            ...(/^public\/av\/(haruna|venues)\//.test(asset.path) ? ['-kv'] : []),
             '-noq',
           ],
           {

@@ -1,0 +1,232 @@
+{
+  "concept": [
+    {
+      "refs": [
+        0,
+        2
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "ff34c5d45d771c6afa507ba7eff989a2aa65d58af4a55042a76f66fdb409cdfb",
+        "44f7cd5842c41aae2d561c9bc6a15029b80b3a60c805beea31c821570e326ba9"
+      ],
+      "names": [
+        "gallery/grid.jpg",
+        "scars/grid.jpg"
+      ]
+    },
+    {
+      "refs": [
+        1,
+        6
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "6b4876158b96c7819df2cb7309e99f8c11b806172a19b49d0f9649334fb0b45e",
+        "608143d67d300754e208c15ea477cbcef5e5aa3c2d2926c25b94f4a0e4d5beda"
+      ],
+      "names": [
+        "gallery/pit.jpg",
+        "scars/pit.jpg"
+      ]
+    }
+  ],
+  "built": [
+    {
+      "refs": [
+        0,
+        2
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "a1222fd83ac52a9aab58349a0e0b4bc6d9da193a2e65c322059d1addb277ffdf",
+        "9d01ffeaa63f52e4aeb21650d3e8e30fc2d05cfddf337ddd4b51054ef8bf0f5a"
+      ],
+      "names": [
+        "frame/line.jpg",
+        "foil/line.jpg"
+      ]
+    },
+    {
+      "refs": [
+        1,
+        6
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "f51d7aceefee443611d2c32ad75fae4a78b2fd04eb02a639992432f7e7ffd99e",
+        "591d268af737a1ba2ebf0012e0d25dac24d4b172a9dd6064efac17343967bb17"
+      ],
+      "names": [
+        "frame/grid.jpg",
+        "foil/grid.jpg"
+      ]
+    },
+    {
+      "refs": [
+        7,
+        4
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "bfc90e02a9a369b8310e3870acbf6ef6598e60a5b95a0004e27d02510c225e58",
+        "e6e2ca630ff7c03bca95d3d835bb7818a172004f590a87e5fe2a9bae7200ed03"
+      ],
+      "names": [
+        "frame/pit.jpg",
+        "foil/pit.jpg"
+      ]
+    }
+  ],
+  "finish": [
+    {
+      "refs": [
+        0,
+        6
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "cacb6885654d6dac7b2501c7120ea225a17c12257c94623467294a5fefe0ab7d",
+        "a1defcb3138003565eff371f351fdb2be61cdf614fe076f0a15a7b3d425a27ec"
+      ],
+      "names": [
+        "strip/boxes.jpg",
+        "full/boxes.jpg"
+      ]
+    },
+    {
+      "refs": [
+        1,
+        2
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "c5e3524fc5a4d68c407db77b3bbde6258c6fa880d2fce415d08e8dfb2efdcee7",
+        "5dfad9314a7f7592ff49574b903cfa5481d3b8ed923c3bdbe308faaa805f38c3"
+      ],
+      "names": [
+        "strip/lift.jpg",
+        "full/lift.jpg"
+      ]
+    },
+    {
+      "refs": [
+        7,
+        3
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "d2e7d988d10c15b5436a841511c435310d325462a85e6beda57066bd8095aad7",
+        "ddfb0a914f2640984f1c3342974d532348fa54e6cb6d55670ebe9f988442dbfc"
+      ],
+      "names": [
+        "strip/exit.jpg",
+        "full/exit.jpg"
+      ]
+    }
+  ],
+  "boom": [
+    {
+      "refs": [
+        1,
+        3
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "3271ad9147c75832462ce66c3a1ddc43b3dad226240d983b5baa6a58797c656f",
+        "7528a25eb481df682198b5e151327f46fa05b37bfefc6daae12767da151f8814"
+      ],
+      "names": [
+        "twin/exit.jpg",
+        "boomarm/exit.jpg"
+      ]
+    }
+  ],
+  "join": [
+    {
+      "refs": [
+        0,
+        2
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "cbb45fc41df9d3e722a85267535050749e65fc855acfd5581a912d10dcca8577",
+        "abf13fe24832dbe1d3054cc438e6467e22abb4fcf2dbe5b1eff38bc5e878f259"
+      ],
+      "names": [
+        "missing/pit.jpg",
+        "complete/pit.jpg"
+      ]
+    }
+  ]
+}

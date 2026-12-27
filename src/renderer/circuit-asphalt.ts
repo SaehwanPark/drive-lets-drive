@@ -1,4 +1,6 @@
 import { Matrix4, Vector3, type Quaternion } from 'three';
+import { grating } from './gp-grating';
+import { repairs } from './gp-repairs';
 import { paving } from './surface-light';
 import * as THREE from 'three';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
@@ -113,7 +115,8 @@ export function trackFinish(track: Track, resources: Disposable[]) {
     .mul(aggregate)
     .mul(gap.mul(0.78).add(spall.mul(0.41)).oneMinus())
     .mul(rake.r.mul(0.162).add(0.919));
-  const base = mix(road, slab, concrete).mul(rubberShade);
+  const patch = track.id === 'gp' ? repairs(resources, stone.r) : undefined;
+  const base = mix(patch ? road.mul(patch.shade) : road, slab, concrete).mul(rubberShade);
   const aa = fwidth(beyond).mul(0.63).clamp(0.001, 0.15);
   const fade = smoothstep(aa.negate(), aa, beyond);
   // Paint always lies inside the legal width. Distress the pigment without
@@ -174,10 +177,14 @@ export function trackFinish(track: Track, resources: Disposable[]) {
   const edgeShade = smoothstep(0, 1.17, foot);
   const cutGrass = turf.mul(mowing).mul(mix(vec3(0.28, 0.382, 0.654), vec3(1), edgeShade));
   const verge = mix(cutGrass.mul(clippings.add(0.89)), blockColor, apron);
-  mat.colorNode = mix(paved, verge, fade);
+  mat.colorNode = mix(paved, patch ? grating(verge, beyond, kerb, fleck) : verge, fade);
   mat.roughnessNode = mix(
     paving(
-      float(0.83).add(fleck.mul(0.22)).sub(polish.mul(0.374)).sub(stripes.mul(0.11)),
+      float(0.83)
+        .add(fleck.mul(0.22))
+        .sub(polish.mul(0.374))
+        .sub(stripes.mul(0.11))
+        .sub(patch?.sheen ?? 0),
       polish.max(stripes),
       fleck,
     ),

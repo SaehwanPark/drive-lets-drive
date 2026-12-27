@@ -1,3 +1,4 @@
+import type { Venue } from './venue-kit';
 import type { CircuitReflection } from './circuit-reflection';
 import type { ChaseClearance } from './chase-clearance';
 import { enamel } from './circuit-enamel';
@@ -19,10 +20,12 @@ export function trackSide(
   batches: CircuitBatches,
   skyline?: CircuitReflection,
   clearance?: ChaseClearance,
+  venue?: Venue,
 ) {
   const batch = new MeshBatch(),
     points = track.points;
   const start = points[0]!;
+  venue?.install(track, scene, resources);
   function box(
     p: Station,
     color: number,
@@ -132,7 +135,7 @@ export function trackSide(
                 : 0x375473;
         const h = 3 + k * 0.59;
         box(p, j % 6 === 0 ? color : 0x424954, 22 + k, h, 0, 1.05, 0.8, 6.46);
-        spectators(p, k, j, h);
+        if (!venue) spectators(p, k, j, h);
         if (j % 6 !== 0) {
           // Short seat backs leave a visible gap between rows.
           for (let z = -2.88; z < 3.15; z += 0.64) {

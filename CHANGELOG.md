@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.109.0] - 2026-12-27
+
+- Give the GP straight an open pit gallery, grandstand trusses, worn braking zones and directional pit reflections, and keep the exit distance board in view.
+
 ## [1.108.0] - 2026-12-27
 
 - Follow silver grass, wooded cuts and lantern-lit inns down Haruna, with terrain-aware echoes and dipped beams that respect the hillside in both directions.
