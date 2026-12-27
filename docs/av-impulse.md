@@ -104,3 +104,11 @@
 
 새 입력을 만들기 전에 [검색기](../dev/av/timbre/manifold.py)와 동의어·배기관 표, 18종 모두의 기준을 고정한다. 0.24초 창에서 공통 회전 곡선만 보고 추정한 점화 주파수 양쪽을 읽는다. 균형 잡힌 집합관은 세기비 0.044, 분리 0.074, 좌우가 다른 관은 0.20을 중앙으로 6dB 폭을 둔 물리 가정이다. 공통 [판독](../dev/av/timbre/search.py)의 반차수·고역·감쇠와 오차 한도, 기권 규칙을 유지한다. 과거 68C 기록의 원래 판독과 일치했다.
 
+
+## 1.95.0 독립 판정과 재현
+
+- 동결한 `63f2d4d` 뒤 입력을 새로 뽑아 [일반 9/10·근접 4/4](data/av/69a/audio/ear/results.json)를 얻었다. 9번 오른쪽 통과 기권 1건, 전동 오인 0건, 피치 대조군 오인 0/14다. [정규화와 과도음](data/av/69a/audio/ear/levels.json)은 48kHz 스테레오 3초씩 −23.0003 LUFS, 4배 보간 최대 0.28117이다. 중복·순서 검사를 거쳤다. [판정](data/av/69a/audio/ear/receipts.json)은 시각·게임 정보가 없는 물리 검색이며 자유 응답과 사람 선호는 미측정이다.
+- 같은 입력의 [Fairmount](data/av/69a/audio/rivals/awd_rally/awd_rally-pedal.wav), [Impulse](data/av/69a/audio/finalsound/fitted/gc8-pedal.wav), [에보 VI](data/av/69a/audio/rivals/evo6/evo6-pedal.wav)와 그 역순에서도 5~8초의 짧은 압력 해제와 두 쌍 박동을 구분했다. 두 비교차의 이전 음원은 회전 변화가 매끈하게 이어져 둘끼리 구분이 약했다. 다른 기어비와 회전수가 포함된 이 보조 비교는 S에 합산하지 않았다.
+- Python 3에 NumPy·SciPy·Pillow·pyloudnorm을 준비한다. `python3 -B dev/av/cars/audit.py docs/data/av/69a`로 원본·양쪽 렌더러·시각 245개, `python3 -B dev/av/finish/trio.py docs/data/av/69a/trio --sedans --norm`으로 3대, `python3 -B dev/av/four/audit.py`로 음향 125개와 최종 28개 WAV를 다시 판독한다. [별도 음원 대역](data/av/69a/audio/orders.json)과 [차체](data/av/69a/model.json) 원본 해시도 보관했다.
+- 새 폴더 `D`로 `node --import tsx dev/av/identity/capture.ts gc8 "$D"` 뒤 `python3 -B dev/av/identity/judge.py "$D" --span`에 기존의 모든 `blind` 경로를 붙인다. 음향은 `node --import tsx dev/av/timbre/render.ts "$D/ear" --car=gc8 --pass` 뒤 `python3 -B dev/av/timbre/lock.py "$D/ear" --car=gc8`에 67B·68C의 기존 S와 69A의 `audio/flanks`, `audio/period`, `audio/ear` 경로를 붙인다. 새로운 무작위 표본은 저장한 점수 재생과 구분한다. `node --import tsx dev/av/motor/recover.ts "$D/recovery.json" gc8`은 분리된 두 채널 복구다.
+- 게임 실행은 `node --import tsx dev/mountain/vehicle.ts --audio gc8 evo6 r32`, 메뉴는 `pnpm run circuit:cars -- --sports --check`로 비교했다. 타입, 변경 TypeScript 린트·포맷과 인접 7파일 32건 통과. Vite 프로덕션·라이선스·배포 에셋 검증까지 성공했다. 경계 검사에서 배포 폴더 26.85MiB가 20MiB 한도를 초과했다. 77의 배포 판정에 남긴다. 이전의 물리·입력·저장과 고스트 판본을 유지하고 외부 공개는 하지 않았다.
