@@ -40,3 +40,37 @@ Mac Studio M1 Max · main 828342fe · Chrome 159.0.8154.113 기본 WebGPU · 144
 | 운전 중 시선이 속도계에 머무른다 | 상단에 관문 방향을 남기고 계기판에 목표와 제한, 행동과 차감량을 모은다. | 단단한 물체가 짧게 울리는 타격음 |
 
 이름을 가리고 X/Y와 Y/X로 같은 경고·차감 장면과 믹스를 비교한다. 다음 조작과 감점 원인을 한눈에 읽는지, 그때 관문을 계속 볼 수 있는지, 구동음과 구별되는지 순서대로 본다. 동률이면 남겨 둔 감속 구간에서 행동 전환이 더 분명한 쪽을 택한다. [참조 스틸](../dev/av/references.json)의 우마무스메 질주와 FH6 설벽 대열에서는 주체의 윤곽과 진행 방향이 읽히는지만 대조한다. 짧은 초과와 접촉, 음소거와 재시작은 경계 계약으로 분리한다.
+
+<a id="result"></a>
+
+## 1.116.6 · 첫 관문 전 속도 안내와 과속 감점 통과
+
+**69km/h에서는 감속 지시만 보였다. 74km/h에서 94점으로 바뀐 순간 ‘과속 −6’과 함께 짧은 하강음이 한 번 났다.** [#350](https://github.com/SaehwanPark/drive-lets-drive/issues/350) · [PR #352](https://github.com/SaehwanPark/drive-lets-drive/pull/352) · [판정 틱, HUD 전환, 음향 측정과 원본 SHA-256](data/av/audit/skills-1166-trace.json)
+
+Mac Studio M1 Max에서 Chrome 159.0.8154.113 기본 WebGPU, 1440×900 DPR 1, quality, 48kHz 스테레오로 한 번 주행했다. 새 브라우저 저장소에 한국어와 라디오 0을 설정했다. 로컬 Vite의 `/?center=skills`에서 Civic Hatch (FF) Comfort, 시드 20261219로 바로 시작을 눌렀다. Playwright로 W를 누르고 표시 75에서 S로 바꿨다. 표시 60 이하에서 S를 놓았다.
+
+| 화면 | 120Hz 틱 | 첫 관문까지 | 표시 속도 | 점수와 안내 |
+| --- | ---: | ---: | ---: | --- |
+| [목표 달성](data/av/audit/skills-1166-hold.jpg) | 417 | 77m | 50 | 100점 · 속도 유지, 제한 65 |
+| [경고](data/av/audit/skills-1166-warning.jpg) | 585 | 54m | 69 | 100점 · 제한 초과, 65 이하로 감속 |
+| [실제 차감](data/av/audit/skills-1166-deduct.jpg) | 623 | 48m | 74 | 94점 · 감속 지시와 거리 옆에 과속 −6 |
+| [제동 중](data/av/audit/skills-1166-recover.jpg) | 677 | 39m | 62 | 94점 · 속도 유지, 직전 차감량은 잠시 남음 |
+| [표시 종료](data/av/audit/skills-1166-clear.jpg) | 807 | 21m | 57 | 94점 · 속도 유지, 감점 표시 사라짐 |
+
+50 도달은 416틱, 제한 초과는 546틱이었다. [채점](../src/core/skills-test.ts)은 반올림 전 속도를 쓴다. 표시가 65여도 65.05면 경고가 시작된다. 67을 처음 넘은 564틱부터 연속 60틱째인 623틱에 6점을 뺐다. 75가 처음 표시된 시점은 637틱이다. 669틱에 제한 안으로 돌아오고 671틱에 감속 지시가 끝났다.
+
+[시험 화면](../src/center.tsx)은 감점 틱에만 [세션](../src/center-session.ts)에 소리와 즉시 갱신을 요청한다. [HUD](../src/hud/CenterHud.tsx)는 주행 시간 1.5초 동안 이유와 차감량을 표시한다. [경계 계약](../tests/skills.test.ts)에서 59틱 초과 후 정확히 67로 돌아오며 접촉과 콘으로 6점을 잃어도 과속 신호가 없었다. 이후 과속과 접촉이 겹쳐 10점을 잃은 틱에는 과속 차감만 따로 기록했다.
+
+### 관문을 보면서 다음 조작 읽기
+
+[실제 주행 화면](data/av/audit/skills-1166-live-deduct.jpg)은 [a549478b](https://github.com/SaehwanPark/drive-lets-drive/commit/a549478b4fae1a7dbb93da3354671d46a1d4186e)에서 직접 캡처했다. 표와 아래 두 안은 각 시점의 WebGPU 프레임과 DOM을 저장하고 같은 Chrome에서 표시한 결과다. 차감 때 [Y · 계기판 통합안](data/av/audit/skills-1166-alt-deduct.jpg)은 [경고](data/av/audit/skills-1166-alt-warning.jpg)보다 오른쪽 지시가 14px 위로 움직였다. 속도계 쪽에 정보를 모을 수 있지만 관문까지 남은 거리는 계속 왼쪽 위에 있다.
+
+X/Y와 Y/X 모두 **X · 상단 전환**을 택했다. 지시는 y=61, 거리 구분선은 x=349에 머물렀고 배지만 오른쪽에 붙었다. 다만 과목 순번의 7과 목표 50이 붙어 보였다. 같은 장면에서 [목표를 명시](data/av/audit/skills-1166-label-goal.jpg)한 안과 [가운뎃점](data/av/audit/skills-1166-label-dot.jpg)을 양쪽 순서로 비교했다. 두 수를 분리하고 한 단어를 덜 읽는 [가운뎃점](https://github.com/SaehwanPark/drive-lets-drive/commit/1b1643f5fc18d767de2daef7077d5acfff5e25b6)을 표에 연결한 화면 상단에 반영했다. 저장한 상태로 실제 컴포넌트에 음소거를 설정해도 한영 감점 문구가 남았다. 50 아래로 느려지면 첫 관문 통과를 안내하고, 다음 과목에서는 노란 구역 정차 지시와 감점 표시가 공존했다.
+
+### 한 번의 감점과 실제 출력
+
+[직접 합성한 소리](../src/audio/cues.ts)는 관문 방향음과 별개로 안내 음량을 따른다. X는 [게임 최종 출력](data/av/audit/skills-1166-mix.wav)과 [안내 채널](data/av/audit/skills-1166-cue.wav)을 나란히 녹음했다. Y는 같은 구동음과 노면음에 별도로 합성한 [타격음](data/av/audit/skills-1166-alt-cue.wav)을 더해 [같은 설정의 병렬 믹스](data/av/audit/skills-1166-alt-mix.wav)로 보냈다. 두 순서에서 모두 X의 짧은 하강이 올라가는 엔진음과 구별됐다. Y도 들렸지만 고정된 울림에 비해 X는 제동음 직전까지 음높이 변화가 뚜렷했다.
+
+각 파일의 0.600초가 감점 시각이다. 양쪽 채널에 각각 86,400표본이 누락·중복 없이 담겼다. 안내 채널에서 25ms보다 긴 무음으로 신호를 구분했다. X는 호출 1회, 실제 신호 1회(+0.02~139.88ms)였다. 두 최종 믹스가 달랐던 구간은 +6.02~145.96ms였다. R로 재시작하자 100점과 첫 가속 지시로 돌아오고 감점 기록과 음원이 해제됐다. 정지 상태에서 M 음소거와 안내 음량 0으로 각각 재생을 요청했다. 복귀 후 추가 재생 0회, 안내 채널 92블록의 피크는 0이었다.
+
+[우마무스메 근접 질주](https://umamusume.jp/_nuxt/images/step1_thumb4-Q_Y04WwR.jpg)에서는 주인공의 얼굴과 시선이 선명하고 글자 띠는 몸에 겹친다. X는 안내가 차체 윤곽 전체를 비켜 간다. [FH6 설벽 대열](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2483190/041b9a2854dc647bf54d7d8b36d2f4186ed72c13/ss_041b9a2854dc647bf54d7d8b36d2f4186ed72c13.600x338.jpg?t=1797379308)과 X 모두 차체 위로 이어지는 진행 방향을 읽을 수 있다. 보관된 공개 스틸의 공통 단서에 한정한 AI 비교다. 다른 작품의 감점 동작과 소리, 사람의 청취·선호와 실제 오독률은 평가하지 않았다.

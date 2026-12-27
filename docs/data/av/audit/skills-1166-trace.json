@@ -1,0 +1,468 @@
+{
+  "issue": 350,
+  "version": "1.116.6",
+  "base": "ffde033e789a37271a9f6c346dfe3378f9cc8221",
+  "driveCommit": "a549478b4fae1a7dbb93da3354671d46a1d4186e",
+  "labelCommit": "1b1643f5fc18d767de2daef7077d5acfff5e25b6",
+  "setup": {
+    "viewport": [
+      1440,
+      900
+    ],
+    "dpr": 1,
+    "renderer": "GPUCanvasContext",
+    "adapter": "apple",
+    "graphics": "quality",
+    "path": "/?center=skills",
+    "chrome": "159.0.8154.113",
+    "sampleRate": 48000,
+    "channels": 2,
+    "mix": {
+      "master": 0.65,
+      "drive": 0.78,
+      "traffic": 0.65,
+      "guidance": 0.88,
+      "radio": 0
+    },
+    "canvas": [
+      1440,
+      900
+    ],
+    "mode": "Comfort",
+    "preset": "ff_compact",
+    "seed": 20261219,
+    "vehicle": "드라이빙 센터 / Civic Hatch (FF) · Comfort",
+    "fixedHz": 120,
+    "entry": "로컬 Vite → 기능 시험 → 바로 시작 → W → 표시 75에서 W 해제, S → 표시 60 이하에서 S 해제"
+  },
+  "events": [
+    {
+      "name": "throttle",
+      "tick": 22,
+      "audioTime": 0.08533333333333333,
+      "speed": 0.18808355389144127,
+      "score": 100,
+      "section": "launch"
+    },
+    {
+      "name": "target",
+      "tick": 416,
+      "audioTime": 3.3706666666666667,
+      "speed": 50.06626327554454,
+      "score": 100,
+      "section": "launch"
+    },
+    {
+      "name": "overLimit",
+      "tick": 546,
+      "audioTime": 4.453333333333333,
+      "speed": 65.04637713562074,
+      "score": 100,
+      "section": "launch"
+    },
+    {
+      "name": "overTolerance",
+      "tick": 564,
+      "audioTime": 4.602666666666667,
+      "speed": 67.05667463578538,
+      "score": 100,
+      "section": "launch"
+    },
+    {
+      "name": "deduction",
+      "tick": 623,
+      "audioTime": 5.088,
+      "speed": 73.51794736970776,
+      "score": 94,
+      "section": "launch"
+    },
+    {
+      "name": "brake",
+      "tick": 638,
+      "audioTime": 5.221333333333333,
+      "speed": 74.74000673796056,
+      "score": 94,
+      "section": "launch"
+    },
+    {
+      "name": "backInLimit",
+      "tick": 669,
+      "audioTime": 5.466666666666667,
+      "speed": 64.94152833020769,
+      "score": 94,
+      "section": "launch"
+    }
+  ],
+  "firstDisplayed75": 637,
+  "hudTransitions": [
+    {
+      "tick": 27,
+      "kmh": 0,
+      "score": 100,
+      "state": "첫 관문 전에 50 km/h까지 가속하세요"
+    },
+    {
+      "tick": 417,
+      "kmh": 50,
+      "score": 100,
+      "state": "속도를 유지하세요 · 제한 65 km/h"
+    },
+    {
+      "tick": 547,
+      "kmh": 65,
+      "score": 100,
+      "state": "제한 초과 · 65 km/h 이하로 감속하세요"
+    },
+    {
+      "tick": 623,
+      "kmh": 74,
+      "score": 94,
+      "state": "제한 초과 · 65 km/h 이하로 감속하세요 과속 −6"
+    },
+    {
+      "tick": 671,
+      "kmh": 64,
+      "score": 94,
+      "state": "속도를 유지하세요 · 제한 65 km/h 과속 −6"
+    },
+    {
+      "tick": 807,
+      "kmh": 57,
+      "score": 94,
+      "state": "속도를 유지하세요 · 제한 65 km/h"
+    }
+  ],
+  "capturedHud": {
+    "before": {
+      "tick": 343,
+      "audioTime": 2.7573333333333334,
+      "speed": 41,
+      "actual": 40.98367867927659,
+      "limit": 65,
+      "over": false,
+      "reached": false,
+      "score": 100,
+      "deducted": false,
+      "distance": "85 m",
+      "guide": "↑\n기능 시험 · 1 / 7 가속\n첫 관문 전에 50 km/h까지 가속하세요\n85 m",
+      "scoreLabel": "현재 점수\n100 / 100",
+      "notice": "",
+      "section": "launch"
+    },
+    "hold": {
+      "tick": 417,
+      "audioTime": 3.3706666666666667,
+      "speed": 50,
+      "actual": 50.19009968660186,
+      "limit": 65,
+      "over": false,
+      "reached": true,
+      "score": 100,
+      "deducted": false,
+      "distance": "77 m",
+      "guide": "↑\n기능 시험 · 1 / 7 50 km/h 달성\n속도를 유지하세요 · 제한 65 km/h\n77 m",
+      "scoreLabel": "현재 점수\n100 / 100",
+      "notice": "",
+      "section": "launch"
+    },
+    "warning": {
+      "tick": 585,
+      "audioTime": 4.773333333333333,
+      "speed": 69,
+      "actual": 69.3649411920768,
+      "limit": 65,
+      "over": true,
+      "reached": true,
+      "score": 100,
+      "deducted": false,
+      "distance": "54 m",
+      "guide": "↑\n기능 시험 · 1 / 7 50 km/h 달성\n제한 초과 · 65 km/h 이하로 감속하세요\n54 m",
+      "scoreLabel": "현재 점수\n100 / 100",
+      "notice": "",
+      "section": "launch"
+    },
+    "deduct": {
+      "tick": 623,
+      "audioTime": 5.088,
+      "speed": 74,
+      "actual": 73.51794736970776,
+      "limit": 65,
+      "over": true,
+      "reached": true,
+      "score": 94,
+      "deducted": true,
+      "distance": "48 m",
+      "guide": "↑\n기능 시험 · 1 / 7 50 km/h 달성\n제한 초과 · 65 km/h 이하로 감속하세요\n48 m\n과속 −6",
+      "scoreLabel": "현재 점수\n94 / 100",
+      "notice": "과속 −6",
+      "section": "launch"
+    },
+    "recover": {
+      "tick": 677,
+      "audioTime": 5.541333333333333,
+      "speed": 62,
+      "actual": 62.43570530570268,
+      "limit": 65,
+      "over": false,
+      "reached": true,
+      "score": 94,
+      "deducted": true,
+      "distance": "39 m",
+      "guide": "↑\n기능 시험 · 1 / 7 50 km/h 달성\n속도를 유지하세요 · 제한 65 km/h\n39 m\n과속 −6",
+      "scoreLabel": "현재 점수\n94 / 100",
+      "notice": "과속 −6",
+      "section": "launch"
+    },
+    "clear": {
+      "tick": 807,
+      "audioTime": 6.624,
+      "speed": 57,
+      "actual": 56.663953492140166,
+      "limit": 65,
+      "over": false,
+      "reached": true,
+      "score": 94,
+      "deducted": false,
+      "distance": "21 m",
+      "guide": "↑\n기능 시험 · 1 / 7 50 km/h 달성\n속도를 유지하세요 · 제한 65 km/h\n21 m",
+      "scoreLabel": "현재 점수\n94 / 100",
+      "notice": "",
+      "section": "launch"
+    }
+  },
+  "render": "live-deduct는 원래 화면을 직접 캡처한 사진이다. 나머지 주행 이미지는 각 시점의 같은 WebGPU 프레임과 DOM을 저장한 뒤 Chrome에서 다시 표시했다. X는 최종 컴포넌트에서 얻은 구분점이 있는 제목을 적용했고 Y는 같은 입력으로 만든 계기판 안이다.",
+  "order": [
+    [
+      "X",
+      "Y"
+    ],
+    [
+      "Y",
+      "X"
+    ]
+  ],
+  "chosen": "X",
+  "geometryCssPx": {
+    "X": {
+      "warning": {
+        "actionTop": 61,
+        "distanceLeft": 349,
+        "guide": [
+          35,
+          27,
+          383,
+          67
+        ],
+        "penalty": null
+      },
+      "deduct": {
+        "actionTop": 61,
+        "distanceLeft": 349,
+        "guide": [
+          35,
+          27,
+          466,
+          67
+        ],
+        "penalty": [
+          424,
+          51,
+          50,
+          19
+        ]
+      }
+    },
+    "Y": {
+      "warning": {
+        "actionTop": 852,
+        "distanceLeft": 231,
+        "guide": [
+          35,
+          27,
+          265,
+          67
+        ],
+        "penalty": null
+      },
+      "deduct": {
+        "actionTop": 838,
+        "distanceLeft": 231,
+        "guide": [
+          35,
+          27,
+          265,
+          67
+        ],
+        "penalty": [
+          1347,
+          864,
+          65,
+          25
+        ]
+      }
+    }
+  },
+  "labelOrder": [
+    [
+      "목표",
+      "구분점"
+    ],
+    [
+      "구분점",
+      "목표"
+    ]
+  ],
+  "chosenLabel": "구분점",
+  "finalHud": {
+    "hold": {
+      "title": "기능 시험 · 1 / 7  · 50 km/h 달성",
+      "action": "속도를 유지하세요 · 제한 65 km/h",
+      "notice": "",
+      "distanceX": 349
+    },
+    "warning": {
+      "title": "기능 시험 · 1 / 7  · 50 km/h 달성",
+      "action": "제한 초과 · 65 km/h 이하로 감속하세요",
+      "notice": "",
+      "distanceX": 349
+    },
+    "deduct": {
+      "title": "기능 시험 · 1 / 7  · 50 km/h 달성",
+      "action": "제한 초과 · 65 km/h 이하로 감속하세요",
+      "notice": "과속 −6",
+      "distanceX": 349
+    },
+    "recover": {
+      "title": "기능 시험 · 1 / 7  · 50 km/h 달성",
+      "action": "속도를 유지하세요 · 제한 65 km/h",
+      "notice": "과속 −6",
+      "distanceX": 349
+    },
+    "clear": {
+      "title": "기능 시험 · 1 / 7  · 50 km/h 달성",
+      "action": "속도를 유지하세요 · 제한 65 km/h",
+      "notice": "",
+      "distanceX": 349
+    }
+  },
+  "hudContracts": {
+    "muted": {
+      "title": "기능 시험 · 1 / 7  · 50 km/h 달성",
+      "action": "제한 초과 · 65 km/h 이하로 감속하세요",
+      "notice": "과속 −6"
+    },
+    "english": {
+      "title": "Skills test · 1 / 7  · 50 km/h reached",
+      "action": "Over limit · Slow to 65 km/h or less",
+      "notice": "Speeding −6"
+    },
+    "below": {
+      "title": "기능 시험 · 1 / 7  · 50 km/h 달성",
+      "action": "첫 관문을 통과하세요 · 제한 65 km/h",
+      "notice": "과속 −6"
+    },
+    "nextGate": {
+      "title": "기능 시험 · 2 / 7  지정 제동",
+      "action": "노란 구역 안에 멈추세요",
+      "notice": "과속 −6"
+    }
+  },
+  "audio": {
+    "clock": 5.088,
+    "length": 86400,
+    "start": 215424,
+    "missing": 0,
+    "repeated": 0,
+    "calls": [
+      {
+        "tick": 623,
+        "audioTime": 5.088,
+        "after": 5.088
+      }
+    ],
+    "cueOffsetSec": 0.6,
+    "method": "X는 Web Audio 최종 컴프레서와 안내 버스를 읽었다. Y는 같은 주행음과 같은 믹스 설정에서 병렬 컴프레서로 보낸 타격음 안이다. 두 믹스 모두 게인 조정 없이 16비트 스테레오 PCM으로 저장했다.",
+    "statistics": "감점부터 160ms의 RMS와 절대 피크다. 감점 대비 안내 채널 진폭 절댓값이 0.00001을 넘은 첫 표본과 마지막 표본의 시각을 썼다. 25ms보다 긴 무음을 경계로 횟수를 셌다.",
+    "cue": {
+      "X": {
+        "n": 1,
+        "startMs": 0.020833333333333332,
+        "endMs": 139.875,
+        "rms": [
+          0.059708727247214606,
+          0.059708727247214606
+        ],
+        "peak": 0.198760986328125
+      },
+      "Y": {
+        "n": 1,
+        "startMs": 0.020833333333333332,
+        "endMs": 139.95833333333334,
+        "rms": [
+          0.06344327590985407,
+          0.06344327590985407
+        ],
+        "peak": 0.351776123046875
+      }
+    },
+    "mix": {
+      "X": {
+        "rms": [
+          0.062389241637973686,
+          0.06621427942340387
+        ],
+        "peak": 0.2069091796875
+      },
+      "Y": {
+        "rms": [
+          0.06419689573236065,
+          0.06787519303481233
+        ],
+        "peak": 0.30657958984375
+      }
+    },
+    "mixDeltaMs": [
+      6.020833333333333,
+      145.95833333333334
+    ]
+  },
+  "boundaries": "주행 후 R로 초기화하고 M 음소거와 안내 음량 0에서 각각 재생 함수를 직접 호출한 뒤 복귀를 관찰했다. 별도 과속 주행은 하지 않았다.",
+  "reset": {
+    "score": 100,
+    "fresh": true,
+    "registered": 1,
+    "guide": "↑\n기능 시험 · 1 / 7 가속\n첫 관문 전에 50 km/h까지 가속하세요\n100 m",
+    "sourceCleared": true,
+    "message": ""
+  },
+  "muted": {
+    "muted": true,
+    "clock": 6.752,
+    "calls": 1
+  },
+  "restored": {
+    "muted": false,
+    "calls": 1,
+    "clock": 7.008,
+    "guidanceVolume": 0.88,
+    "blocks": 92,
+    "guidancePeak": 0
+  },
+  "errors": [],
+  "sha256": {
+    "skills-1166-hold.jpg": "b9205033dc8fef10655752fcd839e2261e79fbd73190de37093662440dd950f4",
+    "skills-1166-warning.jpg": "1875d3664d0b9b710d5921b06c4d1db302be6005d5f231b4095b1a8dcf8ce561",
+    "skills-1166-deduct.jpg": "188b34cad51b4614560b4dbb92b62ab3be6b80f40621b8f450941d67a50b3b1f",
+    "skills-1166-recover.jpg": "6d2a39388291120c5826c12ec4cc2c5f4379fb29eacc6f1dce27c15e42baac35",
+    "skills-1166-clear.jpg": "37f93c5a3a2e630c9457e54b9848e86e9c51d6aa261d3ff49513494c5b866215",
+    "skills-1166-alt-warning.jpg": "1d9a307f4900e4d747bf497c9835e773fac21e40a663b281b66725bebd2505ec",
+    "skills-1166-alt-deduct.jpg": "1aae956d936a9c5f850b4cb7e01f8ae9a3ac8849224713b4532a4e31be55772b",
+    "skills-1166-live-deduct.jpg": "b05fbdac8e8872919cdea40178040040ff7d43253232b7ae70b02d9d62252971",
+    "skills-1166-label-goal.jpg": "ac8636f60d00520ae59052bec0dc39e15db46852fef0db14b823cce2b68f034b",
+    "skills-1166-label-dot.jpg": "418b2baa32706c3392e3df71c7d09ea659dd204bb4b048bd9c0cff330edfdce5",
+    "skills-1166-mix.wav": "0340e2ed1a620b075d896e4c13046dc7681f5d64e95ec47e180552cb9e8eb249",
+    "skills-1166-alt-mix.wav": "eb6a644c041abab48498bb1957d563b5e77af06cfad4e572a6c7a900b789d881",
+    "skills-1166-cue.wav": "f56004107ea986112c02b69ffe594c4ee48bf7f42d0d6af149a4d35c7c14db54",
+    "skills-1166-alt-cue.wav": "016b758e87c3493dab02a914f424c4edf2587094fd7b0fe2703a08dc7ed409cd"
+  }
+}

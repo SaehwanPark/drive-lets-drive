@@ -5,6 +5,12 @@
 | [![신규 운전자 첫 화면](images/driving-center/first.png)](images/driving-center/first.png) | [![도로주행 합격과 영업 면허 발급](images/driving-center/issued.png)](images/driving-center/issued.png) |
 | [![기능 시험 25km/h 슬라럼](images/driving-center/slalom.png)](images/driving-center/slalom.png) | [![WebGL2 영어 첫 정산](images/driving-center/settled.png)](images/driving-center/settled.png) |
 
+## 기능 시험 첫 관문과 속도 안내 (1.116.6)
+
+첫 관문 전에 50km/h에 도달하면 상단에 **50 km/h 달성**이 표시된다. 65km/h를 넘으면 감속하고 제한 안으로 돌아오면 속도를 유지한다. 50km/h 아래로 느려져도 이미 달성한 목표는 유지된다.
+
+제한을 넘었어도 바로 점수를 잃지는 않는다. [기능 시험](av-audit-1165.md#result)에서 과속으로 6점이 깎일 때만 관문 거리 옆에 **과속 −6**이 1.5초간 나타나고 짧은 효과음이 한 번 난다. 음소거하거나 안내 음량을 0으로 내려도 문구가 보인다. R로 재시작하면 과목 시작 점수가 복원되고 감점 표시도 지워진다.
+
 ## 자유 주행에서 제동 중 일시정지 (1.116.5)
 
 전진 중 S나 ↓로 제동하다 P로 일시정지해도, 같은 키를 누른 채 **계속**을 선택하면 [첫 주행 틱부터 감속이 이어진다](av-audit-1164.md#result). 메뉴에서 키를 놓거나 다른 창으로 옮기거나 재시작하면 다시 눌러야 한다. 메뉴에서 처음 누른 키도 주행으로 넘어가지 않는다. 멈춘 뒤 후진하려면 제동 키를 놓았다 다시 누른다.
