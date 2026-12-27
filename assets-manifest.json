@@ -800,6 +800,24 @@
       "lazy": true
     },
     {
+      "path": "public/audio/circuit-impact.ogg",
+      "purpose": "Single chassis and steel barrier impact, trimmed and filtered mono Opus response",
+      "sourceUrl": "https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex",
+      "author": "Drive, Let's Drive! contributors using OpenAI Sound",
+      "license": "MIT (first-party game sound effects)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/audio/circuit-tribune.ogg",
+      "purpose": "Outdoor circuit grandstand, filtered and crossfaded mono Opus loop for positioned crowd ambience",
+      "sourceUrl": "https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex",
+      "author": "Drive, Let's Drive! contributors using OpenAI Sound",
+      "license": "MIT (first-party game sound effects)",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "public/audio/circuit-shift.ogg",
       "purpose": "Sequential gearbox engagement, trimmed transient with a short decay, filtered mono Opus",
       "sourceUrl": "https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex",

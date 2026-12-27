@@ -1,0 +1,44 @@
+[
+  {
+    "tag": "line72",
+    "tick": 72,
+    "lamp": 0.2501325,
+    "cue": "quiet",
+    "impact": 0
+  },
+  {
+    "tag": "line73",
+    "tick": 73,
+    "lamp": 2.6,
+    "cue": "lock",
+    "impact": 0
+  },
+  {
+    "tag": "line141",
+    "tick": 141,
+    "lamp": 2.6,
+    "cue": "scrub",
+    "impact": 0
+  },
+  {
+    "tag": "kerb20",
+    "tick": 20,
+    "lamp": 0.2501325,
+    "cue": "quiet",
+    "impact": 0
+  },
+  {
+    "tag": "kerb96",
+    "tick": 96,
+    "lamp": 0.2501325,
+    "cue": "quiet",
+    "impact": 16550.447916666668
+  },
+  {
+    "tag": "wall50",
+    "tick": 50,
+    "lamp": 0.2501325,
+    "cue": "scrub",
+    "impact": 60.88026123046875
+  }
+]
