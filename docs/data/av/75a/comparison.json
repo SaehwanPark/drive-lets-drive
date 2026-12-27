@@ -1,0 +1,318 @@
+{
+  "direction": [
+    {
+      "refs": [
+        7,
+        6
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "b8650e8794482d7080b4c75ab295e8ccd3978158c48acc002d8b3bcd38f9cc8e",
+        "3acd450d57d8a261306127c1865901562d1753071da2f954bbeb6dfb388b3ee6"
+      ],
+      "names": [
+        "first/solo.jpg",
+        "second/solo.jpg"
+      ]
+    },
+    {
+      "refs": [
+        0,
+        3
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "b08df7251e4fe0a0f21bbee9ee417dd3f4df76af94fcf54ce3fd6b39ac3a96ea",
+        "75f88976e6bc2b735655ca61742d6022e29340e900fe041ec71892e324909a54"
+      ],
+      "names": [
+        "first/battle.jpg",
+        "second/battle.jpg"
+      ]
+    },
+    {
+      "refs": [
+        8,
+        2
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "2e4f1b3713f3d73e2f2baddfd26e11ad39ed805aef9abf7387ae6b388312ae51",
+        "694ab809632bc993c68c1dfd003942fa3ce7b9c5e134b2b41aa97fdaa7844516"
+      ],
+      "names": [
+        "first/pass.jpg",
+        "second/pass.jpg"
+      ]
+    }
+  ],
+  "layout": [
+    {
+      "refs": [
+        7,
+        5
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "491b5c7eb0f80c000b9cc907ce5e6fcb73a36e703a4201539d95f0030b802657",
+        "d4f5773ca9b45225b7d15f1f07d843b2e7b3adcb0e2d1554beac6d8354ebde84"
+      ],
+      "names": [
+        "line/solo.jpg",
+        "side/solo.jpg"
+      ]
+    },
+    {
+      "refs": [
+        0,
+        2
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "41246d39bf5e7e51e6ec2e2cbd4a973f8aac25947cb334c69b090150bc98236f",
+        "ffc294c5f3f099d6e01cd7290b05dea46033f1b74b6d9b71e7bd335b75134582"
+      ],
+      "names": [
+        "line/battle.jpg",
+        "side/battle.jpg"
+      ]
+    },
+    {
+      "refs": [
+        1,
+        9
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "4c751f55e74398b788a32950fe9798ab176a4d64eb76bb58daa4be970fb704d4",
+        "8c2debf44f121313a39ddf97cd70dc5e1939f4c125e2f375e89d1d55eeac4220"
+      ],
+      "names": [
+        "line/pass.jpg",
+        "side/pass.jpg"
+      ]
+    },
+    {
+      "refs": [
+        8,
+        6
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "90bf519a9c28fb95721557b43b1342425edb971de30945bab2a3026e9e173a9a",
+        "c137b895f459caabd7973a7cc7282881ba50924063692285a34f30ac2715b185"
+      ],
+      "names": [
+        "line/garage.jpg",
+        "side/garage.jpg"
+      ]
+    }
+  ],
+  "fit": [
+    {
+      "refs": [
+        7,
+        5
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "574b4bbcbeedd8c40ef97c662e78702441c8dfa54912bcaaa4cf05dd7bd547df",
+        "e539cb3fee29dfe89fed6389f49c6fa51b1300c8331325de56d57b58ac792f75"
+      ],
+      "names": [
+        "cut/solo.jpg",
+        "floor/solo.jpg"
+      ]
+    },
+    {
+      "refs": [
+        0,
+        2
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "4323499772f4304591ed7c5cf4c8ff003b8f6d61a41623fbeddbf7c7cdf4455b",
+        "80b10c4349a9b814b9fe8cc319bec9aa6eedae6d33674d427b00b05fa5819f3e"
+      ],
+      "names": [
+        "cut/battle.jpg",
+        "floor/battle.jpg"
+      ]
+    },
+    {
+      "refs": [
+        1,
+        9
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "a7db602364392554b92adec56bf72967890e9a449be4428871bc2208e8157503",
+        "2866fd4baaa3006e5a7da8c25afc88d3a177484942105cdf7253651964af8eb3"
+      ],
+      "names": [
+        "cut/pass.jpg",
+        "floor/pass.jpg"
+      ]
+    },
+    {
+      "refs": [
+        8,
+        6
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "6aed6d1ae8973d275d4f1c051dc170eadfbcf586771a4d38832b328a1dde55e8",
+        "fc6081077c8cf36288194ebd9162a836f8d73c2c706d0fca05c81936e0ab9057"
+      ],
+      "names": [
+        "cut/garage.jpg",
+        "floor/garage.jpg"
+      ]
+    }
+  ],
+  "link": [
+    {
+      "refs": [
+        7,
+        6
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "04ea1dd8e33e8aa9fa616cb80da00aed721825644388c6f18f6a665de3f013f2",
+        "2bc04b630a65c5a863eacaebd6f8bd3a7924ebd0e3867e267f3ff754c78f0485"
+      ],
+      "names": [
+        "whole/garage.jpg",
+        "whole/shift.jpg"
+      ]
+    },
+    {
+      "refs": [
+        0,
+        3
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "0dac97164a76766054c1af16c6a7bb441c44d30749e9eefd6cf4edaa03f66292",
+        "a5282442fc3279819f7a46d88a200cfa3daa499dadfbc85b5bf5c25c3479fe9e"
+      ],
+      "names": [
+        "whole/solo.jpg",
+        "whole/launch.jpg"
+      ]
+    },
+    {
+      "refs": [
+        1,
+        9
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "427dff1f0bff63cd5307ae7fa0ec13f5237a9274044506356ce178a76ee69886",
+        "e9f550ca4a34c1310a66ff5db1ac499e43b81af7e84885e16762b2274052a138"
+      ],
+      "names": [
+        "whole/pass.jpg",
+        "whole/climb.jpg"
+      ]
+    }
+  ]
+}

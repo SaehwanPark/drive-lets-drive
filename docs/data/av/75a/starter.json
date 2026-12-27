@@ -1,0 +1,87 @@
+{
+  "pairs": [
+    [
+      {
+        "id": "r32",
+        "file": "r32-installed.f32",
+        "sha256": "cc74ca768aa4289432a7d19eb5c61c26dbccbd8fe0162be390f43ea77cc160ac",
+        "level": -13.717385465424796
+      },
+      {
+        "id": "r32",
+        "file": "r32-resonant.f32",
+        "sha256": "a9e28d1a76f8c0dd2c59f71925d34df1db47f42a89308f9385653e97c97e2f0a",
+        "level": -16.025839182341915
+      }
+    ],
+    [
+      {
+        "id": "idr",
+        "file": "idr-installed.f32",
+        "sha256": "27345f00d34cba07f8adb199de97af6d7a6ee48e46d3029097d87b0e6c1e91f8",
+        "level": -17.434610464054014
+      },
+      {
+        "id": "idr",
+        "file": "idr-resonant.f32",
+        "sha256": "38796f19fa587511a63231e028a04961e9261357c3d03a5731d436caedaac51a",
+        "level": -17.16323154280877
+      }
+    ],
+    [
+      {
+        "id": "ff_compact",
+        "file": "ff_compact-resonant.f32",
+        "sha256": "3ae20b4c6d5e6bc620ae7d827860a8e1f22bde02fc73d7157c2da291bc9bbd7b",
+        "level": -17.732343478790796
+      },
+      {
+        "id": "ff_compact",
+        "file": "ff_compact-installed.f32",
+        "sha256": "f3e4220303515fdbb52806fd613509ee03128d408fc7d509e88c801557eb485e",
+        "level": -15.223840912481384
+      }
+    ]
+  ],
+  "fix": [
+    [
+      "r32",
+      [
+        [
+          "latch",
+          "a6c8ff4b9a42981c04b1c7bfb4c1b8fc0a8bc6282d33be5b14c8b802775fc7a3"
+        ],
+        [
+          "valve",
+          "2b0a1ea2cc92f38a009c6b1a3b4124f0dea5fd4dc4692add5be876012b477719"
+        ]
+      ]
+    ],
+    [
+      "idr",
+      [
+        [
+          "valve",
+          "586bb1941843daa705723ab66c7d5b840da18ce4a878c3214144046b29fd7afb"
+        ],
+        [
+          "latch",
+          "99ade3e75eae1aaede9261c219e02e3f8581e7007301d6807c530561a4301aea"
+        ]
+      ]
+    ],
+    [
+      "ff_compact",
+      [
+        [
+          "latch",
+          "82e19d2e20c186a85395b4ddfb74d10e58c6086b80314fef84677f853210278b"
+        ],
+        [
+          "valve",
+          "fc512267e1888647de301ea92c508619285239fa0242dea45cc54fee3df3903e"
+        ]
+      ]
+    ]
+  ]
+}

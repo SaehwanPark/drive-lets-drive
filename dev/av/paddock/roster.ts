@@ -30,7 +30,7 @@ await session('paddock', async (open) => {
         cell.append(title);
       }
       const result = [];
-      for (const el of list.querySelectorAll<HTMLElement>('.ct-showroom')) {
+      for (const el of Array.from(list.querySelectorAll<HTMLElement>('.ct-showroom'))) {
         el.style.cssText += ';margin:auto;position:static;width:274px';
         const s = getComputedStyle(el),
           url = s.backgroundImage.slice(5, -2);

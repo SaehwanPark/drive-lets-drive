@@ -1,0 +1,470 @@
+[
+  {
+    "id": "ff_compact",
+    "label": "Civic Hatch (FF)",
+    "sheet": "cars",
+    "pos": 0,
+    "slot": 0,
+    "shell": "7b4c1c66c607750820a443fa6747f95fa1e8d704e2e55830c27e7e1f4f0cf482",
+    "audio": {
+      "id": "ff_compact",
+      "actual": "ff_compact",
+      "speed": 3.595057511788715,
+      "tick": 25,
+      "crank": [
+        0.22,
+        2080,
+        327,
+        146,
+        4
+      ],
+      "path": "public/av/ignition/ff_compact.ogg",
+      "sha256": "b9dc27feea9729535f795e0adb6f231a5729ab4c3d3fd55a6ba62f843700ebbc",
+      "peak": 0.38838985562324524,
+      "lufs": -20.075389120993112,
+      "source": "f3e4220303515fdbb52806fd613509ee03128d408fc7d509e88c801557eb485e"
+    }
+  },
+  {
+    "id": "ff_exec",
+    "label": "Center City Sedan (FF)",
+    "sheet": "cars",
+    "pos": 14.2857,
+    "slot": 1,
+    "shell": "df587bdce8b3d5d3cf546ec530063d57f420a9800c655dea355ad648f33a8778",
+    "audio": {
+      "id": "ff_exec",
+      "actual": "ff_exec",
+      "speed": 3.622607229735078,
+      "tick": 25,
+      "crank": [
+        0.29,
+        1660,
+        268,
+        123,
+        4
+      ],
+      "path": "public/av/ignition/ff_exec.ogg",
+      "sha256": "fefaee44cadd0942053f7b920d99f27048358c960d00862e8465069281bd19bd",
+      "peak": 0.3851611614227295,
+      "lufs": -19.978967558971686,
+      "source": "1a9d836a43b73e26181a718658189ba97431845f7018e78b6485cdeede89de88"
+    }
+  },
+  {
+    "id": "fr_coupe",
+    "label": "Broad St Coupe (FR)",
+    "sheet": "cars",
+    "pos": 28.5714,
+    "slot": 2,
+    "shell": "1b91ad5379b70bc212fc9823fbadbca04f320dde15b683dba41db45d76789431",
+    "audio": {
+      "id": "fr_coupe",
+      "actual": "fr_coupe",
+      "speed": 4.182625409786275,
+      "tick": 25,
+      "crank": [
+        0.238,
+        2210,
+        263,
+        136,
+        4
+      ],
+      "path": "public/av/ignition/fr_coupe.ogg",
+      "sha256": "67de5595ecc6785357eadccdccfdc49b9fd43c21be87d99c24fc7217db7d5d58",
+      "peak": 0.3631647229194641,
+      "lufs": -19.981320392842445,
+      "source": "85f5d58e524823e22f3d1cace87f7235e38e0a8ac3b53bb4b443ea80d014e387"
+    }
+  },
+  {
+    "id": "fr_grand",
+    "label": "Parkway GT (FR)",
+    "sheet": "cars",
+    "pos": 42.8571,
+    "slot": 3,
+    "shell": "b766cfb8fc6c851b8f8cb2394d5b0996b0c446dc5ed1e75b72a1283be52e324b",
+    "audio": {
+      "id": "fr_grand",
+      "actual": "fr_grand",
+      "speed": 4.346805044787939,
+      "tick": 25,
+      "crank": [
+        0.306,
+        1810,
+        223,
+        106,
+        6
+      ],
+      "path": "public/av/ignition/fr_grand.ogg",
+      "sha256": "9528e733e0b8e564dc561a290d221ae74be919dfb2fd54d8e27e4079926b2595",
+      "peak": 0.29856082797050476,
+      "lufs": -20.011494566714244,
+      "source": "0579b86855c2e07bc41e16a90e25e039768fd08f18309e98ec3b582850121152"
+    }
+  },
+  {
+    "id": "awd_hatch",
+    "label": "Schuylkill AWD",
+    "sheet": "cars",
+    "pos": 57.1429,
+    "slot": 4,
+    "shell": "925589a502b3ed59021bac1f783eafddd770d4576e89fb1d5b844d93e887a7bb",
+    "audio": {
+      "id": "awd_hatch",
+      "actual": "awd_hatch",
+      "speed": 6.1400327975151505,
+      "tick": 25,
+      "crank": [
+        0.174,
+        1820,
+        378,
+        168,
+        4
+      ],
+      "path": "public/av/ignition/awd_hatch.ogg",
+      "sha256": "8ecf796942e19b90e090c7a200440ac5b85d81502373ccda045dad020abbc5e7",
+      "peak": 0.36533138155937195,
+      "lufs": -20.037068182942562,
+      "source": "033e2651e35c410e8ce28e26a4ef73f878fe5ffcb435f6c87ccbc209b1edae9b"
+    }
+  },
+  {
+    "id": "awd_rally",
+    "label": "Fairmount Turbo (AWD)",
+    "sheet": "cars",
+    "pos": 71.4286,
+    "slot": 5,
+    "shell": "f2995c8b92bef670af4c8a9dc25df69cca77b5b06ac1a54338e262cc35d74ea0",
+    "audio": {
+      "id": "awd_rally",
+      "actual": "awd_rally",
+      "speed": 7.634650271085696,
+      "tick": 25,
+      "crank": [
+        0.274,
+        2350,
+        192,
+        91,
+        4
+      ],
+      "path": "public/av/ignition/awd_rally.ogg",
+      "sha256": "fe787d7f80aa86708e9a6df6007b20234057adced235e2eb36c1039cd5a71a9b",
+      "peak": 0.36657896637916565,
+      "lufs": -19.971368134530337,
+      "source": "e7d8e2df407449d4bccf12acc7901918e26a6b21c07c61fb68f21f0b13125601"
+    }
+  },
+  {
+    "id": "rr_targa",
+    "label": "Rittenhouse S (RR)",
+    "sheet": "cars",
+    "pos": 85.7143,
+    "slot": 6,
+    "shell": "55ed784c5600c342d95de4d82df5eac72491e84d69077c9114640b0a6551936c",
+    "audio": {
+      "id": "rr_targa",
+      "actual": "rr_targa",
+      "speed": 5.02077410495836,
+      "tick": 25,
+      "crank": [
+        0.192,
+        2570,
+        352,
+        156,
+        6
+      ],
+      "path": "public/av/ignition/rr_targa.ogg",
+      "sha256": "14c9ecdfb3a4d5f626d61208b04d95fd451800662b8bc300f8ae5dea61fa39f4",
+      "peak": 0.3076494038105011,
+      "lufs": -19.999147321330614,
+      "source": "5d418c69908a0075f86ffcf89e37a65a8492d457849acddde1c75ec482a99644"
+    }
+  },
+  {
+    "id": "rr_classic",
+    "label": "911 Heritage (RR)",
+    "sheet": "cars",
+    "pos": 100,
+    "slot": 7,
+    "shell": "2876b941ce25bd55fa99905d30ef47f33f52f2b89c1c60b822c7262e557b7c0c",
+    "audio": {
+      "id": "rr_classic",
+      "actual": "rr_classic",
+      "speed": 5.157649097305284,
+      "tick": 25,
+      "crank": [
+        0.315,
+        2140,
+        293,
+        103,
+        6
+      ],
+      "path": "public/av/ignition/rr_classic.ogg",
+      "sha256": "b0539ca24cf4a2d44d47e04c5d2c57f14a53edb06bc67c0195013fa6826a5598",
+      "peak": 0.3324298560619354,
+      "lufs": -19.97810243782723,
+      "source": "f9199a90a94a93487b7fc39f0eecc18c993e6a9c510fb88a3f081b83dbb7f28a"
+    }
+  },
+  {
+    "id": "gc8",
+    "label": "Impulse WR-6",
+    "sheet": "sports",
+    "pos": 0,
+    "slot": 0,
+    "shell": "4599e4f74f2fd23dbef9edf130e6d22a7675acfb3c30bfb29f4bb094bb6b6d87",
+    "audio": {
+      "id": "gc8",
+      "actual": "gc8",
+      "speed": 5.127293693139034,
+      "tick": 25,
+      "crank": [
+        0.266,
+        2500,
+        277,
+        98,
+        4
+      ],
+      "path": "public/av/ignition/gc8.ogg",
+      "sha256": "4dc411d046751eb87ffc904f6dc0a0eda4e6431bd830efdcdb834236b3c59cc6",
+      "peak": 0.36407822370529175,
+      "lufs": -19.98410558563747,
+      "source": "b4e89954b5702b478f1558d61a6603d7bc74d84ec5e425c84c6c8f37169d9583"
+    }
+  },
+  {
+    "id": "evo6",
+    "label": "Lance Evo VI",
+    "sheet": "sports",
+    "pos": 25,
+    "slot": 1,
+    "shell": "4273fd74acec0885ab70de095d572f70009dc5934d82efc1a6c85afbf396bc49",
+    "audio": {
+      "id": "evo6",
+      "actual": "evo6",
+      "speed": 5.352390450601314,
+      "tick": 25,
+      "crank": [
+        0.185,
+        2600,
+        370,
+        159,
+        4
+      ],
+      "path": "public/av/ignition/evo6.ogg",
+      "sha256": "31713afd443fc81869d9dd30a820cf8b7811684ef2194a9be3bef19e7ad7a42e",
+      "peak": 0.38498958945274353,
+      "lufs": -19.99865471181737,
+      "source": "3eeaa29e96d4a964b2cbacec2249918ec676b5a5f784575c36785ed98ad92815"
+    }
+  },
+  {
+    "id": "r32",
+    "label": "Skycrest GT-32",
+    "sheet": "sports",
+    "pos": 50,
+    "slot": 2,
+    "shell": "0606db6fb54c422eb232b4d53ee99ac99883f377829cf70f87a2f2734a27797a",
+    "audio": {
+      "id": "r32",
+      "actual": "r32",
+      "speed": 4.277538950419518,
+      "tick": 25,
+      "crank": [
+        0.322,
+        2330,
+        236,
+        122,
+        6
+      ],
+      "path": "public/av/ignition/r32.ogg",
+      "sha256": "c3f3d81d1636e60deaf57a6e42158383e4e4c8f52c74bbc79b27cad36dbb177c",
+      "peak": 0.2864191234111786,
+      "lufs": -20.436208231551806,
+      "source": "cc74ca768aa4289432a7d19eb5c61c26dbccbd8fe0162be390f43ea77cc160ac"
+    }
+  },
+  {
+    "id": "ae86",
+    "label": "Thunder Apex 86",
+    "sheet": "sports",
+    "pos": 75,
+    "slot": 3,
+    "shell": "b544bfc4ab749745f57fee1cfeaa5d1dfb4f7f4281d3c1a16a60c3b60487c565",
+    "audio": {
+      "id": "ae86",
+      "actual": "ae86",
+      "speed": 3.4811749572675175,
+      "tick": 25,
+      "crank": [
+        0.281,
+        2720,
+        414,
+        191,
+        4
+      ],
+      "path": "public/av/ignition/ae86.ogg",
+      "sha256": "a96f7e9ec376a2697afdac142d8d71ecd935cebe6721bd8da352e2ca7530adb7",
+      "peak": 0.33189091086387634,
+      "lufs": -20.05428191570492,
+      "source": "644bb954d35b07abcca10ac6d2759e226420ff0c316f7541a2c74c1339adfc4b"
+    }
+  },
+  {
+    "id": "nsx",
+    "label": "Nexis NA-1",
+    "sheet": "sports",
+    "pos": 100,
+    "slot": 4,
+    "shell": "92ed8ddcc2a9510ab98d5874da00534e30d6b4f4f9a271496a45284988b7ee62",
+    "audio": {
+      "id": "nsx",
+      "actual": "nsx",
+      "speed": 4.149620050775024,
+      "tick": 25,
+      "crank": [
+        0.225,
+        2840,
+        354,
+        163,
+        6
+      ],
+      "path": "public/av/ignition/nsx.ogg",
+      "sha256": "3ab611b403d808186c42dbca56674cee54ec56431804aa0ebcc5e1423ed30179",
+      "peak": 0.3233860731124878,
+      "lufs": -20.03845015046366,
+      "source": "fa6dcca5cef93bb957377a231ab70deb00cd897dc25334ecf0e075d010733a8e"
+    }
+  },
+  {
+    "id": "gt2",
+    "label": "Flat Six GT2-R",
+    "sheet": "legends",
+    "pos": 0,
+    "slot": 0,
+    "shell": "1dea6b7b5c77813c4af3b589b30515e36bcdeba87c11caa8b7f0dd96021d9c41",
+    "audio": {
+      "id": "gt2",
+      "actual": "gt2",
+      "speed": 8.150604624833155,
+      "tick": 25,
+      "crank": [
+        0.15,
+        3110,
+        313,
+        111,
+        6
+      ],
+      "path": "public/av/ignition/gt2.ogg",
+      "sha256": "09da4c8d36db0e9177f396692a1d6362473bd839a67dba880e7a7f6a6e426125",
+      "peak": 0.2851826250553131,
+      "lufs": -19.95741377005888,
+      "source": "071a6bb46b1c0bd3df42461d66d484e95ae61b20fa1f72d90e9e703cd624a634"
+    }
+  },
+  {
+    "id": "gt3",
+    "label": "Flat Six GT3-R",
+    "sheet": "legends",
+    "pos": 25,
+    "slot": 1,
+    "shell": "fbc13ad2736d11d83886fcf4060e78f3182c02f168a930aaec6dd39ea16d1437",
+    "audio": {
+      "id": "gt3",
+      "actual": "gt3",
+      "speed": 7.022820201034581,
+      "tick": 25,
+      "crank": [
+        0.248,
+        3640,
+        409,
+        167,
+        6
+      ],
+      "path": "public/av/ignition/gt3.ogg",
+      "sha256": "040c87ae14b30283d0d972a0b8fec7bce983fea963a8bda45a9c267a1d3bc0e3",
+      "peak": 0.33036065101623535,
+      "lufs": -20.005989251775873,
+      "source": "e98f22da32ad9334be90eb3b2db94f2a16084cda55df0382a5a3e2634c9b6e43"
+    }
+  },
+  {
+    "id": "idr",
+    "label": "Volt ID-X",
+    "sheet": "legends",
+    "pos": 50,
+    "slot": 2,
+    "shell": "23f4cc73f8615810186057e8f9906838a4e152be2862ba9e1aa8e07cee3c101d",
+    "audio": {
+      "id": "idr",
+      "actual": "idr",
+      "speed": 10.028396541190206,
+      "tick": 25,
+      "crank": [
+        0.12,
+        0,
+        762,
+        208,
+        0
+      ],
+      "path": "public/av/ignition/idr.ogg",
+      "sha256": "5b861ea4f449f88a6f1c2f47b4996d75a32a63b14a64ceab0e534d260e39bbea",
+      "peak": 0.3696184456348419,
+      "lufs": -19.99831510280173,
+      "source": "27345f00d34cba07f8adb199de97af6d7a6ee48e46d3029097d87b0e6c1e91f8"
+    }
+  },
+  {
+    "id": "one",
+    "label": "Apex One Hybrid",
+    "sheet": "legends",
+    "pos": 75,
+    "slot": 3,
+    "shell": "e062a4aecbf32d89aa199ff51daca9c64e8c11ac3caf08824d6fe37bf28a0b78",
+    "audio": {
+      "id": "one",
+      "actual": "one",
+      "speed": 6.3382430588829966,
+      "tick": 25,
+      "crank": [
+        0.136,
+        4030,
+        614,
+        202,
+        6
+      ],
+      "path": "public/av/ignition/one.ogg",
+      "sha256": "5901b9ddca08d6471cabfcd3c2b0d126c057374f9abe70654909ff777bb590d0",
+      "peak": 0.3995150625705719,
+      "lufs": -20.02513635729957,
+      "source": "c866a1430d2ca074d36ba1e24f0ee42066871fd97b0038ff10d52291831257f6"
+    }
+  },
+  {
+    "id": "evo",
+    "label": "Proto 919 Evolution",
+    "sheet": "legends",
+    "pos": 100,
+    "slot": 4,
+    "shell": "2d8d2703e190bad7064394fd2162650e117401fdbdbcfef8db6a5a3350744c73",
+    "audio": {
+      "id": "evo",
+      "actual": "evo",
+      "speed": 5.667190304424452,
+      "tick": 25,
+      "crank": [
+        0.185,
+        3510,
+        521,
+        142,
+        4
+      ],
+      "path": "public/av/ignition/evo.ogg",
+      "sha256": "bb91d29d500b5eb4217c8adf02f6fa7e51065ab23a3f9aca2fdf248eef24bd7d",
+      "peak": 0.3753645122051239,
+      "lufs": -20.03318315836688,
+      "source": "075de319e811d62728ef1a865f06be04adb7f100b5e13c25b45e8a5f51ad6cc0"
+    }
+  }
+]
