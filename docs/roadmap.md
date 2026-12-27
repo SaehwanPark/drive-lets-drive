@@ -28,7 +28,7 @@
 | [74 · 필라델피아와 운전 연습](av-slices.md#phase-74) | [✓ 74A #279](https://github.com/SaehwanPark/drive-lets-drive/issues/279) → [✓ 74B #280](https://github.com/SaehwanPark/drive-lets-drive/issues/280) | 차에서 본 거리와 도보 높이의 근접부가 일관된다. 도심 영업과 연습에서 필요한 정보를 놓치지 않는다. |
 | [75 · 첫 화면부터 경기 결과까지](av-slices.md#phase-75) | [✓ 75A #281](https://github.com/SaehwanPark/drive-lets-drive/issues/281) → [✓ 75B #282](https://github.com/SaehwanPark/drive-lets-drive/issues/282) | 이름 없이 차량을 고를 수 있고 주행 중 중복 계기와 전환 방해가 없다. 우마무스메와의 장면별 우위를 확인한다. |
 | [76 · 최적화 전 품질 확정](av-slices.md#phase-76) | [✓ 76A #283](https://github.com/SaehwanPark/drive-lets-drive/issues/283) → [✓ 76B #284](https://github.com/SaehwanPark/drive-lets-drive/issues/284) | 차종별 V·S와 통합 주행에서 FH6 동급 이상, 우마무스메 비교 우위를 독립 판정한다. 미달 장면을 수정한 뒤 같은 빌드로 확정한다. |
-| [77 · 품질 보존과 배포 후보](av-slices.md#phase-77) | [77A #285](https://github.com/SaehwanPark/drive-lets-drive/issues/285) → [77B #286](https://github.com/SaehwanPark/drive-lets-drive/issues/286) | 76B의 품질 원본을 지킨다. 표준 환경에서 정상 동작·복구와 시청각 완성도를 판정하고 공개 배포는 별도로 둔다. |
+| [77 · 품질 보존과 배포 후보](av-slices.md#phase-77) | [✓ 77A #285](https://github.com/SaehwanPark/drive-lets-drive/issues/285) → [77B #286](https://github.com/SaehwanPark/drive-lets-drive/issues/286) | 76B의 품질 원본을 지킨다. 표준 환경에서 정상 동작·복구와 시청각 완성도를 판정하고 공개 배포는 별도로 둔다. |
 
 ---
 
