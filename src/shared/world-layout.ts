@@ -52,6 +52,7 @@ export interface LaneMarkerDef {
 }
 
 export interface WorldLayout {
+  readonly training?: boolean;
   readonly circuit?: Track;
   readonly drivingRoads?: readonly RoadEdge[];
   readonly street?: ReturnType<typeof streetLayout>;

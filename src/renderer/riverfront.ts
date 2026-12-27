@@ -98,6 +98,32 @@ export function riverFinish(
       glow.addAssign(lit.add(roof).mul(open).mul(strength));
       cover.assign(cover.max(inside));
     }
+    // The opposing supports share the actual cut in the bank. The nearest
+    // reflected face must lie between this cell and the opposite shoreline.
+    for (const span of layout.street?.spans ?? []) {
+      const face = step(span.z, positionWorld.z).mul(2).sub(1).mul(span.half).add(span.z);
+      const delta = face.sub(positionWorld.z);
+      const travel = delta.abs().div(dz.abs().max(0.0001));
+      const hit = positionWorld.x.add(dx.mul(travel));
+      const y = positionWorld.y.add(angle.mul(travel));
+      const bay = hit.sub(span.west).div(span.pitch);
+      const u = fract(bay.add(0.5)).sub(0.5).abs();
+      const mask = step(0.0001, delta.mul(dz))
+        .mul(step(span.west - 0.31, hit))
+        .mul(step(hit, span.east + 0.31))
+        .mul(step(travel, distance.add(0.75)))
+        .mul(smoothstep(1.12, 1.6, y))
+        .mul(smoothstep(8.12, 8.75, y).oneMinus());
+      const upright = smoothstep(0.018, 0.073, u).oneMinus();
+      const brace = smoothstep(0.08, 0.57, y.sub(u.mul(12.74).add(1.6)).abs()).oneMinus();
+      const girder = smoothstep(7.24, 7.77, y).max(smoothstep(1.56, 2.15, y).oneMinus());
+      const cast = upright.max(brace).max(girder).mul(mask);
+      cover.assign(cover.max(cast));
+      const lamp = smoothstep(0.22, 0.93, y.sub(5.47).abs())
+        .oneMinus()
+        .mul(smoothstep(0.018, 0.081, u).oneMinus());
+      glow.addAssign(mask.mul(lamp).mul(2.39));
+    }
     // The arch is upstream of the last playable cell. Its actual span,
     // rise and deck height determine the broken highlight under the bridge.
     const crossingProfile = crossing(w, layout.halfExtentM);

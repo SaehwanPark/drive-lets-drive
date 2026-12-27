@@ -1,4 +1,5 @@
 import { throughNodes, lanePaint } from './street-paint';
+import { trussSpans } from './river-span';
 import { waterfront } from './waterfront';
 import { findNearestEdge, type DistrictTag, type RoadEdge, type RoadGraph } from './road-graph';
 import type { WorldLayout, WallDef } from './world-layout';
@@ -248,5 +249,6 @@ export function streetLayout(
   const borders = streetBorder(graph, obstacles, through);
   borders.props.push(...pads);
   const rivers = (layout.waterZones ?? []).map((zone) => waterfront(zone, edges));
-  return { signals, trees, benches, flags, lamps, obstacles, borders, rivers, lanes };
+  const spans = trussSpans(graph, rivers[0]?.walls ?? []);
+  return { signals, trees, benches, flags, lamps, obstacles, borders, rivers, lanes, spans };
 }

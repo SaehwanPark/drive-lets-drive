@@ -1,0 +1,19 @@
+{
+  "axes": "Metres: +X driver right, +Y up, +Z forward. Origins on road centre or foot of prop.",
+  "components": {
+    "Cap": 92,
+    "Cone": 1064,
+    "Cross": 1464,
+    "Fence": 928,
+    "Hall": 1178,
+    "Lamp": 196,
+    "Lens": 64,
+    "Pier": 1320,
+    "Side": 3204,
+    "Stack": 558,
+    "Tower": 384,
+    "Vault": 336
+  },
+  "course": "river",
+  "study": "canopy"
+}
