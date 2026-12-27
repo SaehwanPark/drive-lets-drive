@@ -1,0 +1,59 @@
+{
+  "complete": {
+    "anchor": "anc_cc_city_hall_s",
+    "tick": 417,
+    "phase": "to_dropoff",
+    "visible": false,
+    "backend": "WebGPU"
+  },
+  "rows": [
+    {
+      "id": "ff_exec",
+      "tuned": false,
+      "grips": 4,
+      "body": 1.0516026165877452,
+      "door": 0.9542720115093157,
+      "curb": 1.7999999999999998,
+      "foot": 3.2522450686224964,
+      "safe": 2.888,
+      "tyres": 4,
+      "collisions": 0
+    },
+    {
+      "id": "ff_exec",
+      "tuned": true,
+      "grips": 4,
+      "body": 1.0513179037554776,
+      "door": 0.9539934273867434,
+      "curb": 1.7999999999999998,
+      "foot": 3.2523037558061727,
+      "safe": 2.888,
+      "tyres": 4,
+      "collisions": 0
+    },
+    {
+      "id": "awd_hatch",
+      "tuned": false,
+      "grips": 4,
+      "body": 1.0386140146736311,
+      "door": 0.9420589741738805,
+      "curb": 1.7999999999999998,
+      "foot": 3.2522360853402237,
+      "safe": 2.888,
+      "tyres": 4,
+      "collisions": 0
+    },
+    {
+      "id": "awd_hatch",
+      "tuned": true,
+      "grips": 4,
+      "body": 1.0384151745065333,
+      "door": 0.9418680868513061,
+      "curb": 1.7999999999999998,
+      "foot": 3.2522205417476027,
+      "safe": 2.888,
+      "tyres": 4,
+      "collisions": 0
+    }
+  ]
+}

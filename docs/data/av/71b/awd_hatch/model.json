@@ -1,0 +1,88 @@
+{
+  "car": "awd_hatch",
+  "chosen": "curve",
+  "setup": "standard",
+  "master": "0f179ec3a598efd4da6c3ace97da4bed43c98a4be4a3a4669a5adf13d98c8382",
+  "contract": {
+    "id": "awd_hatch",
+    "steer": 35,
+    "wheels": [
+      {
+        "label": "FL",
+        "center": [
+          -0.8,
+          -0.7213326923076923,
+          -1.34
+        ],
+        "radius": 0.33,
+        "width": 0.21
+      },
+      {
+        "label": "FR",
+        "center": [
+          0.8,
+          -0.7213326923076923,
+          -1.34
+        ],
+        "radius": 0.33,
+        "width": 0.21
+      },
+      {
+        "label": "RL",
+        "center": [
+          -0.8,
+          -0.7213326923076923,
+          1.28
+        ],
+        "radius": 0.33,
+        "width": 0.21
+      },
+      {
+        "label": "RR",
+        "center": [
+          0.8,
+          -0.7213326923076923,
+          1.28
+        ],
+        "radius": 0.33,
+        "width": 0.21
+      }
+    ],
+    "halfLength": 2.18,
+    "halfWidth": 0.92,
+    "ride": 1.0513326923076922,
+    "height": 1.4873326923076922,
+    "drop": 0.344,
+    "rim": 0.179,
+    "cameras": {
+      "Eye": [
+        -0.37,
+        0.257,
+        0.154
+      ],
+      "Hood": [
+        0,
+        0.615,
+        -0.8200000000000001
+      ],
+      "Chase": [
+        0,
+        1.65,
+        6.902441258807933
+      ]
+    }
+  },
+  "normalized": {
+    "sha256": "7d7a1448733041c01f03fbe9bdaf7330aa87694bc69e2f148125f40434315db3",
+    "nodes": 488,
+    "vertices": 288068,
+    "triangles": 420940,
+    "images": {}
+  },
+  "packed": {
+    "path": "av/cars/awd_hatch.glb",
+    "bytes": 3494012,
+    "sha256": "925589a502b3ed59021bac1f783eafddd770d4576e89fb1d5b844d93e887a7bb"
+  },
+  "preview": "cd038056bb9e9f91f4918d0eed2c09d3b7f10f46fd8cd3b7e4a246877ec2eccb"
+}

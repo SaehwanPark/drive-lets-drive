@@ -195,7 +195,15 @@ def bumper(p, m, sign, length, width, wrap, sections):
   profile = curve([(y, inset) for y, inset, _ in sections])
 
   def at(direction, x, y, off):
-    return x, y, sign * (length - profile(y)[0] - wrap * (x / width) ** 4 + off)
+    pocket = 0
+    if sign > 0 and m.get('platePocket'):
+      pocket = .048 * min(1, max(0,(.27-abs(x))/.056)) * min(1,max(0,(.147-abs(y-.441))/.039))
+    side = abs(x)
+    if sign > 0 and m.get('shelf'):
+      # Nearly planar section behind the plate, blended into the corners.
+      shoulder = .291 if m['shelf']=='curve' else .364
+      side = width * max(0, side - shoulder) / (width - shoulder)
+    return x, y, sign * (length - profile(y)[0] - wrap * (side / width) ** 4 - pocket + off)
 
   trim = m.get('stopAt') if sign < 0 else None
 

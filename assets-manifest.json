@@ -2336,6 +2336,60 @@
       "license": "MIT (first-party procedural art)",
       "modified": true,
       "lazy": true
+    },
+    {
+      "path": "assets/source/cars/ff_exec/ff_exec.blend",
+      "purpose": "Original Center City Sedan coachwork, driver compartment and independent wheel assemblies",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "assets/source/cars/ff_exec/contract.json",
+      "purpose": "Center City Sedan axle, ride height and camera guides in metres",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural data)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/cars/ff_exec.glb",
+      "purpose": "Center City Sedan body, running gear, cockpit and lighting for the driving and selection views",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/cars/ff_exec",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "assets/source/cars/awd_hatch/awd_hatch.blend",
+      "purpose": "Original Schuylkill AWD coachwork, driver compartment and independent wheel assemblies",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "assets/source/cars/awd_hatch/contract.json",
+      "purpose": "Schuylkill AWD axle, ride height and camera guides in metres",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural data)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/cars/awd_hatch.glb",
+      "purpose": "Schuylkill AWD body, running gear, cockpit and lighting for the driving and selection views",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/cars/awd_hatch",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
     }
   ]
 }

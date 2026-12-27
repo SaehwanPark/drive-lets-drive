@@ -166,7 +166,7 @@ def canopy(p, m, contour, belts, split, openings, glazing, railwidth=0.018):
         sheet(
           'Post' + k + str(i),
           [[side(h, z, f) for f in steps(8)] for z in steps(28, a, b)],
-          m['coat'],
+          m['gloss' if m.get('blackPosts') and i > 0 and b < contour[-1][0] else 'coat'],
           p,
           flip=h < 0,
         )
