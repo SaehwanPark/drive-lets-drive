@@ -1,3 +1,4 @@
+import type { PlazaLight } from './plaza-light';
 import { paving } from './surface-light';
 import { StreetRange, streetRanges } from './street-range';
 import { driveways } from './driveways';
@@ -79,6 +80,7 @@ export function buildRoadway(
   layout?: WorldLayout,
   useNodes = false,
   range = new StreetRange(useNodes),
+  plaza?: PlazaLight,
 ) {
   const street = layout?.street;
   const { paint, props } = street?.borders ?? streetBorder(graph);
@@ -97,6 +99,7 @@ export function buildRoadway(
   const roads = streets(graph);
   const through = street ? throughNodes(graph, roads) : new Set<number>();
   const geo = roadGeometry(graph, !!street, through);
+  plaza?.shade(material);
   const mesh = new THREE.Mesh(geo, material);
   if (street) streetDepth(mesh, 'asphalt');
   mesh.receiveShadow = true;
@@ -108,7 +111,8 @@ export function buildRoadway(
   if (street) {
     const rails = roads.filter((e) => e.surface === 'trolley_rail');
     buildTracks(rails, group, disposables, noise);
-    addPaint(roadPaint, rails, group, disposables, noise, false);
+    const stripes = addPaint(roadPaint, rails, group, disposables, noise, false);
+    plaza?.shade(stripes);
     addPaint(laneStamps(street.lanes), rails, group, disposables, noise, true);
   } else {
     const stripes = new NearbyInstances(
@@ -121,10 +125,12 @@ export function buildRoadway(
   if (layout?.potholes) addHoles(layout.potholes, group, disposables, noise, !!street);
   const concrete = street ? groundMap('sidewalk') : null;
   if (concrete) disposables.push(concrete);
+  const stone = range.surface(streetRanges.paving, { roughness: 0.84, map: concrete });
+  plaza?.shade(stone);
   const paving = new NearbyInstances(
     street && layout ? [...props, ...driveways(graph, layout, through)] : props,
     new THREE.BoxGeometry(),
-    range.surface(streetRanges.paving, { roughness: 0.84, map: concrete }),
+    stone,
     streetRanges.paving,
   );
   nearby.push(paving);

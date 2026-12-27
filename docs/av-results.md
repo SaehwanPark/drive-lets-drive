@@ -4,7 +4,7 @@
 
 **38개 완료** · [1.114.2 최종 판정과 ZIP](av-candidate.md) · [주행 기록실](data/av/76b/index.html) · [18대 외형·음향](av-atlas.md)
 
-[1차 비교감사 후속 판정](av-audit-fixes.md)에서 변경한 장면, 안별 결과와 대표 원본 해시를 확인할 수 있다.
+[1차 비교감사 후속 판정](av-audit-fixes.md)에서 [1.115.0 첫 승차](av-audit-fixes.md#boarding), [1.115.1 Civic 운전석](av-audit-fixes.md#civic), [1.115.2 시청 앞 거리의 빛](av-audit-fixes.md#light)이 모두 통과했다. 각 항목에 비교안과 대표 원본 해시를 기록했다.
 
 [62A 기준](drive-candidate.md)과 각 슬라이스의 검증 결과를 구분한다. 완성 전 검토는 AI가 담당한다.
 

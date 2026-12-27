@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.115.2] - 2026-12-27
+
+- Carry the shade and reflected brickwork of City Hall North Plaza across the street and car as the view opens onto the intersection.
+
 ## [1.115.1] - 2026-12-27
 
 - Recess the Civic Hatch's left and centre vents in continuous bezels and seat its instrument hood against the dash.

@@ -242,6 +242,7 @@ export class RendererController {
             renderer.backendName !== 'WebGL2',
             built.fog.color,
             market,
+            built.ground,
           )
         : null;
     } finally {
