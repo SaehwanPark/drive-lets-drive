@@ -68,7 +68,7 @@ class Mixer {
       this.pass?.traffic.input ?? this.traffic,
       circuit,
       entries,
-      motorSpec(model, spec),
+      model === 'idr' ? 'idr' : motorSpec(model, spec),
     );
     this.cues = new Cues(this.ctx, this.guidance, this.road, circuit);
     this.engine = new DriveSound(
@@ -185,7 +185,7 @@ class Mixer {
     return (
       sounds +
       this.street.extraVoices +
-      (source ? source.voices - 4 : 0) +
+      (source ? source.voices - 4 : this.engine.electric ? this.engine.electric.voices - 4 : 0) +
       Number(this.requested && !this.track.error)
     );
   }
@@ -197,6 +197,7 @@ class Mixer {
   }
   dispose() {
     this.engine.installation?.dispose();
+    this.engine.electric?.dispose();
     this.street.dispose();
     this.pass?.dispose();
     this.induction.dispose();

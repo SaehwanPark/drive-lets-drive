@@ -1,6 +1,6 @@
 {
   "name": "drive-lets-drive",
-  "version": "1.98.0",
+  "version": "1.99.0",
   "private": true,
   "type": "module",
   "description": "Drive, Let's Drive! — City rides, circuit racing, mountain battles and driving practice in a desktop browser.",
@@ -9,7 +9,10 @@
   "scripts": {
     "dev": "vite",
     "build": "pnpm run typecheck && pnpm run build:dist",
-    "build:dist": "vite build --manifest && node scripts/generate-licenses.mjs --dist && node scripts/pack-assets.mjs --check && pnpm run check:boundaries",
+    "build:assets": "vite build --manifest && node scripts/generate-licenses.mjs --dist && node scripts/pack-assets.mjs --check",
+    "build:dist": "pnpm run build:assets && pnpm run check:boundaries",
+    "build:av": "pnpm run build:assets && node scripts/check-boundaries.mjs --av",
+    "package:av": "pnpm run build:av && python3 scripts/package-qa.py --av",
     "package:qa": "pnpm run build && python3 scripts/package-qa.py",
     "package:release": "pnpm run build && python3 scripts/package-qa.py --release",
     "check:names": "python3 scripts/check-names.py",

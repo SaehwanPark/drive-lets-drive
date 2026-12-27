@@ -1,3 +1,4 @@
+import { ElectricPosition } from './motor/electric-position';
 import { motorSpec } from './motor/spec';
 import { Installation } from './motor/installation';
 import { hasInstallation } from './motor/anchors';
@@ -82,9 +83,7 @@ export function skidIntensity(grip: number) {
   return clamp01((grip - 0.95) / 0.22);
 }
 
-// Integer rotor orders keep the loop seam continuous. The inverter's
-// braking whistle and air flow have their own envelopes, independent of
-// wheel scrub and of the two drive harmonics. No cylinder voices on an EV.
+// Integer rotor orders keep both hybrid axle loops continuous.
 function rotor(ctx: BaseAudioContext, out: AudioNode, order: number) {
   const buffer = ctx.createBuffer(1, sampleRate, sampleRate);
   const wave = buffer.getChannelData(0);
@@ -102,7 +101,7 @@ export class DriveSound {
   private readonly motor;
   private readonly hybrid;
   private readonly cutoff;
-  private readonly electric;
+  readonly electric?: ElectricPosition;
   private readonly scrub;
   private readonly skid;
   private readonly rumble;
@@ -118,7 +117,8 @@ export class DriveSound {
     spec?: MountainSpec,
   ) {
     const motor = motorSpec(model, spec);
-    if (hasInstallation(motor)) this.installation = new Installation(ctx, drive, motor);
+    if (model !== 'idr' && hasInstallation(motor))
+      this.installation = new Installation(ctx, drive, motor);
     const motorFilter = ctx.createBiquadFilter();
     motorFilter.type = 'lowpass';
     motorFilter.frequency.value = 380;
@@ -143,13 +143,7 @@ export class DriveSound {
             ),
           );
     const noise = roadNoise(ctx);
-    if (model === 'idr')
-      this.electric = {
-        field: rotor(ctx, drive, 4),
-        inverter: rotor(ctx, drive, 8),
-        recovery: rotor(ctx, drive, 6),
-        wind: roadBand(ctx, noise, road, 0.67, 0.778),
-      };
+    if (model === 'idr') this.electric = new ElectricPosition(ctx, drive, noise);
     this.scrub = roadBand(ctx, noise, road, 1.2, 0);
     this.skid = roadBand(ctx, noise, road, 11.6, 1.21);
     this.pan = ctx.createStereoPanner();
@@ -165,24 +159,7 @@ export class DriveSound {
   ) {
     this.installation?.local(v, now, view, back);
     const e = v.track?.electric;
-    if (e && this.electric) {
-      const { field, inverter, recovery, wind } = this.electric;
-      const rate = clamp(e.motorRpm / 6300, 0.025, 3.5);
-      const motion = clamp01((v.speedMs - 0.32) / 4);
-      const load = clamp01(e.motorKW / 500);
-      field.rate.setTargetAtTime(rate, now, 0.025);
-      inverter.rate.setTargetAtTime(rate, now, 0.025);
-      recovery.rate.setTargetAtTime(rate, now, 0.025);
-      field.level.setTargetAtTime(motion * (0.034 + 0.104 * load), now, 0.027);
-      inverter.level.setTargetAtTime(motion * (0.014 + 0.038 * load), now, 0.03);
-      recovery.level.setTargetAtTime(0.113 * clamp01(e.regenKW / 270), now, 0.018);
-      wind.frequency.setTargetAtTime(360 + v.speedMs * 15, now, 0.05);
-      wind.level.setTargetAtTime(
-        0.245 * clamp01(v.speedMs / 75) ** 2 * (1 - 0.12 * e.opening),
-        now,
-        0.04,
-      );
-    }
+    this.electric?.local(v, now, view, back);
     const rpm = clamp01((v.engineRpm - 750) / Math.max(v.maxRpm - 750, 1));
     const h = v.track?.hybrid;
     const sprint = v.track?.cylinders === 4;

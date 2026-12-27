@@ -10,7 +10,7 @@ description: >-
 
 외부 무료 에셋이 "에셋 플립"처럼 이질적으로 보이지 않게 정규화하고, 웹 전송·VRAM 예산과 라이선스 분리를 자동으로 지킨다.
 
-**Phase 63~77** · [av-direction](../av-direction/SKILL.md)과 [공통 기준](../../../docs/av-direction.md#criteria)이 아래 일반 절차보다 우선한다. [차량별 제작표](../../../docs/av-production.md)에 따라 Blender 독립 원본과 고해상도 재질·음원을 먼저 보존한다. 아래 해상도와 패킹·용량 기준은 배포용이다. 원본의 선제 축소와 예산 측정은 77까지 미룬다.
+**Phase 63~77** · [av-direction](../av-direction/SKILL.md)과 [공통 기준](../../../docs/av-direction.md#criteria)이 아래 일반 절차보다 우선한다. 기능·복구와 시청각 품질로 판정하며 메모리·FPS·p95·드로콜과 용량 예산은 통과 조건에서 제외한다. [차량별 제작표](../../../docs/av-production.md)에 따라 Blender 독립 원본과 고해상도 재질·음원을 먼저 보존한다. 아래 해상도와 패킹·용량 기준은 배포용이다. [단일 표준 검증](../../../docs/av-direction.md#checks)을 따르고 선제 축소와 반복 측정을 하지 않는다.
 
 ## SSOT 참조
 

@@ -15,6 +15,7 @@ const [id, stage, ...options] = process.argv.slice(2);
 const base = process.env.DRIVE_VIEWS_DIR;
 assert(base && isCar(id) && stage);
 const gl = options.includes('--gl');
+const seat = options.includes('--seat');
 const choices = options.filter((item) => !item.startsWith('--'));
 const dir = join(base, stage);
 const files = new Map<string, Buffer>();
@@ -71,66 +72,62 @@ try {
     const file = name === 'legacy' || name === 'trueno' ? '' : '/study/' + name + '.glb';
     const car: CarId =
       name === 'coupe' ? 'fr_coupe' : name === 'skycrest' ? 'r32' : name === 'trueno' ? 'ae86' : id;
-    const lab: JSHandle<Awaited<ReturnType<typeof studio>>> = await page.evaluateHandle(
-      async ({ car, file, gl, src }): ReturnType<typeof studio> =>
-        (await import(src)).studio(car, file, gl),
-      { car, file, gl, src: '/dev/av/cars/studio.ts' },
-    );
     const photos: Record<string, string> = {};
-    for (const view of [
-      'front',
-      'side',
-      'back',
-      'brake',
-      'stripe',
-      'outline',
-      'nose',
-      'turn',
-    ] as View[]) {
-      const data = Buffer.from(await lab.evaluate((l, v) => l.draw(v), view), 'base64');
-      writeFileSync(join(dst, view + '.jpg'), data);
-      photos[view] = hash(data);
-    }
-    const actuation =
-      ['actuator', 'pivot'].includes(stage) || (id === 'ae86' && stage === 'clearance')
-        ? sweep(name)
-        : undefined;
-    if ((car === 'nsx' || car === 'ae86') && file && (actuation || stage === 'final')) {
-      for (const [label, view, sample] of [
-        ['rise', 'nose', 13],
-        ['return', 'front', 26],
-        ['open', 'nose', 211],
-        ['dawn', 'front', 511],
-      ] as const) {
-        const lift = actuation?.[sample]?.lift ?? (sample === 211 ? 1 : 0.5);
-        if (!actuation && label !== 'open' && label !== 'return') continue;
-        const photo = await lab.evaluate(
-          (l, { view, lift }) => l.draw(view, undefined, false, false, lift),
-          { view, lift },
-        );
-        const bytes = Buffer.from(photo, 'base64');
-        writeFileSync(join(dst, label + '.jpg'), bytes);
-        photos[label] = hash(bytes);
+    let actuation: ReturnType<typeof sweep> | undefined;
+    if (!seat) {
+      const lab: JSHandle<Awaited<ReturnType<typeof studio>>> = await page.evaluateHandle(
+        async ({ car, file, gl, src }): ReturnType<typeof studio> =>
+          (await import(src)).studio(car, file, gl),
+        { car, file, gl, src: '/dev/av/cars/studio.ts' },
+      );
+      for (const view of [
+        'front',
+        'side',
+        'back',
+        'brake',
+        'stripe',
+        'outline',
+        'nose',
+        'turn',
+      ] as View[]) {
+        const data = Buffer.from(await lab.evaluate((l, v) => l.draw(v), view), 'base64');
+        writeFileSync(join(dst, view + '.jpg'), data);
+        photos[view] = hash(data);
       }
+      actuation =
+        ['actuator', 'pivot'].includes(stage) || (id === 'ae86' && stage === 'clearance')
+          ? sweep(name)
+          : undefined;
+      if ((car === 'nsx' || car === 'ae86') && file && (actuation || stage === 'final')) {
+        for (const [label, view, sample] of [
+          ['rise', 'nose', 13],
+          ['return', 'front', 26],
+          ['open', 'nose', 211],
+          ['dawn', 'front', 511],
+        ] as const) {
+          const lift = actuation?.[sample]?.lift ?? (sample === 211 ? 1 : 0.5);
+          if (!actuation && label !== 'open' && label !== 'return') continue;
+          const photo = await lab.evaluate(
+            (l, { view, lift }) => l.draw(view, undefined, false, false, lift),
+            { view, lift },
+          );
+          const bytes = Buffer.from(photo, 'base64');
+          writeFileSync(join(dst, label + '.jpg'), bytes);
+          photos[label] = hash(bytes);
+        }
+      }
+      await lab.evaluate((l) => l.dispose());
     }
-    await lab.evaluate((l) => l.dispose());
     const game: JSHandle<Awaited<ReturnType<typeof road>>> = await page.evaluateHandle(
       async ({ car, file, live, src }): ReturnType<typeof road> =>
         (await import(src)).road(car, file, live),
       { car, file, live: name === 'live' || name === 'coupe', src: '/dev/av/cars/road.ts' },
     );
     const rows = [];
-    for (const label of [
-      'launch',
-      'grid',
-      'road',
-      'driver',
-      'wide',
-      'stop',
-      'hood',
-      'cockpit',
-      'steer',
-    ]) {
+    if (seat) await game.evaluate((g) => g.drive(342));
+    for (const label of seat
+      ? ['driver', 'steer']
+      : ['launch', 'grid', 'road', 'driver', 'wide', 'stop', 'hood', 'cockpit', 'steer']) {
       const data = await game.evaluate((g, x) => g.shot(x), label);
       const bytes = await page.screenshot({ path: join(dst, label + '.jpg'), quality: 96 });
       photos[label] = hash(bytes);
@@ -158,7 +155,7 @@ try {
         }),
       ),
     );
-    console.log(name, backend, trace.length, rows[2]!.speed, rows.at(-1)!.grounded);
+    console.log(name, backend, trace.length, (rows[2] ?? rows[0])!.speed, rows.at(-1)!.grounded);
     await page.close();
   }
 } finally {
@@ -166,8 +163,9 @@ try {
   await server.close();
 }
 if (choices.length === 2) {
-  const labels =
-    id === 'ae86' && stage === 'clearance'
+  const labels = seat
+    ? ['driver', 'steer']
+    : id === 'ae86' && stage === 'clearance'
       ? ['front', 'side', 'back', 'turn', 'stripe', 'road', 'stop']
       : stage === 'seams'
         ? ['nose', 'back', 'stripe', 'turn', 'road', 'stop']

@@ -153,6 +153,8 @@ export async function road(
       dialSpeed: r.view.cabin?.dials.speed,
       dialRpm: r.view.cabin?.dials.rpm,
       rpm: v.engineRpm,
+      drag: body?.getObjectByName('DragPivot')?.rotation.x,
+      targetDrag: v.track?.electric?.wingRad,
       flap: body?.getObjectByName('FlapPivot')?.rotation.x,
       seat: r.view.cabin?.layout.x,
     };

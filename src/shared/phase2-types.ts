@@ -183,7 +183,7 @@ export interface NpcRenderBuffer {
   readonly powertrains?: readonly Readonly<
     Pick<
       VehicleSnapshot,
-      'mountain' | 'gear' | 'simTimeSec' | 'engineLoad' | 'engineRpm' | 'brakingLightsOn'
+      'mountain' | 'track' | 'gear' | 'simTimeSec' | 'engineLoad' | 'engineRpm' | 'brakingLightsOn'
     >
   >[];
   readonly capacity: number;

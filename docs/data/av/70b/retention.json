@@ -1,0 +1,29 @@
+{
+  "baseline": "3f072edce4f3e1da10a41b1aea83cdeded73ca0c",
+  "results": [
+    {
+      "k": "drive-lets-drive:lap:gp:1:4:legends:idr:1:Sport:keyboard:100:75",
+      "time": 118.8543392659649,
+      "points": 1190,
+      "reference": "802f649b1cc238724cfa17d165d50ec71c96f27d76f5fc56e359f2512c7f12f4",
+      "personal": "d61d52561123199a3b94cf32d229dac1ee2645bf0812c3cf3d67d1a043eaffd8",
+      "stamp": "10497dcbbca23a8ed71ac9700aa2ceaa6ab7ec32db320e6723fda380b0045fab"
+    },
+    {
+      "k": "drive-lets-drive:lap:north:1:4:legends:idr:1:Sport:keyboard:100:75",
+      "time": 365.23784641909697,
+      "points": 3654,
+      "reference": "0635f902fef731056395276f3e7721361bcb3e1468fbd9cebb674eeafa4f8e1f",
+      "personal": "0948ad489cd655bcd6f2dc490923893d6c8dd85bb09c42c779b33efaf8282ad8",
+      "stamp": "0e7d7c083021103601f604cb156e0411d2e2bb4ad4eb179b1eb9a8c9c85db27e"
+    },
+    {
+      "k": "drive-lets-drive:lap:south:1:4:legends:idr:1:Sport:keyboard:100:75",
+      "time": 156.94075455129732,
+      "points": 1571,
+      "reference": "d6d8c3d822dbeafc8538ebb27c1de656083f4c448bbe979128352622337947de",
+      "personal": "93a09980fcc06cb141faeb0f66b2ecbd2007cfd9ca72f724da55fdd2effc331f",
+      "stamp": "571b0806a53ee2d7fa9234756707da32193e93f4acb9dc9c018c8a481e2902fe"
+    }
+  ]
+}

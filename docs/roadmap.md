@@ -10,7 +10,7 @@
 
 [1.84.1 감사](vehicle-av-audit.md) · [공통 Pass Gate](av-direction.md#criteria) · [차량과 Blender](av-production.md) · [38개 세부 계획](av-slices.md) · [판정 장부](av-results.md)
 
-포르자 호라이즌 6 구매층이 동급 이상으로 느낄 시청각 품질을 최우선으로 둔다. 62A를 기준으로 아래 순서대로 진행한다. 매 설계·구현·수정에서 서로 다른 가정의 두 안을 독립 제작해 비교하고, 우마무스메와 실제 화면을 대조해 우위를 확보한다. 사람에게 입력이나 결정을 요구하거나 기다리지 않는다. 최적화는 77에서만 수행한다. 통과 기록은 [판정 장부](av-results.md)와 각 이슈에서 확인한다.
+포르자 호라이즌 6 구매층이 동급 이상으로 느낄 시청각 품질을 최우선으로 둔다. 62A를 기준으로 아래 순서대로 진행한다. 매 설계·구현·수정에서 서로 다른 가정의 두 안을 독립 제작해 비교하고, 우마무스메와 실제 화면을 대조해 우위를 확보한다. 사람에게 입력이나 결정을 요구하거나 기다리지 않는다. [현행 Pass Gate](av-direction.md#checks)는 Phase 77까지 동일하다. 표준 환경에서 변경한 기능의 정상 동작·복구와 시각·음향 품질만 판정한다. 메모리·FPS·p95 프레임 시간·드로콜 등 성능 수치와 예산은 통과·보류·되돌림의 근거에서 제외한다. 실제 문제가 생긴 조건만 별도 수정한다. 통과 기록은 [판정 장부](av-results.md)와 각 이슈에서 확인한다.
 
 | Phase | 선행 순서와 이슈 | 종합 Pass Gate |
 | --- | --- | --- |
@@ -21,14 +21,14 @@
 | [67 · 이름 없이 듣는 두 엔진](av-slices.md#phase-67) | [✓ 67A #258](https://github.com/SaehwanPark/drive-lets-drive/issues/258) → [✓ 67B #259](https://github.com/SaehwanPark/drive-lets-drive/issues/259) | R32·NSX가 각각 음향 기준 S를 통과하고 같은 4,000rpm에서도 가속·타력과 공간 위치가 구별된다. |
 | [68 · 하루나산 대표 추격전](av-slices.md#phase-68) | [✓ 68A #260](https://github.com/SaehwanPark/drive-lets-drive/issues/260) → [✓ 68B #261](https://github.com/SaehwanPark/drive-lets-drive/issues/261) → [✓ 68C #262](https://github.com/SaehwanPark/drive-lets-drive/issues/262) | R32와 NSX의 양쪽 역할에서 옹벽·숲·계곡이 화면과 소리에 동시에 반응한다. 대표 장면이 두 작품의 기준을 모두 넘긴 뒤 확장한다. |
 | [69 · 산길 일본차 5대](av-slices.md#phase-69) | [✓ 69A #263](https://github.com/SaehwanPark/drive-lets-drive/issues/263) → [✓ 69B #264](https://github.com/SaehwanPark/drive-lets-drive/issues/264) → [✓ 69C #265](https://github.com/SaehwanPark/drive-lets-drive/issues/265) | 각 차 V·S와 운전석을 통과한다. GC8·에보 VI의 상호 혼동과 AE86·NSX의 팝업 의존을 해소한다. |
-| [70 · Legends 5대](av-slices.md#phase-70) | [✓ 70A #266](https://github.com/SaehwanPark/drive-lets-drive/issues/266) → [70B #267](https://github.com/SaehwanPark/drive-lets-drive/issues/267) → [70C #268](https://github.com/SaehwanPark/drive-lets-drive/issues/268) → [70D #269](https://github.com/SaehwanPark/drive-lets-drive/issues/269) | 차별 V·S와 기록 호환을 확인한다. 911 세대, 두 프로토타입 및 하이브리드의 에너지 단계가 섞이지 않는다. |
+| [70 · Legends 5대](av-slices.md#phase-70) | [✓ 70A #266](https://github.com/SaehwanPark/drive-lets-drive/issues/266) → [✓ 70B #267](https://github.com/SaehwanPark/drive-lets-drive/issues/267) → [70C #268](https://github.com/SaehwanPark/drive-lets-drive/issues/268) → [70D #269](https://github.com/SaehwanPark/drive-lets-drive/issues/269) | 차별 V·S와 기록 호환을 확인한다. 911 세대, 두 프로토타입 및 하이브리드의 에너지 단계가 섞이지 않는다. |
 | [71 · 일반차 8대와 도심 차고](av-slices.md#phase-71) | [71A #270](https://github.com/SaehwanPark/drive-lets-drive/issues/270) → [71B #271](https://github.com/SaehwanPark/drive-lets-drive/issues/271) → [71C #272](https://github.com/SaehwanPark/drive-lets-drive/issues/272) → [71D #273](https://github.com/SaehwanPark/drive-lets-drive/issues/273) | 각 차의 시각·음향 참조와 게임 사양 차이를 명시한다. 8대 각각 V·S, 구매·부품·저장·선택 이미지를 통과한다. |
 | [72 · 조명과 접촉음](av-slices.md#phase-72) | [72A #274](https://github.com/SaehwanPark/drive-lets-drive/issues/274) → [72B #275](https://github.com/SaehwanPark/drive-lets-drive/issues/275) | 한낮·노을·심야에서 차체·노면·공간을 구분한다. 소리와 빛이 물리 이벤트를 앞서거나 뒤늦게 남지 않는다. |
 | [73 · 하루나산 전 구간과 뉘르부르크링](av-slices.md#phase-73) | [73A #276](https://github.com/SaehwanPark/drive-lets-drive/issues/276) → [73B #277](https://github.com/SaehwanPark/drive-lets-drive/issues/277) → [73C #278](https://github.com/SaehwanPark/drive-lets-drive/issues/278) | 다섯 경로마다 HUD 없이 장소가 구별된다. 기존 입력으로 출구·기준점과 판정 틱을 보존한다. |
 | [74 · 필라델피아와 운전 연습](av-slices.md#phase-74) | [74A #279](https://github.com/SaehwanPark/drive-lets-drive/issues/279) → [74B #280](https://github.com/SaehwanPark/drive-lets-drive/issues/280) | 차에서 본 거리와 도보 높이의 근접부가 일관된다. 도심 영업과 연습에서 필요한 정보를 놓치지 않는다. |
 | [75 · 첫 화면부터 경기 결과까지](av-slices.md#phase-75) | [75A #281](https://github.com/SaehwanPark/drive-lets-drive/issues/281) → [75B #282](https://github.com/SaehwanPark/drive-lets-drive/issues/282) | 이름 없이 차량을 고를 수 있고 주행 중 중복 계기와 전환 방해가 없다. 우마무스메와의 장면별 우위를 확인한다. |
 | [76 · 최적화 전 품질 확정](av-slices.md#phase-76) | [76A #283](https://github.com/SaehwanPark/drive-lets-drive/issues/283) → [76B #284](https://github.com/SaehwanPark/drive-lets-drive/issues/284) | 차종별 V·S와 통합 주행에서 FH6 동급 이상, 우마무스메 비교 우위를 독립 판정한다. 미달 장면을 수정한 뒤 같은 빌드로 확정한다. |
-| [77 · 마지막 최적화와 배포 후보](av-slices.md#phase-77) | [77A #285](https://github.com/SaehwanPark/drive-lets-drive/issues/285) → [77B #286](https://github.com/SaehwanPark/drive-lets-drive/issues/286) | 76B의 품질을 지키면서 최종 예산을 점검한다. 결과가 부족하면 품질 원본과 배포 후보 상태를 분리한다. |
+| [77 · 품질 보존과 배포 후보](av-slices.md#phase-77) | [77A #285](https://github.com/SaehwanPark/drive-lets-drive/issues/285) → [77B #286](https://github.com/SaehwanPark/drive-lets-drive/issues/286) | 76B의 품질 원본을 지킨다. 표준 환경에서 정상 동작·복구와 시청각 완성도를 판정하고 공개 배포는 별도로 둔다. |
 
 ---
 

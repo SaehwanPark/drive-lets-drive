@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { randomInt } from 'node:crypto';
 import fixtures from './fixtures.json';
 import type { stand, Variation } from './bench';
+import type { stand as electricStand } from '../electric/ear';
 
 import { isCar, type CarId } from '../../../src/shared/fleet';
 const root = process.argv[2]!;
@@ -30,6 +31,25 @@ await session(
   'timbre',
   async (open) => {
     const page = await open();
+    if (selection === 'idr') {
+      const rig = await page.evaluateHandle(
+        async (path): ReturnType<typeof electricStand> => (await import(path)).stand(),
+        '/dev/av/electric/ear.ts',
+      );
+      for (const [k, variation] of cases.entries())
+        for (const id of ids) {
+          const raw = await rig.evaluate((b, v) => b.play(v.k, v.variation, v.pitch), {
+            k,
+            variation,
+            pitch: id === 'pitch',
+          });
+          const sound = Buffer.from(raw, 'base64').subarray(variation.lead * 400 * 8);
+          if (sound.length !== 144000 * 8) throw Error('duration');
+          writeFileSync(join(root, id + '-' + k + '.pcm'), sound);
+        }
+      await rig.evaluate((b) => b.close());
+      return;
+    }
     const booth = await page.evaluateHandle(
       async ({ path, pass }): ReturnType<typeof stand> => (await import(path)).stand(pass),
       { path: '/dev/av/timbre/bench.ts', pass: process.argv.includes('--pass') },

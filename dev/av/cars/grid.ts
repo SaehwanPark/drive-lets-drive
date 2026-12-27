@@ -5,13 +5,17 @@ import { gzipSync } from 'node:zlib';
 import { isCar } from '../../../src/shared/fleet';
 import { boards } from '../boards';
 import { game, session } from './browser';
+import type { road } from './road';
+
+type Change = Awaited<ReturnType<Awaited<ReturnType<typeof road>>['switchCar']>>;
 
 const folder = process.env.DRIVE_VIEWS_DIR,
   car = process.argv[2];
 assert(folder && isCar(car));
 const root = join(folder, 'wheels');
 mkdirSync(root, { recursive: true });
-const inputs = [2595, 3075, 2607];
+const standard = !process.argv.includes('--archive-both');
+const inputs = standard ? [3075] : [2595, 3075, 2607];
 await session('wheel', async (open) => {
   const rows = [];
   const comparisons = [];
@@ -41,7 +45,7 @@ await session('wheel', async (open) => {
   }
   writeFileSync(join(root, 'slopes.json'), JSON.stringify(rows, null, 2) + '\n');
   await boards(join(root, 'comparison'), comparisons);
-  for (const gl of [false, true]) {
+  for (const gl of standard ? [false] : [false, true]) {
     const page = await open(gl);
     let failures = 0;
     await page.route('**/av/cars/' + car + '.glb', async (route) => {
@@ -65,9 +69,24 @@ await session('wheel', async (open) => {
     const stage = await g.evaluate((l) => l.shot('stop'));
     assert(stage.body && stage.brake && stage.grounded === 4);
     await page.screenshot({ path: join(root, 'restored' + gl + '.jpg'), quality: 96 });
-    const next = await g.evaluate((l) => l.switchCar('fr_coupe'));
-    const again: typeof next = await g.evaluate((l, i) => l.switchCar(i), car);
-    assert(next.id === 'fr_coupe' && !next.modelSeat && again.id === car && again.modelSeat);
+    // The standard recovery case ends once the original cockpit and lamps
+    // are back. Old two-backend archives also exercised a garage round trip.
+    const swap: { next: Change; again: Change } | undefined = standard
+      ? undefined
+      : await g.evaluate(
+          async (l, id) => ({
+            next: await l.switchCar('fr_coupe'),
+            again: await l.switchCar(id),
+          }),
+          car,
+        );
+    if (swap)
+      assert(
+        swap.next.id === 'fr_coupe' &&
+          !swap.next.modelSeat &&
+          swap.again.id === car &&
+          swap.again.modelSeat,
+      );
     const { trace, shifts, backend } = await g.evaluate((l) => l.finish());
     assert.equal(backend, gl ? 'WebGPU→WebGL2' : 'WebGPU');
     const result = {
@@ -75,8 +94,7 @@ await session('wheel', async (open) => {
       drive,
       recover,
       stage,
-      next,
-      again,
+      ...swap,
       trace,
       shifts,
       backend,

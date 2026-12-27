@@ -4,7 +4,7 @@ from math import sin, cos, tau
 from kit import block, lathe, mesh, mount
 
 
-def running(spec, root, m, face, diameters, studs=5, brakes=None):
+def running(spec, root, m, face, diameters, studs=5, brakes=None, *, slick=False):
   for i, wheel in enumerate(spec['wheels']):
     key = wheel['label']
     s = 1 if i % 2 else -1
@@ -29,7 +29,7 @@ def running(spec, root, m, face, diameters, studs=5, brakes=None):
       (-w * 0.81, radius - 0.0008),
     ]
     tread = shoulder + [(-w * 0.75, radius)]
-    for c in (-0.55, -0.18, 0.18, 0.55):
+    for c in () if slick else (-0.55, -0.18, 0.18, 0.55):
       tread.extend(
         [
           (w * c + dx, radius + dy)

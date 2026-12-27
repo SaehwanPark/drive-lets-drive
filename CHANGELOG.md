@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.99.0] - 2026-12-27
+
+- Give the ID.R its Nürburgring wheel pods, canopy, working rear flap and spatial twin-motor drive and recovery sounds for both players and rivals.
+
 ## [1.98.0] - 2026-12-27
 
 - Give both Manthey cars distinct bodywork, cabins and rear-mounted six-cylinder sounds, with a moving GT3 brake flap and preserved records.

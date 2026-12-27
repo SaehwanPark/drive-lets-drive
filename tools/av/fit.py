@@ -31,7 +31,7 @@ def bvh(verts, faces):
   return BVHTree.FromPolygons(verts, faces, all_triangles=True)
 
 
-def measure(folder):
+def measure(folder, *, front_bump=False):
   spec = json.loads((folder / 'contract.json').read_bytes())
   src = folder / (spec['id'] + '.blend')
   bpy.ops.wm.open_mainfile(filepath=str(src.resolve()), load_ui=False, use_scripts=False)
@@ -57,11 +57,14 @@ def measure(folder):
     axle = max(abs(point.x - pivot.x) for point in p)
     radius = max((point.yz - pivot.yz).length for point in p)
     assert abs(ground) < 0.001 and abs(radius - w['radius']) < 0.001 and abs(2 * axle - w['width']) < 0.001
-    for x in (-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1) if index < 2 else (0,):
+    if front_bump and index >= 2:
+      continue
+    turns = (-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1) if index < 2 else (0,)
+    for x in (-1, -0.5, 0.5, 1) if front_bump else turns:
       angle = x * spec['steer']
       turn = Matrix.Rotation(radians(angle), 3, 'Z')
       points = [turn @ (point - pivot) + pivot for point in p]
-      for travel in (-0.04, 0, 0.04):
+      for travel in (0.04,) if front_bump else (-0.04, 0, 0.04):
         offset = Vector((0, 0, travel))
         hits = shell.overlap(bvh([point + offset for point in points], tris))
         bad = sorted({names[a] for a, _ in hits})
@@ -94,8 +97,8 @@ def measure(folder):
 
 
 if __name__ == '__main__':
-  source, path = sys.argv[sys.argv.index('--') + 1 :]
-  report = measure(Path(source))
+  source, path, *options = sys.argv[sys.argv.index('--') + 1 :]
+  report = measure(Path(source), front_bump='--front-bump' in options)
   Path(path).write_text(json.dumps(report, indent=2) + '\n')
   bad = [r for r in report['cases'] if r['conflicts']]
   print(
