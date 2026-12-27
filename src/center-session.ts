@@ -1,4 +1,5 @@
 import { FinishSequence, type Verdict } from './shared/circuit/finish';
+import type { Alongside } from './shared/circuit/race';
 import { carId } from './shared/fleet';
 import { changeView, restoreView, lookBack } from './drive-camera';
 import { dismissView } from './hud/view-notice';
@@ -245,6 +246,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   }
   return {
     restart,
+    alongside: (side: Alongside) => audio.alongside(side),
     handoff() {
       audio.feedback('handoff');
       lastHUD = -Infinity; // Draw GO on the frame that transfers control.

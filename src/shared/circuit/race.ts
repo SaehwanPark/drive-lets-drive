@@ -1,4 +1,4 @@
-import type { VehicleSnapshot } from '../types';
+import { FIXED_DT, type VehicleSnapshot } from '../types';
 import type { CourseId } from './setup';
 import type { Disqualification } from './battle';
 
@@ -82,7 +82,7 @@ interface NearbyCar {
   readonly state: Pick<VehicleSnapshot, 'position' | 'rotation'>;
   readonly withdrawn?: boolean;
 }
-// A visual race-radio cue in the driver's local frame. Ignore a car on
+// Race radio in the driver's local frame. Ignore a car on
 // another deck, in an adjacent bend or already removed from the field.
 export function alongside(cars: readonly NearbyCar[]): Alongside {
   const me = cars[0]!,
@@ -107,4 +107,32 @@ export function alongside(cars: readonly NearbyCar[]): Alongside {
     else right = true;
   }
   return left ? (right ? 'both' : 'left') : right ? 'right' : null;
+}
+
+// Only the sound needs hysteresis. Keep the unfiltered side for the HUD.
+const clearTicks = Math.round(0.2 / FIXED_DT);
+
+export class RaceRadio {
+  side: Alongside = null;
+  private lastLeft = -Infinity;
+  private lastRight = -Infinity;
+
+  restart() {
+    this.side = null;
+    this.lastLeft = this.lastRight = -Infinity;
+  }
+
+  // Observe even a muted entry or a car already alongside during the roll.
+  // The race clock stands still while paused and stays at zero until GO.
+  step(side: Alongside, tick: number, results: boolean): Alongside {
+    this.side = side;
+    const left = side === 'left' || side === 'both';
+    const right = side === 'right' || side === 'both';
+    const newLeft = left && tick - this.lastLeft > clearTicks;
+    const newRight = right && tick - this.lastRight > clearTicks;
+    if (left || !tick) this.lastLeft = left ? tick : -Infinity;
+    if (right || !tick) this.lastRight = right ? tick : -Infinity;
+    if (!tick || results) return null;
+    return newLeft ? (newRight ? 'both' : 'left') : newRight ? 'right' : null;
+  }
 }

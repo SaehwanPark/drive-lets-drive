@@ -3,7 +3,7 @@ import { raceVerdict, duelVerdict } from './shared/circuit/finish';
 import { CleanStatus } from './hud/CleanStatus';
 import { DriveTrophy } from './drive-trophy';
 import { carId, carName } from './shared/fleet';
-import { alongside } from './shared/circuit/race';
+import { alongside, RaceRadio } from './shared/circuit/race';
 import { courseMap } from './course-map-store';
 import { RouteMap } from './hud/RouteMap';
 import { guideProfile } from './data/guide-profile';
@@ -101,6 +101,7 @@ export async function drive(
         : null;
   const rollSpeed = grid?.[0]?.speed ?? 0;
   const rolling = game instanceof Race && rollSpeed > 0 ? game : null;
+  const radio = new RaceRadio();
   const field =
     game?.field ??
     (live
@@ -200,6 +201,7 @@ export async function drive(
   function retire() {
     if (!game) return;
     session.resume();
+    if (game instanceof Race) session.alongside(null);
     game.withdraw('retire');
     draw(false);
   }
@@ -250,7 +252,7 @@ export async function drive(
               game.ticks,
               names,
               actions,
-              alongside(game.field.cars),
+              radio.side,
               rolling ? (idle ? 'waiting' : 'rolling') : 'standing',
             )
           : undefined;
@@ -438,6 +440,10 @@ export async function drive(
         // The final automatic tick can share a frame with the first driver input.
         const automatic = rolling && rolling.countdown > 0;
         game.step(raw);
+        if (game instanceof Race) {
+          const entry = radio.step(alongside(game.field.cars), game.ticks, game.results);
+          if (entry || game.results) session.alongside(entry);
+        }
         if (game instanceof Battle && game.ticks === 0) renderer.resetVisuals(v);
         clock.loc.update(v.position, game.field.cars[0]!.loc.index);
         if (automatic && !rolling.countdown) session.handoff();
@@ -455,6 +461,7 @@ export async function drive(
           if (event?.series && game.results) return;
           event?.rematch();
           game.restart();
+          radio.restart();
           challenge.restart();
           watch = settings.waitForFinish;
           displayedFinish = false;

@@ -1,4 +1,4 @@
-import { alongside } from '../src/shared/circuit/race';
+import { alongside, RaceRadio } from '../src/shared/circuit/race';
 import { describe, it, expect } from 'vitest';
 import { readTrack } from '../dev/legends/run';
 import { CourseMapStore, COURSE_MAP_KEY } from '../src/course-map-store';
@@ -218,4 +218,33 @@ it('keeps the race radio in car coordinates and ignores withdrawn or vertically 
   expect(alongside([me, right, car(2.5, 5), car(-2, 0, 6)])).toBe(null);
   me.state.rotation = { x: 0, y: 1, z: 0, w: 0 };
   expect(alongside([me, left])).toBe('right');
+});
+
+it('sounds only newly occupied sides and re-arms each after 200 ms clear', () => {
+  const radio = new RaceRadio();
+  expect(radio.step('right', 1, false)).toBe('right');
+  expect(radio.step('both', 2, false)).toBe('left');
+  expect(radio.side).toBe('both');
+  expect(radio.step('left', 3, false)).toBeNull();
+  expect(radio.step('both', 26, false)).toBeNull(); // only 23 missing ticks
+  expect(radio.step('left', 27, false)).toBeNull();
+  expect(radio.step('left', 50, false)).toBeNull();
+  expect(radio.step('both', 51, false)).toBe('right');
+  expect(radio.step(null, 52, false)).toBeNull();
+  expect(radio.step('both', 76, false)).toBe('both');
+});
+
+it('does not replay a roll, a held side after pause or mute, or a result on restart', () => {
+  const radio = new RaceRadio();
+  expect(radio.step('left', 0, false)).toBeNull();
+  expect(radio.step('left', 1, false)).toBeNull();
+  expect(radio.step('right', 2, false)).toBe('right');
+  // No elapsed race ticks during pause. The entry is consumed even if inaudible.
+  expect(radio.step('right', 2, false)).toBeNull();
+  expect(radio.step('right', 3, false)).toBeNull();
+  expect(radio.step('both', 40, true)).toBeNull();
+  radio.restart();
+  expect(radio.side).toBeNull();
+  expect(radio.step(null, 0, false)).toBeNull();
+  expect(radio.step('left', 1, false)).toBe('left');
 });
