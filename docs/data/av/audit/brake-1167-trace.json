@@ -1,0 +1,332 @@
+{
+  "source": "c5ef734d09ac2437b81c53b6070f6e020f8aa73d",
+  "version": "1.116.7",
+  "issue": 354,
+  "setup": {
+    "device": "Mac Studio M1 Max",
+    "chrome": "159.0.8154.113",
+    "renderer": "WebGPU",
+    "viewport": [
+      1440,
+      900
+    ],
+    "dpr": 1,
+    "graphics": "quality",
+    "audioHz": 48000,
+    "channels": 2,
+    "radio": 0,
+    "entry": "/?center=practice&subject=brake",
+    "vehicle": "Civic Hatch (FF)",
+    "mode": "Comfort",
+    "surface": "course",
+    "seed": 20261219,
+    "language": "ko",
+    "tickHz": 120,
+    "pageErrors": []
+  },
+  "inputColumns": [
+    "attempt (0 first, 1 after R)",
+    "first simulation tick with input",
+    "active pedal key, empty for coast"
+  ],
+  "inputs": [
+    [
+      0,
+      1,
+      ""
+    ],
+    [
+      0,
+      10,
+      "W"
+    ],
+    [
+      0,
+      120,
+      ""
+    ],
+    [
+      0,
+      548,
+      "W"
+    ],
+    [
+      0,
+      586,
+      ""
+    ],
+    [
+      0,
+      1026,
+      "W"
+    ],
+    [
+      0,
+      1064,
+      ""
+    ],
+    [
+      0,
+      1502,
+      "W"
+    ],
+    [
+      0,
+      1540,
+      ""
+    ],
+    [
+      0,
+      1980,
+      "W"
+    ],
+    [
+      0,
+      2018,
+      ""
+    ],
+    [
+      0,
+      2456,
+      "W"
+    ],
+    [
+      0,
+      2494,
+      ""
+    ],
+    [
+      0,
+      2582,
+      "S"
+    ],
+    [
+      1,
+      1,
+      ""
+    ],
+    [
+      1,
+      7,
+      "W"
+    ],
+    [
+      1,
+      385,
+      ""
+    ],
+    [
+      1,
+      797,
+      "S"
+    ]
+  ],
+  "firstBrakeTicks": [
+    {
+      "round": 0,
+      "tick": 2582,
+      "speed": 12.435364267519033,
+      "z": 151.16282653808594,
+      "brakeStart": "waiting"
+    },
+    {
+      "round": 1,
+      "tick": 797,
+      "speed": 39.46116262329673,
+      "z": 157.41539001464844,
+      "brakeStart": 157.41539001464844
+    }
+  ],
+  "units": "Elapsed seconds, speeds in km/h, coordinates and braking distance in metres. Numeric brakeStart is z. Other values denote a missing start.",
+  "states": {
+    "approach": {
+      "round": 0,
+      "tick": 2569,
+      "elapsed": 21.333333333332764,
+      "speed": 12.811677289011184,
+      "peak": 13.375819569924463,
+      "x": 209.99893188476562,
+      "z": 151.5462646484375,
+      "brakeStart": "waiting",
+      "braking": 0,
+      "score": 100,
+      "done": false,
+      "fault": null,
+      "masterRms": [
+        0.05478211370067862,
+        0.059830912714862114
+      ]
+    },
+    "failure": {
+      "round": 0,
+      "tick": 2611,
+      "elapsed": 21.683333333332744,
+      "speed": 3.954803792466978,
+      "peak": 13.375819569924463,
+      "x": 209.99777221679688,
+      "z": 150.62448120117188,
+      "brakeStart": "waiting",
+      "braking": 0,
+      "score": 100,
+      "done": false,
+      "fault": "brakeUnmeasured",
+      "masterRms": [
+        0.049211804870699816,
+        0.05374634375503005
+      ]
+    },
+    "retry": {
+      "round": 1,
+      "tick": 0,
+      "elapsed": 0,
+      "speed": 0,
+      "peak": 0,
+      "x": 210,
+      "z": 220,
+      "brakeStart": "waiting",
+      "braking": 0,
+      "score": 100,
+      "done": false,
+      "fault": null,
+      "masterRms": [
+        0,
+        0
+      ]
+    },
+    "before": {
+      "round": 1,
+      "tick": 770,
+      "elapsed": 6.366666666666773,
+      "speed": 40.23542382783951,
+      "peak": 48.01008520444501,
+      "x": 209.9995880126953,
+      "z": 159.91429138183594,
+      "brakeStart": "waiting",
+      "braking": 0,
+      "score": 100,
+      "done": false,
+      "fault": null,
+      "masterRms": [
+        0.025657883648939575,
+        0.0280149617568965
+      ]
+    },
+    "measuring": {
+      "round": 1,
+      "tick": 822,
+      "elapsed": 6.800000000000128,
+      "speed": 31.881656491785957,
+      "peak": 48.01008520444501,
+      "x": 210,
+      "z": 155.36004638671875,
+      "brakeStart": 157.41539001464844,
+      "braking": 0,
+      "score": 100,
+      "done": false,
+      "fault": null,
+      "masterRms": [
+        0.02263099658789307,
+        0.024526143739423092
+      ]
+    },
+    "success": {
+      "round": 1,
+      "tick": 918,
+      "elapsed": 7.6000000000001675,
+      "speed": 3.7464173874074715,
+      "peak": 48.01008520444501,
+      "x": 210.00038146972656,
+      "z": 151.44970703125,
+      "brakeStart": 157.41539001464844,
+      "braking": 5.9656829833984375,
+      "score": 100,
+      "done": true,
+      "fault": null,
+      "masterRms": [
+        0.0456379415798019,
+        0.04982665305556544
+      ]
+    }
+  },
+  "signal": "RMS of the left and right master outputs in the preceding 0.25 s, aligned to 128-sample blocks (12,032 samples/channel). The retry window covers the stopped result screen.",
+  "comparison": {
+    "source": "Saved WebGPU frames and matching simulation snapshots, rendered with two separate CenterHud components. No additional drives.",
+    "orderedPairs": [
+      [
+        "X",
+        "Y"
+      ],
+      [
+        "Y",
+        "X"
+      ]
+    ],
+    "chosen": [
+      "Y",
+      "Y"
+    ],
+    "variants": {
+      "X": "top",
+      "Y": "result"
+    },
+    "distanceDividerPx": {
+      "X": {
+        "before": 397.65625,
+        "measuring": 294.359375
+      },
+      "Y": {
+        "before": 247.796875,
+        "measuring": 247.796875
+      }
+    },
+    "resultHints": {
+      "X": "15 km/h를 넘을 때 S를 눌러 측정을 시작하세요.",
+      "Y": "15 km/h를 넘을 때 S를 눌러 노란 구역 안에 멈추세요."
+    }
+  },
+  "hud": "Rendered first practice failure and repeated skills failure with identical reason/action for each language. Only brakeUnmeasured occurred in the live drive. Other fault values were supplied to the HUD in isolation.",
+  "languageChecks": {
+    "ko": {
+      "brake": [
+        "제동 구역을 지나쳤습니다",
+        "S를 더 일찍 눌러 노란 구역 안에 멈추세요."
+      ],
+      "brakeUnmeasured": [
+        "제동거리 측정이 시작되지 않았습니다",
+        "15 km/h를 넘을 때 S를 눌러 노란 구역 안에 멈추세요."
+      ],
+      "brakeReset": [
+        "제동거리 측정이 초기화됐습니다",
+        "20 km/h를 넘는 속도에서 다시 가속했습니다. 15 km/h를 넘을 때 S를 다시 눌러 노란 구역 안에 멈추세요."
+      ]
+    },
+    "en": {
+      "brake": [
+        "You passed the braking zone",
+        "Press S earlier to stop in the yellow box."
+      ],
+      "brakeUnmeasured": [
+        "Braking distance not recorded",
+        "Press S above 15 km/h and stop in the yellow box."
+      ],
+      "brakeReset": [
+        "Braking measurement reset",
+        "You accelerated again above 20 km/h. Press S again above 15 km/h and stop in the yellow box."
+      ]
+    }
+  },
+  "evidence": "failure, retry and success are direct Chrome captures. Other images use the saved frames. alt-result and both before/measuring pairs are crops of the relevant HUD.",
+  "sha256": {
+    "brake-1167-failure.jpg": "a19bb5ab870a4d309726252287bdfdd73ccee4ec35ee6544307d351c9d34e769",
+    "brake-1167-retry.jpg": "86596c73dca76060891c3a448a840074f7e3dea736b25902f21c50915a14b091",
+    "brake-1167-success.jpg": "4505d45721e516241f81770b3e6894b3f07cba753b6981841be7739bea432b46",
+    "brake-1167-en.jpg": "9a1300851819932647f7b8ca432fbf780f1f1e1e6faf5316ed7866a23ebf4323",
+    "brake-1167-approach.jpg": "37b5adb1c81d1e2d89726b206a277979228c467827b2686cde4c031ba60e9c1a",
+    "brake-1167-alt-approach.jpg": "3c7770dddec22b7804e0b1497cdc8453d0c63639bcc2e83420505d3e280a8121",
+    "brake-1167-alt-result.jpg": "5de71acf7b86877567a056e5e79326336fae0db2a20a55d574271a4613127e76",
+    "brake-1167-alt-before.jpg": "2236c8ff8f3d7841949d3f4925d101851fa23527ae1522b837617c74017d317d",
+    "brake-1167-alt-measuring.jpg": "56cc43e851e8aba894f76d29c6d3b25471e453f12b8cc9d72a50adcbb43d86fc",
+    "brake-1167-before.jpg": "17d7b5594d622fbc05675adb6ba420d2de98dfd249941f73a21313aa9fd47efd",
+    "brake-1167-measuring.jpg": "1569b3f8889f453c65c08df749007f33693fe85612996782323df941d7f671a0"
+  }
+}
