@@ -1,0 +1,128 @@
+[
+  {
+    "refs": [
+      7,
+      6
+    ],
+    "xy": [
+      1,
+      0
+    ],
+    "yx": [
+      0,
+      1
+    ],
+    "hashes": [
+      "95266abe24c97176fa3557433919cc77e61c572cefc6b3461aac615f05451b96",
+      "8836e81af64605804f2fbc755102e8e8c9578c6b413266c7076276b91d6e5757"
+    ]
+  },
+  {
+    "refs": [
+      1,
+      3
+    ],
+    "xy": [
+      1,
+      0
+    ],
+    "yx": [
+      0,
+      1
+    ],
+    "hashes": [
+      "edca2ee9ab6af5accf02abccd82c3fd7c7dac5f11fbdbb81a7766e1dc7d4bf7b",
+      "af65a50befcb8e9fc88fd4134433d6fd866091d69ee3dd9bbbda0aa81377d53c"
+    ]
+  },
+  {
+    "refs": [
+      0,
+      6
+    ],
+    "xy": [
+      1,
+      0
+    ],
+    "yx": [
+      0,
+      1
+    ],
+    "hashes": [
+      "58b6c0a5df97ca1869fa4e70d5547901336b112367140db103e0fdbd7941c709",
+      "da17870ae5670548e07bf7c6dbe4ebc1bbd09594c4e7e9cc716fff72e199795d"
+    ]
+  },
+  {
+    "refs": [
+      1,
+      2
+    ],
+    "xy": [
+      1,
+      0
+    ],
+    "yx": [
+      0,
+      1
+    ],
+    "hashes": [
+      "e8e2f899597b9f3ac363fcce4fc52c22bdae28eaf3caba5f3479b166a828a88f",
+      "bcecb6d13e2f624ed9ae3e076a3830614a8e5453dc5327dc7d638d067e14c1d4"
+    ]
+  },
+  {
+    "refs": [
+      7,
+      6
+    ],
+    "xy": [
+      0,
+      1
+    ],
+    "yx": [
+      1,
+      0
+    ],
+    "hashes": [
+      "926d7a7ff94f6638dcd930cb368efc863d48305a6b09a5b832664a7531cb5f78",
+      "04eec03a504c0e70a76a092a28b8632eb0945fdfbe23b8b2dae4d8faa6d236db"
+    ]
+  },
+  {
+    "refs": [
+      0,
+      3
+    ],
+    "xy": [
+      0,
+      1
+    ],
+    "yx": [
+      1,
+      0
+    ],
+    "hashes": [
+      "1b85c77f677102c573f07cb6666d2ae7110486d6ab9632b84d2639f93f1895c9",
+      "3f7c79196f1fe6063f797951834beb033410dd35f97e6c5544be2a7827d4e619"
+    ]
+  },
+  {
+    "refs": [
+      1,
+      2
+    ],
+    "xy": [
+      1,
+      0
+    ],
+    "yx": [
+      0,
+      1
+    ],
+    "hashes": [
+      "d81a5e09d4925b3e0b59a91067565ac2d8e95098aac3c7b1fc0e3a7c7c0b6196",
+      "b3608bf0c880912389b0e9aa3dcbde1eb8481eb443130a2d87835ca65e9a7927"
+    ]
+  }
+]
