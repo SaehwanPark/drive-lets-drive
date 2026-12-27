@@ -118,7 +118,7 @@ export class Scatter extends Stone {
       const range = row.sign < 0 ? p.leftRange : p.rightRange;
       row.delay.delayTime.setTargetAtTime((2 * range) / 343, t, 0.038);
       row.ear.pan.setTargetAtTime(0.72 * row.sign * p.orientation, t, 0.02);
-      row.gain.gain.setTargetAtTime((0.073 * p.trees * 6.7) / range, t, 0.029);
+      row.gain.gain.setTargetAtTime(((0.073 * p.trees + 0.21 * p.town) * 6.7) / range, t, 0.029);
     }
   }
   override dispose() {

@@ -3,5 +3,10 @@
     "path": "av/haruna/bend.glb",
     "bytes": 546764,
     "sha256": "e1922e18c6b96bf95aa494ddf68f2db8eca26ef1bceb42723238e94107be613e"
+  },
+  "landscape": {
+    "path": "av/haruna/landscape.glb",
+    "bytes": 2537784,
+    "sha256": "39175229b7846ad46419da1c71433039f43bd7244ff26758b6aabc4bb2bcbfdd"
   }
 }

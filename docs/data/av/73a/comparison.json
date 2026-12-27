@@ -1,0 +1,364 @@
+{
+  "design": [
+    {
+      "refs": [
+        0,
+        9
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "63a9c152e73d3fc0600131b8db26db8bc3910581becf59e771892bc80ce8e58a",
+        "c1a1b4b808ce9fcec4e84a6773ed7b1b705efba2b34856421181bf3c070de4a1"
+      ],
+      "names": [
+        "markers/191-day-down.jpg",
+        "contour/191-day-down.jpg"
+      ]
+    },
+    {
+      "refs": [
+        7,
+        3
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "0e6740b8c8a40a5c876e5cfbc6708322e7266dc45e1cd72f70ad38a691f26f5f",
+        "9c583375fd7d615e39410d56ec8d17c14d60e398d2cd23d88591c0e76be3924b"
+      ],
+      "names": [
+        "markers/503-day-down.jpg",
+        "contour/503-day-down.jpg"
+      ]
+    },
+    {
+      "refs": [
+        8,
+        6
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "ebcbe4040e0f7a74162d9e849bb846466449b6321c8fd529f44497c428c0968d",
+        "1b5635024bfbfc74cc9e05e76747f500a5e8bb5bad5998896a20b4636863a409"
+      ],
+      "names": [
+        "markers/2994-day-down.jpg",
+        "contour/2994-day-down.jpg"
+      ]
+    }
+  ],
+  "built": [
+    {
+      "refs": [
+        0,
+        9
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "3bab8c79b57ffa706d5862e2a070f745d3636f835ea375c9e61f9c4c743a9c2e",
+        "37eb20d6332fd013f10b035084678dd3abe994dbf271c0a2bba14993ca85c474"
+      ],
+      "names": [
+        "shelf/191-day-down.jpg",
+        "crown/191-day-down.jpg"
+      ]
+    },
+    {
+      "refs": [
+        7,
+        3
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "17fb7d7bc94c2be6499292ebad605f046adcdcfa53dc0679008b12744d4f6254",
+        "6a7618742d6e4cdbb489b90a2879b4ae824170ab1191e2f3419882559a5b0886"
+      ],
+      "names": [
+        "shelf/503-day-down.jpg",
+        "crown/503-day-down.jpg"
+      ]
+    },
+    {
+      "refs": [
+        1,
+        3
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "d302ca33f74974861946593fe4391b16a59a10720125bccdfb6a79e43e98c424",
+        "dc39f502a58a15233e06f2cdbffcfef5c49a2870dbf4a63994c8fcb84535b0fe"
+      ],
+      "names": [
+        "shelf/1280-day-down.jpg",
+        "crown/1280-day-down.jpg"
+      ]
+    },
+    {
+      "refs": [
+        8,
+        6
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "5ed5ee8753eef598d05c779a4990adce62ba2ca4bab4646a1d49adc1a7270d7b",
+        "0684068e0edaee58ad2518509230f93df1d1f4e4f79d16e04f44269bd1c1bf33"
+      ],
+      "names": [
+        "shelf/2994-day-down.jpg",
+        "crown/2994-day-down.jpg"
+      ]
+    },
+    {
+      "refs": [
+        7,
+        5
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "0f4fb9c84ccfe9e05986ff17b24027e09cec6021935129c5d2770ee5b0f6bf60",
+        "fa62dbb0372073a64bc55e74e66284228f84ce666e867bee8ee6c286d4e5be1d"
+      ],
+      "names": [
+        "shelf/2994-night-down.jpg",
+        "crown/2994-night-down.jpg"
+      ]
+    }
+  ],
+  "finish": [
+    {
+      "refs": [
+        0,
+        9
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "17e227076bea0202ef4d0f3dec4e683207a82cbf2850ea07684010d36331dbcf",
+        "a25e00039ebcc9d10b17eae5804eaf905eeff785bf4866551c57d3b6c4e35685"
+      ],
+      "names": [
+        "street/191-day-down.jpg",
+        "garden/191-day-down.jpg"
+      ]
+    },
+    {
+      "refs": [
+        1,
+        6
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "4e8361713b75b475974886b17b001c77751e184f753f9d8d1d0cd491b3d4bc73",
+        "3e22fe34ae31ba73488de3190aa4642e033f9b343f0a9c212ae4d8cb795e6d06"
+      ],
+      "names": [
+        "street/2994-day-down.jpg",
+        "garden/2994-day-down.jpg"
+      ]
+    },
+    {
+      "refs": [
+        7,
+        5
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "bfdbce46b84aa8c328cc334c8acc3e35d3e7a0186f6817d75dd73a36a4e900e6",
+        "a5863dcc997548151dcf79eb17196f56b9f09381932a7b5057c1c87b68b3e355"
+      ],
+      "names": [
+        "street/2994-night-down.jpg",
+        "garden/2994-night-down.jpg"
+      ]
+    },
+    {
+      "refs": [
+        8,
+        2
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "b7040d43487e45d1a0fbb2cab4b5a02a3c6e1fdd31795f105087a83828a1c7ba",
+        "94932ae854f868a2a0d96c0919875bd1268ac98ecca44f8e2bbff235c8e35de1"
+      ],
+      "names": [
+        "street/3012-night-up.jpg",
+        "garden/3012-night-up.jpg"
+      ]
+    }
+  ],
+  "wall": [
+    {
+      "refs": [
+        0,
+        5
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "3787a931ff5d17f4774c22ec08f4e0ecf26e7c6ac9cbf887902440fef0586d75",
+        "0e2f3e06aa8d6abcc0ba6c28cadc95d8fecfb8f74ae5dc6942eb83c252fa58a4"
+      ],
+      "names": [
+        "ray/1280-night-down.jpg",
+        "full/1280-night-down.jpg"
+      ]
+    },
+    {
+      "refs": [
+        7,
+        2
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "23bd0120c5fc664d222157d4a7ed8aab041187d7b4401f3cbda3c4172090562e",
+        "f78e19a25997f2d488b610c7a74efc3ef84bf37a6c5d0ac5eeea141a1289a52c"
+      ],
+      "names": [
+        "ray/3006-night-up.jpg",
+        "full/3006-night-up.jpg"
+      ]
+    }
+  ],
+  "join": [
+    {
+      "refs": [
+        1,
+        9
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "320bf25196faac53e97f75dd54bf1c6ce897ab1cff99d713a77e7737b3da25dc",
+        "5fc3cb9b3fde01623cff5b57434dd5b8d689d00e57e0568e18eec519189327ce"
+      ],
+      "names": [
+        "gap/2433-day-down.jpg",
+        "full/2433-day-down.jpg"
+      ]
+    },
+    {
+      "refs": [
+        0,
+        3
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "3237de7aa26dec54b22c9ae04393a62398e4fe98f371ca1a7290799bba960cee",
+        "0057a08f44afc7d054f9830dc8e0efafe0c7769ab72070bd9983bb8dc5fa6fc3"
+      ],
+      "names": [
+        "gap/2433-day-down-2.jpg",
+        "full/2433-day-down-2.jpg"
+      ]
+    }
+  ]
+}

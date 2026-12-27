@@ -2086,6 +2086,51 @@
       "lazy": true
     },
     {
+      "path": "src/renderer/haruna-planting.ts",
+      "purpose": "Caldera silhouettes, maple groves, silver grass and hillside inn sites",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-ridge.ts",
+      "purpose": "Haruna forest, retaining faces, village lights and roofline assembly",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "assets/source/haruna/landscape.blend",
+      "purpose": "Original Haruna summit, plumes, maple branches, steel netting and two timber inns",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "assets/source/haruna/landscape.json",
+      "purpose": "Component inventory and local axes for the full pass",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural data)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/haruna/landscape.glb",
+      "purpose": "Thirteen fitted modules for the wooded pass and spa town",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/haruna",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "assets/source/cars/gc8/gc8.blend",
       "purpose": "Original Impulse WR-6 coachwork, driver compartment and independent wheel assemblies",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",

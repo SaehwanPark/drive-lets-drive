@@ -1,0 +1,482 @@
+{
+  "X": {
+    "plan": "pair",
+    "up": false,
+    "peak": 0.32015007734298706,
+    "minEnergy": 0.007497994279308813,
+    "db": -3.0532077365175336,
+    "events": [
+      {
+        "now": 0,
+        "station": 455,
+        "trees": 0,
+        "valley": 1,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 0.5,
+        "station": 460,
+        "trees": 0,
+        "valley": 1,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 1,
+        "station": 465,
+        "trees": 0.5,
+        "valley": 0.5,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 1.5,
+        "station": 470,
+        "trees": 1,
+        "valley": 0,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 2,
+        "station": 1252,
+        "trees": 1,
+        "valley": 0,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 2.5,
+        "station": 1257,
+        "trees": 1,
+        "valley": 0,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 3,
+        "station": 1262,
+        "trees": 0.5,
+        "valley": 0,
+        "wall": 0.5,
+        "town": 0,
+        "side": -1
+      },
+      {
+        "now": 3.5,
+        "station": 1267,
+        "trees": 0,
+        "valley": 0,
+        "wall": 1,
+        "town": 0,
+        "side": -1
+      },
+      {
+        "now": 4,
+        "station": 2901,
+        "trees": 0,
+        "valley": 1,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 4.5,
+        "station": 2906,
+        "trees": 0,
+        "valley": 1,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 5,
+        "station": 2911,
+        "trees": 0,
+        "valley": 0.5,
+        "wall": 0,
+        "town": 0.5,
+        "side": 0
+      },
+      {
+        "now": 5.5,
+        "station": 2916,
+        "trees": 0,
+        "valley": 0,
+        "wall": 0,
+        "town": 1,
+        "side": 0
+      }
+    ],
+    "sha256": "497cf65b2f0233410e474cf6302c0c9f1288ec759a80528ef771d76ba4fd052a",
+    "lufs": -17.012588317071298,
+    "rms": 0.11003071703493417
+  },
+  "Y": {
+    "plan": "face",
+    "up": false,
+    "peak": 0.4489893615245819,
+    "minEnergy": 0.006569240027284224,
+    "db": -3.7507426604318708,
+    "events": [
+      {
+        "now": 0,
+        "station": 455,
+        "trees": 0,
+        "valley": 1,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 0.5,
+        "station": 460,
+        "trees": 0,
+        "valley": 1,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 1,
+        "station": 465,
+        "trees": 0.5,
+        "valley": 0.5,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 1.5,
+        "station": 470,
+        "trees": 1,
+        "valley": 0,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 2,
+        "station": 1252,
+        "trees": 1,
+        "valley": 0,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 2.5,
+        "station": 1257,
+        "trees": 1,
+        "valley": 0,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 3,
+        "station": 1262,
+        "trees": 0.5,
+        "valley": 0,
+        "wall": 0.5,
+        "town": 0,
+        "side": -1
+      },
+      {
+        "now": 3.5,
+        "station": 1267,
+        "trees": 0,
+        "valley": 0,
+        "wall": 1,
+        "town": 0,
+        "side": -1
+      },
+      {
+        "now": 4,
+        "station": 2901,
+        "trees": 0,
+        "valley": 1,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 4.5,
+        "station": 2906,
+        "trees": 0,
+        "valley": 1,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 5,
+        "station": 2911,
+        "trees": 0,
+        "valley": 0.5,
+        "wall": 0.295,
+        "town": 0.5,
+        "side": 0.5199999999999999
+      },
+      {
+        "now": 5.5,
+        "station": 2916,
+        "trees": 0,
+        "valley": 0,
+        "wall": 0.59,
+        "town": 1,
+        "side": 0.52
+      }
+    ],
+    "sha256": "2a44fd597b3f737ca518c82225195c218bb3bb4942957205f33619170d983392",
+    "lufs": -16.926039821318856,
+    "rms": 0.11038855955189962
+  },
+  "old": {
+    "plan": "old",
+    "up": false,
+    "peak": 0.27115848660469055,
+    "minEnergy": 0.007500467933699611,
+    "db": 0,
+    "events": [
+      {
+        "now": 0,
+        "station": 455,
+        "trees": 0,
+        "valley": 0,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 0.5,
+        "station": 460,
+        "trees": 0,
+        "valley": 0,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 1,
+        "station": 465,
+        "trees": 0,
+        "valley": 0,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 1.5,
+        "station": 470,
+        "trees": 0,
+        "valley": 0,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 2,
+        "station": 1252,
+        "trees": 0,
+        "valley": 0,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 2.5,
+        "station": 1257,
+        "trees": 0,
+        "valley": 0,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 3,
+        "station": 1262,
+        "trees": 0,
+        "valley": 0,
+        "wall": 0,
+        "town": 0,
+        "side": -1
+      },
+      {
+        "now": 3.5,
+        "station": 1267,
+        "trees": 0,
+        "valley": 0,
+        "wall": 0,
+        "town": 0,
+        "side": -1
+      },
+      {
+        "now": 4,
+        "station": 2901,
+        "trees": 0,
+        "valley": 0,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 4.5,
+        "station": 2906,
+        "trees": 0,
+        "valley": 0,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 5,
+        "station": 2911,
+        "trees": 0,
+        "valley": 0,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 5.5,
+        "station": 2916,
+        "trees": 0,
+        "valley": 0,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      }
+    ],
+    "sha256": "5cf66932e1cb2bcd794ec0e3a5afafab8954631628620ee54af21910d506c780",
+    "lufs": -17.016685356054676,
+    "rms": 0.10983927348860752
+  },
+  "reverse": {
+    "plan": "pair",
+    "up": true,
+    "peak": 0.32488375902175903,
+    "minEnergy": 0.00749925046457664,
+    "db": 3.1200764,
+    "events": [
+      {
+        "now": 0,
+        "station": 475,
+        "trees": 1,
+        "valley": 0,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 0.5,
+        "station": 470,
+        "trees": 1,
+        "valley": 0,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 1,
+        "station": 465,
+        "trees": 0.5,
+        "valley": 0.5,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 1.5,
+        "station": 460,
+        "trees": 0,
+        "valley": 1,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 2,
+        "station": 1272,
+        "trees": 0,
+        "valley": 0,
+        "wall": 1,
+        "town": 0,
+        "side": 1
+      },
+      {
+        "now": 2.5,
+        "station": 1267,
+        "trees": 0,
+        "valley": 0,
+        "wall": 1,
+        "town": 0,
+        "side": 0.9999999999999999
+      },
+      {
+        "now": 3,
+        "station": 1262,
+        "trees": 0.5,
+        "valley": 0,
+        "wall": 0.5,
+        "town": 0,
+        "side": 1
+      },
+      {
+        "now": 3.5,
+        "station": 1257,
+        "trees": 1,
+        "valley": 0,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      },
+      {
+        "now": 4,
+        "station": 2921,
+        "trees": 0,
+        "valley": 0,
+        "wall": 0,
+        "town": 1,
+        "side": 0
+      },
+      {
+        "now": 4.5,
+        "station": 2916,
+        "trees": 0,
+        "valley": 0,
+        "wall": 0,
+        "town": 1,
+        "side": 0
+      },
+      {
+        "now": 5,
+        "station": 2911,
+        "trees": 0,
+        "valley": 0.5,
+        "wall": 0,
+        "town": 0.5,
+        "side": 0
+      },
+      {
+        "now": 5.5,
+        "station": 2906,
+        "trees": 0,
+        "valley": 1,
+        "wall": 0,
+        "town": 0,
+        "side": 0
+      }
+    ],
+    "sha256": "dc41f278984f0e3d5dfd47c7a996eb1eb88bbb06f33565285ccdca2bcb881346",
+    "lufs": -17.014368522329015,
+    "rms": 0.10991144763150265
+  }
+}

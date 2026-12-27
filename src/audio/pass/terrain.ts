@@ -1,12 +1,6 @@
 import { TrackPosition, type Track } from '../../shared/circuit/track';
 import { edge } from '../../shared/circuit/ribbon';
-import {
-  cutFirst,
-  cutLast,
-  cutMirror,
-  escarpmentSide,
-  valleyBend,
-} from '../../shared/haruna-section';
+import { bankSide, outlook, villageStart } from '../../shared/haruna-districts';
 import { clamp, yawFromQuat } from '../../shared/math';
 import type { DriveView } from '../../shared/drive-view';
 import type { VehicleSnapshot } from '../../shared/types';
@@ -18,6 +12,7 @@ export class PassTerrain {
   wall = 0;
   trees = 0;
   valley = 0;
+  town = 0;
   side = 0;
   orientation = 1;
   range = 5;
@@ -70,6 +65,7 @@ export class PassTerrain {
     let weight = 0,
       wall = 0,
       valley = 0,
+      town = 0,
       trees = 0;
     // A tangent shift sweeps across the reflecting face over several metres.
     // The tapers follow the authored ends, even at a fractional station.
@@ -77,16 +73,17 @@ export class PassTerrain {
       const n = Math.floor(k) + j;
       const amount = Math.max(0, 5 - Math.abs(n + 0.5 - k));
       weight += amount;
-      if (n < cutFirst || n >= cutLast) continue;
-      const side = escarpmentSide(n);
+      const side = bankSide(n);
       if (side) wall += side * amount;
-      else if (valleyBend(n)) valley += amount;
+      else if (n >= villageStart) town += amount;
+      else if (outlook(n)) valley += amount;
       else trees += amount;
     }
     wall = (sign * wall) / weight;
     this.wall = Math.abs(wall);
     this.valley = valley / weight;
     this.trees = trees / weight;
+    this.town = town / weight;
     const right = Math.sign(wall);
     const yaw = yawFromQuat(v.rotation) + (back ? Math.PI : v.freelookYaw);
     const x = a.rx + (b.rx - a.rx) * u,
@@ -95,10 +92,11 @@ export class PassTerrain {
     this.side = right * this.orientation;
     // The planted bands lie 2–3.4 m beyond the rails. Their mean distance
     // remains continuous when the last wall sample (and its sign) vanishes.
-    const grove = (edge(a, 4) - edge(a, -4)) * 0.5 + 2.7;
-    this.leftRange = Math.max(1.27, Math.abs(edge(a, -4)) + 2.7 + listener.lateral);
-    this.rightRange = Math.max(1.27, edge(a, 4) + 2.7 - listener.lateral);
-    const bank = sign * (k < cutMirror ? 1 : -1);
+    const setback = 2.7 + 1.64 * this.town;
+    const grove = (edge(a, 4) - edge(a, -4)) * 0.5 + setback;
+    this.leftRange = Math.max(1.27, Math.abs(edge(a, -4)) + setback + listener.lateral);
+    this.rightRange = Math.max(1.27, edge(a, 4) + setback - listener.lateral);
+    const bank = right || sign;
     this.stone = clamp(Math.abs(edge(a, bank * 4)) + 1.27 - bank * listener.lateral, 1.27, 10);
     this.range = grove + (this.stone - grove) * this.wall;
   }

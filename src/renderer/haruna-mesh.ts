@@ -1,18 +1,22 @@
 import * as THREE from 'three';
 import { SeededRng } from '../shared/math';
 import type { Point, Disposable } from './mesh-batch';
-import type { Component, Modules } from './haruna-kit';
+import type { Component } from './haruna-kit';
 
-type Job = { part: Component; draw: (x: number, y: number, z: number) => Point; tint: THREE.Color };
+type Job<K extends string> = {
+  part: K;
+  draw: (x: number, y: number, z: number) => Point;
+  tint: THREE.Color;
+};
 
 // Bake the module into its two surveyed ends at scene creation. The same
 // transformation is used by the contact audit on both arms of the road.
-export class RoadLayer {
-  private readonly jobs: Job[] = [];
-  add(part: Component, draw: Job['draw'], tint = 0xffffff, scale = 1) {
+export class RoadLayer<K extends string = Component> {
+  private readonly jobs: Job<K>[] = [];
+  add(part: K, draw: Job<K>['draw'], tint = 0xffffff, scale = 1) {
     this.jobs.push({ part, draw, tint: new THREE.Color(tint).multiplyScalar(scale) });
   }
-  build(kit: Modules) {
+  build(kit: Record<K, THREE.BufferGeometry>) {
     let n = 0,
       m = 0;
     for (const { part } of this.jobs) {
