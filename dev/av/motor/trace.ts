@@ -8,7 +8,7 @@ import type { VehicleSnapshot } from '../../../src/shared/types';
 export type Example = 'r32' | 'nsx';
 
 export async function pull(
-  id: Example,
+  id: import('../../../src/shared/mountain-cars').MountainCar,
   read: (v: Readonly<VehicleSnapshot>) => void,
   reserve: boolean | 'check' = false,
 ) {
