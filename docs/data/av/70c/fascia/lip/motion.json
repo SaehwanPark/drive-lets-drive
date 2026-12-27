@@ -1,0 +1,30 @@
+{
+  "master": "dbf783c99ec988827c8f56cab7bf65a457240be4a923f4488bedaa7d334992c1",
+  "pins": [
+    "DragPivot",
+    "VentL0",
+    "VentL1",
+    "VentL2",
+    "VentL3",
+    "VentL4",
+    "VentR0",
+    "VentR1",
+    "VentR2",
+    "VentR3",
+    "VentR4"
+  ],
+  "positions": [
+    {
+      "opening": 0,
+      "hits": []
+    },
+    {
+      "opening": 0.5,
+      "hits": []
+    },
+    {
+      "opening": 1,
+      "hits": []
+    }
+  ]
+}

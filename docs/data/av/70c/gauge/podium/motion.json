@@ -1,0 +1,32 @@
+{
+  "master": "d6c9e7b044ea4e6b83bb512b60337e1a5eac69991fee62f33f6128c57f24b052",
+  "pins": [
+    "DragPivot",
+    "VentL0",
+    "VentL1",
+    "VentL2",
+    "VentL3",
+    "VentL4",
+    "VentR0",
+    "VentR1",
+    "VentR2",
+    "VentR3",
+    "VentR4"
+  ],
+  "positions": [
+    {
+      "opening": 0,
+      "hits": []
+    },
+    {
+      "opening": 0.5,
+      "hits": []
+    },
+    {
+      "opening": 1,
+      "hits": []
+    }
+  ],
+  "checked": "dbf783c99ec988827c8f56cab7bf65a457240be4a923f4488bedaa7d334992c1",
+  "geometry": "d1a2ec77c0563f649ef0f4e06fc06f1566974bc903b204cffb143c422c7c6376"
+}
