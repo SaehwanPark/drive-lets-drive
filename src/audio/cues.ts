@@ -1,8 +1,9 @@
+import { PanelImpact } from './panel-impact';
 import { clamp01 } from '../shared/math';
 import type { TurnManeuver } from '../shared/phase2-types';
 import type { SimEvent } from '../shared/types';
 
-export const CUE_VOICES = 4;
+export const CUE_VOICES = 5;
 
 /** A dedicated channel prevents a collision or a string of relay clicks from
  * cutting off a direction cue. Envelopes run on the audio clock. */
@@ -36,6 +37,7 @@ class Tone {
 }
 
 export class Cues {
+  readonly panel;
   private readonly nav;
   private readonly pan;
   private readonly fare;
@@ -50,6 +52,7 @@ export class Cues {
     const panner = ctx.createStereoPanner();
     panner.connect(guidance);
     this.pan = panner.pan;
+    this.panel = new PanelImpact(ctx, road);
     this.impact = new Tone(ctx, road, 'triangle');
     if (!circuit) {
       this.nav = new Tone(ctx, panner, 'sine');
@@ -121,13 +124,14 @@ export class Cues {
         break;
       case 'collision':
         if (e.impulseNs < 480 || now < this.nextImpact) return;
+        this.panel.strike(e, now);
         this.impact.cut(now);
         this.impact.note(
           t,
-          e.targetKind === 'cone' ? 341 : 154,
-          0.16 + 0.53 * clamp01(e.impulseNs / 12000),
-          0.29,
-          39,
+          e.targetKind === 'cone' ? 341 : e.targetKind === 'npc' ? 107 : 164,
+          0.16 + 0.41 * Math.sqrt(clamp01(e.impulseNs / 12000)),
+          e.targetKind === 'npc' ? 0.23 : 0.18,
+          e.targetKind === 'npc' ? 42 : 53,
         );
         this.nextImpact = now + 0.11;
         break;
@@ -153,10 +157,12 @@ export class Cues {
   }
 
   silence(now: number) {
+    this.panel.silence(now);
     this.nav?.cut(now);
     this.fare?.cut(now);
     this.impact.cut(now);
     this.relay?.cut(now);
-    this.quietUntil = 0;
+    this.quietUntil = this.nextImpact = this.nextClick = 0;
+    this.blink = false;
   }
 }

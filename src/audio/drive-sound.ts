@@ -1,3 +1,4 @@
+import { ContactSound } from './contact-sound';
 import { ElectricPosition } from './motor/electric-position';
 import { motorSpec } from './motor/spec';
 import { Installation } from './motor/installation';
@@ -13,7 +14,7 @@ import type { MountainSpec, VehicleId, VehicleSnapshot } from '../shared/types';
 const tau = 2 * Math.PI;
 const sampleRate = 24000;
 const cylinders = [32, 88, 156, 224] as const;
-export const DRIVE_VOICES = cylinders.length + 3;
+export const DRIVE_VOICES = cylinders.length + 1;
 
 /** One second of integral firing cycles at each reference RPM. Small
  * differences between successive firings break up the steady oscillator tone. */
@@ -61,18 +62,14 @@ export function loop(ctx: BaseAudioContext, buffer: AudioBuffer, out: AudioNode,
   return { level: gain.gain, rate: source.playbackRate };
 }
 
-function roadBand(
-  ctx: BaseAudioContext,
-  buffer: AudioBuffer,
-  out: AudioNode,
-  q: number,
-  offset: number,
-) {
+function roadBand(ctx: BaseAudioContext, source: AudioNode, out: AudioNode, q: number) {
   const filter = ctx.createBiquadFilter();
   filter.type = 'bandpass';
   filter.Q.value = q;
-  filter.connect(out);
-  return { ...loop(ctx, buffer, filter, offset), frequency: filter.frequency };
+  const gain = ctx.createGain();
+  gain.gain.value = 0;
+  source.connect(filter).connect(gain).connect(out);
+  return { level: gain.gain, frequency: filter.frequency };
 }
 
 export function scrubIntensity(grip: number) {
@@ -91,6 +88,7 @@ export class DriveSound {
   private readonly motor;
   private readonly cutoff;
   readonly electric?: ElectricPosition;
+  readonly contact;
   private readonly scrub;
   private readonly skid;
   private readonly rumble;
@@ -123,14 +121,32 @@ export class DriveSound {
         : this.bands.map((hz, i) =>
             loop(ctx, motorSample(ctx, hz, 0.26 + i * 0.35), motorFilter, i * 0.171),
           );
-    const noise = roadNoise(ctx);
     if (model === 'idr' || model === 'one' || model === 'evo')
-      this.electric = new ElectricPosition(ctx, drive, noise, undefined, model);
-    this.scrub = roadBand(ctx, noise, road, 1.2, 0);
-    this.skid = roadBand(ctx, noise, road, 11.6, 1.21);
+      this.electric = new ElectricPosition(ctx, drive, roadNoise(ctx), undefined, model);
+    // Two independent noise channels share the contact clock. Split the
+    // rolling bed from the higher rubber and metal layers before filtering.
+    const pair = ctx.createBufferSource();
+    pair.buffer = roadNoise(ctx, 2);
+    pair.loop = true;
+    const channels = ctx.createChannelSplitter(2);
+    pair.connect(channels);
+    const tyre = ctx.createGain(),
+      rolling = ctx.createGain();
+    channels.connect(tyre, 0);
+    channels.connect(rolling, 1);
+    pair.start();
+    this.contact = new ContactSound(ctx, tyre, road);
+    this.scrub = roadBand(ctx, tyre, this.contact.tyres, 1.2);
+    this.skid = roadBand(ctx, tyre, this.contact.tyres, 11.6);
     this.pan = ctx.createStereoPanner();
     this.pan.connect(road);
-    this.rumble = roadBand(ctx, noise, this.pan, 1.31, 1.83);
+    this.rumble = roadBand(ctx, rolling, this.pan, 1.31);
+  }
+  silence(now: number) {
+    this.contact.silence(now);
+    this.rumble.level.setTargetAtTime(0, now, 0.005);
+    this.scrub.level.setTargetAtTime(0, now, 0.005);
+    this.skid.level.setTargetAtTime(0, now, 0.005);
   }
   update(
     v: Readonly<VehicleSnapshot>,
@@ -167,6 +183,7 @@ export class DriveSound {
       now,
       0.04,
     );
+    this.contact.update(v, now, back);
     const surface = SURFACES[v.dominantSurface];
     const speed = v.groundedWheels > 0 ? clamp01(v.speedMs / 6) : 0;
     const grip = v.maxGripUtilization;
@@ -195,13 +212,13 @@ export class DriveSound {
       concrete = tag === 'concrete',
       grass = tag === 'grass';
     let side = 0;
-    if (kerb || grass || concrete) {
+    if (kerb || grass || concrete || tag === 'cobblestone') {
       for (let i = 0; i < 4; i++) {
         const wheel = v.wheels[i]!;
         if (wheel.grounded && wheel.surface === tag) side += i % 2 ? 1 : -1;
       }
     }
-    this.pan.pan.setTargetAtTime(side * 0.33, now, 0.028);
+    this.pan.pan.setTargetAtTime(side * (back ? -0.33 : 0.33), now, 0.028);
     const elapsed = v.simTimeSec - this.time;
     this.time = v.simTimeSec;
     if (elapsed < 0 || elapsed > 0.25) this.phase = 0;

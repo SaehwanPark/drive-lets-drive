@@ -7,15 +7,17 @@ import { join } from 'node:path';
 
 const rate = 48000;
 // The grandstand has its own raw session, separate from the older vehicle set.
-const jobs = process.argv.includes('--tribune')
-  ? [['tribune', 1.69, 7.55, 1.05, 150, 7200, -19]]
-  : [
-      // Name, trim-in, duration, head/tail overlap, high-pass, low-pass, RMS dB.
-      ['shift', 0.303, 0.195, 0, 66, 9600, -15],
-      ['tyre', 1.58, 2.64, 0.28, 420, 4900, -17],
-      ['kerb', 0.39, 3.54, 0.26, 44, 4800, -18],
-      ['wake', 0.35, 3.92, 0.42, 68, 8000, -17],
-    ];
+const jobs = process.argv.includes('--impact')
+  ? [['impact', 0.452, 0.53, 0, 37, 9600, -16]]
+  : process.argv.includes('--tribune')
+    ? [['tribune', 1.69, 7.55, 1.05, 150, 7200, -19]]
+    : [
+        // Name, trim-in, duration, head/tail overlap, high-pass, low-pass, RMS dB.
+        ['shift', 0.303, 0.195, 0, 66, 9600, -15],
+        ['tyre', 1.58, 2.64, 0.28, 420, 4900, -17],
+        ['kerb', 0.39, 3.54, 0.26, 44, 4800, -18],
+        ['wake', 0.35, 3.92, 0.42, 68, 8000, -17],
+      ];
 const samples = (t) => Math.round(t * rate);
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 function pcm(bytes, filters = 'anull') {

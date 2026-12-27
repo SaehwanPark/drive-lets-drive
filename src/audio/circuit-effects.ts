@@ -1,10 +1,12 @@
+import { grandstand, seating } from './grandstand';
+import type { Track } from '../shared/circuit/track';
 import { clamp, clamp01, yawFromQuat } from '../shared/math';
 import type { NpcRenderBuffer } from '../shared/phase2-types';
 import { isSkidding } from '../shared/tire-feedback';
 import type { VehicleSnapshot } from '../shared/types';
 import { loop, scrubIntensity, skidIntensity } from './drive-sound';
 
-export const CIRCUIT_EFFECT_VOICES = 4;
+export const CIRCUIT_EFFECT_VOICES = 5;
 
 async function sample(ctx: BaseAudioContext, name: string, signal: AbortSignal) {
   const response = await fetch(new URL('audio/circuit-' + name + '.ogg', document.baseURI), {
@@ -40,16 +42,25 @@ export class CircuitEffects {
   private gear?: AudioParam;
   private tyre?: ReturnType<typeof loop>;
   private kerb?: ReturnType<typeof positioned>;
+  private audience?: ReturnType<typeof positioned>;
+  private listen?: ReturnType<typeof grandstand>;
   private wake?: ReturnType<typeof positioned>;
   readonly ready: Promise<void>;
   constructor(
     private readonly ctx: BaseAudioContext,
     road: AudioNode,
     traffic: AudioNode,
+    course?: Track,
   ) {
     const signal = this.abort.signal;
+    const seats = course && seating(course);
     // A missing recording never delays play or disables the synthesised bed.
     this.ready = Promise.allSettled([
+      seats &&
+        sample(ctx, 'tribune', signal).then((data) => {
+          this.audience = positioned(ctx, data, traffic);
+          this.listen = grandstand(seats, this.audience);
+        }),
       sample(ctx, 'shift', signal).then((data) => {
         this.gear = shifter(ctx, data, road);
       }),
@@ -68,7 +79,13 @@ export class CircuitEffects {
     return !!this.tyre;
   }
   get voices() {
-    return Number(!!this.gear) + Number(!!this.tyre) + Number(!!this.kerb) + Number(!!this.wake);
+    return (
+      Number(!!this.audience) +
+      Number(!!this.gear) +
+      Number(!!this.tyre) +
+      Number(!!this.kerb) +
+      Number(!!this.wake)
+    );
   }
   shift(up: boolean, now: number) {
     if (!this.gear) return false;
@@ -87,6 +104,7 @@ export class CircuitEffects {
     weights?: Float32Array,
     back = false,
   ) {
+    this.listen?.(v, now, back);
     if (this.tyre) {
       const grip = v.maxGripUtilization;
       const skid = isSkidding(v.tireCue);
@@ -117,7 +135,7 @@ export class CircuitEffects {
         wheels ? 0.009 : 0.034,
       );
       this.kerb.rate.setTargetAtTime(clamp(v.speedMs / 27, 0.52, 2.55), now, 0.025);
-      this.kerb.pan.setTargetAtTime(0.42 * side, now, 0.015);
+      this.kerb.pan.setTargetAtTime((back ? -0.42 : 0.42) * side, now, 0.015);
     }
     if (this.wake) {
       const yaw = yawFromQuat(v.rotation),
@@ -153,6 +171,7 @@ export class CircuitEffects {
     }
   }
   silence(now: number) {
+    this.audience?.level.setTargetAtTime(0, now, 0.007);
     this.gear?.cancelScheduledValues(now);
     this.gear?.setValueAtTime(0, now);
     this.kerb?.level.setTargetAtTime(0, now, 0.015);

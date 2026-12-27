@@ -14,7 +14,7 @@ import { DRIVE_VOICES, DriveSound } from './drive-sound';
 import { motorSpec } from './motor/spec';
 import { TRAFFIC_VOICES, TrafficSound } from './traffic-sound';
 
-const circuitVoices = DRIVE_VOICES + (TRAFFIC_VOICES - 1) + 1;
+const circuitVoices = DRIVE_VOICES + (TRAFFIC_VOICES - 1) + 2;
 export const VOICE_LIMIT =
   Math.max(DRIVE_VOICES + TRAFFIC_VOICES + CUE_VOICES, circuitVoices + CIRCUIT_EFFECT_VOICES) + 1;
 
@@ -52,7 +52,7 @@ class Mixer {
     private readonly scene: Scene = 'city',
     spec?: MountainSpec,
     entries?: Readonly<NpcRenderBuffer>,
-    course?: Track,
+    private readonly course?: Track,
     street?: VehicleId,
   ) {
     const circuit = this.scene !== 'city';
@@ -108,9 +108,12 @@ class Mixer {
         this.ctx,
         this.road,
         this.pass?.traffic.input ?? this.traffic,
+        this.course,
       );
     if (!live && this.live) {
       this.cues.silence(now);
+      this.engine.silence(now);
+      this.ducked = false;
       this.effects?.silence(now);
     }
     this.live = live;
@@ -159,16 +162,17 @@ class Mixer {
   ) {
     if (!this.live || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
+    this.engine.update(v, now, this.effects?.hasTyre, view, back);
     const duck =
       (mix.guidance > 0 && now < this.cues.quietUntil) ||
-      (mix.drive > 0 && v.tireCue !== 'quiet' && v.maxGripUtilization > 0.81);
+      (mix.drive > 0 &&
+        (this.engine.contact.priority || (v.tireCue !== 'quiet' && v.maxGripUtilization > 0.81)));
     if (duck !== this.ducked) {
       this.ducked = duck;
       this.balance(mix, now, duck ? 0.016 : 0.24);
     }
     this.induction.update(this.model ?? v.mountain?.id ?? v.presetId);
     this.pass?.update(v, now, view ?? 'chase', back, cars);
-    this.engine.update(v, now, this.effects?.hasTyre, view, back);
     this.street.update(v, now, cars, view, back, this.pass?.weights);
     this.effects?.update(v, now, cars, this.pass?.weights, back);
     this.cues.hazard(v.hazardLightsOn, v.simTimeSec, now);
@@ -177,6 +181,7 @@ class Mixer {
   event(e: Readonly<SimEvent>) {
     const now = this.ctx.currentTime;
     if (e.type === 'shift' && this.effects?.shift(e.currentGear > e.previousGear, now)) return;
+    if (e.type === 'collision') this.engine.contact.strike(e, now);
     this.cues.event(e, now);
   }
 
@@ -203,6 +208,7 @@ class Mixer {
     this.engine.installation?.dispose();
     this.engine.electric?.dispose();
     this.street.dispose();
+    this.cues.panel.dispose();
     this.pass?.dispose();
     this.induction.dispose();
     this.effects?.dispose();
