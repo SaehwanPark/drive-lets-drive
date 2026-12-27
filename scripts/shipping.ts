@@ -18,6 +18,8 @@ function dependencyPath(file: string): string {
 export function shippingModule(id: string, root: string): boolean {
   if (id === '\0vite/modulepreload-polyfill.js') return true;
   if (id === '\0vite/preload-helper.js') return true;
+  // Rolldown emits this virtual helper for the dynamic vehicle decoder.
+  if (id === '\0rolldown/runtime.js') return true;
   const file = relative(root, id).split(sep).join('/');
   if (file === 'index.html' || file === 'assets-manifest.json') return true;
   if (file.startsWith('src/')) return !file.startsWith('src/debug/');
@@ -43,7 +45,8 @@ export function shipping(): Plugin {
       for (const chunk of Object.values(bundle)) {
         if (chunk.type !== 'chunk') continue;
         for (const id of Object.keys(chunk.modules)) {
-          if (!shippingModule(id, root)) this.error('Unexpected shipping module: ' + id);
+          if (!shippingModule(id, root))
+            this.error('Unexpected shipping module: ' + JSON.stringify(id));
           modules++;
         }
       }
