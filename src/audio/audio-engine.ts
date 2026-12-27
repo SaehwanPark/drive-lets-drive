@@ -85,6 +85,7 @@ class Mixer {
       model,
       spec,
       street,
+      circuit ? course : undefined,
     );
     this.ceiling.threshold.value = -2;
     this.ceiling.knee.value = 1;

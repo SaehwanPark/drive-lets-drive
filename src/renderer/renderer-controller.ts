@@ -190,7 +190,9 @@ export class RendererController {
     const venue =
       layout.circuit?.id === 'gp'
         ? await import('./gp-straight').then((m) => m.grandPrix()).catch(() => undefined)
-        : undefined;
+        : layout.circuit?.id === 'north' || layout.circuit?.id === 'south'
+          ? await import('./eifel').then((m) => m.eifel()).catch(() => undefined)
+          : undefined;
     let renderer: ActiveRenderer | undefined;
     let built;
     try {
