@@ -1,6 +1,7 @@
 import { motorSpec } from './motor/spec';
 import { Installation } from './motor/installation';
-import { hasInstallation } from './motor/anchors';
+import { ElectricPosition } from './motor/electric-position';
+import { hasInstallation, type ListeningPosition } from './motor/anchors';
 import type { DriveView } from '../shared/drive-view';
 import { clamp, yawFromQuat } from '../shared/math';
 import type { NpcRenderBuffer } from '../shared/phase2-types';
@@ -15,15 +16,21 @@ export class TrafficSound {
   private readonly voices;
   private readonly bed;
   private readonly rivals;
+  private readonly electric;
 
   constructor(
     ctx: BaseAudioContext,
     out: AudioNode,
     circuit = false,
     entries?: Readonly<NpcRenderBuffer>,
-    listener?: ReturnType<typeof motorSpec>,
+    listener?: ListeningPosition,
   ) {
+    let air: AudioBuffer | undefined;
+    this.electric = entries?.models?.map((id) =>
+      id === 'idr' ? new ElectricPosition(ctx, out, (air ??= roadNoise(ctx)), listener) : undefined,
+    );
     this.rivals = entries?.powertrains?.map((v, i) => {
+      if (this.electric?.[i]) return;
       const spec = motorSpec(entries.models?.[i], v.mountain);
       return hasInstallation(spec) ? new Installation(ctx, out, spec, listener) : undefined;
     });
@@ -50,12 +57,14 @@ export class TrafficSound {
   get extraVoices() {
     let n = 0;
     if (this.rivals) for (const r of this.rivals) n += r?.source.voices ?? 0;
+    if (this.electric) for (const r of this.electric) n += r?.voices ?? 0;
     return n;
   }
   retry() {
     if (this.rivals) for (const r of this.rivals) void r?.source.prepare();
   }
   dispose() {
+    if (this.electric) for (const r of this.electric) r?.dispose();
     if (this.rivals) for (const r of this.rivals) r?.dispose();
   }
   update(
@@ -73,13 +82,14 @@ export class TrafficSound {
     if (this.rivals)
       for (let i = 0; i < this.rivals.length; i++) {
         const active = this.selection.indices.includes(i);
+        this.electric?.[i]?.rival(v, now, view, back, active ? cars : undefined, i, weights?.[i]);
         this.rivals[i]?.rival(v, now, view, back, active ? cars : undefined, i, weights?.[i]);
       }
     this.bed?.level.setTargetAtTime(this.selection.crowd * 0.124, now, 0.32);
     for (let k = 0; k < this.voices.length; k++) {
       const voice = this.voices[k]!;
       const i = this.selection.indices[k]!;
-      if (!cars || i < 0 || this.rivals?.[i]) {
+      if (!cars || i < 0 || this.rivals?.[i] || this.electric?.[i]) {
         voice.level.setTargetAtTime(0, now, 0.064);
         continue;
       }

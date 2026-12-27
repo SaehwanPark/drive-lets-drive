@@ -16,6 +16,12 @@ const root = resolve(import.meta.dirname, '..');
 const check = process.argv.includes('--check');
 const manifest = JSON.parse(readFileSync(join(root, 'assets-manifest.json'), 'utf8'));
 const entries = new Map(manifest.assets.map((asset) => [asset.path, asset]));
+const only = process.argv.find((s) => s.startsWith('--only='))?.slice(7);
+if (
+  only !== undefined &&
+  (check || !entries.has(only) || !only.startsWith('public/av/') || !only.endsWith('.glb'))
+)
+  throw Error('Expected one registered working GLB');
 const stage = check ? 'dist' : 'public';
 const folder = join(root, stage);
 const counts = { models: 0, textures: 0, opus: 0 };
@@ -50,6 +56,7 @@ function validate(file, kind, asset) {
 
 if (!check) {
   for (const asset of entries.values()) {
+    if (only && asset.path !== only) continue;
     const kind = extname(asset.path);
     if (asset.path === 'public/av/pilot/intake.ogg') {
       mkdirSync(dirname(join(root, asset.path)), { recursive: true });

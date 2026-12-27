@@ -3,7 +3,7 @@ import type { DriveView } from '../../shared/drive-view';
 import type { MotorSpec } from './spec';
 import type { VehicleSnapshot } from '../../shared/types';
 import type { NpcRenderBuffer } from '../../shared/phase2-types';
-import { EngineAnchors } from './anchors';
+import { EngineAnchors, type ListeningPosition } from './anchors';
 import { StrokeEngine } from './engine';
 import { Partition } from './partition';
 
@@ -17,7 +17,7 @@ export class Installation {
     ctx: BaseAudioContext,
     output: AudioNode,
     private readonly spec: MotorSpec,
-    private readonly listener?: MotorSpec,
+    private readonly listener?: ListeningPosition,
   ) {
     this.block = new Partition(ctx, output);
     this.tail = new Partition(ctx, output);

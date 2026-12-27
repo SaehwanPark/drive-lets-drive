@@ -30,6 +30,9 @@ export function parts(
   const body = node('Body');
   const lift = lampLift(body, strict && (expected === 'nsx' || expected === 'ae86'));
   const flap = airBrake(body, strict && expected === 'gt3');
+  const drag = expected === 'idr' ? body.getObjectByName('DragPivot') : undefined;
+  if (expected === 'idr' && (strict || drag) && !drag?.getObjectByName('MainPlane'))
+    throw Error('Missing DRS linkage');
   const plate = vehicle.plateMesh.clone();
   const bounds = new THREE.Box3().setFromObject(node('Registration'));
   bounds.getCenter(plate.position);
@@ -102,6 +105,9 @@ export function parts(
   }
   function animate(inside?: Cockpit, lights?: boolean, dt = 0, state?: Readonly<VehicleSnapshot>) {
     if (state) flap?.(state, dt);
+    // The active wing follows the existing electric drive, including its
+    // brake override. The procedural fallback has its own hidden pivot.
+    if (drag && state?.track?.electric) drag.rotation.x = -state.track.electric.wingRad;
     if (lights !== undefined) lift?.(lights, dt);
     display(inside);
     film?.update();
@@ -142,7 +148,8 @@ export function parts(
             expected === 'evo6' ||
             expected === 'ae86' ||
             expected === 'gt2' ||
-            expected === 'gt3')
+            expected === 'gt3' ||
+            expected === 'idr')
         )
           optics = nightOptics(vehicle, body, light);
       }

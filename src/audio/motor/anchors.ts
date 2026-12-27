@@ -65,7 +65,18 @@ export function hasInstallation(
 ): spec is MotorSpec & { id: keyof typeof layouts } {
   return !!spec && Object.hasOwn(layouts, spec.id);
 }
-function layout(spec?: MotorSpec) {
+export type ListeningPosition = MotorSpec | 'idr';
+const idr = {
+  block: -1.385,
+  end: 1.465,
+  side: 0,
+  eye: -0.048,
+  cockpit: 0.057,
+  hood: -1.2495,
+  chase: 7.781917789385112,
+};
+function layout(spec?: ListeningPosition) {
+  if (spec === 'idr') return idr;
   return hasInstallation(spec) ? layouts[spec.id] : layouts.r32;
 }
 
@@ -77,13 +88,20 @@ export class EngineAnchors {
   z = 0;
   endX = 0;
   endZ = 0;
-  constructor(spec: MotorSpec) {
+  constructor(spec: ListeningPosition) {
     const source = layout(spec);
     this.block = source.block;
     this.outletX = source.side;
     this.outlet = source.end;
   }
-  locate(view: DriveView, listener: MotorSpec | undefined, turn: number, x = 0, z = 0, yaw = 0) {
+  locate(
+    view: DriveView,
+    listener: ListeningPosition | undefined,
+    turn: number,
+    x = 0,
+    z = 0,
+    yaw = 0,
+  ) {
     const camera = layout(listener);
     const dx = x - (view === 'cockpit' ? camera.eye : 0);
     const dz = z - camera[view];
