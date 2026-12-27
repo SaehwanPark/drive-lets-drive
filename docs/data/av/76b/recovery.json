@@ -1,0 +1,323 @@
+{
+  "archive": "7671347872e2db37d096dd57e7a2152c3a0ab5435c69bb741fc4480e2b2db7b4",
+  "recovery": {
+    "saved": "d34c5574a5fad9611dca2516b78619f5ec39d871bdb59afa390ac30e1f2e6115",
+    "backup": "b4b0ce36682fa0b48d6dcdb0b7d3433f5bc428f012f66530178e4307bd2d54c3",
+    "broken": "80215638bcaedff172aa56323f84889e10ce9377ef3a5ec287662fea0b73c6c1",
+    "before": {
+      "schema": 2,
+      "license": "issued",
+      "wallet": 2000,
+      "totalEarnings": 2000,
+      "completedCalls": 1,
+      "ratedCalls": 1,
+      "totalStars": 4.5,
+      "ownedVehicleIds": [
+        "ff_compact"
+      ],
+      "activeVehicleId": "ff_compact",
+      "upgradesByVehicle": {
+        "ff_compact": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        },
+        "ff_exec": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        },
+        "fr_coupe": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        },
+        "fr_grand": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        },
+        "awd_hatch": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        },
+        "awd_rally": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        },
+        "rr_targa": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        },
+        "rr_classic": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        }
+      }
+    },
+    "restored": {
+      "progress": {
+        "schema": 2,
+        "license": "issued",
+        "wallet": 10,
+        "totalEarnings": 2000,
+        "completedCalls": 1,
+        "ratedCalls": 1,
+        "totalStars": 4.5,
+        "ownedVehicleIds": [
+          "ff_compact",
+          "rr_classic"
+        ],
+        "activeVehicleId": "rr_classic",
+        "upgradesByVehicle": {
+          "ff_compact": {
+            "suspension": 0,
+            "turbo": 1,
+            "tires": 0,
+            "brakes": 0
+          },
+          "ff_exec": {
+            "suspension": 0,
+            "turbo": 0,
+            "tires": 0,
+            "brakes": 0
+          },
+          "fr_coupe": {
+            "suspension": 0,
+            "turbo": 0,
+            "tires": 0,
+            "brakes": 0
+          },
+          "fr_grand": {
+            "suspension": 0,
+            "turbo": 0,
+            "tires": 0,
+            "brakes": 0
+          },
+          "awd_hatch": {
+            "suspension": 0,
+            "turbo": 0,
+            "tires": 0,
+            "brakes": 0
+          },
+          "awd_rally": {
+            "suspension": 0,
+            "turbo": 0,
+            "tires": 0,
+            "brakes": 0
+          },
+          "rr_targa": {
+            "suspension": 0,
+            "turbo": 0,
+            "tires": 0,
+            "brakes": 0
+          },
+          "rr_classic": {
+            "suspension": 0,
+            "turbo": 0,
+            "tires": 0,
+            "brakes": 0
+          }
+        }
+      },
+      "items": [
+        [
+          "drive-lets-drive:trophies:v1:gp:ff_compact",
+          "{\"route\":\"gp\",\"car\":\"ff_compact\",\"firstAt\":1798253985825,\"firstSeconds\":221.7741957479079,\"bestSeconds\":221.7741957479079,\"count\":1,\"finishes\":[[\"5cdd7698f40c0e0aba809ee0d3b2cd22\",1798253985825,221.7741957479079]],\"check\":4158036733}"
+        ],
+        [
+          "drive-lets-drive:trophies:v1:gp:ff_exec",
+          "{\"route\":\"gp\",\"car\":\"ff_exec\",\"firstAt\":1798253987702,\"firstSeconds\":223.70793432095405,\"bestSeconds\":223.70793432095405,\"count\":1,\"finishes\":[[\"47f5fd53aaf4fd7d0d855eaab94a4559\",1798253987702,223.70793432095405]],\"check\":2684614057}"
+        ],
+        [
+          "drive-lets-drive:trophies:v1:gp:fr_coupe",
+          "{\"route\":\"gp\",\"car\":\"fr_coupe\",\"firstAt\":1798253989525,\"firstSeconds\":212.65954878255909,\"bestSeconds\":212.65954878255909,\"count\":1,\"finishes\":[[\"10e7ecf33be1544494f091f9be54e420\",1798253989525,212.65954878255909]],\"check\":2139565350}"
+        ]
+      ]
+    },
+    "settings": {
+      "language": "ko",
+      "assists": {
+        "response": 100,
+        "countersteer": 100,
+        "stability": 100
+      },
+      "graphics": "quality",
+      "guide": true,
+      "waitForFinish": false,
+      "scheme": "keyboard",
+      "keyboard": 100,
+      "mouse": 75,
+      "freelook": 100,
+      "muted": true,
+      "mix": {
+        "master": 0.65,
+        "drive": 0.78,
+        "traffic": 0.65,
+        "guidance": 0.88,
+        "radio": 0.45
+      }
+    }
+  },
+  "ghosts": [
+    {
+      "id": "gp",
+      "car": "ff_compact",
+      "time": 221.7741957479079,
+      "shown": "개인 최고 고스트",
+      "bytes": 31094,
+      "sha256": "1ed94bfd809b0d5de083599492b356304f4faf8558a3d0bd3f980f301101933a"
+    },
+    {
+      "id": "haruna",
+      "car": "ff_compact",
+      "time": 492.7790120686403,
+      "shown": "개인 고스트 · ON [G]",
+      "bytes": 69034,
+      "sha256": "6826157880d9e8b7161e7bf75116a09b27abe247281fb03987a74b7701c7abf4"
+    }
+  ],
+  "evidence": {
+    "broken": {
+      "roles": [],
+      "text": "백업\n\n면허, 수입, 차고, 평점과 트로피를 백업합니다. 복원할 때 트로피는 합치고 설정은 유지합니다.\n\n내보낼 버전\n현재 버전 · 진행과 트로피\n1.82.0 · 진행과 트로피\n1.67.1 · 진행만, 트로피 제외\n현재 탭 · 면허 보유\nCivic Hatch (FF)\n잔액\n$2000\n운행\n1\n평점\n4.50\n차량\n1\n부품\n0\n트로피\n3/90\n\n다운로드 이후 파일이 변경됐습니다. 다른 사본을 선택하세요.\n\n백업 다운로드\n이전 기록 보기\n파일 선택",
+      "size": [
+        1440,
+        900,
+        1
+      ],
+      "height": [
+        430,
+        430
+      ],
+      "jpg": "6fb7495e56a7fd376bedfa5762e5adb42ecfdb333e08741d092d61aa6aa1f283"
+    },
+    "proposed": {
+      "roles": [],
+      "text": "백업\n\n면허, 수입, 차고, 평점과 트로피를 백업합니다. 복원할 때 트로피는 합치고 설정은 유지합니다.\n\n현재 탭 · 면허 보유\nCivic Hatch (FF)\n잔액\n$2000\n운행\n1\n평점\n4.50\n차량\n1\n부품\n0\n트로피\n3/90\n백업 파일 · 면허 보유\n911 Heritage (RR)\n잔액\n$10\n운행\n1\n평점\n4.50\n차량\n2\n부품\n1\n트로피\n3/90\n\n운행을 종료하고 시작점으로 돌아갑니다. 마지막 정상 기록은 보관합니다.\n\n취소\n기록 교체",
+      "size": [
+        1440,
+        900,
+        1
+      ],
+      "height": [
+        478,
+        478
+      ],
+      "jpg": "4355e5258b9ea6ae8a53e3f2099b8f2f6f2036f7d4b34c0b6047f301b490648b"
+    },
+    "restored": {
+      "roles": [],
+      "text": "백업\n\n면허, 수입, 차고, 평점과 트로피를 백업합니다. 복원할 때 트로피는 합치고 설정은 유지합니다.\n\n내보낼 버전\n현재 버전 · 진행과 트로피\n1.82.0 · 진행과 트로피\n1.67.1 · 진행만, 트로피 제외\n현재 탭 · 면허 보유\n911 Heritage (RR)\n잔액\n$10\n운행\n1\n평점\n4.50\n차량\n2\n부품\n1\n트로피\n3/90\n\n기록을 복원했습니다. 차량이 시작점에 있습니다.\n\n백업 다운로드\n이전 기록 보기\n파일 선택",
+      "size": [
+        1440,
+        900,
+        1
+      ],
+      "height": [
+        430,
+        430
+      ],
+      "jpg": "5cca2d148ef1940c7d3d9b57504e6ef2fc5e7e2fe6c483a77ff79c73d12eda18"
+    },
+    "ghost-gp": {
+      "roles": [
+        [
+          "3D 주행 화면",
+          null,
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "top": 0,
+            "right": 1440,
+            "bottom": 900,
+            "left": 0
+          }
+        ],
+        [
+          "0 km/h · 기어 1",
+          null,
+          {
+            "x": 387,
+            "y": 843,
+            "width": 8.5625,
+            "height": 1,
+            "top": 843,
+            "right": 395.5625,
+            "bottom": 844,
+            "left": 387
+          }
+        ]
+      ],
+      "text": "GP-Strecke ·준비 주행\n0:00.000\n개인 최고\n3:41.774\nS1\nS2\nS3\n개인 최고 고스트\nM\nN\nV\n개인 최고 G\n복구 R\nⅡ Esc\n출발선까지 116 m\n1\nkm/h\n0\n850 RPM\n클린 도전 대기\nFF · Sport\nW / ↑ 가속 S / ↓ 제동 A · D 조향",
+      "size": [
+        1440,
+        900,
+        1
+      ],
+      "height": [
+        900,
+        900
+      ],
+      "jpg": "c2d89e5005986e9038e97744fd928fc4f77f711f623efcd48d741a22a590407f"
+    },
+    "ghost-haruna": {
+      "roles": [
+        [
+          "3D 주행 화면",
+          null,
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "top": 0,
+            "right": 1440,
+            "bottom": 900,
+            "left": 0
+          }
+        ],
+        [
+          "0 km/h · 기어 1",
+          null,
+          {
+            "x": 387,
+            "y": 843,
+            "width": 8.5625,
+            "height": 1,
+            "top": 843,
+            "right": 395.5625,
+            "bottom": 844,
+            "left": 387
+          }
+        ]
+      ],
+      "text": "HARUNA / 다운힐\n0:00.000\n출발선 150 m\n최고 8:12.779\n개인 고스트 · ON [G]\n1\nkm/h\n0\n850 RPM\n클린 도전 대기\n\nW 가속 S 제동 A D 조향 R 복귀 Esc 일시정지",
+      "size": [
+        1440,
+        900,
+        1
+      ],
+      "height": [
+        900,
+        900
+      ],
+      "jpg": "9b654d3c3a74b43fcb9fc365b648281bc2148a96ac0a2d8b35e6f679c485224a"
+    }
+  },
+  "source": "Direct observations and career.json. verifyPersonal passed for both stores in each route. Navigation discarded response IDs for rr_classic.glb and grain.ktx2. This visit is excluded from HTTP evidence. See traces.json.gz and session.json for complete responses."
+}
