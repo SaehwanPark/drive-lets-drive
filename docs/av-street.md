@@ -1,5 +1,7 @@
 # 일반차의 외형과 동력원 · Phase 71
 
+> **역사 기록 전용:** 당시의 참조·판정·재현 절차이며 [현행 드라이빙 참조 범위](av-direction.md#visual)의 입력·기준이 아니다. 우마무스메와 비운전 게임 인용 및 옛 `dev/av/references.json`은 현행의 필수·선택·간접 참조에서 전면 배제한다.
+
 [참조와 제작 원칙](av-production.md) · [63B의 고정 정답](../dev/av/blind/key.json) · [게임 사양](../src/shared/presets.ts) · [검증](av-direction.md#identity)
 
 ## 기준 차와 게임의 차이

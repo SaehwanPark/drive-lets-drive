@@ -1,5 +1,7 @@
 # 65B · 첫 조작과 주행 시야
 
+> **이력 전용 · 비교 범위 정정 (2026-12-27)**: 이 문서의 우마무스메 비교는 드라이빙 게임과 무관한 기준 혼입으로 기각됐다. 현재 제작·검수의 요구나 참조자료가 아니다. 당시 기능·기록·재현 자료는 보존한다. [현행 드라이빙 참조 범위](av-direction.md#visual)만 적용한다.
+
 [이슈](https://github.com/SaehwanPark/drive-lets-drive/issues/254) · [근접과 원거리](av-chase.md) · [공통 판정](av-direction.md#criteria) · [출발 각도와 반례](vehicle-av-audit.md#차를-어떻게-크게-보여-줄-것인가)
 
 ## 먼저 고정한 조건

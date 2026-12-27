@@ -1,5 +1,7 @@
 # 63A · 일곱 장면을 다시 읽는 법
 
+> **이력 전용 · 비교 범위 정정 (2026-12-27)**: 이 문서의 우마무스메 비교는 드라이빙 게임과 무관한 기준 혼입으로 기각됐다. 현재 제작·검수의 요구나 참조자료가 아니다. 당시 기능·기록·재현 자료는 보존한다. [현행 드라이빙 참조 범위](av-direction.md#visual)만 적용한다.
+
 [이슈 #249](https://github.com/SaehwanPark/drive-lets-drive/issues/249) · [62A의 ZIP](drive-candidate.md#comparison) · [판정 장부](av-results.md) · [공통 기준](av-direction.md#visual)
 
 ## 촬영 전에 고정한 조건

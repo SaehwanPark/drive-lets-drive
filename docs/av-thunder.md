@@ -1,5 +1,7 @@
 # Thunder Apex 86 · Phase 69C
 
+> **역사 기록 전용:** 당시의 참조·판정·재현 절차이며 [현행 드라이빙 참조 범위](av-direction.md#visual)의 입력·기준이 아니다. 우마무스메와 비운전 게임 인용 및 옛 `dev/av/references.json`은 현행의 필수·선택·간접 참조에서 전면 배제한다.
+
 ## 차체와 입력을 먼저 고정한다
 
 [이전 슬라이스 1.96.0](av-lance.md)과 [1.84.1 기준](av-baseline.md)을 구분한다. [사양 1](haruna-cars.md#sprinter-trueno--사양-1)의 1983년 5월 일본형 E-AE86-FCMVF, 3도어 GT APEX 5MT에 맞춘다. [토요타 차종 계보와 운전석](https://www.toyota.co.jp/jpn/company/history/75years/vehicle_lineage/car/id60009032/)의 4205×1625×1335mm, 축거 2400mm, [타이어·토크](https://response.jp/assistance/catalog/model/TO/S083/F001/M001/G001/)의 185/70HR13·149.06Nm/5200rpm, 기존 940kg과 평균 윤거 1350mm, 4A-GEU 1587cc 130PS/6600rpm 자연흡기 직렬 4기통 FR을 유지한다. 차축 중심에서 양단으로 2102.5mm, 바퀴 반지름 294.6mm, 림 반지름 165.1mm다. 실제 앞뒤 오버행과 개별 윤거 차이를 물리나 고스트에 적용하지 않는다.

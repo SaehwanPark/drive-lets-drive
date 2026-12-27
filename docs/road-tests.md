@@ -6,10 +6,10 @@
 
 |이슈|실제 확인한 변화|재현 화면|
 |---|---|---|
-|[#40](https://github.com/SaehwanPark/drive-lets-drive/issues/40) 키보드 회전|FF Compact, Comfort, 50km/h에서 좌회전 90°까지 전방 이동 33.09 → 24.57m|[키 입력과 좌회전 비교 영상](images/road-tests/turn.mp4)|
-|[#41](https://github.com/SaehwanPark/drive-lets-drive/issues/41) 위험 예측|108km/h로 다가오는 차를 보고 제동등이 켜진 간격 2.46 → 30.55m|[제동등과 예고](images/road-tests/conflicts.mp4)|
+|[#40](https://github.com/SaehwanPark/drive-lets-drive/issues/40) 키보드 회전|FF Compact, Comfort, 50km/h에서 좌회전 90°까지 전방 이동 33.09 → 24.57m|[키 입력과 좌회전 비교 영상](https://github.com/SaehwanPark/drive-lets-drive/blob/1255dfaae8ba6f17cf390531c4cbfe57e7e6d904/docs/images/road-tests/turn.mp4)|
+|[#41](https://github.com/SaehwanPark/drive-lets-drive/issues/41) 위험 예측|108km/h로 다가오는 차를 보고 제동등이 켜진 간격 2.46 → 30.55m|[제동등과 예고](https://github.com/SaehwanPark/drive-lets-drive/blob/1255dfaae8ba6f17cf390531c4cbfe57e7e6d904/docs/images/road-tests/conflicts.mp4)|
 |[#42](https://github.com/SaehwanPark/drive-lets-drive/issues/42) 교통 연속성|정면·회전 장면에서 가림 없는 차량의 갑작스러운 생성·삭제 0건|[시드 1의 2,046틱](images/road-tests/continuity.png)|
-|[#43](https://github.com/SaehwanPark/drive-lets-drive/issues/43) 기둥 접촉|지도 전체 1,547곳에서 저속 정지와 고속 파손을 각각 한 번씩 확인|[주간·심야 파손과 복구](images/road-tests/poles.mp4)|
+|[#43](https://github.com/SaehwanPark/drive-lets-drive/issues/43) 기둥 접촉|지도 전체 1,547곳에서 저속 정지와 고속 파손을 각각 한 번씩 확인|[주간·심야 파손과 복구](https://github.com/SaehwanPark/drive-lets-drive/blob/1255dfaae8ba6f17cf390531c4cbfe57e7e6d904/docs/images/road-tests/poles.mp4)|
 
 원자료는 gzip으로 압축한 JSON이다. 각 버전의 커밋과 키보드 조향 10건, 교통 88건 요약과 정면 접근의 틱별 기록, 차량 생애 주기, 기둥 충돌과 Chrome 관찰값을 담았다. 본문의 버전별 CPU 시간은 해당 변경 직후에 측정해 이후 재실행과 차이가 날 수 있다.
 
@@ -33,7 +33,7 @@
 
 1.13.0의 `npm run test:browser:turns`는 임시 빌드에서 이동 장애물을 제외하고 Broad St (2.4, 242)에서 북쪽으로 출발한다. Chrome WebGPU와 WebGL2 각 방향키·W+A로 294틱 (2.399, 227.883), 40.55km/h에서 좌회전한다. 84°를 넘으면 조향만 풀고 0.6초 더 가속한다. 네 번 모두 바퀴 중심의 보도 진입, 충돌, Chestnut St 목표 차선(z=211.8±1.8m) 이탈이 각각 4건에서 0건으로 줄었다. 최종 z는 205.65→211.79m, 최대 66드로우였다. 이전 소스에서 측정할 때는 세 브라우저 시험 파일을 복사하고 `npx tsx dev/browser/turns.ts --measure-only`로 실행한다.
 
-[1.9.1과 1.13.0의 좌회전 영상](images/road-tests/turn.mp4)은 Chrome WebGPU에서 위쪽 방향키와 왼쪽 방향키로 재생한 결과다. 화면 위에 누른 키를 표시했다. 왼쪽은 600틱, 오른쪽은 546틱에 왼쪽 방향키를 놓았다. [초당 60프레임의 기록](metrics/1.13.0-turns.json.gz)에서 진입과 종료 시점의 좌표·속도·방향·접촉이 위 시험과 일치했다. 양쪽은 각각 672틱과 618틱에 측정을 마친 뒤 마지막 화면을 유지한다.
+[1.9.1과 1.13.0의 좌회전 영상](https://github.com/SaehwanPark/drive-lets-drive/blob/1255dfaae8ba6f17cf390531c4cbfe57e7e6d904/docs/images/road-tests/turn.mp4)은 Chrome WebGPU에서 위쪽 방향키와 왼쪽 방향키로 재생한 결과다. 화면 위에 누른 키를 표시했다. 왼쪽은 600틱, 오른쪽은 546틱에 왼쪽 방향키를 놓았다. [초당 60프레임의 기록](metrics/1.13.0-turns.json.gz)에서 진입과 종료 시점의 좌표·속도·방향·접촉이 위 시험과 일치했다. 양쪽은 각각 672틱과 618틱에 측정을 마친 뒤 마지막 화면을 유지한다.
 
 ![같은 좌회전 직후 왼쪽 1.9.1 보도 진입, 오른쪽 1.10.0 차선 안 주행](images/road-tests/turn.jpg)
 
@@ -52,7 +52,7 @@
 
 5종 × 인접 차로 점유 유무 × 8상황에서 직사각형 겹침은 24→0건이다. 14cm 겹치는 역주행·후방 추월과 교차 진입이 각 8→0건, 끼어들기·급정거는 계속 0건이었다. 평행·이격·정상 대향에서 불필요한 긴급 제동 0건, 회피 중 차로 침범·옆차 접촉 0건이다. 정차 차량은 움직이지 않았다. 이는 직선 차로에서 주어진 궤적을 비교한 결과이며 Rapier 충돌 판정과는 구분한다. Phase 2 8/8, 소크 7/7과 자동 정차 면제를 확인했다.
 
-[Chrome 제동등과 방향지시등 영상](images/road-tests/conflicts.mp4)은 왼쪽 WebGPU, 오른쪽 WebGL2다. `npm run test:browser:conflicts`는 정차 차량을 우회하는 통근차 뒤 10m에서 관측한다. 예고 2틱, 횡이동 213틱으로 1.76초 간격이다. 420틱에 교통 입력으로만 역주행 궤적을 주면 같은 틱에 제동한다. 두 경로 모두 46프레임씩 10fps로 캡처하고 방향지시등·제동등 인스턴스 수와 표시 상태를 대조했다. 최대 54드로우다.
+[Chrome 제동등과 방향지시등 영상](https://github.com/SaehwanPark/drive-lets-drive/blob/1255dfaae8ba6f17cf390531c4cbfe57e7e6d904/docs/images/road-tests/conflicts.mp4)은 왼쪽 WebGPU, 오른쪽 WebGL2다. `npm run test:browser:conflicts`는 정차 차량을 우회하는 통근차 뒤 10m에서 관측한다. 예고 2틱, 횡이동 213틱으로 1.76초 간격이다. 420틱에 교통 입력으로만 역주행 궤적을 주면 같은 틱에 제동한다. 두 경로 모두 46프레임씩 10fps로 캡처하고 방향지시등·제동등 인스턴스 수와 표시 상태를 대조했다. 최대 54드로우다.
 
 ## #42 시야 안 차량 유지 · 1.12.0
 
@@ -132,7 +132,7 @@ Chrome WebGPU의 960×540 화면에서 (535,218) 주변을 4배 확대했다. �
 
 ### 두 렌더러로 파손과 복구 비교
 
-[주간과 심야 충돌 영상](images/road-tests/poles.mp4)은 왼쪽 WebGPU, 오른쪽 WebGL2다. `npm run test:browser:poles`가 `signal_ns_3_4_0_r`과 `lamp_637`에 초기 속도 20m/s로 접근한다. 관찰용 빌드에서 카메라를 고정하고 각 장면의 충돌 전후, 같은 자리 재방문, 시야 밖 이동과 복구 후 재방문을 960×540, 초당 10프레임으로 기록했다. 대기 시간을 줄이고 관찰 지점 사이를 옮긴 영상이다.
+[주간과 심야 충돌 영상](https://github.com/SaehwanPark/drive-lets-drive/blob/1255dfaae8ba6f17cf390531c4cbfe57e7e6d904/docs/images/road-tests/poles.mp4)은 왼쪽 WebGPU, 오른쪽 WebGL2다. `npm run test:browser:poles`가 `signal_ns_3_4_0_r`과 `lamp_637`에 초기 속도 20m/s로 접근한다. 관찰용 빌드에서 카메라를 고정하고 각 장면의 충돌 전후, 같은 자리 재방문, 시야 밖 이동과 복구 후 재방문을 960×540, 초당 10프레임으로 기록했다. 대기 시간을 줄이고 관찰 지점 사이를 옮긴 영상이다.
 
 8개 장면 모두 충돌 이벤트·효과음·카메라 반응은 1회씩이었다. 기둥은 0.51초에 걸쳐 넘어지고, 등화·거리명·깃발과 노면·보도 조명이 함께 사라졌다. 교차로의 신호 주기는 계속 진행된다. 파손 후 6초가 지나고 운전자가 30m 이상 떨어진 채로 0.8초 이상 보지 않았으며 다른 차가 받침을 차지하지 않았을 때 복구한다. 화면 안 복구와 남은 광원은 0건, 드로우 콜은 최대 66회였다.
 

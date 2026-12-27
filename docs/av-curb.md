@@ -1,5 +1,7 @@
 # 74A · 필라델피아에서 처음 태우는 손님
 
+> **역사 기록 전용:** 당시의 참조·판정·재현 절차이며 [현행 드라이빙 참조 범위](av-direction.md#visual)의 입력·기준이 아니다. 우마무스메와 비운전 게임 인용 및 옛 `dev/av/references.json`은 현행의 필수·선택·간접 참조에서 전면 배제한다.
+
 [작업과 판정](av-slices.md#s74a) · [정차 인계](art-braking.md) · [선로와 신호](art-streets.md) · [창과 반사](art-depth.md)
 
 ## 설계 전 고정할 조건
