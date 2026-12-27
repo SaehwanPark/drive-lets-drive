@@ -225,7 +225,9 @@ export interface NpcProxyTransform {
 }
 
 export interface CurbZoneVisual {
-  /** 0 at pickup approach, 1 when aligned and the door opens. */
+  /** Whole pickup movement, including the coast before the final brake. */
+  readonly pickupProgress?: number;
+  /** Final alignment only, reaching 1 at the existing waiting cue. */
   readonly boarding?: number;
   readonly active: boolean;
   readonly purpose: 'pickup' | 'dropoff' | null;
