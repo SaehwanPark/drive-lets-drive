@@ -56,6 +56,11 @@ if '--throats' in sys.argv:
   if '--cadence' in sys.argv:
     script = 'cadence.py'
     source_bytes += (home / script).read_bytes()
+if selected == ['idr']:
+  fixtures=json.loads((home.parent/'electric/sweeps.json').read_bytes())
+  script='armature.py'
+  lag=['--floor']
+  source_bytes=(home/'search.py').read_bytes()+(home/script).read_bytes()+canonical(lag)
 algorithm = digest(source_bytes)
 require(set(key) == set(physical) and len(key) == 18, 'wrong fleet')
 
@@ -147,7 +152,7 @@ def summarize(result):
         miss=[[r[1], r[3]] for r in rows if r[3] != id],
         passGate=n >= (8 if channel == 'sound' else 3)
         and n > baseline
-        and all(r[3] != 'idr' for r in rows),
+        and all(r[3] in ('idr','?') if id == 'idr' else r[3] != 'idr' for r in rows),
       )
   return data
 

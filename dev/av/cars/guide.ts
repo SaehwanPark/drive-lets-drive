@@ -23,7 +23,8 @@ const suspension = p.suspension;
 const compression = (p.massKg * 9.81) / (4 * suspension.springRateNm);
 // The Legends contact patch uses a fixed effective rolling radius. Only
 // the sidewalls and the crown above the seated eye use the body dimensions.
-const section = id === 'gt2' ? [265, 325] : id === 'gt3' ? [275, 335] : undefined;
+const section =
+  id === 'idr' ? [330, 330] : id === 'gt2' ? [265, 325] : id === 'gt3' ? [275, 335] : undefined;
 const wheels = ['FL', 'FR', 'RL', 'RR'].map((label, i) => ({
   label,
   center: [
@@ -44,7 +45,7 @@ const spec = {
   halfLength: p.halfLengthM,
   halfWidth: p.halfWidthM,
   ride,
-  height: id === 'gt2' ? 1.297 : id === 'gt3' ? 1.322 : seat.roof + ride,
+  height: id === 'idr' ? 0.979 : id === 'gt2' ? 1.297 : id === 'gt3' ? 1.322 : seat.roof + ride,
   drop: seat.drop,
   rim: seat.rim,
   cameras: {

@@ -125,14 +125,12 @@ export async function studio(id: CarId, file: string, gl: boolean) {
     const cam = flat ? ortho : camera;
     let d = flat ? 8 : view === 'brake' || view === 'nose' ? 4.94 : 8.44;
     if (view === 'stripe') d = 8.9;
-    if (!pose && flat) {
-      ortho.top = 1.875;
-      ortho.bottom = -1.875;
-    } else {
-      ortho.top = 1.5;
-      ortho.bottom = -1.5;
-    }
-    renderer.setSize(pose ? 1200 : 1440, pose ? 600 : 900);
+    // Keep the player viewport. The anonymous measurement uses a central
+    // 6 x 3 m crop at 200 px/m, matching the original registration grid.
+    ortho.right = pose ? 3.6 : 3;
+    ortho.left = -ortho.right;
+    ortho.top = pose ? 2.25 : 1.875;
+    ortho.bottom = -ortho.top;
     cam.position
       .set(
         Math.sin(yaw) * Math.cos(elevation),
@@ -171,9 +169,9 @@ export async function studio(id: CarId, file: string, gl: boolean) {
     await renderer.compileAsync(scene, cam);
     renderer.render(scene, cam);
     const source = renderer.domElement;
-    capture.width = source.width;
-    capture.height = source.height;
-    ctx.drawImage(source, 0, 0);
+    capture.width = pose ? 1200 : source.width;
+    capture.height = pose ? 600 : source.height;
+    ctx.drawImage(source, pose ? -120 : 0, pose ? -150 : 0);
     for (const [mesh, material] of materials) mesh.material = material;
     return capture.toDataURL(pose ? 'image/png' : 'image/jpeg', 0.96).split(',')[1]!;
   }

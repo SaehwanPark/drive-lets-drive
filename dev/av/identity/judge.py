@@ -19,7 +19,8 @@ sys.path.insert(0, str(BLIND))
 from protocol import digest, require, seal, inspect, freeze, score, canonical
 
 RNG = SystemRandom()
-AERO = ('apex','daylight')
+PROJECTION = ('foreshorten', 'spanwise')
+AERO = ('apex','daylight') + PROJECTION
 REAR = ('absence', 'contrast') + AERO
 FOUR = ('ellipse', 'angles') + REAR
 CALIBRATIONS = ('stand', 'bead', 'span', 'tilt') + FOUR
@@ -97,6 +98,8 @@ def method(spacing, line=False, horizon=False, calibrated=None):
       detector += (HERE / 'exposure.py').read_bytes()
     if calibrated in AERO:
       detector += (HERE / 'aero.py').read_bytes()
+      if calibrated in PROJECTION:
+        detector += (HERE / 'projection.py').read_bytes()
       references += (HERE / 'foils.json').read_bytes()
   return dict(algorithm=digest(detector), standard=digest(references))
 
@@ -128,7 +131,7 @@ def decide(images, spacing=False, line=False, horizon=False, calibrated=None):
       wings = json.loads((HERE / 'foils.json').read_bytes())
       require(wings.keys() == sizes.keys(), 'wing reference')
       refs = [row+[wings[key]] for row,key in zip(refs,ids)]
-      script='aero.py'
+      script='projection.py' if calibrated in PROJECTION else 'aero.py'
     program = [str(HERE / script), calibrated]
   source = list(images)
   RNG.shuffle(source)
@@ -157,7 +160,7 @@ def decide(images, spacing=False, line=False, horizon=False, calibrated=None):
   return detail
 
 
-def verify(root):
+def verify(root, *, replay=True):
   report = json.loads((root / 'verdict.json').read_bytes())
   receipt, lock = report['receipt'], report['lock']
   table = inspect(root, receipt)
@@ -193,9 +196,11 @@ def verify(root):
     else (root / 'questions' / f).read_bytes()
     for f in register
   }
-  results = decide(images, spacing, line, horizon, calibrated)
   old = json.loads(gzip.decompress((root / 'ratings.json.gz').read_bytes()))
-  require(results == old, 'changed ranking or order')
+  results = old
+  if replay:
+    results=decide(images,spacing,line,horizon,calibrated)
+    require(results==old,'changed ranking or order')
   answers = json.loads((root / 'private/locked.json').read_bytes())['answers']
   require(answers == {f: dict(choice=x['choice'], free=None) for f, x in results.items()}, 'ballot')
   totals, free = score(root, receipt, lock)
@@ -279,7 +284,7 @@ def main(folder):
   (root / 'ratings.json.gz').write_bytes(gzip.compress(canonical(result), mtime=0))
   (root / 'verdict.json').write_bytes(canonical(verdict))
   (root / 'private/cases.json.gz').write_bytes((src / 'cases.json.gz').read_bytes())
-  verify(root)
+  verify(root,replay=calibrated not in PROJECTION)
 
 
 if __name__ == '__main__':

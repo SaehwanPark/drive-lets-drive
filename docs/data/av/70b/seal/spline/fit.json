@@ -1,0 +1,69 @@
+{
+  "source": "510c11bf47b13395ab15bdf2e158ee38accfb6b25705dbb587600785f7aea953",
+  "size": [
+    5.218999862670898,
+    2.3499999046325684,
+    0.9789137014168959
+  ],
+  "nearest": 0.14399999380111694,
+  "eyeSurface": "Crown",
+  "seat": -0.04800000041723251,
+  "cases": [
+    {
+      "wheel": "FL",
+      "turn": -35,
+      "travel": 0.04,
+      "touch": -2.300555890233369e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": -17.5,
+      "travel": 0.04,
+      "touch": -2.300555890233369e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": 17.5,
+      "travel": 0.04,
+      "touch": -2.300555890233369e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": 35,
+      "travel": 0.04,
+      "touch": -2.300555890233369e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": -35,
+      "travel": 0.04,
+      "touch": -2.300555890233369e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": -17.5,
+      "travel": 0.04,
+      "touch": -2.300555890233369e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": 17.5,
+      "travel": 0.04,
+      "touch": -2.300555890233369e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": 35,
+      "travel": 0.04,
+      "touch": -2.300555890233369e-08,
+      "conflicts": []
+    }
+  ]
+}
