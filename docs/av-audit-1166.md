@@ -10,7 +10,7 @@ Mac Studio M1 Max · main dd00ec1a · Chrome 159.0.8154.113 기본 WebGPU · 144
 | --- | --- |
 | 21.7초 · 10km/h · 노란 면 위 · 중심까지 6m | 21.9초 · 표시 4km/h · 중심까지 6m · 제동거리 미기록 |
 
-[코스](../src/data/skills-course.ts)의 정지 구역은 중심에서 앞뒤 9m, 좌우 3m다. HUD의 6m는 중심까지의 거리다. [판정](../src/core/skills-test.ts#L193-L201)은 속도가 15km/h를 **넘을 때** 브레이크 입력을 받아 측정을 시작한다. 20km/h 초과에서 재가속하면 시작 기록을 지운다. 종료선 통과와 구역 진입 후 4km/h 미만에서 시작 기록이 없는 경우가 모두 같은 실패 값으로 합쳐진다. [결과창](../src/hud/CenterHud.tsx)은 두 경우 모두 통과했다고 말한다. HUD는 반올림하므로 표시 4와 내부 판정은 양립한다. 최고 14라서 이 시도에는 시작 기록이 생길 수 없었다.
+[코스](../src/data/skills-course.ts)의 정지 구역은 중심에서 앞뒤 9m, 좌우 3m다. HUD의 6m는 중심까지의 거리다. [당시 판정](https://github.com/SaehwanPark/drive-lets-drive/blob/015a370a6242427ee525ff1779aa3f87d2451bf6/src/core/skills-test.ts#L193-L201)은 속도가 15km/h를 **넘을 때** 브레이크 입력을 받아 측정을 시작한다. 20km/h 초과에서 재가속하면 시작 기록을 지운다. 종료선 통과와 구역 진입 후 4km/h 미만에서 시작 기록이 없는 경우가 모두 같은 실패 값으로 합쳐진다. [당시 결과창](https://github.com/SaehwanPark/drive-lets-drive/blob/015a370a6242427ee525ff1779aa3f87d2451bf6/src/hud/CenterHud.tsx#L49-L57)은 두 경우 모두 통과했다고 말한다. HUD는 반올림하므로 표시 4와 내부 판정은 양립한다. 최고 14라서 이 시도에는 시작 기록이 생길 수 없었다.
 
 ## 레퍼런스와 비교한 범위
 
@@ -38,3 +38,41 @@ Mac Studio M1 Max · main dd00ec1a · Chrome 159.0.8154.113 기본 WebGPU · 144
 | 첫 실패에서 ‘왜’와 ‘다음에 어떻게’가 떨어져 있다 | 주행 지시는 유지한다. 결과의 제목은 원인, 바로 아래 한 문장은 다음 조작으로 쓴다. | 첫 결과만으로 더 일찍 제동할지, 속도를 먼저 올릴지 구분할 수 없다. |
 
 이름을 가리고 X/Y와 Y/X 순으로 원인 구별, 첫 재시도 조작, 전방 시야를 비교한다. 동률이면 재도전 중 제동 시작 장면에서 거리와 목표를 계속 읽기 쉬운 쪽을 택한다. [참조 스틸](../dev/av/references.json)의 우마무스메 근접 질주와 FH6 설벽 대열에서는 주체 윤곽과 진행 방향만 비교한다. 실제 통과, 재가속으로 지운 기록과 재측정은 작은 판정 계약으로 분리한다.
+
+<a id="result"></a>
+
+## 1.116.7 · 첫 결과에서 제동을 다시 시작할 때와 앞당길 때 구별
+
+**노란 구역 안에서 멈춘 첫 시도에 “제동거리 측정이 시작되지 않았습니다”가 떴다.** 바로 아래에 “15 km/h를 넘을 때 S를 눌러 노란 구역 안에 멈추세요.”가 보였다. R로 다시 시작해 제동거리 6.0m, S 100점으로 완료했다. [#354](https://github.com/SaehwanPark/drive-lets-drive/issues/354) · [PR #355](https://github.com/SaehwanPark/drive-lets-drive/pull/355) · [키 입력과 판정, 한영 문구, 출력 신호와 화면 SHA-256](data/av/audit/brake-1167-trace.json)
+
+[구현 c5ef734d](https://github.com/SaehwanPark/drive-lets-drive/commit/c5ef734d09ac2437b81c53b6070f6e020f8aa73d)에서 위와 같은 Mac Studio, Chrome, 설정과 코스로 한 번 주행했다. 시드 20261219, 한국어, 라디오 0. 로컬 Vite의 `/?center=practice&subject=brake`에서 Playwright로 바로 시작을 눌렀다. 첫 시도는 W를 짧게 반복했고 재도전 때는 표시 48km/h에서 W를 놓았다.
+
+| 시점 | 과목 시작 후 120Hz 틱 | 실제 속도 | 관찰 |
+| --- | ---: | ---: | --- |
+| 첫 S 입력 | 2582 | 12.44km/h | 중심까지 6.16m, 최고 13.38km/h로 측정이 시작되지 않음 |
+| [첫 결과](data/av/audit/brake-1167-failure.jpg) | 2611 | 3.95km/h | 노란 구역 안, 중심까지 5.62m, 속도 표시 4, 제동거리 — |
+| [R 재시작](data/av/audit/brake-1167-retry.jpg) | 0 | 0km/h | 중심까지 75m, 실패 원인과 시작 기록이 사라지고 최고 속도 0 |
+| 두 번째 S 입력 | 797 | 39.46km/h | 중심 12.42m 앞에서 측정 시작 |
+| [연습 완료](data/av/audit/brake-1167-success.jpg) | 918 | 3.75km/h | 중심까지 6.45m, 제동거리 5.966m, 이전 안내 없음 |
+
+표의 화면은 실제 주행을 직접 캡처했다. 첫 실패와 정상 완료 직전 약 0.25초 동안 48kHz 최종 출력의 양쪽 채널에서 신호가 확인됐다. 음향 코드는 변경하지 않았다. 사람의 청취나 음질 선호는 평가하지 않았다.
+
+### 판정과 표시를 따로 확인한 경우
+
+[판정](../src/core/skills-test.ts#L191-L205)은 종료선을 넘었을 때만 지나침을 알린다. 시작 위치가 기록되기 전과 기록 후 다시 가속해 지워진 상태를 구분한다. [작은 계약](../tests/skills.test.ts)에서 다음 경계를 확인했다.
+
+- 최고 30km/h였어도 15km/h에서 처음 제동하면 미측정이다. 15.01km/h에서는 측정된다. 20km/h에서 가속하면 기록이 유지되고 20.01km/h에서는 지워진다. 다시 제동하면 새 시작 지점부터 잰다.
+- 구역 입구 z=154에서 4km/h는 계속 진행하고 3.99km/h에서는 기록을 확인한다. 출구 z=136과 중심 좌우 3m는 정지 범위에 포함된다. z=135.99에서는 시작 기록이 없어도 지나침이 우선한다.
+- [첫 결과의 영어 표시](data/av/audit/brake-1167-en.jpg)는 같은 틱의 화면과 상태를 [실제 HUD](../src/hud/CenterHud.tsx)에 넣어 확인했다. 지나침과 재가속 초기화는 해당 실패 값으로 표시를 따로 확인했다. 세 경우 모두 한영 연습 첫 결과와 기능 시험 재시도에서 이유와 다음 조작이 같았다. 두 번째 실패에도 다른 제동 조언을 덧붙이지 않는다.
+
+### 같은 장면에서 고른 안내
+
+두 구현에 저장한 WebGPU 화면과 같은 틱의 상태를 넣었다. 이름을 가린 X/Y와 Y/X 모두 **Y · 결과창 중심**을 택했다.
+
+| 기준 | X · 주행 중 측정 표시 | Y · 결과창 중심 |
+| --- | --- | --- |
+| 저속 접근 | [측정 대기와 속도 조건](data/av/audit/brake-1167-alt-approach.jpg)을 미리 알 수 있다. | [정지 목표](data/av/audit/brake-1167-approach.jpg)를 유지한다. 측정 조건은 첫 실패에서 알게 된다. |
+| 첫 재도전 | [제목과 안내](data/av/audit/brake-1167-alt-result.jpg)에서 측정을 시작하는 방법을 읽을 수 있다. | [한 문장](data/av/audit/brake-1167-failure.jpg)에서 제동 조건과 멈출 위치를 함께 읽을 수 있다. |
+| 전방 시야와 거리 | 차체와 노면은 보인다. 거리 구분선이 [측정 전](data/av/audit/brake-1167-alt-before.jpg) x=398에서 [측정 중](data/av/audit/brake-1167-alt-measuring.jpg) x=294로 이동한다. | 차체와 노면은 보인다. [측정 전](data/av/audit/brake-1167-before.jpg)과 [측정 중](data/av/audit/brake-1167-measuring.jpg) 모두 구분선이 x=248에 머문다. |
+
+주행 중에는 두 안 모두 왼쪽 상단 안내가 차체와 진행선을 비켜 간다. [우마무스메 근접 질주](https://umamusume.jp/_nuxt/images/step1_thumb4-Q_Y04WwR.jpg)에서는 얼굴과 진행 방향은 분명하고 글자 띠가 몸에 걸친다. 이 장면에서는 차체 윤곽 전체가 드러난다. [FH6 설벽 대열](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2483190/041b9a2854dc647bf54d7d8b36d2f4186ed72c13/ss_041b9a2854dc647bf54d7d8b36d2f4186ed72c13.600x338.jpg?t=1797379308)과 여기서는 차체 위로 이어지는 진행 방향과 도로 경계가 모두 보인다. 보관된 공개 스틸의 공통 단서에 한정한 AI 비교다. 다른 작품의 제동 안내, 실제 사용자의 오독률과 선호는 미판정이다.
