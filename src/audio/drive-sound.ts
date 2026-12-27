@@ -61,7 +61,7 @@ export function loop(ctx: BaseAudioContext, buffer: AudioBuffer, out: AudioNode,
   gain.gain.value = 0;
   source.connect(gain).connect(out);
   source.start(0, offset);
-  return { level: gain.gain, rate: source.playbackRate, source };
+  return { level: gain.gain, rate: source.playbackRate, source, output: gain };
 }
 
 function roadBand(ctx: BaseAudioContext, source: AudioNode, out: AudioNode, q: number) {

@@ -37,6 +37,7 @@ export class StreetPosition {
       Pick<VehicleSnapshot, 'position' | 'rotation' | 'linearVelocity' | 'poles' | 'simTimeSec'>
     >,
     cars?: Readonly<NpcRenderBuffer>,
+    back = false,
   ) {
     const { graph, masts } = space;
     const yaw = yawFromQuat(v.rotation),
@@ -44,6 +45,8 @@ export class StreetPosition {
       z = v.position.z;
     const right = Math.cos(yaw),
       fore = -Math.sin(yaw);
+    // Keep each delay on the same physical wall when the camera turns.
+    const ear = back ? -1 : 1;
     this.range.fill(33);
     this.level.fill(0);
     this.side.fill(0);
@@ -73,7 +76,7 @@ export class StreetPosition {
       if (strength > this.level[k]!) {
         this.level[k] = strength;
         this.range[k] = d;
-        this.side[k] = pan;
+        this.side[k] = ear * pan;
       }
     }
     this.deck = this.rib = 0;
@@ -91,7 +94,7 @@ export class StreetPosition {
           const k = pan >= 0 ? 1 : 0;
           if (amount > this.level[k]!) {
             this.range[k] = distance;
-            this.side[k] = pan;
+            this.side[k] = ear * pan;
             this.level[k] = amount;
           }
         }
@@ -111,7 +114,7 @@ export class StreetPosition {
         const cross = Math.abs(rx * dz - rz * dx) / d;
         const whoosh = clamp01(m / 9) * clamp01(cross / 18) * clamp01((28 - d) / 23) ** 2;
         if (whoosh > this.pass) {
-          this.pan = (dx * right + dz * fore) / d;
+          this.pan = (ear * (dx * right + dz * fore)) / d;
           this.speed = cross;
           this.pass = whoosh;
         }
@@ -136,7 +139,7 @@ export class StreetPosition {
         const strength = Math.min(1, 9 / (3 + d)) * clamp01((54 - d) / 13);
         if (off || strength <= this.click) continue;
         this.click = strength;
-        this.switchSide = (dx * right + dz * fore) / Math.max(1, d);
+        this.switchSide = (ear * (dx * right + dz * fore)) / Math.max(1, d);
         this.mast = m.id;
       }
     }

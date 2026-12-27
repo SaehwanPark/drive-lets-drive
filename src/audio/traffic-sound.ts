@@ -11,7 +11,30 @@ import { LOCAL_VOICES, NearbyTraffic } from './nearby-traffic';
 
 export const TRAFFIC_VOICES = LOCAL_VOICES + 1;
 
+function trafficPanner(ctx: BaseAudioContext, out: AudioNode) {
+  const panner = ctx.createPanner();
+  panner.panningModel = 'equalpower';
+  panner.distanceModel = 'inverse';
+  panner.refDistance = 4.5;
+  panner.rolloffFactor = 1.5;
+  panner.positionY.value = -0.79;
+  panner.connect(out);
+  return panner;
+}
+
+// Keep both positions at the car's real distance. Interpolating through
+// the listener would turn a glance into a very loud close pass.
+function cityViews(ctx: BaseAudioContext, out: AudioNode) {
+  const front = ctx.createGain(),
+    rear = ctx.createGain();
+  rear.gain.value = 0;
+  front.connect(out);
+  rear.connect(out);
+  return { front, rear, behind: trafficPanner(ctx, rear) };
+}
+
 export class TrafficSound {
+  private back = false;
   private readonly selection = new NearbyTraffic();
   private readonly voices;
   private readonly bed;
@@ -21,7 +44,7 @@ export class TrafficSound {
   constructor(
     ctx: BaseAudioContext,
     out: AudioNode,
-    circuit = false,
+    private readonly circuit = false,
     entries?: Readonly<NpcRenderBuffer>,
     listener?: ListeningPosition,
     noise?: AudioNode,
@@ -39,14 +62,11 @@ export class TrafficSound {
     });
     const motor = motorSample(ctx, 64, 0.62);
     this.voices = Array.from({ length: LOCAL_VOICES }, (_, i) => {
-      const panner = ctx.createPanner();
-      panner.panningModel = 'equalpower';
-      panner.distanceModel = 'inverse';
-      panner.refDistance = 4.5;
-      panner.rolloffFactor = 1.5;
-      panner.positionY.value = -0.79;
-      panner.connect(out);
-      return { ...loop(ctx, motor, panner, i * 0.279), panner };
+      const city = circuit ? undefined : cityViews(ctx, out);
+      const panner = trafficPanner(ctx, city?.front ?? out);
+      const voice = loop(ctx, motor, panner, i * 0.279);
+      if (city) voice.output.connect(city.behind);
+      return { ...voice, panner, city };
     });
     if (circuit) return;
     const filter = ctx.createBiquadFilter();
@@ -79,7 +99,8 @@ export class TrafficSound {
     back = false,
     weights?: Float32Array,
   ) {
-    const yaw = yawFromQuat(v.rotation) + (weights ? (back ? Math.PI : v.freelookYaw) : 0);
+    const turn = this.circuit && weights ? (back ? Math.PI : v.freelookYaw) : 0;
+    const yaw = yawFromQuat(v.rotation) + turn;
     const sin = Math.sin(yaw),
       cos = Math.cos(yaw);
     this.selection.update(v.position.x, v.position.z, cars, weights);
@@ -93,6 +114,10 @@ export class TrafficSound {
     for (let k = 0; k < this.voices.length; k++) {
       const voice = this.voices[k]!;
       const i = this.selection.indices[k]!;
+      if (voice.city && back !== this.back) {
+        voice.city.front.gain.setTargetAtTime(back ? 0 : 1, now, 0.012);
+        voice.city.rear.gain.setTargetAtTime(back ? 1 : 0, now, 0.012);
+      }
       if (!cars || i < 0 || this.rivals?.[i] || this.electric?.[i]) {
         voice.level.setTargetAtTime(0, now, 0.064);
         continue;
@@ -101,8 +126,14 @@ export class TrafficSound {
         dz = cars.posZ[i]! - v.position.z;
       const dist = Math.max(1, Math.hypot(dx, dz));
       // Position relative to the driver's right and rear, in metres.
-      voice.panner.positionX.setTargetAtTime(dx * cos - dz * sin, now, 0.036);
-      voice.panner.positionZ.setTargetAtTime(dx * sin + dz * cos, now, 0.036);
+      const x = dx * cos - dz * sin,
+        z = dx * sin + dz * cos;
+      voice.panner.positionX.setTargetAtTime(x, now, 0.036);
+      voice.panner.positionZ.setTargetAtTime(z, now, 0.036);
+      if (voice.city) {
+        voice.city.behind.positionX.setTargetAtTime(-x, now, 0.036);
+        voice.city.behind.positionZ.setTargetAtTime(-z, now, 0.036);
+      }
       const yawOther = cars.yawRad[i]!,
         speed = cars.speedMs[i]!;
       const closing =
@@ -119,5 +150,6 @@ export class TrafficSound {
       const fade = clamp((66 - dist) / 22, 0, 1) * (weights?.[i] ?? 1);
       voice.level.setTargetAtTime((hz === 0 ? 0 : bus ? 0.168 : 0.119) * fade, now, 0.045);
     }
+    this.back = back;
   }
 }
