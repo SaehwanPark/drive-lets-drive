@@ -192,7 +192,7 @@ export class CornerGuide {
     return this.enabled && !this.finished?.();
   }
 
-  update(loc: Readonly<TrackPosition>, speed: number) {
+  update(loc: Readonly<TrackPosition>, speed: number, autoMetres = 0) {
     this.severity = this.nextSeverity = this.nextDirection = this.nextDistance = 0;
     this.direction = this.distance = this.targetKmh = 0;
     const braking = this.brake;
@@ -204,6 +204,9 @@ export class CornerGuide {
     if (!closed && (i === this.corners.length || loc.s >= length)) return;
     const k = this.corners[i % this.corners.length]!;
     const d = closed ? (points[k]!.s - loc.s + length) % length : points[k]!.s - loc.s;
+    // Compare the actual apex distance before rounding the HUD to 5 m.
+    // Road markings still use the full pace plan throughout the roll.
+    if (d < autoMetres) return;
     const reaction = speed * this.reaction + this.extra;
     let limit = this.limits[loc.index]!;
     // Use real station spacing and retain a short apex inside the window.

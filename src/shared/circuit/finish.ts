@@ -2,7 +2,7 @@ import type { RaceBoard } from './race';
 import type { BattleJudge } from './battle';
 
 export type Verdict = 'win' | 'finish' | 'tie' | 'loss' | 'fault';
-export type Feedback = Verdict | 'pass' | 'award';
+export type Feedback = Verdict | 'pass' | 'award' | 'handoff';
 
 // Only the official board can declare a place. A tie is exact, even if
 // two different finish stamps happen to format to the same millisecond.
