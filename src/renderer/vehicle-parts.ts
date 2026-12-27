@@ -30,11 +30,16 @@ export function parts(
   const body = node('Body');
   const lift = lampLift(body, strict && (expected === 'nsx' || expected === 'ae86'));
   const flap = airBrake(body, strict && expected === 'gt3');
-  const hasDRS = expected === 'idr' || expected === 'one';
+  const hasDRS = expected === 'idr' || expected === 'one' || expected === 'evo';
   const drag = hasDRS ? body.getObjectByName('DragPivot') : undefined;
   const vents: THREE.Object3D[] = [];
   if (hasDRS && (strict || drag)) {
     if (!drag?.getObjectByName('MainPlane')) throw Error('Missing DRS linkage');
+    if (expected === 'evo') {
+      const pin = node('DiffuserPivot');
+      if (!pin.getObjectByName('DiffuserEdge')) throw Error('Disconnected front diffuser');
+      vents.push(pin);
+    }
     if (expected === 'one') {
       for (const side of ['L', 'R']) {
         for (let i = 0; i < 5; i++) {
@@ -164,7 +169,8 @@ export function parts(
             expected === 'gt2' ||
             expected === 'gt3' ||
             expected === 'idr' ||
-            expected === 'one')
+            expected === 'one' ||
+            expected === 'evo')
         )
           optics = nightOptics(vehicle, body, light);
       }

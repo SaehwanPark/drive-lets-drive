@@ -4,7 +4,19 @@ import { Manifold, RacePlus as Plume } from '../../../src/audio/motor/one';
 import { pcm } from '../motor/trace';
 
 import { Ceramic } from './detail';
-const types = { pulses: Pulses, manifold: Manifold, plume: Plume, ceramic: Ceramic };
+import { BankPair, Sprint as Casing } from '../../../src/audio/motor/sprint';
+import { Open } from './open';
+import { Turbulence } from './regeneration';
+const types = {
+  casing: Casing,
+  turbulence: Turbulence,
+  pair: BankPair,
+  open: Open,
+  pulses: Pulses,
+  manifold: Manifold,
+  plume: Plume,
+  ceramic: Ceramic,
+};
 export type Type = keyof typeof types;
 export async function study(trace: number[][], key: Type) {
   const ctx = new OfflineAudioContext(4, trace.length * 400, 48000);

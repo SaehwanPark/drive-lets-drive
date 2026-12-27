@@ -1,0 +1,70 @@
+{
+  "width": 1.9006999731063843,
+  "source": "24cca126e33355d253446c494bae3348e1ed7bfa4dfea5e85de8c672e7663307",
+  "size": [
+    5.077993869781494,
+    1.9006999731063843,
+    1.0499999574255174
+  ],
+  "nearest": 0.1459999978542328,
+  "eyeSurface": "InsideRoof",
+  "seat": 0.09200000017881393,
+  "cases": [
+    {
+      "wheel": "FL",
+      "turn": -35,
+      "travel": 0.04,
+      "touch": 5.109233203182129e-09,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": -17.5,
+      "travel": 0.04,
+      "touch": 5.109233203182129e-09,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": 17.5,
+      "travel": 0.04,
+      "touch": 5.109233203182129e-09,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": 35,
+      "travel": 0.04,
+      "touch": 5.109233203182129e-09,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": -35,
+      "travel": 0.04,
+      "touch": 5.109233203182129e-09,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": -17.5,
+      "travel": 0.04,
+      "touch": 5.109233203182129e-09,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": 17.5,
+      "travel": 0.04,
+      "touch": 5.109233203182129e-09,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": 35,
+      "travel": 0.04,
+      "touch": 5.109233203182129e-09,
+      "conflicts": []
+    }
+  ]
+}

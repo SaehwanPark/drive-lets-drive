@@ -4,6 +4,7 @@ import type { VehicleSnapshot } from '../../shared/types';
 import type { NpcRenderBuffer } from '../../shared/phase2-types';
 import { EngineAnchors, type ListeningPosition } from './anchors';
 import { Partition } from './partition';
+import { Sprint } from './sprint';
 import { RacePlus } from './one';
 import { Aperture } from './electric';
 
@@ -23,14 +24,15 @@ export class ElectricPosition {
     output: AudioNode,
     noise: AudioBuffer,
     private readonly listener?: ListeningPosition,
-    private readonly model: 'idr' | 'one' = 'idr',
+    private readonly model: 'idr' | 'one' | 'evo' = 'idr',
   ) {
     this.front = new Partition(ctx, output);
     this.rear = new Partition(ctx, output);
     this.anchors = new EngineAnchors(model);
-    if (model === 'one') {
+    if (model !== 'idr') {
       this.bay = new Partition(ctx, output);
-      this.turbine = new RacePlus(ctx, this.front.input, this.bay.input, this.rear.input, noise);
+      const Hybrid = model === 'evo' ? Sprint : RacePlus;
+      this.turbine = new Hybrid(ctx, this.front.input, this.bay.input, this.rear.input, noise);
     } else this.motor = new Aperture(ctx, this.front.input, this.rear.input, noise);
   }
 
@@ -54,11 +56,19 @@ export class ElectricPosition {
     p.locate(view, this.model, back ? Math.PI : v.freelookYaw);
     const cabin = view === 'cockpit';
     if (this.bay && this.turbine && h) {
-      this.front.move(p.x, p.z, cabin ? 1.76 : view === 'hood' ? 0.98 : 8.7, cabin, false, now);
+      const sprint = this.model === 'evo';
+      this.front.move(
+        p.x,
+        p.z,
+        cabin ? (sprint ? 2.01 : 1.76) : view === 'hood' ? 0.98 : 8.7,
+        cabin,
+        false,
+        now,
+      );
       this.bay.move(
         p.x * 0.32 + p.endX * 0.68,
         p.z * 0.32 + p.endZ * 0.68,
-        cabin ? 1.04 : view === 'hood' ? 2.24 : 6.95,
+        cabin ? (sprint ? 1.29 : 1.04) : view === 'hood' ? 2.24 : 6.95,
         cabin,
         false,
         now,
@@ -66,7 +76,7 @@ export class ElectricPosition {
       this.rear.move(
         p.endX,
         p.endZ,
-        cabin ? 15.7 : view === 'hood' ? 3.12 : 5.49,
+        cabin ? (sprint ? 13.27 : 15.7) : view === 'hood' ? 3.12 : 5.49,
         cabin,
         true,
         now,

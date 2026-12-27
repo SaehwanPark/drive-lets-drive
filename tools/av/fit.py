@@ -80,7 +80,7 @@ def measure(folder, *, front_bump=False):
   if spec['id'] in ('gt2', 'gt3'):
     points, _, _ = poly([o for o in components if o.name.startswith('Roof')])
     extra['crown'] = max(p.z for p in points) + spec['ride']
-  if spec['id'] in ('ae86', 'gt2', 'gt3', 'one'):
+  if spec['id'] in ('ae86', 'gt2', 'gt3', 'one','evo'):
     # Exclude mirrors and their stalks from the published body width.
     points, _, _ = poly([o for o in components if not o.name.startswith(('Mirror', 'Arm'))])
     extra['width'] = max(p.x for p in points) - min(p.x for p in points)

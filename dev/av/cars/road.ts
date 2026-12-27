@@ -157,14 +157,16 @@ export async function road(
       targetDrag: v.track?.electric?.wingRad,
       targetVent: v.track?.hybrid?.ventRad,
       vents:
-        id === 'one' && body?.getObjectByName('VentL0')
-          ? ['L', 'R'].flatMap((side) =>
-              Array.from(
-                { length: 5 },
-                (_, i) => body.getObjectByName('Vent' + side + i)!.rotation.x,
-              ),
-            )
-          : undefined,
+        id === 'evo' && body?.getObjectByName('DiffuserPivot')
+          ? [body.getObjectByName('DiffuserPivot')!.rotation.x]
+          : id === 'one' && body?.getObjectByName('VentL0')
+            ? ['L', 'R'].flatMap((side) =>
+                Array.from(
+                  { length: 5 },
+                  (_, i) => body.getObjectByName('Vent' + side + i)!.rotation.x,
+                ),
+              )
+            : undefined,
       flap: body?.getObjectByName('FlapPivot')?.rotation.x,
       seat: r.view.cabin?.layout.x,
     };

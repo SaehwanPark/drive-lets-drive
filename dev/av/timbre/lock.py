@@ -62,6 +62,12 @@ if '--dual' in sys.argv:
     spec.extend({'one':[18,.348,2],'evo':[14.8,.355,4]}.get(model,[0,0,0]))
   script='dual.py'
   source_bytes+=(home/script).read_bytes()
+if '--isolate' in sys.argv:
+  require('--dual' in sys.argv, 'missing roller parameters')
+  physical['evo6'][6] = 'divided'
+  script = 'drive.py'
+  lag = ['--octave'] if '--octave' in sys.argv else []
+  source_bytes += (home/'divided.py').read_bytes() + (home/script).read_bytes() + canonical(lag)
 if selected == ['idr']:
   fixtures=json.loads((home.parent/'electric/sweeps.json').read_bytes())
   script='armature.py'

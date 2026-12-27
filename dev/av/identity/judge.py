@@ -20,7 +20,8 @@ from protocol import digest, require, seal, inspect, freeze, score, canonical
 
 RNG = SystemRandom()
 RELIEF = ('scoop','cells')
-PROJECTION = ('foreshorten', 'spanwise')
+FENCES=('fences','crowns')
+PROJECTION = ('foreshorten', 'spanwise')+FENCES
 AERO = ('apex','daylight') + PROJECTION + RELIEF
 REAR = ('absence', 'contrast') + AERO
 FOUR = ('ellipse', 'angles') + REAR
@@ -101,8 +102,10 @@ def method(spacing, line=False, horizon=False, calibrated=None):
       detector += (HERE / 'aero.py').read_bytes()
       if calibrated in PROJECTION + RELIEF:
         detector += (HERE / 'projection.py').read_bytes()
+      if calibrated in FENCES:
+        detector+=(HERE/'fence.py').read_bytes()
       references += (HERE / 'foils.json').read_bytes()
-      if calibrated in RELIEF:
+      if calibrated in RELIEF+FENCES:
         detector += (HERE / 'relief.py').read_bytes()
         references += (HERE / 'intakes.json').read_bytes()
   return dict(algorithm=digest(detector), standard=digest(references))
@@ -136,11 +139,13 @@ def decide(images, spacing=False, line=False, horizon=False, calibrated=None):
       require(wings.keys() == sizes.keys(), 'wing reference')
       refs = [row+[wings[key]] for row,key in zip(refs,ids)]
       script='projection.py' if calibrated in PROJECTION else 'aero.py'
-    if calibrated in RELIEF:
+    if calibrated in FENCES:
+      script='fence.py'
+    if calibrated in RELIEF+FENCES:
       duct=json.loads((HERE / 'intakes.json').read_bytes())
       require(duct.keys()==sizes.keys(),'roof intake catalogue')
       refs=[row+[duct[key]] for row,key in zip(refs,ids)]
-      script='relief.py'
+      if calibrated in RELIEF:script='relief.py'
     program = [str(HERE / script), calibrated]
   source = list(images)
   RNG.shuffle(source)

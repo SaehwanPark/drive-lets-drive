@@ -59,8 +59,8 @@ def check_hybrid(root, model, meta, fit, read):
   count = 10 if car == 'one' else 1
   limit = 0.49 if car == 'one' else 0.105
   assert abs(fit['width'] - 2 * meta['contract']['halfWidth']) < 0.001
-  motion = read(model / 'motion.json')
-  assert motion['master'] == meta['master'] and len(set(motion['pins'])) == count + 1
+  motion = read((root / 'fascia2/fillet' if car == 'evo' else model) / 'motion.json')
+  assert motion['master'] == fit['source'] and len(set(motion['pins'])) == count + 1
   if 'checked' in motion:
     first = read(root / 'fascia/lip/motion.json')
     assert motion['checked'] == first['master'] and motion['positions'] == first['positions']
@@ -71,3 +71,17 @@ def check_hybrid(root, model, meta, fit, read):
   for row, angle, front in [(first, 0.035, 0), (last, 0.37, limit)]:
     assert abs(row['targetDrag'] - angle) < 1e-6 and row['drag'] == -row['targetDrag']
     assert row['targetVent'] == front and row['vents'] == [-front] * count
+
+
+def transfer(root, src, master, model, read):
+  """Only the driver-facing trim changed. Reuse the checked wheel and flap geometry."""
+  folder = src / 'fascia2/fillet'
+  prior = model(folder / 'evo.glb', True)
+  checked = sha256((folder / 'evo.blend').read_bytes()).hexdigest()
+  assert checked == read(folder / 'fit.json')['source'] == read(folder / 'motion.json')['master']
+  assert prior.hash == read(folder / 'shots.json.gz')['source']
+  digest = hull(master)
+  assert hull(prior) == digest
+  (root / 'hull.json').write_text(
+    json.dumps(dict(checked=checked, outer=digest, normalized=master.hash)) + '\n'
+  )
