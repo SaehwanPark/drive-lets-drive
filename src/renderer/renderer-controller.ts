@@ -30,6 +30,7 @@ import type { WorldLayout } from '../shared/world-layout';
 import { DriverView } from './driver-view';
 import { LaunchCamera } from './launch-camera';
 import { ChaseCameraRig } from './camera-rig';
+import type { MountainLight } from './haruna-optics';
 import { CitySky } from './city-sky';
 import { CityOverlays } from './city-overlays';
 import { createActiveRenderer, DrsController, type ActiveRenderer } from './create-renderer';
@@ -92,6 +93,7 @@ export class RendererController {
   private readonly marks?: GuideMarks;
   private readonly headlights?: THREE.SpotLight;
   private readonly lights: VehicleLights | null;
+  private readonly passLight?: MountainLight;
   private readonly sky: CitySky | null;
   private readonly shadow = new SunShadow();
   private readonly sunlight = new THREE.Vector3(35, 68, 32);
@@ -137,6 +139,8 @@ export class RendererController {
       !!road,
       built.clearance,
     );
+    if (road?.track.id === 'haruna' && sky && skyline)
+      this.passLight = { field: skyline, sky, camera: this.cameraRig.camera };
     this.skidMarks = new SkidMarkPool();
     this.drs = new DrsController();
     this.perf = new PerfStatsTracker();
@@ -164,7 +168,7 @@ export class RendererController {
     void this.media.replace(async (signal) => {
       const { prepareVehicle } = await import('./vehicle-parts');
       signal.throwIfAborted();
-      return prepareVehicle(media, this.built.vehicle, this.renderer, signal, id);
+      return prepareVehicle(media, this.built.vehicle, this.renderer, signal, id, this.passLight);
     });
   }
 
@@ -239,6 +243,7 @@ export class RendererController {
         renderer: this.renderer,
         sky: this.sky,
         skyline: this.built.skyline,
+        passLight: this.passLight,
       });
     }
     this.rivalWheels = new OpponentWheels(this.built.scene, this.rivals);
@@ -600,6 +605,8 @@ export class RendererController {
     }
     if (rear) this.view.lookBack(this.cameraRig.camera, focus, rotation);
     else cabin?.update(this.cameraRig.camera, snapshot, focus, rotation, this.glow);
+    if (this.media.current?.observe(this.glow) && this.headlights)
+      this.headlights.intensity *= 1 - 0.28 * THREE.MathUtils.smoothstep(this.glow, 0.65, 1);
 
     if (this.rivalShadows) {
       this.rivalShadows.start();

@@ -1,7 +1,7 @@
 import type { RendererController } from '../../../src/renderer';
 import type { Battle } from '../../../src/core/competition/battle';
 import { MeshStandardNodeMaterial, type Node } from 'three/webgpu';
-import { Mesh } from 'three';
+import type { Mesh } from 'three';
 import {
   dot,
   materialColor,

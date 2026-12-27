@@ -1,3 +1,4 @@
+import { passLevel } from '../../../src/audio/pass/sound';
 import { ProceduralAudioEngine } from '../../../src/audio/audio-engine';
 import { DEFAULT_MIX } from '../../../src/shared/audio-mix';
 import type { Battle } from '../../../src/core/competition/battle';
@@ -101,10 +102,12 @@ export async function sound(game: Battle, length: number, music: boolean) {
     begin() {
       time = game.ticks / 120;
     },
-    update(local: number, other: number) {
-      pass.engine.input.gain.setTargetAtTime(local, time, 0.037);
-      pass.traffic.input.gain.setTargetAtTime(other, time, 0.037);
+    update(local?: number, other?: number) {
       audio.update(car.state, false, field.sound);
+      if (local !== undefined && other !== undefined) {
+        pass.engine.input.gain.setTargetAtTime(local, time, 0.037);
+        pass.traffic.input.gain.setTargetAtTime(other, time, 0.037);
+      }
       return [
         pass.terrain.station,
         pass.terrain.wall,
@@ -112,8 +115,8 @@ export async function sound(game: Battle, length: number, music: boolean) {
         pass.terrain.valley,
         pass.terrain.side,
         pass.weights[0]!,
-        local,
-        other,
+        local ?? passLevel(car.state, false),
+        other ?? passLevel(field.cars[1]!.state, true),
       ];
     },
     async finish() {

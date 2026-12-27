@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { nightOptics, type MountainLight } from './haruna-optics';
 import { vehicleFinish } from './coach-materials';
 import { lampLift } from './lamp-lift';
 import type { Cockpit } from './cockpit';
@@ -15,6 +16,7 @@ export function parts(
   vehicle: BuiltVehicleMeshes,
   expected: CarId = 'fr_coupe',
   strict = true,
+  light?: MountainLight,
 ) {
   function node(name: string) {
     const part = root.getObjectByName(name);
@@ -83,6 +85,7 @@ export function parts(
   const wheel = cabin?.getObjectByName('Handwheel');
   if (cabin && (!parent || !wheel)) throw Error('Missing driver assembly');
   let installed: Cockpit | undefined;
+  let optics: ReturnType<typeof nightOptics> | undefined;
   let film: ReturnType<typeof vehicleFinish> | undefined;
   function display(inside?: Cockpit) {
     if (!cabin || !wheel || !parent || installed === inside) return;
@@ -127,11 +130,18 @@ export function parts(
       if (cabin) {
         film = vehicleFinish(vehicle, body);
         film.apply();
+        if (light && (expected === 'r32' || expected === 'nsx'))
+          optics = nightOptics(vehicle, body, light);
       }
       animate();
     },
     animate,
+    observe(glow: number) {
+      optics?.update(glow);
+      return !!optics;
+    },
     dispose() {
+      optics?.dispose();
       display();
       film?.dispose();
       for (const [part, visible] of original) part.visible = visible;
@@ -153,6 +163,7 @@ export async function prepareVehicle(
   renderer: ActiveRenderer,
   signal: AbortSignal,
   id: CarId,
+  light?: MountainLight,
 ) {
   const [geometry, color, roughness] = await Promise.all([
     readMedia(media.shell, signal),
@@ -164,7 +175,7 @@ export async function prepareVehicle(
     signal.throwIfAborted();
     if (id !== 'fr_coupe' && !root.getObjectByName('Cabin')?.getObjectByName('InnerTrim'))
       throw Error('Missing cockpit');
-    const prepared = parts(root, vehicle, id);
+    const prepared = parts(root, vehicle, id, true, light);
     prepared.finish(await decodeMaps(renderer, color, roughness, signal));
     return prepared;
   } catch (error) {

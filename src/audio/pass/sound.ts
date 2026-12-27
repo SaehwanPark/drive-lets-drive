@@ -6,6 +6,17 @@ import { Scatter } from './scatter';
 import { corridor } from './corridor';
 import { PassTerrain } from './terrain';
 
+// Let the local overrun and the one opponent in a duel stay distinct
+// from tyre noise. Route attenuation is still applied to each source.
+export function passLevel(
+  v: Readonly<Pick<VehicleSnapshot, 'mountain' | 'engineLoad' | 'brakingLightsOn'>> | undefined,
+  other: boolean,
+) {
+  if (!v || (v.mountain?.id !== 'r32' && v.mountain?.id !== 'nsx')) return 1;
+  if (v.brakingLightsOn) return other ? 1.25 : 1.146;
+  return 1 + Math.max(0, Math.min(1, v.engineLoad)) * (other ? 0.14 : 0.108);
+}
+
 // Separate buses keep drive and traffic independent, including their delayed paths.
 export class PassSound {
   readonly engine;
@@ -36,6 +47,9 @@ export class PassSound {
     p.sample(v, view, back);
     this.engine.update(p, now);
     this.traffic.update(p, now);
+    this.engine.input.gain.setTargetAtTime(passLevel(v, false), now, 0.037);
+    const rival = cars?.count === 1 ? cars.powertrains?.[0] : undefined;
+    this.traffic.input.gain.setTargetAtTime(passLevel(rival, true), now, 0.037);
     this.weights.fill(0);
     if (!cars?.routeMetres) return;
     for (let i = 0; i < cars.count; i++) {

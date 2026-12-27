@@ -4,6 +4,7 @@ import type { VehicleMedia } from '../shared/vehicle-media';
 import type { Disposable } from './mesh-batch';
 import type { RivalView } from './circuit-opponent';
 import type { ActiveRenderer } from './create-renderer';
+import type { MountainLight } from './haruna-optics';
 import type { CitySky } from './city-sky';
 import type { CircuitReflection } from './circuit-reflection';
 import { buildVehicleMeshes, updateSignalLights } from './vehicle-rig';
@@ -11,6 +12,7 @@ import { prepareVehicle } from './vehicle-parts';
 
 export interface FieldLight {
   renderer: ActiveRenderer;
+  passLight?: MountainLight | undefined;
   sky: CitySky | null;
   skyline: CircuitReflection | undefined;
 }
@@ -25,7 +27,7 @@ export async function prepareOpponent(
   color: number,
   id: CarId,
   media: Pick<VehicleMedia, 'shell' | 'grain' | 'finish'>,
-  { renderer, sky, skyline }: FieldLight,
+  { renderer, sky, skyline, passLight }: FieldLight,
   signal: AbortSignal,
 ) {
   const owned: Disposable[] = [];
@@ -34,7 +36,7 @@ export async function prepareOpponent(
     const vehicle = buildVehicleMeshes(car.spec, owned, true, !!(sky && skyline));
     if (sky && skyline) vehicle.coat((glass) => skyline.finish(glass, sky), sky.ambient);
     vehicle.bodyMat.color.setHex(color);
-    const parts = await prepareVehicle(media, vehicle, renderer, signal, id);
+    const parts = await prepareVehicle(media, vehicle, renderer, signal, id, passLight);
     return {
       group,
       vehicle,
@@ -59,6 +61,7 @@ export async function prepareOpponent(
         updateSignalLights(vehicle, v, glow);
         vehicle.headMat.emissiveIntensity = headlight;
         parts.animate(undefined, on, dt);
+        parts.observe(glow);
       },
       dispose() {
         group.removeFromParent();

@@ -21,7 +21,8 @@ await session('night', async (open) => {
       const out = join(dir, plan, id + '-' + leader);
       if (existsSync(join(out, 'done.json'))) continue;
       mkdirSync(out, { recursive: true });
-      const page = await open();
+      const gl = process.env.NIGHT_GL === '1';
+      const page = await open(gl);
       await blankPlates(page);
       await page.reload();
       await page.evaluate(() => {
@@ -39,7 +40,7 @@ await session('night', async (open) => {
         g.finish(),
       );
       assert(plates >= 2, 'plates ' + plates);
-      assert.equal(backend, 'WebGPU');
+      assert.equal(backend, gl ? 'WebGPU→WebGL2' : 'WebGPU');
       const baseline = join(folder, 'design', 'base', id + '-' + leader, 'trace.json.gz');
       const bytes = Buffer.from(JSON.stringify(trace));
       if (existsSync(baseline))
