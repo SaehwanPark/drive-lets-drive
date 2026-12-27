@@ -1,3 +1,5 @@
+import { Ignition } from './ignition';
+import type { CarId } from '../shared/fleet';
 import type { Track } from '../shared/circuit/track';
 import { hasCut } from '../shared/haruna-section';
 import { PitReturns } from './gp-pits';
@@ -248,6 +250,13 @@ export class ProceduralAudioEngine {
     return new ProceduralAudioEngine(undefined, 'city', undefined, undefined, undefined, id);
   }
   private mixer?: Mixer;
+  private readonly ignition = new Ignition();
+  launch(id: CarId) {
+    if (this.live && this.mix.drive) this.ignition.play(id, this.mix);
+  }
+  skipLaunch() {
+    this.ignition.stop();
+  }
   private paused = false;
   private muted = false;
   private readonly mix = { ...DEFAULT_MIX };
@@ -293,6 +302,7 @@ export class ProceduralAudioEngine {
 
   setMuted(muted: boolean) {
     this.muted = muted;
+    if (muted) this.skipLaunch();
     this.mixer?.apply(this.mix, this.live);
   }
 
@@ -302,6 +312,7 @@ export class ProceduralAudioEngine {
     this.mix.traffic = clamp01(mix.traffic);
     this.mix.guidance = clamp01(mix.guidance);
     this.mix.radio = clamp01(mix.radio);
+    this.ignition.balance(this.mix);
     this.mixer?.apply(this.mix, this.live);
   }
 
@@ -316,6 +327,7 @@ export class ProceduralAudioEngine {
   setPaused(paused: boolean) {
     if (paused === this.paused) return;
     this.paused = paused;
+    if (paused) this.skipLaunch();
     this.mixer?.apply(this.mix, this.live);
   }
 
@@ -350,6 +362,7 @@ export class ProceduralAudioEngine {
   }
 
   dispose() {
+    this.skipLaunch();
     this.mixer?.dispose();
     delete this.mixer;
   }

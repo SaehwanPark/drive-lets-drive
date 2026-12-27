@@ -5,6 +5,7 @@ import { render } from 'preact';
 import { CompetitionLobby } from './competition-session';
 import { drive } from './circuit-drive';
 import { EventsMenu } from './hud/EventsMenu';
+import { audition } from './audio/ignition';
 import { CircuitMenu } from './hud/CircuitMenu';
 import { moveInMenu, watchPad } from './input/gamepad-menu';
 import { battleChoice, raceChoice, type Contest } from './shared/circuit/contest';
@@ -186,6 +187,7 @@ export function visitCircuit(
       const show = (seconds: number) =>
         render(
           <CircuitMenu
+            sample={audition(settings)}
             refresh={menu}
             contest={contest}
             music={music}

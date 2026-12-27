@@ -16,7 +16,7 @@ await server.listen();
 try {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
-    const page = await browser.newPage();
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => {

@@ -2,6 +2,7 @@ import { DriveMeter } from './DriveMeter';
 import { penaltyText } from './penalty';
 import { SteeringGauge } from './SteeringGauge';
 import { TireStatus } from './TireStatus';
+import type { StartSample } from './CircuitCar';
 import { useText } from './messages';
 import type { DrivingMode, DrivetrainType, VehicleId } from '../shared/presets';
 import type { ViewPreferences } from '../shared/drive-view';
@@ -44,6 +45,7 @@ export interface HudActions {
   onChangeSettings(changes: Partial<DriverSettings>): void;
   onClosePanel(): void;
   onSelectPreset(id: VehicleId): void;
+  sample(): StartSample;
   onSelectDrivetrainQuick(dt: DrivetrainType): void;
   onBuyUpgrade(slot: UpgradeSlot): void;
   onToggleGarage(): void;
@@ -168,6 +170,8 @@ function ActiveMenu({
       return (
         p && (
           <GarageModal
+            en={snapshot.settings.language === 'en'}
+            sample={actions.sample()}
             wallet={p.wallet}
             ownedVehicleIds={p.ownedVehicleIds}
             activeVehicleId={p.activeVehicleId}

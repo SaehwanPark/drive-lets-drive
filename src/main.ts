@@ -1,3 +1,4 @@
+import { audition } from './audio/ignition';
 import { changeView, restoreView, lookBack } from './drive-camera';
 import { dismissView } from './hud/view-notice';
 import { viewStore } from './view-store';
@@ -221,7 +222,9 @@ async function bootstrap(): Promise<void> {
     if (renderer) restoreView(renderer, settings.current.language);
     cityInput = undefined;
     input?.clearKeys();
+    audio.setPaused(false);
     audio.unlock();
+    audio.launch(getSim().getPreset().id);
     input?.requestPointerLockIfNeeded();
     renderer?.resetVisuals(getSim().getSnapshot());
     renderer?.beginLaunch(getSim().getSnapshot());
@@ -319,6 +322,7 @@ async function bootstrap(): Promise<void> {
 
   const selectOrBuyPreset = (id: VehicleId): void => {
     if (switching) return;
+    audio.skipLaunch();
     if (citySim) {
       const ok = citySim.buyOrSelectVehicle(id, false);
       if (!ok) return;
@@ -463,6 +467,7 @@ async function bootstrap(): Promise<void> {
   }
 
   const resetVehicle = (): void => {
+    audio.skipLaunch();
     if (switching) return;
     returnToStart();
     returnToPause = false;
@@ -513,10 +518,12 @@ async function bootstrap(): Promise<void> {
 
   const inputAdapter = new InputAdapter(renderer!.getDomElement(), {
     onRear: (held) => {
+      if (held) audio.skipLaunch();
       if (renderer)
         lookBack(renderer, settings.current.language, held && !title && !panel && !switching);
     },
     onView: (command) => {
+      audio.skipLaunch();
       if (renderer && !title && !panel && !switching)
         changeView(renderer, settings.current.language, command);
     },
@@ -679,6 +686,7 @@ async function bootstrap(): Promise<void> {
     onChangeSettings: changeSettings,
     onClosePanel: closePanel,
     onSelectPreset: selectOrBuyPreset,
+    sample: () => audition(settings.current),
     onSelectDrivetrainQuick: selectDrivetrainQuick,
     onBuyUpgrade: buyUpgrade,
     onToggleGarage: toggleGarage,
@@ -964,7 +972,7 @@ async function bootstrap(): Promise<void> {
 
   const stepPhysics = (dt: number) => {
     inputAdapter.advanceTick(rawInput, getSim().getSnapshot());
-    renderer?.launch.onInput(rawInput);
+    if (renderer?.launch.onInput(rawInput)) audio.skipLaunch();
     if (citySim) citySim.step(rawInput, dt);
     else whiteboxSim?.step(rawInput, dt);
   };
@@ -988,7 +996,7 @@ async function bootstrap(): Promise<void> {
       (licensed() || (import.meta.env.DEV && activeScene !== 'philly'))
     ) {
       inputAdapter.readInto(rawInput, frameDtSec);
-      renderer.launch.onInput(rawInput);
+      if (renderer.launch.onInput(rawInput)) audio.skipLaunch();
       const t0 = performance.now();
       alpha = sim.loop.advance(frameDtSec, stepPhysics);
       lastPhysicsMs = performance.now() - t0;

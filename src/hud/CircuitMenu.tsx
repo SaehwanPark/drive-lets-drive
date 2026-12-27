@@ -4,13 +4,13 @@ import { GuidePicker } from './GuidePicker';
 import { guidePaces } from '../shared/circuit/guide';
 import { CompetitionMusic, type MusicLevel } from './CompetitionMusic';
 import { BattlePair } from './BattlePair';
-import { Showroom } from './CircuitCar';
+import { Showroom, Browse, type StartSample } from './CircuitCar';
 import { RaceLineup, RaceMenu } from './RaceMenu';
 import { BattleMenu } from './BattleMenu';
 import { battleChoice, raceChoice, type Contest } from '../shared/circuit/contest';
 import { battleRoutes } from '../shared/circuit/battle';
 import { FixedSetup, RecordSummary } from './LegendChallenge';
-import { legends, sports, isSport, carName } from '../shared/fleet';
+import { legends, sports, isSport, carName, type CarId } from '../shared/fleet';
 import { nextGhost, targetCar } from '../shared/circuit/challenge';
 import { sections, type Section } from '../shared/circuit/practice';
 import index from '../data/generated/circuit-index.json';
@@ -93,6 +93,7 @@ export function CourseMap({ id, section = null }: { section?: Section | null; id
   );
 }
 interface Props {
+  sample: StartSample;
   contest: Contest | null;
   music: MusicLevel;
   setMusic: (value: number) => void;
@@ -109,6 +110,7 @@ interface Props {
   go: () => void;
 }
 export function CircuitMenu({
+  sample,
   contest,
   music,
   setMusic,
@@ -157,6 +159,19 @@ export function CircuitMenu({
       </select>
     </div>
   );
+  const cars: readonly CarId[] =
+    s.filter === 'all'
+      ? [...VEHICLE_PRESET_ORDER, ...legends, ...sports]
+      : s.filter === 'road'
+        ? VEHICLE_PRESET_ORDER
+        : s.filter === 'legends'
+          ? legends
+          : sports;
+  const pick = (id: CarId) => {
+    if (isSport(id)) change({ ...s, group: 'sports', sport: id });
+    else if (isVehicleId(id)) change({ ...s, group: 'road', car: id });
+    else change({ ...s, group: 'legends', legend: id });
+  };
   const vehicle = (
     <div class="ct-selects">
       <label>
@@ -164,34 +179,13 @@ export function CircuitMenu({
         <select
           value={selected}
           title={carName(selected)}
-          onChange={(e) => {
-            const value = e.currentTarget.value;
-            if (isSport(value)) change({ ...s, group: 'sports', sport: value });
-            else if (isVehicleId(value)) change({ ...s, group: 'road', car: value });
-            else {
-              const legend = legends.find((id) => id === value);
-              if (legend) change({ ...s, group: 'legends', legend });
-            }
-          }}
+          onChange={(e) => pick(cars[e.currentTarget.selectedIndex]!)}
         >
-          {(s.filter === 'road' || s.filter === 'all') &&
-            VEHICLE_PRESET_ORDER.map((id) => (
-              <option key={id} value={id}>
-                {carName(id)}
-              </option>
-            ))}
-          {(s.filter === 'legends' || s.filter === 'all') &&
-            legends.map((id) => (
-              <option key={id} value={id}>
-                {carName(id)}
-              </option>
-            ))}
-          {(s.filter === 'sports' || s.filter === 'all') &&
-            sports.map((id) => (
-              <option key={id} value={id}>
-                {carName(id)}
-              </option>
-            ))}
+          {cars.map((id) => (
+            <option key={id} value={id}>
+              {carName(id)}
+            </option>
+          ))}
         </select>
       </label>
       <label>
@@ -292,8 +286,9 @@ export function CircuitMenu({
             />
           ) : (
             <>
-              <div class="ct-art">
+              <div class="ct-art ct-bay">
                 <div class="ct-stamp">EIFEL / DE</div>
+                <strong class="ct-bay-car">{carName(selected)}</strong>
                 <CourseMap id={s.id} section={section} />
                 <Showroom model={selected} />
                 <div class="ct-track-name">
@@ -319,6 +314,14 @@ export function CircuitMenu({
               </svg>
             </>
           )}
+          <Browse
+            model={selected}
+            cars={cars}
+            pick={pick}
+            en={en}
+            sample={sample}
+            disabled={loading}
+          />
           {challenge ? (
             <RecordSummary car={challenge} best={best} en={en} />
           ) : (

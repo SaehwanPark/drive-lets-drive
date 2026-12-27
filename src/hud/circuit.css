@@ -718,3 +718,58 @@
   font-weight: 700;
   cursor: pointer;
 }
+
+.ct-bay {
+  min-height: 15em;
+}
+.ct-bay .ct-stamp {
+  top: 7%;
+  left: auto;
+  right: 2%;
+  text-align: right;
+}
+.ct-bay-car {
+  position: absolute;
+  right: 2%;
+  top: 15%;
+  max-width: 54%;
+  text-align: right;
+  letter-spacing: -0.035em;
+  font-size: clamp(20px, 2.15vw, 41px);
+  line-height: 1.08;
+}
+
+.ct-bay .ct-track-name h1 {
+  font-size: clamp(24px, 2.6vw, 49px);
+}
+.ct-guide .ct-profile {
+  height: 5vh;
+  margin: 0.6vh 0 0;
+}
+.ct-guide .car-browse {
+  margin-bottom: 1.2vh;
+  border-bottom: 1px solid #91abb64a;
+}
+.ct-guide .ct-pair-cars > div {
+  padding: 0.36em 0.25em;
+}
+
+.ct-guide .ct-pair-cars .ct-showroom {
+  width: min(97%, 34vh);
+}
+@media (max-width: 980px), (max-height: 730px) {
+  .ct-menu .ct-guide .ct-bay .ct-showroom {
+    width: min(65%, 51vh);
+    bottom: 13%;
+  }
+  .ct-menu .ct-guide .ct-bay .ct-map {
+    height: 47%;
+  }
+  .ct-guide .ct-pair-cars .ct-showroom {
+    width: min(90%, 23vh);
+  }
+  .ct-guide .car-browse {
+    margin-bottom: 0.45vh;
+    padding: 0.4em 0;
+  }
+}

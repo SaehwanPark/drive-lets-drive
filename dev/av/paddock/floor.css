@@ -1,0 +1,62 @@
+/* Grazing light. A low horizon with a soft pool under the tyres. */
+.ct-guide .ct-bay,
+.mp-paddock .mp-deck,
+.garage-bay,
+.ct-guide .ct-pair-cars > div {
+  background:
+    radial-gradient(ellipse 46% 26% at 59% 77%, #051020ae, transparent 88%),
+    radial-gradient(ellipse at 66% 57%, #acd5db7a, transparent 55%),
+    linear-gradient(
+      174deg,
+      transparent 52%,
+      #8ab4bc26 52.3%,
+      #8fb1c633 54%,
+      #56869599 54.2%,
+      #102135 88%,
+      transparent
+    ),
+    repeating-linear-gradient(112deg, #142f40a6 0 43px, #618da21f 43px 45px);
+}
+.ct-guide .ct-bay .ct-showroom {
+  width: min(72%, 58vh);
+  bottom: 8%;
+  right: 1%;
+}
+.ct-guide .ct-bay .ct-map {
+  height: 48%;
+  width: 47%;
+  left: -2%;
+}
+.ct-guide .ct-pair-cars > div + div {
+  background:
+    radial-gradient(ellipse at 45% 48%, #ce9d505e, transparent 60%),
+    linear-gradient(174deg, transparent 52%, #efbe7840 52.4%, #122437 94%);
+}
+.mp-paddock .mp-challenger {
+  background:
+    radial-gradient(ellipse at 75% 66%, #d5a75d80, transparent 52%),
+    linear-gradient(174deg, transparent 48%, #ffde8142 48.3%, #112a3a);
+}
+.car-browse .car-step button,
+.car-browse .car-start-note {
+  border: 1px solid #b4d3df63;
+  color: #f7fbff;
+  background: #294155;
+  font-weight: 800;
+  height: 2.45em;
+}
+.car-browse .car-step button {
+  font-size: 1.46em;
+  height: 1.68em;
+  width: 2.3em;
+  padding: 0 0 0.12em;
+}
+.car-browse button:not(:disabled):hover,
+.car-browse .car-start-note[aria-pressed='true'] {
+  background: #1a2c37;
+  color: #ffda65;
+  border-color: currentColor;
+}
+.hud-vehicle-list .is-active {
+  background: linear-gradient(103deg, #86663799, #322920);
+}

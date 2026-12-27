@@ -27,7 +27,7 @@ export function releaseModel(root: THREE.Object3D) {
 }
 
 export async function decodeMaps(
-  renderer: ActiveRenderer,
+  renderer: Pick<ActiveRenderer, 'detectTextures'>,
   grain: ArrayBuffer,
   finish: ArrayBuffer,
   signal: AbortSignal,

@@ -7,7 +7,9 @@ import { GuidePicker } from './hud/GuidePicker';
 import { render } from 'preact';
 import { parseTrack, reverseRoute, type Track } from './shared/circuit/track';
 import { MountainSelection } from './mountain-selection';
-import { carName, fleet, carGroup } from './shared/fleet';
+import { Browse, Showroom } from './hud/CircuitCar';
+import { audition } from './audio/ignition';
+import { carName, fleet, carGroup, type CarId } from './shared/fleet';
 import { CarFilters } from './hud/CarFilters';
 import type { DriverSettings } from './shared/driver-settings';
 import { drillLabel, drills, type MountainSetup } from './shared/mountain';
@@ -46,7 +48,7 @@ export function visitMountain(
       failed = false;
     const unwatch = watchPad((pressed) => {
       if (loading) return;
-      const root = hud.querySelector('.mp-menu');
+      const root = hud.querySelector('.mp-paddock');
       if (!root) return;
       if (pressed & (1 << 9)) start();
       else moveInMenu(root, pressed, close, start);
@@ -179,8 +181,42 @@ export function visitMountain(
       const fixed = roundTrip || rival;
       const filter = resume ? 'all' : selection.filter;
       const cars = filter === 'all' ? fleet : fleet.filter((id) => carGroup(id) === filter);
+      const own = resume?.car ?? setup.car;
+      const rivalCar = duel ? (resume?.opponent ?? duel.opponent ?? own) : null;
+      const pick = (id: CarId) => {
+        setup.car = id;
+        selection.save(id);
+        draw();
+      };
       render(
-        <main class="mp-screen hud-interactive">
+        <main class="mp-screen mp-paddock hud-interactive">
+          <section class="mp-stage">
+            <div class="mp-deck">
+              <small>
+                {en ? 'You' : '나'} · {rival ? 'Breakaway' : setup.uphill ? 'UPHILL' : 'DOWNHILL'}
+              </small>
+              <strong>{carName(own)}</strong>
+              <Showroom model={own} />
+            </div>
+            <Browse
+              model={own}
+              en={en}
+              sample={audition(settings)}
+              disabled={loading}
+              locked={!!resume}
+              pick={pick}
+              cars={cars}
+            />
+            {rivalCar && (
+              <div class="mp-challenger">
+                <div>
+                  <small>AI · {en ? 'Opponent' : '상대 차량'}</small>
+                  <strong>{carName(rivalCar)}</strong>
+                </div>
+                <Showroom model={rivalCar} />
+              </div>
+            )}
+          </section>
           <section class={duel ? 'mp-menu mp-pair' : 'mp-menu'}>
             <div class="mp-options">
               <MapSwitch en={en} change={draw} disabled={loading} />
@@ -309,12 +345,8 @@ export function visitMountain(
                 <select
                   class="mp-car"
                   disabled={!!resume}
-                  value={resume?.car ?? setup.car}
-                  onChange={(e) => {
-                    setup.car = cars[e.currentTarget.selectedIndex]!;
-                    selection.save(setup.car);
-                    draw();
-                  }}
+                  value={own}
+                  onChange={(e) => pick(cars[e.currentTarget.selectedIndex]!)}
                 >
                   {cars.map((id) => (
                     <option value={id}>{carName(id)}</option>

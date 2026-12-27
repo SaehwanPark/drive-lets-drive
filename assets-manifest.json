@@ -1358,28 +1358,28 @@
     {
       "path": "public/circuits/cars.webp",
       "purpose": "Eight original street-car previews rendered from playable vehicle models with Three.js",
-      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/circuit/studio.ts",
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
-      "modified": false,
+      "modified": true,
       "lazy": true
     },
     {
       "path": "public/circuits/legends.webp",
       "purpose": "Five original Legends previews rendered from the playable circuit meshes",
-      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/circuit/studio.ts",
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
-      "modified": false,
+      "modified": true,
       "lazy": true
     },
     {
       "path": "public/circuits/sports.webp",
       "purpose": "Five original sports car previews rendered from playable meshes with pnpm run circuit:cars -- --sports",
-      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/circuit/studio.ts",
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
-      "modified": false,
+      "modified": true,
       "lazy": true
     },
     {
@@ -2739,6 +2739,168 @@
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/cars/rr_targa",
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/av/ignition/ae86.ogg",
+      "purpose": "Original starter, contactor and powertrain cue for ae86",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/dev/av/paddock",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/av/ignition/awd_hatch.ogg",
+      "purpose": "Original starter, contactor and powertrain cue for awd_hatch",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/dev/av/paddock",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/av/ignition/awd_rally.ogg",
+      "purpose": "Original starter, contactor and powertrain cue for awd_rally",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/dev/av/paddock",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/av/ignition/evo.ogg",
+      "purpose": "Original starter, contactor and powertrain cue for evo",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/dev/av/paddock",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/av/ignition/evo6.ogg",
+      "purpose": "Original starter, contactor and powertrain cue for evo6",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/dev/av/paddock",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/av/ignition/ff_compact.ogg",
+      "purpose": "Original starter, contactor and powertrain cue for ff_compact",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/dev/av/paddock",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/av/ignition/ff_exec.ogg",
+      "purpose": "Original starter, contactor and powertrain cue for ff_exec",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/dev/av/paddock",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/av/ignition/fr_coupe.ogg",
+      "purpose": "Original starter, contactor and powertrain cue for fr_coupe",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/dev/av/paddock",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/av/ignition/fr_grand.ogg",
+      "purpose": "Original starter, contactor and powertrain cue for fr_grand",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/dev/av/paddock",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/av/ignition/gc8.ogg",
+      "purpose": "Original starter, contactor and powertrain cue for gc8",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/dev/av/paddock",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/av/ignition/gt2.ogg",
+      "purpose": "Original starter, contactor and powertrain cue for gt2",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/dev/av/paddock",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/av/ignition/gt3.ogg",
+      "purpose": "Original starter, contactor and powertrain cue for gt3",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/dev/av/paddock",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/av/ignition/idr.ogg",
+      "purpose": "Original starter, contactor and powertrain cue for idr",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/dev/av/paddock",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/av/ignition/nsx.ogg",
+      "purpose": "Original starter, contactor and powertrain cue for nsx",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/dev/av/paddock",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/av/ignition/one.ogg",
+      "purpose": "Original starter, contactor and powertrain cue for one",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/dev/av/paddock",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/av/ignition/r32.ogg",
+      "purpose": "Original starter, contactor and powertrain cue for r32",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/dev/av/paddock",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/av/ignition/rr_classic.ogg",
+      "purpose": "Original starter, contactor and powertrain cue for rr_classic",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/dev/av/paddock",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/av/ignition/rr_targa.ogg",
+      "purpose": "Original starter, contactor and powertrain cue for rr_targa",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/dev/av/paddock",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
       "modified": true,
       "lazy": true
     }

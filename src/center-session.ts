@@ -1,3 +1,4 @@
+import { carId } from './shared/fleet';
 import { changeView, restoreView, lookBack } from './drive-camera';
 import { dismissView } from './hud/view-notice';
 import type { ViewCommand } from './shared/drive-view';
@@ -73,11 +74,15 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   }
   function camera(command: ViewCommand) {
     if (paused || hooks.blocked() || renderer.spectator) return;
+    audio.skipLaunch();
     changeView(renderer, settings.language, command);
     if (command === 'cycle') hooks.onViewChange?.();
   }
   const input = new InputAdapter(renderer.getDomElement(), {
-    onRear: (held) => lookBack(renderer, settings.language, held && !paused && !hooks.blocked()),
+    onRear: (held) => {
+      if (held) audio.skipLaunch();
+      lookBack(renderer, settings.language, held && !paused && !hooks.blocked());
+    },
     onView: camera,
     onToggleAudioMute: toggleMute,
     ...hooks.controls,
@@ -113,6 +118,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     hooks.draw(paused);
   }
   function restart() {
+    audio.skipLaunch();
     input.suspend();
     hooks.restart();
     if (hooks.exercise) audio.resetExercise();
@@ -129,14 +135,17 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   input.setSteeringAssist(assist);
   renderer.setGraphics(settings.graphics);
   renderer.resetVisuals(sim.getSnapshot());
-  if (!hooks.blocked()) renderer.beginLaunch(sim.getSnapshot());
+  if (!hooks.blocked()) {
+    renderer.beginLaunch(sim.getSnapshot());
+    if (sim.getSnapshot().speedKmh < 0.5) audio.launch(carId(sim.getPreset()));
+  }
   const count = sim.getConeCount(),
     positions = new Float32Array(count * 3),
     rotations = new Float32Array(count * 4);
   const tick = () => {
     if (hooks.blocked()) return;
     input.advanceTick(raw, sim.getSnapshot());
-    renderer.launch.onInput(raw);
+    if (renderer.launch.onInput(raw)) audio.skipLaunch();
     const before = hooks.exercise?.gate;
     hooks.step(raw);
     const next = hooks.exercise?.gate;
@@ -151,7 +160,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     let alpha = 1;
     if (!paused && !hooks.blocked()) {
       input.readInto(raw, dt);
-      renderer.launch.onInput(raw);
+      if (renderer.launch.onInput(raw)) audio.skipLaunch();
       alpha = sim.loop.advance(dt, tick);
     }
     hooks.challenge?.capture();

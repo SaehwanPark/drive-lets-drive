@@ -29,17 +29,19 @@ export class LaunchCamera {
 
   onInput(raw: Readonly<RawInputFrame>) {
     if (
-      this.active &&
-      (raw.throttle ||
-        raw.brake ||
-        raw.steer ||
-        raw.handbrake ||
-        raw.gearShiftRequest ||
-        raw.freelookYaw ||
-        raw.freelookPitch ||
-        raw.mouseSteerNorm)
-    )
+      raw.throttle ||
+      raw.brake ||
+      raw.steer ||
+      raw.handbrake ||
+      raw.gearShiftRequest ||
+      raw.freelookYaw ||
+      raw.freelookPitch ||
+      raw.mouseSteerNorm
+    ) {
       this.skip();
+      return true;
+    }
+    return false;
   }
 
   /** Undo the overlay's lens before the normal camera updates. */

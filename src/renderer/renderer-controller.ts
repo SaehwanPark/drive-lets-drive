@@ -156,7 +156,6 @@ export class RendererController {
     }
 
     window.addEventListener('resize', this.handleResize);
-    this.loadVehicle(preset);
   }
 
   private loadVehicle(preset: Readonly<VehiclePreset>) {
@@ -165,7 +164,7 @@ export class RendererController {
     const id = carId(preset);
     const media = modelFor(id);
     if (!media) return;
-    void this.media.replace(async (signal) => {
+    return this.media.replace(async (signal) => {
       const { prepareVehicle } = await import('./vehicle-parts');
       signal.throwIfAborted();
       return prepareVehicle(media, this.built.vehicle, this.renderer, signal, id, this.passLight);
@@ -236,7 +235,7 @@ export class RendererController {
     } finally {
       market?.dispose();
     }
-    return new RendererController(
+    const controller = new RendererController(
       container,
       renderer,
       built,
@@ -250,6 +249,23 @@ export class RendererController {
         : undefined,
       initialPreset.wheelRadiusM,
     );
+    // Let the first grid and the title use the selected shell. A stalled
+    // optional asset must leave the fallback drivable and may still attach.
+    const ready = controller.loadVehicle(initialPreset);
+    if (ready) {
+      let timer: number | undefined;
+      try {
+        await Promise.race([
+          ready,
+          new Promise<void>((resolve) => {
+            timer = window.setTimeout(resolve, 1000);
+          }),
+        ]);
+      } finally {
+        window.clearTimeout(timer);
+      }
+    }
+    return controller;
   }
 
   private gates?: ReturnType<typeof practiceGates>;
@@ -327,7 +343,7 @@ export class RendererController {
     this.view.changeCar(preset);
     this.built.vehicle.applyDimensions(preset);
     this.built.vehicle.bodyMat.color.setHex(preset.bodyColorHex);
-    this.loadVehicle(preset);
+    void this.loadVehicle(preset);
     this.skidMarks.clear();
   }
 
