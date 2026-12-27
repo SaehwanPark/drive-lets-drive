@@ -34,6 +34,9 @@ const files = new Map<string, Buffer>();
 for (const name of choices)
   if (!['legacy', 'live', 'coupe', 'skycrest', 'trueno'].includes(name))
     files.set('/study/' + name + '.glb', readFileSync(join(dir, name, id + '.glb')));
+// 1.103.0 already had a pilot mesh in the player's coupe slot.
+if (id === 'fr_coupe' && choices.includes('legacy'))
+  files.set('/study/legacy.glb', readFileSync('public/av/pilot/coupe.glb'));
 if (choices.includes('skycrest'))
   files.set('/study/skycrest.glb', readFileSync('public/av/cars/r32.glb'));
 if (choices.includes('live'))
@@ -81,7 +84,7 @@ try {
       base.href = '/';
       document.head.append(base);
     });
-    const file = name === 'legacy' || name === 'trueno' ? '' : '/study/' + name + '.glb';
+    const file = files.has('/study/' + name + '.glb') ? '/study/' + name + '.glb' : '';
     const car: CarId =
       name === 'coupe' ? 'fr_coupe' : name === 'skycrest' ? 'r32' : name === 'trueno' ? 'ae86' : id;
     const photos: Record<string, string> = {};

@@ -277,7 +277,11 @@ def check(root):
       assert record['backend'] == backend and len(record['trace']) == 376
       rows = {row['label']: row for row in record['rows']}
       for key, row in rows.items():
-        assert row['body'] == (mode == 'live')
+        assert row['body'] == (mode == 'live' or car=='fr_coupe')
+        if car=='fr_coupe' and mode=='legacy':
+          assert record['source']==sha(Path('public/av/pilot/coupe.glb'))
+        if car=='fr_coupe' and mode=='live' and row['inside']:
+          assert abs(row['pointer']-(3.92-4.7*max(0,min(1,row['demand']))))<1e-6
         if row['tick']:
           assert row['grounded'] == 4
         else:

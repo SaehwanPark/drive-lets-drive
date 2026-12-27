@@ -6,7 +6,7 @@ import type { VehicleSnapshot } from '../shared/types';
 import { lampLift } from './lamp-lift';
 import type { Cockpit } from './cockpit';
 import type { CarId } from '../shared/fleet';
-import { readMedia, type VehicleMedia } from '../shared/vehicle-media';
+import { mediaFor, readMedia, type VehicleMedia } from '../shared/vehicle-media';
 import type { BuiltVehicleMeshes } from './vehicle-rig';
 import type { ActiveRenderer } from './create-renderer';
 import { decodeMaps, decodeModel, releaseModel, type SurfaceMaps } from './vehicle-decoder';
@@ -106,6 +106,7 @@ export function parts(
   const trim = cabin?.getObjectByName('InnerTrim');
   if (trim) trim.visible = false;
   const wheel = cabin?.getObjectByName('Handwheel');
+  const loadPointer = expected === 'fr_coupe' ? cabin?.getObjectByName('LoadPointer') : undefined;
   if (cabin && (!parent || !wheel)) throw Error('Missing driver assembly');
   let installed: Cockpit | undefined;
   let optics: ReturnType<typeof nightOptics> | undefined;
@@ -122,6 +123,10 @@ export function parts(
   }
   function animate(inside?: Cockpit, lights?: boolean, dt = 0, state?: Readonly<VehicleSnapshot>) {
     if (state) flap?.(state, dt);
+    // Indicate normalized engine load on the pillar. No pressure estimate
+    // is written to suspension or powertrain state.
+    if (loadPointer && state)
+      loadPointer.rotation.z = 3.92 - Math.max(0, Math.min(1, state.engineLoad)) * 4.7;
     // The active wing follows the existing electric drive, including its
     // brake override. The procedural fallback has its own hidden pivot.
     if (drag && state?.track?.electric) drag.rotation.x = -state.track.electric.wingRad;
@@ -161,7 +166,9 @@ export function parts(
         film.apply();
         if (
           light &&
-          (expected === 'ff_exec' ||
+          (expected === 'fr_coupe' ||
+            expected === 'fr_grand' ||
+            expected === 'ff_exec' ||
             expected === 'awd_hatch' ||
             expected === 'ff_compact' ||
             expected === 'rr_classic' ||
@@ -218,7 +225,10 @@ export async function prepareVehicle(
   const root = await decodeModel(geometry);
   try {
     signal.throwIfAborted();
-    if (id !== 'fr_coupe' && !root.getObjectByName('Cabin')?.getObjectByName('InnerTrim'))
+    if (
+      media.shell.path !== mediaFor(id)?.shell.path &&
+      !root.getObjectByName('Cabin')?.getObjectByName('InnerTrim')
+    )
       throw Error('Missing cockpit');
     const prepared = parts(root, vehicle, id, true, light);
     prepared.finish(await decodeMaps(renderer, color, roughness, signal));

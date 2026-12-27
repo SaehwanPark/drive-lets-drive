@@ -11,6 +11,8 @@ import { isCar, type CarId } from '../../../src/shared/fleet';
 const root = process.argv[2]!;
 const selection = process.argv.find((s) => s.startsWith('--car='))?.slice(6);
 if (selection !== undefined && !isCar(selection)) throw Error('unrecognised car');
+const paired = process.argv.includes('--close-only');
+if (paired && !selection) throw Error('One car required for a matched supplement');
 const ids: (CarId | 'pitch')[] = selection ? [selection, 'pitch'] : ['r32', 'nsx', 'pitch'];
 mkdirSync(root, { recursive: false });
 const random = () => randomInt(1 << 24) / (1 << 24);
@@ -26,7 +28,11 @@ const cases: Variation[] = alternative
       phase: random(),
       lead: 62 + 2 * randomInt(21),
     }));
-writeFileSync(join(root, 'variations.json'), JSON.stringify(cases));
+const records = [...cases.entries()].filter(([k]) => !paired || k >= 10);
+writeFileSync(
+  join(root, 'variations.json'),
+  JSON.stringify(paired ? Object.fromEntries(records) : cases),
+);
 let patch = false;
 await session(
   'timbre',
@@ -44,7 +50,7 @@ await session(
               async (path): ReturnType<typeof electricStand> => (await import(path)).stand(),
               '/dev/av/electric/ear.ts',
             );
-      for (const [k, variation] of cases.entries())
+      for (const [k, variation] of records)
         for (const id of ids) {
           const raw = await rig.evaluate((b, v) => b.play(v.k, v.variation, v.pitch), {
             k,
@@ -62,7 +68,7 @@ await session(
       async ({ path, pass }): ReturnType<typeof stand> => (await import(path)).stand(pass),
       { path: '/dev/av/timbre/bench.ts', pass: process.argv.includes('--pass') },
     );
-    for (const [k, variation] of cases.entries()) {
+    for (const [k, variation] of records) {
       for (const id of ids) {
         const raw = await booth.evaluate(
           (b, { id, k, variation, selected }) =>
@@ -75,7 +81,7 @@ await session(
       }
     }
     await booth.evaluate((b) => b.close());
-    console.log(cases.length, ids, await page.evaluate(() => navigator.userAgent));
+    console.log(records.length, ids, await page.evaluate(() => navigator.userAgent));
   },
   alternative
     ? [

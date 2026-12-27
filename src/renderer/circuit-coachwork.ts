@@ -116,6 +116,15 @@ export function tailLamps(
     raisedLens(reverse, lens, [x * 0.439, -0.244, z + 0.027], w * 0.153, 0.057, 0.025);
     return;
   }
+  if (p.id === 'fr_coupe' && !p.mountain && !p.track) {
+    // Keep the ordinary coupe recognisable during a delayed model load.
+    // Its shared chassis also supports the mountain car with round lamps.
+    raisedLens(trim, 0x731a22, [x * 0.597, -0.212, z + 0.014], w * 0.49, 0.144, 0.034);
+    raisedLens(brakes, lens, [x * 0.603, -0.232, z + 0.029], w * 0.457, 0.064, 0.027);
+    raisedLens(trim, 0xd68132, [x * 0.674, -0.17, z + 0.028], w * 0.296, 0.046, 0.021);
+    raisedLens(reverse, lens, [x * 0.448, -0.18, z + 0.029], w * 0.141, 0.039, 0.021);
+    return;
+  }
   if (p.id === 'fr_coupe') {
     for (const f of [0.48, 0.68]) {
       trim.add(
