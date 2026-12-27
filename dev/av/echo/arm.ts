@@ -10,6 +10,7 @@ import { PassSound } from '../../../src/audio/pass/sound';
 import { ensure, until } from '../load/check';
 import { pcm } from '../motor/trace';
 import { transmission } from './arc';
+import { live } from './live';
 import { Granite } from './granite';
 import { Scatter } from '../../../src/audio/pass/scatter';
 import '../../../src/hud/styles.css';
@@ -186,6 +187,7 @@ export async function arm(up: boolean) {
     return { pcm: pcm(mix), levels, weight: room.weights[0], selected, wake };
   }
   return {
+    live: () => live(field, r),
     count: places.length,
     setup,
     record,

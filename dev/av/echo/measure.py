@@ -115,6 +115,10 @@ if __name__ == '__main__':
     examples = ['down-turn', 'up-exit', 'down-long', 'up-long']
   if root.name == 'adjust':
     examples = ['down-near', 'up-near', 'down-left', 'up-right', 'down-rear', 'up-rear']
+  if root.name == 'drive':
+    from changes import reviews
+
+    examples = reviews
   if action == 'render':
     for name in plans:
       render(root / name)
