@@ -1,3 +1,4 @@
+import type { Legend } from './fleet';
 import type { DistrictTag } from './road-graph';
 import type { UpgradeLoadout } from './upgrades';
 import type { SurfaceTag, VehicleId, VehicleSnapshot, Vec3 } from './types';
@@ -178,6 +179,7 @@ export interface NpcRenderBuffer {
   /** Arc length on the current pass, measured in the direction of travel. */
   readonly routeMetres?: Float64Array;
   /** Same packed order as position. Each rig owns and refreshes its read-only snapshot. */
+  readonly models?: readonly (Legend | undefined)[];
   readonly powertrains?: readonly Readonly<
     Pick<
       VehicleSnapshot,

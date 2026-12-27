@@ -1,4 +1,4 @@
-import type { MountainSpec } from '../../shared/types';
+import type { MotorSpec } from './spec';
 import type { MotorControls, CombustionVoice } from './controls';
 
 // Registration belongs to the context. A retry after an HTTP failure must
@@ -35,7 +35,7 @@ export class Pulse implements CombustionVoice {
   constructor(
     ctx: BaseAudioContext,
     output: AudioNode,
-    spec: MountainSpec,
+    spec: MotorSpec,
     failed: () => void,
     separate = false,
   ) {

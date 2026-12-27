@@ -1,9 +1,11 @@
+import { motorSpec } from '../../../src/audio/motor/spec';
 import { StrokeEngine } from '../../../src/audio/motor/engine';
 import { mountainPreset } from '../../../src/shared/mountain-cars';
 import type { MountainCar } from '../../../src/shared/mountain-cars';
 
 export async function exercise(id: MountainCar, stereo = false) {
-  const spec = mountainPreset(id).mountain!;
+  const p = mountainPreset(id);
+  const spec = motorSpec(p.track?.model, p.mountain)!;
   const ctx = new OfflineAudioContext(2, 48000 * 2, 48000);
   const merger = stereo ? ctx.createChannelMerger(2) : undefined;
   const block = ctx.createGain(),

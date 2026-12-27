@@ -26,11 +26,11 @@ try {
             s.startsWith(channel === 'control' ? 'control/' : k >= 10 ? 'close/' : 'sound/'),
         )!;
         const metrics = report[key].metrics;
-        return (
-          id === 'ae86'
+        return (metrics.notch ??
+          metrics.runner ??
+          (id === 'ae86'
             ? (metrics.confidence ?? metrics.margin ?? metrics.modulation ?? metrics.balance)
-            : metrics[id === 'evo6' ? 'rotation' : 'pair']
-        ) as number | undefined;
+            : metrics[id === 'evo6' ? 'rotation' : 'pair'])) as number | undefined;
       });
       const a = counts[id + '-sound'],
         b = counts[id + '-close'];
@@ -59,7 +59,14 @@ try {
   await browser.close();
 }
 await boards(
-  join(root, first === 'manifold' ? 'lab/timbre' : 'timbre'),
+  join(
+    root,
+    first === 'manifold'
+      ? 'lab/timbre'
+      : first === 'width' || first === 'pulse' || first === 'veins' || first === 'tubes'
+        ? first + '/timbre'
+        : 'timbre',
+  ),
   ['sound', 'control'].map((f, n) => ({
     refs: n ? [1, 6] : [0, 3],
     samples: [join(root, first, f + '.jpg'), join(root, second, f + '.jpg')],

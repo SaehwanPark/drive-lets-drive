@@ -1,5 +1,6 @@
 import { clamp, clamp01 } from '../../shared/math';
-import type { MountainSpec, VehicleSnapshot } from '../../shared/types';
+import type { MotorSpec } from './spec';
+import type { VehicleSnapshot } from '../../shared/types';
 
 export type MotorState = Pick<
   Readonly<VehicleSnapshot>,
@@ -16,7 +17,7 @@ export class MotorControls {
   private time = -1;
   private gear = 0;
   private engage = 0;
-  constructor(readonly spec: Readonly<MountainSpec>) {}
+  constructor(readonly spec: Readonly<MotorSpec>) {}
 
   read(v: MotorState) {
     const dt = v.simTimeSec - this.time;

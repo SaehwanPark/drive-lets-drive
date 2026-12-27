@@ -2,6 +2,8 @@ import { mountainPreset, type MountainCar } from '../../../src/shared/mountain-c
 import { DriveSound } from '../../../src/audio/drive-sound';
 import { pcm, pull } from '../motor/trace';
 import { ensure } from '../load/check';
+import { pairs } from '../../../src/audio/motor/six-wave';
+import { pipes } from './six-wave';
 import { pathPhase } from '../../../src/audio/motor/path-phase';
 import { bank } from '../../../src/audio/motor/bank';
 import { portsWave } from './ports-wave';
@@ -30,7 +32,11 @@ export async function ride(id: MountainCar, version: Native, fixed: boolean) {
     ctx.createPeriodicWave = (real, imag, options) => {
       const x = new Float32Array(real),
         y = new Float32Array(imag);
-      if (x.length === 193) build(x, y, index++);
+      if (x.length === 193) {
+        if (id === 'gt2' || id === 'gt3')
+          (version === 'spacing' ? pairs : pipes)(x, y, index++, id === 'gt2');
+        else build(x, y, index++);
+      }
       return create(x, y, options);
     };
   }
@@ -38,7 +44,7 @@ export async function ride(id: MountainCar, version: Native, fixed: boolean) {
     ctx,
     ctx.destination,
     ctx.createGain(),
-    undefined,
+    mountainPreset(id).track?.model,
     mountainPreset(id).mountain,
   );
   if (version === 'spacing' || version === 'flows') ensure(index === 4, 'native parts');

@@ -1,18 +1,20 @@
+import { pairs } from './six-wave';
 import { bank } from './bank';
 import { pathPhase } from './path-phase';
 import { flows } from './flows';
 import type { MotorControls, CombustionVoice } from './controls';
-import type { MountainSpec } from '../../shared/types';
+import type { MotorSpec } from './spec';
 
 // One fundamental spans two revolutions. Each periodic wave has its own
 // harmonic envelope, including the half-orders between exhaust pulses.
-function voice(ctx: BaseAudioContext, into: AudioNode, spec: MountainSpec, part: number) {
+function voice(ctx: BaseAudioContext, into: AudioNode, spec: MotorSpec, part: number) {
   const re = new Float32Array(193),
     im = new Float32Array(193);
   const count = spec.cylinders;
   const center = [0.85, 2.4, 6.8, 0.55][part]!;
   const width = [3.1, 3.8, 6, 2.1][part]!;
-  if (spec.engine === 'boxer4') flows(re, im, part);
+  if (spec.engine === 'boxer6') pairs(re, im, part, spec.induction === 'twin-turbo');
+  else if (spec.engine === 'boxer4') flows(re, im, part);
   else if (spec.engine === 'inline4' && spec.induction === 'turbo') pathPhase(re, im, part);
   else if (spec.engine === 'inline4' && spec.induction === 'natural') bank(re, im, part);
   else
@@ -39,7 +41,7 @@ function voice(ctx: BaseAudioContext, into: AudioNode, spec: MountainSpec, part:
 
 export class Harmonics implements CombustionVoice {
   private readonly parts;
-  constructor(ctx: BaseAudioContext, output: AudioNode, spec: MountainSpec) {
+  constructor(ctx: BaseAudioContext, output: AudioNode, spec: MotorSpec) {
     this.parts = [0, 1, 2, 3].map((i) => voice(ctx, output, spec, i));
     const now = ctx.currentTime;
     for (const p of this.parts) p.source.start(now);

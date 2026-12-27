@@ -1,4 +1,4 @@
-import type { MountainSpec } from '../../shared/types';
+import type { MotorSpec } from './spec';
 import { MotorControls, type MotorState } from './controls';
 import { overlap } from './crossfade';
 import { Harmonics } from './harmonics';
@@ -22,7 +22,7 @@ export class StrokeEngine {
   constructor(
     private readonly ctx: BaseAudioContext,
     output: AudioNode,
-    spec: MountainSpec,
+    spec: MotorSpec,
     tail?: AudioNode,
   ) {
     this.controls = new MotorControls(spec);

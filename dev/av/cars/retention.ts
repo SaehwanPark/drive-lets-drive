@@ -1,5 +1,10 @@
 // Read the previous release directly in an isolated, short-lived tree.
 // No browser profile, saves or application caches are opened by this probe.
+import type * as Store from '../../../src/circuit-store';
+import type * as Ghost from '../../../src/shared/circuit/ghost';
+import type * as Setup from '../../../src/shared/circuit/setup';
+import type * as Settings from '../../../src/shared/driver-settings';
+import type * as References from '../../../src/data/circuit-references';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -28,19 +33,11 @@ try {
   });
   execFileSync('tar', ['-xf', '-', '-C', prefix], { input: archive });
   const old = createRequire(join(prefix, 'src/test.cjs'));
-  const storage = old('./circuit-store.ts') as typeof import('../../../src/circuit-store');
-  const ghost = old(
-    './shared/circuit/ghost.ts',
-  ) as typeof import('../../../src/shared/circuit/ghost');
-  const setup = old(
-    './shared/circuit/setup.ts',
-  ) as typeof import('../../../src/shared/circuit/setup');
-  const settings = old(
-    './shared/driver-settings.ts',
-  ) as typeof import('../../../src/shared/driver-settings');
-  const refs = old(
-    './data/circuit-references.ts',
-  ) as typeof import('../../../src/data/circuit-references');
+  const storage = old('./circuit-store.ts') as typeof Store;
+  const ghost = old('./shared/circuit/ghost.ts') as typeof Ghost;
+  const setup = old('./shared/circuit/setup.ts') as typeof Setup;
+  const settings = old('./shared/driver-settings.ts') as typeof Settings;
+  const refs = old('./data/circuit-references.ts') as typeof References;
   for (const name of models) {
     const car = legends.find((v) => v === name);
     assert(car);
@@ -82,7 +79,7 @@ try {
       const oldLap = storage.storedLap(k, lap);
       assert.deepEqual(parseLap(k, length, oldLap), lap);
       assert.deepEqual(storedLap(k, lap), oldLap);
-      const foreign = k.replace(':' + car + ':', car === 'gt3' ? ':gt2:' : ':gt3:');
+      const foreign: string = k.replace(':' + car + ':', car === 'gt3' ? ':gt2:' : ':gt3:');
       for (const invalid of [
         foreign,
         k.replace(':1:4:', ':1:3:'),

@@ -4,6 +4,7 @@ import { PassTerrain } from '../../../src/audio/pass/terrain';
 import { parseTrack, trackRotation, circuitLayout } from '../../../src/shared/circuit/track';
 import { mountainPreset } from '../../../src/shared/mountain-cars';
 import { createNpcRenderBuffer } from '../../../src/shared/phase2-types';
+import { motorSpec } from '../../../src/audio/motor/spec';
 import { DriveSound, loop, motorSample } from '../../../src/audio/drive-sound';
 import { TrafficSound } from '../../../src/audio/traffic-sound';
 import { straight } from '../../legends/straight';
@@ -31,8 +32,9 @@ export async function stand(mountain = false) {
       const pass = action === 'pass';
       const camera = view === 'cockpit' ? 'cockpit' : 'chase';
       const preset = mountainPreset(id);
-      const mount = preset.mountain!;
-      const v = { ...sample, mountain: mount, gear: 2 };
+      const model = preset.track?.model;
+      const mount = motorSpec(model, preset.mountain)!;
+      const v = { ...sample, mountain: preset.mountain, gear: 2 };
       const listener = {
         ...sample,
         mountain: undefined,
@@ -43,7 +45,12 @@ export async function stand(mountain = false) {
       };
       // Warm all signal paths, then crop exactly three seconds.
       const ctx = new OfflineAudioContext(2, (360 + variation.lead) * 400, 48000);
-      const cars = { ...createNpcRenderBuffer(1), powertrains: [v], firingHz: new Float32Array(1) };
+      const cars = {
+        ...createNpcRenderBuffer(1),
+        models: [model],
+        powertrains: [v],
+        firingHz: new Float32Array(1),
+      };
       cars.count = 1;
       const place = track?.points[[1909, 1940, 1981, 2040][k % 4]!];
       const pose = place && { position: place, rotation: trackRotation(place), freelookYaw: 0 };
@@ -52,7 +59,7 @@ export async function stand(mountain = false) {
       const output = room?.input ?? ctx.destination;
       const local =
         !pitch && !pass
-          ? new DriveSound(ctx, output, ctx.createGain(), undefined, mount)
+          ? new DriveSound(ctx, output, ctx.createGain(), model, preset.mountain)
           : undefined;
       const remote = !pitch && pass ? new TrafficSound(ctx, output, true, cars) : undefined;
       const engine = local?.installation?.source ?? remote?.['rivals']?.[0]?.source;

@@ -8,7 +8,10 @@ from protocol import canonical, digest
 
 def replay(root):
   records = {}
-  for p in ['68c/take1', '69a/audio/ear', '69b/audio/ear']:
+  folders = ['68c/take1', '69a/audio/ear', '69b/audio/ear']
+  if '--throats' in sys.argv:
+    folders.append('69c/audio/ear')
+  for p in folders:
     folder = Path('docs/data/av') / p
     receipt = json.loads((folder / 'receipts.json').read_bytes())['register']
     answers = lock.judge(folder, receipt)
@@ -35,7 +38,7 @@ def replay(root):
       # worst matching single cohort, not a sum across unrelated pitch runs.
       pitch = max(
         sum(x['choice'] == id for k, x in records.items() if k.startswith(folder + '/') and x in controls)
-        for folder in ['68c/take1', '69a/audio/ear', '69b/audio/ear']
+        for folder in folders
       )
       assert len(entries) == (10 if channel == 'sound' else 4)
       summary[id + '-' + channel] = [correct, pitch]

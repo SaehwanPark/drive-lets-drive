@@ -1,3 +1,4 @@
+import { motorSpec } from '../../../src/audio/motor/spec';
 import { MotorControls } from '../../../src/audio/motor/controls';
 import { DriveSound } from '../../../src/audio/drive-sound';
 import { mountainPreset, type MountainCar } from '../../../src/shared/mountain-cars';
@@ -6,10 +7,18 @@ import { ensure } from '../load/check';
 
 // No rolling noise, music, hybrid telemetry or Doppler. The forced 50 ms
 // interruption is given to both drivetrains, including the earlier one.
-export async function equalSpeed(id: MountainCar) {
+export async function equalSpeed(id: MountainCar, rpm = 4000) {
   const ctx = new OfflineAudioContext(2, 384000, 48000);
-  const mountain = mountainPreset(id).mountain!;
-  const drive = new DriveSound(ctx, ctx.destination, ctx.createGain(), undefined, mountain);
+  const preset = mountainPreset(id);
+  const mountain = preset.mountain;
+  const spec = motorSpec(preset.track?.model, mountain)!;
+  const drive = new DriveSound(
+    ctx,
+    ctx.destination,
+    ctx.createGain(),
+    preset.track?.model,
+    mountain,
+  );
   const source = drive.installation?.source;
   if (source) {
     await source.prepare();
@@ -25,7 +34,7 @@ export async function equalSpeed(id: MountainCar) {
     const fixed = {
       ...v,
       mountain,
-      engineRpm: 4000,
+      engineRpm: rpm,
       gear: tick < 240 ? 2 : 3,
       engineLoad: cut ? 0 : 1,
       simTimeSec: now,
@@ -48,7 +57,7 @@ export async function equalSpeed(id: MountainCar) {
   drive.installation?.dispose();
 
   // Read the same controls on the unmodified 120 Hz road trace too.
-  const control = new MotorControls(mountain);
+  const control = new MotorControls(spec);
   for (let i = 1; i < result.trace.length; i += 2) {
     const r = result.trace[i]!;
     control.read({ simTimeSec: (i + 1) / 120, gear: r[5]!, engineRpm: r[6]!, engineLoad: r[8]! });
@@ -59,7 +68,7 @@ export async function equalSpeed(id: MountainCar) {
     road,
     raw: pcm(output),
     worklet: !!source,
-    induction: mountain.induction,
+    induction: spec.induction,
     ...result,
   };
 }
