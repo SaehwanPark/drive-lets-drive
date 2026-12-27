@@ -4,7 +4,11 @@ export class Partition {
   readonly input;
   private readonly pan;
   private readonly frequency;
-  constructor(ctx: BaseAudioContext, out: AudioNode) {
+  constructor(
+    ctx: BaseAudioContext,
+    out: AudioNode,
+    private readonly boot = false,
+  ) {
     this.input = ctx.createGain();
     this.input.gain.value = 0;
     const low = ctx.createBiquadFilter();
@@ -33,11 +37,8 @@ export class Partition {
     const freeField = directional
       ? (screened ? 5020 : 12400) * (1 - 0.54 * Math.max(0, z / d))
       : 12400;
-    this.frequency.setTargetAtTime(
-      (cabin ? (tail ? 1130 : z > 0 ? 6460 : 4720) : freeField) / (1 + d * 0.017),
-      now,
-      0.026,
-    );
+    const cabinCutoff = this.boot ? (tail ? 760 : 3150) : tail ? 1130 : z > 0 ? 6460 : 4720;
+    this.frequency.setTargetAtTime((cabin ? cabinCutoff : freeField) / (1 + d * 0.017), now, 0.026);
   }
   dispose() {
     this.input.disconnect();
