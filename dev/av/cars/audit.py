@@ -76,6 +76,8 @@ def save(root, src, car, winner):
       labels = ['launch'] if name == 'live' else []
     elif stage in ('correction', 'movement'):
       labels = ['nose', 'back', 'brake']
+    if data.get('form') or data.get('cabinStudy'):
+      labels = list(data['photos'])
     # Preserve the exact in-house frames in each anonymous comparison too.
     marks = {
       value
@@ -119,9 +121,9 @@ def save(root, src, car, winner):
   for name in ('five','trio','faults','hold1/blind','hold2/blind'):
     if (src/name).is_dir():
       copytree(src/name,root/name,dirs_exist_ok=True)
-  for name in ('metrology','projection','contacts','exposure','aero','contrast'):
+  for name in ('metrology','projection','contacts','exposure','aero','contrast','pillars','canopy','lens','glass'):
     for f in (src/name).glob('*'):
-      if (f.suffix=='.jpg' and not f.name.startswith('comparison')) or f.suffix=='.gz':
+      if (f.suffix=='.jpg' and not f.name.startswith('comparison')) or f.suffix=='.gz' or f.name=='pair.json':
         take(f.relative_to(src))
   copytree(src / 'valid/blind', root / 'blind', dirs_exist_ok=True)
   normalized=Model(Path('assets/normalized/av/cars') / (car + '.glb'), True)
@@ -144,7 +146,7 @@ def save(root, src, car, winner):
     contract=read(master / 'contract.json'),
     normalized=report,
     packed=model,
-    preview=sha(Path('public/circuits/legends.webp' if car in ('gt2','gt3','idr','one','evo') else 'public/circuits/sports.webp')),
+    preview=sha(Path('public/circuits/legends.webp' if car in ('gt2','gt3','idr','one','evo') else 'public/circuits/cars.webp' if '_' in car else 'public/circuits/sports.webp')),
   )
   (root / 'model.json').write_text(json.dumps(stats, indent=2) + '\n')
   files = {
@@ -256,9 +258,14 @@ def check(root):
   for path in root.glob('*/*/shots.json.gz'):
     data = read(path)
     if path.parent.name not in ('coupe', 'skycrest', 'trueno'):
-      if path.parent.parent.name in ('sight','window','gauge'):
+      if data.get('form'):
+        assert standard and path.parent.parent.name != 'final' and 'side' in data['photos'] and ('back' in data['photos'] or 'turn' in data['photos'])
+      elif data.get('cabinStudy') or path.parent.parent.name in ('sight','window','gauge'):
         assert data['trace'][:342]==base['trace'][:342] and len(data['trace'])==354
-        assert data['trace']==read(best[0].parent/'shots.json.gz')['trace']
+        if data.get('cabinStudy'):
+          assert data['backend']=='WebGPU' and {v['label'] for v in data['rows']}=={'driver','steer'}
+        else:
+          assert data['trace']==read(best[0].parent/'shots.json.gz')['trace']
       else:
         assert data['trace'] == base['trace'] and data['shifts'] == base['shifts'], path
     for image in path.parent.glob('*.jpg'):

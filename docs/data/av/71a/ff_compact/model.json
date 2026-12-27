@@ -1,0 +1,88 @@
+{
+  "car": "ff_compact",
+  "chosen": "corner",
+  "setup": "standard",
+  "master": "9ed843ebbc326d3d44732c344cef4da61c9b17166fb32f1268e33f38c3a1bdaa",
+  "contract": {
+    "id": "ff_compact",
+    "steer": 35,
+    "wheels": [
+      {
+        "label": "FL",
+        "center": [
+          -0.78,
+          -0.7119985294117648,
+          -1.32
+        ],
+        "radius": 0.32,
+        "width": 0.21
+      },
+      {
+        "label": "FR",
+        "center": [
+          0.78,
+          -0.7119985294117648,
+          -1.32
+        ],
+        "radius": 0.32,
+        "width": 0.21
+      },
+      {
+        "label": "RL",
+        "center": [
+          -0.78,
+          -0.7119985294117648,
+          1.24
+        ],
+        "radius": 0.32,
+        "width": 0.21
+      },
+      {
+        "label": "RR",
+        "center": [
+          0.78,
+          -0.7119985294117648,
+          1.24
+        ],
+        "radius": 0.32,
+        "width": 0.21
+      }
+    ],
+    "halfLength": 2.15,
+    "halfWidth": 0.89,
+    "ride": 1.0319985294117648,
+    "height": 1.4229985294117649,
+    "drop": 0.344,
+    "rim": 0.18,
+    "cameras": {
+      "Eye": [
+        -0.352,
+        0.21600000000000003,
+        0.16
+      ],
+      "Hood": [
+        0,
+        0.615,
+        -0.7899999999999998
+      ],
+      "Chase": [
+        0,
+        1.65,
+        6.809276265923453
+      ]
+    }
+  },
+  "normalized": {
+    "sha256": "02632b9c5538993f49c1a80851d914662fe4354f9077e7f5ff4ea64f67d65bf7",
+    "nodes": 442,
+    "vertices": 261740,
+    "triangles": 388920,
+    "images": {}
+  },
+  "packed": {
+    "path": "av/cars/ff_compact.glb",
+    "bytes": 3343812,
+    "sha256": "7b4c1c66c607750820a443fa6747f95fa1e8d704e2e55830c27e7e1f4f0cf482"
+  },
+  "preview": "f51d533957bd4c05472077698ad5ba2484405ee0344da1e415697d95436ade0f"
+}

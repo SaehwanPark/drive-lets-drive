@@ -14,6 +14,11 @@
     "bytes": 3757000,
     "sha256": "4273fd74acec0885ab70de095d572f70009dc5934d82efc1a6c85afbf396bc49"
   },
+  "ff_compact": {
+    "path": "av/cars/ff_compact.glb",
+    "bytes": 3343812,
+    "sha256": "7b4c1c66c607750820a443fa6747f95fa1e8d704e2e55830c27e7e1f4f0cf482"
+  },
   "gc8": {
     "path": "av/cars/gc8.glb",
     "bytes": 3864584,
@@ -48,5 +53,10 @@
     "path": "av/cars/r32.glb",
     "bytes": 2759544,
     "sha256": "0606db6fb54c422eb232b4d53ee99ac99883f377829cf70f87a2f2734a27797a"
+  },
+  "rr_classic": {
+    "path": "av/cars/rr_classic.glb",
+    "bytes": 3355896,
+    "sha256": "2876b941ce25bd55fa99905d30ef47f33f52f2b89c1c60b822c7262e557b7c0c"
   }
 }

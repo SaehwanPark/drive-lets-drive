@@ -42,6 +42,12 @@ const seats: Record<CarId, ReturnType<typeof seat>> = {
 // Heights on the crown of each model at the seat, before the roof scoop.
 // Only the two GT cars use the offset shared by the road coachwork.
 function cabinRoof(p: Readonly<VehiclePreset>) {
+  // Authored street roofs use the chassis datum. A sport model that
+  // borrows these physics parameters keeps its own eye and contour.
+  if (!p.track && !p.mountain) {
+    if (p.id === 'ff_compact') return 0.391;
+    if (p.id === 'rr_classic') return 0.333;
+  }
   switch (p.track?.model) {
     case 'idr':
       return 0.416;

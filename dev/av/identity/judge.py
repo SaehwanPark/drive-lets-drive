@@ -20,7 +20,9 @@ from protocol import digest, require, seal, inspect, freeze, score, canonical
 
 RNG = SystemRandom()
 RELIEF = ('scoop','cells')
-FENCES=('fences','crowns')
+DECK=('louver','arc')
+ROAD=('scale','roof','mounts','belt')+DECK
+FENCES=('fences','crowns')+ROAD
 PROJECTION = ('foreshorten', 'spanwise')+FENCES
 AERO = ('apex','daylight') + PROJECTION + RELIEF
 REAR = ('absence', 'contrast') + AERO
@@ -108,6 +110,11 @@ def method(spacing, line=False, horizon=False, calibrated=None):
       if calibrated in RELIEF+FENCES:
         detector += (HERE / 'relief.py').read_bytes()
         references += (HERE / 'intakes.json').read_bytes()
+    if calibrated in ROAD:
+      detector+=(HERE/'body.py').read_bytes()
+      if calibrated in DECK:
+        detector+=(HERE/'deck.py').read_bytes()
+      references+=(HERE/'form.json').read_bytes()
   return dict(algorithm=digest(detector), standard=digest(references))
 
 
@@ -146,6 +153,11 @@ def decide(images, spacing=False, line=False, horizon=False, calibrated=None):
       require(duct.keys()==sizes.keys(),'roof intake catalogue')
       refs=[row+[duct[key]] for row,key in zip(refs,ids)]
       if calibrated in RELIEF:script='relief.py'
+    if calibrated in ROAD:
+      shapes=json.loads((HERE/'form.json').read_bytes())
+      require(shapes.keys()==sizes.keys(),'body styles')
+      refs=[row+[shapes[key]] for row,key in zip(refs,ids)]
+      script='deck.py' if calibrated in DECK else 'body.py'
     program = [str(HERE / script), calibrated]
   source = list(images)
   RNG.shuffle(source)
