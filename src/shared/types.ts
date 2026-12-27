@@ -18,6 +18,8 @@ import type { Phase2HudSnapshot, Phase2SimEvent } from './phase2-types';
 export const FIXED_DT = 1 / 120;
 /** Last-resort velocity clamp after the rigid-body solve (~245 km/h). */
 export const MAX_PHYSICS_SPEED_MS = 68;
+/** Below this forward speed the brake pedal can engage reverse. */
+export const AUTO_REVERSE_SPEED_MS = 0.8;
 export const WHEEL_COUNT = 4;
 
 export type WheelIndex = 0 | 1 | 2 | 3; // 0: FL, 1: FR, 2: RL, 3: RR
