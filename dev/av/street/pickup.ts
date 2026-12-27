@@ -175,6 +175,7 @@ export async function pickup() {
     };
   }
   return {
+    controller: r,
     change,
     view,
     complete,

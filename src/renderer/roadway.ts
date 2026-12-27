@@ -1,3 +1,4 @@
+import { paving } from './surface-light';
 import { StreetRange, streetRanges } from './street-range';
 import { driveways } from './driveways';
 import { streetDepth } from './street-depth';
@@ -167,12 +168,11 @@ function pavement(maps: ReturnType<typeof createRoadMaps>, noise: THREE.DataText
     .mul(margin);
   const gutter = vec3(0.309, 0.256, 0.205).mul(dirt).add(1).mul(lip.mul(-0.39).add(1));
   mat.colorNode = mottled.mul(polished.mul(-0.421).add(0.956)).mul(gutter);
-  mat.roughnessNode = patch
-    .mul(0.462)
-    .add(0.413)
-    .sub(polished.mul(0.256))
-    .add(grit.mul(0.236))
-    .clamp(0.388, 0.937);
+  mat.roughnessNode = paving(
+    patch.mul(0.462).add(0.413).sub(polished.mul(0.256)).add(grit.mul(0.236)).clamp(0.388, 0.937),
+    polished,
+    grit,
+  );
   mat.normalNode = transformNormalToView(
     vec3(grit.mul(0.214), 1, grain.g.sub(0.5).mul(0.186)).normalize(),
   );

@@ -1,3 +1,4 @@
+import { shadow } from './surface-light';
 import * as THREE from 'three';
 
 export function createCanvas(size = 256): {
@@ -129,8 +130,8 @@ export function createBlobShadowTexture(traffic = false): THREE.CanvasTexture {
     const y = Math.abs(((Math.floor(i / size) + 0.5) / size) * 2 - 1);
     const body = Math.hypot(Math.max(0, x - 0.51) * 0.84, Math.max(0, y - 0.62));
     const wheel = traffic ? 0.36 * Math.exp(-62 * ((x - 0.63) ** 2 + (y - 0.5) ** 2)) : 0;
-    const shadow = 0.78 * Math.exp(-body * body * 24) + wheel;
-    pixels.data[i * 4 + 3] = Math.round(255 * Math.min(0.98, shadow));
+    const shade = traffic ? 0.78 * Math.exp(-body * body * 24) + wheel : shadow(x, y);
+    pixels.data[i * 4 + 3] = Math.round(255 * Math.min(0.98, shade));
   }
   ctx.putImageData(pixels, 0, 0);
   const tex = new THREE.CanvasTexture(canvas);

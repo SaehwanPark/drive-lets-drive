@@ -1,3 +1,4 @@
+import { vehicleFinish } from '../src/renderer/coach-materials';
 import { CircuitContact } from '../src/renderer/circuit-contact';
 import { TrackPosition, parseTrack, trackRotation } from '../src/shared/circuit/track';
 import lab from '../dev/circuit/lab.json';
@@ -177,6 +178,43 @@ it('keeps the tyre centres on their suspension axes and the shadow tangent to a 
     expect(car.tyreShadows.visible).toBe(false);
   } finally {
     for (const resource of resources) resource.dispose();
+    vi.unstubAllGlobals();
+  }
+});
+
+it('restores a hidden cabin and shared exterior trim when a replacement falls back', () => {
+  mockTextures();
+  const resources: Disposable[] = [];
+  const common = new THREE.MeshStandardMaterial();
+  const geo = new THREE.BoxGeometry();
+  common.name = 'Satin';
+  try {
+    const v = buildVehicleMeshes(VEHICLE_PRESETS.ff_compact, resources, false, true);
+    const body = new THREE.Group(),
+      cabin = new THREE.Group();
+    cabin.name = 'Cabin';
+    cabin.visible = false;
+    const pillar = new THREE.Mesh(geo, common),
+      skirt = new THREE.Mesh(geo, common);
+    body.add(cabin, skirt);
+    cabin.add(pillar);
+    const layer = vehicleFinish(v, body);
+    const original = v.brakeMat.emissive.clone();
+    layer.apply();
+    expect(pillar.material).not.toBe(common);
+    expect(skirt.material).not.toBe(pillar.material);
+    const free = vi.fn();
+    pillar.material.addEventListener('dispose', free);
+    layer.illuminate(1);
+    layer.dispose();
+    expect(free).toHaveBeenCalledOnce();
+    expect(skirt.material).toBe(common);
+    expect(pillar.material).toBe(common);
+    expect(v.brakeMat.emissive.equals(original)).toBe(true);
+  } finally {
+    common.dispose();
+    geo.dispose();
+    for (const r of resources) r.dispose();
     vi.unstubAllGlobals();
   }
 });

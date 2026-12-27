@@ -170,6 +170,7 @@ export function parts(
     },
     animate,
     observe(glow: number) {
+      film?.illuminate(glow);
       optics?.update(glow);
       return !!optics;
     },
