@@ -1,96 +1,170 @@
 from pathlib import Path
-import json,sys,base64,subprocess,io,wave
+import json, sys, base64, subprocess, wave
 import numpy as np
-home=Path(__file__).resolve().parent
-blind=home.parent/'blind'
-sys.path.insert(0,str(blind))
-from protocol import canonical,digest,seal,inspect,normalize,freeze,score,require,RANDOM,same_source
 
-physical=json.loads((home/'standards.json').read_text())
-key=json.loads((blind/'key.json').read_text())
-fixtures=json.loads((home/'fixtures.json').read_text())
-algorithm=digest((home/'search.py').read_bytes())
-require(set(key)==set(physical) and len(key)==18,'wrong fleet')
-def source(root,denied):
-  stats={}
-  media=[]
-  seen=set()
+home = Path(__file__).resolve().parent
+blind = home.parent / 'blind'
+sys.path.insert(0, str(blind))
+from protocol import (
+  canonical,
+  digest,
+  seal,
+  inspect,
+  normalize,
+  freeze,
+  score,
+  require,
+  RANDOM,
+  same_source,
+)
+
+physical = json.loads((home / 'standards.json').read_text())
+key = json.loads((blind / 'key.json').read_text())
+fixtures = json.loads((home / 'fixtures.json').read_text())
+selected = [s[6:] for s in sys.argv if s.startswith('--car=')]
+fleet = selected or ['r32', 'nsx']
+require(len(fleet) == len(set(fleet)) and all(k in key for k in fleet), 'unknown vehicle')
+lag = ['--lag'] if '--lag' in sys.argv else []
+script = 'manifold.py' if selected else 'search.py'
+source_bytes = (home / 'search.py').read_bytes()
+if selected:
+  for model, spec in physical.items():
+    layout = 'separate' if spec[2] in ('flat', 'vee') or spec[4] == 'parallel' else 'common'
+    spec.append({'gc8': 'unequal', 'awd_rally': 'equal'}.get(model, layout))
+  source_bytes += (home / script).read_bytes() + canonical(lag)
+algorithm = digest(source_bytes)
+require(set(key) == set(physical) and len(key) == 18, 'wrong fleet')
+
+
+def source(root, denied):
+  stats = {}
+  media = []
+  seen = set()
   for p in denied:
-    records=json.loads((p/'private/register.json').read_text())
+    records = json.loads((p / 'private/register.json').read_text())
     seen.update(t['sha256'] for t in records['register'].values())
-  prior=[]
+  prior = []
   for k in range(len(fixtures)):
-    for car in ['r32','nsx','pitch']:
-      path=root/(car+'-'+str(k)+'.pcm')
-      src=np.fromfile(path,'<f4').astype(float).reshape(-1,2)
-      require(np.max(abs(src))<1,'clipped raw')
-      wav,meter=normalize(src)
-      require(digest(wav) not in seen,'seen media')
+    for car in [*fleet, 'pitch']:
+      path = root / (car + '-' + str(k) + '.pcm')
+      src = np.fromfile(path, '<f4').astype(float).reshape(-1, 2)
+      require(np.max(abs(src)) < 1, 'clipped raw')
+      wav, meter = normalize(src)
+      require(digest(wav) not in seen, 'seen media')
       seen.add(digest(wav))
       # A changed container or a scalar gain does not make a new take.
-      require(not any(same_source(x,src[::40]) for x in prior),'repeated pulse')
+      require(not any(same_source(x, src[::40]) for x in prior), 'repeated pulse')
       prior.append(src[::40].copy())
-      stats[digest(wav)]=dict(raw=digest(path.read_bytes()),**meter)
+      stats[digest(wav)] = dict(raw=digest(path.read_bytes()), **meter)
       # Pitch is a single matched reference generated once per program from
-      # the R32 fixture. It is scored against both labels in summarize().
-      media.append(('control' if car=='pitch' else 'sound' if k<10 else 'close',
-                    'r32' if car=='pitch' else car,k,'wav',wav))
+      # the first fixture. It is scored against every label in summarize().
+      media.append(
+        (
+          'control' if car == 'pitch' else 'sound' if k < 10 else 'close',
+          fleet[0] if car == 'pitch' else car,
+          k,
+          'wav',
+          wav,
+        )
+      )
   root.mkdir(exist_ok=True)
-  receipt=seal(root,key,media)
-  (root/'levels.json').write_bytes(canonical(stats))
+  receipt = seal(root, key, media)
+  (root / 'levels.json').write_bytes(canonical(stats))
   return receipt
-def judge(root,receipt):
-  entries=list(inspect(root,receipt)['register'])
+
+
+def judge(root, receipt):
+  entries = list(inspect(root, receipt)['register'])
   RANDOM.shuffle(entries)
-  labels=list(key)
+  labels = list(key)
   RANDOM.shuffle(labels)
-  raw={}
+  raw = {}
   for f in entries:
-    with wave.open(str(root/'questions'/f)) as w:
-      require((w.getnframes(),w.getnchannels(),w.getframerate(),w.getsampwidth())==(144000,2,48000,2),'pcm')
-      raw[f]=base64.b64encode(w.readframes(144000)).decode()
-  def one_pass(order,names):
-    payload=canonical([[raw[f] for f in order],fixtures,[physical[name] for name in names]])
-    result=json.loads(subprocess.check_output([sys.executable,'-I','-B',str(home/'search.py')],input=payload))
-    return {f:dict(choice=names[answer] if answer is not None else '?',nearest=[[loss,names[n]] for loss,n in rivals],metrics=m)
-            for f,(answer,rivals,m) in zip(order,result,strict=True)}
-  first=one_pass(entries,labels)
-  back=one_pass(entries[::-1],labels[::-1])
-  require(all(first[f]['choice']==back[f]['choice'] for f in entries),'order reversal')
+    with wave.open(str(root / 'questions' / f)) as w:
+      require(
+        (w.getnframes(), w.getnchannels(), w.getframerate(), w.getsampwidth()) == (144000, 2, 48000, 2),
+        'pcm',
+      )
+      raw[f] = base64.b64encode(w.readframes(144000)).decode()
+
+  def one_pass(order, names):
+    payload = canonical([[raw[f] for f in order], fixtures, [physical[name] for name in names]])
+    result = json.loads(
+      subprocess.check_output([sys.executable, '-I', '-B', str(home / script), *lag], input=payload)
+    )
+    return {
+      f: dict(
+        choice=names[answer] if answer is not None else '?',
+        nearest=[[loss, names[n]] for loss, n in rivals],
+        metrics=m,
+      )
+      for f, (answer, rivals, m) in zip(order, result, strict=True)
+    }
+
+  first = one_pass(entries, labels)
+  back = one_pass(entries[::-1], labels[::-1])
+  require(all(first[f]['choice'] == back[f]['choice'] for f in entries), 'order reversal')
   return first
+
+
 def summarize(result):
-  data={}
-  for channel in ['sound','close']:
-    for id in ['r32','nsx']:
-      rows=[r for r in result['trials'] if r[0]==channel and r[2]==id]
-      n=sum(r[3]==id for r in rows)
-      baseline=sum(r[3]==id and (r[1]<10)==(channel=='sound') for r in result['trials'] if r[0]=='control')
-      data[id+'-'+channel]=dict(correct=n,items=len(rows),pitch=baseline,miss=[[r[1],r[3]] for r in rows if r[3]!=id],
-        passGate=n>=(8 if channel=='sound' else 3) and n>baseline and all(r[3]!='idr' for r in rows))
+  data = {}
+  for channel in ['sound', 'close']:
+    for id in fleet:
+      rows = [r for r in result['trials'] if r[0] == channel and r[2] == id]
+      n = sum(r[3] == id for r in rows)
+      baseline = sum(
+        r[3] == id and (r[1] < 10) == (channel == 'sound') for r in result['trials'] if r[0] == 'control'
+      )
+      data[id + '-' + channel] = dict(
+        correct=n,
+        items=len(rows),
+        pitch=baseline,
+        miss=[[r[1], r[3]] for r in rows if r[3] != id],
+        passGate=n >= (8 if channel == 'sound' else 3)
+        and n > baseline
+        and all(r[3] != 'idr' for r in rows),
+      )
   return data
 
-def run(root,denied):
-  if not (root/'receipts.json').exists():
-    receipt=source(root,denied)
-    report=judge(root,receipt)
-    lock=freeze(root,receipt,{f:dict(choice=a['choice'],free=None) for f,a in report.items()})
-    receipts=dict(register=receipt,locked=lock,algorithm=algorithm,physical=digest(canonical(physical)),
-                  fixtures=digest(canonical(fixtures)),diagnostic=digest(canonical(report)))
-    (root/'receipts.json').write_bytes(canonical(receipts))
-    (root/'diagnostic.json').write_bytes(canonical(report))
+
+def run(root, denied):
+  if not (root / 'receipts.json').exists():
+    receipt = source(root, denied)
+    report = judge(root, receipt)
+    lock = freeze(root, receipt, {f: dict(choice=a['choice'], free=None) for f, a in report.items()})
+    receipts = dict(
+      register=receipt,
+      locked=lock,
+      algorithm=algorithm,
+      physical=digest(canonical(physical)),
+      fixtures=digest(canonical(fixtures)),
+      diagnostic=digest(canonical(report)),
+    )
+    (root / 'receipts.json').write_bytes(canonical(receipts))
+    (root / 'diagnostic.json').write_bytes(canonical(report))
   else:
-    receipts=json.loads((root/'receipts.json').read_text())
-    receipt,lock=receipts['register'],receipts['locked']
-    require(algorithm==receipts['algorithm'] and digest(canonical(physical))==receipts['physical'] and
-            digest(canonical(fixtures))==receipts['fixtures'],'different calibration')
-    report=judge(root,receipt)
-    require(digest(canonical(report))==receipts['diagnostic'],'replay drift')
-  result,free=score(root,receipt,lock)
-  require(not free and len(result['trials'])==42,'answers')
-  data=summarize(result)
+    receipts = json.loads((root / 'receipts.json').read_text())
+    receipt, lock = receipts['register'], receipts['locked']
+    require(
+      algorithm == receipts['algorithm']
+      and digest(canonical(physical)) == receipts['physical']
+      and digest(canonical(fixtures)) == receipts['fixtures'],
+      'different calibration',
+    )
+    report = judge(root, receipt)
+    require(digest(canonical(report)) == receipts['diagnostic'], 'replay drift')
+  result, free = score(root, receipt, lock)
+  require(not free and len(result['trials']) == len(fixtures) * (len(fleet) + 1), 'answers')
+  data = summarize(result)
   print(json.dumps(data))
-  final=canonical(dict(counts=data,matrix=result,free=None))
-  if (root/'results.json').exists():require((root/'results.json').read_bytes()==final,'score drift')
-  else:(root/'results.json').write_bytes(final)
-  require(all(x['passGate'] for x in data.values()),'S below threshold')
-if __name__=='__main__':run(Path(sys.argv[1]),[Path(p) for p in sys.argv[2:]])
+  final = canonical(dict(counts=data, matrix=result, free=None))
+  if (root / 'results.json').exists():
+    require((root / 'results.json').read_bytes() == final, 'score drift')
+  else:
+    (root / 'results.json').write_bytes(final)
+  require(all(x['passGate'] for x in data.values()), 'S below threshold')
+
+
+if __name__ == '__main__':
+  run(Path(sys.argv[1]), [Path(p) for p in sys.argv[2:] if not p.startswith('--')])
