@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.114.1] - 2026-12-27
+
+- Publish a local comparison viewer with the locked 18-car stills, sounds, confusion tables and per-condition evidence.
+
 ## [1.114.0] - 2026-12-27
 
 - Show a single readable speed in the cockpit, mark clean passes and stage official finishes with distinct result and trophy cues.
