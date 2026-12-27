@@ -5,7 +5,7 @@ from kit import block, lathe, rail, sheet
 from surface import curve, steps, well, arc
 
 
-def build(p, m):
+def build(p, m, revised=False):
   def box(n, v, d, c='coat', r=0.012, a=0):
     block(n, v, d, m[c], p, r, (a, 0, 0))
 
@@ -20,11 +20,16 @@ def build(p, m):
   box('Plate', (-0.505, 0.332, -2.163), (0.327, 0.16, 0.009), 'disc', 0.004)
   box('Air', (0.522, 0.332, -2.019), (0.27, 0.247, 0.062), 'gasket')
   box('Guard', (0.419, 0.329, -2.093), (0.06, 0.257, 0.127), 'coat', 0.018, 0.13)
-  box('Rear', (0, 0.517, 1.936), (1.683, 0.754, 0.478), 'coat', 0.075)
-  box('Wing', (0, 1.105, 1.988), (1.494, 0.052, 0.259), 'coat', 0.018)
-  box('Bridge', (0, 0.931, 1.965), (1.331, 0.039, 0.189), 'coat', 0.014)
-  box('StopBar', (0, 0.952, 2.057), (0.478, 0.023, 0.012), 'stop', 0.004)
-  box('Registration', (0, 0.675, 2.173), (0.33, 0.16, 0.004), 'disc', 0.001)
+  if not revised:
+    box('Rear', (0, 0.517, 1.936), (1.683, 0.754, 0.478), 'coat', 0.075)
+  if not revised:
+    box('Wing', (0, 1.105, 1.988), (1.494, 0.052, 0.259), 'coat', 0.018)
+  if not revised:
+    box('Bridge', (0, 0.931, 1.965), (1.331, 0.039, 0.189), 'coat', 0.014)
+  if not revised:
+    box('StopBar', (0, 0.952, 2.057), (0.478, 0.023, 0.012), 'stop', 0.004)
+  if not revised:
+    box('Registration', (0, 0.675, 2.173), (0.33, 0.16, 0.004), 'disc', 0.001)
   ax = (-1.255, 1.255)
   hood = curve(
     [
@@ -60,9 +65,12 @@ def build(p, m):
     box('Fog' + t, (s * 0.726, 0.333, -2.128), (0.144, 0.145, 0.021), 'lens', 0.01)
     box('Head_' + t, (s * 0.555, 0.602, -2.141), (0.329, 0.138, 0.044), 'head', 0.018)
     box('Signal_F' + t, (s * 0.757, 0.610, -2.103), (0.108, 0.131, 0.073), 'signal', 0.025)
-    box('Brake_' + t, (s * 0.662, 0.679, 2.125), (0.354, 0.131, 0.084), 'stop', 0.028)
-    box('Signal_R' + t, (s * 0.661, 0.807, 2.119), (0.287, 0.104, 0.079), 'signal', 0.025)
-    box('Fin' + t, (s * 0.721, 1.013, 1.996), (0.041, 0.261, 0.253), 'coat', 0.016, -0.26)
+    if not revised:
+      box('Brake_' + t, (s * 0.662, 0.679, 2.125), (0.354, 0.131, 0.084), 'stop', 0.028)
+    if not revised:
+      box('Signal_R' + t, (s * 0.661, 0.807, 2.119), (0.287, 0.104, 0.079), 'signal', 0.025)
+    if not revised:
+      box('Fin' + t, (s * 0.721, 1.013, 1.996), (0.041, 0.261, 0.253), 'coat', 0.016, -0.26)
     box('HoodVent' + t, (s * 0.172, 0.815, -1.406), (0.277, 0.018, 0.319), 'gasket', 0.008, -0.107)
 
     def point(y, z):
@@ -124,3 +132,7 @@ def build(p, m):
       p,
       flip=True,
     )
+  if revised:
+    from .split import rear
+
+    rear(p, m)

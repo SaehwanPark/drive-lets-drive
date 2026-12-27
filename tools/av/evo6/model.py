@@ -28,7 +28,9 @@ def face(key, s, hub, radius, w, m):
 
 def assemble(spec, root, body, coach, m, variant):
   running(spec, root, m, face, (17, 17), brakes=(0.160, 0.15))
-  if variant in ('charge', 'wake'):
+  if variant in ('split', 'rounding'):
+    import_module('evo6.' + ('charge' if variant == 'split' else 'wake')).build(coach, m, True)
+  elif variant in ('charge', 'wake'):
     import_module('evo6.' + variant).build(coach, m)
   else:
     from .complete import build

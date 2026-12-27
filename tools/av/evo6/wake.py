@@ -4,7 +4,7 @@ from kit import block, mesh, rail, sheet
 from surface import curve, steps, well, arc, mix
 
 
-def build(p, m):
+def build(p, m, revised=False):
   curve_top = curve(
     [
       (-2.085, 0.711, 0.816, 0.667),
@@ -45,7 +45,7 @@ def build(p, m):
       (-0.811, -0.259, 'glass'),
       (-0.259, 0.86, 'coat'),
       (0.86, 1.558, 'glass'),
-      (1.558, 2.121, 'coat'),
+      (1.558, 2.011 if revised else 2.121, 'coat'),
     ]
   ):
     sheet(
@@ -80,7 +80,7 @@ def build(p, m):
       'Skin' + t,
       [
         [outer(z, y) for y in steps(15, well(z, centers, 0.377, 0.159, 0.31715), belt(z))]
-        for z in steps(294, -2.085, 2.121)
+        for z in steps(294, -2.085, 2.011 if revised else 2.121)
       ],
       m['coat'],
       p,
@@ -110,17 +110,27 @@ def build(p, m):
       (j, (j + 1) % 5, (j + 1) % 5 + 5, j + 5) for j in range(5)
     ]
     mesh('Buttress' + t, nodes, faces, m['coat'], p, closed=True, bevel=0.006)
-    block('Brake_' + t, (s * 0.693, 0.655, 2.132), (0.299, 0.159, 0.064), m['stop'], p, 0.026)
-    block('Signal_R' + t, (s * 0.679, 0.801, 2.104), (0.236, 0.119, 0.082), m['signal'], p, 0.032)
+    if not revised:
+      block('Brake_' + t, (s * 0.693, 0.655, 2.132), (0.299, 0.159, 0.064), m['stop'], p, 0.026)
+    if not revised:
+      block('Signal_R' + t, (s * 0.679, 0.801, 2.104), (0.236, 0.119, 0.082), m['signal'], p, 0.032)
     block('Head_' + t, (s * 0.567, 0.61, -2.134), (0.321, 0.131, 0.065), m['head'], p, 0.02)
     block('Signal_F' + t, (s * 0.75, 0.612, -2.099), (0.09, 0.114, 0.088), m['signal'], p, 0.029)
-  block('Rear', (0, 0.503, 1.942), (1.626, 0.736, 0.466), m['coat'], p, 0.067)
+  if not revised:
+    block('Rear', (0, 0.503, 1.942), (1.626, 0.736, 0.466), m['coat'], p, 0.067)
   block('Front', (0, 0.43, -1.931), (1.67, 0.569, 0.44), m['coat'], p, 0.086)
-  block('Registration', (0, 0.679, 2.149), (0.329, 0.163, 0.022), m['disc'], p, 0.006)
+  if not revised:
+    block('Registration', (0, 0.679, 2.149), (0.329, 0.163, 0.022), m['disc'], p, 0.006)
   for j, (y, z, w, h) in enumerate([(1.116, 2.057, 1.402, 0.166), (0.947, 1.906, 1.459, 0.218)]):
     block('Plane' + str(j), (0, y, z), (w, 0.032, h), m['coat'], p, 0.01, (-0.093, 0, 0))
   block('BridgeStop', (0, 0.961, 2.014), (0.411, 0.027, 0.017), m['stop'], p, 0.005)
   block('Mouth', (0, 0.325, -2.148), (0.849, 0.226, 0.052), m['gasket'], p, 0.02)
   block('Top', (0, 0.608, -2.147), (0.739, 0.112, 0.043), m['gasket'], p, 0.015)
-  block('Number', (-0.529, 0.332, -2.14), (0.313, 0.158, 0.015), m['disc'], p, 0.004)
-  block('Duct', (0, 0.79, -1.355), (0.532, 0.025, 0.277), m['seal'], p, 0.009, (-0.109, 0, 0))
+  if not revised:
+    block('Number', (-0.529, 0.332, -2.14), (0.313, 0.158, 0.015), m['disc'], p, 0.004)
+  if not revised:
+    block('Duct', (0, 0.79, -1.355), (0.532, 0.025, 0.277), m['seal'], p, 0.009, (-0.109, 0, 0))
+  if revised:
+    from .rounding import rear
+
+    rear(p, m)
