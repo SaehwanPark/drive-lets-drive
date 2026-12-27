@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { edge } from '../shared/circuit/ribbon';
+import { mounts } from './gp-marker';
 import { boardPositions } from './circuit-boards';
 import type { Track } from '../shared/circuit/track';
 import { offset } from './circuit-location';
@@ -79,10 +80,17 @@ export function signage(
   for (let i = 0; i < 3; i++) g.fillText(String(150 - i * 50), 128, 128 * i + 232);
   const plan = boardPositions(track);
   for (const { p: m, side: sign, index: k, h: y } of plan.brakes) {
-    const r = edge(m, sign * 4) + sign * 1.14;
-    box(m, pole, r - sign * 0.68, -0.4, 0.11, 0.11, 2 * (y + 1.3), 0.11);
-    box(m, pole, r, y + 0.03, 0.11, 2.09, 0.085, 0.11);
-    label(offset(m, r - 1, y), offset(m, r + 1, y), 1.03, 0, 128 + 128 * k, 256, 128);
+    for (const { x, post, h, arm } of mounts(track, m, sign, y)) {
+      box(m, pole, post, -0.4, 0.11, arm ? 0.19 : 0.11, 2 * (h + 1.3), arm ? 0.19 : 0.11);
+      if (arm) {
+        for (const dy of [0.06, 0.93])
+          box(m, pole, (post + x) / 2, h + dy, 0.14, Math.abs(post - x) + 0.17, 0.113, 0.141);
+        for (let j = 1; j < 4; j++)
+          box(m, pole, post + ((x - post) * j) / 4, h + 0.49, 0.14, 0.075, 0.87, 0.082);
+      }
+      box(m, pole, x, h + 0.03, 0.11, 2.09, 0.085, 0.11);
+      label(offset(m, x - 1, h), offset(m, x + 1, h), 1.03, 0, 128 + 128 * k, 256, 128);
+    }
   }
   g.font = historic ? 'bold 29px Georgia' : 'bold 29px Arial';
   g.textAlign = 'left';

@@ -2131,6 +2131,60 @@
       "lazy": true
     },
     {
+      "path": "src/renderer/gp-straight.ts",
+      "purpose": "Pit frontage, spectator grouping and fence stations",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/gp-repairs.ts",
+      "purpose": "Local resurfacing seams and tyre pickup between the grid and the Arena",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/gp-grating.ts",
+      "purpose": "Slotted gutter covers in the GP verge",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "assets/source/venues/gp.blend",
+      "purpose": "Starting straight, lattice truss gallery, garage, catch fence and seated spectators",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "assets/source/venues/gp.json",
+      "purpose": "Parts and anchors of the GP stadium",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural data)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/venues/gp.glb",
+      "purpose": "GP precinct and jointed spectator poses",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/venues",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "assets/source/cars/gc8/gc8.blend",
       "purpose": "Original Impulse WR-6 coachwork, driver compartment and independent wheel assemblies",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",

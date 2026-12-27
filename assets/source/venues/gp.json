@@ -1,0 +1,18 @@
+{
+  "axes": "Metres: +X driver right, +Y up, +Z forward. Origins on road centre or foot of prop.",
+  "components": {
+    "Coat0": 156,
+    "Coat1": 108,
+    "Coat2": 156,
+    "Fan0": 292,
+    "Fan1": 304,
+    "Fan2": 332,
+    "Fence": 212,
+    "Pavilion": 220,
+    "Screen": 36,
+    "Shed": 840,
+    "Tower": 728
+  },
+  "course": "gp",
+  "study": "frame"
+}

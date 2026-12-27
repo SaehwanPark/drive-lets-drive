@@ -187,16 +187,28 @@ export class RendererController {
       layout.circuit && hasCut(layout.circuit)
         ? await import('./haruna-kit').then((m) => m.loadBend()).catch(() => undefined)
         : undefined;
+    const venue =
+      layout.circuit?.id === 'gp'
+        ? await import('./gp-straight').then((m) => m.grandPrix()).catch(() => undefined)
+        : undefined;
     let renderer: ActiveRenderer | undefined;
     let built;
     try {
       renderer = await createActiveRenderer(container);
-      built = buildWhiteboxScene(layout, initialPreset, renderer.backendName, coachwork, bend);
+      built = buildWhiteboxScene(
+        layout,
+        initialPreset,
+        renderer.backendName,
+        coachwork,
+        bend,
+        venue,
+      );
     } catch (error) {
       renderer?.dispose();
       throw error;
     } finally {
       bend?.dispose();
+      venue?.dispose();
     }
     const cityOverlays = roadGraph
       ? new CityOverlays(roadGraph, layout, renderer.backendName !== 'WebGL2', built.fog.color)

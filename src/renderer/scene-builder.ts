@@ -5,6 +5,7 @@ import { configureShadow } from './sun-shadow';
 import { groundMap, setts } from './civic-ground';
 import { forecourt } from './plaza';
 import { ChaseClearance } from './chase-clearance';
+import type { Venue } from './venue-kit';
 import type { Bend } from './haruna-kit';
 import { CircuitBatches } from './circuit-batches';
 import { landscape } from './circuit-landscape';
@@ -49,6 +50,7 @@ export function buildWhiteboxScene(
   backendName = 'WebGPU',
   coachwork?: typeof buildCoachwork,
   bend?: Bend,
+  venue?: Venue,
 ): BuiltWhiteboxScene {
   const useNodes = backendName !== 'WebGL2';
   // Flat attributes use the first vertex in WebGPU and the last in WebGL2.
@@ -281,7 +283,7 @@ export function buildWhiteboxScene(
       : undefined;
   const clearance = new ChaseClearance(layout);
   if (track?.closed && track.id !== 'lab')
-    trackSide(track, scene, disposables, batches!, skyline, clearance);
+    trackSide(track, scene, disposables, batches!, skyline, clearance, venue);
   return {
     quayBeam,
     rear,
