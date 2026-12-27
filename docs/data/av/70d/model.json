@@ -1,0 +1,88 @@
+{
+  "car": "evo",
+  "chosen": "hooded",
+  "setup": "standard",
+  "master": "bfa34d520099ea5fecb22bfd2f164844246bf748df97b6282f0c3223ef7cfdb7",
+  "contract": {
+    "id": "evo",
+    "steer": 35,
+    "wheels": [
+      {
+        "label": "FL",
+        "center": [
+          -0.798,
+          -0.1836152318548387,
+          -1.44
+        ],
+        "radius": 0.355,
+        "width": 0.31
+      },
+      {
+        "label": "FR",
+        "center": [
+          0.798,
+          -0.1836152318548387,
+          -1.44
+        ],
+        "radius": 0.355,
+        "width": 0.31
+      },
+      {
+        "label": "RL",
+        "center": [
+          -0.798,
+          -0.1836152318548387,
+          1.5
+        ],
+        "radius": 0.355,
+        "width": 0.31
+      },
+      {
+        "label": "RR",
+        "center": [
+          0.798,
+          -0.1836152318548387,
+          1.5
+        ],
+        "radius": 0.355,
+        "width": 0.31
+      }
+    ],
+    "halfLength": 2.539,
+    "halfWidth": 0.95,
+    "ride": 0.5386152318548387,
+    "height": 1.05,
+    "drop": 0.355,
+    "rim": 0.155,
+    "cameras": {
+      "Eye": [
+        0.092,
+        0.29300000000000004,
+        0.062
+      ],
+      "Hood": [
+        0,
+        0.615,
+        -1.179
+      ],
+      "Chase": [
+        0,
+        1.65,
+        7.322137772259969
+      ]
+    }
+  },
+  "normalized": {
+    "sha256": "ac7ff6f927ddcacd7008995e9ec792385f216ba397794f1ba877d8ba638f9284",
+    "nodes": 585,
+    "vertices": 263624,
+    "triangles": 361000,
+    "images": {}
+  },
+  "packed": {
+    "path": "av/cars/evo.glb",
+    "bytes": 2902596,
+    "sha256": "2d8d2703e190bad7064394fd2162650e117401fdbdbcfef8db6a5a3350744c73"
+  },
+  "preview": "734104d5b27385d6db475368f5852a404b50399aeaf539fd515ca7236e1e00d6"
+}

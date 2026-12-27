@@ -1,0 +1,21 @@
+{
+  "master": "24cca126e33355d253446c494bae3348e1ed7bfa4dfea5e85de8c672e7663307",
+  "pins": [
+    "DragPivot",
+    "DiffuserPivot"
+  ],
+  "positions": [
+    {
+      "opening": 0,
+      "hits": []
+    },
+    {
+      "opening": 0.5,
+      "hits": []
+    },
+    {
+      "opening": 1,
+      "hits": []
+    }
+  ]
+}

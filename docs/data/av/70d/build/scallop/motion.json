@@ -1,0 +1,24 @@
+{
+  "master": "c925e27ee4d2f13c26daf418eec60e083dec70e9e84f2e117380ca9e5cc54b35",
+  "pins": [
+    "DragPivot",
+    "DiffuserPivot"
+  ],
+  "positions": [
+    {
+      "opening": 0,
+      "hits": [
+        "NacelleL / DiffuserEdge",
+        "NacelleR / DiffuserEdge"
+      ]
+    },
+    {
+      "opening": 0.5,
+      "hits": []
+    },
+    {
+      "opening": 1,
+      "hits": []
+    }
+  ]
+}
