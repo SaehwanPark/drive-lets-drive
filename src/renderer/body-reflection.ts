@@ -26,6 +26,7 @@ import {
 import type { WorldLayout } from '../shared/world-layout';
 import type { PoleSnapshot } from '../shared/types';
 import type { CitySky } from './city-sky';
+import type { PlazaLight } from './plaza-light';
 import { fallenPole } from './fallen-pole';
 import { elevation, shopHeight, windowCount, type BlockDesign } from './block-design';
 
@@ -59,7 +60,11 @@ export class BodyReflections {
   private z = Infinity;
   private revision = -1;
 
-  constructor(layout: WorldLayout, blocks: readonly BlockDesign[]) {
+  constructor(
+    layout: WorldLayout,
+    blocks: readonly BlockDesign[],
+    private readonly plaza?: PlazaLight,
+  ) {
     this.spans = layout.street?.spans ?? [];
     this.retail = !!layout.landmarks?.length;
     this.walls = blocks
@@ -222,6 +227,6 @@ export class BodyReflections {
       const steel = vec3(0.022, 0.041, 0.058).mul(this.glow.mul(-0.61).add(1));
       surface = mix(surface, steel, gate.mul(iron).mul(glass ? 0.81 : 0.37));
     }
-    return vec4(surface, output.a);
+    return vec4(this.plaza?.body(surface, glass, film) ?? surface, output.a);
   }
 }

@@ -37,6 +37,7 @@ export interface BuiltWhiteboxScene {
   readonly batches: CircuitBatches | undefined;
   readonly forest: ReturnType<typeof landscape> | undefined;
   readonly scene: THREE.Scene;
+  readonly ground: THREE.Material;
   readonly hemiLight: THREE.HemisphereLight;
   readonly sunLight: THREE.DirectionalLight;
   readonly fog: THREE.Fog;
@@ -323,6 +324,7 @@ export function buildWhiteboxScene(
     forest,
     batches,
     scene,
+    ground: floorMat,
     hemiLight,
     sunLight,
     fog,

@@ -1,3 +1,5 @@
+import { northPlaza } from './north-plaza';
+import { PlazaLight } from './plaza-light';
 import type { Market } from './market';
 import { StreetRange } from './street-range';
 import { TIME_STAGE_META } from '../shared/time-cycle';
@@ -86,12 +88,17 @@ export class CityOverlays {
     useNodes = true,
     horizon = new THREE.Color(0xdbeafe),
     market?: Market,
+    ground?: THREE.Material,
   ) {
     if (layout?.street)
       this.passenger = new WaitingPassenger(this.group, waitingPlaces(graph, layout), market?.bag);
     const blocks = designBlocks(graph);
-    if (layout?.street && useNodes) this.reflections = new BodyReflections(layout, blocks);
     this.facades = buildFacades(blocks, useNodes, !!layout?.landmarks?.length);
+    const { night } = this.facades;
+    const site = layout?.landmarks?.length && night ? northPlaza(graph, blocks) : undefined;
+    const plaza = site && night ? new PlazaLight(site, night) : undefined;
+    if (layout?.street && useNodes) this.reflections = new BodyReflections(layout, blocks, plaza);
+    if (ground) plaza?.shade(ground);
     this.group.add(this.facades.walls);
     this.disposables.push(this.facades);
     this.range = new StreetRange(useNodes);
@@ -112,7 +119,6 @@ export class CityOverlays {
       const wGeom = bounded
         ? riverPlane(river, surface.cells)
         : new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI * 0.5);
-      const night = this.facades.night;
       const banks =
         layout.waterZones.length === 1 && river.yawRad === 0 && layout.landmarks?.length;
       if (banks && night)
@@ -180,20 +186,19 @@ export class CityOverlays {
       layout,
       !!layout?.landmarks?.length && useNodes,
       this.range,
+      plaza,
     );
 
     // 0b. Iconic Landmarks
     if (layout?.landmarks && layout.landmarks.length > 0) {
-      this.builtLandmarks = buildLandmarks(layout.landmarks, this.facades.night);
+      this.builtLandmarks = buildLandmarks(layout.landmarks, night);
       this.group.add(this.builtLandmarks.group);
     } else {
       this.builtLandmarks = null;
     }
 
     if (layout?.landmarks?.length) {
-      this.nearby.push(
-        buildShopfronts(blocks, this.group, this.disposables, this.facades.night, this.range),
-      );
+      this.nearby.push(buildShopfronts(blocks, this.group, this.disposables, night, this.range));
       if (market)
         this.sconce = market.install(blocks, this.group, this.range, this.nearby, this.disposables);
       this.streetLights = buildStreetscape(
@@ -215,6 +220,7 @@ export class CityOverlays {
         useNodes && layout?.landmarks?.length
           ? shopApron(graph.buildings, sidewalkGeom, this.disposables)
           : new THREE.MeshStandardMaterial({ color: 0x9f9c97, roughness: 0.92 });
+      plaza?.shade(sidewalkMat);
       const sidewalkMesh = new THREE.InstancedMesh(sidewalkGeom, sidewalkMat, blockCount);
       sidewalkMesh.receiveShadow = true;
 

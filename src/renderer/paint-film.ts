@@ -112,4 +112,5 @@ export function addPaint(
   mesh.receiveShadow = !reflective;
   group.add(mesh);
   resources.push(geometry, material);
+  return material;
 }
