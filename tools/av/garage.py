@@ -1,17 +1,18 @@
 """Build or reopen an individual Blender master, with no startup files."""
 
 import json
-from pathlib import Path
+import sys
 from importlib import import_module
 from math import dist
-import sys
+from pathlib import Path
+
 import bpy
 
 base = Path(__file__).resolve().parent
 sys.path.insert(0, str(base))
-from kit import begin, mount, save, material
+from export import point, require
+from kit import begin, material, mount, save
 from rig import palette
-from export import require, point
 
 
 def build(folder, spec, variant):
@@ -44,6 +45,12 @@ def build(folder, spec, variant):
 def emit(source, output, spec):
   name = spec['id']
   bpy.ops.wm.open_mainfile(filepath=str(source / (name + '.blend')), load_ui=False, use_scripts=False)
+  # Keep the archived master intact. Only the Civic's arched dash needs
+  # this fit, before the usual mesh, transform and camera checks.
+  if name == 'ff_compact' and 'Arc' in bpy.data.objects:
+    from ff_compact.dashboard import finish_dashboard
+
+    finish_dashboard()
   bpy.context.view_layer.update()
   objects = bpy.data.objects
   require(bpy.context.scene.unit_settings.scale_length == 1, 'unit')
