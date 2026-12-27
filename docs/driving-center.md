@@ -5,6 +5,10 @@
 | [![신규 운전자 첫 화면](images/driving-center/first.png)](images/driving-center/first.png) | [![도로주행 합격과 영업 면허 발급](images/driving-center/issued.png)](images/driving-center/issued.png) |
 | [![기능 시험 25km/h 슬라럼](images/driving-center/slalom.png)](images/driving-center/slalom.png) | [![WebGL2 영어 첫 정산](images/driving-center/settled.png)](images/driving-center/settled.png) |
 
+## 자유 주행에서 제동 중 일시정지 (1.116.5)
+
+전진 중 S나 ↓로 제동하다 P로 일시정지해도, 같은 키를 누른 채 **계속**을 선택하면 [첫 주행 틱부터 감속이 이어진다](av-audit-1164.md#result). 메뉴에서 키를 놓거나 다른 창으로 옮기거나 재시작하면 다시 눌러야 한다. 메뉴에서 처음 누른 키도 주행으로 넘어가지 않는다. 멈춘 뒤 후진하려면 제동 키를 놓았다 다시 누른다.
+
 ## 코너 재가속과 마우스 복귀 (1.20.0)
 
 [자유 연습](https://saehwanpark.github.io/drive-lets-drive/?center=practice)에서 마우스를 좌우로 움직여 조향한다. 좌우 움직임을 멈추면 핸들이 중립으로 돌아온다. 반대 방향으로 살짝 움직이면 더 빨리 풀린다. 가운데를 지나 계속 움직이면 반대쪽으로 꺾인다. 위아래 움직임은 복귀를 늦추지 않는다.
