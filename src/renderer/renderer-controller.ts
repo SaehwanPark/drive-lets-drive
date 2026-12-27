@@ -2,6 +2,7 @@ import { carId } from '../shared/fleet';
 import { MediaSlot, modelFor } from '../shared/vehicle-media';
 import type { VehicleParts } from './vehicle-parts';
 import { OpponentWheels } from './opponent-wheels';
+import { hasCut } from '../shared/haruna-section';
 import { OpponentShadows } from './opponent-shadows';
 import { type CircuitOpponent, createOpponent, type RivalView } from './circuit-opponent';
 import { SunShadow } from './sun-shadow';
@@ -178,8 +179,21 @@ export class RendererController {
     const coachwork = initialPreset.track?.model
       ? (await import('./track-body')).trackBody
       : undefined;
-    const renderer = await createActiveRenderer(container);
-    const built = buildWhiteboxScene(layout, initialPreset, renderer.backendName, coachwork);
+    const bend =
+      layout.circuit && hasCut(layout.circuit)
+        ? await import('./haruna-kit').then((m) => m.loadBend()).catch(() => undefined)
+        : undefined;
+    let renderer: ActiveRenderer | undefined;
+    let built;
+    try {
+      renderer = await createActiveRenderer(container);
+      built = buildWhiteboxScene(layout, initialPreset, renderer.backendName, coachwork, bend);
+    } catch (error) {
+      renderer?.dispose();
+      throw error;
+    } finally {
+      bend?.dispose();
+    }
     const cityOverlays = roadGraph
       ? new CityOverlays(roadGraph, layout, renderer.backendName !== 'WebGL2', built.fog.color)
       : null;

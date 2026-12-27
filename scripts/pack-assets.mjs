@@ -80,6 +80,7 @@ if (!check) {
             '-kn',
             '-km',
             '-ke',
+            ...(asset.path.startsWith('public/av/haruna/') ? ['-kv'] : []),
             '-noq',
           ],
           {

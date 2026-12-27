@@ -1985,6 +1985,87 @@
       "license": "MIT (first-party procedural art)",
       "modified": true,
       "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-mesh.ts",
+      "purpose": "Rolled enamel, weathered rock and stamped rail fasteners",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-spur.ts",
+      "purpose": "Larch ridges and distant lodge lights",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-bank.ts",
+      "purpose": "Terraced slopes, planted roots and canopy groups along the eastern bend",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-hills.ts",
+      "purpose": "Mountain saddle, roadside thickets and slope transitions",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-meadow.ts",
+      "purpose": "Bracken, scree and grass at the forest edge",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-cut.ts",
+      "purpose": "Ravine, stone walls, ditches and roadside safety features in the Haruna bend",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "assets/source/haruna/bend.blend",
+      "purpose": "Stonework, drainage, retroreflectors, guardrail and trees at the Haruna bend",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "assets/source/haruna/modules.json",
+      "purpose": "Component names and face counts for the Haruna roadside",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural data)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/haruna/bend.glb",
+      "purpose": "Ten fitted roadside components for the forest and valley bend",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/haruna",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
     }
   ]
 }

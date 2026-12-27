@@ -1,0 +1,17 @@
+{
+  "design": "masonry",
+  "modules": {
+    "Crown0": 1728,
+    "Crown1": 1728,
+    "Cut0": 2064,
+    "Cut1": 2272,
+    "Drain": 166,
+    "Frame": 734,
+    "Rail": 172,
+    "Reflector": 336,
+    "Trunk0": 1284,
+    "Trunk1": 1284
+  },
+  "seed": 71,
+  "triangles": 11768
+}

@@ -10,6 +10,7 @@ import {
   uniform,
   vec3,
 } from 'three/tsl';
+import { cutMirror } from '../shared/haruna-section';
 import { valleyBuildings } from './haruna-valley';
 import type { relief } from './circuit-relief';
 import type { Station, Track } from '../shared/circuit/track';
@@ -66,26 +67,28 @@ function bendBoard(metal: MeshBatch, film: MeshBatch, p: Station, side: number, 
     );
 }
 
-function mirror(metal: MeshBatch, glass: MeshBatch, p: Station, side: number) {
+function mirror(metal: MeshBatch, glass: MeshBatch, p: Station, side: number, frame = false) {
   const r = edge(p, side * 4) + side * 0.62;
   const angle = Math.atan2(-p.rx * side, -p.rz * side);
-  metal.box(0xed5919, [0.095, 3.62, 0.095], offset(p, r, 1.43));
-  for (const h of [1.38, 1.76, 2.14]) metal.box(0xf7e6c7, [0.109, 0.162, 0.109], offset(p, r, h));
   const pos = offset(p, r - side * 0.11, 3.02);
-  metal.add(
-    new THREE.CylinderGeometry(0.582, 0.576, 0.187, 24)
-      .rotateX(Math.PI / 2)
-      .rotateY(angle)
-      .translate(...pos),
-    0xee5815,
-  );
-  metal.add(
-    new THREE.TorusGeometry(0.516, 0.031, 6, 24)
-      .translate(0, 0, 0.101)
-      .rotateY(angle)
-      .translate(...pos),
-    0x292e32,
-  );
+  if (!frame) {
+    metal.box(0xed5919, [0.095, 3.62, 0.095], offset(p, r, 1.43));
+    for (const h of [1.38, 1.76, 2.14]) metal.box(0xf7e6c7, [0.109, 0.162, 0.109], offset(p, r, h));
+    metal.add(
+      new THREE.CylinderGeometry(0.582, 0.576, 0.187, 24)
+        .rotateX(Math.PI / 2)
+        .rotateY(angle)
+        .translate(...pos),
+      0xee5815,
+    );
+    metal.add(
+      new THREE.TorusGeometry(0.516, 0.031, 6, 24)
+        .translate(0, 0, 0.101)
+        .rotateY(angle)
+        .translate(...pos),
+      0x292e32,
+    );
+  }
   const cap = new THREE.SphereGeometry(0.82, 24, 7, 0, Math.PI * 2, 0, 0.67);
   glass.add(
     cap
@@ -135,7 +138,7 @@ function routeNumber(metal: MeshBatch, film: MeshBatch, p: Station, side: number
   }
 }
 
-export function roadsideGeometry(track: Track, field: ReturnType<typeof relief>) {
+export function roadsideGeometry(track: Track, field: ReturnType<typeof relief>, bend = false) {
   const metal = new MeshBatch(),
     film = new MeshBatch(),
     glass = new MeshBatch();
@@ -162,7 +165,7 @@ export function roadsideGeometry(track: Track, field: ReturnType<typeof relief>)
     if (i % 350 === 203) routeNumber(metal, film, p, 1);
   }
   for (const { index, side } of sites) {
-    mirror(metal, glass, track.points[index]!, side);
+    mirror(metal, glass, track.points[index]!, side, bend && index === cutMirror);
     for (const offset of [-7, -4, 4, 7])
       bendBoard(metal, film, track.points[index + offset]!, side, Math.sign(offset));
   }
@@ -185,8 +188,9 @@ export function harunaRoadside(
   scene: THREE.Scene,
   batches: CircuitBatches,
   resources: Disposable[],
+  bend?: (light: number) => void,
 ) {
-  const { metal, film, glass, windows } = roadsideGeometry(track, field);
+  const { metal, film, glass, windows } = roadsideGeometry(track, field, !!bend);
   function add(name: string, geo: THREE.BufferGeometry, mat: THREE.Material) {
     batches.add(geo);
     const mesh = new THREE.Mesh(geo, mat);
@@ -233,6 +237,7 @@ export function harunaRoadside(
     other?: Readonly<{ x: number; y: number; z: number }>,
   ) => {
     night.value = light;
+    bend?.(light);
     rooms.color.setScalar(0.08 + light * 0.85);
     player.value.copy(position);
     if (other) rival.value.copy(other);
