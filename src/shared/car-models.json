@@ -4,6 +4,11 @@
     "bytes": 2556808,
     "sha256": "b544bfc4ab749745f57fee1cfeaa5d1dfb4f7f4281d3c1a16a60c3b60487c565"
   },
+  "evo": {
+    "path": "av/cars/evo.glb",
+    "bytes": 2902596,
+    "sha256": "2d8d2703e190bad7064394fd2162650e117401fdbdbcfef8db6a5a3350744c73"
+  },
   "evo6": {
     "path": "av/cars/evo6.glb",
     "bytes": 3757000,

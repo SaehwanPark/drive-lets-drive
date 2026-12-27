@@ -128,6 +128,9 @@ def save(root, src, car, winner):
   report = normalized.report
   if car=='idr':
     record_electric(root,src,normalized,Model,read,take)
+  if car=='evo':
+    from standard import transfer
+    transfer(root,src,normalized,Model,read)
   if car in ('one','evo'):
     for part in ('angles.json','open.jpg','closed.jpg'):
       take('wing/'+part)
@@ -201,11 +204,15 @@ def check(root):
   master = Path('assets/source/cars') / car
   assert sha(master / (car + '.blend')) == meta['master'] and contract == read(master / 'contract.json')
   standard=meta.get('setup')=='standard'
-  kind='shots.json.gz' if car=='idr' else 'fit.json'
+  kind='shots.json.gz' if car in ('idr','evo') else 'fit.json'
   best = list(root.glob('*/' + meta['chosen'] + '/'+kind))
   assert len(best)==1
   if car=='idr':
     fit=check_electric(root,meta,read)
+  elif car=='evo':
+    fit=read(root/'fascia2/fillet/fit.json')
+    ref=read(root/'hull.json')
+    assert ref['checked']==fit['source'] and ref['normalized']==meta['normalized']['sha256']
   else:
     fit=read(best[0].parent/'fit.json')
     assert fit['source']==meta['master']
