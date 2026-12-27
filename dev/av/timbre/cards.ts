@@ -25,7 +25,7 @@ try {
             input[s].case === k &&
             s.startsWith(channel === 'control' ? 'control/' : k >= 10 ? 'close/' : 'sound/'),
         )!;
-        return report[key].metrics.pair as number | undefined;
+        return report[key].metrics[id === 'evo6' ? 'rotation' : 'pair'] as number | undefined;
       });
       const a = counts[id + '-sound'],
         b = counts[id + '-close'];

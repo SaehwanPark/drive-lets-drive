@@ -4,6 +4,15 @@ import type { MountainSpec } from '../../shared/types';
 // Listener offsets and emitters in metres, relative to the axle midpoint.
 // Z is positive rearward. Match each authored cabin and hood camera.
 const layouts = {
+  evo6: {
+    block: -1.15,
+    end: 2.14,
+    side: -0.589,
+    eye: 0.348,
+    cockpit: 0.178,
+    hood: -0.815,
+    chase: 6.823498166495261,
+  },
   gc8: {
     block: -1.26,
     end: 2.17,

@@ -8,6 +8,13 @@ import { Delay } from './delay';
 import { Case } from './case';
 import { Boxer } from '../../../src/audio/motor/boxer';
 import { Pipes } from './pipes';
+import { Chambers } from './chambers';
+import { TwinScroll } from '../../../src/audio/motor/twin-scroll';
+import { Rigid, Elastic } from './pressure';
+import { Leaf } from './leaf';
+import { Gates } from '../../../src/audio/motor/gates';
+import { Fins } from './fins';
+import { Sweep } from './sweep';
 import { Series } from './series';
 
 export interface Voice {
@@ -17,13 +24,17 @@ export interface Voice {
 }
 type Model = new (rate: number) => Voice;
 const sessions: Record<string, Record<string, Model>> = {
+  liner: { elastic: Elastic, vent: TwinScroll },
+  throat: { leaf: Leaf, cavity: Rigid },
+  valves: { gates: Gates, fins: Fins },
+  scroll: { chambers: Chambers, sweep: Sweep },
   paths: { delay: Delay, ports: Ports },
   mounts: { case: Case, runner: Boxer },
   plans: { pipes: Pipes, series: Series },
 };
 const [root, stage] = process.argv.slice(2);
 const id = process.env.DRIVE_AUDIO_CAR;
-assert(root && stage && id === 'gc8' && sessions[stage]);
+assert(root && stage && (id === 'gc8' || id === 'evo6') && sessions[stage]);
 const { trace }: { trace: number[][] } = JSON.parse(
   readFileSync(join(root, 'base', id + '.json'), 'utf8'),
 );
