@@ -2,7 +2,7 @@ import { grandstand, seating } from './grandstand';
 import type { Track } from '../shared/circuit/track';
 import { clamp, clamp01, yawFromQuat } from '../shared/math';
 import type { NpcRenderBuffer } from '../shared/phase2-types';
-import { isSkidding } from '../shared/tire-feedback';
+import { skidPressure } from '../shared/skid-contact';
 import type { VehicleSnapshot } from '../shared/types';
 import { loop, scrubIntensity, skidIntensity } from './drive-sound';
 
@@ -107,15 +107,16 @@ export class CircuitEffects {
     this.listen?.(v, now, back);
     if (this.tyre) {
       const grip = v.maxGripUtilization;
-      const skid = isSkidding(v.tireCue);
-      const amount = skid
-        ? 0.35 * skidIntensity(Math.max(1.06, grip))
-        : v.tireCue === 'scrub'
+      const pressure = skidPressure(v);
+      const lock = v.tireCue === 'lock';
+      const amount =
+        v.tireCue === 'scrub'
           ? 0.135 * scrubIntensity(grip)
-          : 0;
-      this.tyre.level.setTargetAtTime(v.groundedWheels ? amount : 0, now, 0.026);
+          : (lock ? 0.19 : 0.35) * Math.sqrt(pressure) * skidIntensity(Math.max(1.06, grip));
+      this.tyre.level.setTargetAtTime(v.groundedWheels ? amount : 0, now, lock ? 0.012 : 0.026);
+      const pitch = lock ? -0.08 : v.tireCue === 'slide' ? 0.25 * pressure : 0.14 * pressure;
       this.tyre.rate.setTargetAtTime(
-        clamp(0.59 + v.speedMs * 0.0048 + (skid ? 0.14 : 0), 0.63, 1.18),
+        clamp(0.59 + v.speedMs * 0.0048 + pitch, 0.63, 1.18),
         now,
         0.046,
       );

@@ -7,7 +7,7 @@ import { Installation } from './motor/installation';
 import { hasInstallation } from './motor/anchors';
 import type { DriveView } from '../shared/drive-view';
 import type { Legend } from '../shared/circuit/legends';
-import { isSkidding } from '../shared/tire-feedback';
+import { skidPressure } from '../shared/skid-contact';
 import { clamp, clamp01 } from '../shared/math';
 import { SURFACES } from '../shared/surfaces';
 import { firingHz, streetEngines } from '../shared/street-engines';
@@ -93,6 +93,7 @@ export class DriveSound {
   readonly contact;
   private readonly scrub;
   private readonly skid;
+  private readonly drag;
   private readonly joints?: SlabJoints;
   private readonly rumble;
   private readonly pan;
@@ -142,6 +143,7 @@ export class DriveSound {
     this.contact = new ContactSound(ctx, tyre, road);
     this.scrub = roadBand(ctx, tyre, this.contact.tyres, 1.2);
     this.skid = roadBand(ctx, tyre, this.contact.tyres, 11.6);
+    this.drag = roadBand(ctx, tyre, this.contact.tyres, 1.75);
     this.pan = ctx.createStereoPanner();
     this.pan.connect(road);
     this.rumble = roadBand(ctx, rolling, this.pan, 1.31);
@@ -153,6 +155,7 @@ export class DriveSound {
     this.rumble.level.setTargetAtTime(0, now, 0.005);
     this.scrub.level.setTargetAtTime(0, now, 0.005);
     this.skid.level.setTargetAtTime(0, now, 0.005);
+    this.drag.level.setTargetAtTime(0, now, 0.005);
   }
   update(
     v: Readonly<VehicleSnapshot>,
@@ -201,16 +204,21 @@ export class DriveSound {
       now,
       0.027,
     );
+    // A stopped contact patch rasps over the road. On brake release let
+    // that broad band die quickly, even if the car is still sliding.
+    const pressure = skidPressure(v);
+    const lock = v.tireCue === 'lock';
+    const level = (sampledTyre ? 0.54 : 0.88) * speed * skidIntensity(Math.max(1.05, grip));
+    const amount = level * Math.sqrt(pressure);
+    const dragHz = (480 + Math.min(360, v.speedMs * 8) + 175 * pressure) * surface.skidPitchScale;
+    this.drag.frequency.setTargetAtTime(dragHz, now, 0.012);
+    this.drag.level.setTargetAtTime(lock ? 0.55 * amount : 0, now, 0.009);
+
     const squeal =
       (1220 + Math.min(530, v.speedMs * 14) + Math.sin(now * 39) * 42) * surface.skidPitchScale;
-    this.skid.frequency.setTargetAtTime(clamp(squeal, 600, 2900), now, 0.025);
-    this.skid.level.setTargetAtTime(
-      isSkidding(v.tireCue)
-        ? (sampledTyre ? 0.54 : 0.88) * speed * skidIntensity(Math.max(1.05, grip))
-        : 0,
-      now,
-      0.021,
-    );
+    const lift = v.tireCue === 'slide' ? 0.8 + pressure * 0.45 : 1;
+    this.skid.frequency.setTargetAtTime(clamp(squeal * lift, 600, 2900), now, 0.025);
+    this.skid.level.setTargetAtTime(lock ? 0 : amount, now, 0.021);
     const rumble = surface.rumbleGain * clamp01(v.speedMs / 18) * speed;
     // Bias the existing road voice towards the wheels actually touching the verge.
     const tag = v.dominantSurface;
