@@ -1,0 +1,74 @@
+[
+  {
+    "refs": [
+      0,
+      3
+    ],
+    "xy": [
+      1,
+      0
+    ],
+    "yx": [
+      0,
+      1
+    ],
+    "hashes": [
+      "84279b34725a102c021f8293d4591d27ce850ccf77770d0a0f7197100fa1a425",
+      "adb1ea53d43741f6f16890ad8a9466861ee36f71d2dd320abc7e598926ed7c8a"
+    ]
+  },
+  {
+    "refs": [
+      1,
+      5
+    ],
+    "xy": [
+      0,
+      1
+    ],
+    "yx": [
+      1,
+      0
+    ],
+    "hashes": [
+      "e0a31c05c775897eeebbc070a3d13dec1d23baaef4b0be98fb6f441cd7772d76",
+      "b9e2eae1a720bc0689755c003e4074e24fefc4f4f6cec46f302129a2185869ad"
+    ]
+  },
+  {
+    "refs": [
+      0,
+      2
+    ],
+    "xy": [
+      1,
+      0
+    ],
+    "yx": [
+      0,
+      1
+    ],
+    "hashes": [
+      "e7e0bcb03f0ee12cc6b8add4f693ce339999c005a7e6744313b54c59ca58bd46",
+      "56a0035095a5d32bfaee63935cb04488307c7dcc1b78eb4b811dbfd70f35a955"
+    ]
+  },
+  {
+    "refs": [
+      1,
+      6
+    ],
+    "xy": [
+      0,
+      1
+    ],
+    "yx": [
+      1,
+      0
+    ],
+    "hashes": [
+      "59017bb8bca269726a1a043b8e0cc8e5d0f49645b77e64d8a17c6faa122b828c",
+      "47646d12a53155d3cb1c5f440341e3b6652feb093bc003643fc79d1eeec77aeb"
+    ]
+  }
+]
