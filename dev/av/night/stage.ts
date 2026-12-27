@@ -11,7 +11,10 @@ import '../../../src/hud/mountain.css';
 import '../../../src/hud/contest.css';
 import '../../../src/hud/circuit.css';
 
-export const choices = { attention, load };
+import { rim } from './rim';
+import { lens } from './lens';
+
+export const choices = { attention, load, rim, lens };
 export type Plan = keyof typeof choices | 'base';
 export const sites = [
   1909, 1926, 1942, 1956, 1966, 1974, 1978, 1981, 1985, 1990, 1999, 2010, 2021, 2040,
