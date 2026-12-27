@@ -8,7 +8,7 @@
 
 ## Phase 63~77 · 이름 없이 알아보는 차와 주행 세계
 
-**38개 슬라이스 완료** · [1.114.2 로컬 후보](av-candidate.md) · [독립 비교감사](av-candidate-audit.md) · [감사 후속 결과](av-audit-fixes.md) · [1.115.2 비교감사](av-audit-1152.md) · [주행 기록실](data/av/76b/index.html) · [1.84.1 감사](vehicle-av-audit.md) · [공통 Pass Gate](av-direction.md#criteria) · [차량과 Blender](av-production.md) · [38개 세부 계획](av-slices.md) · [판정 장부](av-results.md)
+**38개 슬라이스 완료** · [1.114.2 로컬 후보](av-candidate.md) · [독립 비교감사](av-candidate-audit.md) · [감사 후속 결과](av-audit-fixes.md) · [1.115.2 비교감사](av-audit-1152.md) · [1.116.0 타이어 피드백](av-audit-1152.md#result) · [주행 기록실](data/av/76b/index.html) · [1.84.1 감사](vehicle-av-audit.md) · [공통 Pass Gate](av-direction.md#criteria) · [차량과 Blender](av-production.md) · [38개 세부 계획](av-slices.md) · [판정 장부](av-results.md)
 
 포르자 호라이즌 6 구매층이 동급 이상으로 느낄 시청각 품질을 최우선으로 둔다. 62A를 기준으로 아래 순서대로 진행한다. 매 설계·구현·수정에서 서로 다른 가정의 두 안을 독립 제작해 비교하고, 우마무스메와 실제 화면을 대조해 우위를 확보한다. 사람에게 입력이나 결정을 요구하거나 기다리지 않는다. [현행 Pass Gate](av-direction.md#checks)는 Phase 77까지 동일하다. 표준 환경에서 변경한 기능의 정상 동작·복구와 시각·음향 품질만 판정한다. 메모리·FPS·p95 프레임 시간·드로콜 등 성능 수치와 예산은 통과·보류·되돌림의 근거에서 제외한다. 실제 문제가 생긴 조건만 별도 수정한다. 통과 기록은 [판정 장부](av-results.md)와 각 이슈에서 확인한다.
 

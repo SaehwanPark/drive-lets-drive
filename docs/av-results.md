@@ -6,6 +6,8 @@
 
 [1차 비교감사 후속 판정](av-audit-fixes.md)에서 [1.115.0 첫 승차](av-audit-fixes.md#boarding), [1.115.1 Civic 운전석](av-audit-fixes.md#civic), [1.115.2 시청 앞 거리의 빛](av-audit-fixes.md#light)이 모두 통과했다. 각 항목에 비교안과 대표 원본 해시를 기록했다.
 
+[2차 비교감사 후속 #332](av-audit-1152.md#result)는 1.116.0에서 통과했다. 자유 연습 한 코너에서 잠김과 횡미끄러짐의 자국·마찰음과 접지 회복을 비교했다.
+
 [62A 기준](drive-candidate.md)과 각 슬라이스의 검증 결과를 구분한다. 완성 전 검토는 AI가 담당한다.
 
 ## 70B부터 적용하는 판정 변경
