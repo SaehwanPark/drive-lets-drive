@@ -212,9 +212,24 @@ export class RendererController {
       bend?.dispose();
       venue?.dispose();
     }
-    const cityOverlays = roadGraph
-      ? new CityOverlays(roadGraph, layout, renderer.backendName !== 'WebGL2', built.fog.color)
-      : null;
+    const market =
+      roadGraph && layout.landmarks?.length
+        ? await import('./market').then((m) => m.marketRow()).catch(() => undefined)
+        : undefined;
+    let cityOverlays: CityOverlays | null;
+    try {
+      cityOverlays = roadGraph
+        ? new CityOverlays(
+            roadGraph,
+            layout,
+            renderer.backendName !== 'WebGL2',
+            built.fog.color,
+            market,
+          )
+        : null;
+    } finally {
+      market?.dispose();
+    }
     return new RendererController(
       container,
       renderer,

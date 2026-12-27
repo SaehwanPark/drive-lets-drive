@@ -2131,6 +2131,42 @@
       "lazy": true
     },
     {
+      "path": "src/renderer/market.ts",
+      "purpose": "Street-specific alignment of new shop signs, landings and entrance lights.",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "assets/source/venues/market.blend",
+      "purpose": "Original cast iron landings, flower boxes, pendant signs, storefront lights and travel bag fittings for Philadelphia.",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "assets/source/venues/market.json",
+      "purpose": "Street kit axes, named parts and source triangle counts for Philadelphia.",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural data)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/venues/market.glb",
+      "purpose": "Packed original storefront, escape stair, ironwork, pendant and bag hardware.",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/venues",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "src/renderer/karussell.ts",
       "purpose": "Original scored concrete, aggregate flecks, spalls and patch marks across the bank.",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",

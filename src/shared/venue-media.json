@@ -8,5 +8,10 @@
     "path": "av/venues/ring.glb",
     "bytes": 243524,
     "sha256": "25e5ef83e14cd50e59fb755ea1eb1ec2a8ed85a7e0f19584433d3612f6a3c1f5"
+  },
+  "market": {
+    "path": "av/venues/market.glb",
+    "bytes": 130800,
+    "sha256": "9539bd3339cfb351b0d9b89b88cbe8352249f83647399446dd44ecc13beae8ad"
   }
 }

@@ -225,6 +225,7 @@ export class WaitingPassenger {
       transparent: true,
     }),
   );
+  private readonly satchel?: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
   private readonly reduce =
     typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   private current: WaitingPlace | undefined;
@@ -232,6 +233,7 @@ export class WaitingPassenger {
   constructor(
     group: THREE.Group,
     private readonly places: WaitingPlace[],
+    fittings?: THREE.BufferGeometry,
   ) {
     const mesh = this.figure;
     mesh.name = 'Waiting passenger';
@@ -240,6 +242,18 @@ export class WaitingPassenger {
     mesh.visible = false;
     mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.88, 0), 1.15);
     this.feet.position.y = 0.006;
+    if (fittings) {
+      this.satchel = new THREE.Mesh(
+        fittings.clone(),
+        new THREE.MeshStandardMaterial({
+          vertexColors: true,
+          transparent: true,
+          roughness: 0.51,
+          metalness: 0.22,
+        }),
+      );
+      mesh.add(this.satchel);
+    }
     mesh.add(this.feet);
     group.add(mesh);
   }
@@ -279,6 +293,7 @@ export class WaitingPassenger {
     if (fade <= 0) return;
     mesh.visible = true;
     mesh.material.opacity = fade;
+    if (this.satchel) this.satchel.material.opacity = fade;
     mesh.material.emissive.setRGB(0.02 * night, 0.011 * night, 0.004 * night);
     this.feet.material.opacity = 0.46 * fade;
     const { anchor } = place;
@@ -300,6 +315,8 @@ export class WaitingPassenger {
     this.palm.rotation.z = 0.12 + near * 0.155 * Math.sin(phase - 0.65);
   }
   dispose() {
+    this.satchel?.geometry.dispose();
+    this.satchel?.material.dispose();
     this.figure.skeleton.dispose();
     this.figure.geometry.dispose();
     this.figure.material.dispose();

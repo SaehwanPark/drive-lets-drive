@@ -1,3 +1,4 @@
+import type { Market } from './market';
 import { StreetRange } from './street-range';
 import { TIME_STAGE_META } from '../shared/time-cycle';
 import { riverPlane } from './quay';
@@ -61,6 +62,7 @@ export class CityOverlays {
   private readonly troubleBeaconMesh: THREE.InstancedMesh;
 
   private readonly passenger?: WaitingPassenger;
+  private readonly sconce?: (night: number) => void;
   private readonly curb = new CurbMarker(this.group);
   private readonly facades: ReturnType<typeof buildFacades>;
   private readonly builtLandmarks: BuiltLandmarks | null;
@@ -82,9 +84,10 @@ export class CityOverlays {
     layout?: WorldLayout,
     useNodes = true,
     horizon = new THREE.Color(0xdbeafe),
+    market?: Market,
   ) {
     if (layout?.street)
-      this.passenger = new WaitingPassenger(this.group, waitingPlaces(graph, layout));
+      this.passenger = new WaitingPassenger(this.group, waitingPlaces(graph, layout), market?.bag);
     const blocks = designBlocks(graph);
     if (layout?.street && useNodes) this.reflections = new BodyReflections(layout, blocks);
     this.facades = buildFacades(blocks, useNodes, !!layout?.landmarks?.length);
@@ -190,6 +193,7 @@ export class CityOverlays {
       this.nearby.push(
         buildShopfronts(blocks, this.group, this.disposables, this.facades.night, this.range),
       );
+      this.sconce = market?.install(blocks, this.group, this.range, this.nearby, this.disposables);
       this.streetLights = buildStreetscape(
         graph,
         layout,
@@ -309,6 +313,7 @@ export class CityOverlays {
     if (this.waves) this.waves.offset.y = simTimeSec * 0.012;
     const blinkOn = Math.floor(simTimeSec * 4.8) % 2 === 0;
     this.streetLights?.update(nightGlowFactor, poles);
+    this.sconce?.(nightGlowFactor);
     this.facades.update(nightGlowFactor, sky);
     this.builtLandmarks?.update(nightGlowFactor, clockHour);
 
