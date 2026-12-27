@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.107.0] - 2026-12-27
+
+- Give kerbs, cobbles, braking and guardrail scrapes distinct sounds, with a steel impact response and grandstand crowds that recede under driving cues.
+
 ## [1.106.0] - 2026-12-27
 
 - Let the sky roll over painted panels, carry window light into the cabin and ground the tyres on worn city and mountain roads.
