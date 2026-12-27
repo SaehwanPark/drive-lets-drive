@@ -1,0 +1,78 @@
+[
+  {
+    "case": 3,
+    "pair": [
+      "fr_coupe",
+      "r32"
+    ],
+    "hashes": [
+      "7a3213c3ae8f767450d0ca572caa8fff3d7ebcb2a1d543eecaedba796860d919",
+      "746d7fd253765a1e359bb7836f4f4799c9a0430678373cca9ef15c1605310f54"
+    ],
+    "xy": [
+      0,
+      1
+    ],
+    "yx": [
+      1,
+      0
+    ]
+  },
+  {
+    "case": 3,
+    "pair": [
+      "fr_coupe",
+      "nsx"
+    ],
+    "hashes": [
+      "7a3213c3ae8f767450d0ca572caa8fff3d7ebcb2a1d543eecaedba796860d919",
+      "4b76cbd1f2dc5ddfd2febc593d0d690b8256431776acd476329320cd0ced4fd9"
+    ],
+    "xy": [
+      1,
+      0
+    ],
+    "yx": [
+      0,
+      1
+    ]
+  },
+  {
+    "case": 3,
+    "pair": [
+      "fr_grand",
+      "r32"
+    ],
+    "hashes": [
+      "a5c82984d017c8d5a730398204b10b96aa546a50208c8d7081284ba65e2d069c",
+      "746d7fd253765a1e359bb7836f4f4799c9a0430678373cca9ef15c1605310f54"
+    ],
+    "xy": [
+      1,
+      0
+    ],
+    "yx": [
+      0,
+      1
+    ]
+  },
+  {
+    "case": 3,
+    "pair": [
+      "fr_grand",
+      "nsx"
+    ],
+    "hashes": [
+      "a5c82984d017c8d5a730398204b10b96aa546a50208c8d7081284ba65e2d069c",
+      "4b76cbd1f2dc5ddfd2febc593d0d690b8256431776acd476329320cd0ced4fd9"
+    ],
+    "xy": [
+      0,
+      1
+    ],
+    "yx": [
+      1,
+      0
+    ]
+  }
+]
