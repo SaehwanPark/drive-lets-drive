@@ -1,3 +1,5 @@
+import type { Feedback } from '../shared/circuit/finish';
+import { FinishSound } from './finish-sound';
 import { Ignition } from './ignition';
 import type { CarId } from '../shared/fleet';
 import type { Track } from '../shared/circuit/track';
@@ -48,6 +50,7 @@ class Mixer {
   private readonly pass?: PassSound;
   private readonly pit?: PitReturns;
   readonly cues: Cues;
+  readonly finish?: FinishSound;
   private effects?: CircuitEffects;
   private readonly track = new Audio();
   private requested = false;
@@ -63,6 +66,7 @@ class Mixer {
     street?: VehicleId,
   ) {
     const circuit = this.scene !== 'city';
+    if (circuit) this.finish = new FinishSound(this.ctx, this.ceiling);
     if (circuit && course && hasCut(course))
       this.pass = new PassSound(
         this.ctx,
@@ -257,6 +261,15 @@ export class ProceduralAudioEngine {
   skipLaunch() {
     this.ignition.stop();
   }
+  feedback(kind: Feedback) {
+    const mixer = this.mixer;
+    // The driver bus is already paused on a completed result.
+    if (!this.muted && mixer?.ctx.state === 'running' && this.mix.master && this.mix.guidance)
+      mixer.finish?.play(kind, this.mix.master * this.mix.guidance);
+  }
+  clearFeedback() {
+    this.mixer?.finish?.clear();
+  }
   private paused = false;
   private muted = false;
   private readonly mix = { ...DEFAULT_MIX };
@@ -302,7 +315,10 @@ export class ProceduralAudioEngine {
 
   setMuted(muted: boolean) {
     this.muted = muted;
-    if (muted) this.skipLaunch();
+    if (muted) {
+      this.skipLaunch();
+      this.clearFeedback();
+    }
     this.mixer?.apply(this.mix, this.live);
   }
 
@@ -313,6 +329,7 @@ export class ProceduralAudioEngine {
     this.mix.guidance = clamp01(mix.guidance);
     this.mix.radio = clamp01(mix.radio);
     this.ignition.balance(this.mix);
+    this.mixer?.finish?.volume(this.muted ? 0 : this.mix.master * this.mix.guidance);
     this.mixer?.apply(this.mix, this.live);
   }
 

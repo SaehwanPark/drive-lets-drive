@@ -9,6 +9,7 @@ import {
 import { textFor } from './messages';
 import type { Language } from '../shared/driver-settings';
 import './instruments.css';
+import './verdict.css';
 
 type Readout = Pick<HudSnapshot, 'gear' | 'speedKmh' | 'engineRpm' | 'maxRpm'> &
   Pick<VehicleSnapshot, 'track'>;

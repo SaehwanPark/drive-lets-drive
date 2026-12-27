@@ -1,3 +1,4 @@
+import { FinishSequence, type Verdict } from './shared/circuit/finish';
 import { carId } from './shared/fleet';
 import { changeView, restoreView, lookBack } from './drive-camera';
 import { dismissView } from './hud/view-notice';
@@ -21,6 +22,8 @@ export interface SessionHooks {
   renderer: RendererController;
   step(input: Readonly<RawInputFrame>): void;
   blocked(): boolean;
+  place?(): number;
+  verdict?(): Verdict | undefined;
   canPause?(): boolean;
   /** Optional once-per-frame work after stepping, including results that need an immediate redraw. */
   settle?(): boolean;
@@ -37,6 +40,7 @@ export interface SessionHooks {
 
 export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   const { sim, renderer } = hooks;
+  const finish = new FinishSequence();
   restoreView(renderer, settings.language, hooks.initialHood);
   const scene =
     hooks.competitionVolume !== undefined ? 'contest' : sim.layout.circuit ? 'circuit' : 'city';
@@ -106,6 +110,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   function toggle() {
     if (hooks.blocked() || (!paused && hooks.canPause?.() === false)) return;
     renderer.launch.skip();
+    audio.clearFeedback();
     paused = !paused;
     dismissView();
     audio.setPaused(paused);
@@ -119,6 +124,8 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   }
   function restart() {
     audio.skipLaunch();
+    audio.clearFeedback();
+    finish.restart();
     input.suspend();
     hooks.restart();
     if (hooks.exercise) audio.resetExercise();
@@ -166,10 +173,24 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     hooks.challenge?.capture();
     const refresh = !paused && (!stopped || !hooks.blocked()) && hooks.settle?.();
     const still = paused || hooks.blocked();
+    const verdict = paused ? undefined : hooks.verdict?.();
+    const feedback = paused
+      ? undefined
+      : finish.read(
+          verdict,
+          hooks.place?.() ?? 0,
+          now / 1000,
+          hooks.challenge?.status === 'first',
+          hooks.challenge?.run?.completed ?? 0,
+        );
+    if (feedback) audio.feedback(feedback);
+    const changed = renderer.verdict !== verdict;
+    if (changed && verdict) dismissView();
+    renderer.verdict = verdict;
     if (still && !stopped) input.suspend();
     if (renderer.spectator && renderer.view.rear) lookBack(renderer, settings.language, false);
     const snap = sim.getSnapshot();
-    if (!stopped || !still) {
+    if (!stopped || !still || changed) {
       const physicsMs = performance.now() - t0;
       sim.syncConePoses(positions, rotations);
       const city = hooks.city?.();
@@ -192,7 +213,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
         renderer.view.rear,
         hooks.space,
       );
-      if (still || refresh || now - lastHUD >= 50) {
+      if (still || refresh || changed || feedback || now - lastHUD >= 50) {
         lastHUD = now;
         hooks.draw(paused);
       }
@@ -235,6 +256,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     setMusicVolume,
     musicFailed: () => audio.musicFailed,
     isMuted: () => audio.isMuted(),
+    gain: () => finish.gain,
     startForController: () => audio.startForController(),
     enableAudio: () => audio.unlock(),
   };

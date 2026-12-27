@@ -1,3 +1,5 @@
+import { FinishCamera } from './finish-camera';
+import type { Verdict } from '../shared/circuit/finish';
 import { carId } from '../shared/fleet';
 import { MediaSlot, modelFor } from '../shared/vehicle-media';
 import type { VehicleParts } from './vehicle-parts';
@@ -68,6 +70,8 @@ export class RendererController {
   private readonly cityOverlays: CityOverlays | null;
   private readonly cameraRig: ChaseCameraRig;
   readonly launch = new LaunchCamera();
+  private readonly finish = new FinishCamera();
+  verdict: Verdict | undefined;
   readonly view: DriverView;
   private readonly skidMarks: SkidMarkPool;
   private readonly drs: DrsController;
@@ -349,6 +353,7 @@ export class RendererController {
 
   setReducedMotion(enabled: boolean) {
     this.cameraRig.reduceMotion = enabled;
+    this.container.classList.toggle('calm-camera', enabled);
     if (this.cameraRig.reduced) this.launch.skip();
   }
 
@@ -364,6 +369,8 @@ export class RendererController {
   }
 
   resetVisuals(snapshot: Readonly<VehicleSnapshot>): void {
+    this.finish.restore(this.cameraRig.camera);
+    this.verdict = undefined;
     this.launch.restore(this.cameraRig.camera);
     this.launch.skip();
     this.media.retry();
@@ -627,11 +634,13 @@ export class RendererController {
         (grade * 0.7 + ahead.grade * 0.3) *
         Math.cos(yawOfQuat(this.interpQuat) - Math.atan2(-station.rz, station.rx));
     }
+    this.finish.restore(this.cameraRig.camera);
     this.launch.restore(this.cameraRig.camera);
     // Camera follow
     const driver = !target && city?.titleTime === undefined;
-    const rear = driver && this.view.rear;
-    const cabin = this.view.display(driver && !rear);
+    const report = driver ? this.verdict : undefined;
+    const rear = driver && !report && this.view.rear;
+    const cabin = this.view.display(driver && !rear && !report);
     this.media.current?.animate(cabin, stageLighting.nightGlowFactor > 0, frameDtSec, snapshot);
     if (city?.titleTime !== undefined)
       this.cameraRig.titleView(this.interpPos, this.interpQuat, city.titleTime);
@@ -642,13 +651,14 @@ export class RendererController {
         rotation,
         frameDtSec,
         this.watched ? this.watched.loc.track.points[this.watched.loc.index]!.grade : grade,
-        !target && this.hoodView,
+        !target && !report && this.hoodView,
         snapshot.track ? veh.footprint.y / 2 : undefined,
         rear ? 62 : cabin ? this.view.fov : undefined,
       );
     if (this.launch.active) {
       if (
         !driver ||
+        report ||
         rear ||
         this.view.mode !== 'chase' ||
         snapshot.speedKmh >= 1 ||
@@ -658,7 +668,27 @@ export class RendererController {
       else this.launch.show(this.cameraRig.camera, focus, frameDtSec, this.built.clearance);
     }
     if (rear) this.view.lookBack(this.cameraRig.camera, focus, rotation);
-    else cabin?.update(this.cameraRig.camera, snapshot, focus, rotation, this.glow);
+    const readable =
+      cabin?.update(
+        this.cameraRig.camera,
+        snapshot,
+        focus,
+        rotation,
+        this.glow,
+        this.roadFraction,
+      ) ?? false;
+    cabin?.dials.numbers(!this.instruments || readable);
+    this.instrumentArea(readable, !!report);
+    if (report)
+      this.finish.show(
+        this.cameraRig.camera,
+        focus,
+        rotation,
+        veh.footprint.y,
+        (road?.lateral ?? 0) > 0 ? -1 : 1,
+        report,
+        this.cameraRig.reduced,
+      );
     if (this.media.current?.observe(this.glow) && this.headlights)
       this.headlights.intensity *= 1 - 0.28 * THREE.MathUtils.smoothstep(this.glow, 0.65, 1);
 
@@ -725,6 +755,9 @@ export class RendererController {
     return Math.max(8, Math.min(22, Math.floor(top * 100) - 8));
   }
   private instruments = false;
+  private cabinReadout = false;
+  private reportShown = false;
+  private inset = false;
   setFarChase(far: boolean) {
     this.cameraRig.setFarChase(far);
   }
@@ -732,12 +765,23 @@ export class RendererController {
   reserveInstruments(enabled: boolean) {
     if (this.instruments === enabled) return;
     this.instruments = enabled;
+    this.instrumentArea(this.cabinReadout, this.reportShown);
+  }
+  private instrumentArea(cabin: boolean, report: boolean) {
+    if (cabin !== this.cabinReadout) {
+      this.cabinReadout = cabin;
+      this.container.classList.toggle('cabin-readout', cabin);
+    }
+    this.reportShown = report;
+    const enabled = this.instruments && !cabin && !report;
+    if (enabled === this.inset) return;
+    this.inset = enabled;
     this.container.classList.toggle('with-instruments', enabled);
     this.handleResize();
   }
 
   dispose(): void {
-    this.container.classList.remove('with-instruments');
+    this.container.classList.remove('with-instruments', 'cabin-readout', 'calm-camera');
     window.removeEventListener('resize', this.handleResize);
     this.headlights?.map?.dispose();
     this.headlights?.dispose();
@@ -761,7 +805,7 @@ export class RendererController {
     const w = Math.max(this.container.clientWidth, 1);
     const h = Math.max(this.container.clientHeight, 1);
     const nativeDpr = Math.min(window.devicePixelRatio || 1, 2);
-    const inset = this.instruments
+    const inset = this.inset
       ? parseFloat(getComputedStyle(this.container, '::after').height) || 0
       : 0;
     const road = Math.max(1, h - Math.round(inset));

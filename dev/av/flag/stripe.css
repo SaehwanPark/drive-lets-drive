@@ -1,0 +1,38 @@
+.ct-live .ct-stop[data-verdict] {
+  justify-items: end;
+  background: linear-gradient(255deg, #091122cc, transparent 68%);
+}
+.ct-live .ct-stop[data-verdict] > section {
+  width: min(40vw, 36em);
+  padding: 1.45em;
+  background: #071424e8;
+  border: 0;
+  border-left: 6px solid var(--edge);
+  grid-template-columns: 1fr 1fr;
+}
+.ct-live .ct-stop[data-verdict] > section > :not(button) {
+  grid-column: 1/-1;
+}
+.ct-live .ct-stop[data-verdict] h2 {
+  padding: 0.23em 0.35em;
+  font-size: 3em;
+  background: var(--edge);
+  color: #071424;
+  transform: skew(-7deg);
+  letter-spacing: -0.055em;
+}
+.ct-live [data-verdict] .ct-go {
+  font-size: 1em;
+}
+.ct-live .ct-rank-gain {
+  color: #002228;
+  background: #86ffe9;
+  display: inline-block;
+  padding: 0.14em 0.36em;
+  border-radius: 0.25em;
+}
+#canvas-root.cabin-readout ~ #hud-root .meter-status {
+  bottom: 17%;
+  border-right: 4px solid #ffdf87;
+  text-align: right;
+}

@@ -1,0 +1,25 @@
+.ct-result {
+  background: linear-gradient(270deg, #05111dbf, transparent 55%);
+  justify-items: end;
+  padding-right: 3vw;
+  backdrop-filter: none;
+}
+.ct-result .ct-race-dialog {
+  width: 31em;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.66em;
+  background: #061423ea;
+  border-radius: 12px;
+  border-color: #91b9bf79;
+}
+.ct-result .ct-race-dialog > :not(button) {
+  grid-column: 1/-1;
+}
+.ct-result h2 {
+  font-size: 2.45em;
+  line-height: 1.03;
+  color: var(--aqua);
+}
+.ct-result .ct-go {
+  font-size: 1em;
+}

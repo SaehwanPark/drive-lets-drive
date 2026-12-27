@@ -33,7 +33,7 @@ export function CleanStatus({
   report?: boolean;
 }) {
   const state = challenge.status;
-  if (!state) return null;
+  if (!state || (report && state === 'ready')) return null;
   const fresh = state === 'first';
   const recorded = fresh || state === 'repeat' || state === 'duplicate';
   const lost = !recorded && state !== 'active' && state !== 'ready' && state !== 'saving';

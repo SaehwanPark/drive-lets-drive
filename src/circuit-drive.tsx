@@ -1,3 +1,4 @@
+import { raceVerdict, duelVerdict } from './shared/circuit/finish';
 import { CleanStatus } from './hud/CleanStatus';
 import { DriveTrophy } from './drive-trophy';
 import { carId, carName } from './shared/fleet';
@@ -208,6 +209,7 @@ export async function drive(
       gamepad && !paused && !practice?.done && !game?.results && !session.startForController();
     const actions = {
       waitForFinish: watch,
+      gain: session.gain(),
       en: settings.language === 'en',
       paused,
       trophy: <CleanStatus challenge={challenge} en={settings.language === 'en'} report />,
@@ -317,6 +319,26 @@ export async function drive(
     competitors: field?.sound,
     competitionVolume: game ? music.level / 100 : undefined,
     draw,
+    verdict() {
+      if (game instanceof Race) {
+        return watch && game.settling && !game.progress[0]!.fault
+          ? undefined
+          : raceVerdict(game.board);
+      }
+      if (game instanceof Battle) return duelVerdict(game.judge);
+      if (practice?.done) return practice.fault ? 'fault' : 'finish';
+    },
+    place() {
+      if (game instanceof Race) return game.countdown || game.results ? 0 : game.board.rank[0]!;
+      if (
+        game instanceof Battle &&
+        game.judge.started &&
+        game.judge.chaser === 0 &&
+        game.judge.racing
+      )
+        return game.judge.validPass ? 1 : 2;
+      return 0;
+    },
     blocked: () =>
       game instanceof Race ? !game.board.pending : (game?.over ?? practice?.done ?? false),
     canPause: () => !(game instanceof Race && game.settling),

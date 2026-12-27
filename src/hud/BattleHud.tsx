@@ -1,3 +1,4 @@
+import { duelVerdict } from '../shared/circuit/finish';
 import type { Crown } from '../shared/circuit/championship';
 import { rivals } from '../shared/circuit/rivals';
 import type { ComponentChildren } from 'preact';
@@ -19,6 +20,7 @@ export interface ContestPanels {
 }
 export interface ContestActions {
   menuLabel?: string;
+  gain?: number;
   trophy?: ComponentChildren;
   waitForFinish: boolean;
   music: ComponentChildren;
@@ -129,7 +131,10 @@ export function battlePanels(
           {finished && !both ? t('상대 남은 거리', 'Rival to finish') : t('남은 거리', 'To finish')}{' '}
           {left} m
         </small>
-        <small class={invalid ? 'ct-loss' : 'ct-gain'}>
+        <small
+          class={invalid ? 'ct-loss' : 'ct-gain'}
+          data-pass={!!actions.gain && judge.validPass}
+        >
           {judge.validPass ? t('유효 추월', 'Clean pass') : invalid}
         </small>
       </div>
@@ -186,6 +191,7 @@ export function battlePanels(
       paused || judge.over ? (
         <div
           class={judge.over ? 'ct-stop ct-result' : 'ct-stop'}
+          data-verdict={duelVerdict(judge)}
           key={judge.over ? 'result' : 'pause'}
         >
           <section role="dialog" aria-modal="true" aria-label={headline}>

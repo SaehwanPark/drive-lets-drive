@@ -1,0 +1,19 @@
+.ct-live .ct-stop[data-verdict] > section::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 33%;
+  height: 3.4em;
+  background: repeating-conic-gradient(from 90deg, #fff3 0 25%, transparent 0 50%) 0 0/2em 2em;
+  mask-image: linear-gradient(239deg, #000, transparent 80%);
+}
+.ct-live .ct-stop[data-verdict] > section {
+  border-top-width: 0.4em;
+}
+.ct-live .ct-stop[data-verdict] h2 {
+  font-style: italic;
+}
+.ct-live .ct-stop[data-verdict] .ct-verdict {
+  font-weight: 700;
+  color: var(--ink);
+}

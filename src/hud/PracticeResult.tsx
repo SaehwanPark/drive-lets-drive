@@ -1,3 +1,4 @@
+import { focusPrimary } from './circuit-focus';
 import type { PracticeTimer } from '../shared/circuit/practice';
 import { formatTime } from '../shared/circuit/timing';
 
@@ -31,7 +32,7 @@ export function PracticeResult({
     return (rounded > 0 ? '+' : '') + rounded.toFixed(1);
   }
   return (
-    <div class="ct-stop ct-result">
+    <div class="ct-stop ct-result" data-verdict={fault ? 'fault' : 'finish'}>
       <section role="dialog" aria-modal="true" aria-label={t('연습 결과', 'Practice result')}>
         <small>
           {t('구간 연습', 'Practice')} / {run.section.name} · {Math.round(run.length)} m · {vehicle}
@@ -73,7 +74,7 @@ export function PracticeResult({
             </div>
           ))}
         </div>
-        <button class="ct-go" onClick={restart} autoFocus>
+        <button class="ct-go" onClick={restart} ref={focusPrimary}>
           {t('한 번 더', 'Try again')}
           <span>{pad ? 'Y' : 'R'}</span>
         </button>
