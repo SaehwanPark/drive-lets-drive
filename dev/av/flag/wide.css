@@ -1,0 +1,25 @@
+.ct-result {
+  background:
+    linear-gradient(90deg, #05111ddd, transparent 64%),
+    linear-gradient(0deg, #102032b8, transparent 34%);
+  justify-items: start;
+  padding-left: 4vw;
+  backdrop-filter: none;
+}
+.ct-result .ct-race-dialog {
+  background: linear-gradient(120deg, #031625f5, #102737bd);
+  border: 0;
+  border-top: 6px solid var(--gold);
+  border-radius: 0;
+}
+.ct-result h2 {
+  font-size: 4.25em;
+  line-height: 1;
+  font-style: italic;
+}
+.ct-live:has(.ct-result) > :not(.ct-result) {
+  visibility: hidden;
+}
+.ct-result .clean-status {
+  font-size: 1.24em;
+}

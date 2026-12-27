@@ -1,3 +1,4 @@
+import { duelVerdict, legVerdict } from './shared/circuit/finish';
 import { CleanStatus } from './hud/CleanStatus';
 import { DriveTrophy } from './drive-trophy';
 import { courseMap } from './course-map-store';
@@ -102,6 +103,7 @@ export async function driveBattle(
         : label,
       {
         en,
+        gain: session.gain(),
         waitForFinish: settings.waitForFinish,
         paused,
         pad: false,
@@ -178,6 +180,10 @@ export async function driveBattle(
       challenge,
       draw,
       competitors: field.sound,
+      verdict: () =>
+        match && settled ? legVerdict(match.series.result, judge) : duelVerdict(judge),
+      place: () =>
+        judge.started && judge.racing && judge.chaser === 0 ? (judge.validPass ? 1 : 2) : 0,
       blocked: () => game.over || settled,
       settle() {
         if (settings.waitForFinish) {

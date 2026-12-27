@@ -151,6 +151,8 @@ function dialAtlas(layout: CabinLayout, maxThousands: number) {
 
 export class CabinDials {
   private readonly rpmLimit: number;
+  private readonly corner = new T.Vector3();
+  private readonly inverse = new T.Quaternion();
   private readonly position = new T.BufferAttribute(new Float32Array(12 * 4 * 3), 3);
   private readonly uv = new T.BufferAttribute(new Float32Array(12 * 4 * 2), 2);
   private readonly geometry = new T.BufferGeometry();
@@ -168,7 +170,11 @@ export class CabinDials {
     this.geometry.setAttribute('position', this.position.setUsage(T.DynamicDrawUsage));
     this.geometry.setAttribute('uv', this.uv.setUsage(T.DynamicDrawUsage));
     const index = [];
-    for (let i = 0; i < 48; i += 4) index.push(i, i + 1, i + 2, i + 2, i + 3, i);
+    // Keep the face and analogue needles when the numerical HUD takes over.
+    for (const tile of [0, 10, 11, 1, 2, 3, 4, 5, 6, 7, 8, 9]) {
+      const i = tile * 4;
+      index.push(i, i + 1, i + 2, i + 2, i + 3, i);
+    }
     this.geometry.setIndex(index);
     this.rect(0, 0, 0, width, face, 0);
     this.source(0, 0, 0, width, face);
@@ -190,6 +196,27 @@ export class CabinDials {
     this.mesh.position.set(0, -0.292, -0.566);
     this.mesh.rotation.x = -0.19;
     this.mesh.frustumCulled = false;
+  }
+  // Test the actual digit area, including an offset centre tachometer.
+  // Camera and dashboard share the driver's eye coordinate system.
+  legible(camera: T.PerspectiveCamera, look: T.Quaternion, roadFraction: number) {
+    const shift = centerTach(this.layout) ? rpmX - width / 2 : 0;
+    this.inverse.copy(look).invert();
+    for (let i = 0; i < 4; i++) {
+      const q = this.corner
+        .set((shift + (i & 1 ? 150 : -161)) * unit, (i & 2 ? 138 : -136) * unit, 0)
+        .multiply(this.mesh.scale)
+        .applyQuaternion(this.mesh.quaternion)
+        .add(this.mesh.position)
+        .applyQuaternion(this.inverse);
+      if (q.z >= -camera.near) return false;
+      q.applyMatrix4(camera.projectionMatrix);
+      if (Math.abs(q.x) > 0.85 * roadFraction || q.y < -0.955 || q.y > 0.94) return false;
+    }
+    return true;
+  }
+  numbers(on: boolean) {
+    this.geometry.setDrawRange(0, on ? 72 : 18);
   }
   private point(index: number, x: number, y: number, z: number) {
     this.position.setXYZ(index, (x - width * 0.5) * unit, (face * 0.5 - y) * unit, z);

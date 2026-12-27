@@ -1,0 +1,33 @@
+{
+  "first": "XY",
+  "reverse": "YX",
+  "sampleRate": 48000,
+  "gain": {
+    "X": 0.9501157118911248,
+    "Y": 1.620442033309208
+  },
+  "cues": [
+    "pass",
+    "win",
+    "award",
+    "tie",
+    "fault",
+    "finish",
+    "loss"
+  ],
+  "cancel": "zero",
+  "sources": [
+    {
+      "kind": "flag",
+      "id": "e4880339100393703dbee97af807a037dd96b9eec3683f45dc81681fd78a6d56",
+      "tag": "X",
+      "lossless24": "3924d5167b43a09d2c83cf01a118c8b239b0d2c53d39139b4b24790b19d09335"
+    },
+    {
+      "kind": "relay",
+      "id": "eee10b87f9a01859af51c02fb2fee0e3c1f7637295c2f6f3109364570e79b695",
+      "tag": "Y",
+      "lossless24": "4915726cc3869d980b00af38b64319fba197df48ab480dd832eb0c74a7fdb134"
+    }
+  ]
+}

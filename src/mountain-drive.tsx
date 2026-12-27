@@ -1,3 +1,5 @@
+import { focusPrimary } from './hud/circuit-focus';
+import type { Verdict } from './shared/circuit/finish';
 import { CleanStatus } from './hud/CleanStatus';
 import { DriveTrophy } from './drive-trophy';
 import { courseMap } from './course-map-store';
@@ -92,6 +94,9 @@ export async function driveMountain(
     if (journey) return changeLeg(true);
     reset = true;
     session.restart();
+  }
+  function verdict(): Verdict | undefined {
+    if (run.done) return clock.fault || trip?.invalid ? 'fault' : 'finish';
   }
   function draw(paused: boolean) {
     const s = clock.loc.s - run.section.from,
@@ -188,8 +193,11 @@ export async function driveMountain(
                     ' Esc 일시정지')),
         )}
         {(done || paused) && (
-          <div class="mp-screen mp-stop hud-interactive">
-            <section class="mp-menu">
+          <div
+            class="mp-screen mp-stop hud-interactive"
+            data-verdict={done && !paused ? verdict() : undefined}
+          >
+            <section class="mp-menu" role="dialog" aria-modal="true" aria-label={heading}>
               <small>GUNMA 33 / {sim.getPreset().name}</small>
               <h1>{heading}</h1>
               {done && <CleanStatus challenge={challenge} en={en} report />}
@@ -250,16 +258,20 @@ export async function driveMountain(
               )}
               <div class="mp-tabs">
                 {paused && (
-                  <button class="mp-go" onClick={session.toggle}>
+                  <button class="mp-go" ref={focusPrimary} onClick={session.toggle}>
                     {en ? 'Resume' : '계속'}
                   </button>
                 )}
                 {turn && !paused && (
-                  <button class="mp-go mp-next" onClick={() => changeLeg(false)}>
+                  <button class="mp-go mp-next" ref={focusPrimary} onClick={() => changeLeg(false)}>
                     {en ? 'Start uphill ↵' : '업힐 출발 ↵'}
                   </button>
                 )}
-                <button class={done && !turn && !paused ? 'mp-go' : ''} onClick={retry}>
+                <button
+                  ref={done && !turn && !paused ? focusPrimary : null}
+                  class={done && !turn && !paused ? 'mp-go' : ''}
+                  onClick={retry}
+                >
                   {trip ? (en ? 'Restart trip' : '왕복 재시작') : en ? 'Restart' : '재시작'}
                 </button>
                 <button onClick={leave}>{en ? 'Menu' : '산길 메뉴'}</button>
@@ -283,6 +295,7 @@ export async function driveMountain(
       challenge,
       draw,
       blocked: () => (trip ? trip.stage === 'complete' : run.done),
+      verdict,
       controls: {
         onToggleNav3d: () => {
           guide.enabled = !guide.enabled;

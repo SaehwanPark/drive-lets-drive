@@ -1,0 +1,296 @@
+{
+  "direction": [
+    {
+      "refs": [
+        1,
+        5
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "15b44b57e316d59041b160814880972e9ae34260c0f8b7a25bc6f3fe99be6292",
+        "856d33ed26d377e4dd285e6c9c0dbc02e2ef533f227d5915b777ed7e387e3241"
+      ],
+      "names": [
+        "wide/seat.jpg",
+        "fast/seat.jpg"
+      ]
+    },
+    {
+      "refs": [
+        10,
+        6
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "0aeace965951878dfc581f3d73f8308f6d1bb3d6878b01538c99b4eed76c524b",
+        "6c3d0907c35ba7ec6ed054c0290e50adcaa6a1ef41b8539c51cbca2eb7925662"
+      ],
+      "names": [
+        "wide/win.jpg",
+        "fast/win.jpg"
+      ]
+    },
+    {
+      "refs": [
+        0,
+        3
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "dc49961df3122b8a126b19f2fdf3c05fd5e988a08b9cdd265eec9908e5014226",
+        "2eb59ab547c83262411273658806ac3ff6c0eec2dfaa818d097ebc0703d4f1c5"
+      ],
+      "names": [
+        "wide/out.jpg",
+        "fast/out.jpg"
+      ]
+    }
+  ],
+  "works": [
+    {
+      "refs": [
+        1,
+        3
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "be0453998bdeab11b3c90cd1c4d0afaeb91c114b58b997f320fd7256a178e14e",
+        "64541a3749bc30c5823571a30366ad4bc3a85960746b34301f656aba21ec235c"
+      ],
+      "names": [
+        "podium/seat.jpg",
+        "stripe/seat.jpg"
+      ]
+    },
+    {
+      "refs": [
+        0,
+        2
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "6094a1cb2557cd75bc4ab6b659844bc382bc6c814b7fd3a86d37181117877b30",
+        "69d715a1cedbb14bc328c007ad2cc728782a9a18141eaf30a1744d5f51413ab4"
+      ],
+      "names": [
+        "podium/pass.jpg",
+        "stripe/pass.jpg"
+      ]
+    },
+    {
+      "refs": [
+        10,
+        6
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "594c3ec93bb5c69ace99fa5dd56483c27e33d48e9bb466c6281d08e5032034e5",
+        "563c2dc9c457a3e543e5c22e4b4dd2da4d4c677fba16515a5068942c9e864b0e"
+      ],
+      "names": [
+        "podium/win.jpg",
+        "stripe/win.jpg"
+      ]
+    },
+    {
+      "refs": [
+        11,
+        4
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "4780b13b27fcea47d24791686d0aeb82b011cef422772fde1d2b4b7e59153097",
+        "40c3bdf4311ae354954900f5a12ff3ca96208941771ad34a3e48165b4c879cb0"
+      ],
+      "names": [
+        "podium/tie.jpg",
+        "stripe/tie.jpg"
+      ]
+    }
+  ],
+  "correction": [
+    {
+      "refs": [
+        7,
+        5
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "be6a3fabd2b06f28f5dd2fc30c1d47a7f4012b9530fa93ced6397a16abcf0f11",
+        "03feb7501990e7d49dd46eb25b58134f370e76d4720a54605c2fee4a7e1a86f4"
+      ],
+      "names": [
+        "clean/look.jpg",
+        "rail/look.jpg"
+      ]
+    },
+    {
+      "refs": [
+        12,
+        4
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "4be55a8f06c9d51b3dc91ae79607bdd125438916e96a8c786e6161d9d80057e0",
+        "c9aa18d0364744c792ed3b0b6139f049b3fa0e0eaedba595a21a63fc9f7e9c94"
+      ],
+      "names": [
+        "clean/out.jpg",
+        "rail/out.jpg"
+      ]
+    },
+    {
+      "refs": [
+        10,
+        6
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "b3c4b7f724e58ce9ef601c87b2fd483bfacb11118ac30268920bdf26b61ad562",
+        "4d02d2c9a3adfcddecbd32875b262dd3c5ecdfca7192ad2e33a327c7c19fb538"
+      ],
+      "names": [
+        "clean/tie.jpg",
+        "rail/tie.jpg"
+      ]
+    }
+  ],
+  "through": [
+    {
+      "refs": [
+        12,
+        6
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "0099ff71b46f2903dfdf52cdca8f184d5dfa66ca50106e962756b2fc66806486",
+        "5ff20d15c2048f1d7f05b569ad49c3cf7eed0bf0268556c92c6895fa282c0332"
+      ],
+      "names": [
+        "old/out.jpg",
+        "whole/retired.jpg"
+      ]
+    },
+    {
+      "refs": [
+        0,
+        2
+      ],
+      "xy": [
+        0,
+        1
+      ],
+      "yx": [
+        1,
+        0
+      ],
+      "hashes": [
+        "6094a1cb2557cd75bc4ab6b659844bc382bc6c814b7fd3a86d37181117877b30",
+        "d9bcb15da687dd771191e085435356a34bb11d2e37eb84871cb36b5a77cde946"
+      ],
+      "names": [
+        "podium/pass.jpg",
+        "whole/rematch.jpg"
+      ]
+    },
+    {
+      "refs": [
+        10,
+        4
+      ],
+      "xy": [
+        1,
+        0
+      ],
+      "yx": [
+        0,
+        1
+      ],
+      "hashes": [
+        "b3c4b7f724e58ce9ef601c87b2fd483bfacb11118ac30268920bdf26b61ad562",
+        "6f15dfd345e9fa29ba5949bdc6180942da429bb555dd0ccf665627ded2ceafc2"
+      ],
+      "names": [
+        "clean/tie.jpg",
+        "whole/reloaded.jpg"
+      ]
+    }
+  ]
+}

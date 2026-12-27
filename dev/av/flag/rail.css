@@ -1,0 +1,24 @@
+.ct-live .ct-stop[data-verdict] > section {
+  border: 0;
+  border-left: 0.48em solid var(--edge);
+  grid-template-columns: 1fr 1fr;
+  background: #091828f2;
+}
+.ct-live .ct-stop[data-verdict] > section > :not(button) {
+  grid-column: 1/-1;
+}
+.ct-live .ct-stop[data-verdict] h2 {
+  color: #091828;
+  background: var(--edge);
+  clip-path: polygon(0 0, 100% 0, 95% 100%, 0 100%);
+  padding: 0.19em 0.26em;
+}
+.ct-live .ct-stop[data-verdict] button {
+  font-size: 1em;
+}
+#canvas-root.with-instruments ~ #hud-root .meter-status {
+  color: #ffdd77;
+}
+#canvas-root.with-instruments ~ #hud-root .meter-digits {
+  color: #8cffe9;
+}

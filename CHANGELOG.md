@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.114.0] - 2026-12-27
+
+- Show a single readable speed in the cockpit, mark clean passes and stage official finishes with distinct result and trophy cues.
+
 ## [1.113.0] - 2026-12-27
 
 - Match all 18 garage, circuit and mountain car portraits to their driving models. Step through the current class, audition each ignition and take control on the first input.

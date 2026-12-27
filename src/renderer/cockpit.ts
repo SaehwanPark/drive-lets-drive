@@ -67,6 +67,7 @@ export class Cockpit {
     pos: T.Vector3,
     q: T.Quaternion,
     night: number,
+    roadFraction = 1,
   ) {
     const { x, y, z, ratio } = this.layout;
     this.group.position.set(x, y, z).applyQuaternion(q).add(pos);
@@ -80,6 +81,7 @@ export class Cockpit {
     (this.authoredWheel ?? this.wheel).rotation.z = v.steeringAngleRad * ratio;
     this.upholstery.color.setRGB(1 - 0.79 * night, 1 - 0.75 * night, 1 - 0.67 * night);
     this.dials.update(v, night);
+    return this.dials.legible(camera, this.look, roadFraction);
   }
   dispose() {
     this.group.removeFromParent();

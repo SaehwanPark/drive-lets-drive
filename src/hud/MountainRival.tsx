@@ -1,3 +1,4 @@
+import { legVerdict } from '../shared/circuit/finish';
 import type { ComponentChildren } from 'preact';
 import { carName } from '../shared/fleet';
 import { nextRole, passReason } from './BattleHud';
@@ -45,7 +46,7 @@ export function rivalResult(
                 ? t('구간 패배', 'Leg lost')
                 : t('구간 무승부', 'Leg drawn');
   return (
-    <div class="mp-screen mp-stop hud-interactive">
+    <div class="mp-screen mp-stop hud-interactive" data-verdict={legVerdict(outcome, judge)}>
       <section class="mp-menu mp-verdict" role="dialog" aria-modal="true" aria-label={heading}>
         <small>
           {t('라이벌 종합전', 'Rival series')} · {leg.index + 1}/4 ·{' '}

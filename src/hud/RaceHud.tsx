@@ -1,3 +1,4 @@
+import { raceVerdict } from '../shared/circuit/finish';
 import { standings } from '../shared/circuit/championship';
 import type { RaceBoard, RacePosition, Alongside } from '../shared/circuit/race';
 import { formatTime } from '../shared/circuit/timing';
@@ -32,11 +33,18 @@ export function racePanels(
   const watching = result && pending && !car.fault && actions.waitForFinish;
   const rank = board.rank[0]!,
     count = board.cars.length;
-  const title = result
-    ? car.fault
+  const outcome = raceVerdict(board);
+  const title = !outcome
+    ? t('일시정지', 'Paused')
+    : outcome === 'fault'
       ? standing(car, en)
-      : t('결승', 'Finish') + ' · P' + rank
-    : t('일시정지', 'Paused');
+      : (outcome === 'tie'
+          ? t('공동', 'Tie')
+          : outcome === 'win'
+            ? t('우승', 'Victory')
+            : t('결승', 'Finish')) +
+        ' · P' +
+        rank;
   const time = car.finish >= 0 ? car.finish : ticks;
   const reason =
     car.fault === 'reverse'
@@ -66,6 +74,11 @@ export function racePanels(
         <div>
           <b>
             P{rank || '–'} <small>/ {count}</small>
+            {!!actions.gain && !paused && !result && (
+              <span class="ct-rank-gain" data-pass="true" role="status">
+                ↑ {actions.gain}
+              </span>
+            )}
           </b>
           <span>
             LAP {Math.min(board.laps, car.completed + 1)}/{board.laps}
@@ -99,7 +112,11 @@ export function racePanels(
     ) : null,
     dialog:
       !watching && (result || paused) ? (
-        <div class={result ? 'ct-stop ct-result' : 'ct-stop'} key={result ? 'result' : 'pause'}>
+        <div
+          class={result ? 'ct-stop ct-result' : 'ct-stop'}
+          data-verdict={outcome}
+          key={result ? 'result' : 'pause'}
+        >
           <section role="dialog" aria-modal="true" aria-label={title} class="ct-race-dialog">
             <small>
               {series ? 'Triple Crown' : t('레이스', 'Race')} · {count} {t('대', 'cars')} ·{' '}
