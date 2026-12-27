@@ -52,3 +52,22 @@ def check_electric(root, meta, load):
   assert all(r['drag'] == -r['targetDrag'] for r in [opened, closed])
   assert load(root / 'blind/verdict.json')['calibrated'] == 'foreshorten'
   return fit
+
+
+def check_hybrid(root, model, meta, fit, read):
+  car = meta['car']
+  count = 10 if car == 'one' else 1
+  limit = 0.49 if car == 'one' else 0.105
+  assert abs(fit['width'] - 2 * meta['contract']['halfWidth']) < 0.001
+  motion = read(model / 'motion.json')
+  assert motion['master'] == meta['master'] and len(set(motion['pins'])) == count + 1
+  if 'checked' in motion:
+    first = read(root / 'fascia/lip/motion.json')
+    assert motion['checked'] == first['master'] and motion['positions'] == first['positions']
+  assert [r['opening'] for r in motion['positions']] == [0, 0.5, 1]
+  assert all(not r['hits'] for r in motion['positions'])
+  first, last = read(root / 'wing/angles.json')
+  assert not first['brake'] and last['brake'] and last['tick'] == first['tick'] + 2
+  for row, angle, front in [(first, 0.035, 0), (last, 0.37, limit)]:
+    assert abs(row['targetDrag'] - angle) < 1e-6 and row['drag'] == -row['targetDrag']
+    assert row['targetVent'] == front and row['vents'] == [-front] * count

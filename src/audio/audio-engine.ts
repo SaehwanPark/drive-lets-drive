@@ -68,7 +68,7 @@ class Mixer {
       this.pass?.traffic.input ?? this.traffic,
       circuit,
       entries,
-      model === 'idr' ? 'idr' : motorSpec(model, spec),
+      model === 'idr' || model === 'one' ? model : motorSpec(model, spec),
     );
     this.cues = new Cues(this.ctx, this.guidance, this.road, circuit);
     this.engine = new DriveSound(

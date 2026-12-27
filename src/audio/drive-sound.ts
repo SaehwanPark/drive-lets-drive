@@ -13,7 +13,6 @@ const tau = 2 * Math.PI;
 const sampleRate = 24000;
 const cylinders = [32, 88, 156, 224] as const;
 const v4Bands = [92, 184] as const;
-const hybridBands = [144, 240] as const;
 export const DRIVE_VOICES = cylinders.length + 3;
 
 /** One second of integral firing cycles at each reference RPM. Small
@@ -125,14 +124,14 @@ export class DriveSound {
     motorFilter.Q.value = 0.61;
     motorFilter.connect(drive);
     this.cutoff = motorFilter.frequency;
-    this.bands = model === 'one' ? hybridBands : model === 'evo' ? v4Bands : cylinders;
-    if (model === 'one' || model === 'evo')
+    this.bands = model === 'evo' ? v4Bands : cylinders;
+    if (model === 'evo')
       this.hybrid = {
-        axle: rotor(ctx, drive, model === 'evo' ? 4 : 2),
+        axle: rotor(ctx, drive, 4),
         turbo: rotor(ctx, drive, 8),
       };
     this.motor =
-      model === 'idr' || this.installation
+      model === 'idr' || model === 'one' || this.installation
         ? []
         : this.bands.map((hz, i) =>
             loop(
@@ -143,7 +142,8 @@ export class DriveSound {
             ),
           );
     const noise = roadNoise(ctx);
-    if (model === 'idr') this.electric = new ElectricPosition(ctx, drive, noise);
+    if (model === 'idr' || model === 'one')
+      this.electric = new ElectricPosition(ctx, drive, noise, undefined, model);
     this.scrub = roadBand(ctx, noise, road, 1.2, 0);
     this.skid = roadBand(ctx, noise, road, 11.6, 1.21);
     this.pan = ctx.createStereoPanner();
@@ -178,23 +178,12 @@ export class DriveSound {
       const motion = clamp01((v.speedMs - 0.25) / 3);
       axle.rate.setTargetAtTime(clamp(e.motorRpm / 6300, 0.025, 8), now, 0.025);
       axle.level.setTargetAtTime(
-        motion *
-          (sprint
-            ? 0.13 * Math.sqrt(clamp01(h.frontKW / 323.62)) + 0.093 * clamp01(e.regenKW / 360)
-            : 0.098 * clamp01(h.frontKW / 240) + 0.082 * clamp01(e.regenKW / 200)),
+        motion * (0.13 * Math.sqrt(clamp01(h.frontKW / 323.62)) + 0.093 * clamp01(e.regenKW / 360)),
         now,
         0.024,
       );
-      turbo.rate.setTargetAtTime(sprint ? 0.52 + 1.88 * boost : 0.42 + 1.63 * boost, now, 0.023);
-      turbo.level.setTargetAtTime(
-        sprint
-          ? 0.026 * boost + 0.022 * clamp01(h.generatorKW / 50)
-          : 0.021 * boost +
-              0.031 * clamp01(h.compressorKW / 32) +
-              0.014 * clamp01(h.generatorKW / 90),
-        now,
-        0.022,
-      );
+      turbo.rate.setTargetAtTime(0.52 + 1.88 * boost, now, 0.023);
+      turbo.level.setTargetAtTime(0.026 * boost + 0.022 * clamp01(h.generatorKW / 50), now, 0.022);
     }
     // Rebalance the existing engine layers. Keep the four-stroke firing rate.
     const flat = v.mountain?.engine === 'boxer4';

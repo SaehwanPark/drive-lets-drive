@@ -1,0 +1,70 @@
+{
+  "width": 2.009999990463257,
+  "source": "d6c9e7b044ea4e6b83bb512b60337e1a5eac69991fee62f33f6128c57f24b052",
+  "size": [
+    4.755758285522461,
+    2.250515937805176,
+    1.2610000351905821
+  ],
+  "nearest": 0.16798453032970428,
+  "eyeSurface": "SeatL",
+  "seat": -0.30799999833106995,
+  "cases": [
+    {
+      "wheel": "FL",
+      "turn": -35,
+      "travel": 0.04,
+      "touch": -2.002716076310307e-09,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": -17.5,
+      "travel": 0.04,
+      "touch": -2.002716076310307e-09,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": 17.5,
+      "travel": 0.04,
+      "touch": -2.002716076310307e-09,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": 35,
+      "travel": 0.04,
+      "touch": -2.002716076310307e-09,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": -35,
+      "travel": 0.04,
+      "touch": -2.002716076310307e-09,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": -17.5,
+      "travel": 0.04,
+      "touch": -2.002716076310307e-09,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": 17.5,
+      "travel": 0.04,
+      "touch": -2.002716076310307e-09,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": 35,
+      "travel": 0.04,
+      "touch": -2.002716076310307e-09,
+      "conflicts": []
+    }
+  ]
+}

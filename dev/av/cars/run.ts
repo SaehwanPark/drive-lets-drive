@@ -80,16 +80,9 @@ try {
           (await import(src)).studio(car, file, gl),
         { car, file, gl, src: '/dev/av/cars/studio.ts' },
       );
-      for (const view of [
-        'front',
-        'side',
-        'back',
-        'brake',
-        'stripe',
-        'outline',
-        'nose',
-        'turn',
-      ] as View[]) {
+      for (const view of (stage === 'window'
+        ? ['side', 'stripe', 'back']
+        : ['front', 'side', 'back', 'brake', 'stripe', 'outline', 'nose', 'turn']) as View[]) {
         const data = Buffer.from(await lab.evaluate((l, v) => l.draw(v), view), 'base64');
         writeFileSync(join(dst, view + '.jpg'), data);
         photos[view] = hash(data);
@@ -124,10 +117,12 @@ try {
       { car, file, live: name === 'live' || name === 'coupe', src: '/dev/av/cars/road.ts' },
     );
     const rows = [];
-    if (seat) await game.evaluate((g) => g.drive(342));
-    for (const label of seat
-      ? ['driver', 'steer']
-      : ['launch', 'grid', 'road', 'driver', 'wide', 'stop', 'hood', 'cockpit', 'steer']) {
+    if (seat || stage === 'window') await game.evaluate((g) => g.drive(342));
+    const labels: string[] =
+      seat || stage === 'window'
+        ? ['driver', 'steer']
+        : ['launch', 'grid', 'road', 'driver', 'wide', 'stop', 'hood', 'cockpit', 'steer'];
+    for (const label of labels) {
       const data = await game.evaluate((g, x) => g.shot(x), label);
       const bytes = await page.screenshot({ path: join(dst, label + '.jpg'), quality: 96 });
       photos[label] = hash(bytes);
@@ -165,17 +160,21 @@ try {
 if (choices.length === 2) {
   const labels = seat
     ? ['driver', 'steer']
-    : id === 'ae86' && stage === 'clearance'
-      ? ['front', 'side', 'back', 'turn', 'stripe', 'road', 'stop']
-      : stage === 'seams'
-        ? ['nose', 'back', 'stripe', 'turn', 'road', 'stop']
-        : ['deck', 'tail'].includes(stage)
-          ? ['back', 'brake', 'road', 'stop', 'stripe', 'side']
-          : ['actuator', 'pivot'].includes(stage)
-            ? ['nose', 'rise', 'return', 'open', 'dawn']
-            : options.includes('--interior')
-              ? ['driver', 'wide', 'cockpit', 'steer']
-              : ['front', 'side', 'back', 'brake', 'road', 'stop'];
+    : stage === 'window'
+      ? ['side', 'stripe', 'driver', 'steer']
+      : stage === 'fascia'
+        ? ['nose', 'stripe', 'back', 'brake', 'driver', 'steer']
+        : id === 'ae86' && stage === 'clearance'
+          ? ['front', 'side', 'back', 'turn', 'stripe', 'road', 'stop']
+          : stage === 'seams'
+            ? ['nose', 'back', 'stripe', 'turn', 'road', 'stop']
+            : ['deck', 'tail'].includes(stage)
+              ? ['back', 'brake', 'road', 'stop', 'stripe', 'side']
+              : ['actuator', 'pivot'].includes(stage)
+                ? ['nose', 'rise', 'return', 'open', 'dawn']
+                : options.includes('--interior')
+                  ? ['driver', 'wide', 'cockpit', 'steer']
+                  : ['front', 'side', 'back', 'brake', 'road', 'stop'];
   await boards(
     join(dir, gl ? 'comparison-gl' : 'comparison'),
     labels.map((v, i) => ({

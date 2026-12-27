@@ -271,8 +271,8 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 - 가정 A — 루프와 차체 개구부가 핵심이다.
 - 가정 B — 램프·배기와 작동하는 공력 장치가 핵심이다.
-- [ ] V·S 통과. 변속 때 전륜 모터의 연속성과 가동부 간섭, 에너지·기록 격리를 대조한다.
-- [ ] [독립 설계·구현](av-direction.md#ab), [두 작품과 실제 화면 비교](av-direction.md#visual), [동작과 복구](av-direction.md#checks)를 기록한다.
+- [x] V·S 통과. 변속 때 전륜 모터의 연속성과 가동부 간섭, 에너지·기록 격리를 대조한다.
+- [x] [독립 설계·구현](av-direction.md#ab), [두 작품과 실제 화면 비교](av-direction.md#visual), [동작과 복구](av-direction.md#checks)를 기록한다.
 
 <a id="s70d"></a>
 

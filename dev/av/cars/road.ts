@@ -155,6 +155,16 @@ export async function road(
       rpm: v.engineRpm,
       drag: body?.getObjectByName('DragPivot')?.rotation.x,
       targetDrag: v.track?.electric?.wingRad,
+      targetVent: v.track?.hybrid?.ventRad,
+      vents:
+        id === 'one' && body?.getObjectByName('VentL0')
+          ? ['L', 'R'].flatMap((side) =>
+              Array.from(
+                { length: 5 },
+                (_, i) => body.getObjectByName('Vent' + side + i)!.rotation.x,
+              ),
+            )
+          : undefined,
       flap: body?.getObjectByName('FlapPivot')?.rotation.x,
       seat: r.view.cabin?.layout.x,
     };

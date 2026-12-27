@@ -56,7 +56,7 @@ def save(root, src, car, winner):
         if name.endswith('-gl')
         else ['launch', 'front', 'side', 'brake', 'driver', 'stop']
       )
-    elif stage=='sight':
+    elif stage in ('sight','gauge'):
       labels=['driver','steer']
     elif stage in ('interior', 'visibility'):
       labels = ['driver', 'wide']
@@ -128,6 +128,9 @@ def save(root, src, car, winner):
   report = normalized.report
   if car=='idr':
     record_electric(root,src,normalized,Model,read,take)
+  if car in ('one','evo'):
+    for part in ('angles.json','open.jpg','closed.jpg'):
+      take('wing/'+part)
   model = read(Path('src/shared/car-models.json'))[car]
   master = Path('assets/source/cars') / car
   stats = dict(
@@ -207,13 +210,16 @@ def check(root):
     fit=read(best[0].parent/'fit.json')
     assert fit['source']==meta['master']
   assert abs(fit['seat'] - contract['cameras']['Eye'][0]) < 0.001 and fit['nearest'] > 0.14
-  assert len(fit['cases']) == (8 if car=='idr' else 60) and all(
+  assert len(fit['cases']) == (8 if standard else 60) and all(
     abs(v['touch']) < 0.001 and not v['conflicts'] for v in fit['cases']
   )
   assert read(best[0].parent / 'shots.json.gz')['source'] == meta['normalized']['sha256']
   if car not in ('r32','nsx'):
     assert abs(fit.get('crown', fit['size'][2]) - contract['height'])<.001
     assert abs(fit['size'][0] - 2*contract['halfLength'])<.001
+  if car in ('one','evo'):
+    from standard import check_hybrid
+    check_hybrid(root, best[0].parent, meta, fit, read)
   if car == 'nsx':
     assert abs(fit['size'][2] - contract['height']) < 0.001
     for i, wheel in enumerate(contract['wheels']):
@@ -243,7 +249,7 @@ def check(root):
   for path in root.glob('*/*/shots.json.gz'):
     data = read(path)
     if path.parent.name not in ('coupe', 'skycrest', 'trueno'):
-      if path.parent.parent.name=='sight':
+      if path.parent.parent.name in ('sight','window','gauge'):
         assert data['trace'][:342]==base['trace'][:342] and len(data['trace'])==354
         assert data['trace']==read(best[0].parent/'shots.json.gz')['trace']
       else:
@@ -268,13 +274,13 @@ def check(root):
             assert row['lift'] == [angle, angle], (route, key, row['lift'])
           for wheel in row['wheels']:
             assert abs(wheel[4] - wheel[5]) < 1e-6 and abs(wheel[6]) < 0.001
-          if car=='idr':assert row['drag']==-row['targetDrag']
+          if car in ('idr','one','evo'):assert row['drag']==-row['targetDrag']
           if car=='gt3':
             assert -.52<=row['flap']<=0
             if key in ('road','stop'):
               assert (row['flap']<0)==row['brake']
           if row['inside']:
-            if car in ('gt2','gt3','idr'):
+            if car in ('gt2','gt3','idr','one','evo'):
               assert abs(row['dialRpm']-row['rpm'])<=.5
             assert row['modelSeat'] and abs(row['wheelTurn'] - row['expectTurn']) < 1e-7
             assert abs(row['dialSpeed'] - row['speed']) <= 1 and abs(row['seat'] - fit['seat']) < 0.001

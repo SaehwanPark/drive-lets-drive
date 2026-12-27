@@ -30,9 +30,21 @@ export function parts(
   const body = node('Body');
   const lift = lampLift(body, strict && (expected === 'nsx' || expected === 'ae86'));
   const flap = airBrake(body, strict && expected === 'gt3');
-  const drag = expected === 'idr' ? body.getObjectByName('DragPivot') : undefined;
-  if (expected === 'idr' && (strict || drag) && !drag?.getObjectByName('MainPlane'))
-    throw Error('Missing DRS linkage');
+  const hasDRS = expected === 'idr' || expected === 'one';
+  const drag = hasDRS ? body.getObjectByName('DragPivot') : undefined;
+  const vents: THREE.Object3D[] = [];
+  if (hasDRS && (strict || drag)) {
+    if (!drag?.getObjectByName('MainPlane')) throw Error('Missing DRS linkage');
+    if (expected === 'one') {
+      for (const side of ['L', 'R']) {
+        for (let i = 0; i < 5; i++) {
+          const pin = node('Vent' + side + i);
+          if (!pin.getObjectByName('Vane' + side + i)) throw Error('Disconnected louvre');
+          vents.push(pin);
+        }
+      }
+    }
+  }
   const plate = vehicle.plateMesh.clone();
   const bounds = new THREE.Box3().setFromObject(node('Registration'));
   bounds.getCenter(plate.position);
@@ -108,6 +120,8 @@ export function parts(
     // The active wing follows the existing electric drive, including its
     // brake override. The procedural fallback has its own hidden pivot.
     if (drag && state?.track?.electric) drag.rotation.x = -state.track.electric.wingRad;
+    if (state?.track?.hybrid)
+      for (let i = 0; i < vents.length; i++) vents[i]!.rotation.x = -state.track.hybrid.ventRad;
     if (lights !== undefined) lift?.(lights, dt);
     display(inside);
     film?.update();
@@ -149,7 +163,8 @@ export function parts(
             expected === 'ae86' ||
             expected === 'gt2' ||
             expected === 'gt3' ||
-            expected === 'idr')
+            expected === 'idr' ||
+            expected === 'one')
         )
           optics = nightOptics(vehicle, body, light);
       }

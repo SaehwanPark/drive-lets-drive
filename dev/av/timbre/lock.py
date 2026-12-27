@@ -56,6 +56,12 @@ if '--throats' in sys.argv:
   if '--cadence' in sys.argv:
     script = 'cadence.py'
     source_bytes += (home / script).read_bytes()
+if '--dual' in sys.argv:
+  require(selected in (['one'], ['evo']),'hybrid order test')
+  for model,spec in physical.items():
+    spec.extend({'one':[18,.348,2],'evo':[14.8,.355,4]}.get(model,[0,0,0]))
+  script='dual.py'
+  source_bytes+=(home/script).read_bytes()
 if selected == ['idr']:
   fixtures=json.loads((home.parent/'electric/sweeps.json').read_bytes())
   script='armature.py'

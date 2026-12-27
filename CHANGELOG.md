@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.100.0] - 2026-12-27
+
+- Give the ONE a working Race Plus wing, louvres, illuminated cockpit and distinct V6, front motor and turbine sound through gear changes.
+
 ## [1.99.0] - 2026-12-27
 
 - Give the ID.R its Nürburgring wheel pods, canopy, working rear flap and spatial twin-motor drive and recovery sounds for both players and rivals.
