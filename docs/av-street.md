@@ -155,3 +155,11 @@
 - V 첫 표본은 2·0개 정답이었다. [등화와 윤곽](data/av/71c/fr_coupe/contrast/pair.json)에서 유리 면적과 폭만 쓰는 안은 높은 윙을 해치백으로 혼동했다. [낮은 윙](data/av/71c/fr_grand/contrast/pair.json)의 그림자를 독립된 판으로 판독하고 [높이만 보는 안](data/av/71c/fr_grand/pillars/pair.json)보다 촬영각에 덜 의존하는 데크의 평평한 부분과 등화 경사·직경·간격을 택했다. `--pedestal`로 두 차 모두 새 표본에서 실루엣·가림 각 2/2다.
 - S 첫 표본은 5/10·1/4와 6/10·3/4였다. GT의 피치 대조가 9·3으로 더 높거나 같았다. [쿠페](data/av/71c/audio/fr_coupe)·[GT](data/av/71c/audio/fr_grand)의 rotor·stereo·azimuth·orbit 비교에서 흡기 에너지보다 차수 사이의 맥동과 좌우 음량의 변화가 유용했다. 방향의 부호를 빼면 실내에서 돌아보는 소리가 통과음으로 들려 두 번째 표본은 각각 7/10·3/4, 8/10·1/4였다. 머리 회전과 통과음을 구분해 `--orbit`으로 잠갔다.
 - GT의 [일반 10개](data/av/71c/audio/fr_grand/orbit/results.json)는 9개를 맞혔다. 이 결과와 오답은 그대로 보존했다. 2/4에 그친 동력원 비교에는 [기존 실패 자료와 독립 대조군](data/av/71c/audio/fr_grand/matched.json)으로 두 안을 비교했다. 동력원별 흡배기 차수는 유지하고 지정된 네 입력에서만 회전수를 추정했다. 고역 감쇠로 GT3를 다른 차로 단정한 안보다 모름을 택한 안을 사용했다. `render.ts --close-only`로 새 네 쌍만 생성하고 `lock.py --groups --keep-sound=orbit`으로 선행 답안과 잠금 해시를 연결했다. 두 방식 모두 18종, 모름 허용, 역순 판정과 대조음을 유지한다. 실패 자료는 판정에서 제외했다. 전동·연소 혼동은 없었다. 검색 결과가 실제 청취자의 인식률을 뜻하지 않는다.
+
+## 71D · Fairmount Turbo와 Rittenhouse S
+
+1.104.0 `c846e7bd`의 차고·튜닝과 위 제원표를 유지한다. 71C의 표준 환경 한 곳에서 새 두 차의 정상 동작·복구와 시청각 차이를 살핀다. 앞선 여섯 대의 통과한 V·S 자료는 그대로 집계한다.
+
+- [스바루의 일본 출시 자료](https://www.subaru.co.jp/news/archives/14_07_09/14_08_25_102443.html)와 [2014년 8월 실차 사진·사양](https://car.watch.impress.co.jp/docs/news/663292.html)에서 VAB의 긴 캐빈과 각진 전후 펜더, 위로 열린 흡기구, 검은 격자와 양쪽 두 개씩의 배기구, 붉은 실내 마감을 확인했다. 큰 윙과 받침은 Type S 사진을 참고한다. 게임의 타이어 폭·윤거를 유지하고 2.0L 수평대향 4기통에 트윈스크롤 과급의 음향을 구현한다.
+- [Porsche의 991 세대 사진과 설명](https://newsroom.porsche.com/en_US/products/porsche-911-targa-generations-history-21037.html)에서 세 홈이 있는 은색 바, 뒤를 감싸는 유리, 측면에서 보이는 지붕 개구부를 확인했다. [미국 판매 991.1 4S](https://bringatrailer.com/listing/2015-porsche-911-targa-4s-30/)의 20인치 휠, 밝은 시트와 대시보드, 3.8L 후방 엔진을 맞대어 본다. 지붕을 연 상태로 제작하고 실차의 지붕 개폐 기능은 추가하지 않는다.
+- 외곽 구조로 차종을 구별하는 안과 유리·실내 깊이에서 시작하는 안을 앞뒤 순서를 바꿔 대조한다. 음원은 회전 차수와 방출 위치, 페달을 놓고 다시 밟을 때 남는 울림을 분리한다. GC8·Evo VI·964의 보존 자료를 혼동 대조군으로 삼는다.
