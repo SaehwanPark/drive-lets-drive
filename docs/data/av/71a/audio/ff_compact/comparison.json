@@ -1,0 +1,42 @@
+{
+  "stock": {
+    "trace": "261a58f321ab51c2904fd5b345bf1312089a1bc6431c05e8d492b8ef743a4060",
+    "ticks": 960,
+    "shifts": [
+      427,
+      872
+    ],
+    "outputs": {
+      "before": {
+        "pcm": "00185e35a2e721c85043bdd4dfa6928085287c9a680b2a500c8afff5762b74de",
+        "peak": 0.36633405089378357,
+        "rms": 0.1490631401538849
+      },
+      "after": {
+        "pcm": "338ed3a860530cf6bd2010fdf4e21cdc0c112a572d84bcffdaa13172d2a5f108",
+        "peak": 0.23730623722076416,
+        "rms": 0.08022679388523102
+      }
+    }
+  },
+  "tuned": {
+    "trace": "94f868ab582a19afa7a2da00f69da818ab97848150e7ff0c3a7fe94fef0e6ee7",
+    "ticks": 960,
+    "shifts": [
+      387,
+      783
+    ],
+    "outputs": {
+      "before": {
+        "pcm": "cbf57952af6c2070e7c296cff8f074b86d22b67f6a16361222e5e34495e218e8",
+        "peak": 0.3384232223033905,
+        "rms": 0.13550087809562683
+      },
+      "after": {
+        "pcm": "f66099a22f4ca1d3e7d78f62c8f9e02c04a108357b38b309b9096ae00dca9ec3",
+        "peak": 0.23616382479667664,
+        "rms": 0.08015509694814682
+      }
+    }
+  }
+}

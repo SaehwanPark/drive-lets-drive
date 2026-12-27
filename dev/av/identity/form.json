@@ -1,0 +1,20 @@
+{
+  "ff_compact": "hatch",
+  "ff_exec": "saloon",
+  "fr_coupe": "notch",
+  "fr_grand": "fast",
+  "awd_hatch": "hatch",
+  "awd_rally": "saloon",
+  "rr_targa": "arch",
+  "rr_classic": "arch",
+  "gc8": "saloon",
+  "evo6": "saloon",
+  "r32": "notch",
+  "ae86": "fast",
+  "nsx": "low",
+  "gt2": "wing",
+  "gt3": "wing",
+  "idr": "wing",
+  "one": "low",
+  "evo": "wing"
+}

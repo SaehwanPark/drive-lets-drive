@@ -16,6 +16,18 @@ const base = process.env.DRIVE_VIEWS_DIR;
 assert(base && isCar(id) && stage);
 const gl = options.includes('--gl');
 const seat = options.includes('--seat');
+// Static proposals need only their changed angles. Do not stage a drive for
+// a sheet-metal comparison or repeat the external views for a cockpit edit.
+const form = options.includes('--form');
+const coach = options.includes('--coach');
+const shape: View[] =
+  stage === 'arch'
+    ? ['turn', 'front', 'side']
+    : stage === 'tail'
+      ? ['back', 'side', 'stripe', 'brake']
+      : stage === 'design'
+        ? ['front', 'side', 'back', 'outline', 'stripe']
+        : ['nose', 'back', 'stripe', 'turn', 'side', 'brake'];
 const choices = options.filter((item) => !item.startsWith('--'));
 const dir = join(base, stage);
 const files = new Map<string, Buffer>();
@@ -80,9 +92,11 @@ try {
           (await import(src)).studio(car, file, gl),
         { car, file, gl, src: '/dev/av/cars/studio.ts' },
       );
-      for (const view of (stage === 'window'
-        ? ['side', 'stripe', 'back']
-        : ['front', 'side', 'back', 'brake', 'stripe', 'outline', 'nose', 'turn']) as View[]) {
+      for (const view of (form || coach
+        ? shape
+        : stage === 'window'
+          ? ['side', 'stripe', 'back']
+          : ['front', 'side', 'back', 'brake', 'stripe', 'outline', 'nose', 'turn']) as View[]) {
         const data = Buffer.from(await lab.evaluate((l, v) => l.draw(v), view), 'base64');
         writeFileSync(join(dst, view + '.jpg'), data);
         photos[view] = hash(data);
@@ -111,15 +125,25 @@ try {
       }
       await lab.evaluate((l) => l.dispose());
     }
+    if (form) {
+      assert(!gl && !seat && !coach && file && stage !== 'final');
+      assert.deepEqual(errors, []);
+      writeFileSync(
+        join(dst, 'shots.json.gz'),
+        gzipSync(JSON.stringify({ form: true, photos, source: hash(files.get(file)!) })),
+      );
+      await page.close();
+      continue;
+    }
     const game: JSHandle<Awaited<ReturnType<typeof road>>> = await page.evaluateHandle(
       async ({ car, file, live, src }): ReturnType<typeof road> =>
         (await import(src)).road(car, file, live),
       { car, file, live: name === 'live' || name === 'coupe', src: '/dev/av/cars/road.ts' },
     );
     const rows = [];
-    if (seat || stage === 'window') await game.evaluate((g) => g.drive(342));
+    if (seat || coach || stage === 'window') await game.evaluate((g) => g.drive(342));
     const labels: string[] =
-      seat || stage === 'window'
+      seat || coach || stage === 'window'
         ? ['driver', 'steer']
         : ['launch', 'grid', 'road', 'driver', 'wide', 'stop', 'hood', 'cockpit', 'steer'];
     for (const label of labels) {
@@ -141,6 +165,7 @@ try {
       gzipSync(
         JSON.stringify({
           photos,
+          cabinStudy: coach || seat || undefined,
           actuation,
           rows,
           trace,
@@ -158,23 +183,27 @@ try {
   await server.close();
 }
 if (choices.length === 2) {
-  const labels = seat
-    ? ['driver', 'steer']
-    : stage === 'window'
-      ? ['side', 'stripe', 'driver', 'steer']
-      : stage === 'fascia'
-        ? ['nose', 'stripe', 'back', 'brake', 'driver', 'steer']
-        : id === 'ae86' && stage === 'clearance'
-          ? ['front', 'side', 'back', 'turn', 'stripe', 'road', 'stop']
-          : stage === 'seams'
-            ? ['nose', 'back', 'stripe', 'turn', 'road', 'stop']
-            : ['deck', 'tail'].includes(stage)
-              ? ['back', 'brake', 'road', 'stop', 'stripe', 'side']
-              : ['actuator', 'pivot'].includes(stage)
-                ? ['nose', 'rise', 'return', 'open', 'dawn']
-                : options.includes('--interior')
-                  ? ['driver', 'wide', 'cockpit', 'steer']
-                  : ['front', 'side', 'back', 'brake', 'road', 'stop'];
+  const labels = form
+    ? shape
+    : coach
+      ? ['nose', 'back', 'stripe', 'turn', 'driver', 'steer']
+      : seat
+        ? ['driver', 'steer']
+        : stage === 'window'
+          ? ['side', 'stripe', 'driver', 'steer']
+          : stage === 'fascia'
+            ? ['nose', 'stripe', 'back', 'brake', 'driver', 'steer']
+            : id === 'ae86' && stage === 'clearance'
+              ? ['front', 'side', 'back', 'turn', 'stripe', 'road', 'stop']
+              : stage === 'seams'
+                ? ['nose', 'back', 'stripe', 'turn', 'road', 'stop']
+                : ['deck', 'tail'].includes(stage)
+                  ? ['back', 'brake', 'road', 'stop', 'stripe', 'side']
+                  : ['actuator', 'pivot'].includes(stage)
+                    ? ['nose', 'rise', 'return', 'open', 'dawn']
+                    : options.includes('--interior')
+                      ? ['driver', 'wide', 'cockpit', 'steer']
+                      : ['front', 'side', 'back', 'brake', 'road', 'stop'];
   await boards(
     join(dir, gl ? 'comparison-gl' : 'comparison'),
     labels.map((v, i) => ({

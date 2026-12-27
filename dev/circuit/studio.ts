@@ -1,4 +1,4 @@
-import { modelFor, readMedia } from '../../src/shared/vehicle-media';
+import { authoredBody, modelFor, readMedia } from '../../src/shared/vehicle-media';
 import { parts } from '../../src/renderer/vehicle-parts';
 import { decodeModel } from '../../src/renderer/vehicle-decoder';
 import { sports, carId } from '../../src/shared/fleet';
@@ -60,15 +60,14 @@ export async function studio(group: 'cars' | 'legends' | 'sports' = 'cars') {
         false,
         spec.track ? trackBody : undefined,
       );
-      const media = modelFor(id);
-      const art =
-        media && recordCars
-          ? parts(
-              await decodeModel(await readMedia(media.shell, new AbortController().signal)),
-              car,
-              id,
-            )
-          : undefined;
+      const media = recordCars ? modelFor(id) : authoredBody(id);
+      const art = media
+        ? parts(
+            await decodeModel(await readMedia(media.shell, new AbortController().signal)),
+            car,
+            id,
+          )
+        : undefined;
       art?.attach();
       car.blobShadow.geometry = floor;
       scene.add(car.root, car.blobShadow, ...car.wheelPivots);

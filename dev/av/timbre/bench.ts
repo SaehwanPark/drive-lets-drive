@@ -33,8 +33,8 @@ export async function stand(mountain = false) {
       const camera = view === 'cockpit' ? 'cockpit' : 'chase';
       const preset = mountainPreset(id);
       const model = preset.track?.model;
-      const mount = motorSpec(model, preset.mountain)!;
-      const v = { ...sample, mountain: preset.mountain, gear: 2 };
+      const mount = motorSpec(model, preset.mountain, preset.id)!;
+      const v = { ...sample, presetId: preset.id, mountain: preset.mountain, gear: 2 };
       const listener = {
         ...sample,
         mountain: undefined,
@@ -59,7 +59,7 @@ export async function stand(mountain = false) {
       const output = room?.input ?? ctx.destination;
       const local =
         !pitch && !pass
-          ? new DriveSound(ctx, output, ctx.createGain(), model, preset.mountain)
+          ? new DriveSound(ctx, output, ctx.createGain(), model, preset.mountain, preset.id)
           : undefined;
       const remote = !pitch && pass ? new TrafficSound(ctx, output, true, cars) : undefined;
       const engine = local?.installation?.source ?? remote?.['rivals']?.[0]?.source;

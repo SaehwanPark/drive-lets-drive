@@ -7,7 +7,8 @@ import type { Legend } from '../shared/circuit/legends';
 import { isSkidding } from '../shared/tire-feedback';
 import { clamp, clamp01 } from '../shared/math';
 import { SURFACES } from '../shared/surfaces';
-import type { MountainSpec, VehicleSnapshot } from '../shared/types';
+import { firingHz, streetEngines } from '../shared/street-engines';
+import type { MountainSpec, VehicleId, VehicleSnapshot } from '../shared/types';
 
 const tau = 2 * Math.PI;
 const sampleRate = 24000;
@@ -82,7 +83,10 @@ export function skidIntensity(grip: number) {
 }
 
 export class DriveSound {
-  readonly installation?: Installation;
+  private mounted: Installation | undefined;
+  get installation() {
+    return this.mounted;
+  }
   private readonly bands;
   private readonly motor;
   private readonly cutoff;
@@ -95,15 +99,17 @@ export class DriveSound {
   private time = 0;
 
   constructor(
-    ctx: BaseAudioContext,
-    drive: AudioNode,
+    private readonly ctx: BaseAudioContext,
+    private readonly drive: AudioNode,
     road: AudioNode,
     model?: Legend,
     spec?: MountainSpec,
+    private street?: VehicleId,
   ) {
-    const motor = motorSpec(model, spec);
+    if (model || spec) this.street = undefined;
+    const motor = motorSpec(model, spec, this.street);
     if (model !== 'idr' && hasInstallation(motor))
-      this.installation = new Installation(ctx, drive, motor);
+      this.mounted = new Installation(ctx, drive, motor);
     const motorFilter = ctx.createBiquadFilter();
     motorFilter.type = 'lowpass';
     motorFilter.frequency.value = 380;
@@ -133,14 +139,18 @@ export class DriveSound {
     view: DriveView = 'chase',
     back = false,
   ) {
+    // The city keeps its mixer across garage changes. Only the powertrain
+    // is replaced on a different street model, never on a parts change.
+    if (this.street && this.street !== v.presetId) {
+      this.installation?.dispose();
+      this.street = v.presetId;
+      this.mounted = new Installation(this.ctx, this.drive, streetEngines[this.street]);
+    }
     this.installation?.local(v, now, view, back);
     this.electric?.local(v, now, view, back);
     const rpm = clamp01((v.engineRpm - 750) / Math.max(v.maxRpm - 750, 1));
     const load = clamp01(v.engineLoad);
-    const firing = Math.max(
-      28,
-      (v.engineRpm * (v.mountain?.cylinders ?? v.track?.cylinders ?? 4)) / 120,
-    );
+    const firing = Math.max(28, firingHz(v));
     const boost = v.track?.boost ?? 0;
     // Rebalance the existing engine layers. Keep the four-stroke firing rate.
     const flat = v.mountain?.engine === 'boxer4';

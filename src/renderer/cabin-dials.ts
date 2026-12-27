@@ -19,7 +19,7 @@ const speedX = 179,
 const unit = 0.336 / width;
 
 function centerTach(layout: CabinLayout) {
-  return layout.id === 'gt2' || layout.id === 'gt3';
+  return layout.id === 'gt2' || layout.id === 'gt3' || layout.id === 'rr_classic';
 }
 
 function dialAtlas(layout: CabinLayout, maxThousands: number) {

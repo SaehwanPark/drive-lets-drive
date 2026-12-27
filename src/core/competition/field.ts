@@ -1,6 +1,7 @@
 import { DepartureLog } from './departure';
 import type { DriverStyle } from '../../shared/circuit/difficulty';
 import type { HeadlessSimulation } from '../simulation';
+import { firingHz } from '../../shared/street-engines';
 import type { DrivingMode, VehiclePreset } from '../../shared/presets';
 import { createNpcRenderBuffer } from '../../shared/phase2-types';
 import type { RawInputFrame } from '../../shared/types';
@@ -161,8 +162,7 @@ export class CircuitField {
       audio.posZ[i - 1] = v.position.z;
       audio.yawRad[i - 1] = yawFromQuat(v.rotation);
       audio.speedMs[i - 1] = v.speedMs;
-      audio.firingHz[i - 1] =
-        (v.engineRpm * (v.mountain?.cylinders ?? v.track?.cylinders ?? 4)) / 120;
+      audio.firingHz[i - 1] = firingHz(v);
     }
   }
 }

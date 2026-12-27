@@ -41,6 +41,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     sim.getPreset().mountain,
     hooks.competitors,
     sim.layout.circuit,
+    sim.getPreset().id,
   );
   function setMusicVolume(radio: number) {
     audio.setMix({ ...settings.mix, radio });

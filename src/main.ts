@@ -78,7 +78,7 @@ async function bootstrap(): Promise<void> {
   if (direct || (!import.meta.env.DEV && !licensed())) activeScene = 'philly';
   const issuedHere = direct && (await school(direct)) === 'shift';
 
-  const audio = new ProceduralAudioEngine();
+  const audio = ProceduralAudioEngine.city(savedProgression.activeVehicleId);
   audio.setMuted(settings.current.muted);
   audio.setMix(settings.current.mix);
   let citySim: CitySimulation | null = null;

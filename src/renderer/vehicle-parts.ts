@@ -161,7 +161,9 @@ export function parts(
         film.apply();
         if (
           light &&
-          (expected === 'r32' ||
+          (expected === 'ff_compact' ||
+            expected === 'rr_classic' ||
+            expected === 'r32' ||
             expected === 'nsx' ||
             expected === 'gc8' ||
             expected === 'evo6' ||
