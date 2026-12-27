@@ -2,9 +2,9 @@
 
 필라델피아 도심 운송, 뉘르부르크링 서킷, 하루나산 산길과 운전 연습을 제공하는 브라우저 심케이드 드라이빙 게임(Three.js + Rapier WASM)이다. 도심 면허·구매가 다른 주행을 제한하지 않는다. [이름과 저장 이전](docs/drive-rename.md)을 변경할 때는 이전 데이터와 고스트를 보존한다. 배포와 PR 검증은 수동으로 유지한다.
 
-## Phase 63~77 완료 · 시각과 음향 작업 원칙
+## Phase 78 · 대표 차·구간의 절대 시각/음향 품질 기준점
 
-[로드맵과 38개 이슈](docs/roadmap.md#av) → [해당 슬라이스](docs/av-slices.md) → [공통 Pass Gate](docs/av-direction.md#criteria) → [결과](docs/av-results.md) 순으로 읽는다. [1.84.1](docs/av-baseline.md)은 이전 비교 기준이다. [1.114.2 로컬 후보](docs/av-candidate.md)의 게임 소스는 `d4154c35`다. [주행 기록실](docs/data/av/76b/index.html)과 [차량별 판정](docs/av-atlas.md)을 재사용하고 아래 과거 명령은 해당 변경에 필요한 경우만 참고한다. 공개 배포는 별도다.
+[신규 총괄과 제작 순서](docs/av-reference-rebuild.md) → [1.116.7 독립 감사](docs/av-independent-audit-1167.md) → [공통 Pass Gate](docs/av-direction.md#criteria) 순으로 읽는다. 사용자 결정: 종전 Phase 63~77 이후의 절대 시청각 목표는 실패했다. [38개 슬라이스](docs/av-slices.md)와 [결과](docs/av-results.md)는 기능·실행·제작 이력만 보존한다. 현재 게임을 롤백하지 않는다. [1.84.1](docs/av-baseline.md)은 이전 비교 기준이다. [1.114.2 로컬 후보](docs/av-candidate.md)의 게임 소스는 `d4154c35`다. [주행 기록실](docs/data/av/76b/index.html)과 [차량별 판정](docs/av-atlas.md)을 재사용하고 아래 과거 명령은 해당 변경에 필요한 경우만 참고한다. 공개 배포는 별도다.
 
 - **최우선 검증 규칙** · [1.84.1의 표준 플레이 환경](docs/av-baseline.md)인 데스크톱 Chrome 기본 WebGPU, 1440×900, DPR 1, 그래픽 `quality`, 48kHz 스테레오 한 설정에서 시각·음향 완성도를 우선한다. 메모리·FPS·p95 프레임 시간·드로콜 등 성능 수치와 예산은 통과·보류·되돌림의 근거에서 제외한다. 변경한 기능의 정상 동작·복구와 시청각 품질만 판정한다. 최소 계약·스모크와 실제 장면·소리를 확인한다. 통과한 조건을 다시 돌리지 않는다. 다른 해상도·품질·기기·렌더러 측정, 반복 벤치마크와 선제 최적화를 하지 않는다. 실제 문제가 발견되면 해당 조건만 별도로 수정·확인한다. 이 [검증 범위](docs/av-direction.md#checks)가 아래 과거 명령과 스킬·Pass Gate의 상충 지침보다 우선한다. 작업용 빌드가 필요하면 `pnpm run build:av`를 쓴다. 공개 배포 검사는 보존한다.
 - **사람에게 자료·선택·조작·시청·확인·승인·답변을 절대 요구하거나 기다리지 않는다.** 게임 완성 직전까지 코드·장면·음향·Pass Gate는 AI가 검토하고 근거와 한계를 기록한다. 사람의 평가와 피드백은 게임 완성 뒤 자발적으로 접수될 때만 비동기로 분리한다. 사람 입력 부재로 작업을 멈추지 않는다.
@@ -14,8 +14,8 @@
 - [1.85.0 차체 교체와 복구](docs/av-load.md)는 `pnpm run assets:source --faults`와 `pnpm run assets:pack`으로 재출력하고 `node --import tsx dev/av/load/run.ts --faults`로 양쪽 Chrome에서 지연·손상과 복구를 확인한다.
 - [1.86.0 근접과 원거리](docs/av-chase.md)는 `python3 dev/av/chase/audit.py`로 네 차의 0·100·150km/h와 제동, 경사와 설정 복구를 검산한다.
 - [1.87.0 출발과 오르막 시야](docs/av-launch.md)는 `python3 dev/av/launch/audit.py`로 첫 조작, 시점 전환, 두 거리의 표식 노출과 재시작을 확인한다.
-- 포르자 호라이즌 6 구매층이 동급 이상으로 느낄 품질이 최우선이다. [av-direction](.agents/skills/av-direction/SKILL.md)을 사용한다. **매 설계·구현·수정 단계마다** 다른 가정에서 독립적으로 두 안을 만들고 같은 조건의 익명·역순 비교로 선택한다. 미달 둘은 새 가정으로 재생성한다.
-- 매 단계 우마무스메 실제 장면과 시각 비교하여 열세 없이 한 축 이상 능가할 때까지 개선한다. FH6와도 직접 비교한다. [Blender 제작표](docs/av-production.md)와 [외형 V·음향 S](docs/av-direction.md#identity)를 적용한다. 자동 판정을 사람의 평가로 기록하지 않는다.
+- **신규 절대 품질 검수** · FH6에 견줄 실차/주행 세계의 미감이 목표다. [대표 R32 한 대, 하루나산 기존 헤어핀 한 구간](docs/av-reference-rebuild.md)만 새로 제작한다. 실물·장소 참조와 같은 스케일/각도의 정본 도판 → 차체 및 구성 파츠별 신규 Blender 제작 → 정적 차량/실내 인수 → 대표 환경·주야·카메라/접지 → 실제 소리 청취 → 통합 실주행 순으로 진행한다. 미달·미확인 항목이 하나라도 있으면 해당 파츠/시트/장면으로 돌아간다. 18대 및 모든 구간의 양산을 먼저 시작하지 않는다.
+- [av-direction](.agents/skills/av-direction/SKILL.md)과 [현행 Pass Gate](docs/av-reference-rebuild.md)를 사용한다. 우마무스메 의무 비교와 UI/주체 가독성만으로 FH6 동급이라는 판정은 폐기한다. A/B 상대 우위 및 자동 V/S는 제작 진단일 뿐 절대 미감의 증거가 아니고 CI/PR 통과도 별개다. 실물/장소·FH6의 직접 참조와 실제 렌더·청취, 핵심 잔여 격차를 기록한다. 공식 스틸/실기·사람 선호·실제 구매 의향은 분리하고 미측정이면 미확인으로 남긴다.
 
 ## 완료한 단계와 재현 자료
 
