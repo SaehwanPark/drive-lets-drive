@@ -3,7 +3,8 @@ import type { DriveView } from '../../shared/drive-view';
 import type { NpcRenderBuffer } from '../../shared/phase2-types';
 import type { VehicleSnapshot } from '../../shared/types';
 import { Scatter } from './scatter';
-import { PassTerrain, transmission } from './terrain';
+import { corridor } from './corridor';
+import { PassTerrain } from './terrain';
 
 // Separate buses keep drive and traffic independent, including their delayed paths.
 export class PassSound {
@@ -15,12 +16,12 @@ export class PassSound {
     ctx: BaseAudioContext,
     local: AudioNode,
     rivals: AudioNode,
-    track: Track,
+    private readonly track: Track,
     capacity: number,
   ) {
     this.terrain = new PassTerrain(track);
     this.engine = new Scatter(ctx, local);
-    this.traffic = new Scatter(ctx, rivals);
+    this.traffic = new Scatter(ctx, rivals, false);
     this.weights = new Float32Array(capacity);
   }
 
@@ -38,9 +39,16 @@ export class PassSound {
     this.weights.fill(0);
     if (!cars?.routeMetres) return;
     for (let i = 0; i < cars.count; i++) {
-      const gap = cars.routeMetres[i]! - p.s;
-      const direct = Math.hypot(cars.posX[i]! - v.position.x, cars.posZ[i]! - v.position.z);
-      if (Number.isFinite(gap + direct)) this.weights[i] = transmission(gap, direct);
+      this.weights[i] = corridor(
+        this.track,
+        p.index,
+        p.s,
+        v.position,
+        cars.routeMetres[i]!,
+        cars.posX[i]!,
+        cars.posY[i]!,
+        cars.posZ[i]!,
+      );
     }
   }
 

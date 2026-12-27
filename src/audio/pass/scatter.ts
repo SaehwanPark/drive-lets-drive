@@ -13,7 +13,11 @@ export class Scatter {
   private readonly direction;
   private readonly presence;
   private readonly scatter;
-  constructor(ctx: BaseAudioContext, out: AudioNode) {
+  constructor(
+    ctx: BaseAudioContext,
+    out: AudioNode,
+    private readonly local = true,
+  ) {
     this.input = ctx.createGain();
     this.input.channelCountMode = 'explicit';
     this.input.channelCount = 2;
@@ -40,7 +44,7 @@ export class Scatter {
     this.early.delayTime.value = 0.031;
     const air = ctx.createBiquadFilter();
     air.type = 'highpass';
-    air.frequency.value = 740;
+    air.frequency.value = local ? 740 : 1560;
     air.Q.value = -2;
     this.scatter = ctx.createBiquadFilter();
     this.scatter.type = 'lowpass';
@@ -63,7 +67,7 @@ export class Scatter {
     this.body.frequency.setTargetAtTime(cabin ? 260 : hood ? 1520 : 498, t, 0.029);
     this.body.gain.setTargetAtTime(cabin ? 3.2 : hood ? 2.8 : 1.65, t, 0.024);
     const reach = 0.82 + 0.18 * Math.min(1.4, 5.27 / p.range);
-    const bias = (cabin ? 0.158 : 0.187) * p.wall * p.side * reach;
+    const bias = this.local ? (cabin ? 0.158 : 0.187) * p.wall * p.side * reach : 0;
     this.left.gain.setTargetAtTime(1 - bias, t, 0.023);
     this.right.gain.setTargetAtTime(1 + bias, t, 0.023);
     this.scatter.frequency.setTargetAtTime(cabin ? 1860 : 5300 - 2350 * p.trees, t, 0.026);

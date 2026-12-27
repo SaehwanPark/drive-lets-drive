@@ -63,7 +63,7 @@ export class TrafficSound {
     back = false,
     weights?: Float32Array,
   ) {
-    const yaw = yawFromQuat(v.rotation);
+    const yaw = yawFromQuat(v.rotation) + (weights ? (back ? Math.PI : v.freelookYaw) : 0);
     const sin = Math.sin(yaw),
       cos = Math.cos(yaw);
     this.selection.update(v.position.x, v.position.z, cars, weights);

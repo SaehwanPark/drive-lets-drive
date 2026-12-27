@@ -1,7 +1,7 @@
 import { TrackPosition, type Track } from '../../shared/circuit/track';
 import { edge } from '../../shared/circuit/ribbon';
 import { cutFirst, cutLast, escarpmentSide, valleyBend } from '../../shared/haruna-section';
-import { clamp, smoothstep, yawFromQuat } from '../../shared/math';
+import { clamp, yawFromQuat } from '../../shared/math';
 import type { DriveView } from '../../shared/drive-view';
 import type { VehicleSnapshot } from '../../shared/types';
 
@@ -21,6 +21,9 @@ export class PassTerrain {
     this.listener = new TrackPosition(track, 0);
   }
 
+  get index() {
+    return this.listener.index;
+  }
   sample(v: Readonly<VehicleSnapshot>, view: DriveView, back = false) {
     const { track, listener } = this;
     const points = track.points,
@@ -77,11 +80,4 @@ export class PassTerrain {
     this.side = right * clamp((x * Math.cos(yaw) - z * Math.sin(yaw)) / Math.hypot(x, z), -1, 1);
     this.range = clamp(1.27 + Math.abs(edge(a, right * 4)) - right * listener.lateral, 1.27, 10);
   }
-}
-
-// A close Euclidean neighbour behind a fold is not a passing car.
-// Keep the last audible approach smooth as the route winds away.
-export function transmission(pathGap: number, direct: number) {
-  const arc = Math.abs(pathGap);
-  return (1 - smoothstep(46, 66, arc)) * (1 - smoothstep(3.5, 15, arc - direct));
 }

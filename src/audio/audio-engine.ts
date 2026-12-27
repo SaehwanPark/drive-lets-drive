@@ -164,7 +164,7 @@ class Mixer {
     this.pass?.update(v, now, view ?? 'chase', back, cars);
     this.engine.update(v, now, this.effects?.hasTyre, view, back);
     this.street.update(v, now, cars, view, back, this.pass?.weights);
-    this.effects?.update(v, now, cars, this.pass?.weights);
+    this.effects?.update(v, now, cars, this.pass?.weights, back);
     this.cues.hazard(v.hazardLightsOn, v.simTimeSec, now);
   }
 

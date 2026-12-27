@@ -1,6 +1,6 @@
-import type { Track } from '../../../src/shared/circuit/track';
-import type { Vec3 } from '../../../src/shared/types';
-import { smoothstep } from '../../../src/shared/math';
+import type { Track } from '../../shared/circuit/track';
+import type { Vec3 } from '../../shared/types';
+import { smoothstep } from '../../shared/math';
 
 // Trace the straight sound path through the sequence of transverse sections.
 // A point on a different level may be near the listener in plan view.
@@ -14,7 +14,9 @@ export function corridor(
   y: number,
   z: number,
 ) {
+  if (!Number.isFinite(end + x + y + z) || end < 0 || end > track.length) return 0;
   const delta = end - s;
+  if (!delta) return 1;
   const step = delta > 0 ? 1 : -1;
   let visibility = 1;
   for (let j = index + (step > 0 ? 1 : 0); j >= 0 && j < track.points.length; j += step) {

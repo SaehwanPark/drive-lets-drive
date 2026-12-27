@@ -9,7 +9,9 @@ import { CircuitEffects } from '../../../src/audio/circuit-effects';
 import { PassSound } from '../../../src/audio/pass/sound';
 import { ensure, until } from '../load/check';
 import { pcm } from '../motor/trace';
-import { corridor } from './corridor';
+import { transmission } from './arc';
+import { Granite } from './granite';
+import { Scatter } from '../../../src/audio/pass/scatter';
 import '../../../src/hud/styles.css';
 
 const places = [
@@ -110,7 +112,7 @@ export async function arm(up: boolean) {
       rear,
     };
   }
-  async function record(plan: 'arc' | 'sight' | 'dry') {
+  async function record(plan: 'arc' | 'sight' | 'dry' | 'mirror' | 'granite') {
     const ctx = new OfflineAudioContext(4, 168000, 48000);
     const merge = ctx.createChannelMerger(4);
     merge.connect(ctx.destination);
@@ -123,7 +125,13 @@ export async function arm(up: boolean) {
     const own = stem(0),
       away = stem(2);
     const room = new PassSound(ctx, own, away, track, 1);
-    const target = plan === 'dry' ? away : room.traffic.input;
+    const original = plan === 'arc' || plan === 'sight';
+    const alternate = original
+      ? new Scatter(ctx, away)
+      : plan === 'granite'
+        ? new Granite(ctx, away)
+        : undefined;
+    const target = plan === 'dry' ? away : (alternate?.input ?? room.traffic.input);
     const driver = new DriveSound(
       ctx,
       plan === 'dry' ? own : room.engine.input,
@@ -142,21 +150,16 @@ export async function arm(up: boolean) {
       const now = i / 120;
       room.update(v, now, view, back, cars);
       const t = room.terrain;
-      if (plan === 'sight')
-        room.weights[0] = corridor(
-          track,
-          t['listener'].index,
-          t.s,
-          v.position,
-          cars.routeMetres![0]!,
-          cars.posX[0]!,
-          cars.posY[0]!,
-          cars.posZ[0]!,
+      alternate?.update(t, now);
+      if (plan === 'arc')
+        room.weights[0] = transmission(
+          cars.routeMetres![0]! - t.s,
+          Math.hypot(cars.posX[0]! - v.position.x, cars.posZ[0]! - v.position.z),
         );
       if (plan === 'dry') room.weights[0] = 1;
       driver.update(v, now, false, view, back);
       traffic.update(v, now, cars, view, back, room.weights);
-      fx.update(v, now, cars, room.weights);
+      fx.update(v, now, cars, room.weights, !original && plan !== 'dry' && back);
     }
     const audio = await ctx.startRendering();
     const mix = ctx.createBuffer(2, 144000, 48000);
@@ -178,6 +181,7 @@ export async function arm(up: boolean) {
     traffic.dispose();
     driver.installation!.dispose();
     fx.dispose();
+    alternate?.dispose();
     room.dispose();
     return { pcm: pcm(mix), levels, weight: room.weights[0], selected, wake };
   }

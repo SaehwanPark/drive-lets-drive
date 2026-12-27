@@ -56,7 +56,7 @@ def render(folder):
     )
     if key in examples:
       meter = ''
-      if folder.parent.name == 'folds':
+      if folder.parent.name in ('folds', 'adjust'):
         # Show isolated rival RMS from -120 dBFS to 0, below the stereo mix.
         meter = ',pad=iw:ih+40:0:0:black'
         for i, (channel, color) in enumerate(zip(data[key]['scene']['levels'], ['0x72cbf8', '0xf3ab62'])):
@@ -113,6 +113,8 @@ if __name__ == '__main__':
   root = Path(path)
   if root.name == 'folds':
     examples = ['down-turn', 'up-exit', 'down-long', 'up-long']
+  if root.name == 'adjust':
+    examples = ['down-near', 'up-near', 'down-left', 'up-right', 'down-rear', 'up-rear']
   if action == 'render':
     for name in plans:
       render(root / name)
