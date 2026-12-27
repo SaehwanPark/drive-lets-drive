@@ -64,3 +64,12 @@
 - Civic 첫 V는 0/10이었다. [투영 비율과 지붕](data/av/71a/ff_compact/contrast)에서 밤의 번호판과 범퍼 반사를 분리했다. [측면](data/av/71a/ff_compact/pillars)에서 차체를 따라 차축까지 늘리면 Golf에 가깝다. 원래 축거를 유지한 `mounts`를 채택했다. 911 첫 V는 4/10이었다. [두 방법](data/av/71a/rr_classic/contrast) 모두 사선에서 Targa를 구분했지만 낮의 Silvia 혼동은 유리와 등화 사이의 그릴까지 본 `louver`가 해소했다. 두 방법 모두 별도 GT2 한 컷을 NSX로 읽었다. 실루엣과 부품 가림은 최종본 각 2/2다. Civic은 짧은 해치와 차축, 911은 양끝으로 내려가는 지붕과 차폭 대비 높이가 차이를 남겼다.
 - Civic 첫 S는 3/10·2/4였다. 저속은 AE86, 가속은 Silvia와 혼동했다. [고역 에너지와 터빈선 비교](data/av/71a/audio/ff_compact/breath.json)에서 실패한 다섯 구간 중 흡기 에너지 방식이 다섯 개, 회전선 방식이 0개를 회복했다. 별도 AE86를 Silvia로 읽은 한계도 있다. 911은 점화 차수와 별개로 크랭크 19.2차에 좁게 남는 성분을 봤다. [검색기](../dev/av/timbre/road.py)는 섞은 18개 사양과 공통 회전 구간, 익명 PCM만 읽는다. 판정에 쓴 옵션은 Civic `--breath`, 911 `--velocity`다.
 - 실패 표본은 개발용으로 전환해 새 표본에서 제외했다. 채널별 통과, 전동·연소 혼동 0건이다. 독립 자동 검색 결과로 자유 응답과 사람 체감은 미측정이다. [검증 도구](../dev/av/street)와 [저장한 자료](data/av/71a/audio/hashes.json)를 유지한다. 다음 71B에서는 Accord와 Golf의 고유 단서, 도심 도어·연석과 차량 교체를 확인한다.
+
+## 71B · Center City Sedan과 Schuylkill AWD
+
+1.102.0 `5fbabd94`의 도심 일반차가 기준이다. [도심 차량명](drive-fleet.md)과 저장 ID, 승객·배차 규칙, 주행 사양을 유지한다. 앞의 8대 표와 다음 자료를 참조한다.
+
+- [Honda 2002년형 Accord 24S 자료](https://global.honda/jp/news/2002/4021010-accord/image_download.html)의 전후·도어·계기판과 [24S 카탈로그](https://toyota.jp/ucar/catalog/brand-HONDA/car-ACCORD/200210/2003731/)에서 세단을 분리한다. 긴 뒤 문, 뒷좌석 머리받침과 분리된 트렁크, 가로로 당긴 앞등과 바깥으로 올라가는 뒤 어깨가 단서다.
+- [Golf R Mk7](https://www.volkswagen-newsroom.com/en/the-new-golf-r-2432)의 [실내](https://www.volkswagen-newsroom.com/en/the-new-golf-r-2432/interior-of-the-golf-r-2464)와 [TSI](https://www.volkswagen-newsroom.com/en/the-new-golf-r-2432/tsi-engine-of-the-golf-r-2447)를 참고한다. 두꺼운 뒤 기둥과 짧게 닫힌 해치, 네 개의 배기구와 어두운 센터 패널을 71A의 3도어와 구분한다.
+- 설계 A는 도어 경계·루프와 유리 면적으로, B는 앞뒤 차축 밖 길이와 실내 공간으로 차종을 구분한다. 같은 시점에서 익명으로 순서를 바꿔 낮은 어깨와 눈높이, 앞뒤 표정, 승객·연석과의 여유를 본다. 소리는 긴 중역과 차음, 과급·변속 복귀의 차이를 순정·튜닝 전후로 대조한다. V·S의 미공개 장면과 음원은 제작에서 제외한다.
+- Chrome 기본 WebGPU 1440×900 DPR 1, quality, 48kHz 스테레오에서 변경한 기능과 복구, 시각·음향만 확인한다. 기준선과 새 차 두 대의 증거를 재사용한다.
