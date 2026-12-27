@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { mountainPreset } from '../../../src/shared/mountain-cars';
 import { MotorControls } from '../../../src/audio/motor/controls';
+import { Ports } from './ports';
+import { Delay } from './delay';
 import { Pipes } from './pipes';
 import { Series } from './series';
 
@@ -13,6 +15,7 @@ export interface Voice {
 }
 type Model = new (rate: number) => Voice;
 const sessions: Record<string, Record<string, Model>> = {
+  paths: { delay: Delay, ports: Ports },
   plans: { pipes: Pipes, series: Series },
 };
 const [root, stage] = process.argv.slice(2);

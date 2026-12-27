@@ -1,0 +1,92 @@
+import { Resonance } from '../../../src/audio/motor/combustion';
+
+const tau = Math.PI * 2;
+
+// Resolve the 1-3 / 2-4 crossover at a common short up-pipe before
+// feeding the turbine. The unboosted charge is not pitch shifted.
+export class Delay {
+  private readonly line;
+  private readonly box;
+  private readonly valve;
+  private readonly bell;
+  private readonly pit;
+  private pos = 0;
+  private cycle = 0;
+  private speed = 880;
+  private charge = 0;
+  private air = 0;
+  private intake = 0;
+  private foot = 0;
+  private lift = 0;
+  private seed = 132;
+  private slow = 0;
+  private wash = 0;
+  private surge = 0;
+  private last = 0;
+  private dc = 0;
+  private exhaustDc = 0;
+  private ring = 0;
+  private jitter = 0;
+  private rev = 0;
+  engine = 0;
+  exhaust = 0;
+  constructor(private rate: number) {
+    this.line = new Float32Array(Math.round(rate * 0.00153));
+    this.bell = new Resonance(rate, 181, 0.0047);
+    this.pit = new Resonance(rate, 361, 0.0034);
+    this.box = new Resonance(rate, 651, 0.0026);
+    this.valve = new Resonance(rate, 1928, 0.0011);
+  }
+  sample(rpm: number, load: number, boost: number, release: number) {
+    const dt = 1 / this.rate;
+    this.speed += (rpm - this.speed) * dt * 180;
+    this.foot += (load - this.foot) * dt * 192;
+    this.intake += (load - this.intake) * dt * 59;
+    this.charge += (boost - this.charge) * dt * 42;
+    this.lift += (release - this.lift) * dt * 139;
+    this.seed = (Math.imul(1103515245, this.seed) + 12345) | 0;
+    const gas = this.seed / 2147483648;
+    this.slow += (gas - this.slow) * dt * 187;
+    this.wash += (gas - this.wash) * dt * 2500;
+    this.air += (gas - this.air) * dt * 13800;
+    const hiss = this.air - this.wash;
+    const previous = this.cycle;
+    this.cycle += ((dt * this.speed) / 120) * (1 + 0.044 * this.slow + this.jitter);
+    const fire = Math.floor(4 * this.cycle) !== Math.floor(previous * 4);
+    if (this.cycle >= 1) this.cycle -= 1;
+    if (fire) this.jitter = gas * (0.013 - 0.009 * this.foot);
+    const cylinder = this.cycle * 4;
+    const hot = cylinder < 2;
+    const theta = this.cycle * tau;
+    const head =
+      Math.sin(4 * theta) + 0.44 * Math.sin(8 * theta - 0.96) + 0.19 * Math.sin(12 * theta - 0.26);
+    const wake = this.line[this.pos]!;
+    this.surge += dt * 549 * (Number(hot) - this.surge);
+    this.line[this.pos] = head * (1 - this.surge);
+    if (++this.pos === this.line.length) this.pos = 0;
+    const merged = head * this.surge + 0.72 * wake;
+    const impulse = fire ? (hot ? 1 : 0.62) * (1 + 0.137 * gas) : 0;
+    const pipe = this.bell.ring(impulse) * 0.31 + this.pit.ring(impulse) * 0.275;
+    const alternating =
+      0.18 * Math.sin(theta * 2 + 0.7) +
+      0.159 * Math.sin(theta * 3 - 0.42) +
+      0.131 * Math.sin(theta + 0.2);
+    const bore = merged + 0.33 * head + pipe + alternating;
+    this.ring += dt * 7060 * ((0.383 + 0.529 * this.foot + 0.233 * this.charge) * bore - this.ring);
+    this.exhaustDc += dt * 105 * (this.ring - this.exhaustDc);
+    this.exhaust = 0.236 * Math.tanh(this.ring - this.exhaustDc);
+    const t = this.speed / 8000;
+    this.rev += dt * (630 + 1307 * this.charge + 448 * t + 246 * this.slow);
+    this.rev -= Math.floor(this.rev);
+    const rush = hiss * (0.044 + 0.051 * t + 0.056 * this.charge + 0.43 * this.lift);
+    const knock = this.valve.ring(fire ? 0.614 + 0.17 * gas : 0) * (0.037 + 0.05 * t);
+    const resonator = this.box.ring(fire ? 1 : 0);
+    const block =
+      (0.069 + 0.11 * this.intake) *
+      (head + 0.22 * pipe + 0.213 * resonator + 0.18 * Math.sin(theta * 2));
+    const whine = Math.sin(this.rev * tau) * this.charge * (0.005 + 0.013 * this.wash);
+    this.last += dt * 12740 * (block + knock + rush + whine - this.last);
+    this.dc += dt * 119 * (this.last - this.dc);
+    this.engine = 0.24 * Math.tanh(3.24 * (this.last - this.dc));
+  }
+}
