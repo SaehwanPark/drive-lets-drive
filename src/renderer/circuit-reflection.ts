@@ -121,6 +121,21 @@ export class CircuitReflection {
     }
   }
 
+  // Tighter edges at low exposure, including the first trees in the shoulder.
+  nightCanopy() {
+    const pos = positionWorld.xz.sub(vec2(this.x, this.z)).div(cell).add(0.5);
+    const size = vec2(this.width, this.depth);
+    let leaves: Node<'float'> = float(0);
+    for (const d of [4, 6, 9, 12, 15, 19, 24, 30, 37, 45, 56, 68]) {
+      const sample = texture(this.field, pos.add(reflectVector.xz.mul(d / cell)).div(size));
+      const above = sample.r
+        .mul(this.metres)
+        .sub(sample.g.mul(positionWorld.y.add(reflectVector.y.mul(d))));
+      leaves = max(leaves, smoothstep(-0.56, 0.86, above).mul(sample.g));
+    }
+    return leaves;
+  }
+
   finish(glass: boolean, sky: CitySky) {
     const r = reflectVector;
     const origin = positionWorld.xz.sub(vec2(this.x, this.z)).div(cell).add(0.5);

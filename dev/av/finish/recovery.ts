@@ -6,6 +6,7 @@ import {
 } from '../../../src/shared/circuit/track';
 import { mountainPreset } from '../../../src/shared/mountain-cars';
 import { authoredBody } from '../../../src/shared/vehicle-media';
+import { Sprite } from 'three';
 import { HeadlessSimulation } from '../../../src/core/simulation';
 import { RendererController } from '../../../src/renderer';
 import { makeInput } from '../../headless/scenarios';
@@ -147,6 +148,25 @@ export async function recovery(id: Sample) {
     'swapped coat',
   );
   const releaseCar = inspect(model, 'whole');
+  function lamps(root: typeof car, expected: Sample) {
+    const list: Sprite[] = [];
+    root.bodyTiltGroup.traverse((o) => {
+      if (o instanceof Sprite && o.name === 'Tail scatter') list.push(o);
+    });
+    ensure(
+      list.length === (expected === 'r32' ? 4 : 2),
+      'physical lens count ' + expected + ' ' + list.length,
+    );
+    const material = list[0]!.material;
+    ensure(list.every((o) => o.material === material) && material.map, 'lens ownership');
+    let freed = 0;
+    material.addEventListener('dispose', () => freed++);
+    material.map.addEventListener('dispose', () => freed++);
+    return { list, material, released: () => freed === 2 && list.every((o) => !o.parent) };
+  }
+  const local = lamps(car, id),
+    remote = lamps(model, other);
+  ensure(local.material !== remote.material, 'lighting crossfeed');
   const driverSurfaces = [
     car.bodyMat,
     car.brakeMat,
@@ -190,6 +210,7 @@ export async function recovery(id: Sample) {
   }
   ensure(!lead.brakingLightsOn && model.brakeMat.emissiveIntensity < 0.5, 'stuck brake');
   const day = photo();
+  ensure(!local.material.visible && !remote.material.visible, 'daytime scatter');
   r.circuitTime = 'late_night';
   for (let i = 0; i < 5; i++) {
     move(false);
@@ -202,16 +223,25 @@ export async function recovery(id: Sample) {
     'late lift',
   );
   ensure(!v.totalCollisions && !lead.totalCollisions, 'contact');
+  ensure(local.material.visible && remote.material.visible, 'missing night scatter');
+  const count = [local.list.length, remote.list.length];
   const group = active.group;
   fault = 'late';
-  rival.load(r['built'].scene, { renderer, sky: r['sky'], skyline: r['built'].skyline });
+  rival.load(r['built'].scene, {
+    renderer,
+    sky: r['sky'],
+    skyline: r['built'].skyline,
+    passLight: r['passLight'],
+  });
   const released = releaseCar();
+  ensure(remote.released() && !local.released(), 'scatter lifetime');
   ensure(!disposed, 'rival released driver materials');
   ensure(!group.parent, 'orphan rig');
   await until(() => !!release, 'delayed transfer');
   frame();
   const backend = renderer.backendName;
   r.dispose();
+  ensure(local.released(), 'orphan player optics');
   ensure(disposed === driverSurfaces.length, 'driver release');
   release!();
   await tick();
@@ -220,7 +250,7 @@ export async function recovery(id: Sample) {
   window.fetch = original;
   sim.dispose();
   return {
-    info: { backend, spacing, gap, gap1, trace, released, attempts, eye },
+    info: { backend, count, spacing, gap, gap1, trace, released, attempts, eye },
     photos: { fallback, loaded, day },
   };
 }

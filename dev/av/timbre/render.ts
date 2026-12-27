@@ -19,8 +19,8 @@ writeFileSync(join(root, 'variations.json'), JSON.stringify(cases));
 await session('timbre', async (open) => {
   const page = await open();
   const booth = await page.evaluateHandle(
-    async (path): ReturnType<typeof stand> => (await import(path)).stand(),
-    '/dev/av/timbre/bench.ts',
+    async ({ path, pass }): ReturnType<typeof stand> => (await import(path)).stand(pass),
+    { path: '/dev/av/timbre/bench.ts', pass: process.argv.includes('--pass') },
   );
   for (const [k, variation] of cases.entries()) {
     for (const id of ['r32', 'nsx', 'pitch'] as const) {

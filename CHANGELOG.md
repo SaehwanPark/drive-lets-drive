@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.94.0] - 2026-12-27
+
+- Follow the mountain canopy across both six-cylinder cars at night. Keep brake lights, overrun and the hairpin exit legible from either position in a Haruna battle.
+
 ## [1.93.0] - 2026-12-27
 
 - Hear the stone walls, wooded shoulders and open valley on Mount Haruna from each camera. Rival engines and wakes follow your view and fade behind the next bend.

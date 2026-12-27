@@ -1,5 +1,7 @@
 import { HeadlessSimulation } from '../../../src/core/simulation';
-import { circuitLayout } from '../../../src/shared/circuit/track';
+import { Scatter } from '../../../src/audio/pass/scatter';
+import { PassTerrain } from '../../../src/audio/pass/terrain';
+import { parseTrack, trackRotation, circuitLayout } from '../../../src/shared/circuit/track';
 import { mountainPreset } from '../../../src/shared/mountain-cars';
 import { createNpcRenderBuffer } from '../../../src/shared/phase2-types';
 import { DriveSound, loop, motorSample } from '../../../src/audio/drive-sound';
@@ -11,7 +13,10 @@ import fixtures from './fixtures.json';
 type Program = [string, number, number, number, 'chase' | 'cockpit' | 'left' | 'right'];
 export type Variation = { drift: number; edge: number; delay: number; phase: number; lead: number };
 
-export async function stand() {
+export async function stand(mountain = false) {
+  const track = mountain
+    ? parseTrack(await (await fetch('/circuits/haruna.json')).json(), 'haruna')
+    : undefined;
   const sim = await HeadlessSimulation.create({
     layout: circuitLayout(straight(), 80),
     presetId: 'fr_coupe',
@@ -39,12 +44,16 @@ export async function stand() {
       const ctx = new OfflineAudioContext(2, (360 + variation.lead) * 400, 48000);
       const cars = { ...createNpcRenderBuffer(1), powertrains: [v], firingHz: new Float32Array(1) };
       cars.count = 1;
+      const place = track?.points[[1909, 1940, 1981, 2040][k % 4]!];
+      const pose = place && { position: place, rotation: trackRotation(place), freelookYaw: 0 };
+      const terrain = track && new PassTerrain(track);
+      const room = terrain && new Scatter(ctx, ctx.destination, !pass);
+      const output = room?.input ?? ctx.destination;
       const local =
         !pitch && !pass
-          ? new DriveSound(ctx, ctx.destination, ctx.createGain(), undefined, mount)
+          ? new DriveSound(ctx, output, ctx.createGain(), undefined, mount)
           : undefined;
-      const remote =
-        !pitch && pass ? new TrafficSound(ctx, ctx.destination, true, cars) : undefined;
+      const remote = !pitch && pass ? new TrafficSound(ctx, output, true, cars) : undefined;
       const engine = local?.installation?.source ?? remote?.['rivals']?.[0]?.source;
       if (!pitch) {
         if (!engine) throw Error('No fitted motor');
@@ -52,7 +61,7 @@ export async function stand() {
         if (!engine['motor']) throw Error('Missing voice');
       }
       const control = pitch
-        ? loop(ctx, motorSample(ctx, 120, 0.51), ctx.destination, variation.phase)
+        ? loop(ctx, motorSample(ctx, 120, 0.51), output, variation.phase)
         : undefined;
       for (let i = 0; i < 360 + variation.lead; i += 2) {
         const now = i / 120;
@@ -104,6 +113,13 @@ export async function stand() {
             0.015,
           );
         }
+        if (pose && terrain && room) {
+          pose.freelookYaw = v.freelookYaw;
+          terrain.sample(pose, camera);
+          if (Math.abs(terrain.station - [1909, 1940, 1981, 2040][k % 4]!) > 0.01)
+            throw Error('Wrong room');
+          room.update(terrain, now);
+        }
         local?.update(v, now, false, camera);
         remote?.update(listener, now, cars, camera);
       }
@@ -111,6 +127,7 @@ export async function stand() {
       if (!pitch && !engine?.['motor']) throw Error('Lost voice');
       local?.installation?.dispose();
       remote?.dispose();
+      room?.dispose();
       return pcm(buffer);
     },
     close() {

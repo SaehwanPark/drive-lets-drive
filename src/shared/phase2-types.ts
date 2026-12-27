@@ -179,7 +179,10 @@ export interface NpcRenderBuffer {
   readonly routeMetres?: Float64Array;
   /** Same packed order as position. Each rig owns and refreshes its read-only snapshot. */
   readonly powertrains?: readonly Readonly<
-    Pick<VehicleSnapshot, 'mountain' | 'gear' | 'simTimeSec' | 'engineLoad' | 'engineRpm'>
+    Pick<
+      VehicleSnapshot,
+      'mountain' | 'gear' | 'simTimeSec' | 'engineLoad' | 'engineRpm' | 'brakingLightsOn'
+    >
   >[];
   readonly capacity: number;
   count: number;
