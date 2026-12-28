@@ -3,6 +3,12 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [Unreleased]
+
+- The Skycrest GT-32 now has a belted driver who steers and reaches for the gear lever. The garage still shows the empty car. The rear window reflects the sky without washing the cabin in blue.
+- The GT-32 starter loads while the mountain session opens. The first driving input can still interrupt it. Letting off the throttle now leaves a short rush of air behind the exhaust note.
+- Fixed long pauses at the Route 33 hairpin at night when the headlights came on or the camera changed. Light from the road and instruments now falls across the steering wheel and gloves.
+
 ## [1.120.0] - 2026-12-28
 
 - Hear the Skycrest GT-32 turn over and catch in the car selector and at a standing start.
