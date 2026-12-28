@@ -1,5 +1,6 @@
 import * as T from 'three';
-import { concrete, formwork } from './bay-materials';
+import { fitOut } from './bay-equipment';
+import { concrete, formwork, lightPanels, shopPaint } from './bay-materials';
 import { MeshBatch, type Disposable, type Point } from './mesh-batch';
 import type { ActiveRenderer } from './create-renderer';
 
@@ -111,11 +112,22 @@ export function serviceBay(scene: T.Scene, renderer: ActiveRenderer, owned: Disp
     mesh.receiveShadow = true;
     scene.add(mesh);
   }
-  add(walls.build(), formwork(nodes));
+  const rubber = new MeshBatch();
+  const shadows = fitOut(enamel, steel, rubber);
+  add(rubber.build(), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 }));
   add(
-    enamel.build(),
-    new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.46, metalness: 0.21 }),
+    shadows,
+    new T.MeshBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+      blending: T.MultiplyBlending,
+      premultipliedAlpha: true,
+      toneMapped: false,
+    }),
   );
+  add(walls.build(), formwork(nodes));
+  add(enamel.build(), shopPaint(nodes));
   add(
     steel.build(),
     new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.398, metalness: 0.487 }),
@@ -124,10 +136,7 @@ export function serviceBay(scene: T.Scene, renderer: ActiveRenderer, owned: Disp
     [lamps, 4.36],
     [panes, 2.18],
   ] as const) {
-    add(
-      lights.build(),
-      new T.MeshBasicMaterial({ vertexColors: true, color: new T.Color().setScalar(power) }),
-    );
+    add(lights.build(), lightPanels(nodes, power, lights === panes));
   }
   add(new T.PlaneGeometry(22, 25).rotateX(-Math.PI / 2), concrete(nodes));
   const top = new T.HemisphereLight(0xeaf6ff, 0xd0c9be, 0.84);

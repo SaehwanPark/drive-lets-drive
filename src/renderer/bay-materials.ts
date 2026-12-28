@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { MeshStandardNodeMaterial } from 'three/webgpu';
+import { MeshBasicNodeMaterial, MeshStandardNodeMaterial } from 'three/webgpu';
 import {
   float,
   fract,
@@ -33,8 +33,25 @@ export function concrete(nodes: boolean) {
     .oneMinus()
     .mul(float(0.003).div(screen.add(0.001)).min(1));
   const wear = smoothstep(0.002, 0.058, edge).oneMinus();
-  const texture = broad.mul(0.254).add(grit.mul(0.153)).add(fine.mul(0.103));
-  mat.roughnessNode = texture.mul(0.72).add(0.386).add(wear.mul(0.12)).clamp(0.29, 0.78);
+  const film = mx_fractal_noise_float(positionWorld.mul(4.51), 4, 2.581, 0.611);
+  const stain = smoothstep(0.38, 0.66, film.add(broad.mul(0.74)));
+  // Rubber left in two shallow arcs near the threshold, broken up by
+  // aggregate and by the joints where the concrete has chipped.
+  const sweep = p.sub(vec2(-6.46, -2.37)).length().sub(6.548).abs();
+  const track = sweep.sub(0.761).abs().add(fine.mul(0.013)).add(broad.mul(0.017));
+  const streak = mx_noise_float(vec2(track.mul(173), p.y.mul(0.93)));
+  const rubber = smoothstep(0.046, 0.125, track)
+    .oneMinus()
+    .mul(smoothstep(-0.13, 0.53, broad.add(film.mul(0.56))))
+    .mul(streak.mul(0.22).add(0.21));
+  const texture = broad.mul(0.241).add(grit.mul(0.238)).add(fine.mul(0.156)).add(film.mul(0.143));
+  mat.roughnessNode = texture
+    .mul(0.73)
+    .add(0.351)
+    .add(wear.mul(0.12))
+    .sub(stain.mul(0.11))
+    .add(rubber.mul(0.39))
+    .clamp(0.192, 0.78);
 
   // Indirect light lost to the shell and each tyre. Use their true ground
   // footprint in the stationary bay. Direct light is shadow mapped.
@@ -47,7 +64,12 @@ export function concrete(nodes: boolean) {
   const scatter = smoothstep(0.011, 0.46, patch).mul(0.79).add(0.21);
   const corner = max(local.x.sub(9.4), local.y.sub(11.4));
   const fringe = smoothstep(-1.2, 0.41, corner).mul(-0.58).add(1);
-  const value = texture.add(1).sub(gap.mul(0.61)).sub(wear.mul(0.041));
+  const value = texture
+    .add(1)
+    .sub(gap.mul(0.61))
+    .sub(wear.mul(0.061))
+    .sub(stain.mul(0.19))
+    .sub(rubber);
   mat.outputNode = vec4(
     output.rgb.mul(value.mul(cavity).mul(scatter).mul(contact).mul(fringe)),
     output.a,
@@ -74,6 +96,48 @@ export function formwork(nodes: boolean) {
   const finish = variation.mul(0.22).add(pores.mul(0.21)).add(stains.mul(0.18)).add(1);
   mat.outputNode = vec4(
     output.rgb.mul(finish.sub(seam.mul(0.23)).sub(tie.mul(0.53)).mul(shade)),
+    output.a,
+  );
+  return mat;
+}
+
+// High-level wired glass. The light spreads through the pane and the
+// strip nearest the putty collects grime. It is also the source seen by
+// the car's reflection probe.
+export function lightPanels(nodes: boolean, power: number, northLights: boolean) {
+  const basic = { vertexColors: true, color: new T.Color().setScalar(power) };
+  if (!nodes || !northLights) return new T.MeshBasicMaterial(basic);
+  const mat = new MeshBasicNodeMaterial(basic);
+  const u = positionWorld.z;
+  const h = positionWorld.y.sub(smoothstep(-1, 1, positionWorld.x).mul(0.6)).sub(2.52);
+  const mottling = mx_fractal_noise_float(positionWorld.mul(2.791), 4, 2.16, 0.572);
+  const streak = mx_noise_float(vec2(u.mul(37), h.mul(2)));
+  const gradient = smoothstep(-0.907, 0.52, h.add(mottling.mul(0.36)));
+  const frame = smoothstep(0.723, 0.9, h.abs());
+  const pass = gradient
+    .mul(0.62)
+    .add(0.49)
+    .add(streak.mul(0.053))
+    .add(mottling.mul(0.144))
+    .sub(frame.mul(0.157));
+  mat.outputNode = vec4(output.rgb.mul(pass), output.a);
+  return mat;
+}
+
+export function shopPaint(nodes: boolean) {
+  const base = { vertexColors: true, roughness: 0.46, metalness: 0.21 };
+  if (!nodes) return new T.MeshStandardMaterial(base);
+  const mat = new MeshStandardNodeMaterial(base);
+  const noise = mx_fractal_noise_float(positionWorld.mul(2.9), 4, 2.167, 0.542);
+  const flecks = mx_noise_float(positionWorld.mul(93));
+  const foot = smoothstep(0.01, 0.726, positionWorld.y);
+  const scuff = smoothstep(0.12, 0.843, noise.add(flecks.mul(0.39)));
+  const gloss = scuff.mul(0.16).add(noise.mul(0.092));
+  mat.roughnessNode = gloss.add(0.43);
+  mat.outputNode = vec4(
+    output.rgb
+      .mul(foot.mul(0.41).add(0.535))
+      .mul(noise.mul(0.141).add(flecks.mul(0.117)).sub(scuff.mul(0.179)).add(1)),
     output.a,
   );
   return mat;

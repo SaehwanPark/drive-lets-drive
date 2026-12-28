@@ -1,5 +1,6 @@
 import { MeshPhysicalNodeMaterial, type MeshStandardNodeMaterial, type Node } from 'three/webgpu';
 import {
+  BackSide,
   CustomBlending,
   SrcAlphaFactor,
   SrcColorFactor,
@@ -15,6 +16,9 @@ import {
   materialColor,
   max,
   mix,
+  mx_fractal_noise_float,
+  mx_noise_float,
+  normalLocal,
   normalView,
   normalWorld,
   output,
@@ -54,9 +58,9 @@ export function dielectric(
   driver: Node<'float'>,
 ) {
   const mat = surface(source);
-  // Closed shells have separate outward and inward normals. Draw the near
-  // interface only so the same piece never darkens the cabin twice.
-  mat.side = FrontSide;
+  // Tint at one interface only. The red cover has moulded prisms on its
+  // inner face and a continuous clear reflection over the outer one.
+  mat.side = source.name === 'Ruby' ? BackSide : FrontSide;
   mat.transparent = true;
   mat.depthWrite = false;
   const pane = ['Side glass', 'Laminated', 'Rear glass'].includes(source.name);
@@ -73,13 +77,15 @@ export function dielectric(
     // The underlay is the real seat, other window or road already drawn
     // into the opaque buffer. Retain the secondary reflection at the eye.
     mat.metalness = 1;
-    mat.color.multiplyScalar(0.47);
+    mat.color.multiplyScalar(0.726);
     // Window frames and ceiling strips can be many stops brighter than
     // what is behind the glass. Limit the reflected energy before alpha
     // blending so two panes in series still transmit the seat silhouette.
     const peak = max(windows.r, max(windows.g, windows.b));
-    const reflection = windows.rgb.div(peak.mul(2.94).add(1));
-    const alpha = weight.mul(driver.mul(-0.74).add(1));
+    const ceiling = mix(1.48, 3.23, driver);
+    const reflection = windows.rgb.div(peak.mul(ceiling).add(1));
+    const laminate = source.name === 'Laminated' ? 0.079 : 0.029;
+    const alpha = mix(weight.mul(1 - laminate).add(laminate), weight.mul(0.249), driver);
     mat.outputNode = vec4(reflection, alpha);
   } else if (source.name === 'Amber' || source.name === 'Ruby') {
     // Colour the light returning through the fluted cover. The rear
@@ -89,14 +95,35 @@ export function dielectric(
     mat.blendSrc = SrcAlphaFactor;
     mat.blendDst = SrcColorFactor;
     mat.metalness = 0.73;
-    const dye = orange ? vec3(0.847, 0.221, 0.016) : vec3(0.77, 0.014, 0.008);
+    const dye = orange ? vec3(0.847, 0.221, 0.016) : vec3(0.825, 0.064, 0.032);
     const glint = output.rgb.div(output.rgb.add(1)).mul(0.29);
-    mat.outputNode = vec4(dye.add(glint), weight.mul(0.166));
+    const scatter = orange ? weight.mul(0.166) : weight.mul(0.033).add(glint.r.mul(0.364));
+    mat.outputNode = vec4(dye.add(glint), scatter);
   } else {
     mat.color.multiplyScalar(0.19);
     mat.metalness = 0.55;
-    mat.outputNode = vec4(output.rgb, weight);
+    // The rear repeaters use a much darker smoked screen than the
+    // clear front headlamps. Leave a subdued amber bulb behind it.
+    const veil = source.name === 'Smoked' ? weight.mul(0.289).add(0.711) : weight;
+    mat.outputNode = vec4(output.rgb, veil);
   }
+  return mat;
+}
+
+// Specular reflection over the flutes. This surface uses the other side
+// of the same piece of glass, so the reflection follows the outer dome.
+export function rubyCover(source: MeshStandardMaterial) {
+  const mat = surface(source);
+  mat.side = FrontSide;
+  mat.transparent = true;
+  mat.depthWrite = false;
+  mat.color.setScalar(1);
+  mat.metalness = 1;
+  const glancing = dot(normalView, positionViewDirection).abs().clamp(0, 1).oneMinus();
+  // Foreshortening can reveal the reverse slope of an *inner* prism.
+  // Only the continuous outward-facing cap has this air interface.
+  const cap = smoothstep(0.692, 0.912, normalLocal.z);
+  mat.outputNode = vec4(output.rgb, glancing.pow(5).mul(0.961).add(0.039).mul(cap));
   return mat;
 }
 
@@ -108,10 +135,29 @@ export function upholstery(mat: MeshPhysicalNodeMaterial, night: Node<'float'>) 
   const ambient = mix(vec3(0.155, 0.169, 0.185), vec3(0.027, 0.038, 0.062), night);
   const bounce = materialColor.rgb.sqrt().mul(open).mul(ambient);
   const base = output.rgb.mul(high.mul(0.24).add(0.55)).add(bounce);
-  const grain = positionGeometry.mul(mat.sheen > 0 ? 548 : 889);
+  const fabric = mat.sheen > 0;
+  const carpet = mat.name === 'Mat' || mat.name === 'Floor pile';
+  const grain = positionGeometry.mul(carpet ? 378 : fabric ? 487 : 791);
   const fibre = hash(dot(floor(grain), vec3(1, 223, 1087))).sub(0.5);
-  const fade = smoothstep(0.59, 2.1, fwidth(grain).length()).oneMinus();
-  mat.outputNode = vec4(base.mul(fibre.mul(fade).mul(0.39).add(1)), output.a);
+  const fade = smoothstep(0.73, 2.41, fwidth(grain).length()).oneMinus();
+  // Pile bends in small clumps, independently of the angular weft. Keep
+  // the lower-frequency variation as individual fibres become too fine.
+  const lay = fabric
+    ? mx_fractal_noise_float(positionGeometry.mul(vec3(129, 192, 154)), 3, 2.31, 0.627)
+    : mx_noise_float(positionGeometry.mul(268));
+  const nap = lay.mul(carpet ? 0.213 : fabric ? 0.102 : 0.137);
+  const pattern = fibre.mul(fade).mul(carpet ? 1.12 : fabric ? 0.771 : 0.452);
+  mat.outputNode = vec4(base.mul(nap.add(pattern).add(1).max(0.24)), output.a);
+}
+
+// The rear of the barrel looks into the axle and the undertray. A
+// reflection probe at the car centre otherwise sends an unoccluded strip
+// of ceiling light straight through the wheel well. Wheel-local X points
+// outwards on both sides and is invariant under spin.
+export function shadeBarrel(mat: MeshPhysicalNodeMaterial) {
+  const inner = smoothstep(-0.078, 0.077, positionGeometry.x);
+  const bowl = smoothstep(0.139, 0.182, positionGeometry.yz.length());
+  mat.aoNode = mix(1, inner.mul(0.967).add(0.033), bowl);
 }
 
 // Blender's resting deformation in bearing coordinates. Project the

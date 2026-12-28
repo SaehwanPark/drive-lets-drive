@@ -2,7 +2,14 @@ import * as T from 'three';
 import { MeshPhysicalNodeMaterial, MeshStandardNodeMaterial, type Node } from 'three/webgpu';
 import { attribute, output, uniform, vec3 } from 'three/tsl';
 import type { BuiltVehicleMeshes } from './vehicle-rig';
-import { dielectric, footprint, surface, upholstery } from './skycrest-surfaces';
+import {
+  dielectric,
+  footprint,
+  rubyCover,
+  shadeBarrel,
+  surface,
+  upholstery,
+} from './skycrest-surfaces';
 
 const seat = new Set([
   'Padded dash',
@@ -51,6 +58,8 @@ export function skycrestFinish(
   const pieces = new Map<T.MeshStandardMaterial, MeshPhysicalNodeMaterial>();
   const load: ReturnType<typeof footprint>[] = [];
   const worn = new Set<MeshPhysicalNodeMaterial>();
+  const covers: [T.Mesh, T.Mesh][] = [];
+  let dome: MeshPhysicalNodeMaterial | undefined;
   const night = uniform(0);
   const driver = uniform(0);
   const power = uniform(0);
@@ -82,12 +91,32 @@ export function skycrestFinish(
     let part = pieces.get(m);
     if (!part) {
       part = m.transparent ? dielectric(m, windows, driver) : surface(m);
-      if (markings.has(m.name)) {
+      if (m.name === 'Pewter') {
+        shadeBarrel(part);
+      } else if (m.vertexColors && ['Grille', 'Shadow', 'Intake', 'Wheel arch'].includes(m.name)) {
+        // These unprinted surfaces carry the visibility of the assembled
+        // parts. The recessed shelves also screen the reflected ceiling.
+        part.aoNode = attribute('color', 'vec3').r;
+      } else if (m.name === 'Heater') {
+        // Finest wire is narrower than a displayed pixel in the mirror.
+        // Let it contribute partial coverage beneath the rear pane.
+        part.transparent = true;
+        part.depthWrite = false;
+        part.opacity = 0.437;
+        part.roughness = 0.592;
+      } else if (markings.has(m.name)) {
         // Daylight reaches the card obliquely beneath the brow. Night
         // backlighting follows the same dimmer as the rest of the cluster.
         part.emissiveNode = vec3(m.color.r, m.color.g, m.color.b).mul(night.mul(-0.105).add(0.34));
       } else if (m.userData.sheen || seat.has(m.name)) upholstery(part, night);
       pieces.set(m, part);
+    }
+    if (m.name === 'Ruby') {
+      dome ??= rubyCover(m);
+      const gloss = new T.Mesh(mesh.geometry, dome);
+      gloss.name = 'Combination reflection';
+      gloss.renderOrder = mesh.renderOrder + 1;
+      covers.push([mesh, gloss]);
     }
     original.set(mesh, m);
     mesh.material = part;
@@ -114,6 +143,7 @@ export function skycrestFinish(
       stop.needsUpdate = true;
     }
     body.traverse(panel);
+    for (const [lens, gloss] of covers) lens.add(gloss);
     for (const bearing of v.wheelPivots) {
       const turn = bearing.children.find((p) => p.name.startsWith('Steer_'));
       if (!turn) continue;
@@ -146,6 +176,8 @@ export function skycrestFinish(
       for (const patch of load) patch.update();
     },
     dispose() {
+      for (const [, gloss] of covers) gloss.removeFromParent();
+      dome?.dispose();
       for (const [mesh, material] of original) mesh.material = material;
       for (const material of pieces.values()) material.dispose();
       for (const material of worn) material.dispose();

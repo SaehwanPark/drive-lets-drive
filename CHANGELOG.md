@@ -3,6 +3,11 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.117.0] - 2026-12-28
+
+- Inspect the 1989 Skycrest GT-32 in the mountain car selector. Orbit the assembled car, open the right-hand door or take a closer look at the instruments and trim.
+- Drive with the same new body, wheels and cockpit. The mirrors show the road behind you. The GT-32 hood view now shows the front lip, with the existing steering, suspension and driving inputs.
+
 ## [1.116.9] - 2026-12-28
 
 - Built the Skycrest GT-32 exterior in Blender with dished wheels, separate brakes, loaded tyres, refracting lamp covers, curved glazing and gunmetal paint. Refined the shoulder, sill and bumper surfaces under neutral light. The playable model is unchanged.
