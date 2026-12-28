@@ -6,7 +6,7 @@
 
 ## 차종과 근거의 우선순위
 
-1. [1989년 8월 일본 내수 카탈로그](https://www.nengun.com/oem/nissan/skyline-gt-r-bnr32/skyline-gt-r-august-1989-brochure) B04–B13 중 식별표에 적은 면을 사용한다. 번호는 뷰어 기준이다. [당시 등급](https://www.goo-net.com/catalog/NISSAN/SKYLINE/1501472/)과 [게임 사양](../../../haruna-cars.md)을 맞춰 E-BNR32 5MT, 우핸들 2도어 4인승, 출고 상태, 건 그레이 메탈릭 계열로 고정한다. V-spec·N1·후기형·개조차의 개구부나 제동계를 섞지 않는다.
+1. [1989년 8월 일본 내수 카탈로그](https://www.nengun.com/oem/nissan/skyline-gt-r-bnr32/skyline-gt-r-august-1989-brochure) B04–B13 중 식별표에 적은 면을 사용한다. 번호는 뷰어 기준이다. [당시 등급](https://gazoo.com/catalog/maker/NISSAN/SKYLINE/198905/1501472/)과 [게임 사양](../../../haruna-cars.md)을 맞춰 E-BNR32 5MT, 우핸들 2도어 4인승, 출고 상태, 건 그레이 메탈릭 계열로 고정한다. V-spec·N1·후기형·개조차의 개구부나 제동계를 섞지 않는다.
 2. [Nissan Heritage #210](https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html) N210은 해당 연식 보존 실차다. 밝은 스튜디오의 차량 좌전방에서 보는 고해상도 사진이 휠·옆면·램프·창 관찰의 기준이다. 보존 과정의 교체 여부와 색 보정은 알 수 없다. 상충하면 당시 사진을 우선한다.
 3. [FIA A-5405 / JAF JA-137 기본 문서](https://historicdb.fia.com/sites/default/files/car_attachment/1618236001/homologation_form_number_5405_group_a.pdf) F5405는 1990년 3월 승인 차량의 보조 근거다. 첫 면 A·B의 좌전방·우후방 흑백 사진, 2면 §§202–209와 8–9면 §§801·803을 사용한다. 1989년의 외관을 결정할 때 레이스 옵션이나 변경 부속표를 쓰지 않는다.
 
@@ -16,6 +16,7 @@
 | 앞·뒤 돌출 | 950 / 980 mm | F5405 2면의 공칭값(±1%). 950 + 2,615 + 980 = 4,545. B13 옆모습도 앞·뒤 바퀴 중심 간 약 133 px에 코와 꼬리 약 48·50 px |
 | 타이어 / 휠 | 225/50R16, 지름 631.4 mm, 비드 지름 406.4 mm | N210·B13 및 F5405. 단면 높이는 112.5 mm다. 보이는 테두리와 비드, 차내 스티어링 림을 구별한다 |
 | 제동계 | 앞 296 × 32 mm / 뒤 297 × 18 mm, 4 / 2 피스톤 | F5405 기본 통풍 디스크 공칭값. 외관 관찰을 보충하며 패드·각인 모양을 확정하지 않는다 |
+| 실내 길이·폭·높이 | 1,805 × 1,400 × 1,090 mm | [GAZOO](https://gazoo.com/catalog/maker/NISSAN/SKYLINE/198905/1501472/)와 [Toyota](https://toyota.jp/ucar/catalog/brand-NISSAN/car-SKYLINE/198908/1501472/) 등급 1501472. 실내 최대 치수에 맞춰 각 부분의 두께를 일률적으로 정하지 않는다 |
 | 동력계 | 1,430 kg, RB26DETT 2,568 cc 직렬 6기통 트윈 터보, 353 Nm @ 4,400 rpm, 206 kW @ 6,800 rpm | N210 및 기존 사양. 구동 분배·기어비·물리·소리 이벤트 변경 없음 |
 
 ## 차량 좌표와 카메라
@@ -31,6 +32,8 @@
 | 운전석 | 눈 (+0.343, +0.181645588, +0.214), h=1.178, 피치 −0.123 rad, 세로 64°, near 0.075 | [실내 전환](../../../../src/renderer/driver-view.ts) 시 외피·바퀴를 숨긴다. 눈 기준 조향축 (0, −0.344, −0.405), X 회전 −0.285 rad, 반경 0.178, 시각 조향비 12.4와 작동 계기 위치 유지 |
 | [후드](../../../../src/renderer/hood-camera.ts) | (0, +0.615, −0.9125), h≈1.611, 시선 (0, −0.075, −1), 55–68°, near 0.2 | 앞 끝까지 1.345 m. 차체 자세 추종과 피치·롤 완충, 자유 시선 유지. 코가 안 보이면 시야 문제로 기록 |
 | [근접 추적](../../../../src/renderer/near-chase.ts) | 평지 정지 (0, +1.650, +6.904693), 57–67°, near 0.2 | 속도에 따라 주시점 전방 5.5–9.5, 경사·가림 보정. [원거리](../../../../src/renderer/chase-profile.ts) 7.3–8.3, 55–68°. 고정 렌더값으로 주행 카메라 대체 금지 |
+
+시작 커밋의 [R32 장착점](../../../../public/av/cars/r32.glb)과 [기능 계기](../../../../src/renderer/cabin-dials.ts)를 대조했다. DriverEye 아래 Cabin → Column → Handwheel의 회전 전 중심은 (x,h,s)=(343,834,2066.5) mm다. Cabin → InnerTrim → DialMount는 눈에서 (0,−313,−552) mm, 차체에서 (343,865,1919.5) mm다. 작동 계기는 이 장착점에서 배율 0.84를 쓴다. [대체 실내](../../../../src/renderer/cockpit.ts)의 (0,−292,−566) mm와 구분한다. MM10의 속도계 눈금은 시각 참고용이다. 속도·기어·회전수는 게임의 기존 [표시 계약](../../../../src/shared/instrument-values.ts)을 따른다.
 
 ## 장소와 독립 검증 경계
 
