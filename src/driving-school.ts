@@ -73,7 +73,7 @@ export async function runSchool(
       else moveInMenu(panel, pressed, paused ? resume : back, resume);
     });
     const dismiss = (e: KeyboardEvent) => {
-      if (e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (hud.inert || e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.code !== 'Escape' && e.code !== 'KeyP') return;
       const panel = hud.querySelector('.dc-panel');
       if (!panel) return;

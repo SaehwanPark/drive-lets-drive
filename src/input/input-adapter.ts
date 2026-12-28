@@ -12,6 +12,7 @@ import {
 } from '../shared/types';
 
 export interface InputAdapterCallbacks {
+  deferUntilReady?: boolean;
   onReset?: () => void;
   onPauseToggle?: () => void;
   onPointerLockLost?: () => void;
@@ -64,7 +65,7 @@ export class InputAdapter {
   constructor(element: HTMLElement, callbacks: InputAdapterCallbacks = {}) {
     this.element = element;
     this.callbacks = callbacks;
-    this.attach();
+    if (!callbacks.deferUntilReady) this.attach();
   }
 
   setElement(element: HTMLElement): void {
@@ -255,7 +256,13 @@ export class InputAdapter {
     document.removeEventListener('pointerlockchange', this.handlePointerLockChange);
   }
 
-  attach(): void {
+  attachAfterLoading(): void {
+    // Sample at unlock, including pedals pressed during GPU submission.
+    this.resetForCircuit();
+    this.attach();
+  }
+
+  private attach(): void {
     window.addEventListener('keydown', this.handleKeyDown);
     window.addEventListener('keyup', this.handleKeyUp);
     window.addEventListener('mousemove', this.handleMouseMove);
