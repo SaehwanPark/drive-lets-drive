@@ -12,17 +12,37 @@ import bench
 import binnacle
 import bolsters
 import exterior
+import fascia
 import handwheel
 import instruments
+import lever
 import mirrors
 import recliners
 import squabs
+import stack
 import studio
 import switchgear
 import textiles
 from stations import ROOT
 
 STUDIES = {
+  "lever": (
+    ((21, 496, 2208), 141, 34, 0.648, 0.883, 2),
+    tuple(str(i) + " " for i in range(93, 98)),
+  ),
+  "y41": (
+    ((19, 519, 2117), 151, 25, 0.949, 1.027, 4),
+    tuple(str(i) + " " for i in range(80, 98) if i not in [80, 83, 84]),
+  ),
+  "arm": (((29, 440, 2355), 253, 21, 0.937, 1.255, 0), tuple(str(i) + " " for i in range(93, 98))),
+  "y40": (((0, 664, 1959), 178, 15, 0.482, 0.747, 0), ("91 ", "92 ", "93 ", "94 ")),
+  "mm10": (((202, 760, 1902), 180, 8, 1.201, 1.238, 0), tuple(str(i) + " " for i in range(86, 95))),
+  "dash": (((0, 812, 1821), 181, 12, 1.832, 1.713, 0), tuple(str(i) + " " for i in range(86, 93))),
+  "dash_side": (
+    ((296, 843, 1829), 251, 20, 0.902, 1.271, 0),
+    tuple(str(i) + " " for i in range(86, 93)),
+  ),
+  "ducts": (((-310, 858, 1797), 152, 27, 0.938, 0.821, 0), ("91 ", "92 ")),
   "column": (((351, 801, 1968), 206, 13, 0.852, 1.086, 0), ("86 ", "87 ", "88 ", "89 ", "90 ")),
   "wash": (((131, 862, 1934), 157, 9, 0.308, 0.558, 0), ("87 ", "88 ", "89 ", "90 ")),
   "cowl": (((343, 831, 1894), 193, 16, 0.799, 1.029, 0), ("87 ", "88 ", "89 ")),
@@ -62,6 +82,12 @@ def build():
   instruments.assemble()
   binnacle.assemble()
   switchgear.assemble()
+
+  fascia.assemble()
+
+  stack.assemble()
+
+  lever.assemble()
 
 
 def main(argv):

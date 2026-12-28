@@ -27,11 +27,21 @@ def mount(side):
       )
   base = Frame((side * 343, 341, 2250), v=FORE, w=UP)
   pad("Seat carrier" + suffix(side), base, 427, 475, 53, 55, 16, TRIM, "Graphite", segments=10)
-  grip = Frame((105 * side, 484, 2380)).tilted(0.41)
+  grip = Frame((116 * side, 458, 2481)).tilted(0.41)
   grip = Frame(grip(), grip.axes[0], -grip.axes[2], grip.axes[1])
-  pad("Tongue receiver" + suffix(side), grip, 33, 65, 8.7, 97, 4.3, TRIM, "Black ABS")
-  pad("Belt slot" + suffix(side), grip.at(6, 1, 1), 9, 47, 3, 9, 1, TRIM, "Shadow")
-  pad("Release button" + suffix(side), grip.at(-6, -2, 3.5), 12, 53, 4.8, 17, 2.3, TRIM, "Release")
+  pad("Tongue receiver" + suffix(side), grip, 32, 61, 8.7, 127, 4.3, TRIM, "Black ABS")
+  pad("Belt slot" + suffix(side), grip.at(6 * side, 1, 1), 9, 47, 3, 9, 1, TRIM, "Shadow")
+  pad(
+    "Release button" + suffix(side),
+    grip.at(-6 * side, -2, 3.5),
+    12,
+    48,
+    4.8,
+    17,
+    2.3,
+    TRIM,
+    "Release",
+  )
 
 
 def cover(side):
