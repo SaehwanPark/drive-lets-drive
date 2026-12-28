@@ -112,12 +112,29 @@ def roof(k, q):
   return np.array([x * q, mix(c, h, q * q * (0.71 + 0.29 * q * q)), s + (aft - fore) * (1 - q * q)])
 
 
+def post_skin(s, h):
+  # Local cubic in height/station, fitted to both glazing lands and the
+  # rear shoulder. Use physical planes instead of following the oblique
+  # rows of the window cut. A change of rake must not crease the middle.
+  u, v = (h - 1100) / 200, (s - 3400) / 400
+  return (
+    625.45
+    - 137.94 * u
+    - 68.13 * v
+    - u * u * (38.86 + 6.55 * u + 9.94 * v)
+    - u * v * (56.26 + 14.75 * v)
+    - v * v * (22.64 - 10.55 * v)
+  )
+
+
 def buttress(s, h):
-  # Roll from the deck tangent to the rake of the side light. The lateral
-  # loss is limited to a short radius at the foot of the pillar.
-  delta = max(0, h - window_h(s))
-  turn = (deck_slope(s) - 0.475) * 4.8 * (1 - exp(-delta / 4.8))
-  return side_x(s, h) - turn
+  # The short convex return at the deck follows the edge tangent, then
+  # decays over a distance set by the actual lateral offset there.
+  h0 = window_h(s)
+  gap = window_x(s) - post_skin(s, h0)
+  slope = post_skin(s, h0 + 1) - post_skin(s, h0)
+  radius = max(1, gap / max(0.3, deck_slope(s) + slope))
+  return post_skin(s, h) + gap * exp(-max(0, h - h0) / radius)
 
 
 def helmet(k, t):
@@ -138,13 +155,11 @@ def helmet(k, t):
   h += arch * (3.4 + 5.2 * crest + 3.7 * ramp(1.98, 2.51, k)) * (1 - foot) + foot * (
     window_h(z0) - h0
   )
-  if k > 2.1:
-    # Keep both glass seats. Across the broad rear post, occupy the same
-    # surface as the side light until it rolls into the backlight reveal.
-    # Taper the radius into the narrow side reveal, never along the post.
-    shoulder = mix(side_x(s, h), buttress(s, h), ramp(0, 0.124, t))
-    wrap = b[0] - buttress(b[2], b[1])
-    x = mix(x, shoulder + t**2.68 * wrap, ramp(2.1, 2.51, k))
+  if k > 1.9:
+    forw = a[0] - buttress(a[2], a[1])
+    aft = b[0] - buttress(b[2], b[1])
+    seat = buttress(s, h) + (1 - t) ** 3 * forw + t**3 * aft
+    x = mix(x, seat, ramp(1.9, 2.34, k))
   x += 1.2 * exp(-(((t - 0.08) / 0.08) ** 2)) * ramp(0, 0.13, k) * ramp(2.24, 1.92, k)
   return np.array([x, h, s])
 
@@ -169,10 +184,10 @@ def rail(side):
     (1.2, 32),
     (1.73, 24),
     (2.2, 30),
-    (2.79, 34),
-    (2.925, 13),
-    (2.974, 8),
-    (3, 8),
+    (2.79, 43),
+    (2.925, 17),
+    (2.974, 10),
+    (3, 12),
   )
   ts = intervals(0, (0.21, 9), (0.90, 18), (1, 5))
   rows = [[mirrored(side, helmet(k, t)) for t in ts] for k in ks]
