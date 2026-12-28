@@ -1951,6 +1951,15 @@
       "lazy": true
     },
     {
+      "path": "assets/source/skycrest/body.blend",
+      "purpose": "Independent Skycrest GT-32 body pressings, pillars, lamp openings, bumpers and rear wing",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/skycrest",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
       "path": "assets/source/cars/r32/r32.blend",
       "purpose": "Original Skycrest GT-32 coachwork, driver compartment and independent wheel assemblies",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
