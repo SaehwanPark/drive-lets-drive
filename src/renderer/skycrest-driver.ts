@@ -2,15 +2,20 @@ import { MathUtils, type Object3D, Vector3 } from 'three';
 import type { VehicleSnapshot } from '../shared/types';
 import { skycrestRatio } from './cabin-layout';
 import { relaxGlove } from './skycrest-glove';
+import { SkycrestShift, type ShiftSample } from './skycrest-shift';
 
-type Motion = Pick<
-  VehicleSnapshot,
-  'steeringAngleRad' | 'gear' | 'simTimeSec' | 'speedKmh' | 'yawRateRadS'
->;
+type Motion = ShiftSample & Pick<Readonly<VehicleSnapshot>, 'steeringAngleRad' | 'yawRateRadS'>;
 const smooth = MathUtils.smoothstep;
 const lerp = MathUtils.lerp;
 const travel = MathUtils.degToRad(42.5);
 const handover = (bend: number) => lerp(0.53, 0.31 + travel, bend);
+
+// The right hand pushes through the first left stroke. The left hand
+// must be back before the right begins to slide in either direction.
+function support(angle: number, bend: number) {
+  const limit = angle > 0 ? handover(bend) : bend > 0 ? 0.31 : 0.53;
+  return 1 - smooth(Math.abs(angle), limit - lerp(0.225, angle > 0 ? 0.16 : 0.1, bend), limit);
+}
 
 // The two hands feed the rim between them. While one hand slides back to
 // the next grip, the other advances exactly with the shaft. The return
@@ -79,7 +84,7 @@ function arm(node: (id: string) => Object3D, side: number, column: Object3D) {
     const transfer = feed(grip, side, angle, bend) * (1 - shift);
     const turn = grip.rotation.z;
     // Keep the returning palm on the leather as its fingers uncurl.
-    const reach = smooth(shift, 0, 0.065) * (1 - smooth(shift, 0.58, 0.98));
+    const reach = smooth(shift, 0, 0.065) * (1 - smooth(shift, lerp(0.58, 0.8, bend), 0.98));
     relax(Math.max(transfer, reach) * bend);
     const radial = side * transfer * lerp(0.022, 0.0009, bend);
     grip.position.set(
@@ -136,13 +141,24 @@ export function skycrestDriver(cabin: Object3D, wheel: Object3D) {
   const right = arm(node, 1, column);
   let gear = 0;
   let changed = -Infinity;
+  const shift = new SkycrestShift();
   root.visible = false;
-  return (inside: boolean, state?: Motion, bend = 1) => {
+
+  function observeShift(state?: Motion, bend = 1) {
+    if (!state || !bend) {
+      shift.reset();
+      return 0;
+    }
+    return shift.read(state, Math.min(bend, support(state.steeringAngleRad * skycrestRatio, bend)));
+  }
+
+  const animate = (inside: boolean, state?: Motion, bend = 1) => {
     root.visible = !!state;
     stored.visible = !state;
     if (!state) {
       gear = 0;
       changed = -Infinity;
+      shift.reset();
       wheel.rotation.z = 0;
       return;
     }
@@ -150,24 +166,22 @@ export function skycrestDriver(cabin: Object3D, wheel: Object3D) {
     helmet.rotation.y = MathUtils.clamp(state.yawRateRadS * 0.166, -0.17, 0.17);
     const angle = state.steeringAngleRad * skycrestRatio;
     wheel.rotation.z = angle;
-    // On a left turn the right hand pushes with the rim through the
-    // first stroke. The free left hand can downshift during that stroke.
-    // Bring it back before the supporting hand starts to slide.
-    const limit = angle > 0 ? handover(bend) : bend > 0 ? 0.31 : 0.53;
-    if (gear !== state.gear) {
-      if (gear > 0 && state.gear > 0 && state.speedKmh > 3 && Math.abs(angle) < limit)
+    if (bend > 0) {
+      changed = -Infinity;
+      left(angle, observeShift(state, bend), bend);
+    } else {
+      // Preserve the existing GT-32 animation outside the surveyed bend.
+      shift.reset();
+      const grip = support(angle, 0);
+      if (gear !== state.gear && gear > 0 && state.gear > 0 && state.speedKmh > 3 && grip)
         changed = state.simTimeSec;
-      gear = state.gear;
+      const t = state.simTimeSec - changed;
+      if (t < 0 || state.speedKmh < 1) changed = -Infinity;
+      const stroke = smooth(t, 0, 0.154) * (1 - smooth(t, 0.228, 0.402));
+      left(angle, state.speedKmh > 1 ? stroke * grip : 0, 0);
     }
-    const t = state.simTimeSec - changed;
-    if (t < 0 || state.speedKmh < 1) changed = -Infinity;
-    const shift =
-      state.speedKmh > 1
-        ? smooth(t, 0, 0.154) *
-          (1 - smooth(t, 0.228, 0.402)) *
-          (1 - smooth(Math.abs(angle), limit - lerp(0.225, angle > 0 ? 0.16 : 0.1, bend), limit))
-        : 0;
-    left(angle, shift, bend);
+    gear = state.gear;
     right(angle, 0, bend);
   };
+  return Object.assign(animate, { observeShift });
 }

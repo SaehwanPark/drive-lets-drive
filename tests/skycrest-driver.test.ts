@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { expect, it } from 'vitest';
 import { skycrestDriver } from '../src/renderer/skycrest-driver';
+import { SkycrestShift } from '../src/renderer/skycrest-shift';
 
 it('fits the shipped sleeves to the rim, to the shifter and back to a parked car', async () => {
   const bytes = readFileSync('public/av/cars/r32.glb');
@@ -18,7 +19,16 @@ it('fits the shipped sleeves to the rim, to the shifter and back to a parked car
   expect(part('Occupant').visible).toBe(false);
   expect(part('Stowed').visible).toBe(true);
 
-  const state = { steeringAngleRad: 0, gear: 1, simTimeSec: 8, speedKmh: 43, yawRateRadS: 0.3 };
+  const state = {
+    steeringAngleRad: 0,
+    gear: 1,
+    simTimeSec: 8,
+    speedKmh: 43,
+    yawRateRadS: 0.3,
+    engineRpm: 5000,
+    engineLoad: 0,
+    brakingLightsOn: false,
+  };
   const arms = () => {
     for (const side of ['L', 'R']) {
       const elbow = centre('Forearm' + side);
@@ -65,42 +75,142 @@ it('fits the shipped sleeves to the rim, to the shifter and back to a parked car
       arms();
     }
   }
-  state.steeringAngleRad = 0;
-  state.gear = 2;
+  const knob = new Vector3(-0.352, -0.587, -0.32);
+  function gap() {
+    const contact = new Vector3(-0.178 * Math.cos(0.425), 0.178 * Math.sin(0.425), 0);
+    part('GripL').localToWorld(contact);
+    return cabin.worldToLocal(contact).distanceTo(knob);
+  }
+  const left = () => part('GripL').position.length();
+  function pose(seconds: number, rpm: number, angle: number, gear = state.gear) {
+    state.simTimeSec += seconds;
+    state.steeringAngleRad = angle / 12.4;
+    state.gear = gear;
+    state.engineRpm = rpm;
+    animate(true, state);
+    arms();
+    expect(part('GripR').position.length()).toBe(0);
+    expect(part('GripR').rotation.z).toBeCloseTo(angle);
+    expect(glove('R')).toBe(0);
+  }
+
+  // The old gear stays on screen through the approach. Do not close
+  // around the knob on an RPM prediction, even immediately before the edge.
+  state.engineLoad = 1;
+  pose(0.1, 6100, 0.2);
+  pose(0.15, 6600, 0.15);
+  expect(left()).toBeGreaterThan(0.05);
+  pose(0.2, 7250, 0.06);
+  expect(left()).toBeGreaterThan(0.25);
+  expect(gap()).toBeGreaterThan(0.01);
+  expect(glove('L')).toBeGreaterThan(0.5);
+  pose(1 / 120, 7282, 0.05, 2);
+  expect(gap()).toBeLessThan(0.01);
+  expect(glove('L')).toBe(0);
+  pose(0.13, 4750, 0.02);
+  expect(left()).toBeLessThan(0.25);
+  pose(0.12, 4720, 0);
+  expect(left()).toBe(0);
+  expect(glove('L')).toBe(0);
+
+  // Brake into the bend. The shift and part of the return may happen
+  // between draws, while the right hand is still pushing the shaft.
+  state.brakingLightsOn = true;
+  state.engineLoad = 0;
+  pose(0.2, 3800, 0.39);
+  pose(0.25, 3500, 0.57);
+  expect(left()).toBeGreaterThan(0.15);
+  pose(0.2, 3302, 0.73);
+  expect(gap()).toBeGreaterThan(0.01);
+  expect(glove('L')).toBeGreaterThan(0.5);
+  state.gear = 1;
+  state.simTimeSec += 1 / 120;
+  state.engineRpm = 3297;
+  animate.observeShift(state);
+  pose(1 / 60, 3590, 0.745);
+  expect(gap()).toBeLessThan(0.01);
+  expect(glove('L')).toBe(0);
+  pose(0.16, 5100, 0.862);
+  expect(left()).toBeLessThan(0.1);
+  state.steeringAngleRad = 1.12 / 12.4;
+  state.simTimeSec += 0.02;
+  animate(true, state);
+  expect(left()).toBe(0);
+  expect(glove('L')).toBe(0);
+
+  // No preparation, no late stroke. Rewind and stow clear the same history.
+  state.simTimeSec = 0;
+  pose(0, 5000, 0);
+  pose(1 / 120, 5000, 0, 2);
+  pose(0.17, 3900, 0);
+  expect(left()).toBe(0);
   animate(false, state);
   expect(part('HelmetPivot').visible).toBe(true);
-  state.simTimeSec += 0.17;
-  animate(true, state);
-  arms();
-  const contact = new Vector3(-0.178 * Math.cos(0.425), 0.178 * Math.sin(0.425), 0);
-  part('GripL').localToWorld(contact);
-  const knob = new Vector3(-0.352, -0.587, -0.32);
-  expect(cabin.worldToLocal(contact).distanceTo(knob)).toBeLessThan(0.01);
-  expect(centre('GripR').distanceTo(centre('Handwheel'))).toBeLessThan(1e-6);
-  // Gear edge on entry and the subsequent pull. The outer hand has
-  // enough travel left to carry the rim while the inner one shifts.
-  state.steeringAngleRad = 0.745 / 12.4;
-  state.gear = 1;
-  animate(true, state);
-  state.steeringAngleRad = 0.862 / 12.4;
-  state.simTimeSec += 0.18;
-  animate(true, state);
-  arms();
-  contact.set(-0.178 * Math.cos(0.425), 0.178 * Math.sin(0.425), 0);
-  part('GripL').localToWorld(contact);
-  expect(cabin.worldToLocal(contact).distanceTo(knob)).toBeLessThan(0.01);
-  expect(part('GripR').rotation.z).toBeCloseTo(0.862);
-  expect(glove('R')).toBe(0);
-  state.steeringAngleRad = 1.12 / 12.4;
-  state.simTimeSec += 0.06;
-  animate(true, state);
-  expect(centre('GripL').distanceTo(centre('Handwheel'))).toBeLessThan(1e-6);
-  expect(glove('L')).toBe(0);
-  state.simTimeSec = 0;
-  state.steeringAngleRad = 0;
-  animate(true, state);
-  expect(centre('GripL').distanceTo(centre('Handwheel'))).toBeLessThan(1e-6);
   animate(false);
   expect(part('Occupant').visible).toBe(false);
   expect(part('Stowed').visible).toBe(true);
+});
+
+it('withdraws an unconfirmed hand without replaying a surprise shift', () => {
+  const shift = new SkycrestShift();
+  const state = {
+    gear: 2,
+    speedKmh: 50,
+    engineRpm: 3800,
+    simTimeSec: 0,
+    engineLoad: 0,
+    brakingLightsOn: true,
+  };
+  const read = (dt: number, rpm: number, gear = state.gear) => {
+    state.simTimeSec += dt;
+    state.engineRpm = rpm;
+    state.gear = gear;
+    return shift.read(state, 1);
+  };
+  expect(read(0, 3800)).toBe(0);
+  const ready = read(0.25, 3350);
+  expect(ready).toBeGreaterThan(0.8);
+  expect(ready).toBeLessThan(1);
+  expect(read(0, 3350)).toBe(ready);
+  state.brakingLightsOn = false;
+  const canceled = read(0.04, 3340);
+  expect(canceled).toBeLessThan(ready);
+  expect(read(0.01, 3299, 1)).toBeLessThan(canceled);
+  expect(read(0.17, 5100)).toBe(0);
+
+  // A manual upshift during a downshift cue cannot confirm that cue.
+  state.brakingLightsOn = true;
+  read(0.1, 3700, 2);
+  read(0.25, 3600);
+  expect(read(0.24, 3302)).toBeCloseTo(ready);
+  expect(read(0.01, 3300, 3)).toBeLessThan(ready);
+  expect(read(0.17, 2250)).toBe(0);
+});
+
+it('does not start a late reach when a coasting downshift is followed by braking', () => {
+  const shift = new SkycrestShift();
+  const state = {
+    gear: 3,
+    speedKmh: 72,
+    engineRpm: 3305,
+    simTimeSec: 0,
+    engineLoad: 0,
+    brakingLightsOn: false,
+  };
+  expect(shift.read(state, 1)).toBe(0);
+  // The automatic downshift can happen without a brake cue. The driver
+  // first hits the brake while the engine is settling in the new gear.
+  state.gear = 2;
+  state.engineRpm = 3297;
+  state.simTimeSec = 1 / 120;
+  expect(shift.read(state, 1)).toBe(0);
+  state.brakingLightsOn = true;
+  for (let tick = 2; tick <= 27; tick++) {
+    state.simTimeSec = tick / 120;
+    state.engineRpm = 3860 - 18 * tick;
+    expect(shift.read(state, 1)).toBe(0);
+  }
+  state.brakingLightsOn = false;
+  state.simTimeSec = 0.3;
+  expect(shift.read(state, 1)).toBe(0);
 });

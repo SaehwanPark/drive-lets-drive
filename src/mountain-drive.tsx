@@ -353,6 +353,7 @@ export async function driveMountain(
           sim.step(stop);
         } else sim.step(input);
         run.tick(v);
+        if (reflected && cutSegment(track, clock.loc.index)) renderer.observeDriver(v, clock.loc.s);
         if (
           !clock.finished &&
           !run.done &&

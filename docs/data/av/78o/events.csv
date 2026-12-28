@@ -1,0 +1,3 @@
+event_tick,from,to,archived_mixer_s,station,old_state_tick,old_rpm,old_reach,new_state_tick,new_rpm,new_reach,first_joint_tick,first_joint_rpm,grip_to_knob_m
+1015,2,1,11.1093333,1970,1015,3304.7620849,0.8800000,1016,3296.8323320,1,1016,3296.8323320,0.0055295
+1824,1,2,17.8506667,1995,1824,7261.0035586,0.8800000,1825,7282.1787105,1,1826,6887.4424674,0.0055295
