@@ -1,6 +1,6 @@
 # Phase 78 · R32와 한 구간의 절대 시청각 기준점
 
-**현행 · 확대 보류.** [1.124.0 독립 감사](av-independent-audit-1240.md)에서 대표 기준 미달로 판정했다. [#384 한낮 수관과 노견](https://github.com/SaehwanPark/drive-lets-drive/issues/384) → [#385 심야 정점 안쪽 경계](https://github.com/SaehwanPark/drive-lets-drive/issues/385) 순으로 재검토한다.
+**현행 · 확대 보류.** [1.124.0 독립 감사](av-independent-audit-1240.md) 후 [#384 한낮 수관·노견](data/av/78m/README.md)을 교정했다. 다음은 [#385 심야 정점 안쪽 경계](https://github.com/SaehwanPark/drive-lets-drive/issues/385)다. GT-32 한 대와 하루나 1889–2069번의 대표 기준은 계속 보류한다.
 
 **78I–L 당시 자체 인수.** [1.120.0 독립 감사](av-independent-audit-1200.md)는 78H 이후의 반려 근거다. [후속 장부](av-phase78-ledger.md)와 [정상 주행·재생을 나눈 재판정](data/av/78l/README.md)에서 #375–378의 실제 출력과 잔여 차이를 확인한다. 다른 차량·지역으로의 확대나 공개 배포는 승인하지 않았다.
 

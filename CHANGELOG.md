@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.125.0] - 2026-12-28
+
+- At the Route 33 hairpin, the GT-32 passes taller trees rising out of the gullies behind the rail. Gaps between the lower branches reveal the slope, with clumps of grass and bare earth around the posts.
+
 ## [1.124.0] - 2026-12-28
 
 - At the Route 33 hairpin the GT-32 keeps taking steering and pedal input while the reflections are being drawn. The engine note follows the controls through braking and the exit.
