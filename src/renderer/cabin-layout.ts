@@ -18,6 +18,7 @@ function seat(
 }
 // Original art direction in chassis metres, not homologation data. x is
 // positive to the right. Keep both narrow prototype seats inside the canopy.
+export const skycrestRatio = 12.4;
 const seats: Record<CarId, ReturnType<typeof seat>> = {
   ff_compact: seat('road', -0.352, 0.16, 0.175, 0.18, 13.5, 0x52d6da, 240),
   ff_exec: seat('road', -0.374, 0.245, 0.181, 0.186, 14.4, 0xa5d7ff, 280),
@@ -29,7 +30,7 @@ const seats: Record<CarId, ReturnType<typeof seat>> = {
   rr_classic: seat('classic', -0.338, 0.065, 0.162, 0.186, 13.6, 0xffda83, 320),
   gc8: seat('sport', 0.335, 0.16, 0.165, 0.174, 11.8, 0xff5839, 320),
   evo6: seat('sport', 0.348, 0.178, 0.173, 0.171, 11.4, 0xffdf42, 320),
-  r32: seat('sport', 0.343, 0.214, 0.162, 0.178, 12.4, 0x78acff, 320),
+  r32: seat('sport', 0.343, 0.214, 0.162, 0.178, skycrestRatio, 0x78acff, 320),
   ae86: seat('classic', 0.316, 0.193, 0.166, 0.181, 14.1, 0xffa650, 240),
   nsx: seat('sport', 0.344, 0.025, 0.159, 0.173, 12.1, 0x54ebe1, 320),
   gt2: seat('performance', -0.342, 0.19, 0.174, 0.17, 11.7, 0xffbb23, 400),
