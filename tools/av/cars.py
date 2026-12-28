@@ -1,5 +1,5 @@
 """python3 tools/av/cars.py ID [variant ...] with DRIVE_VIEWS_DIR set for studies.
-Without a variant the tracked .blend is reopened twice and checked against the game."""
+Without a variant, validate the game guide and reopen the tracked production model."""
 
 import hashlib
 import json
@@ -59,6 +59,22 @@ def main(car, variants):
       ):
         raise ValueError('game guide changed')
       dest = Path('assets/normalized/av/cars')
+      if car == 'r32':
+        sp.run(
+          [
+            os.environ.get('BLENDER_BIN', 'blender'),
+            '-b',
+            '--factory-startup',
+            '--disable-autoexec',
+            '--python-exit-code',
+            '1',
+            '-P',
+            'tools/av/skycrest/delivery.py',
+          ],
+          check=True,
+        )
+        print(car, digest(dest / 'r32.glb'))
+        return
       run('export', source, guide)
       run('export', source, dest)
       output = car + '.glb'

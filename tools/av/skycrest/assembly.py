@@ -20,6 +20,7 @@ import headliner
 import instruments
 import lever
 import mirrors
+import mounts
 import recliners
 import squabs
 import stack
@@ -43,6 +44,7 @@ STUDIES = {
   "pedals": (((385, 337, 1708), 209, 16, 0.757, 0.913, -0.6), ("100 ", "101 ", "95 ")),
   "y46": (((398, 264, 1832), 202, 47, 0.918, 1.076, 0), ("100 ", "101 ", "95 ")),
   "y45": (((90, 431, 2744), 48, 39, 0.791, 0.934, 0), ("83 ", "84 ", "95 ", "100 ")),
+  "open": (((122, 736, 2128), -114, 20, 1.792, 1.643, 0), ()),
   "lining": (((670, 641, 2236), 84, 19, 1.606, 1.348, 0), ("98 ", "99 ")),
   "pull": (((646, 647, 2106), 114, 24, 0.584, 0.631, 0), ("98 ", "99 ")),
   "y49": (((650, 463, 1860), 89, 9, 0.418, 0.613, 0), ("98 ",)),
@@ -115,10 +117,12 @@ def build():
   footwell.assemble()
 
   headliner.assemble()
+  mounts.ride()
 
 
 def illumination(name):
   exterior.light(name)
+  bpy.data.objects["DoorHingeR"].rotation_euler.z = 1.186 if name == "open" else 0
   # A neutral interior fill for cuts otherwise shaded by the roof and seats.
   # Isolated part views and complete exteriors keep the regular booth lights.
   if name in ("y34", "eye", "header", "sash", "back", "open"):
@@ -133,6 +137,9 @@ def illumination(name):
 
 def main(argv):
   parser = argparse.ArgumentParser()
+  source = parser.add_mutually_exclusive_group()
+  source.add_argument("--save", action="store_true")
+  source.add_argument("--stored", action="store_true")
   parser.add_argument("--broad", action="store_true")
   parser.add_argument("--out", type=Path, default=ROOT / "artifacts/av/78d")
   parser.add_argument("views", nargs="*", metavar="VIEW")
@@ -142,7 +149,13 @@ def main(argv):
   for name in args.views:
     if name not in studio.VIEWS:
       parser.error(f"Unknown view {name}. Choose from {list(studio.VIEWS)}")
-  build()
+  if args.stored:
+    bpy.ops.wm.open_mainfile(filepath=str(mounts.SOURCE), load_ui=False, use_scripts=False)
+  else:
+    build()
+  mounts.validate()
+  if args.save:
+    bpy.ops.wm.save_as_mainfile(filepath=str(mounts.SOURCE), compress=True)
   if args.views:
     studio.render(args.out.resolve(), args.views, illumination, broad=args.broad)
 

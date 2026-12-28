@@ -87,7 +87,8 @@ if (!check) {
             '-kn',
             '-km',
             '-ke',
-            ...(/^public\/av\/(haruna|venues)\//.test(asset.path) ? ['-kv'] : []),
+            // Skycrest uses a colour field for the woven panels and lamp diffusers.
+            ...(/^public\/av\/(haruna\/|venues\/|cars\/r32\.glb$)/.test(asset.path) ? ['-kv'] : []),
             '-noq',
           ],
           {
