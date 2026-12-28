@@ -6,7 +6,7 @@ import type { drive } from './drive';
 
 // Listen to the actual post-limiter output. The second input is a diagnostic
 // tap of the same take without the radio. It never returns to the speakers.
-const observer = `
+export const observer = `
 class Observe extends AudioWorkletProcessor {
   pos = 0;
   start = -1;
