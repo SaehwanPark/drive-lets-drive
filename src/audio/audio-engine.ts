@@ -194,27 +194,37 @@ class Mixer {
   ) {
     if (!this.live || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
-    this.engine.update(v, now, this.effects?.hasTyre, view, back);
+    this.pass?.update(v, now, view ?? 'chase', back, cars);
+    this.engine.update(v, now, this.effects?.hasTyre, view, back, this.pass);
+    const bend = this.pass?.amount ?? 0;
+    const warning = v.tireCue !== 'quiet' && (v.tireCue !== 'scrub' || bend < 0.5);
     const duck =
       (mix.guidance > 0 && now < this.cues.quietUntil) ||
-      (mix.drive > 0 &&
-        (this.engine.contact.priority || (v.tireCue !== 'quiet' && v.maxGripUtilization > 0.81)));
+      (mix.drive > 0 && (this.engine.contact.priority || (warning && v.maxGripUtilization > 0.81)));
     if (duck !== this.ducked) {
       this.ducked = duck;
       this.balance(mix, now, duck ? 0.016 : 0.24);
     }
     this.induction.update(this.model ?? v.mountain?.id ?? v.presetId);
-    this.pass?.update(v, now, view ?? 'chase', back, cars);
     this.pit?.update(v, now, view ?? 'chase', back);
     this.avenue?.update(v, now, space, cars, back);
     this.street.update(v, now, cars, view, back, this.pass?.weights);
-    this.effects?.update(v, now, cars, this.pass?.weights, back);
+    this.effects?.update(v, now, cars, this.pass?.weights, back, bend);
     this.cues.hazard(v.hazardLightsOn, v.simTimeSec, now);
   }
 
   event(e: Readonly<SimEvent>) {
     const now = this.ctx.currentTime;
-    if (e.type === 'shift' && this.effects?.shift(e.currentGear > e.previousGear, now)) return;
+    if (
+      e.type === 'shift' &&
+      this.effects?.shift(
+        e.currentGear > e.previousGear,
+        now,
+        this.pass?.amount,
+        this.pass?.terrain.view === 'cockpit',
+      )
+    )
+      return;
     if (e.type === 'collision') this.engine.contact.strike(e, now);
     this.cues.event(e, now);
   }
@@ -239,6 +249,7 @@ class Mixer {
     this.street.retry();
   }
   dispose() {
+    this.engine.bendRoad?.dispose();
     this.engine.installation?.dispose();
     this.engine.electric?.dispose();
     this.street.dispose();

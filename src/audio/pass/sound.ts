@@ -3,6 +3,7 @@ import type { Track } from '../../shared/circuit/track';
 import type { DriveView } from '../../shared/drive-view';
 import type { NpcRenderBuffer } from '../../shared/phase2-types';
 import type { VehicleSnapshot } from '../../shared/types';
+import { bendExposure } from '../../shared/haruna-section';
 import { Scatter } from './scatter';
 import { corridor } from './corridor';
 import { PassTerrain } from './terrain';
@@ -20,6 +21,8 @@ export function passLevel(
 
 // Separate buses keep drive and traffic independent, including their delayed paths.
 export class PassSound {
+  private readonly exposure;
+  amount = 0;
   readonly engine;
   readonly traffic;
   readonly terrain;
@@ -32,6 +35,7 @@ export class PassSound {
     capacity: number,
   ) {
     this.terrain = new PassTerrain(track);
+    this.exposure = bendExposure(track);
     this.engine = new Scatter(ctx, local);
     this.traffic = new Scatter(ctx, rivals, false);
     this.weights = new Float32Array(capacity);
@@ -46,6 +50,7 @@ export class PassSound {
   ) {
     const p = this.terrain;
     p.sample(v, view, back);
+    this.amount = v.mountain?.id === 'r32' ? this.exposure(p.s) : 0;
     this.engine.update(p, now);
     this.traffic.update(p, now);
     this.engine.input.gain.setTargetAtTime(passLevel(v, false), now, 0.037);

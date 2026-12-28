@@ -1,3 +1,6 @@
+import { hasCut } from '../shared/haruna-section';
+import { BendRoad } from './pass/bend';
+import type { PassSound } from './pass/sound';
 import { SlabJoints } from './slab-joints';
 import type { Track } from '../shared/circuit/track';
 import { ContactSound } from './contact-sound';
@@ -95,6 +98,7 @@ export class DriveSound {
   private readonly skid;
   private readonly drag;
   private readonly joints?: SlabJoints;
+  readonly bendRoad?: BendRoad;
   private readonly rumble;
   private readonly pan;
   private phase = 0;
@@ -141,6 +145,8 @@ export class DriveSound {
     channels.connect(rolling, 1);
     pair.start();
     this.contact = new ContactSound(ctx, tyre, road);
+    if (track && hasCut(track) && spec?.id === 'r32')
+      this.bendRoad = new BendRoad(ctx, track, tyre, rolling, road, drive);
     this.scrub = roadBand(ctx, tyre, this.contact.tyres, 1.2);
     this.skid = roadBand(ctx, tyre, this.contact.tyres, 11.6);
     this.drag = roadBand(ctx, tyre, this.contact.tyres, 1.75);
@@ -151,6 +157,7 @@ export class DriveSound {
   }
   silence(now: number) {
     this.joints?.silence(now);
+    this.bendRoad?.silence(now);
     this.contact.silence(now);
     this.rumble.level.setTargetAtTime(0, now, 0.005);
     this.scrub.level.setTargetAtTime(0, now, 0.005);
@@ -163,6 +170,7 @@ export class DriveSound {
     sampledTyre = false,
     view: DriveView = 'chase',
     back = false,
+    pass?: PassSound,
   ) {
     // The city keeps its mixer across garage changes. Only the powertrain
     // is replaced on a different street model, never on a parts change.
@@ -171,7 +179,9 @@ export class DriveSound {
       this.street = v.presetId;
       this.mounted = new Installation(this.ctx, this.drive, streetEngines[this.street]);
     }
-    this.installation?.local(v, now, view, back);
+    const bend = pass?.amount ?? 0;
+    if (pass) this.bendRoad?.update(v, pass.terrain, now, back, bend);
+    this.installation?.local(v, now, view, back, bend);
     this.electric?.local(v, now, view, back);
     const rpm = clamp01((v.engineRpm - 750) / Math.max(v.maxRpm - 750, 1));
     const load = clamp01(v.engineLoad);
@@ -192,14 +202,17 @@ export class DriveSound {
       now,
       0.04,
     );
-    this.contact.update(v, now, back);
+    this.contact.update(v, now, back, bend);
     const surface = SURFACES[v.dominantSurface];
     const speed = v.groundedWheels > 0 ? clamp01(v.speedMs / 6) : 0;
     const grip = v.maxGripUtilization;
     this.scrub.frequency.setTargetAtTime(420 + surface.skidPitchScale * 245, now, 0.032);
     this.scrub.level.setTargetAtTime(
       v.tireCue === 'scrub'
-        ? (sampledTyre ? 0.36 : 0.64) * speed * scrubIntensity(Math.min(0.95, Math.max(0.77, grip)))
+        ? (1 - bend) *
+            (sampledTyre ? 0.36 : 0.64) *
+            speed *
+            scrubIntensity(Math.min(0.95, Math.max(0.77, grip)))
         : 0,
       now,
       0.027,
@@ -252,7 +265,7 @@ export class DriveSound {
       0.037,
     );
     this.rumble.level.setTargetAtTime(
-      (grass ? 0.34 : 0.55) * rumble * pulse,
+      (grass ? 0.34 : 0.55) * rumble * pulse * (tag === 'asphalt' ? 1 - bend : 1),
       now,
       kerb || concrete ? 0.009 : 0.034,
     );

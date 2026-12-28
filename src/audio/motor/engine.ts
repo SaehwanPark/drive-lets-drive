@@ -18,6 +18,7 @@ export class StrokeEngine {
   private request: Promise<void> | undefined;
   private release = Infinity;
   private closed = false;
+  private bend = 0;
 
   constructor(
     private readonly ctx: BaseAudioContext,
@@ -64,8 +65,8 @@ export class StrokeEngine {
           !!this.split,
         ));
         const now = ctx.currentTime;
-        motor.update(controls, now);
-        this.release = overlap(this.dry.gain, this.wet.gain, now);
+        motor.update(controls, now, this.bend);
+        this.release = overlap(this.dry.gain, this.wet.gain, now, 0.086 + this.bend * 0.127);
       })
       .catch(() => this.recover())
       .finally(() => {
@@ -82,26 +83,27 @@ export class StrokeEngine {
     this.backup ??= new Harmonics(ctx, dry, this.controls.spec);
     const now = ctx.currentTime;
     this.backup.update(this.controls, now);
-    measured(this.trim.gain, this.controls, now);
+    measured(this.trim.gain, this.controls, now, this.bend);
     dry.gain.cancelScheduledValues(0);
     wet.gain.cancelScheduledValues(0);
     dry.gain.setValueAtTime(1, now);
     wet.gain.setValueAtTime(0, now);
   }
 
-  update(v: MotorState, now: number, pitch = 1) {
+  update(v: MotorState, now: number, pitch = 1, bend = 0) {
     if (this.closed) return;
     this.controls.read(v);
     // Only the listener hears relative motion. Never spool the turbo from Doppler.
     this.controls.rpm *= pitch;
-    this.motor?.update(this.controls, now);
+    this.bend = bend;
+    this.motor?.update(this.controls, now, bend);
     if (this.backup) {
       if (this.ctx.currentTime >= this.release) {
         this.backup.dispose();
         this.backup = undefined;
       } else {
         this.backup.update(this.controls, now);
-        measured(this.trim.gain, this.controls, now);
+        measured(this.trim.gain, this.controls, now, this.bend);
       }
     }
   }

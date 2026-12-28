@@ -32,6 +32,7 @@ export class Pulse implements CombustionVoice {
   private readonly load;
   private readonly charge;
   private readonly relief;
+  private readonly bend;
   constructor(
     ctx: BaseAudioContext,
     output: AudioNode,
@@ -61,14 +62,16 @@ export class Pulse implements CombustionVoice {
     this.load = parameters.get('load')!;
     this.charge = parameters.get('charge')!;
     this.relief = parameters.get('relief')!;
+    this.bend = separate && spec.id === 'r32' ? parameters.get('bend') : undefined;
     node.onprocessorerror = failed;
     node.connect(output);
   }
-  update(c: MotorControls, now: number) {
+  update(c: MotorControls, now: number, bend = 0) {
     this.rpm.setValueAtTime(c.rpm, now);
     this.load.setValueAtTime(c.load, now);
     this.charge.setValueAtTime(c.charge, now);
     this.relief.setValueAtTime(c.relief, now);
+    this.bend?.setValueAtTime(bend, now);
   }
   dispose() {
     this.node.onprocessorerror = null;

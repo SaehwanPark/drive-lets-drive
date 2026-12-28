@@ -3,6 +3,12 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.120.0] - 2026-12-28
+
+- Hear the Skycrest GT-32 turn over and catch in the car selector and at a standing start.
+- Through the Route 33 hairpin, the straight-six now runs through two turbochargers and a left-side exhaust. Lifting, shifting and braking change the sound as the engine unloads.
+- The front and rear tyres cross the visible asphalt repairs separately. Listen for the sound coming back from the hillside and the change in wind, engine and road noise inside the right-hand cockpit.
+
 ## [1.119.0] - 2026-12-28
 
 - Follow the Skycrest GT-32 more closely through the Route 33 hairpin. The changing road and trees reflect in the glass and paint, and the shadow under the car follows the slope.

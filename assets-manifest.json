@@ -737,6 +737,60 @@
       "lazy": true
     },
     {
+      "path": "src/audio/motor/rb26.ts",
+      "purpose": "Crank-timed combustion, mechanical and induction noise for the R32 on Route 33",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/audio/motor/rb26-pipe.ts",
+      "purpose": "Twin three-cylinder turbine paths and chamber pressure returns on Route 33",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/audio/pass/bend.ts",
+      "purpose": "Wheel load, rolling, braking and contact filters for the Skycrest in the forest bend",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/audio/pass/patch.ts",
+      "purpose": "Four tyre contact paths over the same 17 asphalt repairs shown on Route 33",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/audio/pass/verge.ts",
+      "purpose": "Independent roadside and mirror airflow in the Haruna hairpin",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/audio/pass/return.ts",
+      "purpose": "Early reflections of the right-hand cabin, valley and rock faces",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": false,
+      "lazy": false
+    },
+    {
       "path": "src/audio/motor/six.ts",
       "purpose": "Inline-six twin turbo and mid-engine V6 intake and exhaust modes",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
@@ -2394,6 +2448,15 @@
       "lazy": false
     },
     {
+      "path": "src/shared/haruna-repairs.ts",
+      "purpose": "Common layout of aggregate splits and resurfaced asphalt in the Haruna bend used by drawing and sound",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
       "path": "src/renderer/haruna-planting.ts",
       "purpose": "Caldera silhouettes, maple groves, silver grass and hillside inn sites",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
@@ -3187,8 +3250,8 @@
     },
     {
       "path": "public/av/ignition/r32.ogg",
-      "purpose": "Original starter, contactor and powertrain cue for r32",
-      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/dev/av/paddock",
+      "purpose": "Original Skycrest pinion, compression strokes, first firing and RB26 idle",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/dev/av/haruna",
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural audio)",
       "modified": true,

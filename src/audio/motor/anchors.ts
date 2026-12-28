@@ -193,17 +193,29 @@ export class EngineAnchors {
     x = 0,
     z = 0,
     yaw = 0,
+    bend = 0,
+    speedKmh = 0,
   ) {
     const camera = layout(listener);
     const dx = x - (view === 'cockpit' ? camera.eye : 0);
-    const dz = z - camera[view];
+    // For the local coupe the bumper, pipe centre and hood mount come
+    // from the assembled shell. The chase estimate follows the measured
+    // horizontal offsets of the standard lens in the bend.
+    let offset = camera[view];
+    if (bend && view !== 'cockpit') {
+      const aim = view === 'hood' ? -0.6575 : 5.83 - 0.32 * Math.min(1, speedKmh / 150);
+      offset += bend * (aim - offset);
+    }
+    const dz = z - offset;
+    const end = this.outlet + bend * (2.1705 - this.outlet);
+    const pipe = this.outletX + bend * (-0.519 - this.outletX);
     const sin = Math.sin(yaw - turn),
       cos = Math.cos(yaw - turn);
     const side = dx * Math.cos(turn) - dz * Math.sin(turn);
     const back = dx * Math.sin(turn) + dz * Math.cos(turn);
     this.x = side + sin * this.block;
     this.z = back + cos * this.block;
-    this.endX = side + sin * this.outlet + cos * this.outletX;
-    this.endZ = back + cos * this.outlet - sin * this.outletX;
+    this.endX = side + sin * end + cos * pipe;
+    this.endZ = back + cos * end - sin * pipe;
   }
 }
