@@ -16,6 +16,7 @@ import exterior
 import fascia
 import footwell
 import handwheel
+import headliner
 import instruments
 import lever
 import mirrors
@@ -28,6 +29,17 @@ import textiles
 from stations import ROOT
 
 STUDIES = {
+  "header": (((0, 1191, 2248), 180, -24, 1.441, 1.192, 0), ("102 ", "103 ", "105 ", "78 ")),
+  "sash": (
+    ((532, 1077, 2720), 56, 6, 0.814, 0.825, 0),
+    ("102 ", "103 ", "106 ", "98 ", "99 ", "69 ", "70 ", "33 "),
+  ),
+  "back": (
+    ((0, 748, 3133), -14, 19, 1.902, 1.328, 0),
+    ("83 ", "84 ", "98 ", "99 ", "100 ", "102 ", "103 ", "104 ", "106 ", "70 ", "68 "),
+  ),
+  "eye": (((343, 1055.31, 1479.05), 180, 7.04738, 1.99958, 1, 0), ()),
+  "y34": (((0, 819, 1811), 180, 16.35, 1.228, 0.784, 0), ()),
   "pedals": (((385, 337, 1708), 209, 16, 0.757, 0.913, -0.6), ("100 ", "101 ", "95 ")),
   "y46": (((398, 264, 1832), 202, 47, 0.918, 1.076, 0), ("100 ", "101 ", "95 ")),
   "y45": (((90, 431, 2744), 48, 39, 0.791, 0.934, 0), ("83 ", "84 ", "95 ", "100 ")),
@@ -102,6 +114,22 @@ def build():
 
   footwell.assemble()
 
+  headliner.assemble()
+
+
+def illumination(name):
+  exterior.light(name)
+  # A neutral interior fill for cuts otherwise shaded by the roof and seats.
+  # Isolated part views and complete exteriors keep the regular booth lights.
+  if name in ("y34", "eye", "header", "sash", "back", "open"):
+    if "Cabin bounce" not in bpy.data.objects:
+      studio.softbox(
+        "Cabin bounce", (-0.14, -0.216, 0.02), (0.15, 0.37, -0.205), 6.6, (0.689, 0.197)
+      )
+    bpy.data.objects["Cabin bounce"].hide_render = False
+  elif "Cabin bounce" in bpy.data.objects:
+    bpy.data.objects["Cabin bounce"].hide_render = True
+
 
 def main(argv):
   parser = argparse.ArgumentParser()
@@ -116,7 +144,7 @@ def main(argv):
       parser.error(f"Unknown view {name}. Choose from {list(studio.VIEWS)}")
   build()
   if args.views:
-    studio.render(args.out.resolve(), args.views, exterior.light, broad=args.broad)
+    studio.render(args.out.resolve(), args.views, illumination, broad=args.broad)
 
 
 if __name__ == "__main__":
