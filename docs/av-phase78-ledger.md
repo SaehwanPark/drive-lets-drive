@@ -1,6 +1,6 @@
 # Phase 78 · 대표 기준점 현재 결과 장부
 
-**현행 판정 · 대표 기준 재판정과 확대 보류.** [1.126.0 독립 감사](av-independent-audit-1260.md)에서 78K로 돌려보낸 [#389 변속과 왼손 동작](data/av/78o/README.md)을 GT-32 한 대와 하루나 1889–2069번에서 교정했다. FH6 동급과 사람의 선호는 미확인이다.
+**현행 판정 · 내부 비교 기준점 추천, 확대 보류.** [1.127.0 독립 감사](av-independent-audit-1270.md)에서 GT-32 한 대와 하루나 1889–2069번을 검토했다. FH6 동급과 사람의 선호는 미확인이다.
 
 [절대 기준과 DAG](av-reference-rebuild.md) · [독립 감사](av-independent-audit-1167.md) · [총괄 #356](https://github.com/SaehwanPark/drive-lets-drive/issues/356)
 
@@ -144,3 +144,7 @@
 **1.127.0 · [#389](https://github.com/SaehwanPark/drive-lets-drive/issues/389) · [PR #391](https://github.com/SaehwanPark/drive-lets-drive/pull/391)**. 78F 입력에서 [2→1단](data/av/78o/release.png)과 [1→2단](data/av/78o/reach.png) 전에 왼손을 열었다. [변속 사건](data/av/78o/events.csv)은 1015·1824틱 그대로다. [관절](data/av/78o/motion.csv)에서 레버 쪽으로 손을 닫는 순간이 1036·1846틱에서 새 단을 읽은 첫 표본 1016·1826틱으로 옮겨졌다. 오른손은 림을 지지하고 [제동 중 왼손](data/av/78o/back.png)이 돌아온 뒤에 풀렸다.
 
 별도 [메뉴 출발](data/av/78o/README.md#메뉴에서-출발한-별도-주행)은 운전석에서 두 자동 변속의 앞뒤 관절을 확인하고 [제동](data/av/78o/brake.wav)과 [가속·E 입력](data/av/78o/exit.wav)을 들었다. 2000번에서 예고 없이 E로 3단을 넣었을 때 [손 경로](data/av/78o/control.csv)는 0을 유지했다. 실제 체결 때의 장갑과 노브 접촉 사진이나 라디오를 포함한 최종 청취는 없다. 다른 시야와 환경·음향·기록·후보는 유지했다. 대표 품질과 제작 확대는 보류한다.
+
+## 1.127.0 독립 재판정
+
+[감사 기록](av-independent-audit-1270.md) · [PR #392](https://github.com/SaehwanPark/drive-lets-drive/pull/392). #389의 두 변속은 첫 새 단의 관절 표본에서 손이 닫혔다. 메뉴 주행의 갑작스러운 E 입력은 손을 뒤늦게 보내지 않았다. 타력 내림 반례는 코드와 기존 검사 사례로 확인했다. 화면 아래 노브 접촉은 미확인이다. 낮의 수관 반복과 밤의 어두운 뒤판이 남지만 대표 장면과 진단음에서 추가 제작이 필요한 중대한 결함은 찾지 못했다. 신규 이슈 없이 이 조합을 내부 비교 기준점으로 추천한다. 별도 사용자 승인 전 다른 차량·구간과 출시·후보 갱신은 보류한다.

@@ -4,7 +4,7 @@
 
 ## 현행 우선순위
 
-- **현재 Phase 78만** · [1.124.0 독립 감사](docs/av-independent-audit-1240.md) 후 [78M 한낮 수관·노견](docs/data/av/78m/README.md)과 [78N 심야 정점 안쪽 경계](docs/data/av/78n/README.md)를 순서대로 교정했다. [현행 장부](docs/av-phase78-ledger.md) 기준으로 순정 1989.08 E-BNR32(Skycrest GT-32) 한 대와 하루나산 1889–2069번만 유지한다. [1.126.0 독립 감사](docs/av-independent-audit-1260.md)에서 78K로 돌려보낸 [#389 변속과 왼손](docs/data/av/78o/README.md)을 국소 교정했다. 대표 기준 재판정과 확대는 보류한다.
+- **현재 Phase 78만** · [1.124.0 독립 감사](docs/av-independent-audit-1240.md) 후 [78M 한낮 수관·노견](docs/data/av/78m/README.md)과 [78N 심야 정점 안쪽 경계](docs/data/av/78n/README.md)를 순서대로 교정했다. [현행 장부](docs/av-phase78-ledger.md) 기준으로 순정 1989.08 E-BNR32(Skycrest GT-32) 한 대와 하루나산 1889–2069번만 유지한다. [1.126.0 독립 감사](docs/av-independent-audit-1260.md)에서 78K로 돌려보낸 [#389 변속과 왼손](docs/data/av/78o/README.md)을 국소 교정했다. [1.127.0 독립 감사](docs/av-independent-audit-1270.md)에서 이 조합을 내부 비교 기준점으로 추천했다. 별도 사용자 승인 전 확대·배포는 보류한다.
 - **참조 범위 절대 규칙**: 실제 차량·장소·적법한 원본 및 실제 드라이빙/레이싱 게임만 쓴다. FH6를 주된 품질 목표로 한다. 우마무스메는 필수·선택·간접 참조 모두 금지한다. 과거 `dev/av/references.json`과 기존 비교 장부는 역사적 증거로만 보존한다. 현재 참조 입력/판정/유사성 비교에 넣지 않는다.
 - [공통 절대 Pass Gate](docs/av-direction.md)와 [단계별 절차](docs/av-reference-rebuild.md) 우선. 정본 도판→신규 Blender 파츠→정적 차량/운전석→대표 환경·주야·접지→실제 청취→실주행 인수. 미달/미확인 필수 항목은 시트·파츠·장면으로 돌아간다. A/B는 필요한 가설 비교에 한정하고 자동 V/S·CI·PR·UI 가독성은 미감의 증거가 아니다. 실제 음향 청취·경쟁작 실기·사람 선호는 별도 근거가 없으면 미확인으로 기록한다. 사람에게 입력/자료/선택/검수/답변을 요구하거나 기다리지 않는다.
 - **검증은 단일 표준 환경**: 데스크톱 Chrome 기본 WebGPU, 1440×900, DPR1, graphics quality, 48kHz stereo. 변경 사항의 기능/복구 및 실제 시청각 품질만 최소 계약·스모크로 확인한다. 이미 통과한 조건 반복·다해상도·타기기·성능 매트릭스·선제 최적화 금지. 메모리·FPS·p95·드로콜·용량 목표는 현재 Pass Gate에 포함하지 않는다. 필요 시 `pnpm run build:av`로 작업용 빌드. 정상 동작을 방해하는 실제 결함은 별도 수정한다.

@@ -1,6 +1,6 @@
 # Phase 78 · R32와 한 구간의 절대 시청각 기준점
 
-**현행 · 확대 보류.** [1.124.0 독립 감사](av-independent-audit-1240.md) 후 [#384 한낮 수관·노견](data/av/78m/README.md)과 [#385 심야 정점 안쪽 경계](data/av/78n/README.md)를 순서대로 교정했다. [1.126.0 독립 감사](av-independent-audit-1260.md) 뒤에는 [#389 왼손과 변속](data/av/78o/README.md)만 다시 확인했다. 한 대와 한 굽이의 대표 기준, FH6 동급 및 배포는 보류한다.
+**현행 · 확대 보류.** [1.124.0 독립 감사](av-independent-audit-1240.md) 후 [#384 한낮 수관·노견](data/av/78m/README.md)과 [#385 심야 정점 안쪽 경계](data/av/78n/README.md)를 순서대로 교정했다. [1.126.0 독립 감사](av-independent-audit-1260.md) 뒤에는 [#389 왼손과 변속](data/av/78o/README.md)만 다시 확인했다. [1.127.0 독립 감사](av-independent-audit-1270.md)에서 한 대와 한 굽이를 내부 비교 기준점으로 추천했다. FH6 동급 판정과 제작 확대·배포는 보류한다.
 
 **78I–L 당시 자체 인수.** [1.120.0 독립 감사](av-independent-audit-1200.md)는 78H 이후의 반려 근거다. [후속 장부](av-phase78-ledger.md)와 [정상 주행·재생을 나눈 재판정](data/av/78l/README.md)에서 #375–378의 실제 출력과 잔여 차이를 확인한다. 다른 차량·지역으로의 확대나 공개 배포는 승인하지 않았다.
 
