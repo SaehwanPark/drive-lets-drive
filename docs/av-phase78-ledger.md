@@ -1,6 +1,6 @@
 # Phase 78 · 대표 기준점 현재 결과 장부
 
-**현행 판정 · GT-32와 하루나 538.053 m 자체 인수.** [1.120.0 독립 감사](av-independent-audit-1200.md)에서 반려한 차량 소재·수관과 노면·심야 조향·소리를 78I–L 순서로 교정했다. [최종 근거와 가장 큰 차이](data/av/78l/README.md#실제-근거로-다시-본-한-대와-한-굽이)에서 보관 입력과 실제 주행을 구분한다. FH6와 동급인지, 사람이 어떻게 평가하고 선택할지는 미확인이다. 제작 확대와 배포는 승인하지 않았다.
+**현행 판정 · 대표 기준과 확대 보류.** [1.124.0 독립 감사](av-independent-audit-1240.md) 후 [#384 한낮 수관·노견](data/av/78m/README.md)을 교정했다. 다음은 [#385 심야 정점 안쪽 경계](https://github.com/SaehwanPark/drive-lets-drive/issues/385)다. GT-32 한 대와 하루나 1889–2069번의 대표 기준은 계속 보류한다. FH6 동급, 사람의 선호와 구매 의사는 미확인이다.
 
 [절대 기준과 DAG](av-reference-rebuild.md) · [독립 감사](av-independent-audit-1167.md) · [총괄 #356](https://github.com/SaehwanPark/drive-lets-drive/issues/356)
 
@@ -20,6 +20,7 @@
 | #376 숲과 노면 | 78J 자체 검수 통과 | [실제 차폐·경사·조명](data/av/78j/README.md) · [리비전과 해시](data/av/78j/evidence.csv). 1982번 오른쪽 먼 숲의 둥근 나무와 하늘 앞 가는 가지가 가장 약하다. | [#381](https://github.com/SaehwanPark/drive-lets-drive/pull/381) `5c09f43f` 한낮·심야 입력 재생. 1975번 반사경 왼쪽으로 보인 능선이 1982번 오른쪽 난간 너머에 나타났다. 그늘과 양지에서 측구·풀·차체가 함께 변한다. 운전석 접점과 정상 경로는 78K·L에서 확인한다. |
 | #377 심야 조향과 시야 | 78K 자체 검수 통과 | [진입·접점·계기와 출구](data/av/78k/README.md) · [관절 기록](data/av/78k/motion.csv) · [화면](data/av/78k/evidence.csv). 1979번 왼쪽 측구는 화면 끝에 남고 오른쪽 소매가 회전계 일부를 가린다. | [#382](https://github.com/SaehwanPark/drive-lets-drive/pull/382) `c97c1d8b` 심야 입력 재생, `ad736145` 변속 접점 수정. 지도 위로 안쪽 선이 이어지고, 계기 아래 28과 위의 140 m 뒤 권장 91이 분리된다. 단 내림 중 오른손이 림을 밀고 왼손이 복귀한다. 실제 조작과 시점별 소리는 78L에서 확인한다. |
 | #378 동력계와 정상 진행 | 78L 진행 결함 수정 후 자체 통과 | [실차·보관 입력·심야 운전](data/av/78l/README.md) · [전환과 겹친 변속](data/av/78l/shift.wav) · [제동](data/av/78l/brake.wav) · [추격·변속·타력](data/av/78l/exit.wav) · [시간표](data/av/78l/elapsed.csv). 1889번 진입과 1952번에 약 0.135초의 입력 간격이 남는다. | [#383](https://github.com/SaehwanPark/drive-lets-drive/pull/383) `c4f4cfbe` 보관 입력의 두 사건을 분리했다. `d6187e36` 정상 경로의 [진행 지연](data/av/78l/hold.csv)을 반려하고, `eb7ae261`에서 녹음 전 394틱의 오디오 경과가 23.917초에서 3.275초가 된 것을 확인했다. |
+| #384 한낮 수관·노견 | 78M 국소 교정 | [같은 입력과 실제 진입](data/av/78m/README.md) · [리비전과 해시](data/av/78m/evidence.csv). 1982번 멀리 드러난 사면과 1989번 낮은 잎 모양이 단순하다. | [#387](https://github.com/SaehwanPark/drive-lets-drive/pull/387) `5475b277`에서 뿌리·지주를 유지하고 비탈 낙차와 골 깊이에 따라 가지 높이와 발치의 풀을 바꿨다. |
 
 각 단계 완료 시 [공통 기록 양식](av-reference-rebuild.md#공통-절대-판정-모든-단계)에 따라 소스/각도/조건/실제 렌더·청취, 잔여 격차/수정/판정을 기록한다. 상대 A/B, 식별, 테스트, 사람/시장 선호, 경쟁작 실기를 분리한다. 새 결과는 필요한 근거만 보존하고 [아카이브 정책](evidence-archive.md)에 따라 관리한다.
 

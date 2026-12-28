@@ -7,23 +7,24 @@ import { transform } from '../src/renderer/haruna-bank';
 import { fitHillside } from '../src/renderer/haruna-earth';
 import { buried, rim } from '../src/renderer/haruna-spur';
 import { eastSlope } from '../src/renderer/haruna-hills';
+import { linePoles } from '../src/renderer/haruna-feeders';
+import { woodland } from '../src/renderer/haruna-woodland';
+import { groundCover } from '../src/renderer/haruna-coppice';
+
+const down = parseTrack(JSON.parse(readFileSync('public/circuits/haruna.json', 'utf8')), 'haruna');
+const field = relief(down, buried);
+const east = eastSlope(rim, {
+  fir: [],
+  beech: [],
+  spruce: [],
+  birch: [],
+  hazel: [],
+  scree: [],
+  bracken: [],
+});
+const hill = fitHillside(down, field, east.ground);
 
 it('turns the outer cut into a drop without raising soil through either arm of the road', () => {
-  const down = parseTrack(
-    JSON.parse(readFileSync('public/circuits/haruna.json', 'utf8')),
-    'haruna',
-  );
-  const field = relief(down, buried);
-  const east = eastSlope(rim, {
-    fir: [],
-    beech: [],
-    spruce: [],
-    birch: [],
-    hazel: [],
-    scree: [],
-    bracken: [],
-  });
-  const hill = fitHillside(down, field, east.ground);
   for (let i = cutFirst - 1; i <= cutLast; i++) {
     for (const side of [-1, 1]) {
       const at = transform(down, i, side);
@@ -54,5 +55,34 @@ it('turns the outer cut into a drop without raising soil through either arm of t
   for (const i of [cutFirst - 3, cutLast + 3]) {
     const p = down.points[i]!;
     expect(hill.survey(p.x, p.z).reach).toBe(0);
+  }
+});
+
+it('keeps every root, road clearance envelope and planting beyond the hairpin', () => {
+  const poles = linePoles(down, hill);
+  const original = woodland(hill, poles, down);
+  const local = woodland(hill, poles, down, true);
+  expect(local).toHaveLength(original.length);
+  let taller = false;
+  let shorter = false;
+  for (const [i, tree] of local.entries()) {
+    const old = original[i]!;
+    if (old.x !== tree.x || old.y !== tree.y || old.z !== tree.z || old.yaw !== tree.yaw)
+      throw Error('Moved root ' + i);
+    if (!(tree.wide <= old.wide && tree.deep <= old.deep && tree.tall >= 0))
+      throw Error('Invalid crown ' + i);
+    const { index } = hill.survey(tree.x, tree.z);
+    if (index <= 1972 || index >= 2005) {
+      if (tree.tall !== old.tall || tree.form !== old.form || tree.light !== old.light)
+        throw Error('Changed distant crown ' + i);
+    } else if (tree.form >= 10 && tree.form < 14) {
+      taller ||= tree.tall > old.tall;
+      shorter ||= tree.tall < old.tall;
+    }
+  }
+  expect(taller && shorter).toBe(true);
+  for (const i of [1972, 2005]) {
+    const base = transform(down, i, 1)(0.17, 0, 0);
+    expect(groundCover(hill, i, 0.17, base, true)).toBe(1);
   }
 });
