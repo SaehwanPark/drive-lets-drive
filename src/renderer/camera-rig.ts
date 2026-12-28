@@ -82,7 +82,7 @@ export class ChaseCameraRig {
     }
   }
 
-  resetToSnapshot(snapshot: Readonly<VehicleSnapshot>, slope = 0): void {
+  resetToSnapshot(snapshot: Readonly<VehicleSnapshot>, slope = 0, bend = 0): void {
     this.hood.reset();
     this.clearance?.reset();
     this.shakePhase = 0;
@@ -90,7 +90,14 @@ export class ChaseCameraRig {
     this.camera.near = 0.2;
     const near = this.far ? undefined : this.framing;
     near?.reset();
-    near?.update(clamp01(snapshot.speedKmh / 150), this.camera.aspect, slope, this.reduced);
+    near?.update(
+      clamp01(snapshot.speedKmh / 150),
+      this.camera.aspect,
+      slope,
+      this.reduced,
+      0,
+      bend,
+    );
     this.camera.fov = near?.fov ?? (this.reduced ? 64 : chaseProfile.lowFov);
     this.camera.updateProjectionMatrix();
     this.lastTarget.copy(snapshot.position);
@@ -131,9 +138,10 @@ export class ChaseCameraRig {
     hood = false,
     noseM?: number,
     interiorFov?: number,
+    bend = 0,
   ): void {
     if (!this.initialized) {
-      this.resetToSnapshot(snapshot, slope);
+      this.resetToSnapshot(snapshot, slope, bend);
     }
 
     this.travel.subVectors(interpPos, this.lastTarget);
@@ -183,7 +191,7 @@ export class ChaseCameraRig {
     const viewYaw = this.smoothedYaw + snapshot.freelookYaw;
     const speedT = clamp01(snapshot.speedKmh / 150);
     const reduced = this.reduced;
-    near?.update(speedT, this.camera.aspect, slope, reduced, dt);
+    near?.update(speedT, this.camera.aspect, slope, reduced, dt, bend);
     const dist =
       near?.distance ?? lerp(chaseProfile.nearDistance, chaseProfile.farDistance, speedT);
     const height = (near?.height ?? lerp(2.7, 3.03, speedT)) + snapshot.freelookPitch * 2.2;

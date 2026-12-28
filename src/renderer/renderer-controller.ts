@@ -4,6 +4,7 @@ import { carId } from '../shared/fleet';
 import { MediaSlot, modelFor } from '../shared/vehicle-media';
 import type { VehicleParts } from './vehicle-parts';
 import { OpponentWheels } from './opponent-wheels';
+import { HarunaReflection } from './haruna-reflection';
 import { hasCut } from '../shared/haruna-section';
 import { OpponentShadows } from './opponent-shadows';
 import { type CircuitOpponent, createOpponent, type RivalView } from './circuit-opponent';
@@ -98,6 +99,7 @@ export class RendererController {
   private readonly headlights?: THREE.SpotLight;
   private readonly lights: VehicleLights | null;
   private readonly passLight?: MountainLight;
+  private readonly reflection?: HarunaReflection;
   private readonly sky: CitySky | null;
   private readonly shadow = new SunShadow();
   private readonly sunlight = new THREE.Vector3(35, 68, 32);
@@ -137,14 +139,34 @@ export class RendererController {
     // blue hatch against the road during the sunset lighting transition.
     if (reflections && sky)
       vehicle.coat((glass) => reflections.finish(glass, sky), sky.ambient.mul(2.27));
-    if (skyline && sky) vehicle.coat((glass) => skyline.finish(glass, sky), sky.ambient);
+    if (skyline && sky) {
+      if (
+        road &&
+        hasCut(road.track) &&
+        built.batches?.reflectBend &&
+        this.marks &&
+        renderer.gpu &&
+        carId(preset) === 'r32'
+      ) {
+        this.reflection = new HarunaReflection(road.track, renderer.gpu, vehicle, this.marks.mesh);
+      }
+      vehicle.coat((glass) => {
+        const env = skyline.finish(glass, sky);
+        return this.reflection?.finish(glass, env) ?? env;
+      }, sky.ambient);
+    }
     this.cameraRig = new ChaseCameraRig(
       Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1),
       !!road,
       built.clearance,
     );
     if (road?.track.id === 'haruna' && sky && skyline)
-      this.passLight = { field: skyline, sky, camera: this.cameraRig.camera };
+      this.passLight = {
+        field: skyline,
+        sky,
+        camera: this.cameraRig.camera,
+        reflection: this.reflection,
+      };
     this.skidMarks = new SkidMarkPool();
     this.drs = new DrsController();
     this.perf = new PerfStatsTracker();
@@ -399,7 +421,9 @@ export class RendererController {
         }
       }
     }
-    this.cameraRig.resetToSnapshot(snapshot);
+    const at = this.road?.track.points[this.road.index];
+    const bend = at && snapshot.mountain?.id === 'r32' ? (this.reflection?.exposure(at.s) ?? 0) : 0;
+    this.cameraRig.resetToSnapshot(snapshot, bend && at ? at.grade : 0, bend);
   }
 
   setGraphics(preset: GraphicsPreset): void {
@@ -530,6 +554,7 @@ export class RendererController {
     const blend = this.lightStage === undefined ? 1 : Math.min(1, frameDtSec * 1.4);
     this.glow += (stageLighting.nightGlowFactor - this.glow) * blend;
 
+    this.reflection?.update(this.media.current?.id === 'r32' && road ? road.s : -1, this.glow);
     updateSignalLights(veh, snapshot, this.glow);
     this.built.bridgeLights?.(this.glow);
     this.built.batches?.roadside?.(this.glow, this.interpPos, this.rivals[0]?.car.state.position);
@@ -666,6 +691,7 @@ export class RendererController {
         !target && !report && this.hoodView,
         snapshot.track || snapshot.mountain?.id === 'r32' ? veh.footprint.y / 2 : undefined,
         rear ? 62 : cabin ? this.view.fov : undefined,
+        target ? 0 : this.reflection?.amount,
       );
     if (this.launch.active) {
       if (
@@ -727,6 +753,7 @@ export class RendererController {
     // DRS update & render
     const drsScale =
       frameDtSec > 0 ? this.drs.update(frameMs, frameDtSec, this.renderer) : this.drs.getScale();
+    this.reflection?.capture(this.built.scene, cabin?.group);
     this.built.batches?.reflectBend?.(this.renderer, this.cameraRig.camera);
     if (cabin) this.media.current?.reflect(this.renderer, this.built.scene, this.cameraRig.camera);
     this.renderer.render(this.built.scene, this.cameraRig.camera);
@@ -800,6 +827,7 @@ export class RendererController {
     this.headlights?.map?.dispose();
     this.headlights?.dispose();
     this.lights?.dispose();
+    this.reflection?.dispose();
     this.sky?.dispose();
     this.marks?.dispose();
     this.gates?.dispose();

@@ -40,6 +40,7 @@ export interface MountainLight {
   readonly sky: Pick<CitySky, 'reflectedLight'>;
   readonly field: Pick<CircuitReflection, 'nightCanopy'>;
   readonly camera: T.Camera;
+  readonly reflection?: { readonly amount: number } | undefined;
 }
 
 // Keep the running lamps and the brake signal on the same tick. The diffuse
@@ -47,7 +48,7 @@ export interface MountainLight {
 export function nightOptics(
   car: Pick<BuiltVehicleMeshes, 'bodyMat' | 'glassMat' | 'brakeMat'>,
   body: T.Object3D,
-  { sky, field, camera }: MountainLight,
+  { sky, field, camera, reflection }: MountainLight,
   annular = false,
 ) {
   const map = rays();
@@ -108,7 +109,7 @@ export function nightOptics(
   return {
     update(glow: number) {
       const night = T.MathUtils.smoothstep(glow, 0.65, 1);
-      strength.value = night;
+      strength.value = night * (1 - (reflection?.amount ?? 0));
       if (night === 0) {
         beam.visible = false;
         return;

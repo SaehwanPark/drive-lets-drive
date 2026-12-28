@@ -74,6 +74,7 @@ export async function drive(stage: 'midday' | 'late_night', tape?: Float64Array)
       renderer.hoodView,
       trip.spec.halfLengthM,
       renderer.view.mode === 'cockpit' ? renderer.view.fov : undefined,
+      renderer['reflection']?.exposure(renderer['road']!.s),
     );
   }
 

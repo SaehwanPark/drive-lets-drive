@@ -27,7 +27,7 @@ const rim = [0x84fff0, 0xffdf70, 0xff8861].map((c) => new THREE.Color(c));
 export class GuideMarks {
   private readonly pos = new THREE.Float32BufferAttribute(COUNT * VERTICES * 3, 3);
   private readonly rgb = new THREE.Float32BufferAttribute(COUNT * VERTICES * 3, 3);
-  private readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+  readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private cell = -1;
   private pace = -1;
   private lastS = -1;
