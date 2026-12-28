@@ -517,6 +517,7 @@ export async function drive(
   session.input.resetForCircuit();
   draw(false);
   return (pressed: number) => {
+    if (session.input.quiet) return;
     if (game instanceof Race && game.settling) {
       if (watch && !game.progress[0]!.fault && pressed & 3) {
         watch = false;

@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.132.0] - 2026-12-28
+
+- Leaving the game window or switching away freezes driving and silences gameplay audio without covering the screenshot. Click the driving view to continue. Esc still opens the pause menu.
+
 ## [1.131.2] - 2026-12-28
 
 - Driving and race progress now wait for the first scene to be ready. Release keys or return the controller to neutral before driving if held during loading.

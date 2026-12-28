@@ -101,7 +101,15 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     ...hooks.controls,
     onReset: restart,
     onPauseToggle: toggle,
-    onPointerLockLost: pause,
+    canQuietPause: () => !paused && !hooks.blocked() && hooks.canPause?.() !== false,
+    onQuietChange: (quiet) => {
+      drive?.stop();
+      lastView = last = performance.now();
+      audio.setPaused(quiet);
+    },
+    onPointerLockLost: () => {
+      if (!paused) toggle();
+    },
     onMenuKey: (e) => {
       if (hooks.menu?.(e)) return true;
       if (!paused && !hooks.blocked()) return false;
@@ -113,11 +121,8 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     },
     onUserGesture: () => audio.unlock(),
   });
-  function pause() {
-    if (!paused && !hooks.blocked()) toggle();
-  }
   function toggle() {
-    if (hooks.blocked() || (!paused && hooks.canPause?.() === false)) return;
+    if (input.quiet || hooks.blocked() || (!paused && hooks.canPause?.() === false)) return;
     renderer.launch.skip();
     audio.clearFeedback();
     paused = !paused;
@@ -200,7 +205,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   const drive = reflecting
     ? new DriveClock(
         sim.loop.stepSec,
-        () => !paused && !document.hidden && !hooks.blocked() && reflecting(),
+        () => !input.quiet && !paused && !document.hidden && !hooks.blocked() && reflecting(),
         (dt, until) => {
           last = until;
           advance(dt);
@@ -209,6 +214,10 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
       )
     : undefined;
   function frame(now: number) {
+    if (input.quiet) {
+      request = requestAnimationFrame(frame);
+      return;
+    }
     const t0 = performance.now();
     const live = !firstFrame && drive?.service(last, t0);
     if (live && drive?.waiting) {
@@ -276,7 +285,6 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     stopped = still;
     request = requestAnimationFrame(frame);
   }
-  window.addEventListener('blur', pause);
   const resize = () => {
     stopped = false;
   };
@@ -293,7 +301,6 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
       delete hooks.challenge.refresh;
     }
     window.removeEventListener('resize', resize);
-    window.removeEventListener('blur', pause);
     input.suspend();
     input.dispose();
     audio.dispose();
