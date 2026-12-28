@@ -109,31 +109,33 @@
   font-size: 14px;
   font-weight: 760;
 }
-.mp-hud aside {
-  position: absolute;
-  background: #081526e6;
-  border-left: 3px solid #67ecd4;
-  border-radius: 4px;
-  padding: 12px 18px;
-  display: grid;
-  gap: 4px;
-}
 .mp-route {
-  left: 3vw;
-  top: 4vh;
+  position: absolute;
+  left: var(--hud-edge);
+  top: var(--hud-edge);
+  padding: 0.3em 1em 0.42em 0.85em;
+  display: grid;
+  gap: 0.24em;
+  min-width: 12em;
+  border-left: 3px solid #73f1d6;
+  border-radius: 3px;
+  background: linear-gradient(100deg, #031124a8, #09192d61 78%, transparent);
+  text-shadow: var(--hud-shadow);
+  pointer-events: none;
 }
-.mp-hud b {
-  font-size: clamp(24px, 4vh, 38px);
+.mp-route b {
+  font-size: clamp(24px, 3.65vh, 36px);
   line-height: 1.12;
 }
 .mp-hud span {
   font-size: 15px;
-  color: #d0ddea;
+  color: #eef5ff;
 }
-.mp-hud progress {
-  height: 6px;
+.mp-route progress {
+  height: 5px;
   width: 100%;
   accent-color: #65f1c7;
+  filter: drop-shadow(0 1px 1px #06111f);
 }
 .mp-hud strong {
   color: #ffb975;

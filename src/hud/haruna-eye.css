@@ -3,7 +3,7 @@
 #canvas-root.haruna-eye ~ #hud-root .route-map[data-hood='true'] {
   width: clamp(162px, min(15vw, 24vh), 218px);
   bottom: 4vh;
-  background: #081524d9;
+  background: #08152475;
 }
 
 #canvas-root.haruna-eye ~ #hud-root .mp-turn {
@@ -13,9 +13,6 @@
   box-shadow: none;
   padding: 0.4em 0.78em;
 }
-#canvas-root.haruna-eye ~ #hud-root .mp-turn[data-lifted='false'] {
-  transform: translate(-50%, calc(-50% - 9vh));
-}
 #canvas-root.haruna-eye ~ #hud-root .mp-turn > svg {
   width: 2.2em;
   height: 2.2em;
@@ -23,13 +20,9 @@
 #canvas-root.haruna-eye ~ #hud-root .mp-turn .corner-cue {
   min-width: 5.6em;
 }
-#canvas-root.haruna-eye ~ #hud-root .mp-turn .corner-action {
-  display: none;
-}
-#canvas-root.haruna-eye ~ #hud-root .mp-turn .corner-ahead,
 #canvas-root.haruna-eye ~ #hud-root .mp-turn .corner-label {
-  display: inline;
-  font-style: normal;
+  font-size: 0.9em;
+  color: inherit;
 }
 #canvas-root.haruna-eye ~ #hud-root .mp-turn .corner-target {
   color: #bde6e6;

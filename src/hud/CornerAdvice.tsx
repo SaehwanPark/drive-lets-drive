@@ -53,7 +53,7 @@ export function CornerAdvice({ guide: g, detail, en, top, left }: Props) {
       }
       data-brake={g.brake}
       data-lifted={top < 22}
-      style={{ top: top + '%' }}
+      style={{ top: (left === undefined ? top : Math.min(9, top)) + '%' }}
     >
       {bend(g.direction, g.severity, en)}
       <div class="corner-cue">

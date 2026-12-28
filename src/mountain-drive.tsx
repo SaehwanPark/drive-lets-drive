@@ -149,7 +149,11 @@ export async function driveMountain(
             {s < 0 ? (en ? 'Start' : '출발선') : en ? 'Finish' : '결승선'}{' '}
             {Math.ceil(s < 0 ? -s : Math.max(0, length - s))} m
           </span>
-          <progress max={length} value={Math.max(0, s)} />
+          <progress
+            aria-label={en ? 'Route progress' : '코스 진행도'}
+            max={length}
+            value={Math.max(0, s)}
+          />
           {!trip && clock.best && (
             <span>
               {en ? 'Best' : '최고'} {formatTime(clock.best.time)}

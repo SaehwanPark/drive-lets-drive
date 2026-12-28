@@ -751,13 +751,7 @@ export class RendererController {
     }
     if (rear) this.view.lookBack(this.cameraRig.camera, focus, rotation);
     const readable =
-      cabin?.update(
-        this.cameraRig.camera,
-        snapshot,
-        focus,
-        rotation,
-        this.glow,
-      ) ?? false;
+      cabin?.update(this.cameraRig.camera, snapshot, focus, rotation, this.glow) ?? false;
     const seat = !!cabin && bend > 0;
     this.container.classList.toggle('haruna-eye', seat);
     // Hold the numbers in one place from turn-in to exit. Even a small
@@ -840,9 +834,7 @@ export class RendererController {
   private readonly guideProbe = new THREE.Vector3();
   private screenY(x: number, y: number, z: number) {
     const q = this.guideProbe.set(x, y, z).project(this.cameraRig.camera);
-    return Math.abs(q.x) < 0.46 && q.z >= -1 && q.z < 1 && q.y < 1
-      ? (1 - q.y) * 0.5
-      : 1;
+    return Math.abs(q.x) < 0.46 && q.z >= -1 && q.z < 1 && q.y < 1 ? (1 - q.y) * 0.5 : 1;
   }
   // Reuse the last rendered camera for the HUD. Keep a clear band above
   // the road and nearby roofs, also on crests in the lower bonnet view.
