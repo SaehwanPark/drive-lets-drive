@@ -1,0 +1,139 @@
+import * as T from 'three';
+import { smoothstep, lerp } from '../shared/math';
+import type { Track } from '../shared/circuit/track';
+import type { grove } from './circuit-grove';
+import type { relief } from './circuit-relief';
+import { cutGrade, containsBend, surveyBend } from './haruna-contours';
+
+const coarse = 8,
+  scale = 2;
+const key = (x: number, z: number) => x * 65536 + z;
+type Ground = (x: number, z: number) => number;
+export type Hillside = ReturnType<typeof fitHillside>;
+
+// Refine only complete 8 m cells, after the legacy stand has consumed its
+// seed. The perimeter vertices lie on the original faces and diagonals.
+export function fitHillside(track: Track, field: ReturnType<typeof relief>, east: Ground) {
+  const survey = surveyBend(track);
+  const grid = field.geometry;
+  const vertices = grid.getAttribute('position');
+  const keep: number[] = [],
+    faces: number[] = [],
+    points: number[] = [],
+    colors: number[] = [],
+    uv: number[] = [];
+  const lookup = new Map<number, number>();
+  const tint = new T.Color();
+  const fir = new T.Color(0x616335),
+    earth = new T.Color(0x70583f);
+  const grass = new T.Color(0x6b763a),
+    rock = new T.Color(0x66605b);
+
+  function sample(u: number, v: number) {
+    const k = key(u, v);
+    const cached = lookup.get(k);
+    if (cached !== undefined) return cached;
+    const x = u / scale,
+      z = v / scale;
+    const cross = survey(x, z);
+    const { gap, reach } = cross;
+    const old = field.ground(x, z);
+    // The distant spur has a separate return skirt. Meet its upper surface
+    // before the new triangles disappear below the two original meshes.
+    const base = x > 744 ? Math.max(east(x, z), old) : old;
+    const local = reach > 0 ? cutGrade(x, z, cross) : old;
+    const background = lerp(old, base, smoothstep(0, 0.17, reach));
+    const y = lerp(background, local, reach);
+    const i = points.length / 3;
+    points.push(x, y, z);
+    uv.push((x + z * 0.27) / 4.86, (z - x * 0.27 + y * 0.29) / 4.86);
+    const humus =
+      0.44 * Math.sin(x * 0.74 + z * 0.29) +
+      0.32 * Math.sin(z * 1.62 - x * 0.53) +
+      0.27 * Math.sin(z * 4.17 + x * 3.56);
+    const moss = Math.sin(z * 0.23 + x * 0.35) + Math.sin(x * 0.076 - z * 0.21) + humus;
+    const low = smoothstep(2, 9, gap);
+    tint
+      .copy(earth)
+      .lerp(fir, smoothstep(-1.1, 1.4, moss))
+      .lerp(rock, smoothstep(0.93, 1.63, humus + Math.sin(y * 0.84 + x * 0.45)))
+      .lerp(grass, 1 - reach);
+    tint.multiplyScalar(
+      (0.84 - 0.39 * low + 0.21 * humus) * (0.64 + 0.36 * smoothstep(0.1, 1.4, gap)),
+    );
+    colors.push(tint.r, tint.g, tint.b);
+    lookup.set(k, i);
+    return i;
+  }
+
+  function refine(x: number, z: number) {
+    for (let u = x * scale; u < (x + coarse) * scale; u++) {
+      for (let v = z * scale; v < (z + coarse) * scale; v++) {
+        const a = sample(u, v),
+          b = sample(u, v + 1),
+          c = sample(u + 1, v),
+          d = sample(u + 1, v + 1);
+        faces.push(a, b, c, c, b, d);
+      }
+    }
+  }
+  const cells = new Set<number>();
+  const source = grid.index!;
+  for (let j = 0; j < source.count; j += 3) {
+    const a = source.getX(j),
+      b = source.getX(j + 1),
+      c = source.getX(j + 2);
+    const x = Math.min(vertices.getX(a), vertices.getX(b), vertices.getX(c));
+    const z = Math.min(vertices.getZ(a), vertices.getZ(b), vertices.getZ(c));
+    if (containsBend(x + 4, z + 4)) {
+      const k = key(x, z);
+      if (cells.has(k)) continue;
+      const { gap, outskirts } = survey(x + 4, z + 4);
+      if (gap < 76 && (outskirts > 5 || gap < 14)) {
+        refine(x, z);
+        cells.add(k);
+        continue;
+      }
+    }
+    keep.push(a, b, c);
+  }
+  grid.setIndex(keep);
+  const surface = new T.BufferGeometry();
+  surface.setAttribute('position', new T.Float32BufferAttribute(points, 3));
+  surface.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+  surface.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+  surface.setIndex(faces);
+  surface.computeVertexNormals();
+
+  // Root and footing heights use the triangle under the point, including
+  // the sub-grid detail. A second evaluation of the DEM would float.
+  const terrain = surface.getAttribute('position');
+  function ground(x: number, z: number) {
+    const u = Math.floor(x * scale),
+      v = Math.floor(z * scale);
+    const a = lookup.get(key(u, v)),
+      b = lookup.get(key(u, v + 1)),
+      c = lookup.get(key(u + 1, v)),
+      d = lookup.get(key(u + 1, v + 1));
+    if (a === undefined || b === undefined || c === undefined || d === undefined)
+      return field.ground(x, z);
+    const s = x * scale - u,
+      t = z * scale - v;
+    return s + t <= 1
+      ? terrain.getY(a) * (1 - s - t) + terrain.getY(b) * t + terrain.getY(c) * s
+      : terrain.getY(d) * (s + t - 1) + terrain.getY(b) * (1 - s) + terrain.getY(c) * (1 - t);
+  }
+  return { surface, ground, survey };
+}
+
+export function clearBend(hill: Hillside, stands: ReturnType<typeof grove>) {
+  for (const row of Object.values(stands)) {
+    const kept = row.filter(({ center: [x, , z] }) => {
+      if (!containsBend(x, z)) return true;
+      const { reach, gap, outskirts } = hill.survey(x, z);
+      return reach <= 0.002 && (gap > 15 || outskirts < 5);
+    });
+    row.splice(0, row.length);
+    for (const p of kept) row.push(p);
+  }
+}
