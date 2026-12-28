@@ -42,9 +42,9 @@ def prepare():
   assert "FINISHED" in bpy.ops.wm.save_as_mainfile(filepath=str(SOURCE), compress=True)
 
 
-def export():
+def export(source=SOURCE, target=FILE):
   assert "FINISHED" in bpy.ops.wm.open_mainfile(
-    filepath=str(SOURCE), load_ui=False, use_scripts=False
+    filepath=str(source), load_ui=False, use_scripts=False
   )
   bpy.context.view_layer.update()
   for obj in bpy.context.scene.objects:
@@ -52,9 +52,9 @@ def export():
     assert obj.matrix_world.to_3x3().is_identity
     assert len(obj.data.uv_layers) == len(obj.data.color_attributes) == 1
     assert all(f.area > 1e-10 and f.normal.length > 0.999 for f in obj.data.polygons), obj.name
-  FILE.parent.mkdir(exist_ok=True, parents=True)
+  target.parent.mkdir(exist_ok=True, parents=True)
   result = bpy.ops.export_scene.gltf(
-    filepath=str(FILE),
+    filepath=str(target),
     export_format="GLB",
     export_yup=True,
     export_materials="EXPORT",
