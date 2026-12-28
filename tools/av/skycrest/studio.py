@@ -148,12 +148,14 @@ def setup():
   softbox("Rear rim", (1, -4, 1.32), (0, -1, -0.2), 280, (4.3, 0.58))
 
 
-def render(directory, names):
+def render(directory, names, prepare=None):
   setup()
   directory.mkdir(parents=True, exist_ok=True)
   scene = bpy.context.scene
   for name in names:
     isolate(name)
+    if prepare:
+      prepare(name)
     scene.camera = camera(name)
     scene.render.filepath = str(directory / (name + ".png"))
     bpy.ops.render.render(write_still=True)

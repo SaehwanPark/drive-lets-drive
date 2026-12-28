@@ -9,14 +9,23 @@ import bpy
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import axles
+import diffusers
 import finishes
+import headlights
+import optics
 import studio
-from stations import ROOT
+from stations import ROOT, SIDES
 from wheel_frame import ALLOY, CENTRE, CLAMP, HUB, ROTOR, RUBBER
 
 RIM = ("FR " + ALLOY, "FR " + HUB)
 SHELL = ROOT / "assets/source/skycrest/body.blend"
+BEAM = ((-544, 655, 201), 3.2, 2.2, 0.653, 2.6, 0)
+LENSES = ("60 ", "61 ", "62 ", "63 ")
 STUDIES = {
+  "projectors": (BEAM, ("62 ", "63 ")),
+  "dipped": (BEAM, LENSES),
+  "lit": (BEAM, LENSES),
+  "sidelight": (((-544, 655, 213), 42.849, 3.8, 0.723, 3.41, 0), LENSES),
   "lettering": (((850, 575, 930), -90, 9, 0.327, 0.782, 0), ("FR " + RUBBER,)),
   "section": (((740, 315.7, 950), -90, 0, 1.09, 0, 0), ("FR " + RUBBER,)),
   "tread": (((740, 315.7, 950), -22, 17, 1.215, 1.86, 0), ("FR " + RUBBER,)),
@@ -38,6 +47,18 @@ def build():
   bpy.context.preferences.filepaths.save_version = 0
   finishes.running_gear()
   axles.assemble()
+  optics.finishes()
+  for side in SIDES:
+    headlights.assemble(side)
+    diffusers.assemble(side)
+
+
+def light(name):
+  scene = bpy.context.scene
+  scene.cycles.max_bounces = 12
+  scene.cycles.transmission_bounces = 10
+  scene.cycles.glossy_bounces = 7
+  optics.switch_on({"Head": 48 if name == "lit" else 0})
 
 
 def main(argv):
@@ -52,7 +73,7 @@ def main(argv):
       parser.error(f"Unknown view {view}. Choose from {list(studio.VIEWS)}")
   build()
   if args.views:
-    studio.render(args.out.resolve(), args.views)
+    studio.render(args.out.resolve(), args.views, light)
 
 
 if __name__ == "__main__":
