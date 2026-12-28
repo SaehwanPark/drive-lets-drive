@@ -121,3 +121,53 @@ it('orbits a fixed rear point without coupling zoom to pitch or changing the len
     sim.dispose();
   }
 });
+
+it('keeps the preview offset on the live chase through a climb and crest', async () => {
+  const sim = await HeadlessSimulation.create({ layout: WHITEBOX_TEST_TRACK });
+  try {
+    const car = mountainPreset('r32');
+    const base = new ChaseCameraRig(1.6, true);
+    const edited = new ChaseCameraRig(1.6, true);
+    base.setVehicle(car);
+    edited.setVehicle(car);
+    const position = new Vector3(0, 8, 0);
+    const rotation = new Quaternion();
+    const v = { ...sim.getSnapshot(), position, rotation, linearVelocity: new Vector3() };
+    const direction = new Vector3();
+    const pitch = (rig: ChaseCameraRig) =>
+      (Math.asin(-rig.camera.getWorldDirection(direction).y) * 180) / Math.PI;
+    const step = (grade: number, speed: number, dt = 1 / 60) => {
+      v.speedMs = v.forwardSpeedMs = speed;
+      v.speedKmh = speed * 3.6;
+      v.linearVelocity.set(0, speed * grade, -speed);
+      position.addScaledVector(v.linearVelocity, dt);
+      base.update(v, position, rotation, dt, grade);
+      edited.update(v, position, rotation, dt, grade);
+      return pitch(edited) - pitch(base);
+    };
+
+    for (let i = 0; i < 90; i++) step(0.04, 30);
+    edited.setChase({ chasePitch: -3 });
+    expect(step(0.04, 30, 0)).toBeCloseTo(-3, 6);
+    for (let i = 0; i < 180; i++) {
+      const grade = i < 60 ? 0.04 : -0.02;
+      expect(step(grade, 30 + i / 20)).toBeCloseTo(-3, 6);
+    }
+    edited.setChase({ chasePitch: -3, chaseZoom: 90 });
+    expect(step(-0.02, 39, 0)).toBeCloseTo(-3, 6);
+    edited.setChase({});
+    expect(step(-0.02, 39, 0)).toBeCloseTo(0, 6);
+    expect(edited.camera.position).toEqual(base.camera.position);
+    expect(edited.camera.fov).toBe(base.camera.fov);
+
+    base.setFarChase(true);
+    edited.setChase({ farChase: true, chasePitch: 8, chaseZoom: 90 });
+    for (let i = 0; i < 60; i++) step(-0.02, 39);
+    expect(step(-0.02, 39)).toBeCloseTo(8, 6);
+    base.setFarChase(false);
+    edited.setFarChase(false);
+    expect(step(-0.02, 39)).toBeCloseTo(8, 6);
+  } finally {
+    sim.dispose();
+  }
+});

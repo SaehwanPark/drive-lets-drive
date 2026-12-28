@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.130.1] - 2026-12-28
+
+- Changing chase pitch or zoom on a hill now keeps the camera’s current lift. The angle you preview stays relative to the moving chase view when you resume.
+
 ## [1.130.0] - 2026-12-28
 
 - Chase starts closer, with more of the car in the lower center. Set pitch and zoom separately in Settings → Camera or pause and choose Preview to frame the car on the road. Reset chase restores the near view, 0° offset and 100% zoom. Your cockpit lens and instrument preference stay in place.

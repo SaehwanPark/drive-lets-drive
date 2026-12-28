@@ -46,13 +46,10 @@ export class ChaseCameraRig {
 
   setChase(view: ChasePreferences) {
     this.setFarChase(!!view.farChase);
-    if (
-      this.orbit.configure(
-        view.chasePitch ?? defaultChase.chasePitch,
-        view.chaseZoom ?? defaultChase.chaseZoom,
-      )
-    )
-      this.initialized = false;
+    this.orbit.configure(
+      view.chasePitch ?? defaultChase.chasePitch,
+      view.chaseZoom ?? defaultChase.chaseZoom,
+    );
   }
 
   setFarChase(far: boolean) {
@@ -125,24 +122,28 @@ export class ChaseCameraRig {
     this.smoothedYaw = Math.atan2(-this.carForward.x, -this.carForward.z);
     const focus = near?.focus ?? 6;
     const grade = near ? slope : 0;
-    this.orbit.place(near?.distance ?? 7.2, near?.height ?? 2.85, near?.aim ?? 0.9, focus, grade);
-    const distance = this.orbit.distance;
+    const distance = near?.distance ?? 7.2;
     this.currentPos.set(
       snapshot.position.x + Math.sin(this.smoothedYaw) * distance,
-      snapshot.position.y + (this.orbit.height - grade * distance),
+      snapshot.position.y + ((near?.height ?? 2.85) - grade * distance),
       snapshot.position.z + Math.cos(this.smoothedYaw) * distance,
     );
     this.currentLook.set(
       snapshot.position.x - Math.sin(this.smoothedYaw) * focus,
-      snapshot.position.y + (this.orbit.aim + grade * focus),
+      snapshot.position.y + ((near?.aim ?? 0.9) + grade * focus),
       snapshot.position.z - Math.cos(this.smoothedYaw) * focus,
     );
     this.camera.position.copy(this.currentPos);
-    this.camera.lookAt(
-      this.clearance?.resolve(this.lastTarget, this.camera.position, this.currentLook, 0) ??
-        this.currentLook,
-    );
+    this.applyChase(this.lastTarget, grade, 0);
     this.initialized = true;
+  }
+
+  // Keep the spring, hill lift and lens on the moving base view. Only the
+  // rendered pose gets the driver's orbit, then any necessary wall clearance.
+  private applyChase(car: THREE.Vector3, grade: number, dt: number) {
+    const eye = this.camera.position;
+    const look = this.orbit.apply(car, eye, this.currentLook, grade);
+    this.camera.lookAt(this.clearance?.resolve(car, eye, look, dt) ?? look);
   }
 
   update(
@@ -209,15 +210,9 @@ export class ChaseCameraRig {
     const reduced = this.reduced;
     near?.update(speedT, this.camera.aspect, slope, reduced, dt, bend);
     const focus = near?.focus ?? lerp(5.5, 9.5, speedT);
-    this.orbit.place(
-      near?.distance ?? lerp(chaseProfile.nearDistance, chaseProfile.farDistance, speedT),
-      near?.height ?? lerp(2.7, 3.03, speedT),
-      near?.aim ?? 0.85,
-      focus,
-      slope,
-    );
-    const dist = this.orbit.distance;
-    const height = this.orbit.height + snapshot.freelookPitch * 2.2;
+    const dist =
+      near?.distance ?? lerp(chaseProfile.nearDistance, chaseProfile.farDistance, speedT);
+    const height = (near?.height ?? lerp(2.7, 3.03, speedT)) + snapshot.freelookPitch * 2.2;
 
     this.targetPos.set(
       interpPos.x + Math.sin(viewYaw) * dist,
@@ -226,7 +221,7 @@ export class ChaseCameraRig {
     );
     this.targetLook.set(
       interpPos.x - Math.sin(viewYaw) * focus,
-      interpPos.y + this.orbit.aim + slope * focus + snapshot.freelookPitch * 1.4,
+      interpPos.y + (near?.aim ?? 0.85) + slope * focus + snapshot.freelookPitch * 1.4,
       interpPos.z - Math.cos(viewYaw) * focus,
     );
 
@@ -281,10 +276,7 @@ export class ChaseCameraRig {
     } else {
       this.hood.reset();
       this.camera.up.set(0, 1, 0);
-      this.camera.lookAt(
-        this.clearance?.resolve(interpPos, this.camera.position, this.currentLook, dt) ??
-          this.currentLook,
-      );
+      this.applyChase(interpPos, slope, dt);
     }
 
     // The hood and the original far camera share their previous lens.

@@ -1,3 +1,5 @@
+import { Quaternion, Vector3 } from 'three';
+
 // Endpoints of the continuous 0–150 km/h chase camera curve.
 export const chaseProfile = {
   lowFov: 55,
@@ -11,46 +13,33 @@ export const chaseProfile = {
 // radius changes magnification while keeping the optical axis parallel.
 // Clearance still has the last word when a wall shortens the arm.
 export class ChaseOrbit {
-  distance = 0;
-  height = 0;
-  aim = 0;
-  private sine = 0;
-  private cosine = 1;
+  private readonly axis = new Vector3();
+  private readonly pivot = new Vector3();
+  private readonly sight = new Vector3();
+  private readonly rotation = new Quaternion();
+  private pitch = 0;
   private scale = 1;
   rear = 0;
 
   configure(pitch: number, zoom: number) {
-    const angle = (pitch * Math.PI) / 180;
-    const sine = Math.sin(angle);
-    const scale = 100 / zoom;
-    if (sine === this.sine && scale === this.scale) return false;
-    this.sine = sine;
-    this.cosine = Math.cos(angle);
-    this.scale = scale;
-    return true;
+    this.pitch = (pitch * Math.PI) / 180;
+    this.scale = 100 / zoom;
   }
 
-  place(distance: number, height: number, aim: number, focus: number, grade: number) {
-    if (this.sine === 0 && this.scale === 1) {
-      this.distance = distance;
-      this.height = height;
-      this.aim = aim;
-      return;
-    }
-    const s = this.sine,
-      c = this.cosine;
-    const drop = 0.4;
-    const gap = distance - this.rear;
-    const up = height - grade * gap + drop;
-    const arm = (gap * c - up * s) * this.scale;
-    this.distance = this.rear + arm;
-    this.height = (up * c + gap * s) * this.scale + grade * arm - drop;
+  apply(car: Vector3, eye: Vector3, look: Vector3, grade: number) {
+    if (this.pitch === 0 && this.scale === 1) return look;
 
-    // Rotate the sightline by the same angle, preserving the original
-    // look-ahead distance to keep the follow spring stable on a grade.
-    const run = distance + focus;
-    const fall = height - aim - grade * run;
-    const tilt = (fall * c + run * s) / (run * c - fall * s);
-    this.aim = this.height - (this.distance + focus) * (tilt + grade);
+    // Use the actual damped sightline, including yaw lag through a turn.
+    const sight = this.sight.subVectors(look, eye);
+    const axis = this.axis.set(sight.z, 0, -sight.x).normalize();
+    const pivot = this.pivot.set(
+      car.x + axis.z * this.rear,
+      car.y - grade * this.rear - 0.4,
+      car.z - axis.x * this.rear,
+    );
+    const rotation = this.rotation.setFromAxisAngle(axis, this.pitch);
+    eye.sub(pivot).applyQuaternion(rotation).multiplyScalar(this.scale).add(pivot);
+    if (!grade) eye.y = Math.max(0.85, eye.y);
+    return sight.applyQuaternion(rotation).add(eye);
   }
 }
