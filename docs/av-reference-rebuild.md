@@ -1,6 +1,6 @@
 # Phase 78 · R32와 한 구간의 절대 시청각 기준점
 
-**현행 판정 · 대표 기준 미달.** [1.120.0 독립 감사](av-independent-audit-1200.md)의 근거와 순서를 우선한다. #356–364는 종료된 당시 기록이다. 78H의 개별 교정은 유지하되 실제 조작과 재생을 분리하고 시간 동기는 미확인으로 둔다. 78I #375 차량 소재 → 78J #376 숲과 노면 → 78K #377 심야 조향 시야 → 78L #378 음향과 통합 순으로 진행한다. 대표 인수 전 확대 금지.
+**78I–L · 대표 범위 자체 인수.** [1.120.0 독립 감사](av-independent-audit-1200.md)는 78H 이후의 반려 근거다. [후속 장부](av-phase78-ledger.md)와 [정상 주행·재생을 나눈 재판정](data/av/78l/README.md)에서 #375–378의 실제 출력과 잔여 차이를 확인한다. 다른 차량·지역으로의 확대나 공개 배포는 승인하지 않았다.
 
 [총괄 #356](https://github.com/SaehwanPark/drive-lets-drive/issues/356) · [1.116.7 독립 감사](av-independent-audit-1167.md) · [현행 공통 Pass Gate](av-direction.md)
 
@@ -24,6 +24,10 @@
 | [78F #362](https://github.com/SaehwanPark/drive-lets-drive/issues/362) | 78E | 낮과 심야 조명·그림자·반사·차와 길의 접지/공간감·시점/카메라를 실제 짧은 주행으로 인수 |
 | [78G #363](https://github.com/SaehwanPark/drive-lets-drive/issues/363) | 78F | 실제 청취 기준 엔진과 타이어/제동·환경음, 변속/부하·공간 반사, 원래 이벤트와 물리 동기 유지 |
 | [78H #364](https://github.com/SaehwanPark/drive-lets-drive/issues/364) | 78G | 한 대와 한 구간의 차고–출발–헤어핀–탈출–복귀에 대한 절대 품질 최종 인수. 기존 권한/차종/입력/저장/물리 동작, 주야/시청각 품질과 대표 실패·복구 확인 |
+| [78I #375](https://github.com/SaehwanPark/drive-lets-drive/issues/375) | [독립 감사](av-independent-audit-1200.md) | [차고의 외판·유리와 도로의 분리](data/av/78i/README.md). 1982번 그늘에서 1989번 양지로 나올 때 윙 아래, 소등 렌즈와 탑승자를 함께 읽는다. |
+| [78J #376](https://github.com/SaehwanPark/drive-lets-drive/issues/376) | 78I | [하루나 수관·노견·마모와 경사](data/av/78j/README.md). 낮아지는 절개, 쐐기 숲의 차폐와 능선이 열리는 순서, 차와 길이 받는 같은 빛을 본다. |
+| [78K #377](https://github.com/SaehwanPark/drive-lets-drive/issues/377) | 78J | [운전자 눈과 손의 접점](data/av/78k/README.md). 1966–1998번 심야 진입부터 풀기까지 안쪽 길, 미러와 손, 현재 속도 및 다음 목표를 구분한다. |
+| [78L #378](https://github.com/SaehwanPark/drive-lets-drive/issues/378) | 78K | [가속·타력·변속과 실제 진행](data/av/78l/README.md). 보관 입력의 겹친 전환을 듣고 정상 주행에서 입력·도로·소리를 함께 본다. 녹음기 영향과 진행 이상을 가르고 앞선 시각 판정까지 종합한다. |
 
 시트 생성은 실제 사진의 대체물이 아니다. 78A에서 정본과 보완도판의 같은 스케일/좌우/비율/각도 일치를 확인해야 제작한다. 각 파츠는 새 Blender 원본과 중립 조명, 같은 각도의 렌더를 대조한다. 예: 차의 앞/옆/뒤 기준선이 맞더라도 얼굴(램프 광학, 흡기구, 라인, 창/실내)이 부실하면 78B/C에 돌아간다. 소재별 정상표면·러프니스/반사·빛, 실제 타이어/림/허브/브레이크와 바퀴가 지면에 놓인 인상, 광원에 따른 창 투과/반사 및 운전석 볼륨을 직접 본다. 78D의 정적 전체 인수 이전에는 미달 조형을 카메라나 포스트 효과로 숨기지 않는다.
 
