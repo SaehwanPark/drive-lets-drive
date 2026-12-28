@@ -1,6 +1,7 @@
 import type { BuiltVehicleMeshes } from './vehicle-rig';
 import type { CitySky } from './city-sky';
 import type { CircuitReflection } from './circuit-reflection';
+import type { HarunaReflection } from './haruna-reflection';
 import { MeshStandardNodeMaterial, type Node } from 'three/webgpu';
 import * as T from 'three';
 import {
@@ -40,7 +41,7 @@ export interface MountainLight {
   readonly sky: Pick<CitySky, 'reflectedLight'>;
   readonly field: Pick<CircuitReflection, 'nightCanopy'>;
   readonly camera: T.Camera;
-  readonly reflection?: { readonly amount: number } | undefined;
+  readonly reflection?: Pick<HarunaReflection, 'amount' | 'optics'> | undefined;
 }
 
 // Keep the running lamps and the brake signal on the same tick. The diffuse

@@ -24,10 +24,11 @@ export async function openSkycrestRoom(container: HTMLElement, abort: AbortSigna
     abort.throwIfAborted();
     const spec = mountainPreset('r32');
     const rig = buildVehicleMeshes(spec, owned, false, renderer.backendName.startsWith('WebGPU'));
-    const kit = await prepareVehicle(model, rig, renderer, abort, 'r32', undefined, true);
+    const kit = await prepareVehicle(model, rig, renderer, abort, 'r32', undefined, 'bay');
     owned.push(kit);
     abort.throwIfAborted();
-    serviceBay(scene, renderer, owned);
+    const finish = serviceBay(scene, renderer, owned);
+    if (finish) rig.coat(finish);
     kit.attach();
     // The stationary turntable uses the production pivots in the unladen
     // design pose. Export coordinates are relative to the chassis origin.

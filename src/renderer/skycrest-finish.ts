@@ -3,14 +3,9 @@ import { MeshPhysicalNodeMaterial, MeshStandardNodeMaterial, type Node } from 't
 import { attribute, output, uniform, vec3 } from 'three/tsl';
 import { coverScatter, projectorGlass, plateLight } from './skycrest-signals';
 import type { BuiltVehicleMeshes } from './vehicle-rig';
-import {
-  dielectric,
-  footprint,
-  rubyCover,
-  shadeBarrel,
-  surface,
-  upholstery,
-} from './skycrest-surfaces';
+import type { HarunaReflection } from './haruna-reflection';
+import { upholstery } from './skycrest-upholstery';
+import { dielectric, footprint, clearCover, shadeBarrel, surface } from './skycrest-surfaces';
 
 const seat = new Set([
   'Padded dash',
@@ -41,6 +36,7 @@ export function skycrestFinish(
   body: T.Object3D,
   paint: T.MeshStandardMaterial,
   plate?: T.Material,
+  optics?: 'bay' | HarunaReflection['optics'],
 ) {
   const {
     bodyMat: coat,
@@ -67,7 +63,7 @@ export function skycrestFinish(
   const load: ReturnType<typeof footprint>[] = [];
   const worn = new Set<MeshPhysicalNodeMaterial>();
   const covers: [T.Mesh, T.Mesh][] = [];
-  let dome: MeshPhysicalNodeMaterial | undefined;
+  const shells = new Map<T.MeshStandardMaterial, MeshPhysicalNodeMaterial>();
   const cluster = body.getObjectByName('DialMount');
   const night = uniform(0);
   const driver = uniform(0);
@@ -99,7 +95,7 @@ export function skycrestFinish(
     if (!nodes) return;
     let part = pieces.get(m);
     if (!part) {
-      part = m.transparent ? dielectric(m, windows, driver) : surface(m);
+      part = m.transparent ? dielectric(m, windows, driver, optics, power) : surface(m);
       if (m.name === 'Projector lens') {
         projectorGlass(part, night);
       } else if (m.name === 'Pressed glass') {
@@ -125,13 +121,21 @@ export function skycrestFinish(
         const dial = night.mul(-0.105).add(0.34);
         const aperture = driver.mul(0.87).add(0.13);
         part.emissiveNode = vec3(m.color.r, m.color.g, m.color.b).mul(dial).mul(aperture);
-      } else if (m.userData.sheen || seat.has(m.name)) upholstery(part, night, cluster);
+      } else if (m.userData.sheen || seat.has(m.name))
+        upholstery(part, night, cluster, optics === 'bay' ? undefined : optics);
       pieces.set(m, part);
     }
-    if (m.name === 'Ruby') {
-      dome ??= rubyCover(m);
+    if (
+      m.name === 'Ruby' ||
+      (optics === 'bay' && (m.name === 'Pressed glass' || m.name === 'Amber'))
+    ) {
+      let dome = shells.get(m);
+      if (!dome) {
+        dome = clearCover(m, windows, optics);
+        shells.set(m, dome);
+      }
       const gloss = new T.Mesh(mesh.geometry, dome);
-      gloss.name = 'Combination reflection';
+      gloss.name = m.name === 'Ruby' ? 'Combination reflection' : m.name + ' reflection';
       gloss.renderOrder = mesh.renderOrder + 1;
       covers.push([mesh, gloss]);
     }
@@ -198,7 +202,7 @@ export function skycrestFinish(
     },
     dispose() {
       for (const [, gloss] of covers) gloss.removeFromParent();
-      dome?.dispose();
+      for (const shell of shells.values()) shell.dispose();
       for (const [mesh, material] of original) mesh.material = material;
       for (const material of pieces.values()) material.dispose();
       for (const material of worn) material.dispose();

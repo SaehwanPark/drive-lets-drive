@@ -1,4 +1,5 @@
 import { MeshPhysicalNodeMaterial, type MeshStandardNodeMaterial, type Node } from 'three/webgpu';
+import type { HarunaReflection } from './haruna-reflection';
 import {
   BackSide,
   CustomBlending,
@@ -12,29 +13,24 @@ import {
 } from 'three';
 import {
   dot,
-  floor,
-  fwidth,
-  hash,
-  materialColor,
+  float,
   max,
   mix,
-  mx_fractal_noise_float,
-  mx_noise_float,
-  mx_noise_vec3,
-  transformNormalToView,
   normalLocal,
   normalView,
   normalWorld,
-  objectPosition,
   output,
   positionGeometry,
   positionViewDirection,
-  positionWorld,
   smoothstep,
   uniform,
+  vec2,
   vec3,
   vec4,
 } from 'three/tsl';
+
+type Probe = 'bay' | HarunaReflection['optics'];
+const coverage = (probe?: Probe) => (probe === 'bay' ? float(1) : (probe?.weight ?? float(0)));
 
 // Restore the coat, fabric and dielectric constants carried in the glTF
 // extras. Illumination still comes from the room or from the current road.
@@ -62,11 +58,14 @@ export function dielectric(
   source: MeshStandardMaterial,
   windows: Node<'vec4'>,
   driver: Node<'float'>,
+  probe?: Probe,
+  filament: Node<'float'> = float(0),
 ) {
   const mat = surface(source);
   // Tint at one interface only. The red cover has moulded prisms on its
   // inner face and a continuous clear reflection over the outer one.
-  mat.side = source.name === 'Ruby' ? BackSide : FrontSide;
+  const flutes = ['Ruby', 'Amber', 'Pressed glass'].includes(source.name);
+  mat.side = source.name === 'Ruby' || (flutes && probe === 'bay') ? BackSide : FrontSide;
   mat.transparent = true;
   mat.depthWrite = false;
   const pane = ['Side glass', 'Laminated', 'Rear glass'].includes(source.name);
@@ -129,24 +128,56 @@ export function dielectric(
     mat.blendSrcAlpha = ZeroFactor;
     mat.blendDstAlpha = OneFactor;
     mat.metalness = 0.73;
-    const dye = orange ? vec3(0.847, 0.221, 0.016) : vec3(0.839, 0.175, 0.052);
-    const glint = output.rgb.div(output.rgb.add(1)).mul(0.29);
-    const scatter = orange ? weight.mul(0.166) : weight.mul(0.059).add(glint.r.mul(0.331));
-    mat.outputNode = vec4(dye.add(glint), scatter);
+    let dye: Node<'vec3'> = orange ? vec3(0.847, 0.221, 0.016) : vec3(0.839, 0.175, 0.052);
+    // The faceted interior sees the sky and ground at different angles
+    // from the outer cap. Return light through the dye a second time.
+    const exterior = windows.rgb;
+    const reflected = exterior.div(exterior.add(0.66));
+    const old = output.rgb.div(output.rgb.add(1)).mul(0.29);
+    const original = orange ? weight.mul(0.166) : weight.mul(0.059).add(old.r.mul(0.331));
+    const glint = mix(old, output.rgb.div(output.rgb.add(1)).mul(0.19), coverage(probe));
+    let scatter = orange
+      ? weight.mul(0.166).add(reflected.r.mul(0.19))
+      : weight.mul(0.036).add(glint.r.mul(0.26)).add(reflected.r.mul(0.24));
+    if (!orange && probe && probe !== 'bay') {
+      // The central mask cuts off the return from the silvered bowl.
+      // Use the dimensions of the inner diffuser in tail_lights.py.
+      const x = positionGeometry.x.abs();
+      const dx = x.sub(mix(0.434, 0.667, smoothstep(0.52, 0.578, x)));
+      const dy = positionGeometry.y.add(0.9963544117647058 - 0.756);
+      const radius = vec2(dx, dy).length();
+      const band = smoothstep(0.032, 0.037, radius).mul(smoothstep(0.062, 0.07, radius).oneMinus());
+      const sky = probe.gather(normalWorld.add(vec3(0, 1.29, 0)), 5.7).r;
+      const returnLight = sky
+        .div(sky.add(0.38))
+        .mul(smoothstep(-0.033, 0.053, dy).mul(0.53).add(0.066));
+      // Light from outside crosses the dye twice. A lit bulb behind
+      // the reflector still has its warmer, single-pass spectrum.
+      const daylight = band.mul(returnLight.mul(4.1).clamp(0, 1)).mul(probe.weight);
+      const filter = daylight.mul(smoothstep(0, 0.42, filament).oneMinus());
+      dye = mix(dye, dye.mul(vec3(1, 0.29, 0.54)), filter);
+      scatter = scatter.mul(band.mul(0.63).add(0.37)).add(band.mul(returnLight));
+    }
+    mat.outputNode = vec4(dye.add(glint), mix(original, scatter, coverage(probe)));
   } else {
     mat.color.multiplyScalar(0.19);
     mat.metalness = 0.55;
     // The rear repeaters use a much darker smoked screen than the
     // clear front headlamps. Leave a subdued amber bulb behind it.
     const veil = source.name === 'Smoked' ? weight.mul(0.289).add(0.711) : weight;
-    mat.outputNode = vec4(output.rgb, veil);
+    const reflected = flutes ? windows.rgb.mul(0.71) : windows.rgb;
+    const specular = reflected.mul(fresnel.div(veil.max(0.001)));
+    mat.outputNode = vec4(
+      mix(output.rgb, output.rgb.mul(0.67).add(specular), coverage(probe)),
+      veil,
+    );
   }
   return mat;
 }
 
 // Specular reflection over the flutes. This surface uses the other side
 // of the same piece of glass, so the reflection follows the outer dome.
-export function rubyCover(source: MeshStandardMaterial) {
+export function clearCover(source: MeshStandardMaterial, windows: Node<'vec4'>, probe?: Probe) {
   const mat = surface(source);
   mat.side = FrontSide;
   mat.transparent = true;
@@ -156,64 +187,19 @@ export function rubyCover(source: MeshStandardMaterial) {
   const glancing = dot(normalView, positionViewDirection).abs().clamp(0, 1).oneMinus();
   // Foreshortening can reveal the reverse slope of an *inner* prism.
   // Only the continuous outward-facing cap has this air interface.
-  const cap = smoothstep(0.692, 0.912, normalLocal.z);
-  mat.outputNode = vec4(output.rgb, glancing.pow(5).mul(0.961).add(0.039).mul(cap));
+  const cap =
+    source.name === 'Ruby'
+      ? smoothstep(0.692, 0.912, normalLocal.z)
+      : smoothstep(0.08, 0.36, normalLocal.z.abs());
+  const reflection = windows.rgb;
+  const reflected = reflection.div(
+    max(reflection.r, max(reflection.g, reflection.b)).mul(0.23).add(1),
+  );
+  mat.outputNode = vec4(
+    mix(output.rgb, reflected, coverage(probe)),
+    glancing.pow(5).mul(0.961).add(0.039).mul(cap),
+  );
   return mat;
-}
-
-// Small grain belongs to the upholstery. Fade its contrast past the
-// sampling limit. The masks and instrument markings keep sharp edges.
-export function upholstery(
-  mat: MeshPhysicalNodeMaterial,
-  night: Node<'float'>,
-  cluster?: Object3D,
-) {
-  const high = smoothstep(-0.43, 0.93, normalWorld.y);
-  const open = high.max(normalView.x.abs().mul(0.35).add(0.23));
-  const ambient = mix(vec3(0.155, 0.169, 0.185), vec3(0.027, 0.038, 0.062), night);
-  // A short return from the shaded instruments grazes the steering
-  // column and the fingers. Keep this attached to the cluster as Cabin
-  // moves between the car and the driver's eye. It cannot light the seats.
-  const dark = smoothstep(0.65, 1, night);
-  let light = open.mul(ambient);
-  if (cluster) {
-    const toward = objectPosition(cluster).sub(positionWorld);
-    const distance = toward.length().max(0.001);
-    const reach = smoothstep(0.125, 0.493, distance).oneMinus();
-    const facing = dot(normalWorld, toward.div(distance)).max(0).mul(0.79).add(0.21);
-    const dial = vec3(0.114, 0.136, 0.117).mul(facing).mul(reach);
-    // Diffuse road return through the screen. Upturned leather and
-    // cloth catch more of the sky than the underside of the dashboard.
-    const road = vec3(0.048, 0.045, 0.042).mul(high.mul(0.91).add(0.09));
-    light = light.add(road.add(dial).mul(dark));
-  }
-  const bounce = materialColor.rgb.sqrt().mul(light);
-  const base = output.rgb.mul(high.mul(0.24).add(0.55)).add(bounce);
-  // The glove is cut from fine leather. At the eye the larger cells
-  // appropriate to pile would each span several pixels.
-  if (mat.name === 'Glove back' || mat.name === 'Palm') {
-    const pore = mx_noise_vec3(positionGeometry.mul(792));
-    const fold = mx_noise_float(positionGeometry.mul(vec3(71, 217, 86)));
-    const fade = smoothstep(0.71, 1.65, fwidth(positionGeometry).length().mul(792)).oneMinus();
-    const hide = fold.mul(0.124).add(pore.z.mul(fade).mul(0.183)).add(1);
-    mat.normalNode = transformNormalToView(normalLocal.add(pore.mul(fade).mul(0.076)).normalize());
-    mat.roughnessNode = fold.mul(0.098).add(pore.y.mul(fade).mul(0.087)).add(mat.roughness);
-    mat.outputNode = vec4(base.mul(hide), output.a);
-    return;
-  }
-  const fabric = mat.sheen > 0;
-  const carpet = mat.name === 'Mat' || mat.name === 'Floor pile';
-  const grain = positionGeometry.mul(carpet ? 378 : fabric ? 487 : 791);
-  const fibre = hash(dot(floor(grain), vec3(1, 223, 1087))).sub(0.5);
-  const fade = smoothstep(0.73, 2.41, fwidth(grain).length()).oneMinus();
-  // Pile bends in small clumps, independently of the angular weft. Keep
-  // the lower-frequency variation as individual fibres become too fine.
-  const lay = fabric
-    ? mx_fractal_noise_float(positionGeometry.mul(vec3(129, 192, 154)), 3, 2.31, 0.627)
-    : mx_noise_float(positionGeometry.mul(268));
-  const nap = lay.mul(carpet ? 0.213 : fabric ? 0.102 : 0.137);
-  const pattern = fibre.mul(fade).mul(carpet ? 1.12 : fabric ? 0.771 : 0.452);
-  mat.outputNode = vec4(base.mul(nap.add(pattern).add(1).max(0.24)), output.a);
 }
 
 // The rear of the barrel looks into the axle and the undertray. A
