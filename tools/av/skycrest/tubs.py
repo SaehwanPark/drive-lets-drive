@@ -4,7 +4,7 @@ from math import cos, pi, sin
 
 from flank import outer
 from metal import patch
-from stations import SIDES, mix, ramp, span, suffix
+from stations import SIDES, mix, span, suffix
 
 TUB = "16 Wheel housings"
 
@@ -41,14 +41,11 @@ def tub(side, fore):
       row.append((side * w, y, z))
     wall.append(row)
     inside.append(
-      [
-        (side * (485 - 34 * sin(pi * u) * sin(a)), mix(195 + 80 * ramp(0.48, 0, sin(a)), h, u), s)
-        for u in span(0, 1, 9)
-      ]
+      [(side * (485 - 34 * sin(pi * u) * sin(a)), mix(188, h, u), s) for u in span(0, 1, 9)]
     )
   # Tangents run down into the sill and the bumper closures below hub height.
   for k, end in ((1, wall[0]), (-1, wall[-1])):
-    low = (196 if k == 1 else 216) if fore else (216 if k == 1 else 318)
+    low = (191 if k == 1 else 210) if fore else (210 if k == 1 else 280)
     guard = []
     for t in span(0, 1, 5):
       guard.append(

@@ -9,8 +9,12 @@ import bpy
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import bonnet
+import closures
+import front_openings
 import hardware
+import intakes
 import metal
+import nose
 import quarters
 import studio
 import tubs
@@ -26,14 +30,21 @@ def build():
   quarters.assemble()
   hardware.assemble()
   tubs.assemble()
+  closures.assemble()
+  nose.assemble()
+  intakes.assemble()
+  front_openings.assemble()
 
 
 def main(argv):
   parser = argparse.ArgumentParser()
   parser.add_argument("--save", action="store_true")
   parser.add_argument("--out", type=Path, default=ROOT / "artifacts/av/78b")
-  parser.add_argument("views", nargs="*", choices=studio.VIEWS)
+  parser.add_argument("views", nargs="*", metavar="VIEW")
   args = parser.parse_args(argv)
+  for view in args.views:
+    if view not in studio.VIEWS:
+      parser.error(f"Unknown view {view}. Choose from {list(studio.VIEWS)}")
   build()
   if args.save:
     target = ROOT / "assets/source/skycrest/body.blend"
