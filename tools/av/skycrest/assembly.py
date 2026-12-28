@@ -8,6 +8,7 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import bench
 import bolsters
 import exterior
 import mirrors
@@ -18,6 +19,8 @@ import textiles
 from stations import ROOT
 
 STUDIES = {
+  "y38": (((27, 606, 3078), -28, 18, 1.812, 1.921, 0), ("83 ", "84 ")),
+  "sight": (((24, 1045, 2623), 42.849, 2.568, 2.356, 14.566, -0.354), ()),
   "adjuster": (((545, 345, 2328), -79, 33, 0.561, 0.799, 3), ("80 ", "81 ", "82 ")),
   "seatbacks": (((124, 752, 2500), -33, 6, 1.667, 2.712, 0), ("80 ",)),
   "headrest": (((343, 958, 2623), -23, 4, 0.719, 1.37, 0), ("80 ",)),
@@ -42,6 +45,7 @@ def build():
   bolsters.assemble()
   squabs.assemble()
   recliners.assemble()
+  bench.assemble()
 
 
 def main(argv):
