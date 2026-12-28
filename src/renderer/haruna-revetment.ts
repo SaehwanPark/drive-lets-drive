@@ -3,6 +3,7 @@ import { SeededRng, lerp, smoothstep } from '../shared/math';
 import type { Track } from '../shared/circuit/track';
 import type { Disposable, Point } from './mesh-batch';
 import { transform } from './haruna-bank';
+import { ivy } from './haruna-ivy';
 import { attach } from './haruna-mesh';
 import { retaining } from './haruna-contours';
 import { StripMesh, type Knot } from './haruna-sweep';
@@ -193,6 +194,7 @@ export function buildWalls(
   resources: Disposable[],
   map: T.Texture,
 ) {
+  const growth = new StripMesh();
   const mesh = new StripMesh(),
     sheet = new StripMesh(),
     links = new StripMesh();
@@ -207,6 +209,7 @@ export function buildWalls(
     cap(mesh, hill, face, a, b, low);
     stonework(mesh, face, a, b, low, rng);
     if (low) continue;
+    ivy(growth, face, a, b, side);
     for (let i = a + 1.5; i < b; i += 2.3) {
       if (face.height(i) > 0.78) weep(mesh, face, i, 0.34);
     }
@@ -214,6 +217,7 @@ export function buildWalls(
     if (a === 1952) netting(sheet, links, face, 1956, 1967);
   }
   const base = { vertexColors: true, side: T.DoubleSide };
+  attach(scene, resources, 'creepers', growth.geometry(), new T.MeshLambertMaterial(base));
   const rock = new T.MeshStandardMaterial({
     ...base,
     roughness: 0.91,

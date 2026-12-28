@@ -1,0 +1,116 @@
+import * as T from 'three';
+import { MeshLambertNodeMaterial } from 'three/webgpu';
+import { normalViewGeometry } from 'three/tsl';
+import type { Track } from '../shared/circuit/track';
+import { cutFirst, cutLast } from '../shared/haruna-section';
+import { SeededRng, smoothstep } from '../shared/math';
+import type { Point, Disposable } from './mesh-batch';
+import type { Hillside } from './haruna-earth';
+import { transform } from './haruna-bank';
+import { retaining, signClearance } from './haruna-contours';
+import { inset } from './haruna-hardware';
+import { herb, plants, type Herb } from './haruna-herbs';
+
+type Clump = { matrix: T.Matrix4; tint: T.Color };
+
+export function undergrowth(track: Track, hill: Hillside, scene: T.Scene, resources: Disposable[]) {
+  const rng = new SeededRng(188901);
+  const clump = new T.Object3D();
+  const patch = plants.flatMap((kind) =>
+    [0, 1, 2].map((seed) => ({ kind, seed, cells: new Map<number, Clump[]>() })),
+  );
+  function place(kind: Herb, base: Point, scale: number, value: number) {
+    const [x, y, z] = base;
+    const r = scale * rng.range(0.72, 1.16);
+    clump.position.set(x, y, z);
+    clump.scale.set(r, scale * rng.range(0.71, 1.12), r * rng.range(0.83, 1.14));
+    clump.rotation.set(0, rng.range(-Math.PI, Math.PI), 0);
+    clump.updateMatrix();
+    const factor = rng.range(-1, 1);
+    const tint = new T.Color(
+      1 + 0.23 * factor,
+      1 - 0.064 * factor,
+      0.92 - 0.21 * factor,
+    ).multiplyScalar(value * rng.range(0.63, 1.21));
+    const k = Math.floor(x / 47) * 1024 + Math.floor(z / 47);
+    const { cells } = patch[plants.indexOf(kind) * 3 + Math.floor(rng.next() * 3)]!;
+    if (!cells.has(k)) cells.set(k, []);
+    cells.get(k)!.push({ matrix: clump.matrix.clone(), tint });
+  }
+
+  for (let i = cutFirst; i < cutLast; i++)
+    for (const side of [-1, 1]) {
+      const at = transform(track, i, side);
+      const wall = retaining(i + 0.5, side);
+      const coping = inset(i, side);
+      const drain = wall > 0.13 || coping;
+      const swale = Math.cos(i * 0.183 + side * 1.81) + Math.sin(i * 0.853 + side * 2.3);
+      const spent = Math.sin(i * 0.423 + side * 1.21) + 0.71 * Math.sin(i * 0.217);
+      // Leave the slotted drain and covers free. A few short clumps take
+      // hold at the seam. Roots on the road follow its actual bank.
+      const along = drain ? 4 : 44;
+      for (let j = 0; j < along; j++) {
+        const s = ((j + rng.next()) * 3) / along;
+        const growth = swale + Math.cos(i * 2.77 + s * 0.96 + side);
+        if (rng.next() > (drain ? 0.232 : 0.847) + growth * 0.163) continue;
+        const gap = drain ? rng.range(-0.475, -0.409) : rng.range(-0.52, 0.314);
+        const size = (drain ? 0.22 : 0.76 + 0.147 * growth) * rng.range(0.42, 1.1);
+        const base = gap < 0 ? at(gap, 0, s) : at(gap, -0.072, s);
+        place(
+          spent + rng.range(-0.65, 0.96) > 1.05 ? 'straw' : 'sedge',
+          base,
+          size,
+          0.86 + growth * 0.084,
+        );
+      }
+
+      // Successive strips are irregular clusters, with short ground cover
+      // growing through the post line and larger leaves behind it.
+      const start = drain ? (coping ? 0.91 : 1.19 + 0.44 * wall) : 0.09;
+      for (let j = 0; j < 43; j++) {
+        const t = rng.next();
+        const gap = start + t * t * 6.14;
+        const [x, , z] = at(gap, 0, 3 * rng.next());
+        const { gap: margin, reach, index } = hill.survey(x, z);
+        if (margin < 0.02 || reach <= 0.03) continue;
+        const y = hill.ground(x, z);
+        const weight = Math.cos(x * 1.3 - z * 0.88) + Math.sin(0.63 * x + 0.83 * z) + swale * 0.46;
+        const sun = 0.86 + 0.067 * weight - 0.17 * t;
+        if (rng.next() > 0.86 + 0.27 * weight - 0.42 * t) continue;
+        const fern = weight > 0.21 && t < 0.81;
+        const kind: Herb =
+          gap < 0.53
+            ? spent > 1
+              ? 'straw'
+              : 'sedge'
+            : fern && rng.next() > 0.47
+              ? 'fern'
+              : weight > -0.64 || t > 0.55
+                ? 'bamboo'
+                : 'straw';
+        const size =
+          (0.58 + 0.19 * weight + 0.34 * smoothstep(0.21, 1.16, gap)) * rng.range(0.63, 1.22);
+        if (size <= 0.12) continue;
+        hill.foot(x, z, 0.74 * size);
+        place(kind, [x, y, z], size * signClearance(index, side, gap), sun);
+      }
+    }
+  const mat = new MeshLambertNodeMaterial({ vertexColors: true, side: T.DoubleSide });
+  mat.normalNode = normalViewGeometry;
+  resources.push(mat);
+  for (const [j, { kind, cells, seed }] of patch.entries()) {
+    const geometry = herb(kind, 25101 + 43 * j + seed);
+    resources.push(geometry);
+    for (const group of cells.values()) {
+      const mesh = new T.InstancedMesh(geometry, mat, group.length);
+      mesh.name = 'Haruna undergrowth ' + kind;
+      mesh.castShadow = mesh.receiveShadow = true;
+      for (const [i, { matrix, tint }] of group.entries()) {
+        mesh.setMatrixAt(i, matrix);
+        mesh.setColorAt(i, tint);
+      }
+      scene.add(mesh);
+      resources.push(mesh);
+    }
+  }
+}

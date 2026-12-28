@@ -21,6 +21,7 @@ interface Surface {
   track: Track;
   resources: Disposable[];
   stone: Node<'vec4'>;
+  gravel: Node<'vec4'>;
   weather: Node<'vec4'>;
   rake: Node<'vec4'>;
   gx: Node<'vec2'>;
@@ -37,6 +38,7 @@ export function passSurface({
   track,
   resources,
   stone,
+  gravel,
   weather,
   rake,
   gx,
@@ -90,7 +92,13 @@ export function passSurface({
     .mul(rake.g.mul(0.126).add(0.05))
     .add(flaws.b.mul(rake.g.mul(0.36).add(0.126)))
     .min(0.55);
-  const chips = fine.mul(0.831).add(1).add(stone.g.sub(0.5).mul(0.22)).sub(pit.mul(0.086));
+  const quartz = gravel.r.sub(0.5).mul(0.737).add(gravel.g.sub(0.5).mul(0.156));
+  const chips = fine
+    .mul(0.661)
+    .add(1)
+    .add(quartz)
+    .add(stone.g.sub(0.5).mul(0.177))
+    .sub(pit.mul(0.086));
   const shift = soil.sub(0.5).mul(0.38).add(weather.b.sub(0.5).mul(0.159));
   const worn = vec3(0.138, 0.135, 0.131)
     .mul(chips)
@@ -119,13 +127,13 @@ export function passSurface({
   const stripe = paint.mul(white).max(yellow.mul(orange));
   const asphalt = mix(worn, tint, stripe);
 
-  const grit = stone.g.sub(0.5).mul(0.079).add(soil.sub(0.5).mul(0.341)).add(fine.mul(0.102));
+  const grit = stone.g.sub(0.5).mul(0.151).add(soil.sub(0.5).mul(0.341)).add(fine.mul(0.102));
   const apron = smoothstep(-0.024, 0.177, beyond.add(grit));
-  const bank = smoothstep(0.166, 0.655, beyond.sub(grit.mul(1.4)));
+  const bank = smoothstep(0.087, 0.61, beyond.sub(grit.mul(1.6)).add(gravel.b.sub(0.5).mul(0.113)));
   const moss = smoothstep(0.381, 0.67, stone.b.mul(0.475).add(weather.b.mul(0.525)));
-  const dust = mix(vec3(0.101, 0.072, 0.04), vec3(0.057, 0.076, 0.017), moss);
+  const dust = mix(vec3(0.092, 0.057, 0.026), vec3(0.049, 0.062, 0.013), moss);
   const verge = mix(vec3(0.091, 0.085, 0.071), dust, bank)
-    .mul(chips)
+    .mul(chips.add(quartz.mul(0.51)))
     .mul(stone.g.mul(0.84).add(stone.a.mul(0.72)).add(0.19));
   const shade = bank
     .mul(0.47)

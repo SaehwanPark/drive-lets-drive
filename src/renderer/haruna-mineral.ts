@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { SeededRng, clamp01, lerp, smoothstep } from '../shared/math';
+import { mulch } from './haruna-humus';
 import type { Disposable } from './mesh-batch';
 
 // Tileable, smooth octaves in physical axes. A long narrow field of seepage
@@ -81,6 +82,7 @@ export function mineral(resources: Disposable[], type: 'paint' | 'soil' | 'face'
     p[i * 4 + 2] = 255 * lerp(f - 0.12 * stain, 0.055, green);
     p[i * 4 + 3] = 255 * clamp01(0.71 + 0.17 * v - 0.18 * stain);
   }
+  if (type === 'soil') mulch(p, w, h);
   const map = repeating(new Uint8Array(p.buffer), w, h);
   resources.push(map);
   return map;

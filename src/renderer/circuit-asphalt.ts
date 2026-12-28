@@ -199,6 +199,7 @@ export function trackFinish(track: Track, resources: Disposable[], pave?: typeof
     track,
     resources,
     stone,
+    gravel: ground(grain, 0.982),
     weather,
     rake,
     gx,

@@ -1,5 +1,5 @@
 import { SeededRng, smoothstep } from '../shared/math';
-import { retaining } from './haruna-contours';
+import { retaining, signClearance } from './haruna-contours';
 import type { Hillside } from './haruna-earth';
 import type { linePoles } from './haruna-feeders';
 
@@ -114,6 +114,12 @@ export function woodland(hill: Hillside, poles: ReturnType<typeof linePoles>) {
           light: rng.range(0.84, 1.31) + 0.088 * sun + 0.084 * moss,
           warm: rng.range(-1, 1) + 0.38 * sun - 0.23 * cedar,
         };
+        if (shrub) {
+          const f = signClearance(index, side, gap);
+          tree.tall *= f;
+          tree.wide *= 0.39 + 0.61 * f;
+          tree.deep *= 0.39 + 0.61 * f;
+        }
         const k = key(Math.floor(x / 5), Math.floor(z / 5));
         if (!cells.has(k)) cells.set(k, []);
         cells.get(k)!.push(tree);

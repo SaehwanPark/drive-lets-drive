@@ -5,6 +5,7 @@ import type { grove } from './circuit-grove';
 import type { Disposable } from './mesh-batch';
 import type { linePoles } from './haruna-feeders';
 import type { Hillside } from './haruna-earth';
+import { seatRoots } from './haruna-roots';
 import { woodland } from './haruna-woodland';
 import { opaqueCoverage } from './foliage';
 import { mineral } from './haruna-mineral';
@@ -104,7 +105,7 @@ export function plantForest(
   resources.push(bark, foliageMap, leaves);
   for (const [form, cells] of bins.entries()) {
     const skin = foliage(kit[`Leaf${form}`]!, form, resources);
-    const branch = kit[`Wood${form}`]!;
+    const branch = seatRoots(kit[`Wood${form}`]!, form, cells, hill, scene, bark, resources);
     for (const group of cells.values()) {
       for (const green of [true, false]) {
         const mesh = new T.InstancedMesh(

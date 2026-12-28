@@ -132,7 +132,7 @@ export function fitHillside(track: Track, field: ReturnType<typeof relief>, east
         const index = lookup.get(key(i, j));
         if (index === undefined) continue;
         const d = ((i / scale - x) ** 2 + (j / scale - z) ** 2) / (r * r);
-        const w = 1 - 0.73 * smoothstep(1, 0, d) ** 3;
+        const w = 1 - 0.46 * smoothstep(1, 0, d) ** 3;
         color.setXYZ(index, w * color.getX(index), w * color.getY(index), w * color.getZ(index));
       }
   }

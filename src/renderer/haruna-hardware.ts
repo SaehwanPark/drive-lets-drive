@@ -9,6 +9,7 @@ import { retaining } from './haruna-contours';
 import type { Hillside } from './haruna-earth';
 import { transform } from './haruna-bank';
 import { attach, RoadLayer } from './haruna-mesh';
+import { weatherBeam } from './haruna-galvanized';
 import { mineral } from './haruna-mineral';
 import { linePoles, stringLines, type Placement } from './haruna-feeders';
 
@@ -60,12 +61,12 @@ export function fitSteel(
       const along = transform(track, i, side);
       const damp = 0.94 + 0.09 * Math.sin(i * 1.913) + 0.05 * Math.sin(i * 0.221 + side);
       const running = supported(i, side);
-      if (running) steel.add('Beam', along, 0xffffff, damp);
+      if (running) steel.add('Beam', along, 0xffffff, damp, i);
       const end = i === cutLast - 1;
       if (running || i % 5 === 3 || (i > cutFirst && supported(i - 1, side))) {
         const at = lamp(i, side);
         post.add('Stanchion', at, 0xffffff, damp);
-        if (i % 2 === 0 && running) post.add('Splice', along);
+        if (i % 2 === 0 && running) steel.add('Splice', along, 0xffffff, damp, i);
         if (end) post.add('Stanchion', lamp(cutLast, side));
       }
       if (i % 5 === 3) {
@@ -98,9 +99,11 @@ export function fitSteel(
   const base = { vertexColors: true, side: T.DoubleSide };
   const enamel = mineral(resources, 'paint'),
     face = mineral(resources, 'face');
+  const rail = weatherBeam();
+  resources.push(rail);
   const coating = new T.MeshStandardMaterial({
     ...base,
-    map: enamel,
+    map: rail,
     metalness: 0.13,
     roughness: 0.43,
   });

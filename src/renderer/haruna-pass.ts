@@ -6,6 +6,9 @@ import type { Disposable } from './mesh-batch';
 import { plantForest, type GroveKit } from './haruna-forest';
 import { fitHillside, clearBend } from './haruna-earth';
 import { fitSteel, type RoadKit } from './haruna-hardware';
+import { outcrops } from './haruna-humus';
+import { layVerge } from './haruna-verge';
+import { undergrowth } from './haruna-undergrowth';
 import { buildWalls } from './haruna-revetment';
 import { attach } from './haruna-mesh';
 import { mineral } from './haruna-mineral';
@@ -50,6 +53,9 @@ export function installPass(
   attach(scene, resources, 'survey', hill.surface, earth);
   const hardware = fitSteel(parts, track, hill, scene, resources);
   buildWalls(track, hill, scene, resources, hardware.face);
+  undergrowth(track, hill, scene, resources);
+  layVerge(track, hill, soil, scene, resources);
+  outcrops(track, hill, scene, resources, hardware.face);
   return {
     crowns: plantForest(trees, hill, hardware.poles, scene, resources),
     land: [east.geo],

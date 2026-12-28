@@ -109,3 +109,19 @@ export function cutGrade(x: number, z: number, section: CrossSection) {
   const weight = ramp(0.74 + wall * 0.29, 3.82 + wall * 0.55, gap);
   return (skirting + crown) * (1 - weight) + target * weight;
 }
+
+// A low cut in the shrubs keeps both sides of the route shield, the
+// chevrons and the convex glass clear. Keep the overstorey unpruned.
+export function signClearance(i: number, side: number, gap: number) {
+  if (side < 0) return 1;
+  const shield = ramp(3.27, 1.63, Math.abs(i - 1953));
+  const board = Math.min(
+    Math.abs(i - 1974),
+    Math.abs(i - 1977),
+    Math.abs(i - 1981),
+    Math.abs(i - 1985),
+    Math.abs(i - 1988),
+  );
+  const open = Math.max(shield, ramp(1.52, 0.75, board)) * ramp(3.61, 2.27, gap);
+  return 1 - 0.811 * open;
+}
