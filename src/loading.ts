@@ -57,11 +57,16 @@ export function loadFailed(error: unknown) {
 
 // A submitted WebGPU frame can still be in flight. Its completion must
 // never dismiss the loading screen of a newer session.
-export function firstFrameDrawn(submitted?: Promise<void>, focus?: HTMLElement | null) {
+export function firstFrameDrawn(
+  submitted?: Promise<void>,
+  focus?: HTMLElement | null,
+  onReady?: () => void,
+) {
   const current = revision;
   const ready = () => {
     if (current !== revision) return;
     hideLoading();
+    onReady?.();
     // A title mounted under an inert HUD could not focus its chosen entry.
     focus?.focus({ preventScroll: true });
   };

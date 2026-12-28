@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.131.2] - 2026-12-28
+
+- Driving and race progress now wait for the first scene to be ready. Release keys or return the controller to neutral before driving if held during loading.
+
 ## [1.131.1] - 2026-12-28
 
 - The title screen now shows the game version, source commit, branch or detached HEAD, and local changes captured at build or dev server startup. Copies without Git metadata show that the source is unknown.

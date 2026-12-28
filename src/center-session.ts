@@ -91,6 +91,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     if (command === 'cycle') hooks.onViewChange?.();
   }
   const input = new InputAdapter(renderer.getDomElement(), {
+    deferUntilReady: true,
     onRear: (held) => {
       if (held) audio.skipLaunch();
       lookBack(renderer, settings.language, held && !paused && !hooks.blocked());
@@ -170,7 +171,14 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     if (before && next && before !== next) audio.exercise(sim.getSnapshot(), before, next);
   };
   showLoading('frame');
-  let firstFrame = true;
+  let firstFrame = true,
+    disposed = false;
+  function ready() {
+    if (disposed) return;
+    input.attachAfterLoading();
+    lastView = last = performance.now();
+    request = requestAnimationFrame(frame);
+  }
   let stopped = false,
     request = 0;
   function advance(dt: number) {
@@ -202,7 +210,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     : undefined;
   function frame(now: number) {
     const t0 = performance.now();
-    const live = drive?.service(last, t0);
+    const live = !firstFrame && drive?.service(last, t0);
     if (live && drive?.waiting) {
       request = requestAnimationFrame(frame);
       return;
@@ -214,10 +222,10 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     if (live) alpha = sim.loop.getAlpha();
     else {
       last = now;
-      alpha = paused || hooks.blocked() ? 1 : advance(dt);
+      alpha = firstFrame || paused || hooks.blocked() ? 1 : advance(dt);
     }
-    hooks.challenge?.capture();
-    const refresh = !paused && (!stopped || !hooks.blocked()) && hooks.settle?.();
+    if (!firstFrame) hooks.challenge?.capture();
+    const refresh = !firstFrame && !paused && (!stopped || !hooks.blocked()) && hooks.settle?.();
     const still = paused || hooks.blocked();
     const verdict = paused ? undefined : hooks.verdict?.();
     const feedback = paused
@@ -252,15 +260,17 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
         city,
       );
       const submitted = live || firstFrame ? renderer.afterSubmission() : undefined;
-      if (firstFrame) {
-        firstFrame = false;
-        firstFrameDrawn(submitted);
-      }
       if (live) drive?.submitted(submitted);
       else sound(still, city);
       if (still || refresh || changed || feedback || now - lastHUD >= 50) {
         lastHUD = now;
         hooks.draw(paused);
+      }
+      if (firstFrame) {
+        firstFrame = false;
+        stopped = still;
+        firstFrameDrawn(submitted, null, ready);
+        return;
       }
     }
     stopped = still;
@@ -274,6 +284,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   if (hooks.challenge) hooks.challenge.refresh = resize;
   request = requestAnimationFrame(frame);
   function dispose() {
+    disposed = true;
     dismissView();
     drive?.stop();
     cancelAnimationFrame(request);

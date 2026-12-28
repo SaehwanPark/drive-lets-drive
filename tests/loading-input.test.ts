@@ -12,7 +12,7 @@ it('discards loading actions, held keys and pedals until fresh input', () => {
     getGamepads: () => [{ connected: true, axes: [], buttons: { 7: trigger } }],
   });
   const reset = vi.fn();
-  const input = new InputAdapter(target as HTMLElement, { onReset: reset });
+  const input = new InputAdapter(target as HTMLElement, { deferUntilReady: true, onReset: reset });
   onTestFinished(() => {
     input.dispose();
     vi.unstubAllGlobals();
@@ -31,6 +31,7 @@ it('discards loading actions, held keys and pedals until fresh input', () => {
   key('KeyE');
   key('KeyS');
   trigger.value = 1;
+  input.attachAfterLoading();
   key('KeyS', true);
   expect(sample()).toEqual([0, 0, 0, 0]);
   trigger.value = 0;

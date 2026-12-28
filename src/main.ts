@@ -521,6 +521,7 @@ async function bootstrap(): Promise<void> {
   };
 
   const inputAdapter = new InputAdapter(renderer!.getDomElement(), {
+    deferUntilReady: true,
     onRear: (held) => {
       if (held) audio.skipLaunch();
       if (renderer)
@@ -657,7 +658,6 @@ async function bootstrap(): Promise<void> {
     renderer.setGraphics(settings.current.graphics);
     if (!title) restoreView(renderer, settings.current.language);
     inputAdapter.setElement(renderer.getDomElement());
-    inputAdapter.attach();
     switching = false;
     dirty = firstFrame = true;
     alpha = 1;
@@ -709,7 +709,8 @@ async function bootstrap(): Promise<void> {
     onSelectScene: (scene) => {
       if (switching || scene === activeScene || !licensed()) return;
       switching = true;
-      input.clearKeys();
+      input.suspend();
+      input.dispose();
       panel = null;
       returnToPause = false;
       void attachScene(scene)
@@ -1006,6 +1007,7 @@ async function bootstrap(): Promise<void> {
 
     const sim = getSim();
     if (
+      !hudRoot?.inert &&
       !title &&
       !paused &&
       renderer &&
@@ -1083,7 +1085,10 @@ async function bootstrap(): Promise<void> {
         title && !panel
           ? hudRoot?.querySelector<HTMLElement>('.title-' + hudSnapshot.titleEntry)
           : null;
-      firstFrameDrawn(submitted, entry);
+      firstFrameDrawn(submitted, entry, () => {
+        inputAdapter.attachAfterLoading();
+        lastTimestamp = performance.now();
+      });
       if (still)
         void submitted?.then(
           () => {
