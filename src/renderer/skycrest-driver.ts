@@ -9,6 +9,8 @@ type Motion = Pick<
 >;
 const smooth = MathUtils.smoothstep;
 const lerp = MathUtils.lerp;
+const travel = MathUtils.degToRad(42.5);
+const handover = (bend: number) => lerp(0.53, 0.31 + travel, bend);
 
 // The two hands feed the rim between them. While one hand slides back to
 // the next grip, the other advances exactly with the shaft. The return
@@ -20,9 +22,8 @@ function feed(hand: Object3D, side: number, angle: number, bend: number) {
   // push to twelve o'clock while the inside hand settles above nine.
   // 42.5 degrees per stroke leaves room between the two thumbs and
   // clears the returning horizontal spoke at the next closed grip.
-  const travel = MathUtils.degToRad(42.5);
   const stroke = lerp(0.97, travel, bend);
-  const firstPush = lerp(0.53, 0.31 + travel, bend);
+  const firstPush = handover(bend);
   const distance = Math.abs(angle);
   // Enter and leave the measured section with the same alternating
   // strokes. Only the extra initial pull grows during the 29 m taper.
@@ -78,7 +79,8 @@ function arm(node: (id: string) => Object3D, side: number, column: Object3D) {
     const transfer = feed(grip, side, angle, bend) * (1 - shift);
     const turn = grip.rotation.z;
     // Keep the returning palm on the leather as its fingers uncurl.
-    relax(transfer * bend);
+    const reach = smooth(shift, 0, 0.065) * (1 - smooth(shift, 0.58, 0.98));
+    relax(Math.max(transfer, reach) * bend);
     const radial = side * transfer * lerp(0.022, 0.0009, bend);
     grip.position.set(
       radial * Math.cos(turn),
@@ -88,11 +90,16 @@ function arm(node: (id: string) => Object3D, side: number, column: Object3D) {
     if (shift > 0) {
       // The GT-32 has the lever to the driver's left. The pommel in
       // lever.py is 352 mm inboard of the eye and 585 mm below it.
-      grip.rotation.z = lerp(turn, 0.31, shift);
-      const cross = 4 * shift * (1 - shift);
-      grip.position.x -= 0.175 * shift + 0.037 * cross;
-      grip.position.y -= 0.272 * shift;
-      grip.position.z += 0.013 * shift + 0.075 * cross;
+      // First uncurl, then clear the rim towards the driver. A direct
+      // diagonal reach drags the index finger through the leather.
+      const along = lerp(shift, smooth(shift, 0.21, 1), bend);
+      const cross = 4 * along * (1 - along);
+      const lift = smooth(shift, 0.035, 0.235) * (1 - smooth(shift, 0.235, 1));
+      const out = 0.014 * bend * smooth(shift, 0.06, 0.13) * (1 - smooth(shift, 0.17, 0.25));
+      grip.rotation.z = lerp(turn, 0.31, along);
+      grip.position.x -= 0.175 * along + 0.037 * cross + out * Math.cos(0.425 - turn);
+      grip.position.y += out * Math.sin(0.425 - turn) - 0.272 * along;
+      grip.position.z += 0.013 * along + 0.075 * lerp(cross, lift, bend);
     }
     locate();
     axis.subVectors(wrist, upper.position);
@@ -143,8 +150,12 @@ export function skycrestDriver(cabin: Object3D, wheel: Object3D) {
     helmet.rotation.y = MathUtils.clamp(state.yawRateRadS * 0.166, -0.17, 0.17);
     const angle = state.steeringAngleRad * skycrestRatio;
     wheel.rotation.z = angle;
+    // On a left turn the right hand pushes with the rim through the
+    // first stroke. The free left hand can downshift during that stroke.
+    // Bring it back before the supporting hand starts to slide.
+    const limit = angle > 0 ? handover(bend) : bend > 0 ? 0.31 : 0.53;
     if (gear !== state.gear) {
-      if (gear > 0 && state.gear > 0 && state.speedKmh > 3 && Math.abs(angle) < 0.53)
+      if (gear > 0 && state.gear > 0 && state.speedKmh > 3 && Math.abs(angle) < limit)
         changed = state.simTimeSec;
       gear = state.gear;
     }
@@ -154,7 +165,7 @@ export function skycrestDriver(cabin: Object3D, wheel: Object3D) {
       state.speedKmh > 1
         ? smooth(t, 0, 0.154) *
           (1 - smooth(t, 0.228, 0.402)) *
-          (1 - smooth(Math.abs(angle), lerp(0.305, 0.21, bend), lerp(0.53, 0.31, bend)))
+          (1 - smooth(Math.abs(angle), limit - lerp(0.225, angle > 0 ? 0.16 : 0.1, bend), limit))
         : 0;
     left(angle, shift, bend);
     right(angle, 0, bend);

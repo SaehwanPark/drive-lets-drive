@@ -77,7 +77,27 @@ it('fits the shipped sleeves to the rim, to the shifter and back to a parked car
   const knob = new Vector3(-0.352, -0.587, -0.32);
   expect(cabin.worldToLocal(contact).distanceTo(knob)).toBeLessThan(0.01);
   expect(centre('GripR').distanceTo(centre('Handwheel'))).toBeLessThan(1e-6);
+  // Gear edge on entry and the subsequent pull. The outer hand has
+  // enough travel left to carry the rim while the inner one shifts.
+  state.steeringAngleRad = 0.745 / 12.4;
+  state.gear = 1;
+  animate(true, state);
+  state.steeringAngleRad = 0.862 / 12.4;
+  state.simTimeSec += 0.18;
+  animate(true, state);
+  arms();
+  contact.set(-0.178 * Math.cos(0.425), 0.178 * Math.sin(0.425), 0);
+  part('GripL').localToWorld(contact);
+  expect(cabin.worldToLocal(contact).distanceTo(knob)).toBeLessThan(0.01);
+  expect(part('GripR').rotation.z).toBeCloseTo(0.862);
+  expect(glove('R')).toBe(0);
+  state.steeringAngleRad = 1.12 / 12.4;
+  state.simTimeSec += 0.06;
+  animate(true, state);
+  expect(centre('GripL').distanceTo(centre('Handwheel'))).toBeLessThan(1e-6);
+  expect(glove('L')).toBe(0);
   state.simTimeSec = 0;
+  state.steeringAngleRad = 0;
   animate(true, state);
   expect(centre('GripL').distanceTo(centre('Handwheel'))).toBeLessThan(1e-6);
   animate(false);
