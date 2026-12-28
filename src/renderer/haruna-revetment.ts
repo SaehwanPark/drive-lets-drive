@@ -1,4 +1,5 @@
 import * as T from 'three';
+import type { Canopy } from './haruna-canopy';
 import { SeededRng, lerp, smoothstep } from '../shared/math';
 import type { Track } from '../shared/circuit/track';
 import type { Disposable, Point } from './mesh-batch';
@@ -234,6 +235,7 @@ export function buildWalls(
   map: T.Texture,
   grit: T.Texture,
   soil: T.Texture,
+  canopy?: Canopy,
 ) {
   const growth = new StripMesh(),
     coping = new StripMesh(),
@@ -260,14 +262,22 @@ export function buildWalls(
     if (a === 1890) netting(sheet, links, face, 1895, 1925);
     if (a === 1952) netting(sheet, links, face, 1956, 1967);
   }
+  const standard = (opts: T.MeshStandardMaterialParameters) =>
+    canopy?.surface(opts) ?? new T.MeshStandardMaterial(opts);
   const base = { vertexColors: true, side: T.DoubleSide };
-  attach(scene, resources, 'creepers', growth.geometry(), new T.MeshLambertMaterial(base));
+  attach(
+    scene,
+    resources,
+    'creepers',
+    growth.geometry(),
+    canopy?.diffuse(base) ?? new T.MeshLambertMaterial(base),
+  );
   attach(
     scene,
     resources,
     'earthen bank',
     hill.bedIn(fill.geometry()),
-    new T.MeshStandardMaterial({
+    standard({
       ...base,
       map: soil,
       bumpMap: soil,
@@ -280,7 +290,7 @@ export function buildWalls(
     resources,
     'coping',
     coping.geometry(),
-    new T.MeshStandardMaterial({
+    standard({
       ...base,
       map: grit,
       bumpMap: grit,
@@ -288,7 +298,7 @@ export function buildWalls(
       roughness: 0.83,
     }),
   );
-  const rock = new T.MeshStandardMaterial({
+  const rock = standard({
     ...base,
     roughness: 0.91,
     map,
@@ -297,7 +307,7 @@ export function buildWalls(
   });
   const grid = wireGrid();
   resources.push(grid);
-  const fence = new T.MeshStandardMaterial({
+  const fence = standard({
     ...base,
     metalness: 0.29,
     roughness: 0.54,
@@ -311,7 +321,7 @@ export function buildWalls(
     resources,
     'ties',
     links.geometry(),
-    new T.MeshStandardMaterial({ ...base, roughness: 0.51, metalness: 0.33 }),
+    standard({ ...base, roughness: 0.51, metalness: 0.33 }),
   );
   return verge;
 }

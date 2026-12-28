@@ -125,5 +125,6 @@ export function inventory(root, stage, check) {
     landscape: info('av/haruna/landscape.glb'),
     roadside: info('av/haruna/roadside.glb'),
     grove: info('av/haruna/grove.glb'),
+    coppice: info('av/haruna/coppice.glb'),
   });
 }

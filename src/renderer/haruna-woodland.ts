@@ -38,7 +38,12 @@ function forest(x: number, z: number) {
   return { cedar, sun, moss };
 }
 
-export function woodland(hill: Hillside, poles: ReturnType<typeof linePoles>, track: Track) {
+export function woodland(
+  hill: Hillside,
+  poles: ReturnType<typeof linePoles>,
+  track: Track,
+  coppice = false,
+) {
   const trees: Tree[] = [];
   const cells = new Map<number, Tree[]>();
   const key = (x: number, z: number) => x * 4096 + z;
@@ -122,6 +127,18 @@ export function woodland(hill: Hillside, poles: ReturnType<typeof linePoles>, tr
           light: rng.range(0.84, 1.31) + 0.088 * sun + 0.084 * moss,
           warm: rng.range(-1, 1) + 0.38 * sun - 0.23 * cedar,
         };
+        // Shorter, narrower crowns on the exposed fall below the outer
+        // rail. Derive the opening from the actual hillside. Leave the
+        // sheltered wedge, tall stems at the lip and all roots in place.
+        if (coppice && high && side > 0 && gap > 6) {
+          const tip = smoothstep(1972, 1979, index) * smoothstep(1997, 1984, index);
+          const steep = smoothstep(0.13, 0.43, (height - hilltop) / gap);
+          const exposed = tip * steep * smoothstep(6, 11, gap) * smoothstep(47, 29, gap);
+          const group = exposed * (0.838 + 0.162 * Math.cos(x * 0.33 + z * 0.19));
+          tree.tall *= 1 - 0.47 * group;
+          tree.wide *= 1 - 0.26 * group;
+          tree.deep *= 1 - 0.26 * group;
+        }
         if (shrub) {
           const f = signClearance(index, side, gap);
           tree.tall *= f;

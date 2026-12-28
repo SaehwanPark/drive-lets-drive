@@ -1,4 +1,5 @@
 import * as T from 'three';
+import type { Canopy } from './haruna-canopy';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import {
   attribute,
@@ -57,6 +58,7 @@ export function fitSteel(
   hill: Hillside,
   scene: T.Scene,
   resources: Disposable[],
+  canopy?: Canopy,
 ) {
   const steel = new RoadLayer<Part>(),
     post = new RoadLayer<Part>(),
@@ -122,13 +124,15 @@ export function fitSteel(
     metalness: 0.13,
     roughness: 0.43,
   });
-  const zinc = new T.MeshStandardMaterial({
+  const standard = (opts: T.MeshStandardMaterialParameters) =>
+    canopy?.surface(opts) ?? new T.MeshStandardMaterial(opts);
+  const zinc = standard({
     ...base,
     map: enamel,
     metalness: 0.32,
     roughness: 0.51,
   });
-  const cast = new T.MeshStandardMaterial({
+  const cast = standard({
     ...base,
     roughness: 0.9,
     map: grit,
@@ -147,6 +151,8 @@ export function fitSteel(
     roughness: 0.52,
   });
   const { illuminate, power } = sheeting(retro, coating);
+  canopy?.shade(coating);
+  canopy?.shade(fixtures);
   fixtures.outputNode = coating.outputNode;
   attach(scene, resources, 'rolled steel', steel.build(kit), coating);
   attach(scene, resources, 'fixtures', post.build(kit), fixtures);

@@ -15,10 +15,12 @@ import { mineral } from './haruna-mineral';
 import { larch, rim } from './haruna-spur';
 import { meadow } from './haruna-meadow';
 import { eastSlope } from './haruna-hills';
+import type { Canopy } from './haruna-canopy';
 
 export function installPass(
   parts: RoadKit,
   trees: GroveKit,
+  canopy: Canopy | undefined,
   track: Track,
   field: ReturnType<typeof relief>,
   stands: ReturnType<typeof grove>,
@@ -43,24 +45,35 @@ export function installPass(
   );
   attach(scene, resources, 'lights', terrace.lights.build(), rooms, false);
   const soil = mineral(resources, 'soil');
-  const earth = new T.MeshStandardMaterial({
+  const ground = {
     ...base,
     map: soil,
     roughness: 0.94,
     bumpMap: soil,
     bumpScale: 0.012,
-  });
+  };
+  const earth = canopy?.surface(ground) ?? new T.MeshStandardMaterial(ground);
   attach(scene, resources, 'survey', hill.surface, earth);
-  const hardware = fitSteel(parts, track, hill, scene, resources);
-  const coping = buildWalls(track, hill, scene, resources, hardware.face, hardware.grit, soil);
-  undergrowth(track, hill, scene, resources, coping, hardware.power);
-  layVerge(track, hill, soil, scene, resources, hardware.power);
-  outcrops(track, hill, scene, resources, hardware.grit);
+  const hardware = fitSteel(parts, track, hill, scene, resources, canopy);
+  const coping = buildWalls(
+    track,
+    hill,
+    scene,
+    resources,
+    hardware.face,
+    hardware.grit,
+    soil,
+    canopy,
+  );
+  undergrowth(track, hill, scene, resources, coping, hardware.power, canopy);
+  layVerge(track, hill, soil, scene, resources, hardware.power, canopy);
+  outcrops(track, hill, scene, resources, hardware.grit, canopy);
   return {
-    crowns: plantForest(trees, track, hill, hardware.poles, scene, resources),
+    crowns: plantForest(trees, track, hill, hardware.poles, scene, resources, canopy),
     land: [east.geo],
     illuminate: hardware.illuminate,
     light(night: number) {
+      if (canopy) canopy.night.value = night;
       hardware.light(night);
       rooms.color.setScalar(0.026 + night * 0.92);
     },

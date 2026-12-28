@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.122.0] - 2026-12-28
+
+- In the GT-32 at the Route 33 hairpin, a gap between the lower treetops reveals the ridge as you turn. Light filters down to the drain covers and the grass under the rail. Worn wheel paths catch more light than the edges of the road.
+
 ## [1.121.0] - 2026-12-28
 
 - The GT-32 reflects the workshop windows separately across the bonnet, wings and glass. At the Route 33 hairpin, the moving treetops, the spoiler’s shadow and the dark centres of the unlit rear lamps remain visible as the car leaves the shade.

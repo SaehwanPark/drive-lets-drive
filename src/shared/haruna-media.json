@@ -18,5 +18,10 @@
     "path": "av/haruna/grove.glb",
     "bytes": 3299344,
     "sha256": "47de87ac3fe00d4a3cf060d3cdf4f316c6bf5546576102384ea5c29d1fa61df8"
+  },
+  "coppice": {
+    "path": "av/haruna/coppice.glb",
+    "bytes": 3749180,
+    "sha256": "be06000651c1346e4c893c9a9d7e82cb756268a3b16c614a72e3832bfcd6837c"
   }
 }
