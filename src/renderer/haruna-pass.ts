@@ -15,6 +15,7 @@ import { mineral } from './haruna-mineral';
 import { larch, rim } from './haruna-spur';
 import { meadow } from './haruna-meadow';
 import { eastSlope } from './haruna-hills';
+import { plantRavine, ravineHeight } from './haruna-ravine';
 import type { Canopy } from './haruna-canopy';
 
 export function installPass(
@@ -28,9 +29,10 @@ export function installPass(
   resources: Disposable[],
 ) {
   // Retain the background outside the bend and its deterministic plantings.
-  const east = eastSlope(rim, stands);
+  const east = eastSlope(rim, stands, ravineHeight);
   meadow(field, stands);
   const terrace = larch(stands, east.ground);
+  plantRavine(stands, east.ground);
   const hill = fitHillside(track, field, east.ground);
   clearBend(hill, stands);
   const base = { vertexColors: true, side: T.DoubleSide };

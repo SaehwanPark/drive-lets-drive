@@ -97,17 +97,22 @@ export function cutGrade(x: number, z: number, section: CrossSection) {
     0.046 * Math.sin(x * 6.13 + z * 4.82);
   const target = elevation(x, z) + rock * ramp(1.3, 4, gap);
   const wall = retaining(index, side);
+  // Thin ledges break out above the wall, then sink into the surveyed
+  // crossfall. Erosion cuts through the bank behind the low inside curb.
+  const seam = Math.sin(index * 0.77 + gap * 0.43) + 0.49 * Math.sin(index * 2.11 - gap);
+  const bench = ramp(1.2, 2.1, gap) * ramp(6.8, 3.1, gap);
+  const ledge = ramp(0.45, 1.48, wall) * bench * (0.33 * seam + 0.26);
   const knoll =
     side < 0
       ? ramp(1967.6, 1968.3, index) *
         ramp(1997.4, 1996.6, index) *
         ramp(0.74, 1.24, gap) *
         ramp(3.6, 1.4, gap) *
-        0.58
+        (0.59 + 0.19 * seam)
       : 0;
   const crown = wall * ramp(0.74, 1.37 + wall * 0.39, gap) + knoll;
   const weight = ramp(0.74 + wall * 0.29, 3.82 + wall * 0.55, gap);
-  return (skirting + crown) * (1 - weight) + target * weight;
+  return (skirting + crown) * (1 - weight) + target * weight + ledge;
 }
 
 // A low cut in the shrubs keeps both sides of the route shield, the

@@ -62,6 +62,26 @@ export function repairs(span: number, mirror: number) {
       }
     }
   }
+  // Short, overlapping saw cuts from two shoulder repairs. Both end
+  // before the centre stripe. Keep the original braking marks underneath.
+  for (const [start, length, width] of [
+    [-31.7, 7.2, 0.34],
+    [11.6, 12.4, 0.44],
+  ] as const) {
+    const y = mirror + start;
+    g.beginPath();
+    g.moveTo(-3.49, y);
+    for (let j = 0; j <= 18; j++) {
+      const offset = j < 4 ? 0.13 : j > 14 ? -0.17 : 0;
+      g.lineTo(-3 + width + offset + rng.range(-0.018, 0.018), y + (length * j) / 18 + 0.12);
+    }
+    g.lineTo(-3.49, y + length);
+    g.fillStyle = '#007400';
+    g.fill();
+    g.lineWidth = 0.032;
+    g.strokeStyle = '#8b1400';
+    g.stroke();
+  }
   const map = new T.CanvasTexture(c);
   map.flipY = false;
   map.anisotropy = 8;

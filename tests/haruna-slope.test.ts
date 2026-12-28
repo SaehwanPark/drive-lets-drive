@@ -6,6 +6,9 @@ import { relief } from '../src/renderer/circuit-relief';
 import { transform } from '../src/renderer/haruna-bank';
 import { fitHillside } from '../src/renderer/haruna-earth';
 import { buried, rim } from '../src/renderer/haruna-spur';
+import { ravineHeight } from '../src/renderer/haruna-ravine';
+import { seatDrain } from '../src/renderer/haruna-drain';
+import { StripMesh } from '../src/renderer/haruna-sweep';
 import { eastSlope } from '../src/renderer/haruna-hills';
 import { linePoles } from '../src/renderer/haruna-feeders';
 import { woodland } from '../src/renderer/haruna-woodland';
@@ -13,15 +16,19 @@ import { groundCover } from '../src/renderer/haruna-coppice';
 
 const down = parseTrack(JSON.parse(readFileSync('public/circuits/haruna.json', 'utf8')), 'haruna');
 const field = relief(down, buried);
-const east = eastSlope(rim, {
-  fir: [],
-  beech: [],
-  spruce: [],
-  birch: [],
-  hazel: [],
-  scree: [],
-  bracken: [],
-});
+const east = eastSlope(
+  rim,
+  {
+    fir: [],
+    beech: [],
+    spruce: [],
+    birch: [],
+    hazel: [],
+    scree: [],
+    bracken: [],
+  },
+  ravineHeight,
+);
 const hill = fitHillside(down, field, east.ground);
 
 it('turns the outer cut into a drop without raising soil through either arm of the road', () => {
@@ -58,6 +65,20 @@ it('turns the outer cut into a drop without raising soil through either arm of t
   }
 });
 
+it('carries D15 down to the east valley without exposing the buried return', () => {
+  // Direct samples of the GSI tile, relative to the 690 m track datum.
+  // The scene resamples these on the same 4 m grid as the shoulders.
+  for (const [x, z, above] of [
+    [938, -562, 165.93],
+    [962, -558, 144.76],
+    [986, -514, 110.5],
+  ] as const) {
+    const surface = east.ground(x, z);
+    expect(Math.abs(surface - above)).toBeLessThan(0.6);
+    expect(buried(x, z, rim(x, z))).toBeLessThan(surface);
+  }
+});
+
 it('keeps every root, road clearance envelope and planting beyond the hairpin', () => {
   const poles = linePoles(down, hill);
   const original = woodland(hill, poles, down);
@@ -85,4 +106,27 @@ it('keeps every root, road clearance envelope and planting beyond the hairpin', 
     const base = transform(down, i, 1)(0.17, 0, 0);
     expect(groundCover(hill, i, 0.17, base, true)).toBe(1);
   }
+});
+
+it('joins the inner drain at the apex without crossing the edge stripe or covering its grille', () => {
+  function ends(i: number, z: number) {
+    const mesh = new StripMesh();
+    const points = new Set<string>();
+    const at = transform(down, i, -1);
+    seatDrain(
+      mesh,
+      (r, h, d) => {
+        if (r < -0.96 || (r > -0.32 && r < -0.004)) throw Error('Blocked paint or grille');
+        const p = at(r, h, d);
+        if (d === z) points.add(p.join(','));
+        return p;
+      },
+      i,
+      -1,
+    );
+    return points;
+  }
+  const seam = ends(1982, 3);
+  expect(seam.size).toBeGreaterThan(0);
+  expect(seam).toEqual(ends(1983, 0));
 });

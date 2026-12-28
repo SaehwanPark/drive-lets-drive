@@ -9,8 +9,7 @@ import type { Disposable, Point } from './mesh-batch';
 import { StripMesh, type Knot } from './haruna-sweep';
 import type { Hillside } from './haruna-earth';
 import { transform } from './haruna-bank';
-import { retaining } from './haruna-contours';
-import { inset } from './haruna-hardware';
+import { apronHeight, hasDrain } from './haruna-drain';
 import { attach } from './haruna-mesh';
 
 type Anchor = ReturnType<typeof transform>;
@@ -79,7 +78,15 @@ function pebble(mesh: StripMesh, at: Anchor, r: number, s: number, rng: SeededRn
 const old = [0x895631, 0x726339, 0xa88b43, 0x957051, 0x695a38, 0x60513d, 0x653d29, 0xb49256];
 const green = [0x778238, 0x728333, 0x61743c, 0x4d612a, 0x777535];
 
-function scatter(mesh: StripMesh, at: Anchor, rng: SeededRng, drain: boolean, growth: number) {
+function scatter(
+  mesh: StripMesh,
+  at: Anchor,
+  rng: SeededRng,
+  drain: boolean,
+  growth: number,
+  i: number,
+  side: number,
+) {
   const n = drain ? 9 : 16;
   for (let j = 0; j < n; j++) {
     const t = rng.next();
@@ -93,7 +100,7 @@ function scatter(mesh: StripMesh, at: Anchor, rng: SeededRng, drain: boolean, gr
       const v = s + rng.range(-0.118, 0.118);
       // Sump slides and grates sit 24 mm above the road. Debris gathers
       // against the outer seam and occasionally catches the lip.
-      const base = drain && u > -0.396 ? 0.024 : 0;
+      const base = drain ? apronHeight(u, i + v / 3, side) : 0;
       if (rng.next() < 0.372) {
         pebble(mesh, at, u, v, rng, base);
         continue;
@@ -198,10 +205,10 @@ export function layVerge(
   for (let i = cutFirst; i < cutLast; i++)
     for (const side of [-1, 1]) {
       const at = transform(track, i, side);
-      const drain = retaining(i + 0.5, side) > 0.13 || inset(i, side);
+      const drain = hasDrain(i, side);
       const growth = Math.sin(i * 0.31 + side * 2.1) + Math.cos(i * 0.87 - 0.91 * side);
       skirt(toe, hill, at, i);
-      scatter(mesh, at, rng, drain, growth);
+      scatter(mesh, at, rng, drain, growth, i, side);
       if (rng.next() < 0.39) twig(mesh, at, rng, drain);
     }
   const edge = { side: T.DoubleSide, vertexColors: true, map: soil };

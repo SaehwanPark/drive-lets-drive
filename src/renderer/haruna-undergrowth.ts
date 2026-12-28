@@ -23,7 +23,7 @@ import type { Hillside } from './haruna-earth';
 import { transform } from './haruna-bank';
 import { groundCover } from './haruna-coppice';
 import { retaining, signClearance } from './haruna-contours';
-import { inset } from './haruna-hardware';
+import { hasDrain, inset } from './haruna-drain';
 import { herb, plants, type Herb } from './haruna-herbs';
 
 type Clump = { matrix: T.Matrix4; tint: T.Color };
@@ -66,7 +66,7 @@ export function undergrowth(
       const at = transform(track, i, side);
       const wall = retaining(i + 0.5, side);
       const coping = inset(i, side);
-      const drain = wall > 0.13 || coping;
+      const drain = hasDrain(i, side);
       const swale = Math.cos(i * 0.183 + side * 1.81) + Math.sin(i * 0.853 + side * 2.3);
       const spent = Math.sin(i * 0.423 + side * 1.21) + 0.71 * Math.sin(i * 0.217);
       // Leave the slotted drain and covers free. A few short clumps take
@@ -76,7 +76,7 @@ export function undergrowth(
         const s = ((j + rng.next()) * 3) / along;
         const growth = swale + Math.cos(i * 2.77 + s * 0.96 + side);
         if (rng.next() > (drain ? 0.232 : 0.847) + growth * 0.163) continue;
-        const gap = drain ? rng.range(-0.475, -0.409) : rng.range(-0.52, 0.314);
+        const gap = drain ? rng.range(-0.698, -0.627) : rng.range(-0.52, 0.314);
         const size = (drain ? 0.22 : 0.76 + 0.147 * growth) * rng.range(0.42, 1.1);
         const base = gap < 0 ? at(gap, 0, s) : at(gap, -0.072, s);
         const cover = canopy && !drain ? groundCover(hill, i + s / 3, gap, base, true) : 1;

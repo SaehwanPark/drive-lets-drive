@@ -10,6 +10,7 @@ import type { grove } from './circuit-grove';
 export function eastSlope(
   height: (x: number, z: number) => number,
   stands: ReturnType<typeof grove>,
+  sculpt?: (x: number, z: number, height: number) => number,
 ) {
   // Trim only after the regular seeded planting. Outside this view the
   // choice of every earlier grove must stay unchanged.
@@ -25,13 +26,16 @@ export function eastSlope(
   const indices: number[] = [],
     coords: number[] = [],
     tints: number[] = [];
+  const original: number[] = [];
   const c = new T.Color();
   for (let j = 0; j < rows; j++) {
     for (let i = 0; i < cols; i++) {
       const x = 738 + i * 4,
         z = -726 + j * 4;
-      const y = height(x, z);
+      const base = height(x, z);
+      const y = sculpt ? sculpt(x, z, base) : base;
       const seam = clamp01(Math.min(i / 4, (cols - 1 - i) / 14, j / 12, (rows - 1 - j) / 12));
+      if (sculpt) original.push(87 + (base - 87) * seam);
       coords.push(x, 87 + (y - 87) * seam, z);
       const shade = 0.35 * Math.sin(x * 0.064 - z * 0.107) + 0.31 * Math.sin(z * 0.042 + x * 0.095);
       c.setHex(shade > 0.22 ? 0x536443 : shade < -0.22 ? 0x425750 : 0x415343);
@@ -47,7 +51,7 @@ export function eastSlope(
   geo.setAttribute('color', new T.Float32BufferAttribute(tints, 3));
   geo.setIndex(indices);
   geo.computeVertexNormals();
-  function ground(x: number, z: number) {
+  function ground(x: number, z: number, prior = false) {
     const px = (x - 738) / 4,
       pz = (z + 726) / 4;
     const i = Math.floor(px),
@@ -55,7 +59,7 @@ export function eastSlope(
     const a = j * cols + i;
     const u = px - i,
       v = pz - j;
-    const h = (k: number) => coords[k * 3 + 1]!;
+    const h = (k: number) => (prior && sculpt ? original[k]! : coords[k * 3 + 1]!);
     return u + v <= 1
       ? h(a) * (1 - u - v) + h(a + 1) * u + h(a + cols) * v
       : h(a + cols + 1) * (u + v - 1) + h(a + 1) * (1 - v) + h(a + cols) * (1 - u);

@@ -1,4 +1,4 @@
-import { clamp01, SeededRng } from '../shared/math';
+import { clamp01, SeededRng, smoothstep } from '../shared/math';
 import { MeshBatch, type Point } from './mesh-batch';
 import type { grove } from './circuit-grove';
 
@@ -23,7 +23,10 @@ export function rim(x: number, z: number) {
   return 165 + near + saddle + high + forest;
 }
 
-export function larch(stands: ReturnType<typeof grove>, height: (x: number, z: number) => number) {
+export function larch(
+  stands: ReturnType<typeof grove>,
+  height: (x: number, z: number, prior?: boolean) => number,
+) {
   const lights = new MeshBatch(),
     houses = new MeshBatch(),
     rng = new SeededRng(992);
@@ -34,7 +37,8 @@ export function larch(stands: ReturnType<typeof grove>, height: (x: number, z: n
       const y = height(px, pz);
       const density =
         0.47 * Math.sin(0.062 * x + 0.051 * z) + 0.38 * Math.cos(z * 0.037 + x * 0.012);
-      if (y < 199 || rng.next() > 0.68 + density) continue;
+      // Consume the old seed sequence outside the replanted ravine.
+      if (height(px, pz, true) < 199 || rng.next() > 0.68 + density) continue;
       const h = rng.range(5, 11.7) + 2 * density;
       const tint = density > 0.62 ? 0x798667 : density < -0.04 ? 0x9a8a5d : 0x61796c;
       const fir = rng.next() > 0.59;
@@ -74,5 +78,8 @@ export function larch(stands: ReturnType<typeof grove>, height: (x: number, z: n
 
 export function buried(x: number, z: number, y: number) {
   const edge = clamp01(Math.min((x - 729) / 31, (1470 - x) / 102, (z + 767) / 68, (-19 - z) / 76));
-  return y + (127 - y) * edge;
+  // The measured valley now dips below the former 127 m return.
+  // Drop only the concealed backing here, away from both road arms.
+  const valley = smoothstep(0, 32, Math.min(x - 782, 1090 - x, z + 733, -294 - z));
+  return y + (127 - 51 * valley - y) * edge;
 }
