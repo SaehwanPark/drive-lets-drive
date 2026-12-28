@@ -25,6 +25,12 @@ const seat = new Set([
   'Baffle',
   'Instrument',
   'Mask',
+  'Palm',
+  'Glove back',
+  'Glove piping',
+  'Seam',
+  'Webbing',
+  'Helmet',
 ]);
 const markings = new Set(['Ivory', 'Needle', 'Dial red', 'Filter blue', 'Filter green']);
 
@@ -62,6 +68,7 @@ export function skycrestFinish(
   const worn = new Set<MeshPhysicalNodeMaterial>();
   const covers: [T.Mesh, T.Mesh][] = [];
   let dome: MeshPhysicalNodeMaterial | undefined;
+  const cluster = body.getObjectByName('DialMount');
   const night = uniform(0);
   const driver = uniform(0);
   const power = uniform(0);
@@ -113,8 +120,12 @@ export function skycrestFinish(
       } else if (markings.has(m.name)) {
         // Daylight reaches the card obliquely beneath the brow. Night
         // backlighting follows the same dimmer as the rest of the cluster.
-        part.emissiveNode = vec3(m.color.r, m.color.g, m.color.b).mul(night.mul(-0.105).add(0.34));
-      } else if (m.userData.sheen || seat.has(m.name)) upholstery(part, night);
+        // From behind the car, the instrument hoods and recessed readouts
+        // suppress the telltales at a shallow angle through the backlight.
+        const dial = night.mul(-0.105).add(0.34);
+        const aperture = driver.mul(0.87).add(0.13);
+        part.emissiveNode = vec3(m.color.r, m.color.g, m.color.b).mul(dial).mul(aperture);
+      } else if (m.userData.sheen || seat.has(m.name)) upholstery(part, night, cluster);
       pieces.set(m, part);
     }
     if (m.name === 'Ruby') {

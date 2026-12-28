@@ -1,0 +1,6 @@
+name,file,bytes,sha256
+take,artifacts/av/78g/game/liftH.json,605770,53db2fdb88ed0264bfd83811977b16b03af5039c3890819ea314924cba0ec89f
+drive,artifacts/av/78g/game/liftH-road.wav,9388844,958db2fa2c1b2cb1006b433943bd1f3e7ac734e6c85cdac8c4fcea883dd4899a
+mix,artifacts/av/78g/game/liftH-output.wav,9388844,e06b7c7f0af65cab3fc5b43e11d411f1cf4308f1e263a158d39e6b639ab41fc3
+inputs,artifacts/av/78f/run/chrome.bin,62784,7950816d5bf5e4001b536d77222548d5336c84e64e29a448c66179df4d539009
+probe,artifacts/av/78h/rev.mts,1206,615346f3dbca115362e99df4a7b7bb6eb370ca2c9c378fd81006d432cb29d56a

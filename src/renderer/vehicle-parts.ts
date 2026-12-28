@@ -3,6 +3,7 @@ import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { nightOptics, type MountainLight } from './haruna-optics';
 import { passengerDoor, type PassengerDoor } from './passenger-door';
 import { rearViews } from './skycrest-mirrors';
+import { skycrestDriver } from './skycrest-driver';
 import { skycrestFinish } from './skycrest-finish';
 import { vehicleFinish } from './coach-materials';
 import { airBrake } from './air-brake';
@@ -141,6 +142,7 @@ export function parts(
   const wheel = cabin?.getObjectByName('Handwheel');
   const loadPointer = expected === 'fr_coupe' ? cabin?.getObjectByName('LoadPointer') : undefined;
   if (cabin && (!parent || !wheel)) throw Error('Missing driver assembly');
+  const drive = skycrest && cabin && wheel ? skycrestDriver(cabin, wheel) : undefined;
   let door: PassengerDoor | undefined;
   let installed: Cockpit | undefined;
   let mirrors: ReturnType<typeof rearViews> | undefined;
@@ -173,6 +175,7 @@ export function parts(
       for (let i = 0; i < vents.length; i++) vents[i]!.rotation.x = -state.track.hybrid.ventRad;
     if (lights !== undefined) lift?.(lights, dt);
     display(inside);
+    drive?.(!!inside, state);
     for (let i = 0; i < 4; i++) {
       const w = wheels[i]!;
       w.spin.rotation.x = w.base.rotation.x;

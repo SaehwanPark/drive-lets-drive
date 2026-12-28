@@ -2043,6 +2043,15 @@
       "lazy": false
     },
     {
+      "path": "assets/source/skycrest/driver.blend",
+      "purpose": "Skycrest GT-32 driving pose with separate arms, leather gloves, helmet and fastened three-point belt",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/tools/av/skycrest/occupant.py",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
       "path": "public/av/cars/skycrest.webp",
       "purpose": "Skycrest GT-32 car selection plate rendered from the assembled coupe",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/tools/av/skycrest/brochure.py",

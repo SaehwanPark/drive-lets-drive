@@ -20,12 +20,16 @@ import {
   mix,
   mx_fractal_noise_float,
   mx_noise_float,
+  mx_noise_vec3,
+  transformNormalToView,
   normalLocal,
   normalView,
   normalWorld,
+  objectPosition,
   output,
   positionGeometry,
   positionViewDirection,
+  positionWorld,
   smoothstep,
   uniform,
   vec3,
@@ -88,7 +92,30 @@ export function dielectric(
     const reflection = windows.rgb.div(peak.mul(ceiling).add(1));
     const laminate = source.name === 'Laminated' ? 0.079 : 0.029;
     const alpha = mix(weight.mul(1 - laminate).add(laminate), weight.mul(0.249), driver);
-    mat.outputNode = vec4(reflection, alpha);
+    if (source.name === 'Rear glass') {
+      // Absorbed light cannot also brighten the reflected blue sky. Leave the
+      // seat and heater beneath a neutral backlight with two interfaces.
+      // Alpha accounts for both extinction and reflection. Only the latter
+      // can contribute radiance from the forest outside the car.
+      const cosine = grazing.oneMinus();
+      // Evaluate the two polarizations at the raked backlight. Even the
+      // centre of the window is oblique in the chase camera.
+      const through = cosine
+        .pow(2)
+        .add(ior * ior - 1)
+        .sqrt();
+      const parallel = cosine.mul(ior * ior);
+      const s = through.sub(cosine).div(through.add(cosine)).pow(2);
+      const p = through.sub(parallel).div(through.add(parallel)).pow(2);
+      const reflectance = s.div(s.add(1)).add(p.div(p.add(1)));
+      const extinction = reflectance.oneMinus().mul(tint * 1.22);
+      const coverage = reflectance.add(extinction);
+      const scene = windows.rgb.div(peak.mul(0.32).add(1));
+      const energy = dot(scene, vec3(0.2126, 0.7152, 0.0722));
+      const neutral = mix(scene, vec3(energy), 0.58);
+      const backlight = neutral.mul(reflectance).div(coverage.max(0.001));
+      mat.outputNode = vec4(mix(backlight, reflection, driver), mix(coverage, alpha, driver));
+    } else mat.outputNode = vec4(reflection, alpha);
   } else if (source.name === 'Amber' || source.name === 'Ruby') {
     // Colour the light returning through the fluted cover. The rear
     // emitter remains visible through it, including the stop signal.
@@ -136,12 +163,44 @@ export function rubyCover(source: MeshStandardMaterial) {
 
 // Small grain belongs to the upholstery. Fade its contrast past the
 // sampling limit. The masks and instrument markings keep sharp edges.
-export function upholstery(mat: MeshPhysicalNodeMaterial, night: Node<'float'>) {
+export function upholstery(
+  mat: MeshPhysicalNodeMaterial,
+  night: Node<'float'>,
+  cluster?: Object3D,
+) {
   const high = smoothstep(-0.43, 0.93, normalWorld.y);
   const open = high.max(normalView.x.abs().mul(0.35).add(0.23));
   const ambient = mix(vec3(0.155, 0.169, 0.185), vec3(0.027, 0.038, 0.062), night);
-  const bounce = materialColor.rgb.sqrt().mul(open).mul(ambient);
+  // A short return from the shaded instruments grazes the steering
+  // column and the fingers. Keep this attached to the cluster as Cabin
+  // moves between the car and the driver's eye. It cannot light the seats.
+  const dark = smoothstep(0.65, 1, night);
+  let light = open.mul(ambient);
+  if (cluster) {
+    const toward = objectPosition(cluster).sub(positionWorld);
+    const distance = toward.length().max(0.001);
+    const reach = smoothstep(0.125, 0.493, distance).oneMinus();
+    const facing = dot(normalWorld, toward.div(distance)).max(0).mul(0.79).add(0.21);
+    const dial = vec3(0.114, 0.136, 0.117).mul(facing).mul(reach);
+    // Diffuse road return through the screen. Upturned leather and
+    // cloth catch more of the sky than the underside of the dashboard.
+    const road = vec3(0.048, 0.045, 0.042).mul(high.mul(0.91).add(0.09));
+    light = light.add(road.add(dial).mul(dark));
+  }
+  const bounce = materialColor.rgb.sqrt().mul(light);
   const base = output.rgb.mul(high.mul(0.24).add(0.55)).add(bounce);
+  // The glove is cut from fine leather. At the eye the larger cells
+  // appropriate to pile would each span several pixels.
+  if (mat.name === 'Glove back' || mat.name === 'Palm') {
+    const pore = mx_noise_vec3(positionGeometry.mul(792));
+    const fold = mx_noise_float(positionGeometry.mul(vec3(71, 217, 86)));
+    const fade = smoothstep(0.71, 1.65, fwidth(positionGeometry).length().mul(792)).oneMinus();
+    const hide = fold.mul(0.124).add(pore.z.mul(fade).mul(0.183)).add(1);
+    mat.normalNode = transformNormalToView(normalLocal.add(pore.mul(fade).mul(0.076)).normalize());
+    mat.roughnessNode = fold.mul(0.098).add(pore.y.mul(fade).mul(0.087)).add(mat.roughness);
+    mat.outputNode = vec4(base.mul(hide), output.a);
+    return;
+  }
   const fabric = mat.sheen > 0;
   const carpet = mat.name === 'Mat' || mat.name === 'Floor pile';
   const grain = positionGeometry.mul(carpet ? 378 : fabric ? 487 : 791);

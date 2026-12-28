@@ -80,6 +80,35 @@ export class HarunaReflection {
     this.road.value.set(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
   }
 
+  // Prepare both the screen and the single-sample half-float views
+  // (road probe and mirrors) before the first input. compileAsync does
+  // not present a frame. Include the inner trim and the far side of the
+  // bend even though they lie outside the initial chase frustum.
+  async prepareNight(scene: T.Scene, camera: T.PerspectiveCamera) {
+    const trim = this.vehicle.root.getObjectByName('InnerTrim');
+    const previous = trim?.visible;
+    const culled: T.Object3D[] = [];
+    const target = this.gpu.getRenderTarget();
+    const face = this.gpu.getActiveCubeFace();
+    const level = this.gpu.getActiveMipmapLevel();
+    try {
+      if (trim) trim.visible = true;
+      scene.traverseVisible((object) => {
+        if (object.frustumCulled) {
+          culled.push(object);
+          object.frustumCulled = false;
+        }
+      });
+      await this.gpu.compileAsync(scene, camera);
+      this.gpu.setRenderTarget(this.map);
+      await this.gpu.compileAsync(scene, camera);
+    } finally {
+      this.gpu.setRenderTarget(target, face, level);
+      for (const object of culled) object.frustumCulled = true;
+      if (trim) trim.visible = !!previous;
+    }
+  }
+
   capture(scene: T.Scene, cabin?: T.Object3D) {
     if (!this.amount) return;
     const root = this.vehicle.root;

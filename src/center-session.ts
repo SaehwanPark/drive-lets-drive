@@ -17,6 +17,7 @@ import type { DriveTrophy } from './drive-trophy';
 
 export interface SessionHooks {
   initialHood?: boolean;
+  preparedIgnition?: HTMLAudioElement | undefined;
   onViewChange?(): void;
   challenge?: DriveTrophy;
   sim: HeadlessSimulation;
@@ -146,7 +147,8 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   renderer.resetVisuals(sim.getSnapshot());
   if (!hooks.blocked()) {
     renderer.beginLaunch(sim.getSnapshot());
-    if (sim.getSnapshot().speedKmh < 0.5) audio.launch(carId(sim.getPreset()));
+    if (sim.getSnapshot().speedKmh < 0.5)
+      audio.launch(carId(sim.getPreset()), hooks.preparedIgnition);
   }
   const count = sim.getConeCount(),
     positions = new Float32Array(count * 3),

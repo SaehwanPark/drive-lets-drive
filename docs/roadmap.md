@@ -10,6 +10,8 @@
 
 **현재 우선** · [독립 감사](av-independent-audit-1167.md) · [신규 절대 제작/검수 계획](av-reference-rebuild.md) · [총괄 #356](https://github.com/SaehwanPark/drive-lets-drive/issues/356). [#357~364 순차 실행](av-reference-rebuild.md#제작-순서-및-재작업-조건): R32와 대표 하루나산 기존 헤어핀 정본 → 신규 파츠별 Blender → 정적 차량/실내 조합 → 환경·주야/카메라와 접지 → 실제 청취 → 실제 게임 통합. 기존 기술적 성과·기록·후보 ZIP 보존. 절대 미감 미달/미확인은 원인으로 되돌린다. 대표 완성까지 전체 차량·장소 확장 금지. 우마무스메는 선택적 참조로도 쓰지 않는다. [드라이빙 참조 범위](av-direction.md#visual)를 따르고 자동 V/S, 자기 PR 홍보를 합격 기준으로 쓰지 않는다.
 
+[78A–H 제작과 검수 장부](av-phase78-ledger.md) · [한 대와 538.053 m의 실제 주야 운전 및 청취 결과](data/av/78h/README.md#대표-구간-판정). 주행 중 빈 운전석과 푸른 뒷유리, 첫 시동 중단, 야간 조작 정지와 감속음은 원인 단계에서 수정했다. 대표 범위만 인수했다. 경쟁작 동급 여부와 사람의 선호·구매 의사는 미확인이다. 이후 양산과 공개 배포는 별도 승인 대상이다.
+
 ## Phase 63~77 · 이름 없이 알아보는 차와 주행 세계 (이력, 절대 미적 목표 실패)
 
 **38개 슬라이스 완료** · [1.114.2 로컬 후보](av-candidate.md) · [독립 비교감사](av-candidate-audit.md) · [감사 후속 결과](av-audit-fixes.md) · [1.115.2 비교감사](av-audit-1152.md) · [1.116.0 타이어 피드백](av-audit-1152.md#result) · [1.116.0 비교감사](av-audit-1160.md) · [1.116.1 후진 제동](av-audit-1160.md#result) · [1.116.1 비교감사](av-audit-1161.md) · [1.116.2 후방 보기와 교통음](av-audit-1161.md#result) · [1.116.2 롤링 출발 감사](av-audit-1162.md) · [1.116.3 롤링 출발 인계](av-audit-1162.md#result) · [1.116.3 병주 무전 감사](av-audit-1163.md) · [1.116.4 병주 방향음](av-audit-1163.md#result) · [1.116.4 재개 감사](av-audit-1164.md) · [1.116.5 자유 주행 제동 유지](av-audit-1164.md#result) · [1.116.5 기능 시험 감사](av-audit-1165.md) · [1.116.6 첫 관문과 과속 감점](av-audit-1165.md#result) · [1.116.6 지정 제동 감사](av-audit-1166.md) · [1.116.7 지정 제동 첫 결과](av-audit-1166.md#result) · [주행 기록실](data/av/76b/index.html) · [1.84.1 감사](vehicle-av-audit.md) · [공통 Pass Gate](av-direction.md#criteria) · [차량과 Blender](av-production.md) · [38개 세부 계획](av-slices.md) · [판정 장부](av-results.md)

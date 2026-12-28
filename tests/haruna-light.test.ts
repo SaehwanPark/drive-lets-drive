@@ -1,8 +1,18 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { MeshStandardMaterial, OneFactor, ZeroFactor } from 'three';
+import {
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  OneFactor,
+  PlaneGeometry,
+  Scene,
+  SpotLight,
+  ZeroFactor,
+} from 'three';
 import { float, vec4 } from 'three/tsl';
-import { dippedPattern } from '../src/renderer/haruna-projectors';
+import { dippedPattern, projectors } from '../src/renderer/haruna-projectors';
 import { bendExposure } from '../src/renderer/haruna-reflection';
 import { dielectric } from '../src/renderer/skycrest-surfaces';
 import { parseTrack, reverseRoute } from '../src/shared/circuit/track';
@@ -50,4 +60,36 @@ it('dips on the right and preserves the rear lens framebuffer coverage', () => {
     lens.dispose();
   }
   source.dispose();
+});
+
+it('fades the same dipped projectors through the night cut without lighting the rest of the pass', () => {
+  const scene = new Scene();
+  const blobShadow = new Mesh(new PlaneGeometry(), new MeshBasicMaterial());
+  const headlights = projectors(scene, {
+    root: new Group(),
+    bodyTiltGroup: new Group(),
+    blobShadow,
+  });
+  const active = () =>
+    scene.children.filter((o): o is SpotLight => o instanceof SpotLight && o.visible);
+  headlights.update(0, 1);
+  const pair = active();
+  expect(pair).toHaveLength(2);
+  for (const amount of [0, 0.125, 1, 0.25, 0]) {
+    headlights.update(amount, 1);
+    const visible = active();
+    expect(visible).toHaveLength(2);
+    for (const [i, lamp] of visible.entries()) {
+      expect(lamp).toBe(pair[i]);
+      expect(lamp.intensity).toBe(267 * amount);
+      expect(lamp.shadow.autoUpdate).toBe(amount > 0);
+      expect(lamp.target.position.z).toBeLessThan(lamp.position.z);
+    }
+  }
+  headlights.update(1, 0);
+  expect(active()).toHaveLength(0);
+  headlights.dispose();
+  expect(scene.children).toHaveLength(0);
+  blobShadow.geometry.dispose();
+  blobShadow.material.dispose();
 });

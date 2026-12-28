@@ -10,6 +10,7 @@ import { mountainDash } from './hud/MountainDash';
 import { render } from 'preact';
 import { mountainSimulation } from './mountain-simulation';
 import { RendererController } from './renderer';
+import { prepareIgnition } from './audio/ignition';
 import { runCenter } from './center-session';
 import type { Track } from './shared/circuit/track';
 import { mountainRun } from './mountain-run';
@@ -29,6 +30,7 @@ export async function driveMountain(
   journey?: { trip: TimedTrip; change(restart: boolean): void },
 ) {
   const trip = journey?.trip;
+  const preparedIgnition = setup.car === 'r32' ? prepareIgnition(setup.car, settings) : undefined;
   const stop: RawInputFrame = {
     throttle: 0,
     brake: 1,
@@ -53,6 +55,13 @@ export async function driveMountain(
     throw e;
   }
   renderer.circuitTime = setup.time;
+  if (setup.car === 'r32' && setup.time === 'late_night') {
+    renderer.setGraphics(settings.graphics);
+    // Keep shader preparation out of the running clock and ignition.
+    await renderer.prepareNightBend(sim.getSnapshot()).catch((error) => {
+      console.warn('Unable to prepare night reflections', error);
+    });
+  }
   renderer.markPractice(run.section);
   if (run.replay) renderer.followGhost(run.replay);
   const guide = (renderer.guide = new CornerGuide(
@@ -292,6 +301,7 @@ export async function driveMountain(
     {
       sim,
       renderer,
+      preparedIgnition,
       challenge,
       draw,
       blocked: () => (trip ? trip.stage === 'complete' : run.done),

@@ -6,7 +6,7 @@ import type { VehicleParts } from './vehicle-parts';
 import { OpponentWheels } from './opponent-wheels';
 import { projectors } from './haruna-projectors';
 import { HarunaReflection } from './haruna-reflection';
-import { hasCut } from '../shared/haruna-section';
+import { cutMirror, hasCut } from '../shared/haruna-section';
 import { OpponentShadows } from './opponent-shadows';
 import { type CircuitOpponent, createOpponent, type RivalView } from './circuit-opponent';
 import { SunShadow } from './sun-shadow';
@@ -306,6 +306,25 @@ export class RendererController {
       }
     }
     return controller;
+  }
+
+  async prepareNightBend(snapshot: Readonly<VehicleSnapshot>) {
+    const { road, reflection, pair } = this;
+    const car = this.media.current;
+    if (!road || !reflection || !pair || car?.id !== 'r32' || this.circuitTime !== 'late_night')
+      return;
+    const { points, direction } = road.track;
+    const bend = points[direction === 'reverse' ? points.length - 1 - cutMirror : cutMirror]!;
+    const { scene, batches } = this.built;
+    pair.update(0, 1);
+    try {
+      car.animate(undefined, true, 0, snapshot);
+      batches?.update(bend.x, bend.z);
+      await reflection.prepareNight(scene, this.cameraRig.camera);
+    } finally {
+      batches?.update(snapshot.position.x, snapshot.position.z);
+      car.animate();
+    }
   }
 
   private gates?: ReturnType<typeof practiceGates>;

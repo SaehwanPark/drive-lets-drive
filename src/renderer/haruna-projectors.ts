@@ -46,7 +46,7 @@ function distribution() {
 // The shorter throw picks up nose motion under braking through the mount.
 export function projectors(
   scene: T.Scene,
-  car: BuiltVehicleMeshes,
+  car: Pick<BuiltVehicleMeshes, 'root' | 'bodyTiltGroup' | 'blobShadow'>,
   illuminate?: (point: T.Vector3, axis: T.Quaternion, power: number) => void,
 ) {
   const map = distribution();
@@ -76,7 +76,12 @@ export function projectors(
       illuminate?.(centre, aim, power);
       for (const { lamp, side } of pair) {
         lamp.intensity = 267 * power;
-        lamp.visible = lamp.intensity > 0;
+        // Changing the visible light list at the cut forces the whole road
+        // to acquire new shaders while the driver is already braking.
+        // Keep the same pair in a night scene. Both beams and their shadow
+        // updates stay off beyond the taper, where the pass lamp takes over.
+        lamp.visible = night > 0;
+        lamp.shadow.autoUpdate = power > 0;
         if (!lamp.visible) continue;
         lamp.position
           .set(side * projectX, projectY, projectZ)

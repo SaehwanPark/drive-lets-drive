@@ -1,0 +1,16 @@
+run,moment,car_selected,license,station,tick,kmh,gear,grounded,revision,fault,clean,paused,view,heading,storage_keys
+day,entry,r32,issued,,,,,,,,,,,하루나산,drive-lets-drive:mountain-selection:v1/drive-lets-drive:progression:v1/drive-lets-drive:settings:v1
+day,start,r32,issued,10,0,0,1,0,0,,,False,chase,,drive-lets-drive:mountain-selection:v1/drive-lets-drive:progression:v1/drive-lets-drive:settings:v1
+day,exit,r32,issued,2079,34157,84.621587,2,4,0,,,True,chase,일시정지,drive-lets-drive:mountain-selection:v1/drive-lets-drive:progression:v1/drive-lets-drive:settings:v1
+day,reset,r32,issued,2072,34157,0,1,0,1,recovery,recovery,False,chase,,drive-lets-drive:mountain-selection:v1/drive-lets-drive:progression:v1/drive-lets-drive:settings:v1
+day,again,r32,issued,2072,34261,15.113967,1,4,1,recovery,recovery,True,chase,일시정지,drive-lets-drive:mountain-selection:v1/drive-lets-drive:progression:v1/drive-lets-drive:settings:v1
+day,returned,r32,issued,,,,,,,,,,,하루나산,drive-lets-drive:mountain-selection:v1/drive-lets-drive:progression:v1/drive-lets-drive:settings:v1
+day,title,r32,issued,,,,,,,,,,,,drive-lets-drive:mountain-selection:v1/drive-lets-drive:progression:v1/drive-lets-drive:settings:v1
+night,entry,r32,issued,,,,,,,,,,,하루나산,drive-lets-drive:mountain-selection:v1/drive-lets-drive:progression:v1/drive-lets-drive:settings:v1
+night,start,r32,issued,10,0,0,1,0,0,,,False,chase,,drive-lets-drive:mountain-selection:v1/drive-lets-drive:progression:v1/drive-lets-drive:settings:v1
+night,exit,r32,issued,2079,34155,84.589084,2,4,0,,,True,chase,일시정지,drive-lets-drive:camera:v1/drive-lets-drive:mountain-selection:v1/drive-lets-drive:progression:v1/drive-lets-drive:settings:v1
+night,returned,r32,issued,,,,,,,,,,,하루나산,drive-lets-drive:camera:v1/drive-lets-drive:mountain-selection:v1/drive-lets-drive:progression:v1/drive-lets-drive:settings:v1
+nightfix1,entry,r32,issued,,,,,,,,,,,하루나산,drive-lets-drive:mountain-selection:v1/drive-lets-drive:progression:v1/drive-lets-drive:settings:v1
+nightfix1,start,r32,issued,1836,0,0,1,0,0,,,False,chase,,drive-lets-drive:mountain-selection:v1/drive-lets-drive:progression:v1/drive-lets-drive:settings:v1
+nightfix1,exit,r32,issued,2079,4584,84.539315,2,4,0,,,True,chase,일시정지,drive-lets-drive:camera:v1/drive-lets-drive:mountain-selection:v1/drive-lets-drive:progression:v1/drive-lets-drive:settings:v1
+nightfix1,returned,r32,issued,,,,,,,,,,,하루나산,drive-lets-drive:camera:v1/drive-lets-drive:mountain-selection:v1/drive-lets-drive:progression:v1/drive-lets-drive:settings:v1

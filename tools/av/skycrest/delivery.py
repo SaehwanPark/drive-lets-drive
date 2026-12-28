@@ -19,6 +19,7 @@ from mathutils import Matrix
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mounts
+import occupant
 from occlusion import Visibility
 
 # Blender (X,Y,Z) -> vehicle (X,Z,-Y).
@@ -236,7 +237,9 @@ class Document:
   def write(self, target):
     self.node(bpy.data.objects["Coupe"])
     self.json["buffers"] = [{"byteLength": len(self.binary)}]
-    doc = json.dumps(self.json, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode()
+    doc = json.dumps(
+      self.json, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+    ).encode()
     doc += b" " * (-len(doc) % 4)
     target.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(dir=target.parent, delete=False) as out:
@@ -257,7 +260,11 @@ def main():
   bpy.ops.wm.open_mainfile(filepath=str(mounts.SOURCE), load_ui=False, use_scripts=False)
   bpy.context.view_layer.update()
   mounts.validate()
-  Document().write(args.out.resolve())
+  # Compute visibility with the seat empty so the driver never leaves a
+  # shadow in the showroom. The suit itself receives light from this cabin.
+  document = Document()
+  occupant.mount()
+  document.write(args.out.resolve())
 
 
 if __name__ == "__main__":
