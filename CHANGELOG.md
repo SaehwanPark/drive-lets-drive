@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.116.9] - 2026-12-28
+
+- Built the Skycrest GT-32 exterior in Blender with dished wheels, separate brakes, loaded tyres, refracting lamp covers, curved glazing and gunmetal paint. Refined the shoulder, sill and bumper surfaces under neutral light. The playable model is unchanged.
+
 ## [1.116.8] - 2026-12-28
 
 - Added a new Skycrest GT-32 Blender source with separate body panels, rolled wheel arches and recessed intakes. The playable car still uses its existing model.
