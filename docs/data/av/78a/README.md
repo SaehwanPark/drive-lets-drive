@@ -1,6 +1,6 @@
 # 78A · 1989년형 한 대와 하루나 33번 현도 한 굽이
 
-[제작 순서](../../../av-reference-rebuild.md) · [현재 장부](../../../av-phase78-ledger.md) · [#357](https://github.com/SaehwanPark/drive-lets-drive/issues/357) · [원본 식별표](sources.csv)
+[제작 순서](../../../av-reference-rebuild.md) · [현재 장부](../../../av-phase78-ledger.md) · [#357](https://github.com/SaehwanPark/drive-lets-drive/issues/357) · [원본 식별표](sources.csv) · [각도·형상·FH6 대응 장면](observations.md)
 
 출발점은 `f8ff1978fa9e989f9dd166aef34a54c467e01298`이다. 새로 만드는 범위는 `r32` Skycrest GT-32와 `haruna` v1의 한 헤어핀이다. 게임에 실차 이름이나 표식을 추가하지 않는다.
 
@@ -47,6 +47,7 @@
 
 위·경도는 36.49 − z/110968, 138.9 + x/89603의 지역 근사다. 표고는 y + 690, 방위와 경사는 양옆 단면 중앙차분이다. [노면](../../../../src/shared/circuit/ribbon.ts)의 중심선·경사·폭 ±3.0 m, 바깥 띠 ±3.4 / ±3.85 / ±4.0 m, 뱅크 0, 턱 없음, 벽 높이 1.18 m를 유지한다. 외관 변경으로 충돌·진행·노면 판정과 리플레이를 바꾸지 않는다.
 
+- [국토지리원 DEM5A](https://maps.gsi.go.jp/development/ichiran.html#dem) D15 원자료를 기존 좌표식으로 투영하고 네 표본 사이를 이중선형 보간했다. 내리막 왼쪽·오른쪽으로 각각 16 m 지점의 지형은 1964에서 노면 대비 −4.3 / +7.7 m, 1981에서 −1.2 / −4.7 m, 2021에서 +3.8 / −5.5 m다. 접근 시 오른쪽 절개가 낮아지고 거울 부근에서 양쪽 모두 내려갔다가 탈출 시 좌측 사면으로 바뀐다. 5 m급 표본은 배수로·작은 턱을 분해하지 못하므로 도로를 재생성하지 않는다.
 - [국토지리원 항공사진](https://maps.gsi.go.jp/#18/36.493502/138.908034/&base=seamlessphoto&ls=seamlessphoto&disp=1) G18·G17에서 두 도로 사이 쐐기까지 나무가 차 있고 동단 포장면에 그늘이 걸린다. 나무 사이로 아랫길이 부분적으로 보이는 밀도를 목표로 한다. 촬영일·정확한 수종·현재 시설물은 이 합성 항공사진만으로 특정할 수 없다.
 - [현도 33호 실주행 사진](https://sacpon118.blog.fc2.com/blog-entry-1331.html) S24·27·29의 낙엽기 빛, 주황 실선과 흰 가장자리, 빗금 표지·반사경·절개지 그물·전주·백색 가드레일과 [녹음기 주행](https://mnya.tw/yo/word/3739.html) M12·14의 닳은 선과 노견으로 끊기는 풀, 차도 위로 기운 가지를 참고한다. 같은 노선의 재료 관찰이다. 해당 표지와 거울을 1981의 현장 측량으로 간주하지 않는다.
 - 도로 데이터는 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. [파생 DB와 표고 출처](../../../haruna.md)를 유지한다. 出典：国土地理院「地理院タイル（標高タイル（基盤地図情報数値標高モデル））」を加工して作成. 항공사진은 [地理院タイル](https://maps.gsi.go.jp/help/use.html) 열람에 한정한다.
