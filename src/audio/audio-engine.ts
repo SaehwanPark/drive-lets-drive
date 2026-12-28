@@ -272,8 +272,8 @@ export class ProceduralAudioEngine {
   }
   private mixer?: Mixer;
   private readonly ignition = new Ignition();
-  launch(id: CarId) {
-    if (this.live && this.mix.drive) this.ignition.play(id, this.mix);
+  launch(id: CarId, prepared?: HTMLAudioElement) {
+    if (this.live && this.mix.drive) this.ignition.play(id, this.mix, undefined, prepared);
   }
   skipLaunch() {
     this.ignition.stop();
