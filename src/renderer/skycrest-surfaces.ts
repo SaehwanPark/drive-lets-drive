@@ -1,5 +1,12 @@
 import { MeshPhysicalNodeMaterial, type MeshStandardNodeMaterial, type Node } from 'three/webgpu';
-import { FrontSide, type MeshStandardMaterial, type Object3D } from 'three';
+import {
+  CustomBlending,
+  SrcAlphaFactor,
+  SrcColorFactor,
+  FrontSide,
+  type MeshStandardMaterial,
+  type Object3D,
+} from 'three';
 import {
   dot,
   floor,
@@ -74,12 +81,21 @@ export function dielectric(
     const reflection = windows.rgb.div(peak.mul(2.94).add(1));
     const alpha = weight.mul(driver.mul(-0.74).add(1));
     mat.outputNode = vec4(reflection, alpha);
+  } else if (source.name === 'Amber' || source.name === 'Ruby') {
+    // Colour the light returning through the fluted cover. The rear
+    // emitter remains visible through it, including the stop signal.
+    const orange = source.name === 'Amber';
+    mat.blending = CustomBlending;
+    mat.blendSrc = SrcAlphaFactor;
+    mat.blendDst = SrcColorFactor;
+    mat.metalness = 0.73;
+    const dye = orange ? vec3(0.847, 0.221, 0.016) : vec3(0.77, 0.014, 0.008);
+    const glint = output.rgb.div(output.rgb.add(1)).mul(0.29);
+    mat.outputNode = vec4(dye.add(glint), weight.mul(0.166));
   } else {
-    const colored = source.name === 'Amber' || source.name === 'Ruby';
-    mat.color.multiplyScalar(colored ? 0.31 : 0.19);
-    mat.metalness = colored ? 0.16 : 0.55;
-    const filter = colored ? materialColor.rgb.mul(0.32) : vec3(0);
-    mat.outputNode = vec4(output.rgb.add(filter), weight);
+    mat.color.multiplyScalar(0.19);
+    mat.metalness = 0.55;
+    mat.outputNode = vec4(output.rgb, weight);
   }
   return mat;
 }

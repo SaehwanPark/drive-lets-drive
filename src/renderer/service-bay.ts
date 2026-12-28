@@ -30,16 +30,16 @@ export function serviceBay(scene: T.Scene, renderer: ActiveRenderer, owned: Disp
       z = 11.95 * side;
     walls.box(0xb4afa6, [20.2, 5.92, 0.3], [0, 2.96, z]);
     walls.box(0xaaa79c, [0.2, 5.92, 24], [x, 2.96, 0]);
-    enamel.box(0x3f5552, [0.035, 1.05, 23.6], [9.78 * side, 0.585, 0]);
-    enamel.box(0x3f5552, [19.6, 1.05, 0.035], [0, 0.585, 11.77 * side]);
+    enamel.box(0x5c6765, [0.035, 1.05, 23.6], [9.78 * side, 0.585, 0]);
+    enamel.box(0x5c6765, [19.6, 1.05, 0.035], [0, 0.585, 11.77 * side]);
     for (const h of [0.087, 1.164]) {
       enamel.box(
-        h < 1 ? graphite : 0xb7956a,
+        h < 1 ? graphite : 0xa99173,
         [19.6, h < 1 ? 0.17 : 0.044, 0.06],
         [0, h, 11.75 * side],
       );
       enamel.box(
-        h < 1 ? graphite : 0xb7956a,
+        h < 1 ? graphite : 0xa99173,
         [0.06, h < 1 ? 0.17 : 0.044, 23.53],
         [9.76 * side, h, 0],
       );
@@ -121,8 +121,8 @@ export function serviceBay(scene: T.Scene, renderer: ActiveRenderer, owned: Disp
     new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.398, metalness: 0.487 }),
   );
   for (const [lights, power] of [
-    [lamps, 5.72],
-    [panes, 2.59],
+    [lamps, 4.36],
+    [panes, 2.18],
   ] as const) {
     add(
       lights.build(),
@@ -130,18 +130,18 @@ export function serviceBay(scene: T.Scene, renderer: ActiveRenderer, owned: Disp
     );
   }
   add(new T.PlaneGeometry(22, 25).rotateX(-Math.PI / 2), concrete(nodes));
-  const top = new T.HemisphereLight(0xeaf6ff, 0xd0c9be, 1.36);
-  const key = new T.DirectionalLight(0xfff8f1, 1.87);
+  const top = new T.HemisphereLight(0xeaf6ff, 0xd0c9be, 0.84);
+  const key = new T.DirectionalLight(0xfff8f1, 1.19);
   key.position.set(-3.1, 6.9, -3.6);
-  const reflected = new T.DirectionalLight(0xecf3ff, 1.03);
+  const reflected = new T.DirectionalLight(0xecf3ff, 0.258);
   reflected.position.set(1.5, 0.27, 0.28);
-  const fill = new T.DirectionalLight(0xf3f6ff, 1.19);
+  const fill = new T.DirectionalLight(0xf3f6ff, 0.307);
   fill.position.set(-1, 0.25, 0.41);
   scene.add(top, key, key.target, reflected, fill);
   const room = renderer.captureRoom?.(scene, new T.Vector3(0, 0.98, 0));
   if (room) {
     scene.environment = room.texture;
-    scene.environmentIntensity = 0.89;
+    scene.environmentIntensity = 1.28;
     owned.push(room);
   }
   key.castShadow = true;

@@ -19,6 +19,7 @@ from mathutils import Matrix
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mounts
+from occlusion import Visibility
 
 # Blender (X,Y,Z) -> vehicle (X,Z,-Y).
 AXIS = np.array([[1.0, 0, 0], [0, 0, 1], [0, -1, 0]])
@@ -126,6 +127,7 @@ def transform(matrix):
 
 class Document:
   def __init__(self):
+    self.visibility = Visibility(ALPHA)
     self.binary = bytearray()
     self.material_ids = {}
     self.masters = {}
@@ -176,11 +178,15 @@ class Document:
     mat = parts[0].active_material
     if mat not in self.material_ids:
       self.material_ids[mat] = self.push("materials", surface(mat))
+    print("Shading", label, flush=True)
     offset = 0
     attributes = defaultdict(list)
     triangles = []
     for ob in parts:
       data, index = extract(ob, Matrix.Identity(4) if spinning else ob.matrix_local)
+      frame = np.asarray(ob.matrix_world if spinning else ob.parent.matrix_world).copy()
+      frame[:3, :3] = frame[:3, :3] @ AXIS.T
+      self.visibility.apply(ob, data, index, frame)
       for channel, array in data.items():
         attributes[channel].append(array)
       triangles.append(index + offset)

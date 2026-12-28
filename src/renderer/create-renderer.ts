@@ -6,6 +6,7 @@ import { WebGPURenderer, PMREMGenerator } from 'three/webgpu';
 export interface ActiveRenderer {
   readonly domElement: HTMLCanvasElement;
   readonly backendName: string;
+  readonly gpu?: WebGPURenderer;
   render(scene: THREE.Scene, camera: THREE.PerspectiveCamera): void;
   setSize(width: number, height: number, viewHeight?: number): void;
   setPixelRatio(ratio: number): void;
@@ -95,6 +96,7 @@ export async function createActiveRenderer(container: HTMLElement): Promise<Acti
 
     return {
       domElement: gpuRenderer.domElement,
+      gpu: gpuRenderer,
       detectTextures(loader) {
         loader.detectSupport(gpuRenderer);
       },

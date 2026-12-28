@@ -5,6 +5,7 @@ import type { Disposable } from './mesh-batch';
 import { createActiveRenderer } from './create-renderer';
 import { buildVehicleMeshes } from './vehicle-rig';
 import { prepareVehicle } from './vehicle-parts';
+import { bayLens } from './bay-lens';
 import { serviceBay } from './service-bay';
 
 export async function openSkycrestRoom(container: HTMLElement, abort: AbortSignal) {
@@ -44,7 +45,9 @@ export async function openSkycrestRoom(container: HTMLElement, abort: AbortSigna
     let azimuth = T.MathUtils.degToRad(42.849),
       elevation = 0.079,
       width = 5.16;
-    const distance = 8.27;
+    const distance = 8.74;
+    const still = renderer.gpu && bayLens(renderer.gpu, scene, lens, distance - 0.65);
+    if (still) owned.push(still);
     function view() {
       const plane = Math.cos(elevation) * distance;
       const aim = 0.618;
@@ -59,6 +62,7 @@ export async function openSkycrestRoom(container: HTMLElement, abort: AbortSigna
       );
       lens.updateProjectionMatrix();
       renderer.render(scene, lens);
+      still?.settle();
     }
     function resize() {
       const w = Math.max(1, container.clientWidth),

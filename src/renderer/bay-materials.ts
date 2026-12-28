@@ -19,7 +19,7 @@ import {
 // epoxy has a wider specular lobe on either side of each saw cut.
 export function concrete(nodes: boolean) {
   if (!nodes) return new T.MeshStandardMaterial({ color: 0x777671, roughness: 0.57 });
-  const mat = new MeshStandardNodeMaterial({ color: 0x716f69 });
+  const mat = new MeshStandardNodeMaterial({ color: 0x5b5956 });
   const p = positionWorld.xz;
   const broad = mx_fractal_noise_float(positionWorld.mul(0.721), 5, 2.217, 0.517);
   const grit = mx_noise_float(p.mul(206));
@@ -33,14 +33,14 @@ export function concrete(nodes: boolean) {
     .oneMinus()
     .mul(float(0.003).div(screen.add(0.001)).min(1));
   const wear = smoothstep(0.002, 0.058, edge).oneMinus();
-  const texture = broad.mul(0.145).add(grit.mul(0.131)).add(fine.mul(0.074));
-  mat.roughnessNode = texture.mul(0.81).add(0.44).add(wear.mul(0.12)).clamp(0.29, 0.78);
+  const texture = broad.mul(0.254).add(grit.mul(0.153)).add(fine.mul(0.103));
+  mat.roughnessNode = texture.mul(0.72).add(0.386).add(wear.mul(0.12)).clamp(0.29, 0.78);
 
   // Indirect light lost to the shell and each tyre. Use their true ground
   // footprint in the stationary bay. Direct light is shadow mapped.
   const local = p.abs();
   const under = local.sub(vec2(0.619, 1.98)).max(0).length();
-  const cavity = smoothstep(0, 0.533, under).mul(0.89).add(0.11);
+  const cavity = smoothstep(0, 0.533, under).mul(0.851).add(0.149);
   const delta = local.sub(vec2(0.74, 1.3075)).abs();
   const patch = delta.sub(vec2(0.077, 0.05)).max(0).length();
   const contact = smoothstep(0.002, 0.087, patch).mul(0.99).add(0.01);
@@ -70,7 +70,7 @@ export function formwork(nodes: boolean) {
   const variation = mx_fractal_noise_float(positionWorld.mul(1.2), 5, 2.31, 0.513);
   const pores = mx_noise_float(p.mul(vec2(172, 130)));
   const stains = mx_noise_float(p.mul(vec2(7, 0.44)));
-  const shade = smoothstep(0, 1.9, positionWorld.y).mul(0.37).add(0.63);
+  const shade = smoothstep(0, 3.15, positionWorld.y).mul(0.49).add(0.51);
   const finish = variation.mul(0.22).add(pores.mul(0.21)).add(stains.mul(0.18)).add(1);
   mat.outputNode = vec4(
     output.rgb.mul(finish.sub(seam.mul(0.23)).sub(tie.mul(0.53)).mul(shade)),

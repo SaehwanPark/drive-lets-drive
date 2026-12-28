@@ -55,7 +55,10 @@
 .gt-gallery header {
   top: 0;
   align-items: start;
-  background: linear-gradient(#070d13dd, transparent);
+  background:
+    radial-gradient(ellipse 480px 165px at 140px 0, #070d13e3, transparent),
+    linear-gradient(#070d138c, transparent);
+  text-shadow: 0 1px 5px #081018bb;
 }
 .gt-gallery footer {
   bottom: 0;
