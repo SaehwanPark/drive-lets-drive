@@ -1,3 +1,4 @@
+import { RB26Flow } from './rb26-flow';
 import { TwinPipe } from './rb26-pipe';
 import { Resonance } from './combustion';
 
@@ -8,6 +9,7 @@ const order = [1, 5, 3, 6, 2, 4] as const;
 const filling = [1.04, 0.99, 0.96, 1.02, 1.025, 0.968] as const;
 
 export class RB26 {
+  private readonly flow;
   private readonly pipe;
   private readonly caseMode;
   private readonly lid;
@@ -49,6 +51,7 @@ export class RB26 {
 
   constructor(rate: number) {
     this.dt = 1 / rate;
+    this.flow = new RB26Flow(rate);
     this.pipe = new TwinPipe(rate);
     this.caseMode = new Resonance(rate, 137, 0.0049);
     this.lid = new Resonance(rate, 327, 0.0033);
@@ -122,7 +125,17 @@ export class RB26 {
     const bark = (this.front + this.rear) * (0.3 * rasp + puff);
     const chargeNoise = (body + 0.63 * growl) * (0.45 + 0.62 * flow + 0.9 * this.inertia);
     const thud = this.caseMode.ring(strike ? this.spark * power : 0);
-    this.exhaust = 0.326 * Math.tanh(1.26 * pipe + 0.23 * thud + wash + chargeNoise + 0.63 * bark);
+    const running = this.flow.sample(
+      this.speed,
+      this.gas,
+      this.inertia,
+      this.front + this.rear,
+      this.breath,
+      pipe,
+    );
+    const tail =
+      (1 - running * 0.23) * (1.26 * pipe + 0.23 * thud + wash + chargeNoise + 0.63 * bark);
+    this.exhaust = 0.326 * Math.tanh(tail + this.flow.exhaust * 0.93);
 
     const grain = this.coarse - this.rumble;
     const opening = this.hiss - this.coarse;
@@ -150,7 +163,7 @@ export class RB26 {
       rush * (0.051 + release) +
       mass +
       spool * (this.inertia + this.bypass);
-    this.iron += dt * 16300 * (block - this.iron);
+    this.iron += dt * 16300 * ((1 - running * 0.19) * block + this.flow.intake * 0.85 - this.iron);
     this.bottom += dt * 254 * (this.iron - this.bottom);
     this.engine = 0.331 * Math.tanh(1.38 * (this.iron - this.bottom));
   }

@@ -35,11 +35,19 @@ class Observe extends AudioWorkletProcessor {
 registerProcessor('view-of-pass',Observe)`;
 type Run = Awaited<ReturnType<typeof drive>>;
 
-export async function listen(game: Run, view: DriveView = 'chase', end = 2616, retry = false) {
+// The two recorded changes in 78H enter the cabin on approach and
+// return outside as the wheel unwinds. Keep 78G's fixed views available.
+export async function listen(
+  game: Run,
+  view: DriveView | 'passage' = 'chase',
+  end = 2616,
+  retry = false,
+) {
   const { renderer, trip, controls, key } = game;
   const { sim, state, step, spec, clock } = trip;
   if (state.tick || !end || end * 3 > controls.length || !spec.mountain) throw Error('Check take');
-  await renderer.view.select(view);
+  if (view === 'passage') await renderer.view.select('cockpit');
+  await renderer.view.select(view === 'passage' ? 'hood' : view);
   renderer.resetVisuals(state);
   const empty = new Float32Array();
   renderer.renderFrame(state, 1, 1 / 60, 1000 / 60, 1, empty, empty, 0);
@@ -153,6 +161,14 @@ export async function listen(game: Run, view: DriveView = 'chase', end = 2616, r
         if (gap) throw Error(gap);
         await until(idle + state.tick / 120);
         const frame = step();
+        if (view === 'passage') {
+          const station = clock.loc.index;
+          const next = station < 1936 ? 'hood' : station < 1995 ? 'cockpit' : 'chase';
+          if (renderer.view.mode !== next) {
+            await renderer.view.select(next);
+            events.push(['view', state.tick, time(), station, next]);
+          }
+        }
         update();
         check();
         marks.push([
