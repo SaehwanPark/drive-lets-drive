@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.130.2] - 2026-12-28
+
+- The near chase camera follows slopes more gently. It keeps the road in view as you accelerate away from the Haruna start and turn into the first corner.
+
 ## [1.130.1] - 2026-12-28
 
 - Changing chase pitch or zoom on a hill now keeps the camera’s current lift. The angle you preview stays relative to the moving chase view when you resume.

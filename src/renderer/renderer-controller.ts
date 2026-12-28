@@ -463,7 +463,7 @@ export class RendererController {
     }
     const at = this.road?.track.points[this.road.index];
     const bend = at && snapshot.mountain?.id === 'r32' ? (this.reflection?.exposure(at.s) ?? 0) : 0;
-    this.cameraRig.resetToSnapshot(snapshot, bend && at ? at.grade : 0, bend);
+    this.cameraRig.resetToSnapshot(snapshot, at?.grade ?? 0, bend);
   }
 
   setGraphics(preset: GraphicsPreset): void {

@@ -34,12 +34,17 @@ it('frames moving cars immediately on restart, including a grade, and reverts to
     };
     step(60, 0);
     const arm = rig.camera.position.z - pos.z;
+    const levelHeight = rig.camera.position.y - pos.y;
     expect(arm).toBeGreaterThan(4.5);
     expect(arm).toBeLessThan(5);
     for (const hz of [20, 60, 120]) {
       for (let i = 0; i < hz; i++) step(hz, 0.1);
       expect(rig.camera.position.z - pos.z).toBeCloseTo(arm, 7);
-      expect(rig.camera.position.y - pos.y).toBeGreaterThan(2);
+      // The uphill road behind the car is lower. Follow it while keeping
+      // enough clearance to see the car, without a second climb over it.
+      const height = rig.camera.position.y - pos.y;
+      expect(height).toBeGreaterThan(0.85);
+      expect(height).toBeLessThan(levelHeight - 0.3);
     }
     rig.setVehicle(mountainPreset('idr'));
     step(60, 0.1);
@@ -146,12 +151,21 @@ it('keeps the preview offset on the live chase through a climb and crest', async
       return pitch(edited) - pitch(base);
     };
 
+    // Check the displayed angle itself. Matching a moving reference alone
+    // missed the dive from the opening straight into the first turn.
+    for (let i = 0; i < 90; i++) step(0.014, 30);
+    const approach = pitch(base);
+    for (let i = 0; i < 120; i++) step(0.075, 40);
+    const uphill = pitch(base);
+    expect(uphill).toBeLessThan(approach - 1);
+    expect(uphill).toBeGreaterThan(approach - 3);
     for (let i = 0; i < 90; i++) step(0.04, 30);
     edited.setChase({ chasePitch: -3 });
     expect(step(0.04, 30, 0)).toBeCloseTo(-3, 6);
     for (let i = 0; i < 180; i++) {
       const grade = i < 60 ? 0.04 : -0.02;
       expect(step(grade, 30 + i / 20)).toBeCloseTo(-3, 6);
+      expect(Math.abs(pitch(base) - uphill)).toBeLessThan(4);
     }
     edited.setChase({ chasePitch: -3, chaseZoom: 90 });
     expect(step(-0.02, 39, 0)).toBeCloseTo(-3, 6);
