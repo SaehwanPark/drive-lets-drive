@@ -29,7 +29,7 @@ export function installPass(
   resources: Disposable[],
 ) {
   // Retain the background outside the bend and its deterministic plantings.
-  const east = eastSlope((x, z) => ravineHeight(x, z, rim(x, z)), stands);
+  const east = eastSlope(rim, stands, ravineHeight);
   meadow(field, stands);
   const terrace = larch(stands, east.ground);
   plantRavine(stands, east.ground);

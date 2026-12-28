@@ -43,9 +43,11 @@ def prepare(path):
     raise ValueError("Expected D15 from the frozen survey")
   with Image.open(path) as source:
     tile = source.convert("RGB")
-  x0, z0, step = 400, -616, 4
+  # D15 continues below the road to the bottom of the east-facing
+  # valley. Keep every existing 4 m knot in the original coordinate frame.
+  x0, z0, step = 400, -708, 4
   samples = [
-    [local_height(tile, x, z) for x in range(x0, 809, step)] for z in range(z0, -303, step)
+    [local_height(tile, x, z) for x in range(x0, 993, step)] for z in range(z0, -303, step)
   ]
   return {"west": x0, "north": z0, "step": step, "centimetres": samples}
 

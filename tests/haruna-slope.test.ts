@@ -16,15 +16,19 @@ import { groundCover } from '../src/renderer/haruna-coppice';
 
 const down = parseTrack(JSON.parse(readFileSync('public/circuits/haruna.json', 'utf8')), 'haruna');
 const field = relief(down, buried);
-const east = eastSlope((x, z) => ravineHeight(x, z, rim(x, z)), {
-  fir: [],
-  beech: [],
-  spruce: [],
-  birch: [],
-  hazel: [],
-  scree: [],
-  bracken: [],
-});
+const east = eastSlope(
+  rim,
+  {
+    fir: [],
+    beech: [],
+    spruce: [],
+    birch: [],
+    hazel: [],
+    scree: [],
+    bracken: [],
+  },
+  ravineHeight,
+);
 const hill = fitHillside(down, field, east.ground);
 
 it('turns the outer cut into a drop without raising soil through either arm of the road', () => {

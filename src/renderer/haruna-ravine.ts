@@ -1,11 +1,12 @@
 import { Color } from 'three';
-import { SeededRng, smoothstep } from '../shared/math';
+import { elevation } from './haruna-contours';
+import { lerp, SeededRng, smoothstep } from '../shared/math';
 import type { grove } from './circuit-grove';
 
-// The D15 shoulder mesh ends at x=800. Beyond it, two tributaries break
-// the invented eastern saddle. Their mouths taper into the old valley floor.
+// Join the detailed road mesh to the D15 valley floor. The two
+// tributaries on the compressed ridge beyond the tile are inferred.
 function extent(x: number, z: number) {
-  return smoothstep(0, 38, Math.min(x - 856, 1288 - x, z + 714, -326 - z));
+  return smoothstep(0, 38, Math.min(x - 800, 1288 - x, z + 714, -326 - z));
 }
 
 function channel(x: number, z: number) {
@@ -20,11 +21,16 @@ function channel(x: number, z: number) {
 }
 
 export function ravineHeight(x: number, z: number, y: number) {
-  const weight = extent(x, z) * smoothstep(206, 239, y);
+  const weight = extent(x, z);
   if (!weight) return y;
+  // Never interpolate across a tile edge. The east skirt starts one
+  // cell inside the last measured column, then recedes into the ridge.
+  const survey = smoothstep(0, 36, Math.min(z + 704, -312 - z)) * smoothstep(1080, 988, x);
+  const valley = survey ? elevation(Math.min(x, 988), z) : y;
   const rib = Math.sin(0.126 * z + 0.051 * x + 1.4 * Math.sin(0.077 * x));
   const scree = Math.sin(0.33 * x - 0.29 * z) * Math.cos(0.48 * z + 0.17 * x);
-  return y + weight * (4.6 * rib + 2.3 * scree - 15 * channel(x, z));
+  const ridge = y + 4.6 * rib + 2.3 * scree - 15 * channel(x, z);
+  return lerp(y, lerp(ridge, valley, survey), weight);
 }
 
 // Retire the two crossed planes inside the new stands. Seed separately
@@ -40,12 +46,12 @@ export function plantRavine(
   const tint = new Color();
   const cedar = new Color(0x395951),
     oak = new Color(0x738544);
-  for (let i = 856; i < 1288; i += 4.7) {
+  for (let i = 800; i < 1288; i += 4.7) {
     for (let j = -714; j < -326; j += 4.7) {
       const x = i + rng.range(-2.1, 2.1),
         z = j + rng.range(-2.1, 2.1);
       const y = ground(x, z);
-      if (y < 198 || rng.next() > extent(x, z)) continue;
+      if (y < 90 || rng.next() > extent(x, z)) continue;
       const dx = (ground(x + 3, z) - ground(x - 3, z)) / 6;
       const dz = (ground(x, z + 3) - ground(x, z - 3)) / 6;
       const slope = Math.hypot(dx, dz);
