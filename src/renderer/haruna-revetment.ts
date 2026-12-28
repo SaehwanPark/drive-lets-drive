@@ -7,7 +7,7 @@ import { ivy } from './haruna-ivy';
 import { attach } from './haruna-mesh';
 import { retaining } from './haruna-contours';
 import { StripMesh, type Knot } from './haruna-sweep';
-import type { Hillside } from './haruna-earth';
+import { soilCoordinates, type Hillside } from './haruna-earth';
 
 // Horizontal position follows the exact survey chord. Inclination of the
 // stonework is independent of longitudinal grade. The backs of the caps
@@ -82,39 +82,78 @@ function stonework(
   }
 }
 
-function cap(mesh: StripMesh, hill: Hillside, face: Face, a: number, b: number, low: boolean) {
-  const row = (i: number) => {
-    const h = face.height(i);
-    const lip = h + 0.048;
-    const back = low ? 0.81 : 1.03;
-    const [x, y, z] = face.at(i, lip, back);
-    const soil = hill.ground(x, z);
-    const tail: Knot = [[x, Math.min(y - 0.04, soil - 0.095), z], i, 0.91, 0.58];
+function cap(
+  mesh: StripMesh,
+  backfill: StripMesh,
+  verge: Point[],
+  hill: Hillside,
+  face: Face,
+  a: number,
+  b: number,
+  low: boolean,
+) {
+  const roots = new SeededRng(3918 + a);
+  const row = (i: number, seam = false) => {
+    const h = face.height(i),
+      lip = h + (seam ? 0.039 : 0.048);
+    const slab = (y: number, d: number, c: number): Knot => {
+      const p = face.at(i, y, d);
+      return [p, i * 1.43, (y - h + d) * 0.618, c * (seam ? 0.66 : 1)];
+    };
+    const earth = (t: number): Knot => {
+      const back = low ? 0.91 : 1.21;
+      const depth = lerp(0.25, back, t);
+      const [x, y, z] = face.at(i, lip - 0.024, depth);
+      const bed = hill.ground(x, z);
+      const crest = Math.sin(i * 14.67 + t) + 0.59 * Math.sin(i * 37.7 - 0.53 * t);
+      const rise = 0.064 * Math.sin(Math.PI * t) * crest;
+      const top = lerp(y, bed - 0.064, smoothstep(0.05, 1, t)) + rise;
+      return [
+        [x, top, z],
+        ...soilCoordinates(x, top, z),
+        0.52 + smoothstep(0, 0.76, t) * 0.24 + 0.115 * crest,
+      ];
+    };
     return [
-      face.knot(i, -0.17, 0.011, 0.32),
-      face.knot(i, h, 0.011, 0.66),
-      face.knot(i, h, -0.077, 0.56),
-      face.knot(i, lip, -0.077, 0.85),
-      face.knot(i, lip + 0.008, -0.055, 1),
-      face.knot(i, lip + 0.008, 0.214, 0.9),
-      face.knot(i, lip - 0.024, 0.25, 0.75),
-      face.knot(i, lip - 0.054, back, 0.6),
-      tail,
+      slab(-0.17, 0.011, 0.32),
+      slab(h, 0.011, 0.66),
+      slab(h, -0.077, 0.56),
+      slab(lip, -0.077, 0.85),
+      slab(lip + 0.008, -0.055, 1),
+      slab(lip + 0.008, 0.214, 0.9),
+      slab(lip - 0.024, 0.25, 0.75),
+      earth(0),
+      earth(0.27),
+      earth(0.58),
+      earth(0.82),
+      earth(1),
     ];
   };
-  let previous = row(a);
-  for (let n = a * 6 + 1; n <= b * 6; n++) {
-    const next = row(n / 6);
+  let previous = row(a, true);
+  const insert = (next: Knot[]) => {
     for (let j = 1; j < next.length; j++) {
-      const color = j === 1 ? 0x3f3b37 : j < 7 ? 0x89897c : 0x676838;
-      mesh.face(color, previous[j - 1]!, next[j - 1]!, next[j]!, previous[j]!);
+      // Duplicate the lip with the ground UVs on the earthen side.
+      if (j === 7) continue;
+      const color = j === 1 ? 0x3f3b37 : j < 7 ? 0x89897c : 0x696038;
+      (j < 7 ? mesh : backfill).face(color, previous[j - 1]!, next[j - 1]!, next[j]!, previous[j]!);
     }
+    // Seed small tufts on the actual return, before its outer edge
+    // disappears into the slope. Keep the mortar and drain free.
+    const p = next[8]![0];
+    const density = 0.5 + 0.24 * Math.cos(p[0] * 1.41 - p[2] * 1.13) + 0.13 * Math.sin(p[0] * 0.7);
+    if (roots.next() < density) verge.push(next[roots.next() < 0.58 ? 8 : 9]![0]);
     previous = next;
+  };
+  for (let n = a * 12; n < b * 12; n++) {
+    if (n % 6 === 0) insert(row(n / 12 + 0.004));
+    if ((n + 1) % 6 === 0) insert(row((n + 1) / 12 - 0.004));
+    insert(row((n + 1) / 12, (n + 1) % 6 === 0));
   }
-  // Bury both open ends at the stepped joint.
   for (const i of [a, b]) {
-    const rim = row(i);
-    mesh.face(0x65665a, rim[0]!, rim[2]!, rim[5]!, rim[7]!, rim[8]!);
+    const r = row(i, true);
+    mesh.face(0x65665a, r[0]!, r[2]!, r[5]!, r[6]!);
+    const foot = r[0]![0];
+    backfill.face(0x625739, [foot, ...soilCoordinates(...foot), 0.41], ...r.slice(7));
   }
 }
 
@@ -193,12 +232,17 @@ export function buildWalls(
   scene: T.Scene,
   resources: Disposable[],
   map: T.Texture,
+  grit: T.Texture,
+  soil: T.Texture,
 ) {
-  const growth = new StripMesh();
+  const growth = new StripMesh(),
+    coping = new StripMesh(),
+    fill = new StripMesh();
   const mesh = new StripMesh(),
     sheet = new StripMesh(),
     links = new StripMesh();
   const rng = new SeededRng(29688);
+  const verge: Point[] = [];
   for (const [a, b, side, low] of [
     [1890, 1933, 1, false],
     [1952, 1972, 1, false],
@@ -206,7 +250,7 @@ export function buildWalls(
     [2010, 2068, -1, false],
   ] as const) {
     const face = surface(track, side, low);
-    cap(mesh, hill, face, a, b, low);
+    cap(coping, fill, verge, hill, face, a, b, low);
     stonework(mesh, face, a, b, low, rng);
     if (low) continue;
     ivy(growth, face, a, b, side);
@@ -218,6 +262,32 @@ export function buildWalls(
   }
   const base = { vertexColors: true, side: T.DoubleSide };
   attach(scene, resources, 'creepers', growth.geometry(), new T.MeshLambertMaterial(base));
+  attach(
+    scene,
+    resources,
+    'earthen bank',
+    hill.bedIn(fill.geometry()),
+    new T.MeshStandardMaterial({
+      ...base,
+      map: soil,
+      bumpMap: soil,
+      bumpScale: 0.012,
+      roughness: 0.94,
+    }),
+  );
+  attach(
+    scene,
+    resources,
+    'coping',
+    coping.geometry(),
+    new T.MeshStandardMaterial({
+      ...base,
+      map: grit,
+      bumpMap: grit,
+      bumpScale: 0.003,
+      roughness: 0.83,
+    }),
+  );
   const rock = new T.MeshStandardMaterial({
     ...base,
     roughness: 0.91,
@@ -243,4 +313,5 @@ export function buildWalls(
     links.geometry(),
     new T.MeshStandardMaterial({ ...base, roughness: 0.51, metalness: 0.33 }),
   );
+  return verge;
 }

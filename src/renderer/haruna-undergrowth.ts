@@ -13,7 +13,13 @@ import { herb, plants, type Herb } from './haruna-herbs';
 
 type Clump = { matrix: T.Matrix4; tint: T.Color };
 
-export function undergrowth(track: Track, hill: Hillside, scene: T.Scene, resources: Disposable[]) {
+export function undergrowth(
+  track: Track,
+  hill: Hillside,
+  scene: T.Scene,
+  resources: Disposable[],
+  coping: Point[],
+) {
   const rng = new SeededRng(188901);
   const clump = new T.Object3D();
   const patch = plants.flatMap((kind) =>
@@ -95,6 +101,10 @@ export function undergrowth(track: Track, hill: Hillside, scene: T.Scene, resour
         place(kind, [x, y, z], size * signClearance(index, side, gap), sun);
       }
     }
+  for (const p of coping) {
+    const kind = rng.next() < 0.15 ? 'fern' : rng.next() < 0.17 ? 'straw' : 'sedge';
+    place(kind, p, rng.range(0.29, 0.72), rng.range(0.53, 0.91));
+  }
   const mat = new MeshLambertNodeMaterial({ vertexColors: true, side: T.DoubleSide });
   mat.normalNode = normalViewGeometry;
   resources.push(mat);

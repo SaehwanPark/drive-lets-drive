@@ -41,7 +41,10 @@ export function repeating(bytes: Uint8Array<ArrayBuffer>, w: number, h: number) 
   return map;
 }
 
-export function mineral(resources: Disposable[], type: 'paint' | 'soil' | 'face' | 'bark') {
+export function mineral(
+  resources: Disposable[],
+  type: 'paint' | 'soil' | 'face' | 'bark' | 'grit',
+) {
   const paint = type === 'paint',
     bark = type === 'bark';
   const w = 1024,
@@ -52,6 +55,31 @@ export function mineral(resources: Disposable[], type: 'paint' | 'soil' | 'face'
   const grain = noise(rng, w, h, bark ? 285 : 151, bark ? 61 : 156);
   const drip = noise(rng, w, h, 129, 8);
   const p = new Uint8ClampedArray(w * h * 4);
+  if (type === 'grit') {
+    // Exposed concrete and grit have no vertical run-off direction.
+    const cracks = noise(rng, w, h, 54);
+    const speck = noise(rng, w, h, 383);
+    for (let i = 0; i < w * h; i++) {
+      const salt = rng.next() - 0.5;
+      const chip = cracks[i]!;
+      const pit = smoothstep(0.71, 0.94, speck[i]! + 0.19 * salt);
+      const stain = smoothstep(0.42, 0.91, 0.44 * cloud[i]! + 0.31 * grain[i]! + 0.25 * chip);
+      const f =
+        0.773 +
+        0.22 * (chip - 0.5) +
+        0.26 * (speck[i]! - 0.5) +
+        0.337 * salt -
+        0.42 * pit -
+        0.236 * stain;
+      p[4 * i] = 255 * f;
+      p[4 * i + 1] = 255 * (f + 0.044 * stain);
+      p[4 * i + 2] = 255 * (f - 0.103 * stain);
+      p[4 * i + 3] = 255;
+    }
+    const map = repeating(new Uint8Array(p.buffer), w, h);
+    resources.push(map);
+    return map;
+  }
   for (let i = 0; i < w * h; i++) {
     const u = chip[i]!,
       v = grain[i]!,

@@ -49,6 +49,11 @@ export class RoadLayer<K extends string = Component> {
           uv[2 * k + 1] = (coords.getY(j) - 0.401) * 2.36;
           continue;
         }
+        if (part === 'Sump' || part === 'Grate' || part === 'Cover') {
+          uv[2 * k] = (course * 3 + coords.getZ(j)) / 1.77;
+          uv[2 * k + 1] = (coords.getX(j) + 0.43 * coords.getY(j)) / 1.67;
+          continue;
+        }
         const leaf = part === 'Crown0' || part === 'Crown1';
         uv[2 * k] = leaf ? map.getX(j) : map.getX(j) / 3;
         uv[2 * k + 1] = leaf

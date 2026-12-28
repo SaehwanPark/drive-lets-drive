@@ -8,6 +8,9 @@ import { cutGrade, containsBend, surveyBend } from './haruna-contours';
 const coarse = 8,
   scale = 2;
 const key = (x: number, z: number) => x * 65536 + z;
+export function soilCoordinates(x: number, y: number, z: number): [number, number] {
+  return [(x + z * 0.27) / 4.86, (z - x * 0.27 + y * 0.29) / 4.86];
+}
 type Ground = (x: number, z: number) => number;
 export type Hillside = ReturnType<typeof fitHillside>;
 
@@ -46,7 +49,7 @@ export function fitHillside(track: Track, field: ReturnType<typeof relief>, east
     const y = lerp(background, local, reach);
     const i = points.length / 3;
     points.push(x, y, z);
-    uv.push((x + z * 0.27) / 4.86, (z - x * 0.27 + y * 0.29) / 4.86);
+    uv.push(...soilCoordinates(x, y, z));
     const humus =
       0.44 * Math.sin(x * 0.74 + z * 0.29) +
       0.32 * Math.sin(z * 1.62 - x * 0.53) +
@@ -123,6 +126,48 @@ export function fitHillside(track: Track, field: ReturnType<typeof relief>, east
       ? terrain.getY(a) * (1 - s - t) + terrain.getY(b) * t + terrain.getY(c) * s
       : terrain.getY(d) * (s + t - 1) + terrain.getY(b) * (1 - s) + terrain.getY(c) * (1 - t);
   }
+  // Where the bank behind a slab runs into the grid, meet its exact
+  // interpolated colour and normal as well as the UV and height. The
+  // same blend is used along the upper edge of either side of the road.
+  function bedIn(bank: T.BufferGeometry) {
+    const p = bank.getAttribute('position'),
+      color = bank.getAttribute('color'),
+      n = bank.getAttribute('normal');
+    const faceColor = surface.getAttribute('color'),
+      faceNormal = surface.getAttribute('normal');
+    const avg = new T.Vector3(),
+      other = new T.Vector3(),
+      start = new T.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i),
+        z = p.getZ(i);
+      const t = smoothstep(0.25, 0.019, p.getY(i) - ground(x, z));
+      if (t <= 0) continue;
+      const u = Math.floor(x * scale),
+        v = Math.floor(z * scale);
+      const s = x * scale - u,
+        w = z * scale - v;
+      const near = s + w <= 1;
+      const a = lookup.get(key(u + (near ? 0 : 1), v + (near ? 0 : 1)))!;
+      const b = lookup.get(key(u, v + 1))!,
+        c = lookup.get(key(u + 1, v))!;
+      function receive(attr: typeof color, base: typeof color, flip = false) {
+        avg
+          .fromBufferAttribute(base, a)
+          .multiplyScalar(Math.abs(1 - s - w))
+          .addScaledVector(other.fromBufferAttribute(base, b), near ? w : 1 - s)
+          .addScaledVector(other.fromBufferAttribute(base, c), near ? s : 1 - w);
+        if (flip) avg.negate();
+        start.fromBufferAttribute(attr, i).lerp(avg, t);
+        if (attr === n) start.normalize();
+        attr.setXYZ(i, start.x, start.y, start.z);
+      }
+      receive(color, faceColor);
+      receive(n, faceNormal, n.getY(i) < 0);
+    }
+    return bank;
+  }
+
   // Darken the contact patch directly on the same ground triangles.
   // This also keeps the roots grounded out of reach of the sun shadow.
   function foot(x: number, z: number, r: number) {
@@ -136,7 +181,7 @@ export function fitHillside(track: Track, field: ReturnType<typeof relief>, east
         color.setXYZ(index, w * color.getX(index), w * color.getY(index), w * color.getZ(index));
       }
   }
-  return { surface, ground, survey, foot };
+  return { surface, ground, survey, foot, bedIn };
 }
 
 export function clearBend(hill: Hillside, stands: ReturnType<typeof grove>) {

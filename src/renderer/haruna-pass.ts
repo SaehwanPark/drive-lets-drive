@@ -52,10 +52,10 @@ export function installPass(
   });
   attach(scene, resources, 'survey', hill.surface, earth);
   const hardware = fitSteel(parts, track, hill, scene, resources);
-  buildWalls(track, hill, scene, resources, hardware.face);
-  undergrowth(track, hill, scene, resources);
+  const coping = buildWalls(track, hill, scene, resources, hardware.face, hardware.grit, soil);
+  undergrowth(track, hill, scene, resources, coping);
   layVerge(track, hill, soil, scene, resources);
-  outcrops(track, hill, scene, resources, hardware.face);
+  outcrops(track, hill, scene, resources, hardware.grit);
   return {
     crowns: plantForest(trees, hill, hardware.poles, scene, resources),
     land: [east.geo],

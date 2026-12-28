@@ -67,7 +67,7 @@ export function mulch(field: Uint8ClampedArray<ArrayBuffer>, w: number, h: numbe
 // A weathered block breaks through the actual ground. Its broken lower
 // rim follows the hill on all sides even when the surface is concave.
 function rock(mesh: StripMesh, hill: Hillside, x: number, z: number, size: number, rng: SeededRng) {
-  const waist = rng.range(0.51, 1.28) * size,
+  const waist = rng.range(0.43, 1.26) * size,
     h = rng.range(0.27, 0.91) * size;
   const yaw = rng.next() * 6.28,
     n = 5 + Math.floor(rng.next() * 5);
@@ -80,7 +80,7 @@ function rock(mesh: StripMesh, hill: Hillside, x: number, z: number, size: numbe
       pz = z + Math.sin(yaw) * u - Math.cos(yaw) * w;
     const soil = hill.ground(px, pz);
     const y = soil + (buried - soil) * d + h * v;
-    return [[px, y, pz], (px + y * 0.53) / 1.38, (pz - y * 0.21) / 1.38, tone];
+    return [[px, y, pz], (px + y * 0.73) / 0.71, (pz - y * 0.54) / 0.74, tone];
   };
   const rings: Knot[][] = [];
   for (let j = 0; j < n; j++) {
@@ -90,8 +90,8 @@ function rock(mesh: StripMesh, hill: Hillside, x: number, z: number, size: numbe
     rings.push([
       p(a, w, -0.55, 0, 0.24),
       p(a, w * 0.96, 0.183, 0.07, k * 0.61),
-      p(a, w * 0.82, rng.range(0.39, 0.74), 0.36, k * 0.86),
-      p(a + 0.061, w * rng.range(0.43, 0.75), rng.range(0.76, 0.89), 0.45, k),
+      p(a, w * 0.82, rng.range(0.28, 0.65), 0.36, k * 0.86),
+      p(a + 0.061, w * rng.range(0.43, 0.75), rng.range(0.55, 0.86), 0.45, k),
     ]);
   }
   const peak = p(yaw, 0.16, 1, 0.54, 1.14);
@@ -138,7 +138,7 @@ export function outcrops(
     vertexColors: true,
     side: T.DoubleSide,
     bumpMap: map,
-    bumpScale: 0.016,
+    bumpScale: 0.004,
     roughness: 0.96,
   });
   attach(scene, resources, 'outcrops', mesh.geometry(), mat);

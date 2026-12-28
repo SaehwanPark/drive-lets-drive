@@ -76,9 +76,9 @@ export function fitSteel(
       }
       if (retaining(i + 0.5, side) > 0.13 || inset(i, side)) {
         const flush: Placement = (x, h, z) => along(x, h * 0.56, z);
-        stone.add('Sump', flush, 0xffffff, damp);
-        if (i % 4 === 1 || i % 12 === 6) grate.add('Grate', flush);
-        else stone.add('Cover', flush, 0xffffff, damp);
+        stone.add('Sump', flush, 0xffffff, damp, i);
+        if (i % 4 === 1 || i % 12 === 6) grate.add('Grate', flush, 0xffffff, 1, i);
+        else stone.add('Cover', flush, 0xffffff, damp, i);
       }
     }
   }
@@ -99,6 +99,7 @@ export function fitSteel(
   const base = { vertexColors: true, side: T.DoubleSide };
   const enamel = mineral(resources, 'paint'),
     face = mineral(resources, 'face');
+  const grit = mineral(resources, 'grit');
   const rail = weatherBeam();
   resources.push(rail);
   const coating = new T.MeshStandardMaterial({
@@ -116,8 +117,8 @@ export function fitSteel(
   const cast = new T.MeshStandardMaterial({
     ...base,
     roughness: 0.9,
-    map: face,
-    bumpMap: face,
+    map: grit,
+    bumpMap: grit,
     bumpScale: 0.002,
   });
   const lines = new T.MeshLambertMaterial(base);
@@ -137,5 +138,5 @@ export function fitSteel(
   const light = (night: number) => {
     retro.emissive.setRGB(0.012, 0.011, 0.009).multiplyScalar(smoothstep(0.05, 0.97, night));
   };
-  return { light, face, poles };
+  return { light, face, poles, grit };
 }
