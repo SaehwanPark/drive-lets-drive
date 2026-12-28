@@ -82,7 +82,7 @@ export function fitSteel(
       }
     }
   }
-  // Physical mirror glass and its glints still belong to haruna-roadside.
+  // The pane is seated separately in haruna-convex at this same station.
   const mirror = lamp(cutMirror, 1);
   post.add('Convex', mirror);
   film.add('Sleeves', mirror);

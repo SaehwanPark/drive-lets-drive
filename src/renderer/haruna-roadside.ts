@@ -11,6 +11,7 @@ import {
   vec3,
 } from 'three/tsl';
 import { cutMirror, cutSegment } from '../shared/haruna-section';
+import { convexGlass } from './haruna-convex';
 import { valleyBuildings } from './haruna-valley';
 import type { relief } from './circuit-relief';
 import type { Station, Track } from '../shared/circuit/track';
@@ -67,14 +68,7 @@ function bendBoard(metal: MeshBatch, film: MeshBatch, p: Station, side: number, 
     );
 }
 
-function mirror(
-  metal: MeshBatch,
-  glass: MeshBatch,
-  p: Station,
-  side: number,
-  frame = false,
-  seated = false,
-) {
+function mirror(metal: MeshBatch, glass: MeshBatch, p: Station, side: number, frame = false) {
   const r = edge(p, side * 4) + side * 0.62;
   const angle = Math.atan2(-p.rx * side, -p.rz * side);
   const pos = offset(p, r - side * 0.11, 3.02);
@@ -96,11 +90,7 @@ function mirror(
       0x292e32,
     );
   }
-  // Seat the last millimetres behind the rolled rubber edge. A 24-sided
-  // cap exposes a sliver of orange halfway between the rim's 64 vertices.
-  const cap = seated
-    ? new THREE.SphereGeometry(0.82, 64, 19, 0, Math.PI * 2, 0, 0.684)
-    : new THREE.SphereGeometry(0.82, 24, 7, 0, Math.PI * 2, 0, 0.67);
+  const cap = new THREE.SphereGeometry(0.82, 24, 7, 0, Math.PI * 2, 0, 0.67);
   glass.add(
     cap
       .rotateX(Math.PI / 2)
@@ -182,15 +172,8 @@ export function roadsideGeometry(
     if (i % 350 === 203) routeNumber(metal, film, p, 1);
   }
   for (const { index, side } of sites) {
-    mirror(
-      metal,
-      glass,
-      track.points[index]!,
-      side,
-      bend && index === cutMirror,
-      surveyed && index === cutMirror,
-    );
     if (surveyed && index === cutMirror) continue;
+    mirror(metal, glass, track.points[index]!, side, bend && index === cutMirror);
     for (const offset of [-7, -4, 4, 7])
       bendBoard(metal, film, track.points[index + offset]!, side, Math.sign(offset));
   }
@@ -257,6 +240,8 @@ export function harunaRoadside(
     .mul(glint(player).add(glint(rival)))
     .mul(night.mul(2.2).add(0.15));
   add('Haruna mirrors', glass, convex);
+  if (surveyed)
+    batches.reflectBend = convexGlass(track.points[cutMirror]!, convex, scene, resources);
   return (
     light: number,
     position: THREE.Vector3,

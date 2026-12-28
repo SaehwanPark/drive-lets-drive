@@ -2340,6 +2340,15 @@
       "lazy": true
     },
     {
+      "path": "src/renderer/haruna-convex.ts",
+      "purpose": "Haruna Route 33 live convex traffic mirror with spherical view-dependent projection",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "src/renderer/haruna-planting.ts",
       "purpose": "Caldera silhouettes, maple groves, silver grass and hillside inn sites",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",

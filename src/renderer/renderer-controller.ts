@@ -727,6 +727,7 @@ export class RendererController {
     // DRS update & render
     const drsScale =
       frameDtSec > 0 ? this.drs.update(frameMs, frameDtSec, this.renderer) : this.drs.getScale();
+    this.built.batches?.reflectBend?.(this.renderer, this.cameraRig.camera);
     if (cabin) this.media.current?.reflect(this.renderer, this.built.scene, this.cameraRig.camera);
     this.renderer.render(this.built.scene, this.cameraRig.camera);
 
