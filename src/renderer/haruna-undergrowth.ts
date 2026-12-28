@@ -21,6 +21,7 @@ import { SeededRng, smoothstep } from '../shared/math';
 import type { Point, Disposable } from './mesh-batch';
 import type { Hillside } from './haruna-earth';
 import { transform } from './haruna-bank';
+import { groundCover } from './haruna-coppice';
 import { retaining, signClearance } from './haruna-contours';
 import { inset } from './haruna-hardware';
 import { herb, plants, type Herb } from './haruna-herbs';
@@ -78,11 +79,12 @@ export function undergrowth(
         const gap = drain ? rng.range(-0.475, -0.409) : rng.range(-0.52, 0.314);
         const size = (drain ? 0.22 : 0.76 + 0.147 * growth) * rng.range(0.42, 1.1);
         const base = gap < 0 ? at(gap, 0, s) : at(gap, -0.072, s);
+        const cover = canopy && !drain ? groundCover(hill, i + s / 3, gap, base) : 1;
         place(
           spent + rng.range(-0.65, 0.96) > 1.05 ? 'straw' : 'sedge',
           base,
-          size,
-          0.86 + growth * 0.084,
+          size * cover,
+          (0.86 + growth * 0.084) * cover ** 0.4,
         );
       }
 
@@ -113,13 +115,17 @@ export function undergrowth(
         const size =
           (0.58 + 0.19 * weight + 0.34 * smoothstep(0.21, 1.16, gap)) * rng.range(0.63, 1.22);
         if (size <= 0.12) continue;
-        hill.foot(x, z, 0.74 * size);
-        place(kind, [x, y, z], size * signClearance(index, side, gap), sun);
+        const base: Point = [x, y, z];
+        const cover = canopy ? groundCover(hill, index, margin, base) : 1;
+        hill.foot(x, z, 0.74 * size * cover);
+        place(kind, base, size * cover * signClearance(index, side, gap), sun);
       }
     }
   for (const p of coping) {
     const kind = rng.next() < 0.15 ? 'fern' : rng.next() < 0.17 ? 'straw' : 'sedge';
-    place(kind, p, rng.range(0.29, 0.72), rng.range(0.53, 0.91));
+    const { index, gap } = hill.survey(p[0], p[2]);
+    const cover = canopy ? groundCover(hill, index, gap, p) : 1;
+    place(kind, p, rng.range(0.29, 0.72) * cover, rng.range(0.53, 0.91));
   }
   const mat = blades(power, 5.2, canopy);
   resources.push(mat);

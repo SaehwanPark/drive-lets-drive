@@ -1,6 +1,7 @@
 import { smoothstep } from '../shared/math';
 import type { CrossSection } from './haruna-contours';
 import type { Hillside } from './haruna-earth';
+import type { Point } from './mesh-batch';
 
 export interface Tree {
   x: number;
@@ -16,14 +17,15 @@ export interface Tree {
   gold?: number;
 }
 
+const bend = (index: number) => smoothstep(1972, 1980, index) * smoothstep(2005, 1996, index);
+
 // Keep the rooted forest between the two roads. Treat a shallow hollow
 // and a projecting shoulder differently even at the same distance below
 // the rail. This is a growth model on the fitted D15 terrain, not a
 // survey of the species or age of individual trees.
 export function growCrown(tree: Tree, hill: Hillside, section: CrossSection) {
   const { index, gap, side, height } = section;
-  const bend = smoothstep(1972, 1980, index) * smoothstep(2005, 1996, index);
-  const stand = bend * smoothstep(43, 25, gap);
+  const stand = bend(index) * smoothstep(43, 25, gap);
   if (!stand) return;
   const { x, y, z } = tree;
   const surrounding =
@@ -56,4 +58,30 @@ export function growCrown(tree: Tree, hill: Hillside, section: CrossSection) {
   tree.deep *= 1 - stand * (shrub ? 0.04 : 0.26 - hollow * 0.13);
   tree.light *= 1 - stand * (0.23 + 0.22 * (1 - hollow));
   tree.warm -= stand * (0.68 + hollow * 0.55);
+}
+
+// Colonies cross the three-metre construction joints. The exposed bank
+// dries out sooner than the hollow above the drain. Short plants remain
+// between the tufts, leaving room for the soil and fallen leaves to show.
+export function groundCover(hill: Hillside, index: number, gap: number, base: Point) {
+  const active = bend(index) * smoothstep(2.6, 0.7, gap);
+  if (!active) return 1;
+  const [x, , z] = base;
+  const grade = hill.ground(x, z);
+  const fall =
+    grade -
+    Math.min(
+      hill.ground(x + 3, z),
+      hill.ground(x - 3, z),
+      hill.ground(x, z + 3),
+      hill.ground(x, z - 3),
+    );
+  const dry = smoothstep(0.12, 0.97, fall);
+  const patch =
+    Math.sin(x * 0.87 - z * 0.76 + Math.cos(z * 0.97)) +
+    0.72 * Math.sin(x * 1.63 + z * 1.29) +
+    0.38 * Math.cos(z * 3.14 - x * 2.25);
+  const edge = smoothstep(-0.54, 0.53, gap);
+  const fill = smoothstep(-0.59, 0.82, patch + 0.82 * edge - 0.68 * dry);
+  return 1 + active * (fill * (0.98 + 0.35 * edge) - 0.86);
 }
