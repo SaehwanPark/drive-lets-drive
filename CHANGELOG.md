@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.130.0] - 2026-12-28
+
+- Chase starts closer, with more of the car in the lower center. Set pitch and zoom separately in Settings → Camera or pause and choose Preview to frame the car on the road. Reset chase restores the near view, 0° offset and 100% zoom. Your cockpit lens and instrument preference stay in place.
+
 ## [1.129.0] - 2026-12-28
 
 - The road now fills the screen with instruments on. Speed, gear and RPM sit at the lower right, opposite the map. Mountain corner advice moves to the upper right. Pressing I leaves the camera and horizon in place.

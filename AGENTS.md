@@ -4,7 +4,7 @@
 
 ## 현행 우선순위
 
-- **직접 플레이 피드백 우선** · [78P 조작표 → 78Q 전체 화면 HUD → 78R 추적 시점](docs/av-reference-rebuild.md#play-feedback)을 다음 단계 전에 완료한다. 사용자 후속 확인 전 대표 한 대·한 구간을 유지한다. [두 지역 배경](docs/roadmap.md#world-art)은 후속 계획이며 첨부 사진은 관찰만 기록한다.
+- **직접 플레이 피드백 우선** · [78P 조작표 → 78Q 전체 화면 HUD → 78R 추적 시점](docs/av-reference-rebuild.md#play-feedback)을 1.130.0에서 교정했다. 사용자 후속 플레이 확인 전 대표 한 대·한 구간을 유지한다. [두 지역 배경](docs/roadmap.md#world-art)은 후속 계획이며 첨부 사진은 관찰만 기록한다.
 
 - **현재 Phase 78만** · [1.124.0 독립 감사](docs/av-independent-audit-1240.md) 후 [78M 한낮 수관·노견](docs/data/av/78m/README.md)과 [78N 심야 정점 안쪽 경계](docs/data/av/78n/README.md)를 순서대로 교정했다. [현행 장부](docs/av-phase78-ledger.md) 기준으로 순정 1989.08 E-BNR32(Skycrest GT-32) 한 대와 하루나산 1889–2069번만 유지한다. [1.126.0 독립 감사](docs/av-independent-audit-1260.md)에서 78K로 돌려보낸 [#389 변속과 왼손](docs/data/av/78o/README.md)을 국소 교정했다. [1.127.0 독립 감사](docs/av-independent-audit-1270.md)에서 이 조합을 내부 비교 기준점으로 추천했다. 별도 사용자 승인 전 확대·배포는 보류한다.
 - **참조 범위 절대 규칙**: 실제 차량·장소·적법한 원본 및 실제 드라이빙/레이싱 게임만 쓴다. FH6를 주된 품질 목표로 한다. 우마무스메는 필수·선택·간접 참조 모두 금지한다. 과거 `dev/av/references.json`과 기존 비교 장부는 역사적 증거로만 보존한다. 현재 참조 입력/판정/유사성 비교에 넣지 않는다.

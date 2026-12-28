@@ -1,6 +1,6 @@
 # Phase 78 · 대표 기준점 현재 결과 장부
 
-**현행 판정 · 사용자 교정 요청, 확대 보류.** 2026-12-28 직접 플레이에서 차량 대비 배경의 격차, 조작 안내 누락, 추적 구도와 하단 계기 영역이 지적됐다. [78P–R](av-reference-rebuild.md#play-feedback) 중 조작표와 HUD를 교정했다. 추적 시점은 후속이다.
+**현행 판정 · 1.130.0 교정 완료, 사용자 후속 확인 전 확대 보류.** 2026-12-28 직접 플레이에서 차량 대비 배경의 격차, 조작 안내 누락, 추적 구도와 하단 계기 영역이 지적됐다. [78P–R](av-reference-rebuild.md#play-feedback)에서 조작표, HUD와 추적 시점을 교정했다. [하루나와 필라델피아의 환경 제작](roadmap.md#world-art)은 후속 계획으로 남겨 두었다.
 
 **기존 내부 추천.** [1.127.0 독립 감사](av-independent-audit-1270.md)에서 GT-32 한 대와 하루나 1889–2069번을 검토했다. FH6 동급과 사람의 선호는 미확인이다.
 
@@ -27,6 +27,7 @@
 | #389 변속과 왼손 | 78O 국소 교정 | [관절과 사건](data/av/78o/README.md) · [메뉴 출발](data/av/78o/driven.csv) · [리비전과 해시](data/av/78o/evidence.csv). 노브는 화면 아래에 있고 메뉴 출발에서 두 체결은 카메라 표본 사이에 있었다. | [#391](https://github.com/SaehwanPark/drive-lets-drive/pull/391) `6d13ced1`에서 회전 변화와 페달에 따라 왼손을 먼저 열었다. 실제 단이 바뀌어야 닫고, 준비 없이 바뀔 때는 뒤늦게 손을 보내지 않는다. |
 | #393 조작표 | 78P 동작 확인 | [주행 중 일시정지](data/av/78p/README.md) · [화면과 해시](data/av/78p/evidence.csv). 가상 표준 패드, 한낮 산길 솔로 한 조건. | [#397](https://github.com/SaehwanPark/drive-lets-drive/pull/397) `2b772c3e`에서 조작표와 재개·R을 확인했다. `0c95492e`에서 연습 메뉴와 방향키 포커스를 보완했다. |
 | #394 전체 높이 | 78Q 동작 확인 | [동일 지점 화면](data/av/78q/README.md) · [리비전과 해시](data/av/78q/evidence.csv). 계기 사용 시 도로 높이 787 → 900px. | [#398](https://github.com/SaehwanPark/drive-lets-drive/pull/398) `68a442ca`에서 I 전환 시 화면비 1.6, 위치와 회전 유지, 안내 투영·지도·운전석과 복귀를 확인했다. |
+| #395 추적 시점 | 78R 통합 동작 확인 | [정차 및 30 km/h 비교](data/av/78r/README.md) · [입력과 정지·복귀](data/av/78r/run.csv) · [화면과 해시](data/av/78r/evidence.csv). 0 km/h 후면 폭 약 21.3% → 32.8%. | [#399](https://github.com/SaehwanPark/drive-lets-drive/pull/399) `133bd125`에서 정상 출발 후 1934번 조작표·미리보기·초기화와 Esc, 1982번 굽이와 R·Z·V 복귀를 확인했다. 가상 패드와 신호 관찰이며 사람 선호와 청취는 미확인이다. |
 
 각 단계 완료 시 [공통 기록 양식](av-reference-rebuild.md#공통-절대-판정-모든-단계)에 따라 소스/각도/조건/실제 렌더·청취, 잔여 격차/수정/판정을 기록한다. 상대 A/B, 식별, 테스트, 사람/시장 선호, 경쟁작 실기를 분리한다. 새 결과는 필요한 근거만 보존하고 [아카이브 정책](evidence-archive.md)에 따라 관리한다.
 
