@@ -243,7 +243,7 @@ export function CenterHud({
       </footer>
       {modal && (
         <div class="dc-back">
-          <section role="dialog" class="dc-card dc-panel">
+          <section role="dialog" class="dc-card dc-panel" data-paused={paused || undefined}>
             <small>
               {t('드라이빙 센터', 'Driving center')} / {VEHICLE_PRESETS[v.presetId].name} ·{' '}
               {v.drivingMode}

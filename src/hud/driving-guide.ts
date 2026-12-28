@@ -40,7 +40,7 @@ export function drivingBindings(
   ];
   if (canShift)
     drive.push({
-      action: t('전진 단 내림 / 올림 요청', 'Request down / upshift in drive'),
+      action: t('전진 단 내림 / 올림 요청', 'Forward gears · down / up'),
       keyboard: 'Q / E',
     });
   drive.push(

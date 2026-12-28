@@ -61,15 +61,24 @@ export async function runSchool(
     const back = () => go('home');
     const unwatch = watchPad((pressed) => {
       const panel = hud.querySelector('.dc-panel');
-      if (pressed & (1 << 9) && (!panel || panel.querySelector('.driving-guide'))) session.toggle();
-      else if (panel)
-        moveInMenu(panel, pressed, back, () =>
-          panel.querySelector<HTMLButtonElement>('.dc-main')?.click(),
-        );
+      if (!panel) {
+        if (pressed & (1 << 9)) session.toggle();
+        return;
+      }
+      const resume = () => panel.querySelector<HTMLButtonElement>('.dc-main')?.click();
+      const paused = panel.hasAttribute('data-paused');
+      if (paused && pressed & (1 << 9)) resume();
+      else moveInMenu(panel, pressed, paused ? resume : back, resume);
     });
     const dismiss = (e: KeyboardEvent) => {
-      if (e.code === 'Escape' && !e.repeat && hud.querySelector('.dc-panel')) {
-        if (hud.querySelector('.dc-panel .driving-guide')) return;
+      if (e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.code !== 'Escape' && e.code !== 'KeyP') return;
+      const panel = hud.querySelector('.dc-panel');
+      if (!panel) return;
+      if (panel.hasAttribute('data-paused')) {
+        e.preventDefault();
+        panel.querySelector<HTMLButtonElement>('.dc-main')?.click();
+      } else if (e.code === 'Escape') {
         e.preventDefault();
         back();
       }

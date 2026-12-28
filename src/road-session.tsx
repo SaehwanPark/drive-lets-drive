@@ -171,7 +171,7 @@ export async function openRoad(
         </footer>
         {modal && (
           <div class="dc-back">
-            <section class="dc-panel dc-card" role="dialog">
+            <section class="dc-panel dc-card" role="dialog" data-paused={paused || undefined}>
               <small>
                 {t('도로주행', 'Road test')} · Philadelphia · {Math.round(roadDistance)} m
               </small>
