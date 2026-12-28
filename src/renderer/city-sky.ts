@@ -215,6 +215,8 @@ export class CitySky {
   private readonly light = uniform(new THREE.Color());
   private readonly direction = uniform(new THREE.Vector3());
   private readonly night = uniform(0);
+  private readonly bounce = uniform(1);
+  private readonly air = uniform(0);
   private readonly strip = cloudStrip();
   private readonly environment;
   private readonly dome;
@@ -227,7 +229,7 @@ export class CitySky {
     this.environment = renderer.filterEnvironment(input);
     input.dispose();
     scene.environment = this.environment.texture;
-    scene.environmentNode = pmremTexture(this.environment.texture).mul(this.tint);
+    scene.environmentNode = pmremTexture(this.environment.texture).mul(this.tint).mul(this.bounce);
     if (forest && scene.fog instanceof THREE.Fog) {
       // Match the haze on high ridges to the sky behind them. A single
       // flat fog colour made a steep wooded valley look like a blue wall.
@@ -238,8 +240,9 @@ export class CitySky {
       const high = elevation.mul(-4.83).exp();
       const mist = mix(this.zenith, this.horizon, high);
       const haze = smoothstep(near, far, depth);
+      const slope = smoothstep(13, 198, depth).mul(this.air).mul(0.35);
       const veil = haze.mul(mix(1, high.mul(0.48).add(0.52), haze.oneMinus()));
-      scene.fogNode = fog(mist, veil);
+      scene.fogNode = fog(mist, veil.add(slope.mul(veil.oneMinus())));
     }
     const sky = new MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, fog: false });
     const dir = positionLocal.normalize();
@@ -278,7 +281,7 @@ export class CitySky {
   // The player receives the local silhouette separately, so give its
   // diffuse lobe only the sky bounce without a second, fixed tree line.
   get ambient() {
-    return this.tint.mul(0.63);
+    return this.tint.mul(0.63).mul(this.bounce);
   }
 
   // Sample the same altitude and azimuth as the skydome, filtered to
@@ -304,8 +307,12 @@ export class CitySky {
     horizon: THREE.Color,
     light: THREE.Vector3,
     camera: THREE.Camera,
+    bend = 0,
+    darkness = 0,
   ) {
     const p = palettes[stage];
+    this.bounce.value = 1 - 0.612 * darkness;
+    this.air.value = bend;
     this.zenith.value.lerp(p.zenith, blend);
     this.cloud.value.lerp(p.cloud, blend);
     this.light.value.lerp(p.sun, blend);

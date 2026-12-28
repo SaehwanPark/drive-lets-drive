@@ -4,6 +4,7 @@ import { carId } from '../shared/fleet';
 import { MediaSlot, modelFor } from '../shared/vehicle-media';
 import type { VehicleParts } from './vehicle-parts';
 import { OpponentWheels } from './opponent-wheels';
+import { projectors } from './haruna-projectors';
 import { HarunaReflection } from './haruna-reflection';
 import { hasCut } from '../shared/haruna-section';
 import { OpponentShadows } from './opponent-shadows';
@@ -100,6 +101,7 @@ export class RendererController {
   private readonly lights: VehicleLights | null;
   private readonly passLight?: MountainLight;
   private readonly reflection?: HarunaReflection;
+  private readonly pair?: ReturnType<typeof projectors>;
   private readonly sky: CitySky | null;
   private readonly shadow = new SunShadow();
   private readonly sunlight = new THREE.Vector3(35, 68, 32);
@@ -149,6 +151,7 @@ export class RendererController {
         carId(preset) === 'r32'
       ) {
         this.reflection = new HarunaReflection(road.track, renderer.gpu, vehicle, this.marks.mesh);
+        this.pair = projectors(built.scene, vehicle, built.batches.illuminate);
       }
       vehicle.coat((glass) => {
         const env = skyline.finish(glass, sky);
@@ -555,6 +558,8 @@ export class RendererController {
     this.glow += (stageLighting.nightGlowFactor - this.glow) * blend;
 
     this.reflection?.update(this.media.current?.id === 'r32' && road ? road.s : -1, this.glow);
+    const bend = this.reflection?.amount ?? 0;
+    const darkness = bend * THREE.MathUtils.smoothstep(this.glow, 0.57, 1);
     updateSignalLights(veh, snapshot, this.glow);
     this.built.bridgeLights?.(this.glow);
     this.built.batches?.roadside?.(this.glow, this.interpPos, this.rivals[0]?.car.state.position);
@@ -589,11 +594,12 @@ export class RendererController {
       ((this.built.training ? 1180 : stageLighting.fogFar) - this.built.fog.far) * blend;
     this.built.sunLight.color.lerp(this.targetSunColor, blend);
     this.built.sunLight.intensity +=
-      (stageLighting.sunIntensity - this.built.sunLight.intensity) * blend;
+      (stageLighting.sunIntensity * (1 - darkness * 0.674) - this.built.sunLight.intensity) * blend;
     this.built.hemiLight.color.lerp(this.targetHemiSkyColor, blend);
     this.built.hemiLight.groundColor.lerp(this.targetHemiGroundColor, blend);
     this.built.hemiLight.intensity +=
-      (stageLighting.hemiIntensity - this.built.hemiLight.intensity) * blend;
+      (stageLighting.hemiIntensity * (1 - darkness * 0.642) - this.built.hemiLight.intensity) *
+      blend;
     veh.headMat.emissiveIntensity +=
       (stageLighting.headlightIntensity - veh.headMat.emissiveIntensity) * blend;
 
@@ -601,7 +607,8 @@ export class RendererController {
 
     if (this.headlights) {
       const beam = this.headlights;
-      beam.intensity = 116 * this.glow ** 3;
+      this.pair?.update(bend, this.glow);
+      beam.intensity = 116 * (1 - bend) * this.glow ** 3;
       beam.position
         .set(0, 0.19, -veh.footprint.y * 0.49)
         .applyQuaternion(this.interpQuat)
@@ -748,7 +755,15 @@ export class RendererController {
       this.rivalWheels?.update();
     }
     this.ghostCar?.update(this.playback, this.interpPos, this.cameraRig.camera.position, alpha);
-    this.sky?.update(timeOfDay, blend, this.currentSkyColor, this.sunlight, this.cameraRig.camera);
+    this.sky?.update(
+      timeOfDay,
+      blend,
+      this.currentSkyColor,
+      this.sunlight,
+      this.cameraRig.camera,
+      bend,
+      darkness,
+    );
 
     // DRS update & render
     const drsScale =
@@ -827,6 +842,7 @@ export class RendererController {
     this.headlights?.map?.dispose();
     this.headlights?.dispose();
     this.lights?.dispose();
+    this.pair?.dispose();
     this.reflection?.dispose();
     this.sky?.dispose();
     this.marks?.dispose();

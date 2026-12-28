@@ -1,0 +1,53 @@
+import { readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import { MeshStandardMaterial, OneFactor, ZeroFactor } from 'three';
+import { float, vec4 } from 'three/tsl';
+import { dippedPattern } from '../src/renderer/haruna-projectors';
+import { bendExposure } from '../src/renderer/haruna-reflection';
+import { dielectric } from '../src/renderer/skycrest-surfaces';
+import { parseTrack, reverseRoute } from '../src/shared/circuit/track';
+import { cutFirst, cutLast } from '../src/shared/haruna-section';
+
+it('keeps both transition regions inside the same surveyed road on the return', () => {
+  const down = parseTrack(
+    JSON.parse(readFileSync('public/circuits/haruna.json', 'utf8')),
+    'haruna',
+  );
+  const up = reverseRoute(down);
+  const enter = down.points[cutFirst]!.s;
+  const exit = down.points[cutLast]!.s;
+  const toward = bendExposure(down);
+  const back = bendExposure(up);
+  for (const s of [
+    enter - 1,
+    enter,
+    enter + 14.5,
+    enter + 29,
+    exit - 29,
+    exit - 14.5,
+    exit,
+    exit + 1,
+  ]) {
+    expect(toward(s)).toBeCloseTo(back(down.length - s), 7);
+  }
+  expect(
+    [enter - 1, enter, enter + 14.5, enter + 29, exit - 29, exit - 14.5, exit, exit + 1].map(
+      toward,
+    ),
+  ).toEqual([0, 0, 0.5, 1, 1, 0.5, 0, 0]);
+});
+
+it('dips on the right and preserves the rear lens framebuffer coverage', () => {
+  // Both samples sit 38 mm/m above the optical axis.
+  expect(dippedPattern(-0.139, 0.038)).toBeGreaterThan(dippedPattern(0.139, 0.038));
+  expect(dippedPattern(0, 0.074)).toBeLessThan(dippedPattern(0, 0));
+  const source = new MeshStandardMaterial({ opacity: 0.36 });
+  source.userData = { ior: 1.5, transmission: 0.88, specular: 0.44 };
+  for (const colour of ['Amber', 'Ruby']) {
+    source.name = colour;
+    const lens = dielectric(source, vec4(0, 0, 0, 1), float(0));
+    expect([lens.blendSrcAlpha, lens.blendDstAlpha]).toEqual([ZeroFactor, OneFactor]);
+    lens.dispose();
+  }
+  source.dispose();
+});

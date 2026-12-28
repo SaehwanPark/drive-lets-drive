@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { nightOptics, type MountainLight } from './haruna-optics';
 import { passengerDoor, type PassengerDoor } from './passenger-door';
 import { rearViews } from './skycrest-mirrors';
@@ -55,10 +56,14 @@ export function parts(
       }
     }
   }
+  const Facestock =
+    vehicle.brakeMat instanceof MeshStandardNodeMaterial
+      ? MeshStandardNodeMaterial
+      : THREE.MeshStandardMaterial;
   const plate = skycrest
     ? new THREE.Mesh(
         vehicle.plateMesh.geometry,
-        new THREE.MeshStandardMaterial({
+        new Facestock({
           map: vehicle.plateMesh.material.map,
           roughness: 0.442,
           metalness: 0.103,
@@ -200,7 +205,9 @@ export function parts(
       }
       if (cabin) {
         film =
-          skycrest && paint ? skycrestFinish(vehicle, body, paint) : vehicleFinish(vehicle, body);
+          skycrest && paint
+            ? skycrestFinish(vehicle, body, paint, plate.material)
+            : vehicleFinish(vehicle, body);
         film.apply();
         if (city) door = passengerDoor(body);
         if (light) optics = nightOptics(vehicle, body, light, skycrest);

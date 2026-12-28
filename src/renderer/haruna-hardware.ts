@@ -1,4 +1,17 @@
 import * as T from 'three';
+import { MeshStandardNodeMaterial } from 'three/webgpu';
+import {
+  attribute,
+  cameraPosition,
+  dot,
+  max,
+  output,
+  positionWorld,
+  smoothstep as ramp,
+  uniform,
+  vec3,
+  vec4,
+} from 'three/tsl';
 import { cutFirst, cutLast, cutMirror } from '../shared/haruna-section';
 import { edge } from '../shared/circuit/ribbon';
 import type { Track } from '../shared/circuit/track';
@@ -103,7 +116,7 @@ export function fitSteel(
   const grit = mineral(resources, 'grit');
   const rail = weatherBeam();
   resources.push(rail);
-  const coating = new T.MeshStandardMaterial({
+  const coating = new MeshStandardNodeMaterial({
     ...base,
     map: rail,
     metalness: 0.13,
@@ -126,15 +139,17 @@ export function fitSteel(
   attach(scene, resources, 'end anchor', anchor, cast.clone());
   attach(scene, resources, 'end ferrule', ferrule, zinc.clone());
   const lines = new T.MeshLambertMaterial(base);
-  const retro = new T.MeshStandardMaterial({ ...base, roughness: 0.33 });
+  const retro = new MeshStandardNodeMaterial({ ...base, roughness: 0.33 });
+  const fixtures = new MeshStandardNodeMaterial({
+    ...base,
+    map: enamel,
+    metalness: 0.19,
+    roughness: 0.52,
+  });
+  const { illuminate, power } = sheeting(retro, coating);
+  fixtures.outputNode = coating.outputNode;
   attach(scene, resources, 'rolled steel', steel.build(kit), coating);
-  attach(
-    scene,
-    resources,
-    'fixtures',
-    post.build(kit),
-    new T.MeshStandardMaterial({ ...base, map: enamel, metalness: 0.19, roughness: 0.52 }),
-  );
+  attach(scene, resources, 'fixtures', post.build(kit), fixtures);
   attach(scene, resources, 'conduits', stone.build(kit), cast);
   attach(scene, resources, 'inlets', grate.build(kit), zinc);
   attach(scene, resources, 'reflectors', film.build(kit), retro);
@@ -142,5 +157,38 @@ export function fitSteel(
   const light = (night: number) => {
     retro.emissive.setRGB(0.012, 0.011, 0.009).multiplyScalar(smoothstep(0.05, 0.97, night));
   };
-  return { light, face, poles, grit };
+  return { light, face, poles, grit, illuminate, power };
+}
+
+// Only the observer close to the projector sees the intense return from
+// a glass bead. At the top of a bend much less of the stray light reaches
+// a tall shield than a low amber stud. Follow the dipped lights and the
+// car's attitude, including in a mirror or reflected by a panel.
+function sheeting(film: MeshStandardNodeMaterial, rail: MeshStandardNodeMaterial) {
+  const lamp = uniform(new T.Vector3()),
+    index = uniform(new T.Vector3());
+  const up = uniform(new T.Vector3()),
+    power = uniform(0);
+  const path = positionWorld.sub(lamp);
+  const ray = path.normalize();
+  const viewer = positionWorld.sub(cameraPosition).normalize();
+  const eye = ramp(0.945, 0.9997, dot(viewer, ray));
+  const beam = ramp(0.741, 0.985, dot(index, ray));
+  const toe = ramp(-0.043, 0.166, dot(ray, up)).oneMinus();
+  const falloff = ramp(19, 97, path.length()).oneMinus();
+  const tint = attribute('color', 'vec3').mul(vec3(1, 0.876, 0.664));
+  const gain = beam.mul(toe).mul(eye).mul(falloff).mul(power).mul(2.36);
+  film.emissiveNode = tint.mul(gain).add(uniform(film.emissive));
+  // Folded, weathered enamel diffuses the hot centre of the beam.
+  // Retain the upper and lower ridge when they are both lit at once.
+  const peak = max(output.r, max(output.g, output.b));
+  const roll = peak.mul(power).mul(0.763).add(1);
+  rail.outputNode = vec4(output.rgb.div(roll), output.a);
+  function illuminate(point: T.Vector3, axis: T.Quaternion, value: number) {
+    lamp.value.copy(point);
+    index.value.set(0, 0, -1).applyQuaternion(axis);
+    up.value.set(0, 1, 0).applyQuaternion(axis);
+    power.value = value;
+  }
+  return { illuminate, power };
 }

@@ -1,6 +1,6 @@
 import * as T from 'three';
-import { MeshLambertNodeMaterial } from 'three/webgpu';
-import { normalViewGeometry } from 'three/tsl';
+import { MeshLambertNodeMaterial, type Node } from 'three/webgpu';
+import { normalViewGeometry, output, max, vec4 } from 'three/tsl';
 import type { Track } from '../shared/circuit/track';
 import { cutFirst, cutLast } from '../shared/haruna-section';
 import { SeededRng, smoothstep } from '../shared/math';
@@ -19,6 +19,7 @@ export function undergrowth(
   scene: T.Scene,
   resources: Disposable[],
   coping: Point[],
+  power: Node<'float'>,
 ) {
   const rng = new SeededRng(188901);
   const clump = new T.Object3D();
@@ -105,8 +106,7 @@ export function undergrowth(
     const kind = rng.next() < 0.15 ? 'fern' : rng.next() < 0.17 ? 'straw' : 'sedge';
     place(kind, p, rng.range(0.29, 0.72), rng.range(0.53, 0.91));
   }
-  const mat = new MeshLambertNodeMaterial({ vertexColors: true, side: T.DoubleSide });
-  mat.normalNode = normalViewGeometry;
+  const mat = blades(power, 5.2);
   resources.push(mat);
   for (const [j, { kind, cells, seed }] of patch.entries()) {
     const geometry = herb(kind, 25101 + 43 * j + seed);
@@ -123,4 +123,16 @@ export function undergrowth(
       resources.push(mesh);
     }
   }
+}
+
+// Ground cover is a thicket of narrow, translucent blades. The lamp
+// grazes it under the beam at the height of the rail. Return less of
+// the incident light to the viewer as the lit leaves overlap.
+export function blades(power: Node<'float'>, density: number) {
+  const mat = new MeshLambertNodeMaterial({ vertexColors: true, side: T.DoubleSide });
+  mat.normalNode = normalViewGeometry;
+  const flux = max(output.r, max(output.g, output.b));
+  const escape = flux.mul(power).mul(density).add(1);
+  mat.outputNode = vec4(output.rgb.div(escape), output.a);
+  return mat;
 }

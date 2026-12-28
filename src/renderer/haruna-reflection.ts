@@ -15,6 +15,7 @@ import {
   smoothstep,
   uniform,
   vec4,
+  vec3,
 } from 'three/tsl';
 import { sillShadow } from './haruna-contact';
 import type { Track } from '../shared/circuit/track';
@@ -114,7 +115,11 @@ export class HarunaReflection {
     const coat = fresnel.mul(0.858).add(0.086);
     const open = high.mul(0.72).add(0.28);
     const diffuse = materialColor.rgb.mul(open).mul(this.night.mul(-0.8).add(1));
-    const body = output.rgb.add(diffuse.mul(0.259)).add(clear.mul(coat));
+    const scatter = vec3(0.215, 0.278, 0.418)
+      .mul(materialColor.rgb)
+      .mul(high)
+      .mul(this.night.pow(3));
+    const body = output.rgb.add(diffuse.mul(0.259)).add(clear.mul(coat)).add(scatter);
     const pane = clear.mul(view.mul(0.973).add(0.735)).add(output.rgb.mul(0.163));
     return vec4(mix(existing.rgb, glass ? pane : body, this.blend), existing.a);
   }

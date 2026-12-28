@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { MeshPhysicalNodeMaterial, MeshStandardNodeMaterial, type Node } from 'three/webgpu';
 import { attribute, output, uniform, vec3 } from 'three/tsl';
+import { coverScatter, projectorGlass, plateLight } from './skycrest-signals';
 import type { BuiltVehicleMeshes } from './vehicle-rig';
 import {
   dielectric,
@@ -33,6 +34,7 @@ export function skycrestFinish(
   v: BuiltVehicleMeshes,
   body: T.Object3D,
   paint: T.MeshStandardMaterial,
+  plate?: T.Material,
 ) {
   const {
     bodyMat: coat,
@@ -91,7 +93,11 @@ export function skycrestFinish(
     let part = pieces.get(m);
     if (!part) {
       part = m.transparent ? dielectric(m, windows, driver) : surface(m);
-      if (m.name === 'Pewter') {
+      if (m.name === 'Projector lens') {
+        projectorGlass(part, night);
+      } else if (m.name === 'Pressed glass') {
+        coverScatter(part, night);
+      } else if (m.name === 'Pewter') {
         shadeBarrel(part);
       } else if (m.vertexColors && ['Grille', 'Shadow', 'Intake', 'Wheel arch'].includes(m.name)) {
         // These unprinted surfaces carry the visibility of the assembled
@@ -142,6 +148,7 @@ export function skycrestFinish(
         .mul(power);
       stop.needsUpdate = true;
     }
+    plateLight(plate, night);
     body.traverse(panel);
     for (const [lens, gloss] of covers) lens.add(gloss);
     for (const bearing of v.wheelPivots) {
