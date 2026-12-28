@@ -534,6 +534,11 @@ async function bootstrap(): Promise<void> {
     },
     onReset: resetVehicle,
     onPauseToggle: togglePause,
+    canQuietPause: () => !title && !panel && !switching && !hudRoot.inert,
+    onQuietChange: (quiet) => {
+      audio.setPaused(quiet);
+      if (!quiet) resumeFrames();
+    },
     onPointerLockLost: () => {
       if (title || panel) return;
       pointerLockLost = true;
@@ -582,7 +587,14 @@ async function bootstrap(): Promise<void> {
     },
   });
   watchPad((pressed) => {
-    if (!switching && !title && (!panel || panel === 'pause') && pressed & (1 << 9)) togglePause();
+    if (
+      !inputAdapter.quiet &&
+      !switching &&
+      !title &&
+      (!panel || panel === 'pause') &&
+      pressed & (1 << 9)
+    )
+      togglePause();
   });
   input = inputAdapter;
   applyControls(settings.current);
@@ -996,7 +1008,7 @@ async function bootstrap(): Promise<void> {
   let cityInput: { -readonly [K in keyof CityRenderInput]: CityRenderInput[K] } | undefined;
   function frame(now: number): void {
     framePending = false;
-    if (switching) return;
+    if (switching || inputAdapter.quiet) return;
     const paused = panel !== null;
     const still = paused || (!!title && calmTitle());
     if (still && !dirty) return;

@@ -15,6 +15,8 @@ export interface InputAdapterCallbacks {
   deferUntilReady?: boolean;
   onReset?: () => void;
   onPauseToggle?: () => void;
+  canQuietPause?: () => boolean;
+  onQuietChange?: (quiet: boolean) => void;
   onPointerLockLost?: () => void;
   onDrivingModeKey?: (modeIndex: 0 | 1 | 2) => void;
   onCycleInputScheme?: () => void;
@@ -60,6 +62,10 @@ export class InputAdapter {
   private lastGamepadConnected = false;
   private bumper = true;
   private rear = false;
+  private away = false;
+  get quiet() {
+    return this.away;
+  }
   private ignoreHeldPad = false;
 
   constructor(element: HTMLElement, callbacks: InputAdapterCallbacks = {}) {
@@ -253,6 +259,9 @@ export class InputAdapter {
     window.removeEventListener('mouseup', this.handleMouseUp);
     window.removeEventListener('contextmenu', this.handleContextMenu);
     window.removeEventListener('blur', this.handleWindowBlur);
+    window.removeEventListener('click', this.handleClick, true);
+    document.removeEventListener('mouseleave', this.handleLeave);
+    document.removeEventListener('visibilitychange', this.handleVisibility);
     document.removeEventListener('pointerlockchange', this.handlePointerLockChange);
   }
 
@@ -270,6 +279,9 @@ export class InputAdapter {
     window.addEventListener('mouseup', this.handleMouseUp);
     window.addEventListener('contextmenu', this.handleContextMenu);
     window.addEventListener('blur', this.handleWindowBlur);
+    window.addEventListener('click', this.handleClick, true);
+    document.addEventListener('mouseleave', this.handleLeave);
+    document.addEventListener('visibilitychange', this.handleVisibility);
     document.addEventListener('pointerlockchange', this.handlePointerLockChange);
   }
 
@@ -295,6 +307,14 @@ export class InputAdapter {
       event.altKey
     )
       return;
+    if (this.away) {
+      if (!event.repeat && (event.code === 'Escape' || event.code === 'KeyP')) {
+        // The menu takes over the stopped clock and audio directly.
+        this.away = false;
+        this.callbacks.onPauseToggle?.();
+      }
+      return;
+    }
     // Range controls own their arrow keys. A paused session still owns
     // resume and recovery while the driver is adjusting the camera.
     const target = event.target as HTMLElement | null;
@@ -404,6 +424,7 @@ export class InputAdapter {
   };
 
   private readonly handleMouseDown = (event: MouseEvent): void => {
+    if (this.away) return;
     this.callbacks.onUserGesture?.();
     // Keep the drag origin even if the mouse crosses the HUD or lock is denied.
     const steer = this.scheme === 'mouse_steer' && event.button === 0;
@@ -422,6 +443,7 @@ export class InputAdapter {
   };
 
   private readonly handleMouseMove = (event: MouseEvent): void => {
+    if (this.away) return;
     if (!event.buttons) this.draggingCanvas = false;
     if (this.scheme === 'mouse_steer' && (this.pointerLocked || this.draggingCanvas)) {
       if (event.movementX) this.useMouseAxis = true;
@@ -446,14 +468,52 @@ export class InputAdapter {
     const lockedNow = document.pointerLockElement === this.element;
     const wasLocked = this.pointerLocked;
     this.pointerLocked = lockedNow;
-    if (wasLocked && !lockedNow && this.scheme === 'mouse_steer') {
+    if (lockedNow && this.away) this.suspend();
+    if (!this.away && wasLocked && !lockedNow && this.scheme === 'mouse_steer') {
       this.clearKeys();
-      this.callbacks.onPointerLockLost?.();
+      // Chrome can consume Escape itself while locked. Only a focused
+      // unlock belongs to the menu. Tab/app switches also release the lock.
+      if (document.hidden || !document.hasFocus()) this.handleWindowBlur();
+      else this.callbacks.onPointerLockLost?.();
     }
   };
 
+  private setQuiet(quiet: boolean) {
+    this.away = quiet;
+    this.suspend();
+    this.callbacks.onQuietChange?.(quiet);
+  }
+
+  private readonly handleVisibility = () => {
+    if (document.hidden) this.handleWindowBlur();
+  };
+
+  private readonly handleLeave = () => {
+    // Crossing a HUD element is still inside the document.
+    if (document.pointerLockElement !== this.element) this.handleWindowBlur();
+  };
+
+  private readonly handleClick = (event: MouseEvent) => {
+    if (!this.away) return;
+    // Do not activate a HUD action underneath the returning cursor.
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (
+      event.target !== this.element ||
+      event.button !== 0 ||
+      !event.detail ||
+      document.hidden ||
+      !document.hasFocus()
+    )
+      return;
+    this.setQuiet(false);
+    this.callbacks.onUserGesture?.();
+    this.requestPointerLockIfNeeded();
+  };
+
   private readonly handleWindowBlur = (): void => {
-    this.clearKeys();
+    if (!this.away && this.callbacks.canQuietPause?.()) this.setQuiet(true);
+    else this.clearKeys();
   };
 }
 
