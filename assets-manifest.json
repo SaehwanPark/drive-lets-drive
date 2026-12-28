@@ -746,6 +746,15 @@
       "lazy": true
     },
     {
+      "path": "src/audio/motor/rb26-flow.ts",
+      "purpose": "Intake opening, coasting outlet resonance and decaying gas pressure in the Route 33 GT-32",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "src/audio/motor/rb26-pipe.ts",
       "purpose": "Twin three-cylinder turbine paths and chamber pressure returns on Route 33",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",

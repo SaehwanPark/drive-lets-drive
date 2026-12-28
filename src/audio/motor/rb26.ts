@@ -134,7 +134,12 @@ export class RB26 {
       pipe,
     );
     const tail =
-      (1 - running * 0.23) * (1.26 * pipe + 0.23 * thud + wash + chargeNoise + 0.63 * bark);
+      (1 - running * 0.23) *
+      ((1.26 - 0.46 * overrun) * pipe +
+        0.23 * thud +
+        wash * (1 - 0.57 * overrun) +
+        chargeNoise +
+        0.63 * bark);
     this.exhaust = 0.326 * Math.tanh(tail + this.flow.exhaust * 0.93);
 
     const grain = this.coarse - this.rumble;
@@ -144,13 +149,16 @@ export class RB26 {
     const cam = this.valve.ring(tick ? 0.6 + wind * 0.53 : 0);
     const induction = (0.39 + 0.92 * this.breath) * (grain + 0.65 * opening);
     const rush = (this.rustle - this.air) * 0.63 + rasp + puff;
-    const release = this.inertia * 0.21 + this.bypass * 1.36;
+    // Recirculated air returns to the inlet. Keep it under the gear
+    // engagement even when the listener has just left the cabin.
+    const release = this.inertia * 0.13 + this.bypass * (0.32 + 0.28 * this.inertia);
     const spool = this.snail.ring(0.045 * opening) + this.scroll.ring(0.039 * rasp);
     // The mounts and transmission tunnel carry a less directional body
     // resonance from alternating banks, even with little induction air.
     this.casing += dt * 1380 * (this.front - this.rear - this.casing);
     this.tunnel += dt * 924 * (this.casing - this.tunnel);
-    const casing = (0.35 + 0.41 * rev) * this.tunnel + (0.22 + 0.16 * this.gas) * pipe;
+    const casing =
+      (0.35 + 0.41 * rev + 0.64 * overrun) * this.tunnel + (0.22 + 0.16 * this.gas) * pipe;
     const casting = 0.34 * thud + (0.043 + 0.128 * power) * chest + (0.123 + 0.018 * rev) * cam;
     const intake = (0.064 + (0.21 + 0.77 * rev) * flow) * (0.272 * port + induction);
     const mass =
@@ -161,6 +169,7 @@ export class RB26 {
       casting +
       intake +
       rush * (0.051 + release) +
+      this.bypass * (0.32 * puff + 0.16 * port) +
       mass +
       spool * (this.inertia + this.bypass);
     this.iron += dt * 16300 * ((1 - running * 0.19) * block + this.flow.intake * 0.85 - this.iron);

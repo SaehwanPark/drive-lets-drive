@@ -8,6 +8,8 @@ export class RB26Flow {
   private readonly airbox;
   private readonly caseMode;
   private readonly shell;
+  private readonly outlet;
+  private readonly runner;
   private seed = 71232;
   private draft = 0;
   private drift = 0;
@@ -21,6 +23,9 @@ export class RB26Flow {
   private breath = 0;
   private thrust = 0;
   private release = 0;
+  private plate = 0;
+  private previous = 0;
+  private port = 0;
   exhaust = 0;
   intake = 0;
 
@@ -29,6 +34,8 @@ export class RB26Flow {
     this.airbox = new Resonance(rate, 534, 0.0017);
     this.caseMode = new Resonance(rate, 234, 0.0028);
     this.shell = new Resonance(rate, 982, 0.00092);
+    this.outlet = new Resonance(rate, 146, 0.0051);
+    this.runner = new Resonance(rate, 789, 0.0022);
   }
 
   sample(rpm: number, gas: number, boost: number, pulse: number, intake: number, pipe: number) {
@@ -41,6 +48,16 @@ export class RB26Flow {
     this.charge += dt * (feed - this.charge) * (feed > this.charge ? 26 : 3.48);
     const rest = Math.max(0, this.charge - feed);
     this.release += dt * 10.5 * (rest - this.release);
+    // The throttle moves before the charge in the intake has caught up.
+    // Excite the intake runners on reopening. On lift the wheels still
+    // turn the crank, but the exhaust radiates through the low cavity.
+    this.plate += dt * 7.4 * (gas - this.plate);
+    const opening = Math.max(0, gas - this.plate);
+    const coast = (1 - gas) * (1 - gas) * (1 - 0.46 * boost);
+    const strike = Math.max(0, pulse - this.previous);
+    const gulp = Math.max(0, intake - this.port);
+    this.previous = pulse;
+    this.port = intake;
 
     // Keep turbulent air independent of ignition timing. A slower
     // pressure fluctuation modulates both noise bands.
@@ -62,28 +79,34 @@ export class RB26Flow {
     this.thrust += dt * 380 * (this.tail - this.thrust);
     this.throat += dt * 52 * (pipe - this.throat);
     const back = this.tail - this.thrust + 0.32 * (pipe - this.throat);
-    const body = this.caseMode.ring(core * (0.18 + this.tail));
-    const grit = this.shell.ring(rim * (0.22 + Math.abs(back)));
-    const plenum = this.airbox.ring((core + 0.4 * rim) * (0.22 + this.inlet));
+    const body = this.caseMode.ring(core * (0.16 + this.tail));
+    const grit = this.shell.ring(rim * (0.16 + Math.abs(back)) + 0.6 * strike);
+    const plenum = this.airbox.ring((core + 0.32 * rim) * (0.16 + this.inlet));
+    const horn = this.runner.ring(gulp * (0.43 + opening + 0.24 * boost));
+    const chamber = this.outlet.ring(strike * (0.54 + coast) + core * this.release * 0.11);
 
     const flutter = Math.max(0.38, 1 + (this.draft - this.drift) * 6.6);
-    const blowing = (this.charge - 0.58 * this.release) * flutter;
-    const fall = this.release * (0.27 + 0.28 * flutter);
+    const blowing = (this.charge - 0.68 * this.release) * flutter;
+    const fall = this.release * (0.17 + 0.33 * flutter);
+    // A lift leaves a short rough tail. As the silencer empties the
+    // narrower pulses remain audible below the passing air.
     this.exhaust =
-      (0.13 + blowing) *
-        run *
-        (0.18 * body +
-          0.171 * grit +
-          (core + 1.03 * rim) * (0.3 + 0.64 * this.tail) +
-          back * (0.24 + 1.28 * rim)) +
-      fall * (0.14 * body + 0.21 * grit + 0.78 * core + 1.04 * rim + back * 0.8 * core);
+      run *
+      ((0.12 + blowing) *
+        (0.22 * body +
+          (0.12 + 0.14 * gas) * grit +
+          (core + 0.45 * rim) * (0.18 + 0.52 * this.tail) +
+          back * (0.64 + 0.97 * rim)) +
+        chamber * (0.097 + 0.33 * coast + 0.26 * opening) +
+        fall * (0.34 * body + 0.18 * grit + 0.49 * core + 0.31 * rim + back * 1.27 * core));
     this.intake =
       run *
-        (0.12 + blowing) *
-        (0.187 * plenum +
-          (1.04 * core + 0.83 * rim) * (0.37 + this.inlet) +
-          (0.22 + rim) * (this.inlet - this.breath) * 0.61) +
-      fall * (0.165 * plenum + 0.109 * grit + 0.76 * rim + 1.04 * core);
+      ((0.09 + blowing) *
+        (0.2 * plenum +
+          (0.93 * core + 0.54 * rim) * (0.31 + this.inlet) +
+          (0.26 + rim) * (this.inlet - this.breath) * 0.61) +
+        (0.17 * gas + 0.44 * opening) * horn +
+        fall * (0.27 * plenum + 0.093 * grit + 0.42 * rim + 0.91 * core));
     return run;
   }
 }
