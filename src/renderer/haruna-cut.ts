@@ -103,5 +103,5 @@ export function installBend(
     rooms.color.setScalar(0.026 + night * 0.92);
     retro.color.setScalar(0.86 + night * 0.5);
   }
-  return { land: [slope, bank], light };
+  return { land: [slope, bank], light, crowns: undefined };
 }

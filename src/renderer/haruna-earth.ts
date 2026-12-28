@@ -123,7 +123,20 @@ export function fitHillside(track: Track, field: ReturnType<typeof relief>, east
       ? terrain.getY(a) * (1 - s - t) + terrain.getY(b) * t + terrain.getY(c) * s
       : terrain.getY(d) * (s + t - 1) + terrain.getY(b) * (1 - s) + terrain.getY(c) * (1 - t);
   }
-  return { surface, ground, survey };
+  // Darken the contact patch directly on the same ground triangles.
+  // This also keeps the roots grounded out of reach of the sun shadow.
+  function foot(x: number, z: number, r: number) {
+    const color = surface.getAttribute('color');
+    for (let i = Math.floor((x - r) * scale); i <= (x + r) * scale; i++)
+      for (let j = Math.floor((z - r) * scale); j <= (z + r) * scale; j++) {
+        const index = lookup.get(key(i, j));
+        if (index === undefined) continue;
+        const d = ((i / scale - x) ** 2 + (j / scale - z) ** 2) / (r * r);
+        const w = 1 - 0.73 * smoothstep(1, 0, d) ** 3;
+        color.setXYZ(index, w * color.getX(index), w * color.getY(index), w * color.getZ(index));
+      }
+  }
+  return { surface, ground, survey, foot };
 }
 
 export function clearBend(hill: Hillside, stands: ReturnType<typeof grove>) {

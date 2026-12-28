@@ -3,6 +3,7 @@ import type { Track } from '../shared/circuit/track';
 import type { grove } from './circuit-grove';
 import type { relief } from './circuit-relief';
 import type { Disposable } from './mesh-batch';
+import { plantForest, type GroveKit } from './haruna-forest';
 import { fitHillside, clearBend } from './haruna-earth';
 import { fitSteel, type RoadKit } from './haruna-hardware';
 import { buildWalls } from './haruna-revetment';
@@ -14,6 +15,7 @@ import { eastSlope } from './haruna-hills';
 
 export function installPass(
   parts: RoadKit,
+  trees: GroveKit,
   track: Track,
   field: ReturnType<typeof relief>,
   stands: ReturnType<typeof grove>,
@@ -49,6 +51,7 @@ export function installPass(
   const hardware = fitSteel(parts, track, hill, scene, resources);
   buildWalls(track, hill, scene, resources, hardware.face);
   return {
+    crowns: plantForest(trees, hill, hardware.poles, scene, resources),
     land: [east.geo],
     light(night: number) {
       hardware.light(night);

@@ -76,6 +76,7 @@ export function landscape(
     );
   }
   skyline?.canopy(stands);
+  if (works?.crowns) skyline?.canopy(works.crowns);
   const side = cuttings(track, field, bend?.surveyed);
   const valley = hillside(field.geometry, stands, resources, nodes);
   for (const source of [field.geometry, side, ...(works?.land ?? [])]) {

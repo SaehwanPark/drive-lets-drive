@@ -123,5 +123,7 @@ export function inventory(root, stage, check) {
   register('haruna-media', {
     bend: info('av/haruna/bend.glb'),
     landscape: info('av/haruna/landscape.glb'),
+    roadside: info('av/haruna/roadside.glb'),
+    grove: info('av/haruna/grove.glb'),
   });
 }

@@ -5,6 +5,7 @@ import { landform, installBend } from './haruna-cut';
 import { installRidge, landscapeNames } from './haruna-ridge';
 import { roadParts } from './haruna-hardware';
 import { installPass } from './haruna-pass';
+import { forestParts } from './haruna-forest';
 import { passSurface } from './haruna-paving';
 
 const components = [
@@ -26,19 +27,32 @@ export type Bend = NonNullable<Awaited<ReturnType<typeof loadBend>>>;
 // Never suppress a live barrier unless its complete replacement is ready.
 // The previous ten-part kit remains available on failed fetch or decode.
 export async function loadBend() {
-  const [local, land] = await Promise.all([
+  const [local, trees, land] = await Promise.all([
     modules(media.roadside, roadParts).catch(() => undefined),
+    modules(media.grove, forestParts).catch(() => undefined),
     modules(media.landscape, landscapeNames).catch(() => undefined),
   ]);
-  const bend = local
-    ? { surveyed: true, install: installPass.bind(null, local.pieces), dispose: local.dispose }
-    : await modules(media.bend, components)
-        .then((kit) => ({
-          surveyed: false,
-          install: installBend.bind(null, kit.pieces),
-          dispose: kit.dispose,
-        }))
-        .catch(() => undefined);
+  if (!local || !trees) {
+    local?.dispose();
+    trees?.dispose();
+  }
+  const bend =
+    local && trees
+      ? {
+          surveyed: true,
+          install: installPass.bind(null, local.pieces, trees.pieces),
+          dispose() {
+            local.dispose();
+            trees.dispose();
+          },
+        }
+      : await modules(media.bend, components)
+          .then((kit) => ({
+            surveyed: false,
+            install: installBend.bind(null, kit.pieces),
+            dispose: kit.dispose,
+          }))
+          .catch(() => undefined);
   if (!bend) {
     land?.dispose();
     return;
