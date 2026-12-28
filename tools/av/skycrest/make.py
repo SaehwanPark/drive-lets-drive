@@ -9,8 +9,11 @@ import bpy
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import bonnet
+import hardware
 import metal
+import quarters
 import studio
+import tubs
 from stations import MID, RIDE, ROOT, SPEC
 
 
@@ -20,6 +23,9 @@ def build():
   metal.swatches()
   metal.reference_frame(SPEC, MID, RIDE)
   bonnet.assemble()
+  quarters.assemble()
+  hardware.assemble()
+  tubs.assemble()
 
 
 def main(argv):
