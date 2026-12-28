@@ -210,7 +210,8 @@ export class ChaseCameraRig {
     const reduced = this.reduced;
     near?.update(speedT, this.camera.aspect, slope, reduced, dt, bend);
     const focus = near?.focus ?? lerp(5.5, 9.5, speedT);
-    const dist = near?.distance ?? lerp(chaseProfile.nearDistance, chaseProfile.farDistance, speedT);
+    const dist =
+      near?.distance ?? lerp(chaseProfile.nearDistance, chaseProfile.farDistance, speedT);
     const height = (near?.height ?? lerp(2.7, 3.03, speedT)) + snapshot.freelookPitch * 2.2;
 
     this.targetPos.set(

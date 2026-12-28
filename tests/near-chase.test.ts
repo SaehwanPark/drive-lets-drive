@@ -159,6 +159,14 @@ it('keeps the preview offset on the live chase through a climb and crest', async
     expect(step(-0.02, 39, 0)).toBeCloseTo(0, 6);
     expect(edited.camera.position).toEqual(base.camera.position);
     expect(edited.camera.fov).toBe(base.camera.fov);
+
+    base.setFarChase(true);
+    edited.setChase({ farChase: true, chasePitch: 8, chaseZoom: 90 });
+    for (let i = 0; i < 60; i++) step(-0.02, 39);
+    expect(step(-0.02, 39)).toBeCloseTo(8, 6);
+    base.setFarChase(false);
+    edited.setFarChase(false);
+    expect(step(-0.02, 39)).toBeCloseTo(8, 6);
   } finally {
     sim.dispose();
   }
