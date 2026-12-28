@@ -1,0 +1,114 @@
+"""Neutral inspection booth. Never included in the handoff geometry."""
+
+from math import cos, radians, sin
+
+import bpy
+from mathutils import Matrix, Vector
+from metal import finish, group, mesh
+from stations import MID, direction, world
+
+# aim in sheet millimetres, azimuth, elevation, view width in m, distance in m, roll
+TARGET = (0, 670, MID)
+VIEWS = {
+  "side": (TARGET, -90, 0, 5.06, 0, 0),
+  "front": (TARGET, 0, 0, 5.06, 0, 0),
+  "rear": (TARGET, 180, 0, 5.06, 0, 0),
+  "n210": (TARGET, 42.849, 2.568, 5.06, 14.566, -0.354),
+  "mm08": (TARGET, 212.625, 0.147, 5.06, 23.227, 0.664),
+  "bonnet": ((0, 832, 773), 29, 26, 2.36, 4.6, 0),
+}
+
+
+def camera(name):
+  point, az, el, width, distance, roll = VIEWS[name]
+  a, e, r = map(radians, (az, el, roll))
+  f = direction((sin(a) * cos(e), -sin(e), cos(a) * cos(e)))
+  right = direction((-cos(a), 0, sin(a)))
+  down = f.cross(right)
+  x, y = right * cos(r) - down * sin(r), -down * cos(r) - right * sin(r)
+  view = bpy.data.cameras.new(name)
+  cam = bpy.data.objects.new("Inspection." + name, view)
+  group("Studio").objects.link(cam)
+  cam.matrix_world = Matrix((x, y, -f)).transposed().to_4x4()
+  cam.location = world(point) - f * (distance or 8)
+  view.clip_start = 0.025
+  view.sensor_fit = "HORIZONTAL"
+  if distance:
+    view.lens = distance * view.sensor_width / width
+  else:
+    view.type = "ORTHO"
+    view.ortho_scale = width
+  return cam
+
+
+def softbox(name, center, aim, power, size, angle=0):
+  data = bpy.data.lights.new(name, "AREA")
+  data.energy = power
+  data.shape = "RECTANGLE"
+  data.size, data.size_y = size
+  lamp = bpy.data.objects.new(name, data)
+  group("Studio").objects.link(lamp)
+  lamp.location = center
+  lamp.rotation_mode = "QUATERNION"
+  lamp.rotation_quaternion = (Vector(aim) - lamp.location).to_track_quat("-Z", "Y")
+  if angle:
+    lamp.rotation_quaternion @= Matrix.Rotation(radians(angle), 3, "Z").to_quaternion()
+
+
+def setup():
+  scene = bpy.context.scene
+  scene.render.engine = "CYCLES"
+  prefs = bpy.context.preferences.addons["cycles"].preferences
+  devices = prefs.get_devices_for_type("METAL")
+  if any(d.type == "METAL" for d in devices):
+    prefs.compute_device_type = "METAL"
+    for d in devices:
+      d.use = d.type == "METAL"
+    scene.cycles.device = "GPU"
+  scene.cycles.samples = 24
+  scene.cycles.use_denoising = True
+  scene.cycles.max_bounces = 6
+  scene.cycles.transparent_max_bounces = 12
+  scene.render.resolution_x = 1440
+  scene.render.resolution_y = 900
+  scene.render.resolution_percentage = 100
+  scene.render.image_settings.file_format = "PNG"
+  scene.render.image_settings.color_mode = "RGB"
+  scene.view_settings.view_transform = "AgX"
+  scene.view_settings.look = "AgX - Medium High Contrast"
+  scene.world = bpy.data.worlds.new("Neutral")
+  scene.world.color = (0.125, 0.125, 0.125)
+  finish("Plaster", (0.52, 0.52, 0.52), 0, 0.70)
+  mesh(
+    "Paper",
+    [(-60000, 0, -60000), (-60000, 0, 60000), (60000, 0, 60000), (60000, 0, -60000)],
+    [(0, 1, 2, 3)],
+    "Studio",
+    "Plaster",
+  )
+  # Narrow high-contrast reflections reveal discontinuities in surface normals.
+  for i, x in enumerate((-2950, 2950)):
+    flag = mesh(
+      "Side flag " + str(i),
+      [(x, 255, -3000), (x, 950, -3000), (x, 950, 7100), (x, 255, 7100)],
+      [(0, 1, 2, 3)],
+      "Studio",
+      "Backing",
+    )
+    flag.visible_camera = flag.visible_shadow = False
+  softbox("Ceiling strip", (0.5, -3, 3.45), (0, 0.8, 0), 245, (5.2, 0.44))
+  softbox("Upper ribbon", (-1.95, 0.4, 3.5), (0, 0, -0.2), 540, (6.4, 1.15))
+  softbox("Window", (2.9, 1.3, 2.35), (0, 0.55, -0.31), 520, (5.1, 2.4))
+  softbox("Left strip", (-3.1, -0.06, 0.6), (-0.72, 0, 0.02), 150, (6.4, 0.32))
+  softbox("Nose softbox", (0.18, 4.3, 0.3), (0, 1, -0.56), 140, (3.1, 1.15))
+  softbox("Rear rim", (1, -4, 1.32), (0, -1, -0.2), 280, (4.3, 0.58))
+
+
+def render(directory, names):
+  setup()
+  directory.mkdir(parents=True, exist_ok=True)
+  scene = bpy.context.scene
+  for name in names:
+    scene.camera = camera(name)
+    scene.render.filepath = str(directory / (name + ".png"))
+    bpy.ops.render.render(write_still=True)
