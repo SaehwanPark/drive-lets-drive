@@ -5,6 +5,9 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.121.0] - 2026-12-28
+
+- The GT-32 reflects the workshop windows separately across the bonnet, wings and glass. At the Route 33 hairpin, the moving treetops, the spoiler’s shadow and the dark centres of the unlit rear lamps remain visible as the car leaves the shade.
 - The Skycrest GT-32 now has a belted driver who steers and reaches for the gear lever. The garage still shows the empty car. The rear window reflects the sky without washing the cabin in blue.
 - The GT-32 starter loads while the mountain session opens. The first driving input can still interrupt it. Letting off the throttle now leaves a short rush of air behind the exhaust note.
 - Fixed long pauses at the Route 33 hairpin at night when the headlights came on or the camera changed. Light from the road and instruments now falls across the steering wheel and gloves.
