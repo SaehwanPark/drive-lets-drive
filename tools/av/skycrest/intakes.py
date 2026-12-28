@@ -150,7 +150,7 @@ def slats():
     )
   patch(
     "Radiator reveal",
-    [[(x, y, 231 + 0.00035 * x * x) for x in span(-373, 373, 26)] for y in (575, 727)],
+    [[(x, y, 231 + 0.00035 * x * x) for x in span(-373, 373, 26)] for y in (538, 727)],
     FORE,
     GRILLE,
     "Backing",

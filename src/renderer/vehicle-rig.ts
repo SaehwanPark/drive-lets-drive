@@ -18,19 +18,28 @@ import { createBlobShadowTexture } from './textures';
 function plate(label: string) {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
-  canvas.height = 88;
+  canvas.height = label === 'R32' ? 128 : 88;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw Error('Missing canvas for plate');
   ctx.fillStyle = '#eff2f3';
-  ctx.fillRect(0, 0, 256, 88);
-  ctx.fillStyle = '#264b90';
-  ctx.fillRect(0, 0, 256, 14);
-  ctx.fillStyle = '#edbd34';
-  ctx.fillRect(0, 77, 256, 11);
-  ctx.fillStyle = '#102246';
-  ctx.font = '900 65px system-ui';
-  ctx.textAlign = 'center';
-  ctx.fillText(label, 128, 69, 225);
+  ctx.fillRect(0, 0, 256, canvas.height);
+  if (label === 'R32') {
+    ctx.fillStyle = '#20362c';
+    ctx.textAlign = 'center';
+    ctx.font = '600 23px system-ui';
+    ctx.fillText('群馬  33', 128, 34, 136);
+    ctx.font = '700 71px system-ui';
+    ctx.fillText(label, 128, 106, 189);
+  } else {
+    ctx.fillStyle = '#264b90';
+    ctx.fillRect(0, 0, 256, 14);
+    ctx.fillStyle = '#edbd34';
+    ctx.fillRect(0, 77, 256, 11);
+    ctx.fillStyle = '#102246';
+    ctx.font = '900 65px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, 128, 69, 225);
+  }
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   return map;
@@ -106,13 +115,17 @@ export function buildVehicleMeshes(
   addPart('brakes', brakeMat);
   addPart('reverse', reverseMat);
   addPart('hazards', hazardMat);
-  const map = plate(preset.mountain?.id.toUpperCase() ?? 'PHL  215');
+  let registration = preset.mountain?.id.toUpperCase() ?? 'PHL  215';
   const plateMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(0.474, 0.165),
-    new THREE.MeshBasicMaterial({ map }),
+    new THREE.MeshBasicMaterial({ map: plate(registration) }),
   );
   bodyTiltGroup.add(plateMesh);
-  disposables.push(map, plateMesh.geometry, plateMesh.material);
+  disposables.push(
+    { dispose: () => plateMesh.material.map?.dispose() },
+    plateMesh.geometry,
+    plateMesh.material,
+  );
 
   const blobTex = createBlobShadowTexture();
   const circuitShadow = circuit ? new CircuitShadow() : undefined;
@@ -215,6 +228,12 @@ export function buildVehicleMeshes(
     for (const [key, mesh] of components) {
       mesh.geometry.dispose();
       mesh.geometry = parts[key].build();
+    }
+    const label = next.mountain?.id.toUpperCase() ?? 'PHL  215';
+    if (registration !== label) {
+      plateMesh.material.map?.dispose();
+      plateMesh.material.map = plate(label);
+      registration = label;
     }
     plateMesh.visible = !next.track;
     plateMesh.position.set(0, -0.477, next.halfLengthM + 0.042);

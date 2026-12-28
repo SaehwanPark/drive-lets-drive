@@ -100,7 +100,10 @@ def patch(
   if closed:
     if not wrap or roll:
       raise ValueError("caps require an open-ended tube")
-    faces.extend([grid[0][::-1], grid[-1]])
+    if closed is True or closed == "start":
+      faces.append(grid[0][::-1])
+    if closed is True or closed == "end":
+      faces.append(grid[-1])
   coords = p.reshape(-1, 3)
   if roll:
     if wrap:

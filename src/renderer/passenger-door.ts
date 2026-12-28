@@ -33,6 +33,29 @@ function section(mesh: THREE.Mesh, front: number, rear: number, inside: number) 
 }
 
 export function passengerDoor(body: THREE.Object3D) {
+  const bearing = body.getObjectByName('DoorHingeR');
+  const pull = bearing?.getObjectByName('PullPointR');
+  if (bearing && pull) {
+    const latch = new THREE.Vector3();
+    // The physical handle is inset 140 mm from the rear shut line.
+    body.worldToLocal(pull.getWorldPosition(latch));
+    return {
+      width: latch.x,
+      rear: latch.z + 0.14,
+      get handle() {
+        return pull.getWorldPosition(latch);
+      },
+      get angle() {
+        return bearing.rotation.y;
+      },
+      swing(angle: number) {
+        bearing.rotation.y = angle;
+      },
+      dispose() {
+        bearing.rotation.y = 0;
+      },
+    };
+  }
   const coach = body.getObjectByName('Coach');
   const seam =
     coach?.getObjectByName('DoorR') ??

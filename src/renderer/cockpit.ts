@@ -53,10 +53,12 @@ export class Cockpit {
     if (dialMount) {
       this.dials.mesh.position.copy(dialMount.position);
       this.dials.mesh.scale.setScalar(0.84);
+      this.dials.bind(cabin);
     }
   }
   useStock() {
     delete this.authoredWheel;
+    this.dials.bind();
     this.dials.mesh.position.set(0, -0.292, -0.566);
     this.dials.mesh.scale.setScalar(1);
     this.shell.visible = this.wheel.visible = true;

@@ -7,6 +7,7 @@ import { GuidePicker } from './hud/GuidePicker';
 import { render } from 'preact';
 import { parseTrack, reverseRoute, type Track } from './shared/circuit/track';
 import { MountainSelection } from './mountain-selection';
+import { SkycrestGallery } from './skycrest-gallery';
 import { Browse, Showroom } from './hud/CircuitCar';
 import { audition } from './audio/ignition';
 import { carName, fleet, carGroup, type CarId } from './shared/fleet';
@@ -50,6 +51,18 @@ export function visitMountain(
       if (loading) return;
       const root = hud.querySelector('.mp-paddock');
       if (!root) return;
+      const gallery = root.querySelector<HTMLDialogElement>('.gt-gallery[open]');
+      if (gallery) {
+        if (pressed & (1 << 1)) gallery.close();
+        else
+          moveInMenu(
+            gallery,
+            pressed,
+            () => gallery.close(),
+            () => gallery.close(),
+          );
+        return;
+      }
       if (pressed & (1 << 9)) start();
       else moveInMenu(root, pressed, close, start);
     });
@@ -61,7 +74,7 @@ export function visitMountain(
       resolve();
     }
     function key(e: KeyboardEvent) {
-      if (e.repeat) return;
+      if (e.repeat || hud.querySelector('.gt-gallery[open]')) return;
       if (e.code === 'Escape') {
         // Cancel only the setup menu, even if the trophy dialog remounts in this task.
         e.preventDefault();
@@ -197,6 +210,7 @@ export function visitMountain(
               </small>
               <strong>{carName(own)}</strong>
               <Showroom model={own} />
+              {own === 'r32' && <SkycrestGallery en={en} disabled={loading} />}
             </div>
             <Browse
               model={own}

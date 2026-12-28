@@ -149,8 +149,14 @@ function dialAtlas(layout: CabinLayout, maxThousands: number) {
   return map;
 }
 
+function setPointer(pivot: T.Object3D, fraction: number) {
+  const { start, sweep } = pivot.userData;
+  pivot.rotation.z = start - sweep * T.MathUtils.clamp(fraction, 0, 1);
+}
+
 export class CabinDials {
   private readonly rpmLimit: number;
+  private movements?: { speed: T.Object3D; rpm: T.Object3D };
   private readonly corner = new T.Vector3();
   private readonly inverse = new T.Quaternion();
   private readonly position = new T.BufferAttribute(new Float32Array(12 * 4 * 3), 3);
@@ -178,10 +184,8 @@ export class CabinDials {
     this.geometry.setIndex(index);
     this.rect(0, 0, 0, width, face, 0);
     this.source(0, 0, 0, width, face);
+    this.printedFace();
     const offset = centerTach(layout) ? rpmX - width / 2 : 0;
-    for (let i = 0; i < 3; i++) this.rect(1 + i, offset + 355 + i * 66, 38, 67, 118, 0.001);
-    this.rect(4, offset + 577, 53, 66, 87, 0.001);
-    for (let i = 0; i < 5; i++) this.rect(5 + i, offset + 356 + i * 41, 225, 40, 81, 0.001);
     for (let i = 10; i < 12; i++) this.source(i, offset + 490, 26, 3, 3);
     this.mesh = new T.Mesh(
       this.geometry,
@@ -197,14 +201,57 @@ export class CabinDials {
     this.mesh.rotation.x = -0.19;
     this.mesh.frustumCulled = false;
   }
+  private printedFace() {
+    const offset = centerTach(this.layout) ? rpmX - width / 2 : 0;
+    for (let i = 0; i < 3; i++) this.rect(1 + i, offset + 355 + i * 66, 38, 67, 118, 0.001);
+    this.rect(4, offset + 577, 53, 66, 87, 0.001);
+    for (let i = 0; i < 5; i++) this.rect(5 + i, offset + 356 + i * 41, 225, 40, 81, 0.001);
+  }
+  // A physical cluster carries its own printed cards, recesses and pointers.
+  // Fit the live digits to their openings in millimetres on the tilted mount.
+  bind(cabin?: T.Object3D) {
+    const speed = cabin?.getObjectByName('RoadSpeed');
+    const rpm = cabin?.getObjectByName('EngineSpeed');
+    if (speed && rpm) {
+      this.movements = { speed, rpm };
+      const mm = 0.001 / (unit * this.mesh.scale.x);
+      const window = (first: number, count: number, x: number, y: number, w: number, h: number) => {
+        for (let i = 0; i < count; i++) {
+          this.rect(
+            first + i,
+            width / 2 + (x - w / 2 + (i * w) / count) * mm,
+            face / 2 - (y + h / 2) * mm,
+            (w * mm) / count,
+            h * mm,
+            0.0004,
+          );
+        }
+      };
+      window(1, 3, -60, -24.6, 39.6, 16.4);
+      window(4, 1, 0, -1, 14, 23);
+      window(5, 5, 60, -24.6, 43.7, 16);
+    } else if (this.movements) {
+      delete this.movements;
+      this.printedFace();
+    } else return;
+    this.speed = -1;
+    this.numbers(true);
+    this.position.needsUpdate = true;
+  }
   // Test the actual digit area, including an offset centre tachometer.
   // Camera and dashboard share the driver's eye coordinate system.
   legible(camera: T.PerspectiveCamera, look: T.Quaternion, roadFraction: number) {
     const shift = centerTach(this.layout) ? rpmX - width / 2 : 0;
     this.inverse.copy(look).invert();
     for (let i = 0; i < 4; i++) {
+      if (this.movements)
+        this.corner.set(
+          (i & 1 ? 0.082 : -0.082) / this.mesh.scale.x,
+          (i & 2 ? 0.011 : -0.034) / this.mesh.scale.y,
+          0,
+        );
+      else this.corner.set((shift + (i & 1 ? 150 : -161)) * unit, (i & 2 ? 138 : -136) * unit, 0);
       const q = this.corner
-        .set((shift + (i & 1 ? 150 : -161)) * unit, (i & 2 ? 138 : -136) * unit, 0)
         .multiply(this.mesh.scale)
         .applyQuaternion(this.mesh.quaternion)
         .add(this.mesh.position)
@@ -216,7 +263,8 @@ export class CabinDials {
     return true;
   }
   numbers(on: boolean) {
-    this.geometry.setDrawRange(0, on ? 72 : 18);
+    const start = this.movements ? 18 : 0;
+    this.geometry.setDrawRange(start, (on ? 72 : 18) - start);
   }
   private point(index: number, x: number, y: number, z: number) {
     this.position.setXYZ(index, (x - width * 0.5) * unit, (face * 0.5 - y) * unit, z);
@@ -274,9 +322,15 @@ export class CabinDials {
     this.digits(3, speed, 3);
     this.source(4, 78 * gear + 1, 352, 76, 150);
     this.digits(9, rpm, 5);
-    this.needle(40, speedX, speed / this.layout.scale);
-    this.needle(44, centerTach(this.layout) ? width / 2 : rpmX, rpm / this.rpmLimit);
-    this.position.needsUpdate = this.uv.needsUpdate = true;
+    this.uv.needsUpdate = true;
+    if (this.movements) {
+      setPointer(this.movements.speed, speed / this.layout.scale);
+      setPointer(this.movements.rpm, rpm / this.rpmLimit);
+    } else {
+      this.needle(40, speedX, speed / this.layout.scale);
+      this.needle(44, centerTach(this.layout) ? width / 2 : rpmX, rpm / this.rpmLimit);
+      this.position.needsUpdate = true;
+    }
   }
   dispose() {
     this.geometry.dispose();

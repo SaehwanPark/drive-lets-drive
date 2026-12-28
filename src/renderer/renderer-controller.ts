@@ -664,7 +664,7 @@ export class RendererController {
         frameDtSec,
         this.watched ? this.watched.loc.track.points[this.watched.loc.index]!.grade : grade,
         !target && !report && this.hoodView,
-        snapshot.track ? veh.footprint.y / 2 : undefined,
+        snapshot.track || snapshot.mountain?.id === 'r32' ? veh.footprint.y / 2 : undefined,
         rear ? 62 : cabin ? this.view.fov : undefined,
       );
     if (this.launch.active) {
@@ -727,6 +727,7 @@ export class RendererController {
     // DRS update & render
     const drsScale =
       frameDtSec > 0 ? this.drs.update(frameMs, frameDtSec, this.renderer) : this.drs.getScale();
+    if (cabin) this.media.current?.reflect(this.renderer, this.built.scene, this.cameraRig.camera);
     this.renderer.render(this.built.scene, this.cameraRig.camera);
 
     return this.perf.record(

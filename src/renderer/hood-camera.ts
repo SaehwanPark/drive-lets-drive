@@ -37,8 +37,13 @@ export class HoodCamera {
 
     // Fix the distance to the front lip across long and short cars.
     const front = noseM ?? VEHICLE_PRESETS[v.presetId].halfLengthM;
+    // The low GT-32 nose drops below the 55° lens from the standard
+    // mount. Sit above its scuttle, 1.60 m behind the actual bumper.
+    const coupe = v.mountain?.id === 'r32';
+    const height = coupe ? 0.37 : v.track ? 0.697 : 0.615;
+    const aft = coupe ? 1.615 : v.track ? 1.24 : 1.36;
     camera.position
-      .set(0, v.track ? 0.697 : 0.615, (v.track ? 1.24 : 1.36) - front)
+      .set(0, height, aft - front)
       .applyQuaternion(rotation)
       .add(position);
     const yaw = v.freelookYaw;
