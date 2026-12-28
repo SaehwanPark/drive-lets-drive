@@ -165,12 +165,14 @@ export function passSurface(
     .clamp(0.41, 0.987);
   const grain = canopy ? mix(1, detail.mul(0.64).add(0.155), mask) : undefined;
   const sky = canopy ? mix(1, canopy.occlusion, mask) : undefined;
-  // Carry light through the worn paint into the loose aggregate. Keep
-  // the seams, dark runoff and exposed binder in the return.
-  const bounce = canopy
-    ?.roadReturn(smoothstep(1.65, 2.85, x.negate()).mul(apron.mul(0.42).add(0.82)))
-    .mul(color)
-    .mul(mask);
+  let bounce;
+  if (canopy) {
+    // Exposed aggregate scatters light at grazing incidence. Follow the
+    // broken edge of the asphalt and lose that return in the dark silt.
+    const gravelEdge = smoothstep(-0.086, 0.089, beyond.add(grit)).mul(bank.mul(0.73).oneMinus());
+    const response = smoothstep(1.65, 2.85, x.negate()).mul(gravelEdge.mul(2.04).add(0.82));
+    bounce = canopy.roadReturn(response).mul(color).mul(mask);
+  }
   return {
     mask,
     color: canopy ? color.mul(canopy.penumbra) : color,

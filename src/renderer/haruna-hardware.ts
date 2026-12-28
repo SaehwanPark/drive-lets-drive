@@ -158,9 +158,9 @@ export function fitSteel(
     // galvanised bars. The sides of the lip and vertical poles stay dark.
     const top = ramp(0.45, 0.94, normalWorld.y);
     if (cast instanceof MeshStandardNodeMaterial)
-      cast.emissiveNode = materialColor.rgb.mul(canopy.roadReturn(top.mul(0.79)));
+      cast.emissiveNode = materialColor.rgb.mul(canopy.roadReturn(top.mul(0.44)));
     if (zinc instanceof MeshStandardNodeMaterial)
-      zinc.emissiveNode = materialColor.rgb.mul(canopy.roadReturn(top.mul(1.16)));
+      zinc.emissiveNode = materialColor.rgb.mul(canopy.roadReturn(top.mul(0.71)));
   }
   canopy?.shade(coating);
   canopy?.shade(fixtures);
