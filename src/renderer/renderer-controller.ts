@@ -345,7 +345,8 @@ export class RendererController {
   private rivalShadows?: OpponentShadows;
   private rivalWheels?: OpponentWheels;
   private readonly rivals: CircuitOpponent[] = [];
-  async showField(cars: readonly RivalView[]) {
+  async showField(cars: readonly RivalView[], onPlaced?: (placed: number, total: number) => void) {
+    onPlaced?.(0, cars.length - 1);
     this.rivalShadows = new OpponentShadows(this.built.scene, cars.length - 1);
     const pass = this.road?.track.id === 'haruna';
     for (let i = 1; i < cars.length; i++) {
@@ -364,6 +365,7 @@ export class RendererController {
         skyline: this.built.skyline,
         passLight: this.passLight,
       });
+      onPlaced?.(i, cars.length - 1);
     }
     this.rivalWheels = new OpponentWheels(this.built.scene, this.rivals);
   }

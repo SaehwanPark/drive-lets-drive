@@ -1,3 +1,4 @@
+import { hideLoading, showLoading } from './loading';
 import type { TrophyPlace } from './shared/trophies';
 import { trophyCircuit } from './shared/trophy-setup';
 import { courseMap } from './course-map-store';
@@ -139,6 +140,7 @@ export function visitCircuit(
       else if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) void go();
     }
     function menu() {
+      if (!loading) hideLoading();
       onPad = setupPad;
       window.addEventListener('keydown', key);
       const map = index[selected().id];
@@ -220,6 +222,7 @@ export function visitCircuit(
       if (lobby && !event) return;
       const id = event?.setup.id ?? selected().id;
       loading = true;
+      showLoading('course');
       failed = false;
       menu();
       try {
@@ -230,6 +233,7 @@ export function visitCircuit(
         const track = parseTrack(await response.json(), id);
         if (track.version !== index[id].version || track.length !== index[id].length)
           throw new Error('Unexpected layout');
+        showLoading('vehicle');
         onPad = await drive(
           canvas,
           hud,

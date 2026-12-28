@@ -552,7 +552,7 @@ async function bootstrap(): Promise<void> {
     onToggleGarage: toggleGarage,
     onCycleTimeOfDay: cycleTimeOfDay,
     onMenuKey: (event) => {
-      if (switching) return true;
+      if (switching || hudRoot.inert) return true;
       if (!title && !panel) return false;
       if (event.repeat) {
         if (event.code === 'Enter') event.preventDefault();
@@ -606,6 +606,7 @@ async function bootstrap(): Promise<void> {
     }
     const before = savedProgression;
     switching = true;
+    if (page === 'mountain' || page === 'circuit') showLoading('menu');
     audio.setPaused(true);
     inputAdapter.suspend();
     inputAdapter.dispose();
@@ -613,39 +614,50 @@ async function bootstrap(): Promise<void> {
     hud.dispose();
     renderer.dispose();
     renderer = null;
-    const destination =
-      page === 'mountain'
-        ? await import('./mountain-session')
-            .then((m) => m.visitMountain(canvasRoot, hudRoot, settings.current, pick))
-            .catch(() =>
-              window.alert(
-                settings.current.language === 'ko'
-                  ? '산길을 불러오지 못했습니다.'
-                  : 'Could not load Mountain Pass.',
-              ),
-            )
-        : page === 'circuit'
-          ? await import('./circuit-session')
-              .then((m) => m.visitCircuit(canvasRoot, hudRoot, settings.current, pick))
+    let destination;
+    try {
+      destination =
+        page === 'mountain'
+          ? await import('./mountain-session')
+              .then((m) => m.visitMountain(canvasRoot, hudRoot, settings.current, pick))
               .catch(() =>
                 window.alert(
                   settings.current.language === 'ko'
-                    ? '서킷을 불러오지 못했습니다.'
-                    : 'Could not load circuit menu.',
+                    ? '산길을 불러오지 못했습니다.'
+                    : 'Could not load Mountain Pass.',
                 ),
               )
-          : await school(page, !title, skip);
+          : page === 'circuit'
+            ? await import('./circuit-session')
+                .then((m) => m.visitCircuit(canvasRoot, hudRoot, settings.current, pick))
+                .catch(() =>
+                  window.alert(
+                    settings.current.language === 'ko'
+                      ? '서킷을 불러오지 못했습니다.'
+                      : 'Could not load circuit menu.',
+                  ),
+                )
+            : await school(page, !title, skip);
+    } catch (error) {
+      return loadFailed(error);
+    }
     if (before !== savedProgression) {
       citySim.setProgression(savedProgression);
       if (licensed() && citySim.dispatch.getPhase() === 'idle')
         citySim.spawnCall({ tier: 'standard_vip', autoAccept: false });
     }
-    renderer = await RendererController.create(
-      canvasRoot,
-      PHILLY_WORLD_LAYOUT,
-      citySim.sim.getPreset(),
-      PHILLY_GRAPH,
-    );
+    showLoading('scene');
+    try {
+      renderer = await RendererController.create(
+        canvasRoot,
+        PHILLY_WORLD_LAYOUT,
+        citySim.sim.getPreset(),
+        PHILLY_GRAPH,
+      );
+    } catch (error) {
+      return loadFailed(error);
+    }
+    showLoading('frame');
     renderer.resetVisuals(citySim.getVehicleSnapshot());
     renderer.setGraphics(settings.current.graphics);
     if (!title) restoreView(renderer, settings.current.language);
@@ -705,14 +717,16 @@ async function bootstrap(): Promise<void> {
       input.clearKeys();
       panel = null;
       returnToPause = false;
-      void attachScene(scene).then(() => {
-        switching = false;
-        alpha = 1;
-        dirty = true;
-        firstFrame = true;
-        resumeFrames();
-        refreshHud(true);
-      }).catch(loadFailed);
+      void attachScene(scene)
+        .then(() => {
+          switching = false;
+          alpha = 1;
+          dirty = true;
+          firstFrame = true;
+          resumeFrames();
+          refreshHud(true);
+        })
+        .catch(loadFailed);
     },
     onCycleTimeOfDay: cycleTimeOfDay,
     onToggleNav3d: toggleGuide,
@@ -1071,14 +1085,15 @@ async function bootstrap(): Promise<void> {
       const initial = renderer;
       const submitted = initial.afterSubmission();
       firstFrameDrawn(submitted);
-      if (still) void submitted?.then(
-        () => {
-          if (renderer === initial && (panel || (title && calmTitle()))) redraw();
-        },
-        () => {
-          /* The device was lost or disposed. */
-        },
-      );
+      if (still)
+        void submitted?.then(
+          () => {
+            if (renderer === initial && (panel || (title && calmTitle()))) redraw();
+          },
+          () => {
+            /* The device was lost or disposed. */
+          },
+        );
     }
     if (!still) scheduleFrame();
     firstFrame = false;

@@ -1,3 +1,4 @@
+import { gridProgress } from './loading';
 import { duelVerdict, legVerdict } from './shared/circuit/finish';
 import { CleanStatus } from './hud/CleanStatus';
 import { DriveTrophy } from './drive-trophy';
@@ -38,7 +39,7 @@ export async function driveBattle(
     view = await RendererController.create(canvas, sim.layout, sim.getPreset());
     view.circuitTime = setup.time;
     view.markPractice(route);
-    await view.showField(field.cars);
+    await view.showField(field.cars, gridProgress);
   } catch (e) {
     view?.dispose();
     sim.dispose();
