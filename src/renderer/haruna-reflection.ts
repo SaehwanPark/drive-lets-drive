@@ -48,6 +48,8 @@ export class HarunaReflection {
   };
   private readonly omit: T.Object3D[];
   private readonly shown: boolean[];
+  private readonly lights: (T.DirectionalLight | T.SpotLight)[];
+  private readonly held: T.LightShadow[] = [];
   private readonly restore;
   readonly exposure;
 
@@ -56,8 +58,13 @@ export class HarunaReflection {
     private readonly gpu: WebGPURenderer,
     private readonly vehicle: BuiltVehicleMeshes,
     guide: T.Object3D,
+    scene: T.Scene,
   ) {
     this.exposure = bendExposure(track);
+    this.lights = scene.children.filter(
+      (o): o is T.DirectionalLight | T.SpotLight =>
+        o instanceof T.DirectionalLight || o instanceof T.SpotLight,
+    );
     this.omit = [
       vehicle.root,
       ...vehicle.wheelPivots,
@@ -127,9 +134,21 @@ export class HarunaReflection {
     }
     const inside = !!cabin?.visible;
     if (cabin) cabin.visible = false;
+    // All six directions see the same casters from the same lamps. Draw
+    // each light-space map once with the car absent. Restore normal
+    // updates before drawing the road mirror, glass or the driver's view,
+    // where the car and the masked mirror surfaces change the casters.
+    for (let i = 0; i < this.lights.length; i++) {
+      const light = this.lights[i]!;
+      if (!light.visible || !light.castShadow || !light.shadow.autoUpdate) continue;
+      light.shadow.autoUpdate = false;
+      light.shadow.needsUpdate = true;
+      this.held.push(light.shadow);
+    }
     try {
       this.eye.update(this.gpu, scene);
     } finally {
+      while (this.held.length) this.held.pop()!.autoUpdate = true;
       if (cabin) cabin.visible = inside;
       for (let i = 0; i < this.omit.length; i++) this.omit[i]!.visible = this.shown[i]!;
     }

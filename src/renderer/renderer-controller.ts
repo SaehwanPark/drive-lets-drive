@@ -152,8 +152,14 @@ export class RendererController {
         renderer.gpu &&
         carId(preset) === 'r32'
       ) {
-        this.reflection = new HarunaReflection(road.track, renderer.gpu, vehicle, this.marks.mesh);
         this.pair = projectors(built.scene, vehicle, built.batches.illuminate);
+        this.reflection = new HarunaReflection(
+          road.track,
+          renderer.gpu,
+          vehicle,
+          this.marks.mesh,
+          built.scene,
+        );
       }
       vehicle.coat((glass) => {
         const env = skyline.finish(glass, sky);
