@@ -2358,6 +2358,42 @@
       "lazy": true
     },
     {
+      "path": "src/renderer/haruna-reflection.ts",
+      "purpose": "Haruna 33 live treeline, sky, verge and road reflections at the player Skycrest",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/haruna-contact.ts",
+      "purpose": "Skycrest sill and valance occlusion on the graded bend under the four articulated tyre patches",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/haruna-projectors.ts",
+      "purpose": "Measured R32 projector mounts and an authored two-lamp asymmetric dipped distribution for the Haruna bend",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/skycrest-signals.ts",
+      "purpose": "R32 front pupil, pressed glass diffusion and rear number-plate lamp pools in sprung-body coordinates",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
       "path": "src/renderer/haruna-planting.ts",
       "purpose": "Caldera silhouettes, maple groves, silver grass and hillside inn sites",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",

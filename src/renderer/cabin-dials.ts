@@ -264,6 +264,7 @@ export class CabinDials {
   }
   numbers(on: boolean) {
     const start = this.movements ? 18 : 0;
+    this.mesh.visible = on || !this.movements;
     this.geometry.setDrawRange(start, (on ? 72 : 18) - start);
   }
   private point(index: number, x: number, y: number, z: number) {

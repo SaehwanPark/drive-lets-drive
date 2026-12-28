@@ -126,10 +126,10 @@ rear_break = Line(
   (3240, 860.8, 0.104),
   (3420, 874.9, 0.04),
   (3564, 877.5, 0),
-  (3720, 875, -0.039),
-  (3920, 856.7, -0.092),
-  (4090, 847.8, -0.041),
-  (4280, 831, -0.14),
+  (3720, 874.15, -0.039),
+  (3920, 862.6, -0.07),
+  (4090, 849.7, -0.083),
+  (4280, 830.6, -0.131),
   (4380, 808, -0.21),
 )
 lower_roll = Line(
@@ -142,8 +142,12 @@ lower_roll = Line(
 )
 
 
+def fender_crest(s):
+  return mix(width(s), front_break(s), ramp(590, 830, s))
+
+
 def crease(s):
-  return mix(width(s), front_break(s), ramp(590, 830, s) * ramp(1553, 1350, s))
+  return mix(fender_crest(s), width(s), ramp(1070, 1350, s))
 
 
 def fair_to_edge(d, length):
@@ -152,65 +156,90 @@ def fair_to_edge(d, length):
 
 def quarter_roll(s):
   # The return underneath the pressed line gets taller as the rear wing
-  # swells. Its top derivative also belongs to the panel above the line.
+  # swells. Match the derivative at the top to the panel above the line.
   swell = max(0, rear_break(s) - width(s))
-  drop = 88 + swell
-  return swell, drop, ramp(2380, 2840, s) * ramp(4370, 4170, s)
+  return swell, 88 + swell, ramp(2310, 2820, s)
 
 
-def outer(s, h):
-  relief = belt(s) - h
-  d = arch_clearance(s, h)
+# Draw in the lower panel relative to the widest point of each section.
+# The sill lip, bumper junction and arch toe constrain the ends. A
+# separate run of interpolants in height made the reflection of a white
+# line reverse course between 520 and 640 mm behind the rear wheel.
+underturn = Line(
+  (1230, 6, 0),
+  (1330, 13, 0.131),
+  (1420, 31, 0.175),
+  (1550, 45.6, 0.048),
+  (1780, 48.6, 0),
+  (2630, 48.6, 0),
+  (2790, 49, 0),
+  (2970, 43.7, -0.059),
+  (3130, 31.4, -0.098),
+  (3250, 18.6, -0.107),
+  (3480, 1.35, -0.025),
+  (3564, 0, 0),
+  (3790, 2.5, 0.021),
+  (3930, 7.8, 0.065),
+  (4000, 14.3, 0.147),
+  (4070, 29.8, 0.314),
+  (4130, 52.4, 0.357),
+  (4230, 70, 0),
+  (4390, 65, -0.02),
+)
+
+
+def flank_section(s, relief):
+  swell, reach, rear = quarter_roll(s)
+  radius = mix(6.6, swell, rear)
+  run = mix(134, reach, rear)
+  crown = width(s) + radius
+  # The slope vanishes once. Use the same tangent as the flared shoulder
+  # above. Below, tighten the radius gradually toward the folded seam.
+  if relief <= run:
+    return crown - radius * (1 - max(0, relief) / run) ** 2
+  t = (relief - run) / (belt(s) - run - 318)
+  fraction = mix(0.355, 0.258, ramp(3930, 4240, s))
+  exponent = mix(3.35, 4.37, ramp(3550, 4240, s))
+  return crown - underturn(s) * mix(t**exponent, t * t, fraction)
+
+
+def leading_wing(s, h, relief, d):
   edge = envelope(s)
-  x = crease(s)
+  x = fender_crest(s)
   rise = 6.6 * ramp(0, 127, relief) - 5.2 * ramp(141, 298, relief)
   rise += 1.08 * ramp(0, 13, relief) - 1.10 * ramp(13, 45, relief)
   x += rise * mix(1, ramp(0, 12, edge - x), ramp(650, 830, s) * ramp(1250, 1060, s))
-  apron = ramp(700, 1280, s) * ramp(3760, 3200, s)
+  apron = ramp(700, 1280, s)
   x -= (20 + 25 * apron) * ramp(480, 311, h) + 3.6 * ramp(528, 481, h)
   plain = width(s) + rise - lower_roll(h)
-  x = mix(x, plain, ramp(1150, 1330, s) * ramp(3340, 3170, s) * ramp(610, 500, h))
-  x -= 39 * ramp(510, 333, h) * ramp(3930, 4250, s)
-  if s > 2200:
-    # A single roll from the door line to the broad shoulder. The slope is
-    # steepest at the break and decreases toward the arch. Keeping its height
-    # monotonic prevents a reflected strip doubling back into a closed loop.
-    delta, drop, amount = quarter_roll(s)
-    section = 1 - (1 - min(1, max(0, relief) / drop)) ** 2
-    shoulder = width(s) + delta * section
-    shoulder -= 8.2 * ramp(113, 317, relief)
-    x = mix(x, shoulder, amount * ramp(329, 617, h))
-    pull = ramp(68 + 132 * ramp(685, 340, h), 17, d)
-    lower = ramp(642, 379, h) * ramp(3520, 3188, s)
-    pull = mix(pull, fair_to_edge(d, 494), lower)
-    edge -= lower * (24 * ramp(496, 318, h) + 5)
-    # Let the rear blister emerge over a long run on both sides,
-    # from the door to the start of the inward lip. An arch-width
-    # blend made a second diagonal shoulder visible under a diffuse sky.
-    blend = ramp(2700, 3010, s) * ramp(4290, 3970, s) * ramp(815, 729, h)
-    reach = 494 - 246 * ramp(346, 763, h)
-    pull = mix(pull, fair_to_edge(d, reach), blend)
-  else:
-    fade = 149 + 58 * ramp(570, 341, h)
-    pull = ramp(fade, 17, fade - 13 * log1p(exp(min(20, (fade - d) / 13))))
-    lower = ramp(1090, 1330, s) * ramp(635, 378, h)
-    pull = mix(pull, fair_to_edge(d, 315), lower)
-    edge -= lower * (11 * ramp(500, 318, h) + 2.4)
-    # Keep the real opening width, without moving the reflection break
-    # when a wider arch happens to pass just below it.
-    pull *= mix(1, ramp(0, 33, relief), ramp(625, 805, s) * ramp(1460, 1290, s))
+  x = mix(x, plain, ramp(1150, 1330, s) * ramp(610, 500, h))
+  fade = 149 + 58 * ramp(570, 341, h)
+  pull = ramp(fade, 17, fade - 13 * log1p(exp(min(20, (fade - d) / 13))))
+  lower = ramp(1090, 1330, s) * ramp(635, 378, h)
+  pull = mix(pull, fair_to_edge(d, 315), lower)
+  edge -= lower * (11 * ramp(500, 318, h) + 2.4)
+  pull *= mix(1, ramp(0, 33, relief), ramp(625, 805, s) * ramp(1460, 1290, s))
   x = mix(x, edge, pull)
   if 600 < s < 1460:
-    # Run a single radius down to the lip. A sudden second flare here
-    # would reflect the strip twice above the back of the front wheel.
-    start = crease(s)
+    start = fender_crest(s)
     delta = max(0, edge - start)
     weight = ramp(600, 734, s) * ramp(1460, 1240, s)
     run = 31 + 13 * delta
     radius = 1 - (1 - min(1, max(relief, 0) / run)) ** 2
     x = mix(x, start + delta * radius, weight * ramp(566, 650, h))
-  x -= mix(5.35, 2.75, lower) * ramp(17, -8, d)
   return x
+
+
+def outer(s, h):
+  relief = belt(s) - h
+  d = arch_clearance(s, h)
+  x = flank_section(s, relief) if s > 1070 else 0
+  if s < 1350:
+    x = mix(leading_wing(s, h, relief, d), x, ramp(1070, 1350, s))
+  # Turn the final 17 mm into the opening. The pressing has no second
+  # flare in front of the hem, even where the wheel is close to the belt.
+  toe = ramp(1090, 1330, s) * ramp(3936, 3410, s) * ramp(635, 378, h)
+  return x - mix(5.35, 2.75, toe) * ramp(17, -8, d)
 
 
 # Between the bonnet corner and the door the outline traverses the curved

@@ -1,5 +1,8 @@
 /* Preserve spoken readings while the physical display has the digits. */
-#canvas-root.cabin-readout:not(.with-instruments) ~ #hud-root .drive-meter > :not(.meter-status) {
+#canvas-root.cabin-readout:not(.with-instruments, .wheel-readout)
+  ~ #hud-root
+  .drive-meter
+  > :not(.meter-status) {
   display: block;
   position: absolute;
   width: 1px;

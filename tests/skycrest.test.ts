@@ -36,6 +36,11 @@ it('keeps the packed Skycrest eye, dial seats, door and rear views connected', a
     if (o instanceof Mesh && o.material.name === 'Silvering') panes.push(o);
   });
   expect(panes).toHaveLength(3);
+  // A centre mirror hanging below the fixed eye hides the next arrow on
+  // the left bend. Check the delivered silver, including its lower edge.
+  const inside = panes.find((p) => p.parent === cabin)!;
+  inside.geometry.computeBoundingBox();
+  expect(inside.geometry.boundingBox!.min.y).toBeGreaterThan(0);
   const originals = panes.map((p) => p.material);
   const views = rearViews(cabin);
   const camera = new PerspectiveCamera(64, 1440 / 900, 0.075, 1400);

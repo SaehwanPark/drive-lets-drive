@@ -53,12 +53,13 @@ export function installPass(
   attach(scene, resources, 'survey', hill.surface, earth);
   const hardware = fitSteel(parts, track, hill, scene, resources);
   const coping = buildWalls(track, hill, scene, resources, hardware.face, hardware.grit, soil);
-  undergrowth(track, hill, scene, resources, coping);
-  layVerge(track, hill, soil, scene, resources);
+  undergrowth(track, hill, scene, resources, coping, hardware.power);
+  layVerge(track, hill, soil, scene, resources, hardware.power);
   outcrops(track, hill, scene, resources, hardware.grit);
   return {
     crowns: plantForest(trees, track, hill, hardware.poles, scene, resources),
     land: [east.geo],
+    illuminate: hardware.illuminate,
     light(night: number) {
       hardware.light(night);
       rooms.color.setScalar(0.026 + night * 0.92);

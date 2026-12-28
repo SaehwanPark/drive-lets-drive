@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { MeshPhysicalNodeMaterial, MeshStandardNodeMaterial, type Node } from 'three/webgpu';
 import { attribute, output, uniform, vec3 } from 'three/tsl';
+import { coverScatter, projectorGlass, plateLight } from './skycrest-signals';
 import type { BuiltVehicleMeshes } from './vehicle-rig';
 import {
   dielectric,
@@ -33,6 +34,7 @@ export function skycrestFinish(
   v: BuiltVehicleMeshes,
   body: T.Object3D,
   paint: T.MeshStandardMaterial,
+  plate?: T.Material,
 ) {
   const {
     bodyMat: coat,
@@ -91,7 +93,11 @@ export function skycrestFinish(
     let part = pieces.get(m);
     if (!part) {
       part = m.transparent ? dielectric(m, windows, driver) : surface(m);
-      if (m.name === 'Pewter') {
+      if (m.name === 'Projector lens') {
+        projectorGlass(part, night);
+      } else if (m.name === 'Pressed glass') {
+        coverScatter(part, night);
+      } else if (m.name === 'Pewter') {
         shadeBarrel(part);
       } else if (m.vertexColors && ['Grille', 'Shadow', 'Intake', 'Wheel arch'].includes(m.name)) {
         // These unprinted surfaces carry the visibility of the assembled
@@ -137,11 +143,12 @@ export function skycrestFinish(
       // Two distinct pools of light behind each annular cover.
       const prism = attribute('color', 'vec3');
       stop.emissiveNode = prism
-        .mul(vec3(4.9, 0.41, 0.09))
-        .add(vec3(0.39, 0.014, 0.002))
+        .mul(vec3(4.9, 0.597, 0.139))
+        .add(vec3(0.36, 0.023, 0.002))
         .mul(power);
       stop.needsUpdate = true;
     }
+    plateLight(plate, night);
     body.traverse(panel);
     for (const [lens, gloss] of covers) lens.add(gloss);
     for (const bearing of v.wheelPivots) {
@@ -172,7 +179,10 @@ export function skycrestFinish(
     },
     update(inside = false) {
       driver.value = inside ? 1 : 0;
-      power.value = stop.emissiveIntensity;
+      // 0.15 is the old unlit reflector's floor. The red lens and the
+      // silvered bowl now supply it without energising the filament.
+      const energy = stop.emissiveIntensity;
+      power.value = energy > 1 ? energy : Math.max(0, energy - 0.15) * 1.81;
       for (const patch of load) patch.update();
     },
     dispose() {

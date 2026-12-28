@@ -4,6 +4,8 @@ import { carId } from '../shared/fleet';
 import { MediaSlot, modelFor } from '../shared/vehicle-media';
 import type { VehicleParts } from './vehicle-parts';
 import { OpponentWheels } from './opponent-wheels';
+import { projectors } from './haruna-projectors';
+import { HarunaReflection } from './haruna-reflection';
 import { hasCut } from '../shared/haruna-section';
 import { OpponentShadows } from './opponent-shadows';
 import { type CircuitOpponent, createOpponent, type RivalView } from './circuit-opponent';
@@ -98,10 +100,14 @@ export class RendererController {
   private readonly headlights?: THREE.SpotLight;
   private readonly lights: VehicleLights | null;
   private readonly passLight?: MountainLight;
+  private readonly reflection?: HarunaReflection;
+  private readonly pair?: ReturnType<typeof projectors>;
   private readonly sky: CitySky | null;
   private readonly shadow = new SunShadow();
   private readonly sunlight = new THREE.Vector3(35, 68, 32);
   private glow = 0;
+  private sunIntensity = 0;
+  private hemiIntensity = 0;
   private readonly targetSunlight = new THREE.Vector3();
   private lightStage: TimeOfDay | undefined;
 
@@ -137,14 +143,35 @@ export class RendererController {
     // blue hatch against the road during the sunset lighting transition.
     if (reflections && sky)
       vehicle.coat((glass) => reflections.finish(glass, sky), sky.ambient.mul(2.27));
-    if (skyline && sky) vehicle.coat((glass) => skyline.finish(glass, sky), sky.ambient);
+    if (skyline && sky) {
+      if (
+        road &&
+        hasCut(road.track) &&
+        built.batches?.reflectBend &&
+        this.marks &&
+        renderer.gpu &&
+        carId(preset) === 'r32'
+      ) {
+        this.reflection = new HarunaReflection(road.track, renderer.gpu, vehicle, this.marks.mesh);
+        this.pair = projectors(built.scene, vehicle, built.batches.illuminate);
+      }
+      vehicle.coat((glass) => {
+        const env = skyline.finish(glass, sky);
+        return this.reflection?.finish(glass, env) ?? env;
+      }, sky.ambient);
+    }
     this.cameraRig = new ChaseCameraRig(
       Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1),
       !!road,
       built.clearance,
     );
     if (road?.track.id === 'haruna' && sky && skyline)
-      this.passLight = { field: skyline, sky, camera: this.cameraRig.camera };
+      this.passLight = {
+        field: skyline,
+        sky,
+        camera: this.cameraRig.camera,
+        reflection: this.reflection,
+      };
     this.skidMarks = new SkidMarkPool();
     this.drs = new DrsController();
     this.perf = new PerfStatsTracker();
@@ -399,7 +426,9 @@ export class RendererController {
         }
       }
     }
-    this.cameraRig.resetToSnapshot(snapshot);
+    const at = this.road?.track.points[this.road.index];
+    const bend = at && snapshot.mountain?.id === 'r32' ? (this.reflection?.exposure(at.s) ?? 0) : 0;
+    this.cameraRig.resetToSnapshot(snapshot, bend && at ? at.grade : 0, bend);
   }
 
   setGraphics(preset: GraphicsPreset): void {
@@ -530,6 +559,9 @@ export class RendererController {
     const blend = this.lightStage === undefined ? 1 : Math.min(1, frameDtSec * 1.4);
     this.glow += (stageLighting.nightGlowFactor - this.glow) * blend;
 
+    this.reflection?.update(this.media.current?.id === 'r32' ? road : undefined, this.glow);
+    const bend = this.reflection?.amount ?? 0;
+    const darkness = bend * THREE.MathUtils.smoothstep(this.glow, 0.57, 1);
     updateSignalLights(veh, snapshot, this.glow);
     this.built.bridgeLights?.(this.glow);
     this.built.batches?.roadside?.(this.glow, this.interpPos, this.rivals[0]?.car.state.position);
@@ -563,12 +595,14 @@ export class RendererController {
     this.built.fog.far +=
       ((this.built.training ? 1180 : stageLighting.fogFar) - this.built.fog.far) * blend;
     this.built.sunLight.color.lerp(this.targetSunColor, blend);
-    this.built.sunLight.intensity +=
-      (stageLighting.sunIntensity - this.built.sunLight.intensity) * blend;
+    // Interpolate the time of day before applying local shade. The shade
+    // then ends exactly at the surveyed boundary, including after recovery.
+    this.sunIntensity += (stageLighting.sunIntensity - this.sunIntensity) * blend;
+    this.built.sunLight.intensity = this.sunIntensity * (1 - darkness * 0.674);
     this.built.hemiLight.color.lerp(this.targetHemiSkyColor, blend);
     this.built.hemiLight.groundColor.lerp(this.targetHemiGroundColor, blend);
-    this.built.hemiLight.intensity +=
-      (stageLighting.hemiIntensity - this.built.hemiLight.intensity) * blend;
+    this.hemiIntensity += (stageLighting.hemiIntensity - this.hemiIntensity) * blend;
+    this.built.hemiLight.intensity = this.hemiIntensity * (1 - darkness * 0.642);
     veh.headMat.emissiveIntensity +=
       (stageLighting.headlightIntensity - veh.headMat.emissiveIntensity) * blend;
 
@@ -576,7 +610,8 @@ export class RendererController {
 
     if (this.headlights) {
       const beam = this.headlights;
-      beam.intensity = 116 * this.glow ** 3;
+      this.pair?.update(bend, this.glow);
+      beam.intensity = 116 * (1 - bend) * this.glow ** 3;
       beam.position
         .set(0, 0.19, -veh.footprint.y * 0.49)
         .applyQuaternion(this.interpQuat)
@@ -666,6 +701,7 @@ export class RendererController {
         !target && !report && this.hoodView,
         snapshot.track || snapshot.mountain?.id === 'r32' ? veh.footprint.y / 2 : undefined,
         rear ? 62 : cabin ? this.view.fov : undefined,
+        target ? 0 : this.reflection?.amount,
       );
     if (this.launch.active) {
       if (
@@ -689,8 +725,18 @@ export class RendererController {
         this.glow,
         this.roadFraction,
       ) ?? false;
-    cabin?.dials.numbers(!this.instruments || readable);
-    this.instrumentArea(readable, !!report);
+    // The coupled three-spoke wheel can cover the numerical windows as
+    // it turns. Move just those readings below the cluster through the
+    // corner. Never resize the view or swap them on each passing spoke.
+    const obscured = !!(
+      this.instruments &&
+      readable &&
+      cabin &&
+      bend > 0 &&
+      Math.abs(snapshot.steeringAngleRad * cabin.layout.ratio) > (this.spokes ? 0.29 : 0.45)
+    );
+    cabin?.dials.numbers(!this.instruments || (readable && !obscured));
+    this.instrumentArea(readable, !!report, obscured);
     if (report)
       this.finish.show(
         this.cameraRig.camera,
@@ -722,11 +768,20 @@ export class RendererController {
       this.rivalWheels?.update();
     }
     this.ghostCar?.update(this.playback, this.interpPos, this.cameraRig.camera.position, alpha);
-    this.sky?.update(timeOfDay, blend, this.currentSkyColor, this.sunlight, this.cameraRig.camera);
+    this.sky?.update(
+      timeOfDay,
+      blend,
+      this.currentSkyColor,
+      this.sunlight,
+      this.cameraRig.camera,
+      bend,
+      darkness,
+    );
 
     // DRS update & render
     const drsScale =
       frameDtSec > 0 ? this.drs.update(frameMs, frameDtSec, this.renderer) : this.drs.getScale();
+    this.reflection?.capture(this.built.scene, cabin?.group);
     this.built.batches?.reflectBend?.(this.renderer, this.cameraRig.camera);
     if (cabin) this.media.current?.reflect(this.renderer, this.built.scene, this.cameraRig.camera);
     this.renderer.render(this.built.scene, this.cameraRig.camera);
@@ -770,6 +825,7 @@ export class RendererController {
   }
   private instruments = false;
   private cabinReadout = false;
+  private spokes = false;
   private reportShown = false;
   private inset = false;
   setFarChase(far: boolean) {
@@ -781,7 +837,11 @@ export class RendererController {
     this.instruments = enabled;
     this.instrumentArea(this.cabinReadout, this.reportShown);
   }
-  private instrumentArea(cabin: boolean, report: boolean) {
+  private instrumentArea(cabin: boolean, report: boolean, spokes = false) {
+    if (spokes !== this.spokes) {
+      this.spokes = spokes;
+      this.container.classList.toggle('wheel-readout', spokes);
+    }
     if (cabin !== this.cabinReadout) {
       this.cabinReadout = cabin;
       this.container.classList.toggle('cabin-readout', cabin);
@@ -795,11 +855,18 @@ export class RendererController {
   }
 
   dispose(): void {
-    this.container.classList.remove('with-instruments', 'cabin-readout', 'calm-camera');
+    this.container.classList.remove(
+      'with-instruments',
+      'cabin-readout',
+      'calm-camera',
+      'wheel-readout',
+    );
     window.removeEventListener('resize', this.handleResize);
     this.headlights?.map?.dispose();
     this.headlights?.dispose();
     this.lights?.dispose();
+    this.pair?.dispose();
+    this.reflection?.dispose();
     this.sky?.dispose();
     this.marks?.dispose();
     this.gates?.dispose();

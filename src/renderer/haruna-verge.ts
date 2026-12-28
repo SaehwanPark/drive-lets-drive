@@ -1,6 +1,6 @@
 import * as T from 'three';
-import { MeshLambertNodeMaterial } from 'three/webgpu';
-import { normalViewGeometry } from 'three/tsl';
+import type { Node } from 'three/webgpu';
+import { blades } from './haruna-undergrowth';
 import type { Track } from '../shared/circuit/track';
 import { cutFirst, cutLast } from '../shared/haruna-section';
 import { SeededRng, smoothstep } from '../shared/math';
@@ -187,10 +187,10 @@ export function layVerge(
   soil: T.Texture,
   scene: T.Scene,
   resources: Disposable[],
+  power: Node<'float'>,
 ) {
   const rng = new SeededRng(23489);
-  const mat = new MeshLambertNodeMaterial({ vertexColors: true, side: T.DoubleSide });
-  mat.normalNode = normalViewGeometry;
+  const mat = blades(power, 3.07);
   const mesh = new StripMesh(),
     toe = new StripMesh();
   for (let i = cutFirst; i < cutLast; i++)

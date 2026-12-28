@@ -3,6 +3,12 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.119.0] - 2026-12-28
+
+- Follow the Skycrest GT-32 more closely through the Route 33 hairpin. The changing road and trees reflect in the glass and paint, and the shadow under the car follows the slope.
+- At night the two dipped headlights pick out the guardrail, arrows and reflectors. All four rear lamps brighten under braking.
+- Raised the inside mirror to keep the next part of the left turn in sight. At large steering angles the numbers move below the wheel so a spoke cannot cover them.
+
 ## [1.118.0] - 2026-12-28
 
 - Follow the eastern Route 33 hairpin under a dense canopy and out onto a brighter slope. The same 538 m stretch now has worn asphalt, drainage grates, bank protection, new guardrails and a working convex mirror in both directions.

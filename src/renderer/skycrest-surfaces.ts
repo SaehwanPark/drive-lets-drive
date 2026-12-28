@@ -2,6 +2,8 @@ import { MeshPhysicalNodeMaterial, type MeshStandardNodeMaterial, type Node } fr
 import {
   BackSide,
   CustomBlending,
+  ZeroFactor,
+  OneFactor,
   SrcAlphaFactor,
   SrcColorFactor,
   FrontSide,
@@ -94,10 +96,15 @@ export function dielectric(
     mat.blending = CustomBlending;
     mat.blendSrc = SrcAlphaFactor;
     mat.blendDst = SrcColorFactor;
+    // This is a filter in front of an opaque reflector. Use the dye on
+    // RGB only. Multiplying framebuffer coverage by the small scattering
+    // term left holes in the WebGPU canvas over a lit diffuser.
+    mat.blendSrcAlpha = ZeroFactor;
+    mat.blendDstAlpha = OneFactor;
     mat.metalness = 0.73;
-    const dye = orange ? vec3(0.847, 0.221, 0.016) : vec3(0.825, 0.064, 0.032);
+    const dye = orange ? vec3(0.847, 0.221, 0.016) : vec3(0.839, 0.175, 0.052);
     const glint = output.rgb.div(output.rgb.add(1)).mul(0.29);
-    const scatter = orange ? weight.mul(0.166) : weight.mul(0.033).add(glint.r.mul(0.364));
+    const scatter = orange ? weight.mul(0.166) : weight.mul(0.059).add(glint.r.mul(0.331));
     mat.outputNode = vec4(dye.add(glint), scatter);
   } else {
     mat.color.multiplyScalar(0.19);

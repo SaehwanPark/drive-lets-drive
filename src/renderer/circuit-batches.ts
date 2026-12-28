@@ -19,6 +19,7 @@ export const circuitCellSize = 160;
 const radius = 6;
 const SIZE = circuitCellSize;
 export class CircuitBatches {
+  illuminate?: (point: THREE.Vector3, axis: THREE.Quaternion, power: number) => void;
   reflectBend?: ReturnType<typeof convexGlass>;
   roadside?: ReturnType<typeof harunaRoadside>;
   readonly surfaces = new CircuitRegions(SIZE, radius, radius + 1);
