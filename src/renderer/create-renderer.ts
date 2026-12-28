@@ -11,11 +11,32 @@ export interface ActiveRenderer {
   setPixelRatio(ratio: number): void;
   detectTextures(loader: KTX2Loader): void;
   filterEnvironment(source: THREE.Texture): THREE.RenderTarget;
+  renderTo?(
+    scene: THREE.Scene,
+    camera: THREE.PerspectiveCamera,
+    target: THREE.WebGLRenderTarget,
+  ): void;
   captureRoom?(scene: THREE.Scene, point: THREE.Vector3): THREE.RenderTarget;
   afterSubmission?(): Promise<void> | undefined;
   getDrawCalls(): number;
   getTriangles(): number;
   dispose(): void;
+}
+
+function offscreen<R>(renderer: {
+  getRenderTarget(): R;
+  setRenderTarget(target: R | THREE.WebGLRenderTarget): void;
+  render: ActiveRenderer['render'];
+}): NonNullable<ActiveRenderer['renderTo']> {
+  return (scene, camera, target) => {
+    const previous = renderer.getRenderTarget();
+    try {
+      renderer.setRenderTarget(target);
+      renderer.render(scene, camera);
+    } finally {
+      renderer.setRenderTarget(previous);
+    }
+  };
 }
 
 // Pixel ratio changes reset the viewport in both renderers. Preserve the
@@ -100,6 +121,7 @@ export async function createActiveRenderer(container: HTMLElement): Promise<Acti
       render(scene, camera) {
         gpuRenderer.render(scene, camera);
       },
+      renderTo: offscreen(gpuRenderer),
       ...viewport(gpuRenderer, true),
       getDrawCalls() {
         return gpuRenderer.info.render.drawCalls;
@@ -150,6 +172,7 @@ export async function createActiveRenderer(container: HTMLElement): Promise<Acti
       render(scene, camera) {
         glRenderer.render(scene, camera);
       },
+      renderTo: offscreen(glRenderer),
       ...viewport(glRenderer, false),
       getDrawCalls() {
         return glRenderer.info.render.calls;

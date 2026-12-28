@@ -91,7 +91,11 @@ def pod(side):
       y = height * (v * (1 - 0.071 * u) + 0.089 * u)
       z = d
       if optical:
-        z += v * height * -0.115 + (0.082 if side < 0 else -0.01) * x - (x * x + y * y) / 2470
+        # Bisect the direction to the fixed right-hand eye and a road
+        # ray about 7.4 degrees outboard, 4.1 down. Preserve the 1.235 m
+        # convex radius, including on the backing plate.
+        dx, dy = (0.01635, -0.05239) if side < 0 else (-0.11477, -0.10537)
+        z += dx * x + dy * y - (x * x + y * y) / 2470
       row.append(case(x + shift, y + lift, z))
     return row
 

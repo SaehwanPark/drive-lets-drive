@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { nightOptics, type MountainLight } from './haruna-optics';
 import { passengerDoor, type PassengerDoor } from './passenger-door';
+import { rearViews } from './skycrest-mirrors';
 import { skycrestFinish } from './skycrest-finish';
 import { vehicleFinish } from './coach-materials';
 import { airBrake } from './air-brake';
@@ -137,16 +138,21 @@ export function parts(
   if (cabin && (!parent || !wheel)) throw Error('Missing driver assembly');
   let door: PassengerDoor | undefined;
   let installed: Cockpit | undefined;
+  let mirrors: ReturnType<typeof rearViews> | undefined;
   let optics: ReturnType<typeof nightOptics> | undefined;
   let film: ReturnType<typeof vehicleFinish | typeof skycrestFinish> | undefined;
   function display(inside?: Cockpit) {
     if (!cabin || !wheel || !parent || installed === inside) return;
     if (installed) {
+      mirrors?.restore();
       installed.useStock();
       parent.add(cabin);
     }
     if (trim) trim.visible = !!inside;
-    if (inside) inside.useModel(cabin, wheel);
+    if (inside) {
+      if (skycrest) mirrors ??= rearViews(cabin);
+      inside.useModel(cabin, wheel);
+    }
     installed = inside;
   }
   function animate(inside?: Cockpit, lights?: boolean, dt = 0, state?: Readonly<VehicleSnapshot>) {
@@ -202,6 +208,9 @@ export function parts(
       animate();
     },
     animate,
+    reflect(renderer: ActiveRenderer, scene: THREE.Scene, view: THREE.PerspectiveCamera) {
+      if (installed) mirrors?.render(renderer, scene, view);
+    },
     observe(glow: number) {
       film?.illuminate(glow);
       optics?.update(glow);
@@ -211,6 +220,7 @@ export function parts(
       door?.dispose();
       optics?.dispose();
       display();
+      mirrors?.dispose();
       film?.dispose();
       for (const [part, visible] of original) part.visible = visible;
       for (const [mesh, source] of borrowed) mesh.material = source;

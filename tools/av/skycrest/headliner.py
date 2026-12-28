@@ -125,7 +125,9 @@ def cant(k):
 def sunshades():
   for k in SIDES:
     # Folded against the lining, the inner clip sits aft of the mirror stalk.
-    base = Frame((k * 285, 1234, 2216)).rotated(-0.067 * k).tilted(1.468)
+    # Follow the transverse crown. Keep the leading edge above the
+    # sightline to the head seal, with the hinges in the roof cloth.
+    base = Frame((k * 285, 1268, 2280)).rotated(-0.089 * k).tilted(1.469)
     pad("Sun visor" + suffix(k), base, 386, 164, 27, 18, 8, TRIM, "Visor cloth", segments=8)
     for dx in (142, -156):
       link = base.at(k * dx, -64, 1)

@@ -88,10 +88,10 @@ export function dielectric(
 // sampling limit. The masks and instrument markings keep sharp edges.
 export function upholstery(mat: MeshPhysicalNodeMaterial, night: Node<'float'>) {
   const high = smoothstep(-0.43, 0.93, normalWorld.y);
-  const open = high.max(normalView.x.abs().mul(0.39).add(0.15));
-  const ambient = mix(vec3(0.093, 0.108, 0.127), vec3(0.027, 0.038, 0.062), night);
+  const open = high.max(normalView.x.abs().mul(0.35).add(0.23));
+  const ambient = mix(vec3(0.155, 0.169, 0.185), vec3(0.027, 0.038, 0.062), night);
   const bounce = materialColor.rgb.sqrt().mul(open).mul(ambient);
-  const base = output.rgb.mul(high.mul(0.19).add(0.48)).add(bounce);
+  const base = output.rgb.mul(high.mul(0.24).add(0.55)).add(bounce);
   const grain = positionGeometry.mul(mat.sheen > 0 ? 548 : 889);
   const fibre = hash(dot(floor(grain), vec3(1, 223, 1087))).sub(0.5);
   const fade = smoothstep(0.59, 2.1, fwidth(grain).length()).oneMinus();
