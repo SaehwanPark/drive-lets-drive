@@ -11,10 +11,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import axles
 import diffusers
 import finishes
+import glazing
 import headlights
 import optics
 import studio
 import tail_lights
+import wipers
 from stations import ROOT, SIDES
 from wheel_frame import ALLOY, CENTRE, CLAMP, HUB, ROTOR, RUBBER
 
@@ -25,6 +27,18 @@ LENSES = ("60 ", "61 ", "62 ", "63 ")
 TAIL = ((551, 756, 4450), 180, 1.6, 0.57, 2.58, 0)
 REAR = ("64 ", "65 ")
 STUDIES = {
+  "parked": (
+    ((-81, 951, 1490), 24, 18, 1.643, 3.76, 0),
+    ("10 ", "30 ", "31 ", "32 ", "34 ", "67 ", "71 "),
+  ),
+  "blade": (((267, 1033, 3828), 183, 2.6, 0.721, 2.96, 0), ("68 ", "72 ")),
+  "wind": (((0, 1106, 1774), 29, 24, 1.982, 4.2, 0), ("67 ",)),
+  "heated": (((145, 1128, 3544), 209, 27, 1.677, 3.29, 0), ("68 ",)),
+  "panes": (((630, 1089, 2504), -104, 15, 2.186, 3.66, 0), ("69 ", "70 ")),
+  "sideglass": (
+    ((677, 1091, 2553), -90, 2.1, 1.971, 5.76, 0),
+    ("30 ", "31 ", "32 ", "33 ", "67 ", "68 ", "69 ", "70 "),
+  ),
   "tailoff": (TAIL, REAR),
   "tailon": (TAIL, REAR),
   "smoke": (((551, 756, 4450), 205, 4, 0.578, 1.74, 0), REAR),
@@ -60,6 +74,8 @@ def build():
     headlights.assemble(side)
     diffusers.assemble(side)
   tail_lights.assemble()
+  glazing.assemble()
+  wipers.assemble()
 
 
 def light(name):
