@@ -59,3 +59,38 @@ it('keeps the driving frame until a canvas click and consumes held controls', ()
   expect(input.quiet).toBe(false);
   expect(menu).toBe(true);
 });
+
+it('distinguishes a focused pointer unlock from an app switch', () => {
+  const win = new EventTarget();
+  let focused = true;
+  const doc = Object.assign(new EventTarget(), {
+    hasFocus: () => focused,
+    pointerLockElement: null as EventTarget | null,
+  });
+  vi.stubGlobal('window', win);
+  vi.stubGlobal('document', doc);
+  const menu = vi.fn();
+  const input = new InputAdapter(win as HTMLElement, {
+    canQuietPause: () => true,
+    onPointerLockLost: menu,
+  });
+  onTestFinished(() => {
+    input.dispose();
+    vi.unstubAllGlobals();
+  });
+  input.setScheme('mouse_steer');
+  function lock(value: boolean) {
+    doc.pointerLockElement = value ? win : null;
+    doc.dispatchEvent(new Event('pointerlockchange'));
+  }
+  lock(true);
+  doc.dispatchEvent(new Event('mouseleave'));
+  expect(input.quiet).toBe(false);
+  lock(false);
+  expect(menu).toHaveBeenCalledOnce();
+  lock(true);
+  focused = false;
+  lock(false);
+  expect(input.quiet).toBe(true);
+  expect(menu).toHaveBeenCalledOnce();
+});
