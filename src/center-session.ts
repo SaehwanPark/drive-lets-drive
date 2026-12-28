@@ -2,6 +2,7 @@ import { FinishSequence, type Verdict } from './shared/circuit/finish';
 import type { Alongside } from './shared/circuit/race';
 import { carId } from './shared/fleet';
 import { changeView, restoreView, lookBack } from './drive-camera';
+import { DriveClock } from './drive-clock';
 import { dismissView } from './hud/view-notice';
 import type { ViewCommand } from './shared/drive-view';
 import { ProceduralAudioEngine } from './audio';
@@ -22,6 +23,7 @@ export interface SessionHooks {
   challenge?: DriveTrophy;
   sim: HeadlessSimulation;
   renderer: RendererController;
+  driveWhileReflecting?: (() => boolean) | undefined;
   step(input: Readonly<RawInputFrame>): void;
   blocked(): boolean;
   place?(): number;
@@ -75,6 +77,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   };
   let paused = false,
     last = performance.now(),
+    lastView = last,
     lastHUD = -Infinity;
   function toggleMute() {
     audio.setMuted(!audio.isMuted());
@@ -122,7 +125,8 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
       audio.unlock();
       input.requestPointerLockIfNeeded();
     }
-    last = performance.now();
+    drive?.stop();
+    lastView = last = performance.now();
     hooks.draw(paused);
   }
   function restart() {
@@ -136,7 +140,8 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     renderer.resetVisuals(sim.getSnapshot());
     if (paused) audio.setPaused(false);
     paused = false;
-    last = performance.now();
+    drive?.stop();
+    lastView = last = performance.now();
     hooks.draw(false);
   }
   input.setScheme(settings.scheme);
@@ -164,15 +169,48 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   };
   let stopped = false,
     request = 0;
+  function advance(dt: number) {
+    input.readInto(raw, dt);
+    if (renderer.launch.onInput(raw)) audio.skipLaunch();
+    return sim.loop.advance(dt, tick);
+  }
+  function sound(still: boolean, city?: CityRenderInput) {
+    audio.update(
+      sim.getSnapshot(),
+      still,
+      hooks.competitors ?? city?.npcs,
+      renderer.view.mode,
+      renderer.view.rear,
+      hooks.space,
+    );
+  }
+  const reflecting = hooks.driveWhileReflecting;
+  const drive = reflecting
+    ? new DriveClock(
+        sim.loop.stepSec,
+        () => !paused && !document.hidden && !hooks.blocked() && reflecting(),
+        (dt, until) => {
+          last = until;
+          advance(dt);
+          sound(hooks.blocked());
+        },
+      )
+    : undefined;
   function frame(now: number) {
-    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
-    last = now;
     const t0 = performance.now();
-    let alpha = 1;
-    if (!paused && !hooks.blocked()) {
-      input.readInto(raw, dt);
-      if (renderer.launch.onInput(raw)) audio.skipLaunch();
-      alpha = sim.loop.advance(dt, tick);
+    const live = drive?.service(last, t0);
+    if (live && drive?.waiting) {
+      request = requestAnimationFrame(frame);
+      return;
+    }
+    const elapsed = live ? t0 - lastView : now - last;
+    const dt = Math.max(0, Math.min(0.05, elapsed / 1000));
+    lastView = live ? t0 : now;
+    let alpha: number;
+    if (live) alpha = sim.loop.getAlpha();
+    else {
+      last = now;
+      alpha = paused || hooks.blocked() ? 1 : advance(dt);
     }
     hooks.challenge?.capture();
     const refresh = !paused && (!stopped || !hooks.blocked()) && hooks.settle?.();
@@ -209,14 +247,8 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
         count,
         city,
       );
-      audio.update(
-        snap,
-        still,
-        hooks.competitors ?? city?.npcs,
-        renderer.view.mode,
-        renderer.view.rear,
-        hooks.space,
-      );
+      if (live) drive?.submitted(renderer.afterSubmission());
+      else sound(still, city);
       if (still || refresh || changed || feedback || now - lastHUD >= 50) {
         lastHUD = now;
         hooks.draw(paused);
@@ -234,6 +266,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   request = requestAnimationFrame(frame);
   function dispose() {
     dismissView();
+    drive?.stop();
     cancelAnimationFrame(request);
     if (hooks.challenge) {
       hooks.challenge.capture();

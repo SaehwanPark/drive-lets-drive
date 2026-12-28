@@ -11,7 +11,7 @@ type Row = (string | number | boolean | null)[];
 type View = 'midday' | 'late_night';
 
 // Attach to a fresh browser context before pressing Drive. The standard
-// input adapter samples this virtual controller once per displayed frame.
+// input adapter polls this virtual controller on its own control clock.
 // Do not step, seek, reset or modify a live car, clock or scene.
 export function passage(stage: View, recordAt = 1878) {
   const current: { sim?: HeadlessSimulation; engine?: ProceduralAudioEngine; clock?: LapClock } =
@@ -27,6 +27,7 @@ export function passage(stage: View, recordAt = 1878) {
   const shots: Row[] = [];
   const notes: Row[] = [];
   const marks: Row[] = [];
+  const views: Row[] = [];
   const inputs: Row[] = [];
   let sampled = -1;
   const startTime = performance.now();
@@ -141,6 +142,32 @@ export function passage(stage: View, recordAt = 1878) {
         result['road']?.index ?? -1,
         result['media'].current?.id ?? 'pending',
       );
+    }
+    return result;
+  };
+  // Mixer updates can fall between pictures. Record the state actually
+  // given to each camera separately, without waiting for the GPU.
+  const draw = RendererController.prototype.renderFrame;
+  RendererController.prototype.renderFrame = function (...args) {
+    const active = recording && this === renderer && current.clock;
+    const start = active ? audioTime() : -1;
+    const result = draw.apply(this, args);
+    if (active) {
+      const v = args[0];
+      views.push([
+        v.tick,
+        active.loc.index,
+        this['road']?.index ?? -1,
+        this.view.mode,
+        start,
+        audioTime(),
+        v.speedKmh,
+        v.gear,
+        v.steeringAngleRad,
+        v.engineRpm,
+        v.brakingLightsOn,
+        !!tap?.connected,
+      ]);
     }
     return result;
   };
@@ -290,7 +317,17 @@ export function passage(stage: View, recordAt = 1878) {
       return s.index;
     },
     summary() {
-      return { state: read(), shots, notes, marks, inputs, span: tap?.span(), stage, startTime };
+      return {
+        state: read(),
+        shots,
+        notes,
+        marks,
+        inputs,
+        views,
+        span: tap?.span(),
+        stage,
+        startTime,
+      };
     },
     part(channel: 0 | 1, offset: number, count: number) {
       return tap!.part(channel, offset, count);
@@ -303,6 +340,7 @@ export function passage(stage: View, recordAt = 1878) {
       HeadlessSimulation.prototype.step = step;
       LapClock.prototype.tick = tick;
       RendererController.create = create;
+      RendererController.prototype.renderFrame = draw;
       ProceduralAudioEngine.prototype.update = update;
       ProceduralAudioEngine.prototype.unlock = unlock;
     },
