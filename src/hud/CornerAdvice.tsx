@@ -62,11 +62,15 @@ export function CornerAdvice({ guide: g, detail, en, top, left }: Props) {
           {en ? (g.direction > 0 ? 'right' : 'left') : g.direction > 0 ? '우' : '좌'}
         </div>
         <div>
-          {g.brake ? '! ' : ''}
-          {action} · {g.distance} m
+          <i class="corner-action">
+            {g.brake ? '! ' : ''}
+            {action} ·{' '}
+          </i>
+          {g.distance} m<i class="corner-ahead">{en ? ' ahead' : ' 뒤'}</i>
         </div>
       </div>
       <div class="corner-target">
+        <i class="corner-label">{action} </i>
         {g.targetKmh}
         <div>km/h</div>
       </div>

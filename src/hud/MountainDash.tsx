@@ -3,6 +3,7 @@ import { CornerAdvice } from './CornerAdvice';
 import { DriveMeter } from './DriveMeter';
 import type { CornerGuide } from '../shared/circuit/guide';
 import type { VehicleSnapshot } from '../shared/types';
+import './haruna-eye.css';
 
 export function mountainDash(
   v: Readonly<VehicleSnapshot>,

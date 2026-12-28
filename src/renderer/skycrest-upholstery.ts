@@ -2,6 +2,7 @@ import type { MeshPhysicalNodeMaterial, Node } from 'three/webgpu';
 import type { Object3D } from 'three';
 import type { HarunaReflection } from './haruna-reflection';
 import {
+  cameraPosition,
   dot,
   floor,
   fwidth,
@@ -18,10 +19,12 @@ import {
   objectPosition,
   output,
   positionGeometry,
+  positionLocal,
   positionViewDirection,
   positionWorld,
   reflectVector,
   smoothstep,
+  vec2,
   vec3,
   vec4,
 } from 'three/tsl';
@@ -31,6 +34,7 @@ import {
 export function upholstery(
   mat: MeshPhysicalNodeMaterial,
   night: Node<'float'>,
+  driver: Node<'float'>,
   cluster?: Object3D,
   probe?: HarunaReflection['optics'],
 ) {
@@ -80,6 +84,41 @@ export function upholstery(
       .mul(materialColor.rgb.sqrt())
       .mul(facing);
   }
+  const gloves = mat.name === 'Glove back' || mat.name === 'Palm' || mat.name === 'Glove piping';
+  const rim = mat.name === 'Wheel hide' || mat.name === 'Leather thread' || mat.name === 'Fell';
+  if (probe && cluster && (gloves || rim)) {
+    // The dipped beams return through the screen. Look towards the road
+    // just above the instrument hood, in the car's actual heading.
+    const windscreen = objectPosition(cluster)
+      .sub(cameraPosition)
+      .add(vec3(0, 0.222, 0))
+      .normalize();
+    const road = probe.gather(windscreen, 6.7);
+    const returnLight = road.div(road.add(0.111)).mul(0.7).add(0.3);
+    const incidence = dot(windscreen, normalWorld).max(0);
+    const edge = dot(normalView, positionViewDirection).abs().oneMinus().clamp(0, 1);
+    const gloss = smoothstep(0.27, 0.92, dot(windscreen, reflectVector));
+    const light = dark.mul(driver).mul(probe.weight).mul(returnLight);
+    if (gloves) {
+      const lift = incidence.mul(0.57).add(high.mul(0.36)).add(0.25);
+      const thread = mat.name === 'Glove piping' ? 0.101 : 0.051;
+      const leather = vec3(1.01, 0.975, 0.94).mul(lift).mul(thread);
+      // Keep the arc of contact dark. Use the flexed glove in its own
+      // coordinate frame so the shade follows the thumb as it opens.
+      const gap = vec2(positionLocal.xy.length().sub(0.178), positionLocal.z).length();
+      const contact = smoothstep(0.015, 0.037, gap).mul(0.68).add(0.32);
+      shell = light.mul(leather.add(edge.mul(edge).mul(0.042)).add(gloss.mul(0.022))).mul(contact);
+    } else {
+      // A narrower, cooler reflection on the worn leather separates it
+      // from the soft glove. Leave the lower half in the dash's shadow.
+      const line = mat.name === 'Wheel hide' ? 0.007 : 0.052;
+      const highlight = gloss.mul(0.061).add(edge.mul(edge).mul(0.028)).add(line);
+      shell = light
+        .mul(vec3(0.79, 0.96, 1.14))
+        .mul(highlight)
+        .mul(high.mul(0.6).add(0.4));
+    }
+  }
   // The glove is cut from fine leather. At the eye the larger cells
   // appropriate to pile would each span several pixels.
   if (mat.name === 'Glove back' || mat.name === 'Palm') {
@@ -89,7 +128,7 @@ export function upholstery(
     const hide = fold.mul(0.124).add(pore.z.mul(fade).mul(0.183)).add(1);
     mat.normalNode = transformNormalToView(normalLocal.add(pore.mul(fade).mul(0.076)).normalize());
     mat.roughnessNode = fold.mul(0.098).add(pore.y.mul(fade).mul(0.087)).add(mat.roughness);
-    mat.outputNode = vec4(base.mul(hide), output.a);
+    mat.outputNode = vec4(base.add(shell).mul(hide), output.a);
     return;
   }
   const fabric = mat.sheen > 0;

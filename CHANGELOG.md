@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.123.0] - 2026-12-28
+
+- In the GT-32 at the Route 33 hairpin, the driver feeds the wheel between gloved hands and shifts with the left hand. At night the dipped beams pick out the inside drain. The map sits below the windscreen and the speed stays under the dials while the next turn shows its distance and target together.
+
 ## [1.122.0] - 2026-12-28
 
 - In the GT-32 at the Route 33 hairpin, a gap between the lower treetops reveals the ridge as you turn. Light filters down to the drain covers and the grass under the rail. Worn wheel paths catch more light than the edges of the road.

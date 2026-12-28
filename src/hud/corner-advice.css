@@ -43,6 +43,13 @@
 .corner-cue {
   min-width: 7.45em;
 }
+.corner-action {
+  font-style: normal;
+}
+.corner-label,
+.corner-ahead {
+  display: none;
+}
 .corner-cue div:last-child {
   color: #79f5dd;
   margin-top: 0.18em;
