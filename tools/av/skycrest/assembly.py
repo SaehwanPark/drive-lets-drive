@@ -11,8 +11,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bench
 import binnacle
 import bolsters
+import cards
 import exterior
 import fascia
+import footwell
 import handwheel
 import instruments
 import lever
@@ -26,6 +28,13 @@ import textiles
 from stations import ROOT
 
 STUDIES = {
+  "pedals": (((385, 337, 1708), 209, 16, 0.757, 0.913, -0.6), ("100 ", "101 ", "95 ")),
+  "y46": (((398, 264, 1832), 202, 47, 0.918, 1.076, 0), ("100 ", "101 ", "95 ")),
+  "y45": (((90, 431, 2744), 48, 39, 0.791, 0.934, 0), ("83 ", "84 ", "95 ", "100 ")),
+  "lining": (((670, 641, 2236), 84, 19, 1.606, 1.348, 0), ("98 ", "99 ")),
+  "pull": (((646, 647, 2106), 114, 24, 0.584, 0.631, 0), ("98 ", "99 ")),
+  "y49": (((650, 463, 1860), 89, 9, 0.418, 0.613, 0), ("98 ",)),
+  "left": (((-649, 649, 2248), -111, 10, 1.491, 1.42, 0), ("98 ", "99 ")),
   "lever": (
     ((21, 496, 2208), 141, 34, 0.648, 0.883, 2),
     tuple(str(i) + " " for i in range(93, 98)),
@@ -88,6 +97,10 @@ def build():
   stack.assemble()
 
   lever.assemble()
+
+  cards.assemble()
+
+  footwell.assemble()
 
 
 def main(argv):

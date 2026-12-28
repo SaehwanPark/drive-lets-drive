@@ -7,7 +7,7 @@ from finishes import grain
 from metal import connect, finish, mesh, normalized
 
 
-def pile(name, rgb, sheen, grain_size=0.61, shade=0.19):
+def pile(name, rgb, sheen, grain_size=0.61, shade=0.19, *, fleck=28):
   mat = finish(name, rgb, 0, 0.84)
   mat["nap"] = sheen
   grain(mat, 1000 / grain_size, 91, 0.086, 2.6)
@@ -20,7 +20,7 @@ def pile(name, rgb, sheen, grain_size=0.61, shade=0.19):
   uv = next(n for n in tree.nodes if n.type == "TEX_COORD")
   noise = tree.nodes.new("ShaderNodeTexNoise")
   noise.location = (-865, 333)
-  noise.inputs["Scale"].default_value = 28
+  noise.inputs["Scale"].default_value = fleck
   noise.inputs["Detail"].default_value = 4.53
   noise.inputs["Roughness"].default_value = 0.697
   tree.links.new(uv.outputs["Object"], noise.inputs["Vector"])
