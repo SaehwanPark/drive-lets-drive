@@ -1,0 +1,2 @@
+file,origin,Hz,channels,origin_time_sample,start,end_exclusive,origin_sha256,cut_sha256
+shift.wav,artifacts/av/78l/wall/pass-road.wav,48000,2,0,768000,1173600,041f9558fa1d87190d1a6ce45084f749c651f2b0b378f05e247ca54dbbe96693,fe117f5d9f1f588f13e882b5e77ae10c6dc9c145d4a028aa6b17ea076cdbc7c4

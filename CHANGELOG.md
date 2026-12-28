@@ -5,6 +5,11 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.124.0] - 2026-12-28
+
+- At the Route 33 hairpin the GT-32 keeps taking steering and pedal input while the reflections are being drawn. The engine note follows the controls through braking and the exit.
+- The throttle, tyre noise and echoes from the rock face change as you lift and accelerate again. Switching out of the cockpit lets in the wind gradually so you can still hear the gear engage.
+
 ## [1.123.0] - 2026-12-28
 
 - In the GT-32 at the Route 33 hairpin, the driver feeds the wheel between gloved hands and shifts with the left hand. At night the dipped beams pick out the inside drain. The map sits below the windscreen and the speed stays under the dials while the next turn shows its distance and target together.

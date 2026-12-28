@@ -18,6 +18,7 @@ import { CornerGuide } from './shared/circuit/guide';
 import { guideProfile } from './data/guide-profile';
 import { formatTime } from './shared/circuit/timing';
 import { recoveryPoint, type MountainSetup } from './shared/mountain';
+import { cutSegment, hasCut } from './shared/haruna-section';
 import { STOCK_ASSISTS, type DriverSettings } from './shared/driver-settings';
 
 export async function driveMountain(
@@ -296,6 +297,7 @@ export async function driveMountain(
     route: setup.uphill ? 'up' : 'down',
     car: setup.car,
   });
+  const reflected = setup.car === 'r32' && hasCut(track);
   const session = runCenter(
     { ...settings, assists: STOCK_ASSISTS },
     {
@@ -303,6 +305,7 @@ export async function driveMountain(
       renderer,
       preparedIgnition,
       challenge,
+      driveWhileReflecting: reflected ? () => cutSegment(track, clock.loc.index) : undefined,
       draw,
       blocked: () => (trip ? trip.stage === 'complete' : run.done),
       verdict,

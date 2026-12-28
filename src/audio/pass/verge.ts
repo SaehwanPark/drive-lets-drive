@@ -64,10 +64,10 @@ export class Verge {
     const pressure = v * v * (1 + 0.087 * gust + 0.1 * through - 0.13 * shelter);
     this.pan.setTargetAtTime(0.72 * side * Math.cos(turn) + 0.21 * Math.sin(turn), now, 0.021);
     this.spread.setTargetAtTime(0.91 * side * p.orientation, now, 0.029);
-    this.wind.hz.setTargetAtTime((cabin ? 96 : 178) + 111 * v, now, 0.116);
-    this.wind.level.setTargetAtTime((cabin ? 0.134 : open ? 0.246 : 0.144) * pressure, now, 0.081);
-    this.seal.hz.setTargetAtTime(1240 + 950 * v + 52 * gust, now, 0.062);
-    this.seal.level.setTargetAtTime((cabin ? 0.012 : open ? 0.039 : 0.019) * pressure, now, 0.081);
+    this.wind.hz.setTargetAtTime((cabin ? 96 : 178) + 111 * v + 41 * gust, now, 0.116);
+    this.wind.level.setTargetAtTime((cabin ? 0.124 : open ? 0.219 : 0.118) * pressure, now, 0.118);
+    this.seal.hz.setTargetAtTime(1560 + 1130 * v + 112 * gust, now, 0.091);
+    this.seal.level.setTargetAtTime((cabin ? 0.009 : open ? 0.03 : 0.013) * pressure, now, 0.126);
     const life = (1 + gust * 0.52) * (1 - 0.66 * shelter) * (0.68 + p.trees * 0.35);
     const air = life * Math.min(1.6, 6.7 / near);
     this.leaves.hz.setTargetAtTime(3930 + 260 * gust, now, 0.24);

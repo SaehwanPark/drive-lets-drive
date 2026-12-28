@@ -11,9 +11,9 @@ type Row = (string | number | boolean | null)[];
 type View = 'midday' | 'late_night';
 
 // Attach to a fresh browser context before pressing Drive. The standard
-// input adapter samples this virtual controller once per displayed frame.
+// input adapter polls this virtual controller on its own control clock.
 // Do not step, seek, reset or modify a live car, clock or scene.
-export function passage(stage: View) {
+export function passage(stage: View, recordAt = 1878) {
   const current: { sim?: HeadlessSimulation; engine?: ProceduralAudioEngine; clock?: LapClock } =
     {};
   let pilot: CircuitDriver | undefined;
@@ -27,6 +27,9 @@ export function passage(stage: View) {
   const shots: Row[] = [];
   const notes: Row[] = [];
   const marks: Row[] = [];
+  const views: Row[] = [];
+  const inputs: Row[] = [];
+  let sampled = -1;
   const startTime = performance.now();
   const audioTime = () => current.engine?.['mixer']?.ctx.currentTime ?? -1;
   const note = (event: string, ...items: Row) =>
@@ -47,6 +50,7 @@ export function passage(stage: View) {
     if (!controls || !live || !current.sim || !pilot || !current.clock) {
       axis.axes[0] = axis.buttons[6]!.value = axis.buttons[7]!.value = 0;
     } else if (last !== live.tick) {
+      sampled = performance.now() / 1000;
       last = live.tick;
       const c = pilot.drive(
         [{ state: live, spec: current.sim.getPreset(), loc: current.clock.loc }],
@@ -82,6 +86,30 @@ export function passage(stage: View) {
       else note(e.type);
     });
   };
+  // Observe the values accepted by the real input adapter. Keep its
+  // sample time distinct from the application of each fixed step and
+  // from a later update of the mixer. Never advance a clock here.
+  const step = HeadlessSimulation.prototype.step;
+  HeadlessSimulation.prototype.step = function (input, dt) {
+    step.call(this, input, dt);
+    if (!recording || this !== current.sim) return;
+    const v = this.getSnapshot();
+    inputs.push([
+      v.tick,
+      sampled,
+      performance.now() / 1000,
+      audioTime(),
+      !!tap?.connected,
+      input.throttle,
+      input.brake,
+      input.steer,
+      v.steeringAngleRad,
+      v.gear,
+      v.engineRpm,
+      v.speedKmh,
+      v.engineLoad,
+    ]);
+  };
   const tick = LapClock.prototype.tick;
   LapClock.prototype.tick = function (v) {
     tick.call(this, v);
@@ -89,8 +117,11 @@ export function passage(stage: View) {
     current.clock = this;
     if (this.loc.index >= 1878 && !recording && lastZone < 1878) {
       recording = true;
-      tap?.capture(true);
       note('begin', v.totalCollisions, this.fault);
+    }
+    if (recording && this.loc.index >= recordAt && lastZone < recordAt) {
+      tap?.capture(true);
+      note('tap', !!tap?.connected, performance.now() / 1000);
     }
     if (recording && this.loc.index >= 2077) {
       note('end', v.totalCollisions, this.fault);
@@ -111,6 +142,32 @@ export function passage(stage: View) {
         result['road']?.index ?? -1,
         result['media'].current?.id ?? 'pending',
       );
+    }
+    return result;
+  };
+  // Mixer updates can fall between pictures. Record the state actually
+  // given to each camera separately, without waiting for the GPU.
+  const draw = RendererController.prototype.renderFrame;
+  RendererController.prototype.renderFrame = function (...args) {
+    const active = recording && this === renderer && current.clock;
+    const start = active ? audioTime() : -1;
+    const result = draw.apply(this, args);
+    if (active) {
+      const v = args[0];
+      views.push([
+        v.tick,
+        active.loc.index,
+        this['road']?.index ?? -1,
+        this.view.mode,
+        start,
+        audioTime(),
+        v.speedKmh,
+        v.gear,
+        v.steeringAngleRad,
+        v.engineRpm,
+        v.brakingLightsOn,
+        !!tap?.connected,
+      ]);
     }
     return result;
   };
@@ -180,6 +237,13 @@ export function passage(stage: View) {
       road.lateral,
       v.weightTransfer.longG,
       v.weightTransfer.latG,
+      performance.now() / 1000,
+      !!tap?.connected,
+      ...Array.from(mix?.['engine'].bendRoad?.patches.edge ?? []),
+      v.steeringAngleRad,
+      mix?.['engine'].installation?.source['controls'].rpm ?? -1,
+      mix?.['engine'].installation?.source['controls'].load ?? -1,
+      mix?.ctx.state ?? '',
     ]);
   };
   function read() {
@@ -210,6 +274,7 @@ export function passage(stage: View) {
       voices: mix?.['engine'].installation?.source.voices,
       track: mix?.['track'].currentSrc.split('/').at(-1),
       tap: !!tap,
+      connected: !!tap?.connected,
       blocks: tap?.size,
       paused: !!document.querySelector('.mp-stop'),
     };
@@ -252,7 +317,17 @@ export function passage(stage: View) {
       return s.index;
     },
     summary() {
-      return { state: read(), shots, notes, marks, span: tap?.span(), stage, startTime };
+      return {
+        state: read(),
+        shots,
+        notes,
+        marks,
+        inputs,
+        views,
+        span: tap?.span(),
+        stage,
+        startTime,
+      };
     },
     part(channel: 0 | 1, offset: number, count: number) {
       return tap!.part(channel, offset, count);
@@ -262,8 +337,10 @@ export function passage(stage: View) {
       tap?.disconnect();
       Reflect.deleteProperty(navigator, 'getGamepads');
       HeadlessSimulation.prototype.loadPreset = load;
+      HeadlessSimulation.prototype.step = step;
       LapClock.prototype.tick = tick;
       RendererController.create = create;
+      RendererController.prototype.renderFrame = draw;
       ProceduralAudioEngine.prototype.update = update;
       ProceduralAudioEngine.prototype.unlock = unlock;
     },

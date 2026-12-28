@@ -1,0 +1,7 @@
+id,before_or_after,input_tick,station,s_m,wall_s,audio_s,part,relative_s,view,kmh,gear,ground,collisions,fault,route,instruction,speedometer
+inside,before,31816,1966,5705.763831,275.0123,265.386667,0,1.093333,cockpit,59.372465,2,4,0,,HARUNA / 다운힐 4:17.493 결승선 3606 m,헤어핀 좌 40 m 뒤 감속 28km/h,2 km/h 63 4222 RPM 클린 도전 중 AWD · Sport
+inside,after,31870,1969,5712.782847,275.4641,265.834667,0,1.541333,cockpit,52.801113,2,4,0,,HARUNA / 다운힐 4:18.001 결승선 3598 m,헤어핀 좌 35 m 뒤 감속 28km/h,2 km/h 55 3751 RPM 클린 도전 중 AWD · Sport
+apex,before,32206,1979,5742.64225,278.2576,268.629333,0,4.336,cockpit,28.493149,1,4,0,,HARUNA / 다운힐 4:20.876 결승선 3566 m,보통 좌 140 m 뒤 권장 91km/h,1 km/h 28 3151 RPM 클린 도전 중 AWD · Sport
+apex,after,32240,1980,5745.051515,278.5436,268.917333,0,4.624,cockpit,28.668045,1,4,0,,HARUNA / 다운힐 4:21.076 결승선 3565 m,보통 좌 140 m 뒤 권장 91km/h,1 km/h 28 3149 RPM 클린 도전 중 AWD · Sport
+lift,before,32907,2007,5826.03355,284.168,274.538667,0,10.245333,chase,95.938395,2,4,0,,HARUNA / 다운힐 4:26.818 결승선 3482 m,보통 좌 ! 감속 · 55 m 91 km/h,2 km/h 96 6336 RPM 클린 도전 중 AWD · Sport
+lift,after,32960,2011,5837.801119,284.5405,274.912,0,10.618667,chase,93.940006,2,4,0,,HARUNA / 다운힐 4:27.185 결승선 3472 m,보통 좌 ! 감속 · 45 m 91 km/h,2 km/h 95 6351 RPM 클린 도전 중 AWD · Sport

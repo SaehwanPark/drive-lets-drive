@@ -33,6 +33,26 @@ function cabin(ctx: BaseAudioContext) {
   return impulse;
 }
 
+// Scattered returns arrive after the direct wall path. Nearby facets
+// reflect into both ears at slightly different times. The forest sends
+// a softer, less directional tail. No impulse is taken from a recording.
+function brush(ctx: BaseAudioContext) {
+  const rate = ctx.sampleRate;
+  const ir = ctx.createBuffer(2, Math.round(0.186 * rate), rate);
+  const rng = new SeededRng(332019);
+  for (let i = 0; i < 164; i++) {
+    const t = i * 0.0011 + rng.next() * 0.0009;
+    const side = rng.next() * 2 - 1;
+    const amplitude = (rng.next() - 0.5) * Math.exp(-t * 22) * 0.63;
+    for (const ear of [-1, 1]) {
+      const data = ir.getChannelData(ear > 0 ? 1 : 0);
+      const at = Math.round((t + 0.0003 * (1 - ear * side)) * rate);
+      data[at] = data[at]! + amplitude * (1 + 0.51 * side * ear);
+    }
+  }
+  return ir;
+}
+
 // The local engine and road reach the same glass and rock face. No
 // connection from this return to the radio, guidance, or its own input.
 export class NearReturns {
@@ -42,6 +62,7 @@ export class NearReturns {
   private readonly scatter;
   private readonly direct;
   private readonly terrain;
+  private readonly trail;
   private readonly room;
   private readonly tail;
   constructor(ctx: BaseAudioContext, source: AudioNode, road: AudioNode, dest: AudioNode) {
@@ -78,22 +99,28 @@ export class NearReturns {
     this.scatter = ctx.createDelay(0.2);
     this.tail = ctx.createGain();
     this.tail.gain.value = 0;
-    this.direct.connect(soft).connect(this.scatter).connect(this.tail).connect(dest);
+    const diffuse = ctx.createConvolver();
+    diffuse.normalize = false;
+    diffuse.buffer = brush(ctx);
+    this.trail = ctx.createStereoPanner();
+    this.direct.connect(soft).connect(this.scatter).connect(diffuse).connect(this.trail);
+    this.trail.connect(this.tail).connect(dest);
   }
   update(p: PassTerrain, t: number, blend: number, turn: number) {
     const inside = p.view === 'cockpit';
     this.input.gain.setTargetAtTime(blend, t, 0.019);
     this.pane.pan.setTargetAtTime(0.19 * Math.sin(turn), t, 0.017);
-    this.room.gain.setTargetAtTime(inside ? 1.2 : 0, t, 0.013);
+    this.room.gain.setTargetAtTime(inside ? 1.2 : 0, t, 0.047);
     const distance = p.stone;
     const reach = Math.min(1.31, 5.27 / distance);
     this.direct.delayTime.setTargetAtTime((2 * distance) / 343, t, 0.061);
     this.bank.pan.setTargetAtTime(0.87 * p.side, t, 0.027);
     const reflection = p.wall * reach;
-    this.terrain.gain.setTargetAtTime((inside ? 0.173 : 0.46) * reflection, t, 0.032);
+    this.terrain.gain.setTargetAtTime((inside ? 0.18 : 0.53) * reflection, t, 0.039);
     this.scatter.delayTime.setTargetAtTime((14.8 + 2 * p.range) / 343, t, 0.078);
+    this.trail.pan.setTargetAtTime(0.59 * p.wall * p.side, t, 0.072);
     this.tail.gain.setTargetAtTime(
-      (inside ? 0.061 : 0.155) * (0.17 * p.valley + 0.48 * p.trees + reflection),
+      (inside ? 0.083 : 0.274) * (0.17 * p.valley + 0.48 * p.trees + reflection),
       t,
       0.064,
     );

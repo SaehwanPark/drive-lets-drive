@@ -93,7 +93,9 @@ export class CircuitEffects {
     // Rounding either edge independently can double or drop a shift.
     const rate = this.ctx.sampleRate;
     const start = Math.round((now + 0.004) * rate) - 0.5;
-    const gain = 1 - bend * (cabin ? 0.73 : 0.81);
+    // Retain both the low contact and the short engagement through
+    // a change of listening position. Do not move the gear edge.
+    const gain = 1 - bend * (cabin ? 0.33 : 0.39);
     this.gear.setValueAtTime((up ? 0.43 : 0.34) * gain, start / rate);
     this.gear.setValueAtTime(0, (start + 1) / rate);
     return true;
