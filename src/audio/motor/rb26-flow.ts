@@ -24,6 +24,7 @@ export class RB26Flow {
   private thrust = 0;
   private release = 0;
   private plate = 0;
+  private trapped = 0;
   private previous = 0;
   private port = 0;
   exhaust = 0;
@@ -53,6 +54,10 @@ export class RB26Flow {
     // turn the crank, but the exhaust radiates through the low cavity.
     this.plate += dt * 7.4 * (gas - this.plate);
     const opening = Math.max(0, gas - this.plate);
+    // A long pull fills both intake branches. A brief squeeze after
+    // braking leaves much less air to recirculate on the next lift.
+    this.trapped += dt * (3.6 * boost + 1.3) * (boost * gas - this.trapped);
+    const vent = Math.max(0, this.trapped - gas) * run;
     const coast = (1 - gas) * (1 - gas) * (1 - 0.46 * boost);
     const strike = Math.max(0, pulse - this.previous);
     const gulp = Math.max(0, intake - this.port);
@@ -84,6 +89,8 @@ export class RB26Flow {
     const plenum = this.airbox.ring((core + 0.32 * rim) * (0.16 + this.inlet));
     const horn = this.runner.ring(gulp * (0.43 + opening + 0.24 * boost));
     const chamber = this.outlet.ring(strike * (0.54 + coast) + core * this.release * 0.11);
+    const returnAir =
+      vent * (plenum * 0.38 + (core + 0.31 * rim) * Math.max(0.23, 0.79 + 4.4 * this.surge));
 
     const flutter = Math.max(0.38, 1 + (this.draft - this.drift) * 6.6);
     const blowing = (this.charge - 0.68 * this.release) * flutter;
@@ -106,6 +113,7 @@ export class RB26Flow {
           (0.93 * core + 0.54 * rim) * (0.31 + this.inlet) +
           (0.26 + rim) * (this.inlet - this.breath) * 0.61) +
         (0.17 * gas + 0.44 * opening) * horn +
+        returnAir +
         fall * (0.27 * plenum + 0.093 * grit + 0.42 * rim + 0.91 * core));
     return run;
   }
