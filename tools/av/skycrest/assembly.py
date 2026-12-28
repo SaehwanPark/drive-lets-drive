@@ -8,12 +8,21 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import bolsters
 import exterior
 import mirrors
+import recliners
+import squabs
 import studio
+import textiles
 from stations import ROOT
 
 STUDIES = {
+  "adjuster": (((545, 345, 2328), -79, 33, 0.561, 0.799, 3), ("80 ", "81 ", "82 ")),
+  "seatbacks": (((124, 752, 2500), -33, 6, 1.667, 2.712, 0), ("80 ",)),
+  "headrest": (((343, 958, 2623), -23, 4, 0.719, 1.37, 0), ("80 ",)),
+  "y36": (((266, 619, 2363), -52, 16, 1.964, 1.649, 0), ("80 ", "81 ", "82 ")),
+  "y48": (((303, 670, 2400), -88, 1.8, 1.796, 1.253, 0), ("80 ", "81 ", "82 ")),
   "centre": (
     ((0, 1186, 2028), 217.72, -0.818, 0.423, 0.56069, 0),
     ("78 ", "67 ", "30 ", "68 ", "46 "),
@@ -29,6 +38,10 @@ def build():
   bpy.ops.wm.open_mainfile(filepath=str(exterior.EXTERIOR), load_ui=False)
   bpy.context.preferences.filepaths.save_version = 0
   mirrors.assemble()
+  textiles.assemble()
+  bolsters.assemble()
+  squabs.assemble()
+  recliners.assemble()
 
 
 def main(argv):
