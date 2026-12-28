@@ -106,6 +106,8 @@ export class RendererController {
   private readonly shadow = new SunShadow();
   private readonly sunlight = new THREE.Vector3(35, 68, 32);
   private glow = 0;
+  private sunIntensity = 0;
+  private hemiIntensity = 0;
   private readonly targetSunlight = new THREE.Vector3();
   private lightStage: TimeOfDay | undefined;
 
@@ -557,7 +559,7 @@ export class RendererController {
     const blend = this.lightStage === undefined ? 1 : Math.min(1, frameDtSec * 1.4);
     this.glow += (stageLighting.nightGlowFactor - this.glow) * blend;
 
-    this.reflection?.update(this.media.current?.id === 'r32' && road ? road.s : -1, this.glow);
+    this.reflection?.update(this.media.current?.id === 'r32' ? road : undefined, this.glow);
     const bend = this.reflection?.amount ?? 0;
     const darkness = bend * THREE.MathUtils.smoothstep(this.glow, 0.57, 1);
     updateSignalLights(veh, snapshot, this.glow);
@@ -593,13 +595,14 @@ export class RendererController {
     this.built.fog.far +=
       ((this.built.training ? 1180 : stageLighting.fogFar) - this.built.fog.far) * blend;
     this.built.sunLight.color.lerp(this.targetSunColor, blend);
-    this.built.sunLight.intensity +=
-      (stageLighting.sunIntensity * (1 - darkness * 0.674) - this.built.sunLight.intensity) * blend;
+    // Interpolate the time of day before applying local shade. The shade
+    // then ends exactly at the surveyed boundary, including after recovery.
+    this.sunIntensity += (stageLighting.sunIntensity - this.sunIntensity) * blend;
+    this.built.sunLight.intensity = this.sunIntensity * (1 - darkness * 0.674);
     this.built.hemiLight.color.lerp(this.targetHemiSkyColor, blend);
     this.built.hemiLight.groundColor.lerp(this.targetHemiGroundColor, blend);
-    this.built.hemiLight.intensity +=
-      (stageLighting.hemiIntensity * (1 - darkness * 0.642) - this.built.hemiLight.intensity) *
-      blend;
+    this.hemiIntensity += (stageLighting.hemiIntensity - this.hemiIntensity) * blend;
+    this.built.hemiLight.intensity = this.hemiIntensity * (1 - darkness * 0.642);
     veh.headMat.emissiveIntensity +=
       (stageLighting.headlightIntensity - veh.headMat.emissiveIntensity) * blend;
 

@@ -18,7 +18,7 @@ import {
   vec3,
 } from 'three/tsl';
 import { sillShadow } from './haruna-contact';
-import type { Track } from '../shared/circuit/track';
+import type { Track, TrackPosition } from '../shared/circuit/track';
 import { cutFirst, cutLast } from '../shared/haruna-section';
 import type { BuiltVehicleMeshes } from './vehicle-rig';
 
@@ -43,6 +43,9 @@ export class HarunaReflection {
   });
   private readonly eye = new T.CubeCamera(0.12, 1900, this.map);
   private readonly origin = uniform(new T.Vector3());
+  private readonly road = uniform(new T.Vector3());
+  private readonly up = uniform(new T.Vector3());
+  private readonly across = uniform(new T.Vector3());
   private readonly blend = uniform(0);
   private readonly night = uniform(0);
   private readonly omit: T.Object3D[];
@@ -73,9 +76,16 @@ export class HarunaReflection {
     return this.blend.value;
   }
 
-  update(s: number, night: number) {
-    this.blend.value = this.exposure(s);
+  update(at: TrackPosition | undefined, night: number) {
+    this.blend.value = at ? this.exposure(at.s) : 0;
     this.night.value = night;
+    if (!at || !this.amount) return;
+    const a = at.track.points[at.index]!,
+      b = at.track.points[at.index + 1]!;
+    const t = (at.s - a.s) / (b.s - a.s);
+    this.across.value.set(a.rx + (b.rx - a.rx) * t, 0, a.rz + (b.rz - a.rz) * t).normalize();
+    this.up.value.set(0, 1, 0).applyQuaternion(this.vehicle.blobShadow.quaternion);
+    this.road.value.set(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
   }
 
   capture(scene: T.Scene, cabin?: T.Object3D) {
@@ -102,10 +112,22 @@ export class HarunaReflection {
     const view = dot(normalView, positionViewDirection).abs().clamp(0, 1).oneMinus();
     const ray = reflectVector;
     const from = positionWorld.sub(this.origin);
-    // Reproject down-facing samples onto the road under the actual panel.
-    // Use a broader shell for the treeline and a distant one for the sky.
-    const ground = from.y.add(1.136).max(0.18).div(ray.y.negate().max(0.046)).clamp(0.45, 7.8);
-    const distance = mix(ground, ray.y.max(0).mul(9).add(9), smoothstep(-0.24, 0.1, ray.y));
+    // A white edge and a steel rail are metres apart at mirror height.
+    // Project onto the graded ribbon or either shoulder from the actual
+    // point on the panel. Blending by elevation made the white line
+    // travel up the door at a different rate from the rail above it.
+    const point = positionWorld.sub(this.road);
+    const height = dot(point, this.up).max(0.047);
+    const lift = dot(ray, this.up);
+    const ground = height.div(lift.negate().max(0.001));
+    const cross = dot(ray, this.across);
+    const width = dot(point, this.across);
+    const side = width.mul(cross.sign()).negate().add(3.936).max(0.106);
+    const reach = side.div(cross.abs().max(0.001)).min(24);
+    const above = height.add(lift.mul(reach));
+    const trees = smoothstep(0.92, 2.78, above);
+    const canopy = lift.max(0).mul(26).add(8.41);
+    const distance = ground.min(reach.add(trees.mul(canopy)));
     const direction = from.add(ray.mul(distance)).normalize();
     const light = cubeTexture(this.map.texture, direction, float(glass ? 0.62 : 1.16)).rgb;
     const broad = cubeTexture(this.map.texture, direction, float(4.45)).rgb;
