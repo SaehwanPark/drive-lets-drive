@@ -40,13 +40,14 @@ def spray(leaves, rng, p, phi, reach, pitch, limit, low, tile, tint, light):
   arch = rng.uniform(0.028, 0.24)
   curve = rng.uniform(-0.31, 0.31)
   previous = None
-  for t, spread in [(0, 0.24), (0.48, 0.603), (1, 0.44)]:
+  for t, spread in [(0, 0.42), (0.42, 0.591), (0.73, 0.573), (1, 0.58)]:
     centre = p + forward * (reach * t) + side * (t * t * curve * reach)
     centre += UP * (reach * (t * pitch + sin(t * pi) * arch - t**3 * droop))
     row = []
     for j in [-1, 0, 1]:
       across = j * width * spread
-      point = centre + side * across + UP * (roll * across - 0.137 * width * j**2)
+      tip = 0.153 * t**2 * j * reach * sin(4.05 * phi + 1.13 * j)
+      point = centre + forward * tip + side * across + UP * (roll * across - 0.097 * width * j**2)
       # Normals describe the rounded volume of this cluster. A leaf at a
       # curled outer edge receives less skylight than the tuft at its top.
       n = forward * (t - 0.23) + side * (j * 0.72 - roll) + UP * (1 - 0.41 * t)
@@ -76,22 +77,15 @@ def tree(index):
   base = height * (rng.uniform(0.013, 0.019) if adult else 0.012)
   az = rng.uniform(0, tau)
   lean = vector(az, width * rng.uniform(0.11, 0.41))
-  bend = vector(az + 1.29, width * rng.uniform(0.03, 0.097))
+  bend = vector(az + 1.29, width * rng.uniform(0.049, 0.127))
   fork = [0.231, 0.29, 0.135, 0.36, 0.167, 0.337][index % 6] if adult else 0.081 if young else 0.037
 
   def stem(t):
-    return UP * (t * height) + lean * t + bend * (0.58 * sin(9 * t) + 0.17 * sin(21 * t))
+    return UP * (t * height) + lean * t + bend * (0.59 * sin(11 * t) + 0.24 * sin(25 * t))
 
   foot = [-0.06, 0, 0.022, 0.057, fork * 0.47, fork * 0.81, fork]
   path = sorted({t for t in foot if t <= fork})
-  wood.limb(
-    [stem(t) for t in path],
-    [base * (1.51 if t <= 0 else 1.23 if t < 0.031 else 1 - 0.55 * t) for t in path],
-    bark,
-    12 if adult else 8,
-    value=1.05,
-    bark=True,
-  )
+  foot_width = [base * (1.51 if t <= 0 else 1.23 if t < 0.031 else 1 - 0.55 * t) for t in path]
   if adult or young:
     for j in range(8):
       root = vector(tau * j / 8, base * rng.uniform(2.67, 4.31))
@@ -110,18 +104,27 @@ def tree(index):
     radius = base * (0.71 if k == 0 else rng.uniform(0.37, 0.57))
     kink = vector(phi + 1.45, rng.uniform(-0.19, 0.19) * spread)
 
-    def leader(t, phi=phi, high=high, spread=spread, kink=kink):
-      return stem(fork + t * (high - fork)) + vector(phi, spread * t**0.7) + kink * sin(t * 7.32)
+    start_h = fork * (1 - 0.127 * k)
+
+    def leader(t, phi=phi, high=high, spread=spread, kink=kink, h=start_h):
+      return stem(h + t * (high - h)) + vector(phi, spread * t**0.7) + kink * sin(t * 7.32)
 
     n = 8 if adult else 5 if young else 3
     ts = [j / n for j in range(n + 1)]
+    # A single bark surface through the main fork. Bury the side stems
+    # at different heights within it, never balancing them on an open rim.
+    points = [leader(t) for t in ts]
+    diameters = [radius * (1 - t * 0.91) for t in ts]
+    if k == 0:
+      points = [stem(t) for t in path] + points[1:]
+      diameters = foot_width + diameters[1:]
     wood.limb(
-      [leader(t) for t in ts],
-      [radius * (1 - t * 0.91) for t in ts],
+      points,
+      diameters,
       bark,
-      8 if adult else 5,
+      12 if adult and k == 0 else 7 if adult else 5,
       value=1.03,
-      bark=True,
+      bark=k == 0,
     )
     for j in range(1, n + 1):
       start = leader(j / n)

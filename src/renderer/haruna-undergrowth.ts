@@ -1,6 +1,20 @@
 import * as T from 'three';
+import type { Canopy } from './haruna-canopy';
 import { MeshLambertNodeMaterial, type Node } from 'three/webgpu';
-import { normalViewGeometry, output, max, vec4 } from 'three/tsl';
+import {
+  normalViewGeometry,
+  output,
+  max,
+  vec4,
+  vec3,
+  attribute,
+  varying,
+  positionWorld,
+  mix,
+  smoothstep as ramp,
+  positionView,
+  normalWorld,
+} from 'three/tsl';
 import type { Track } from '../shared/circuit/track';
 import { cutFirst, cutLast } from '../shared/haruna-section';
 import { SeededRng, smoothstep } from '../shared/math';
@@ -20,6 +34,7 @@ export function undergrowth(
   resources: Disposable[],
   coping: Point[],
   power: Node<'float'>,
+  canopy?: Canopy,
 ) {
   const rng = new SeededRng(188901);
   const clump = new T.Object3D();
@@ -106,7 +121,7 @@ export function undergrowth(
     const kind = rng.next() < 0.15 ? 'fern' : rng.next() < 0.17 ? 'straw' : 'sedge';
     place(kind, p, rng.range(0.29, 0.72), rng.range(0.53, 0.91));
   }
-  const mat = blades(power, 5.2);
+  const mat = blades(power, 5.2, canopy);
   resources.push(mat);
   for (const [j, { kind, cells, seed }] of patch.entries()) {
     const geometry = herb(kind, 25101 + 43 * j + seed);
@@ -128,10 +143,30 @@ export function undergrowth(
 // Ground cover is a thicket of narrow, translucent blades. The lamp
 // grazes it under the beam at the height of the rail. Return less of
 // the incident light to the viewer as the lit leaves overlap.
-export function blades(power: Node<'float'>, density: number) {
+export function blades(power: Node<'float'>, density: number, canopy?: Canopy) {
   const mat = new MeshLambertNodeMaterial({ vertexColors: true, side: T.DoubleSide });
   mat.normalNode = normalViewGeometry;
   const flux = max(output.r, max(output.g, output.b));
+  if (canopy) {
+    // An isolated blade can cover a sample without covering the pixel
+    // centre. Interpolate pigment and shadow at a covered point to avoid
+    // extrapolating the dark base past the bright tip (or vice versa).
+    mat.vertexColors = false;
+    const pigment = varying(attribute('color', 'vec3')).setInterpolation('perspective', 'centroid');
+    mat.receivedShadowPositionNode = varying(positionWorld).setInterpolation(
+      'perspective',
+      'centroid',
+    );
+    const far = ramp(3, 22, positionView.length());
+    const tuft = ramp(-0.23, 0.95, normalWorld.y);
+    const hue = mix(vec3(0.57, 0.72, 0.76), vec3(0.93, 0.97, 0.85), tuft.mul(canopy.sky));
+    canopy.shade(mat, pigment.mul(hue));
+    // Fine blade tips stop glittering as individual fibres merge with the
+    // mass of the clump. Retain the headlamp's separate grazing response.
+    const peak = flux.mul(far.mul(1.54).add(0.74)).mul(canopy.night.oneMinus());
+    mat.outputNode = vec4(output.rgb.div(peak.add(flux.mul(power).mul(density)).add(1)), output.a);
+    return mat;
+  }
   const escape = flux.mul(power).mul(density).add(1);
   mat.outputNode = vec4(output.rgb.div(escape), output.a);
   return mat;

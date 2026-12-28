@@ -11,6 +11,8 @@ import { woodland } from './haruna-woodland';
 import { opaqueCoverage } from './foliage';
 import { mineral } from './haruna-mineral';
 import { leafTexture } from './haruna-leaf';
+import { interception } from './haruna-skylight';
+import type { Canopy } from './haruna-canopy';
 
 export const forestParts = Array.from(
   { length: 17 },
@@ -41,6 +43,7 @@ export function plantForest(
   poles: ReturnType<typeof linePoles>,
   scene: T.Scene,
   resources: Disposable[],
+  canopy?: Canopy,
 ) {
   const crowns: ReturnType<typeof grove> = {
     beech: [],
@@ -95,13 +98,14 @@ export function plantForest(
   }
 
   const grain = mineral(resources, 'bark');
-  const bark = new T.MeshStandardMaterial({
+  const timber = {
     vertexColors: true,
     map: grain,
     bumpMap: grain,
     bumpScale: 0.008,
     roughness: 0.92,
-  });
+  };
+  const bark = canopy?.bole(timber) ?? new T.MeshStandardMaterial(timber);
   const foliageMap = leafTexture();
   const leaves = new MeshLambertNodeMaterial({
     vertexColors: true,
@@ -110,12 +114,16 @@ export function plantForest(
     alphaTest: 0.263,
   });
   leaves.normalNode = normalViewGeometry;
+  canopy?.crown(leaves);
   opaqueCoverage(leaves);
   resources.push(bark, foliageMap, leaves);
+  const light = canopy && interception();
   for (const [form, cells] of bins.entries()) {
     const skin = foliage(kit[`Leaf${form}`]!, form, resources);
+    const absorb = light?.form(skin);
     const branch = seatRoots(kit[`Wood${form}`]!, form, cells, hill, scene, bark, resources);
     for (const group of cells.values()) {
+      if (absorb) for (const item of group) absorb(item.matrix);
       for (const green of [true, false]) {
         const mesh = new T.InstancedMesh(
           green ? skin : branch,
@@ -133,5 +141,6 @@ export function plantForest(
       }
     }
   }
+  if (canopy) light?.finish(canopy.map);
   return crowns;
 }

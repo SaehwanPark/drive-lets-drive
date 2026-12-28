@@ -1,4 +1,5 @@
 import * as T from 'three';
+import type { Canopy } from './haruna-canopy';
 import type { Track } from '../shared/circuit/track';
 import { cutFirst, cutLast } from '../shared/haruna-section';
 import { SeededRng } from '../shared/math';
@@ -110,6 +111,7 @@ export function outcrops(
   scene: T.Scene,
   resources: Disposable[],
   map: T.Texture,
+  canopy?: Canopy,
 ) {
   const rng = new SeededRng(182883);
   const mesh = new StripMesh();
@@ -133,13 +135,14 @@ export function outcrops(
         }
       }
     }
-  const mat = new T.MeshStandardMaterial({
+  const stone = {
     map,
     vertexColors: true,
     side: T.DoubleSide,
     bumpMap: map,
     bumpScale: 0.004,
     roughness: 0.96,
-  });
+  };
+  const mat = canopy?.surface(stone) ?? new T.MeshStandardMaterial(stone);
   attach(scene, resources, 'outcrops', mesh.geometry(), mat);
 }

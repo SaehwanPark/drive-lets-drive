@@ -4,6 +4,7 @@ import { bendLengths } from '../shared/haruna-section';
 import type { Track } from '../shared/circuit/track';
 import type { Disposable } from './mesh-batch';
 import { repairs } from './haruna-patches';
+import type { Canopy } from './haruna-canopy';
 
 export { bendLengths };
 
@@ -24,20 +25,23 @@ interface Surface {
 
 // Keep the projection, stripe bounds and collision ribbon from the road
 // builder. Only the optical response in this local stretch is replaced.
-export function passSurface({
-  track,
-  resources,
-  stone,
-  gravel,
-  weather,
-  rake,
-  gx,
-  gy,
-  fraction,
-  tangent,
-  beyond,
-  damage,
-}: Surface) {
+export function passSurface(
+  {
+    track,
+    resources,
+    stone,
+    gravel,
+    weather,
+    rake,
+    gx,
+    gy,
+    fraction,
+    tangent,
+    beyond,
+    damage,
+  }: Surface,
+  canopy?: Canopy,
+) {
   const { first, sign, mirror, span } = bendLengths(track);
   const map = repairs(span, mirror);
   resources.push(map);
@@ -83,19 +87,39 @@ export function passSurface({
     .add(flaws.b.mul(rake.g.mul(0.36).add(0.126)))
     .min(0.55);
   const quartz = gravel.r.sub(0.5).mul(0.737).add(gravel.g.sub(0.5).mul(0.156));
-  const chips = fine
+  const raw = fine
     .mul(0.661)
     .add(1)
     .add(quartz)
     .add(stone.g.sub(0.5).mul(0.177))
     .sub(pit.mul(0.086));
+  // Integrate aggregate below its projected diameter. Keep larger repairs
+  // and long traffic wear in metre coordinates as the road recedes.
+  const footprint = gx.length().max(gy.length());
+  const detail = smoothstep(0.012, 0.104, footprint).oneMinus();
+  const chips = canopy ? mix(1, raw, detail.mul(0.56).add(0.073)) : raw;
   const shift = soil.sub(0.5).mul(0.38).add(weather.b.sub(0.5).mul(0.159));
-  const worn = vec3(0.138, 0.135, 0.131)
+  let worn = vec3(0.138, 0.135, 0.131)
     .mul(chips)
     .mul(shift.add(1))
     .mul(patch.oneMinus())
     .mul(vein.oneMinus())
     .mul(rub.oneMinus());
+  if (canopy) {
+    // The aggregate exposed by normal two-way traffic is a little paler
+    // than the binder. Braking arcs and sealed joints still cross it.
+    const wander = drift.add(weather.r.sub(0.5).mul(0.32));
+    const track = x.sub(wander).abs().sub(1.496).abs().sub(0.743).abs();
+    const polish = smoothstep(0.047, 0.69, track).oneMinus();
+    const dirt = smoothstep(2.16, 3.03, x.abs().add(weather.a.sub(0.5).mul(0.36)));
+    const crown = smoothstep(0.12, 0.58, x.abs());
+    const wash = polish.mul(soil.mul(0.32).add(0.151)).add(crown.mul(0.073)).add(0.837);
+    const runoff = mix(vec3(1), vec3(0.72, 0.691, 0.637), dirt);
+    worn = worn
+      .mul(runoff)
+      .mul(wash)
+      .mul(vec3(0.94, 0.975, 0.99));
+  }
 
   // Orange thermoplastic breaks into transverse ribs where traffic has
   // been wearing the side of the line. Keep pigment inside both margins.
@@ -138,5 +162,7 @@ export function passSurface({
     .add(vein.mul(0.11))
     .add(bank.mul(0.094))
     .clamp(0.41, 0.987);
-  return { mask, color, roughness };
+  const grain = canopy ? mix(1, detail.mul(0.64).add(0.155), mask) : undefined;
+  const sky = canopy ? mix(1, canopy.occlusion, mask) : undefined;
+  return { mask, color: canopy ? color.mul(canopy.penumbra) : color, roughness, grain, sky };
 }

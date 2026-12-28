@@ -212,7 +212,9 @@ export function trackFinish(track: Track, resources: Disposable[], pave?: typeof
   mat.colorNode = local ? mix(color, local.color, local.mask) : color;
   mat.roughnessNode = local ? mix(roughness, local.roughness, local.mask) : roughness;
   const grainSlope = vec3(fleck, 0, rake.r.sub(0.5)).mul(mix(0.139, 0.47, fade));
-  mat.normalNode = transformNormalToView(normalWorldGeometry.add(grainSlope).normalize());
+  if (local?.sky) mat.aoNode = local.sky;
+  const slope = local?.grain ? grainSlope.mul(local.grain) : grainSlope;
+  mat.normalNode = transformNormalToView(normalWorldGeometry.add(slope).normalize());
   mat.receivedShadowPositionNode = point;
   const rear = new RearReflection();
   if (track.id === 'haruna') rear.opponent = new RearReflection();

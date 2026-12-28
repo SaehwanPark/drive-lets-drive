@@ -7,6 +7,7 @@ import { roadParts } from './haruna-hardware';
 import { installPass } from './haruna-pass';
 import { forestParts } from './haruna-forest';
 import { passSurface } from './haruna-paving';
+import { Canopy } from './haruna-canopy';
 
 const components = [
   'Rail',
@@ -39,12 +40,14 @@ export async function loadBend(gt32 = false) {
     local?.dispose();
     trees?.dispose();
   }
+  const canopy = gt32 && local && trees ? new Canopy() : undefined;
   const bend =
     local && trees
       ? {
           surveyed: true,
-          install: installPass.bind(null, local.pieces, trees.pieces),
+          install: installPass.bind(null, local.pieces, trees.pieces, canopy),
           dispose() {
+            canopy?.dispose();
             local.dispose();
             trees.dispose();
           },
@@ -62,7 +65,9 @@ export async function loadBend(gt32 = false) {
   }
   return {
     surveyed: bend.surveyed,
-    pave: bend.surveyed ? passSurface : undefined,
+    pave: bend.surveyed
+      ? (surface: Parameters<typeof passSurface>[0]) => passSurface(surface, canopy)
+      : undefined,
     landform,
     installBend: bend.install,
     landscape: land && { pieces: land.pieces, installRidge },

@@ -19,6 +19,7 @@ import {
   uniform,
   uv,
   vec2,
+  vec3,
 } from 'three/tsl';
 import type { TimeOfDay } from '../shared/phase2-types';
 import type { ActiveRenderer } from './create-renderer';
@@ -240,9 +241,12 @@ export class CitySky {
       const high = elevation.mul(-4.83).exp();
       const mist = mix(this.zenith, this.horizon, high);
       const haze = smoothstep(near, far, depth);
-      const slope = smoothstep(13, 198, depth).mul(this.air).mul(0.35);
+      // The nearest wooded slope sees shade from both sides of the
+      // valley. Reserve the pale horizon for the distant ridge beyond.
+      const slope = smoothstep(10, 229, depth).mul(this.air).mul(0.174);
       const veil = haze.mul(mix(1, high.mul(0.48).add(0.52), haze.oneMinus()));
-      scene.fogNode = fog(mist, veil.add(slope.mul(veil.oneMinus())));
+      const valley = mix(mist, mist.mul(vec3(0.53, 0.63, 0.68)), this.air.mul(veil.oneMinus()));
+      scene.fogNode = fog(valley, veil.add(slope.mul(veil.oneMinus())));
     }
     const sky = new MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, fog: false });
     const dir = positionLocal.normalize();

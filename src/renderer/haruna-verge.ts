@@ -1,4 +1,5 @@
 import * as T from 'three';
+import type { Canopy } from './haruna-canopy';
 import type { Node } from 'three/webgpu';
 import { blades } from './haruna-undergrowth';
 import type { Track } from '../shared/circuit/track';
@@ -188,9 +189,10 @@ export function layVerge(
   scene: T.Scene,
   resources: Disposable[],
   power: Node<'float'>,
+  canopy?: Canopy,
 ) {
   const rng = new SeededRng(23489);
-  const mat = blades(power, 3.07);
+  const mat = blades(power, 3.07, canopy);
   const mesh = new StripMesh(),
     toe = new StripMesh();
   for (let i = cutFirst; i < cutLast; i++)
@@ -202,12 +204,13 @@ export function layVerge(
       scatter(mesh, at, rng, drain, growth);
       if (rng.next() < 0.39) twig(mesh, at, rng, drain);
     }
+  const edge = { side: T.DoubleSide, vertexColors: true, map: soil };
   attach(
     scene,
     resources,
     'shoulder return',
     toe.geometry(),
-    new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true, map: soil }),
+    canopy?.diffuse(edge) ?? new T.MeshLambertMaterial(edge),
   );
   const geo = mesh.geometry();
   const normals = geo.getAttribute('normal');
