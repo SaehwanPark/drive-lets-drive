@@ -5,12 +5,15 @@ from math import pi
 import bpy
 import callipers
 import forging
+import mould
 import nuts
 import rotors
+import tyre_load
+import tyres
 from mathutils import Matrix
 from metal import group, guide
 from stations import SPEC, world
-from wheel_frame import ALLOY, CENTRE, CLAMP, HUB, ROTOR
+from wheel_frame import ALLOY, CENTRE, CLAMP, HUB, ROTOR, RUBBER
 
 
 def mount(label):
@@ -20,7 +23,7 @@ def mount(label):
   return steer, spin
 
 
-def install(name, holders, phase=None):
+def install(name, holders, phase=None, load=None):
   # Each master pressing keeps one unscaled mesh. The left rim turns around
   # local Z before it spins, while the fixed calliper keeps its fore/aft position.
   template = group(name)
@@ -41,6 +44,8 @@ def install(name, holders, phase=None):
         if left:
           m = m @ Matrix.Rotation(pi, 4, "Z")
         ob.matrix_basis = m
+        if load:
+          tyre_load.attach(steer, ob, load)
   bpy.data.collections.remove(template)
 
 
@@ -51,6 +56,9 @@ def assemble():
   nuts.assemble()
   for name in (ALLOY, HUB):
     install(name, holders, phase)
+  tyres.assemble()
+  mould.Marks().build()
+  install(RUBBER, holders, phase, tyre_load.deform())
   for front in (True, False):
     pair = {k: v for k, v in holders.items() if k.startswith("F" if front else "R")}
     rotors.assemble(front)

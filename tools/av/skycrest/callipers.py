@@ -251,7 +251,37 @@ def retainer(front):
   )
 
 
+def shield(front):
+  # Stamped backing plate with the caliper quadrant cut away.
+  d = -22 if front else -11
+  rows = []
+  for t in span(0, 1, 100):
+    arc = 0.766 + (2 * pi - 1.532) * t
+    lip = 153.5 - 14 * (2 * t - 1) ** 12
+    rows.append(
+      [
+        position(front, d + x - 4.2 * (2 * t - 1) ** 12, r, arc * 128)
+        for x, r in [
+          (0, 50),
+          (0, 68),
+          (1, 73),
+          (5, 78),
+          (6, 87),
+          (4.7, 92),
+          (4, lip - 15),
+          (4.2, lip - 8),
+          (7, lip - 4),
+          (10, lip - 1.3),
+          (12, lip),
+          (14, lip),
+        ]
+      ]
+    )
+  patch("Splash guard", rows, OUT, CLAMP, "Grained steel", roll=0.64, depth=1.56)
+
+
 def assemble(front):
+  shield(front)
   for sign in SIDES:
     body(front, sign)
     bridge(front, sign)
