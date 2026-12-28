@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc"><title id="title">패널 경계와 횡단면</title><desc id="desc">펜더에서 도어와 루프로 이어지는 국부 단면, 도어와 범퍼 분리 기준.</desc><defs>
+<linearGradient id="paint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fafaf3"/><stop offset="0.25" stop-color="#dde6e4"/><stop offset="0.43" stop-color="#c3d2d3"/><stop offset="0.45" stop-color="#e0e6e1"/><stop offset="0.63" stop-color="#bfcecf"/><stop offset="1" stop-color="#9eb2b9"/></linearGradient>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f8f1"/><stop offset="0.46" stop-color="#d9e1e0"/><stop offset="1" stop-color="#b9cacd"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a4c6cf"/><stop offset="0.6" stop-color="#c3e1e4"/><stop offset="1" stop-color="#e0f1ef"/></linearGradient>
+<linearGradient id="wheel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dee6e3"/><stop offset="0.55" stop-color="#aebbbd"/><stop offset="1" stop-color="#778e97"/></linearGradient>
+<linearGradient id="amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdb8e"/><stop offset="1" stop-color="#de891c"/></linearGradient>
+<linearGradient id="lens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fd9d74"/><stop offset="1" stop-color="#ae2826"/></linearGradient>
+<pattern id="mesh" width="6" height="4" patternUnits="userSpaceOnUse"><rect width="6" height="4" fill="#233a44"/><path d="M0 2L3 0L6 2L3 4Z" fill="none" stroke="#78909a" stroke-width=".5"/></pattern>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0L6 6" stroke="#b2c3c1" stroke-width="1"/></pattern></defs>
+<g font-family="Helvetica Neue,Apple SD Gothic Neo,Noto Sans KR,Arial,sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#f8faf7" stroke="none" stroke-width="1" />
+<rect x="42" y="30" width="62" height="29" rx="4" fill="#182f3a" stroke="none" stroke-width="1" />
+<text x="73" y="50" fill="#ffffff" font-size="16" font-weight="780" text-anchor="middle" letter-spacing="0">78A</text>
+<text x="120" y="51" fill="#006e6a" font-size="15" font-weight="700" text-anchor="start" letter-spacing="1.2">R32  /  E-BNR32     ·     JDM     ·     1989.08</text>
+<text x="1398" y="51" fill="#4e6470" font-size="16" font-weight="600" text-anchor="end" letter-spacing="1">02    /    05</text>
+<text x="42" y="104" fill="#182f3a" font-size="35" font-weight="750" text-anchor="start" letter-spacing="0">패널 경계와 횡단면</text>
+<text x="1398" y="100" fill="#4e6470" font-size="16" font-weight="500" text-anchor="end" letter-spacing="0">N210   ·   B07 / B12 / B13   ·   Y05 / Y08 / Y12   ·   MM08</text>
+<path d="M42 126L1398 126" fill="none" stroke="#182f3a" stroke-width="1.35" />
+<text x="45" y="155" fill="#182f3a" font-size="16" font-weight="720" text-anchor="start" letter-spacing="0">평면   /   위쪽은 차량 왼쪽</text>
+<text x="947" y="155" fill="#4e6470" font-size="13" font-weight="580" text-anchor="end" letter-spacing="0">앞 범퍼에서 뒤로 잰 거리 s     ·     0.195 px/mm</text>
+<path d="M976 150L976 790" fill="none" stroke="#d1deda" stroke-width="1" />
+<g transform="translate(943.27 352) scale(-0.195 0.195)" >
+<g transform="scale(1 -1)" >
+<path d="M0 0 Q12 660 155 792 Q286 858 795 875 Q950 881 1128 868 C1486 854 1760 827 2270 828 Q2680 828 2860 832 Q3280 877.5 3565 877.5 C3873 877.5 4218 866 4417 810 Q4515 749 4532 566 Q4545 319 4545 0Z" fill="url(#paint)" stroke="#182f3a" stroke-width="6" />
+<path d="M68 0 Q74 330 259 685 C579 694 1223 710 1523 727 Q1462 339 1454 0" fill="url(#metal)" stroke="#182f3a" stroke-width="5" />
+<path d="M253 687 Q577 770 953 810 Q1230 820 1598 782 Q1511 762 1522 725Z" fill="url(#metal)" stroke="#4e6470" stroke-width="4" />
+<path d="M221 329 Q786 409 1469 508" fill="none" stroke="#ffffff" stroke-width="6" />
+<path d="M88 291 Q154 553 214 667 L261 686 Q178 534 127 355Z" fill="#ffffff" stroke="#182f3a" stroke-width="5" />
+<path d="M214 667 Q278 803 423 819 Q355 736 261 686Z" fill="url(#amber)" stroke="#182f3a" stroke-width="4" />
+<path d="M429 819 Q630 855 1060 855 Q1378 843 1587 817 L2812 819 Q3210 858 3571 857 Q3896 852 4399 822" fill="none" stroke="#4e6470" stroke-width="4" />
+<path d="M1549 844 Q1578 803 1616 779 M2841 832 Q2835 782 2821 746" fill="none" stroke="#182f3a" stroke-width="5" />
+<path d="M1456 0 Q1464 382 1569 719 L2156 546 Q2111 256 2118 0" fill="url(#glass)" stroke="#182f3a" stroke-width="9" />
+<path d="M1609 781 L2159 570 Q2260 537 2682 549 L2814 749Z" fill="url(#glass)" stroke="#182f3a" stroke-width="8" />
+<path d="M2811 751 L2682 549 L2791 558 L2902 743Z" fill="#182f3a" stroke="#182f3a" stroke-width="5" />
+<path d="M2902 743 L2792 558 L2959 561 Q3006 567 3026 591 L3312 726Z" fill="url(#glass)" stroke="#182f3a" stroke-width="7" />
+<path d="M2118 0 Q2106 280 2156 546 Q2443 511 3018 553 L3134 526 Q3092 312 3090 0" fill="url(#metal)" stroke="#4e6470" stroke-width="5" />
+<path d="M3090 0 Q3092 318 3135 526 L3744 633 Q3850 403 3854 0" fill="url(#glass)" stroke="#182f3a" stroke-width="7" />
+<path d="M3134 532 L3744 633 L3800 680 Q3530 713 3314 731 L3023 592Z" fill="url(#metal)" stroke="#4e6470" stroke-width="4" />
+<path d="M3795 682 L4362 655 Q4479 371 4478 0" fill="none" stroke="#182f3a" stroke-width="5" />
+<path d="M4069 675 L4358 681 L4408 601 L4294 564Z" fill="url(#wheel)" stroke="#182f3a" stroke-width="6" />
+<path d="M4435 0 Q4432 315 4424 584 Q4397 611 4306 606 Q4289 304 4298 0" fill="url(#metal)" stroke="#182f3a" stroke-width="5" />
+<path d="M1645 767 L1719 893 L1850 946 L1888 913 L1794 760Z" fill="#182f3a" stroke="#182f3a" stroke-width="6" />
+<path d="M1696 819 C1644 874 1722 978 1868 961 Q1928 956 1908 902 L1831 775 Q1728 753 1696 819Z" fill="url(#wheel)" stroke="#182f3a" stroke-width="6" />
+</g>
+<g transform="scale(1 1)" >
+<path d="M0 0 Q12 660 155 792 Q286 858 795 875 Q950 881 1128 868 C1486 854 1760 827 2270 828 Q2680 828 2860 832 Q3280 877.5 3565 877.5 C3873 877.5 4218 866 4417 810 Q4515 749 4532 566 Q4545 319 4545 0Z" fill="url(#paint)" stroke="#182f3a" stroke-width="6" />
+<path d="M68 0 Q74 330 259 685 C579 694 1223 710 1523 727 Q1462 339 1454 0" fill="url(#metal)" stroke="#182f3a" stroke-width="5" />
+<path d="M253 687 Q577 770 953 810 Q1230 820 1598 782 Q1511 762 1522 725Z" fill="url(#metal)" stroke="#4e6470" stroke-width="4" />
+<path d="M221 329 Q786 409 1469 508" fill="none" stroke="#ffffff" stroke-width="6" />
+<path d="M88 291 Q154 553 214 667 L261 686 Q178 534 127 355Z" fill="#ffffff" stroke="#182f3a" stroke-width="5" />
+<path d="M214 667 Q278 803 423 819 Q355 736 261 686Z" fill="url(#amber)" stroke="#182f3a" stroke-width="4" />
+<path d="M429 819 Q630 855 1060 855 Q1378 843 1587 817 L2812 819 Q3210 858 3571 857 Q3896 852 4399 822" fill="none" stroke="#4e6470" stroke-width="4" />
+<path d="M1549 844 Q1578 803 1616 779 M2841 832 Q2835 782 2821 746" fill="none" stroke="#182f3a" stroke-width="5" />
+<path d="M1456 0 Q1464 382 1569 719 L2156 546 Q2111 256 2118 0" fill="url(#glass)" stroke="#182f3a" stroke-width="9" />
+<path d="M1609 781 L2159 570 Q2260 537 2682 549 L2814 749Z" fill="url(#glass)" stroke="#182f3a" stroke-width="8" />
+<path d="M2811 751 L2682 549 L2791 558 L2902 743Z" fill="#182f3a" stroke="#182f3a" stroke-width="5" />
+<path d="M2902 743 L2792 558 L2959 561 Q3006 567 3026 591 L3312 726Z" fill="url(#glass)" stroke="#182f3a" stroke-width="7" />
+<path d="M2118 0 Q2106 280 2156 546 Q2443 511 3018 553 L3134 526 Q3092 312 3090 0" fill="url(#metal)" stroke="#4e6470" stroke-width="5" />
+<path d="M3090 0 Q3092 318 3135 526 L3744 633 Q3850 403 3854 0" fill="url(#glass)" stroke="#182f3a" stroke-width="7" />
+<path d="M3134 532 L3744 633 L3800 680 Q3530 713 3314 731 L3023 592Z" fill="url(#metal)" stroke="#4e6470" stroke-width="4" />
+<path d="M3795 682 L4362 655 Q4479 371 4478 0" fill="none" stroke="#182f3a" stroke-width="5" />
+<path d="M4069 675 L4358 681 L4408 601 L4294 564Z" fill="url(#wheel)" stroke="#182f3a" stroke-width="6" />
+<path d="M4435 0 Q4432 315 4424 584 Q4397 611 4306 606 Q4289 304 4298 0" fill="url(#metal)" stroke="#182f3a" stroke-width="5" />
+<path d="M1645 767 L1719 893 L1850 946 L1888 913 L1794 760Z" fill="#182f3a" stroke="#182f3a" stroke-width="6" />
+<path d="M1696 819 C1644 874 1722 978 1868 961 Q1928 956 1908 902 L1831 775 Q1728 753 1696 819Z" fill="url(#wheel)" stroke="#182f3a" stroke-width="6" />
+</g>
+</g>
+<path d="M49 352L950 352" fill="none" stroke="#006e6a" stroke-width="0.8" stroke-dasharray="9 5"/>
+<path d="M758.02 174L758.02 531" fill="none" stroke="#006e6a" stroke-width="1.2" stroke-dasharray="6 4"/>
+<circle cx="758.02" cy="178" r="11" fill="#006e6a" stroke="none" stroke-width="1" />
+<text x="758.02" y="183" fill="#ffffff" font-size="13" font-weight="760" text-anchor="middle" letter-spacing="0">A</text>
+<text x="758.02" y="550" fill="#006e6a" font-size="13" font-weight="680" text-anchor="middle" letter-spacing="0">950</text>
+<path d="M502.57 174L502.57 531" fill="none" stroke="#006e6a" stroke-width="1.2" stroke-dasharray="6 4"/>
+<circle cx="502.57" cy="178" r="11" fill="#006e6a" stroke="none" stroke-width="1" />
+<text x="502.57" y="183" fill="#ffffff" font-size="13" font-weight="760" text-anchor="middle" letter-spacing="0">B</text>
+<text x="502.57" y="550" fill="#006e6a" font-size="13" font-weight="680" text-anchor="middle" letter-spacing="0">2,260</text>
+<path d="M248.1 174L248.1 531" fill="none" stroke="#006e6a" stroke-width="1.2" stroke-dasharray="6 4"/>
+<circle cx="248.1" cy="178" r="11" fill="#006e6a" stroke="none" stroke-width="1" />
+<text x="248.1" y="183" fill="#ffffff" font-size="13" font-weight="760" text-anchor="middle" letter-spacing="0">C</text>
+<text x="248.1" y="550" fill="#006e6a" font-size="13" font-weight="680" text-anchor="middle" letter-spacing="0">3,565</text>
+<text x="58" y="550" fill="#4e6470" font-size="13" font-weight="640" text-anchor="start" letter-spacing="0">4,545</text>
+<text x="946" y="550" fill="#4e6470" font-size="13" font-weight="640" text-anchor="end" letter-spacing="0">0</text>
+<path d="M42 562L954 562" fill="none" stroke="#98aeb2" stroke-width="1" />
+<path d="M958 180.89L958 523.11" fill="none" stroke="#006e6a" stroke-width="1" />
+<path d="M955 184.89L961 176.89" fill="none" stroke="#006e6a" stroke-width="1.3" />
+<path d="M955 527.11L961 519.11" fill="none" stroke="#006e6a" stroke-width="1.3" />
+<g transform="translate(971 352) rotate(-90)" >
+<text x="0" y="0" fill="#006e6a" font-size="13" font-weight="650" text-anchor="middle" letter-spacing="0">1,755</text>
+</g>
+<text x="183" y="590" fill="#182f3a" font-size="17" font-weight="700" text-anchor="middle" letter-spacing="0">A    앞 펜더</text>
+<text x="183" y="612" fill="#4e6470" font-size="13" font-weight="520" text-anchor="middle" letter-spacing="0">아치 정점 h ≈ 708</text>
+<path d="M52 804L314 804" fill="none" stroke="#98aeb2" stroke-width="1" />
+<g transform="translate(183 804) scale(-0.133 -0.133)" >
+<rect x="627.5" y="0" width="225" height="631.4" rx="50" fill="#dce6e6" stroke="#4e6470" stroke-width="5" />
+<rect x="638.4" y="112.5" width="203.2" height="406.4" rx="14" fill="#f8faf7" stroke="#4e6470" stroke-width="5" />
+<path d="M627 365 L664 365 L694 310 L797 310 L841 350 L850 342 M627 265 L664 265 L694 320 L797 320 L841 280 L850 286" fill="none" stroke="#98aeb2" stroke-width="4" />
+<path d="M578 315.7L925 315.7" fill="none" stroke="#006e6a" stroke-width="5" stroke-dasharray="18 19"/>
+<path d="M0 777 L606 768 L680 708 L865 708 Q875 708 877.5 720 Q868 797 778 821 Q625 875 0 880" fill="url(#metal)" stroke="#182f3a" stroke-width="8" />
+<path d="M0 878 Q497 866 692 849 Q781 850 824 804" fill="none" stroke="#4e6470" stroke-width="6" />
+<path d="M695 857L695 795" fill="none" stroke="#006e6a" stroke-width="6" />
+<path d="M865 708 L865 743 L875 753" fill="none" stroke="#006e6a" stroke-width="6" />
+<path d="M740 -12L740 657" fill="none" stroke="#006e6a" stroke-width="5" stroke-dasharray="24 18"/>
+</g>
+<g transform="translate(183 804) scale(0.133 -0.133)" >
+<rect x="627.5" y="0" width="225" height="631.4" rx="50" fill="#dce6e6" stroke="#4e6470" stroke-width="5" />
+<rect x="638.4" y="112.5" width="203.2" height="406.4" rx="14" fill="#f8faf7" stroke="#4e6470" stroke-width="5" />
+<path d="M627 365 L664 365 L694 310 L797 310 L841 350 L850 342 M627 265 L664 265 L694 320 L797 320 L841 280 L850 286" fill="none" stroke="#98aeb2" stroke-width="4" />
+<path d="M578 315.7L925 315.7" fill="none" stroke="#006e6a" stroke-width="5" stroke-dasharray="18 19"/>
+<path d="M0 777 L606 768 L680 708 L865 708 Q875 708 877.5 720 Q868 797 778 821 Q625 875 0 880" fill="url(#metal)" stroke="#182f3a" stroke-width="8" />
+<path d="M0 878 Q497 866 692 849 Q781 850 824 804" fill="none" stroke="#4e6470" stroke-width="6" />
+<path d="M695 857L695 795" fill="none" stroke="#006e6a" stroke-width="6" />
+<path d="M865 708 L865 743 L875 753" fill="none" stroke="#006e6a" stroke-width="6" />
+<path d="M740 -12L740 657" fill="none" stroke="#006e6a" stroke-width="5" stroke-dasharray="24 18"/>
+</g>
+<path d="M183 620L183 804" fill="none" stroke="#006e6a" stroke-width="0.9" stroke-dasharray="3 4"/>
+<text x="501" y="590" fill="#182f3a" font-size="17" font-weight="700" text-anchor="middle" letter-spacing="0">B    문 중앙</text>
+<text x="501" y="612" fill="#4e6470" font-size="13" font-weight="520" text-anchor="middle" letter-spacing="0">도어 반폭 ≈ 830</text>
+<path d="M370 804L632 804" fill="none" stroke="#98aeb2" stroke-width="1" />
+<g transform="translate(501 804) scale(-0.133 -0.133)" >
+<path d="M0 211 L728 211 L844 258 L848 303 L786 323 Q820 402 826 471 L836 491 Q843 716 821 798 L780 915 L573 1264 Q524 1310 421 1315 L0 1327" fill="url(#metal)" stroke="#182f3a" stroke-width="8" />
+<path d="M0 275 L690 275 L739 355 L748 878 L540 1249 Q417 1286 0 1286" fill="#f8faf7" stroke="#4e6470" stroke-width="6" />
+<path d="M758 901 L768 913 L566 1267 L546 1252Z" fill="url(#glass)" stroke="#006e6a" stroke-width="6" />
+<path d="M751 876 L824 801 L758 770 M754 476 L828 476 M735 313 L815 304" fill="none" stroke="#4e6470" stroke-width="4" />
+</g>
+<g transform="translate(501 804) scale(0.133 -0.133)" >
+<path d="M0 211 L728 211 L844 258 L848 303 L786 323 Q820 402 826 471 L836 491 Q843 716 821 798 L780 915 L573 1264 Q524 1310 421 1315 L0 1327" fill="url(#metal)" stroke="#182f3a" stroke-width="8" />
+<path d="M0 275 L690 275 L739 355 L748 878 L540 1249 Q417 1286 0 1286" fill="#f8faf7" stroke="#4e6470" stroke-width="6" />
+<path d="M758 901 L768 913 L566 1267 L546 1252Z" fill="url(#glass)" stroke="#006e6a" stroke-width="6" />
+<path d="M751 876 L824 801 L758 770 M754 476 L828 476 M735 313 L815 304" fill="none" stroke="#4e6470" stroke-width="4" />
+</g>
+<path d="M501 620L501 804" fill="none" stroke="#006e6a" stroke-width="0.9" stroke-dasharray="3 4"/>
+<text x="819" y="590" fill="#182f3a" font-size="17" font-weight="700" text-anchor="middle" letter-spacing="0">C    뒤 펜더</text>
+<text x="819" y="612" fill="#4e6470" font-size="13" font-weight="520" text-anchor="middle" letter-spacing="0">아치 정점 h ≈ 695</text>
+<path d="M688 804L950 804" fill="none" stroke="#98aeb2" stroke-width="1" />
+<g transform="translate(819 804) scale(-0.133 -0.133)" >
+<rect x="627.5" y="0" width="225" height="631.4" rx="50" fill="#dce6e6" stroke="#4e6470" stroke-width="5" />
+<rect x="638.4" y="112.5" width="203.2" height="406.4" rx="14" fill="#f8faf7" stroke="#4e6470" stroke-width="5" />
+<path d="M627 365 L664 365 L694 310 L797 310 L841 350 L850 342 M627 265 L664 265 L694 320 L797 320 L841 280 L850 286" fill="none" stroke="#98aeb2" stroke-width="4" />
+<path d="M578 315.7L925 315.7" fill="none" stroke="#006e6a" stroke-width="5" stroke-dasharray="18 19"/>
+<path d="M0 764 L606 755 L680 695 L865 695 Q875 695 877.5 707 Q868 784 778 808 Q625 862 0 841" fill="url(#metal)" stroke="#182f3a" stroke-width="8" />
+<path d="M0 833 L0 1056 Q381 1055 615 1045 L679 952 L798 800 L765 788 L604 818" fill="url(#metal)" stroke="#182f3a" stroke-width="8" />
+<path d="M0 1051 Q492 1050 615 1045 L642 968 L0 988" fill="url(#glass)" stroke="#4e6470" stroke-width="4" />
+<path d="M634 959 L681 944 L770 830 L778 818" fill="none" stroke="#4e6470" stroke-width="6" />
+<path d="M865 695 L865 730 L875 740" fill="none" stroke="#006e6a" stroke-width="6" />
+<path d="M740 -12L740 657" fill="none" stroke="#006e6a" stroke-width="5" stroke-dasharray="24 18"/>
+</g>
+<g transform="translate(819 804) scale(0.133 -0.133)" >
+<rect x="627.5" y="0" width="225" height="631.4" rx="50" fill="#dce6e6" stroke="#4e6470" stroke-width="5" />
+<rect x="638.4" y="112.5" width="203.2" height="406.4" rx="14" fill="#f8faf7" stroke="#4e6470" stroke-width="5" />
+<path d="M627 365 L664 365 L694 310 L797 310 L841 350 L850 342 M627 265 L664 265 L694 320 L797 320 L841 280 L850 286" fill="none" stroke="#98aeb2" stroke-width="4" />
+<path d="M578 315.7L925 315.7" fill="none" stroke="#006e6a" stroke-width="5" stroke-dasharray="18 19"/>
+<path d="M0 764 L606 755 L680 695 L865 695 Q875 695 877.5 707 Q868 784 778 808 Q625 862 0 841" fill="url(#metal)" stroke="#182f3a" stroke-width="8" />
+<path d="M0 833 L0 1056 Q381 1055 615 1045 L679 952 L798 800 L765 788 L604 818" fill="url(#metal)" stroke="#182f3a" stroke-width="8" />
+<path d="M0 1051 Q492 1050 615 1045 L642 968 L0 988" fill="url(#glass)" stroke="#4e6470" stroke-width="4" />
+<path d="M634 959 L681 944 L770 830 L778 818" fill="none" stroke="#4e6470" stroke-width="6" />
+<path d="M865 695 L865 730 L875 740" fill="none" stroke="#006e6a" stroke-width="6" />
+<path d="M740 -12L740 657" fill="none" stroke="#006e6a" stroke-width="5" stroke-dasharray="24 18"/>
+</g>
+<path d="M819 620L819 804" fill="none" stroke="#006e6a" stroke-width="0.9" stroke-dasharray="3 4"/>
+<text x="1004" y="171" fill="#182f3a" font-size="21" font-weight="750" text-anchor="start" letter-spacing="0">제작 단면을 읽는 법</text>
+<text x="1004" y="199" fill="#4e6470" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0">횡단면 0.133 px/mm    ·    맨 아래가 노면</text>
+<text x="1004" y="244" fill="#006e6a" font-size="16" font-weight="760" text-anchor="start" letter-spacing="0">A   /   후드와 펜더</text>
+<text x="1004" y="269" fill="#182f3a" font-size="15" font-weight="600" text-anchor="start" letter-spacing="0">폭 1,755와 윤거 1,480의 차이</text>
+<text x="1004" y="291" fill="#4e6470" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0">타이어 바깥면과 펜더 사이 한쪽 25 mm</text>
+<text x="1004" y="344" fill="#006e6a" font-size="16" font-weight="760" text-anchor="start" letter-spacing="0">B   /   창과 도어</text>
+<text x="1004" y="369" fill="#182f3a" font-size="15" font-weight="600" text-anchor="start" letter-spacing="0">경사 유리 → 어깨 → 하단 고무 띠</text>
+<text x="1004" y="391" fill="#4e6470" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0">h ≈ 480에서 띠를 나누고 문 뒤끝을 안쪽으로</text>
+<text x="1004" y="444" fill="#006e6a" font-size="16" font-weight="760" text-anchor="start" letter-spacing="0">C   /   쿼터와 트렁크</text>
+<text x="1004" y="469" fill="#182f3a" font-size="15" font-weight="600" text-anchor="start" letter-spacing="0">유리 끝과 금속 끝을 따로 구성</text>
+<text x="1004" y="491" fill="#4e6470" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0">주유구는 우측 s ≈ 3,960, h ≈ 735</text>
+<path d="M1004 530L1398 530" fill="none" stroke="#98aeb2" stroke-width="1" />
+<text x="1004" y="565" fill="#182f3a" font-size="18" font-weight="720" text-anchor="start" letter-spacing="0">윙과 트렁크  /  우측</text>
+<text x="1004" y="591" fill="#4e6470" font-size="13" font-weight="500" text-anchor="start" letter-spacing="0">0.5 px/mm    ·    MM08 / B06 / Y12</text>
+<g transform="translate(1023 743) scale(-0.5 -0.5)" >
+<path d="M-673 11 Q-309 12 -171 -3 Q-100 -18 -70 -98 L-570 -121 L-673 -106" fill="url(#paint)" stroke="#182f3a" stroke-width="3" />
+<path d="M-438 7 Q-393 59 -315 106 Q-227 143 -147 144 L-207 3Z" fill="url(#wheel)" stroke="#182f3a" stroke-width="3" />
+<path d="M-151 144 L-99 172 Q-229 167 -287 146 L-338 101 L-257 103Z" fill="url(#metal)" stroke="#182f3a" stroke-width="3" />
+<path d="M-435 3L-203 0" fill="none" stroke="#182f3a" stroke-width="7" />
+</g>
+<text x="1365" y="647" fill="#006e6a" font-size="13" font-weight="670" text-anchor="end" letter-spacing="0">h ≈ 1,105</text>
+<path d="M1082 657L1365 657" fill="none" stroke="#006e6a" stroke-width="0.9" stroke-dasharray="4 3"/>
+<text x="1375" y="724" fill="#006e6a" font-size="13" font-weight="670" text-anchor="end" letter-spacing="0">h ≈ 945</text>
+<path d="M1132 740L1380 740" fill="none" stroke="#006e6a" stroke-width="0.9" stroke-dasharray="4 3"/>
+<path d="M42 820L1398 820" fill="none" stroke="#98aeb2" stroke-width="1" />
+<text x="42" y="850" fill="#182f3a" font-size="15" font-weight="650" text-anchor="start" letter-spacing="0">폭과 축거는 공칭값이다. 단면의 국부 곡률, 패널 간격과 높이 h는 실차 사진에서 보완한 값이다.</text>
+<text x="42" y="875" fill="#4e6470" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0">N5405 §205의 앞 356 / 뒤 343은 허브 중심에서 개구까지의 경기 승인 최솟값이다. 정차 자세는 N210과 Y12를 우선한다.</text>
+</g>
+</svg>

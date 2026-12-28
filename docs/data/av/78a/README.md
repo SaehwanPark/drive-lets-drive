@@ -1,6 +1,6 @@
 # 78A · 1989년형 한 대와 하루나 33번 현도 한 굽이
 
-[제작 순서](../../../av-reference-rebuild.md) · [현재 장부](../../../av-phase78-ledger.md) · [#357](https://github.com/SaehwanPark/drive-lets-drive/issues/357) · [원본 식별표](sources.csv) · [각도·형상·FH6 대응 장면](observations.md)
+[제작 순서](../../../av-reference-rebuild.md) · [현재 장부](../../../av-phase78-ledger.md) · [#357](https://github.com/SaehwanPark/drive-lets-drive/issues/357) · [제작 시트](sheets.md) · [원본 식별표](sources.csv) · [각도·형상·FH6 대응 장면](observations.md)
 
 출발점은 `f8ff1978fa9e989f9dd166aef34a54c467e01298`이다. 새로 만드는 범위는 `r32` Skycrest GT-32와 `haruna` v1의 한 헤어핀이다. 게임에 실차 이름이나 표식을 추가하지 않는다.
 
