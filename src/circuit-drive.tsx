@@ -1,3 +1,4 @@
+import { gridProgress } from './loading';
 import { FIXED_DT } from './shared/types';
 import { raceVerdict, duelVerdict } from './shared/circuit/finish';
 import { CleanStatus } from './hud/CleanStatus';
@@ -127,7 +128,7 @@ export async function drive(
   }
   if (field) {
     try {
-      await renderer.showField(field.cars);
+      await renderer.showField(field.cars, gridProgress);
     } catch (error) {
       renderer.dispose();
       sim.dispose();

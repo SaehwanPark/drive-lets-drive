@@ -1,3 +1,4 @@
+import { firstFrameDrawn, showLoading } from './loading';
 import { FinishSequence, type Verdict } from './shared/circuit/finish';
 import type { Alongside } from './shared/circuit/race';
 import { carId } from './shared/fleet';
@@ -168,6 +169,8 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     const next = hooks.exercise?.gate;
     if (before && next && before !== next) audio.exercise(sim.getSnapshot(), before, next);
   };
+  showLoading('frame');
+  let firstFrame = true;
   let stopped = false,
     request = 0;
   function advance(dt: number) {
@@ -248,7 +251,12 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
         count,
         city,
       );
-      if (live) drive?.submitted(renderer.afterSubmission());
+      const submitted = live || firstFrame ? renderer.afterSubmission() : undefined;
+      if (firstFrame) {
+        firstFrame = false;
+        firstFrameDrawn(submitted);
+      }
+      if (live) drive?.submitted(submitted);
       else sound(still, city);
       if (still || refresh || changed || feedback || now - lastHUD >= 50) {
         lastHUD = now;

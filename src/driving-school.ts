@@ -1,3 +1,4 @@
+import { showLoading } from './loading';
 import { moveInMenu, watchPad } from './input/gamepad-menu';
 import { render } from 'preact';
 import { openCenter } from './center';
@@ -52,6 +53,7 @@ export async function runSchool(
       license: read().license,
       pausedShift,
     };
+    showLoading('vehicle');
     const session =
       page === 'road'
         ? await openRoad(canvas, hud, settings, actions)

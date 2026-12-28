@@ -35,7 +35,15 @@ export function watchPad(action: (pressed: number) => void) {
     const buttons = padState(pad);
     const pressed = buttons & ~last;
     last = buttons;
-    if (pressed && document.visibilityState === 'visible' && document.hasFocus()) action(pressed);
+    // Record the edge even while loading so holding Start cannot open the
+    // next screen as soon as its controls become available.
+    if (
+      pressed &&
+      document.visibilityState === 'visible' &&
+      document.hasFocus() &&
+      !document.getElementById('hud-root')?.inert
+    )
+      action(pressed);
     if (live) request = requestAnimationFrame(poll);
   }
   function connect() {

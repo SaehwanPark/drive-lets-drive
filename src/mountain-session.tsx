@@ -1,3 +1,4 @@
+import { hideLoading, showLoading } from './loading';
 import type { TrophyPlace } from './shared/trophies';
 import { trophyMountain } from './shared/trophy-setup';
 import { moveInMenu, watchPad } from './input/gamepad-menu';
@@ -81,19 +82,19 @@ export function visitMountain(
       resolve();
     }
     function key(e: KeyboardEvent) {
-      if (e.repeat || hud.querySelector('.gt-gallery[open]')) return;
+      if (loading || e.repeat || hud.querySelector('.gt-gallery[open]')) return;
       if (e.code === 'Escape') {
         // Cancel only the setup menu, even if the trophy dialog remounts in this task.
         e.preventDefault();
         close();
         return;
       }
-      if (!loading && courseMap.shortcut(e)) {
+      if (courseMap.shortcut(e)) {
         e.preventDefault();
         draw();
         return;
       }
-      if (e.code === 'KeyN' && !loading && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (e.code === 'KeyN' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         guidance.guide = !guidance.guide;
         draw();
@@ -107,6 +108,7 @@ export function visitMountain(
       }
     }
     function menu() {
+      hideLoading();
       drive = undefined;
       loading = false;
       window.addEventListener('keydown', key);
@@ -114,20 +116,22 @@ export function visitMountain(
     }
     function start() {
       if (loading) return;
-      loading = true;
       void open();
     }
     async function road() {
       if (!track) {
-        const response = await fetch('./circuits/haruna.json');
+        const response = await fetch('./circuits/haruna.json', {
+          signal: AbortSignal.timeout(20000),
+        });
         if (!response.ok) throw Error('Missing route');
         track = parseTrack(await response.json(), 'haruna');
       }
       return track;
     }
     async function prepareRival() {
-      if (archive) return;
+      if (archive || loading) return;
       loading = true;
+      showLoading('course');
       failed = false;
       draw();
       try {
@@ -136,14 +140,18 @@ export function visitMountain(
         failed = true;
       }
       loading = false;
+      hideLoading();
       draw();
     }
     async function open(prior?: TimedTrip) {
+      loading = true;
+      showLoading('course');
       drive = undefined;
       failed = false;
       draw();
       try {
         const track = await road();
+        showLoading('vehicle');
         window.removeEventListener('keydown', key);
         if (rival) {
           const store = (archive ??= new RivalStore(track, settings));
@@ -500,14 +508,18 @@ export function visitMountain(
                 <button class="mp-go" onClick={start}>
                   {loading
                     ? '…'
-                    : resume
-                      ? (en ? 'Continue' : '이어 달리기') +
-                        ' · ' +
-                        (resume.results.length + 1) +
-                        '/4'
-                      : en
-                        ? 'Drive ↵'
-                        : '주행 시작 ↵'}
+                    : failed
+                      ? en
+                        ? 'Retry'
+                        : '다시 시도'
+                      : resume
+                        ? (en ? 'Continue' : '이어 달리기') +
+                          ' · ' +
+                          (resume.results.length + 1) +
+                          '/4'
+                        : en
+                          ? 'Drive ↵'
+                          : '주행 시작 ↵'}
                 </button>
               </div>
             </fieldset>
