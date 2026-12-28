@@ -13,6 +13,7 @@ import diffusers
 import finishes
 import glazing
 import headlights
+import insignia
 import optics
 import paint
 import studio
@@ -28,6 +29,9 @@ LENSES = ("60 ", "61 ", "62 ", "63 ")
 TAIL = ((551, 756, 4450), 180, 1.6, 0.57, 2.58, 0)
 REAR = ("64 ", "65 ")
 STUDIES = {
+  "script": (((126, 742, 4482), 196, 2, 0.896, 3.12, 0), ()),
+  "proud": (((-763, 589, 1246), 64, 4, 0.853, 2.44, 0), ()),
+  "plate": (((-73, 561, 192), 26.5, 10, 1.342, 3.71, 0), ()),
   "recess": (((0, 496, 4521), 211, 1.6, 1.081, 4.88, 0), ()),
   "corner": (((-538, 620, 171), 40.8, 4.1, 0.934, 3.49, 0), ()),
   "lacquer": (
@@ -76,6 +80,7 @@ def build():
   bpy.ops.wm.open_mainfile(filepath=str(SHELL), load_ui=False)
   bpy.context.preferences.filepaths.save_version = 0
   finishes.running_gear()
+  insignia.finishes()
   axles.assemble()
   optics.finishes()
   for side in SIDES:
@@ -85,6 +90,7 @@ def build():
   glazing.assemble()
   wipers.assemble()
   paint.apply()
+  insignia.assemble()
 
 
 def light(name):

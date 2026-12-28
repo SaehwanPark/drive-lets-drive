@@ -5,6 +5,7 @@ from math import pi
 import bpy
 import callipers
 import forging
+import insignia
 import mould
 import nuts
 import rotors
@@ -54,6 +55,7 @@ def assemble():
   phase = {"FR": 0, "FL": -0.426, "RR": 0.377, "RL": -0.667}
   forging.assemble()
   nuts.assemble()
+  insignia.medallion()
   for name in (ALLOY, HUB):
     install(name, holders, phase)
   tyres.assemble()
