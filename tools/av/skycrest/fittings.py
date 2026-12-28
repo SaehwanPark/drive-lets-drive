@@ -39,3 +39,19 @@ def fastener(name, center, axis, group, radius=6):
     "Backing",
     6,
   )
+
+
+def strip(name, points, normals, profile, group, finish, *, loop=False):
+  """Sweep an asymmetric seal. Coordinates are across, then away from the host."""
+  import numpy as np
+  from metal import normalized
+
+  p = np.asarray(points)
+  tangent = np.roll(p, -1, axis=0) - np.roll(p, 1, axis=0) if loop else np.gradient(p, axis=0)
+  across = normalized(np.cross(normals, tangent))
+  out = normalized(np.cross(tangent, across))
+  rows = [p + u * across + v * out for u, v in profile]
+  mid = len(profile) // 2
+  normal = (profile[mid + 1][0] - profile[mid - 1][0]) * out[len(points) // 2]
+  normal -= (profile[mid + 1][1] - profile[mid - 1][1]) * across[len(points) // 2]
+  return patch(name, rows, normal, group, finish, wrap=loop)

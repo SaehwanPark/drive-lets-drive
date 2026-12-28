@@ -8,9 +8,11 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import apertures
 import bonnet
 import closures
 import front_openings
+import greenhouse
 import hardware
 import intakes
 import metal
@@ -34,6 +36,8 @@ def build():
   nose.assemble()
   intakes.assemble()
   front_openings.assemble()
+  greenhouse.assemble()
+  apertures.assemble()
 
 
 def main(argv):
