@@ -8,5 +8,10 @@
     "path": "av/haruna/landscape.glb",
     "bytes": 2537784,
     "sha256": "39175229b7846ad46419da1c71433039f43bd7244ff26758b6aabc4bb2bcbfdd"
+  },
+  "roadside": {
+    "path": "av/haruna/roadside.glb",
+    "bytes": 270148,
+    "sha256": "ab48557cb7a49a5c2cdb299be9319b4d55668679a2f1079b14d5b23ede85ea00"
   }
 }

@@ -2133,6 +2133,42 @@
       "lazy": true
     },
     {
+      "path": "assets/source/haruna33/roadside.blend",
+      "purpose": "Guardrail folds, fixings, mirror housing, plates, drainage and distribution pole",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/haruna33",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/haruna/roadside.glb",
+      "purpose": "Station-fitted components for the eastern hairpin on Gunma 33",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/haruna33",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-earth.ts",
+      "purpose": "The local surface and anchoring lattice of the forested bend",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-contours.ts",
+      "purpose": "Tie the cut, ditch and fill to the surveyed shoulders",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "src/renderer/haruna-planting.ts",
       "purpose": "Caldera silhouettes, maple groves, silver grass and hillside inn sites",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
