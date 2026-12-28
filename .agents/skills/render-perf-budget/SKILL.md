@@ -10,7 +10,7 @@ description: >-
 
 내장 GPU 노트북 브라우저에서도 혼잡 시간대 60fps(DRS 작동 시에도 같은 목표)와 시청각 품질을 함께 유지한다. Chrome v1.0에서 itch.io는 별도 검토 대상이다.
 
-- **직접 플레이 피드백 우선** · [78P 조작표 → 78Q 전체 화면 HUD → 78R 추적 시점](../../../docs/av-reference-rebuild.md#play-feedback)을 1.130.0에서 교정했다. 사용자 후속 플레이 확인 전 대표 한 대·한 구간을 유지한다. [두 지역 배경](../../../docs/roadmap.md#world-art)은 후속 계획이며 첨부 사진은 관찰만 기록한다.
+- **직접 플레이 피드백 우선** · [78P 조작표 → 78Q 전체 화면 HUD → 78R 추적 시점](../../../docs/av-reference-rebuild.md#play-feedback)을 1.130.0에서 교정했다. 1.132.0 후 사용자 직접 플레이와 13:17 EST 확대 승인에 따라 [두 지역 배경](../../../docs/roadmap.md#world-art)부터 순차 제작한다. 첨부 사진은 관찰만 기록한다.
 
 **현행 작업** · [대표 Phase 78](../../../docs/av-reference-rebuild.md) 및 [절대 Pass Gate](../../../docs/av-direction.md#checks)가 이전 지침과 아래 일반 절차보다 우선한다. [참조 범위](../../../docs/av-direction.md#visual)와 [아카이브 정책](../../../docs/evidence-archive.md)을 따른다. 실제 카메라·반사·조명·소리를 먼저 비교한다. 아래 수치 및 성능/배포 측정은 최종 공개 또는 실제 결함에 대한 별도 범위에만 해당한다.
 
