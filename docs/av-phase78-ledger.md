@@ -1,6 +1,6 @@
 # Phase 78 · 대표 기준점 현재 결과 장부
 
-**현행 판정 · 대표 기준과 확대 보류.** [1.124.0 독립 감사](av-independent-audit-1240.md) 후 [#384 한낮 수관·노견](data/av/78m/README.md)을 교정했다. 다음은 [#385 심야 정점 안쪽 경계](https://github.com/SaehwanPark/drive-lets-drive/issues/385)다. GT-32 한 대와 하루나 1889–2069번의 대표 기준은 계속 보류한다. FH6 동급, 사람의 선호와 구매 의사는 미확인이다.
+**현행 판정 · 대표 기준과 확대 보류.** [1.124.0 독립 감사](av-independent-audit-1240.md) 후 [#384 한낮 수관·노견](data/av/78m/README.md)과 [#385 심야 정점 안쪽 경계](data/av/78n/README.md)를 순서대로 교정했다. 관찰 범위는 GT-32 한 대와 하루나 538.053 m 안의 두 장면이다. FH6 동급 및 사람의 선호·구매 의사는 미확인이다.
 
 [절대 기준과 DAG](av-reference-rebuild.md) · [독립 감사](av-independent-audit-1167.md) · [총괄 #356](https://github.com/SaehwanPark/drive-lets-drive/issues/356)
 
@@ -21,6 +21,7 @@
 | #377 심야 조향과 시야 | 78K 자체 검수 통과 | [진입·접점·계기와 출구](data/av/78k/README.md) · [관절 기록](data/av/78k/motion.csv) · [화면](data/av/78k/evidence.csv). 1979번 왼쪽 측구는 화면 끝에 남고 오른쪽 소매가 회전계 일부를 가린다. | [#382](https://github.com/SaehwanPark/drive-lets-drive/pull/382) `c97c1d8b` 심야 입력 재생, `ad736145` 변속 접점 수정. 지도 위로 안쪽 선이 이어지고, 계기 아래 28과 위의 140 m 뒤 권장 91이 분리된다. 단 내림 중 오른손이 림을 밀고 왼손이 복귀한다. 실제 조작과 시점별 소리는 78L에서 확인한다. |
 | #378 동력계와 정상 진행 | 78L 진행 결함 수정 후 자체 통과 | [실차·보관 입력·심야 운전](data/av/78l/README.md) · [전환과 겹친 변속](data/av/78l/shift.wav) · [제동](data/av/78l/brake.wav) · [추격·변속·타력](data/av/78l/exit.wav) · [시간표](data/av/78l/elapsed.csv). 1889번 진입과 1952번에 약 0.135초의 입력 간격이 남는다. | [#383](https://github.com/SaehwanPark/drive-lets-drive/pull/383) `c4f4cfbe` 보관 입력의 두 사건을 분리했다. `d6187e36` 정상 경로의 [진행 지연](data/av/78l/hold.csv)을 반려하고, `eb7ae261`에서 녹음 전 394틱의 오디오 경과가 23.917초에서 3.275초가 된 것을 확인했다. |
 | #384 한낮 수관·노견 | 78M 국소 교정 | [같은 입력과 실제 진입](data/av/78m/README.md) · [리비전과 해시](data/av/78m/evidence.csv). 1982번 멀리 드러난 사면과 1989번 낮은 잎 모양이 단순하다. | [#387](https://github.com/SaehwanPark/drive-lets-drive/pull/387) `5475b277`에서 뿌리·지주를 유지하고 비탈 낙차와 골 깊이에 따라 가지 높이와 발치의 풀을 바꿨다. |
+| #385 심야 정점 | 78N 국소 교정 | [가시 범위와 실제 진입](data/av/78n/README.md) · [리비전과 해시](data/av/78n/evidence.csv). 왼쪽 측구가 짧고 먼 안쪽 포장의 결이 빨리 사라진다. | [#388](https://github.com/SaehwanPark/drive-lets-drive/pull/388) `b5d16738`에서 하향등 옆의 국소 반사를 도료·골재·측구별로 분리했다. |
 
 각 단계 완료 시 [공통 기록 양식](av-reference-rebuild.md#공통-절대-판정-모든-단계)에 따라 소스/각도/조건/실제 렌더·청취, 잔여 격차/수정/판정을 기록한다. 상대 A/B, 식별, 테스트, 사람/시장 선호, 경쟁작 실기를 분리한다. 새 결과는 필요한 근거만 보존하고 [아카이브 정책](evidence-archive.md)에 따라 관리한다.
 
@@ -124,4 +125,11 @@
 
 ## 1.124.0 독립 재판정
 
-[1.124.0 독립 감사](av-independent-audit-1240.md)에서 대표 기준 미달로 판정했다. [#384 한낮 수관과 노견](https://github.com/SaehwanPark/drive-lets-drive/issues/384) → [#385 심야 정점 안쪽 경계](https://github.com/SaehwanPark/drive-lets-drive/issues/385) 순으로 재검토한다. 78L의 진행 지연 수정은 유지한다. 추격 카메라와 믹서 전환은 약 0.133초 차이가 있다. 실차 부하별 음색과 FH6 동급 여부는 미확인이다.
+[1.124.0 독립 감사](av-independent-audit-1240.md)에서 대표 기준 미달로 판정했다. [#384 한낮 수관과 노견](https://github.com/SaehwanPark/drive-lets-drive/issues/384) → [#385 심야 정점 안쪽 경계](https://github.com/SaehwanPark/drive-lets-drive/issues/385) 순으로 재검토를 요청했다. 78L의 진행 지연 수정은 유지한다. 추격 카메라와 믹서 전환은 약 0.133초 차이가 있다. 실차 부하별 음색과 FH6 동급 여부는 미확인이다.
+
+## 78M·N · 한낮의 비탈과 심야의 안쪽 가장자리
+
+- **1.125.0 · [#387](https://github.com/SaehwanPark/drive-lets-drive/pull/387)**. 한낮 [1975](data/av/78m/gap.png) → [1982](data/av/78m/shade.png) → [1989](data/av/78m/sky.png)와 [메뉴 출발 1982번](data/av/78m/driven.png)에서 가지 사이의 비탈과 난간 아래 풀·흙, 닳은 흰 선, 뒤 유리와 윙을 봤다. [실행·반례](data/av/78m/README.md)의 메뉴 표본은 32,319틱 30 km/h 3,297 rpm이다.
+- **1.126.0 · [#388](https://github.com/SaehwanPark/drive-lets-drive/pull/388)**. 심야 [제동](data/av/78n/entry.png) → [정점](data/av/78n/lock.png) → [풀기](data/av/78n/release.png)를 대조했다. [메뉴 출발 1979번](data/av/78n/driven.png)은 32,193틱 28 km/h 3,151 rpm이다. [첫 저장](data/av/78n/approach.png)은 직전 1978번이었다. [가시 범위와 반례](data/av/78n/README.md)에 화면 밖 측구와 안쪽 재질, 바깥 난간과 미러, 손의 접점을 구분했다.
+
+같은 GT-32와 하루나산에서 두 지적 부위만 확인했다. 기존 주행 입력, 도로와 차량 판정, 음악 및 1.114.2 후보 ZIP을 유지했다. 새 청취·전체 코스·사람의 선택·FH6 실기는 미확인이다. 대표 품질 판정과 제작 확대를 보류한다.

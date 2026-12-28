@@ -6,6 +6,7 @@ import {
 } from 'three';
 import { MeshLambertNodeMaterial, MeshStandardNodeMaterial, type Node } from 'three/webgpu';
 import {
+  cross,
   dot,
   materialColor,
   mix,
@@ -33,7 +34,7 @@ export class Canopy {
   // Short diffuse return from the two near pools. Both the thermoplastic
   // and the adjacent cast covers receive it, including at grazing angles
   // outside the projector cutoff. Reject other decks and distant road.
-  readonly bounce = (() => {
+  private readonly pools = (() => {
     const ray = positionWorld.sub(this.lamps);
     const forward = dot(this.ahead, ray);
     const height = dot(this.up, ray);
@@ -41,8 +42,24 @@ export class Canopy {
     const side2 = dot(ray, ray).sub(forward.mul(forward)).sub(height.mul(height)).max(0);
     const reach = smoothstep(-0.9, 1.9, forward).mul(smoothstep(4.1, 8.5, forward).oneMinus());
     const spread = side2.mul(-0.056).exp().mul(reach).mul(deck).mul(this.power);
-    return vec3(0.036, 0.031, 0.024).mul(spread);
+    const bounce = vec3(0.036, 0.031, 0.024).mul(spread);
+
+    // At full lock the near gutter is more than 50 degrees left of the
+    // lamps. The soft fringe below the dipped beam reaches past the
+    // projector cone. Measure its angle in the lamp frame, including roll.
+    const left = dot(cross(this.up, this.ahead), ray);
+    const tangent = left.div(forward.max(1));
+    const fan = smoothstep(0.64, 1.08, tangent).mul(smoothstep(1.58, 2.1, tangent).oneMinus());
+    const near = smoothstep(0.7, 2.4, forward).mul(smoothstep(6.6, 9.7, forward).oneMinus());
+    const r2 = dot(ray, ray);
+    const falloff = smoothstep(58, 140, r2).oneMinus().div(r2.mul(0.022).add(1));
+    const fringe = fan.mul(near).mul(falloff).mul(deck).mul(this.power);
+    return { bounce, spill: vec3(0.42, 0.354, 0.262).mul(fringe) };
   })();
+
+  roadReturn(response: Node<'float'>) {
+    return this.pools.bounce.add(this.pools.spill.mul(response));
+  }
 
   dipped(point: Vector3, axis: Quaternion, power: number) {
     this.lamps.value.copy(point);

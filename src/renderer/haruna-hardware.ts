@@ -7,6 +7,7 @@ import {
   dot,
   materialColor,
   max,
+  normalWorld,
   output,
   positionWorld,
   smoothstep as ramp,
@@ -153,10 +154,13 @@ export function fitSteel(
   });
   const { illuminate, power } = sheeting(retro, coating, canopy);
   if (canopy) {
+    // Reflect from upward faces of the rough concrete and brighter
+    // galvanised bars. The sides of the lip and vertical poles stay dark.
+    const top = ramp(0.45, 0.94, normalWorld.y);
     if (cast instanceof MeshStandardNodeMaterial)
-      cast.emissiveNode = materialColor.rgb.mul(canopy.bounce);
+      cast.emissiveNode = materialColor.rgb.mul(canopy.roadReturn(top.mul(0.44)));
     if (zinc instanceof MeshStandardNodeMaterial)
-      zinc.emissiveNode = materialColor.rgb.mul(canopy.bounce);
+      zinc.emissiveNode = materialColor.rgb.mul(canopy.roadReturn(top.mul(0.71)));
   }
   canopy?.shade(coating);
   canopy?.shade(fixtures);

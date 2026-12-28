@@ -9,6 +9,7 @@ import {
   PlaneGeometry,
   Scene,
   SpotLight,
+  Vector3,
   ZeroFactor,
 } from 'three';
 import { float, vec4 } from 'three/tsl';
@@ -67,11 +68,22 @@ it('dips on the right and preserves the rear lens framebuffer coverage', () => {
 it('fades the same dipped projectors through the night cut without lighting the rest of the pass', () => {
   const scene = new Scene();
   const blobShadow = new Mesh(new PlaneGeometry(), new MeshBasicMaterial());
-  const headlights = projectors(scene, {
-    root: new Group(),
-    bodyTiltGroup: new Group(),
-    blobShadow,
-  });
+  const root = new Group();
+  root.position.set(716, 238, -384);
+  root.rotation.set(-0.05, -0.84, -0.02);
+  blobShadow.quaternion.copy(root.quaternion);
+  const centre = new Vector3();
+  const up = new Vector3();
+  let spillPower = -1;
+  const headlights = projectors(
+    scene,
+    { root, bodyTiltGroup: new Group(), blobShadow },
+    (point, axis, power) => {
+      centre.copy(point);
+      up.set(0, 1, 0).applyQuaternion(axis);
+      spillPower = power;
+    },
+  );
   const active = () =>
     scene.children.filter((o): o is SpotLight => o instanceof SpotLight && o.visible);
   headlights.update(0, 1);
@@ -81,7 +93,12 @@ it('fades the same dipped projectors through the night cut without lighting the 
     headlights.update(amount, 1);
     const visible = active();
     expect(visible).toHaveLength(2);
+    // The return on the shoulder follows the same pair on a banked turn.
+    const middle = visible[0]!.position.clone().lerp(visible[1]!.position, 0.5);
+    expect(centre.distanceTo(middle)).toBeLessThan(1e-9);
+    expect(spillPower).toBe(amount);
     for (const [i, lamp] of visible.entries()) {
+      expect(up.distanceTo(lamp.shadow.camera.up)).toBeLessThan(1e-9);
       expect(lamp).toBe(pair[i]);
       expect(lamp.intensity).toBe(267 * amount);
       expect(lamp.shadow.autoUpdate).toBe(amount > 0);
@@ -89,6 +106,7 @@ it('fades the same dipped projectors through the night cut without lighting the 
     }
   }
   headlights.update(1, 0);
+  expect(spillPower).toBe(0);
   expect(active()).toHaveLength(0);
   headlights.dispose();
   expect(scene.children).toHaveLength(0);
