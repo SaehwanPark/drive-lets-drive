@@ -92,3 +92,59 @@
   font-size: 14px;
   letter-spacing: normal;
 }
+.guide-camera {
+  grid-column: 1 / -1;
+  padding-top: 6px;
+}
+.guide-camera-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+.guide-camera-heading b {
+  color: #85f1d9;
+  font:
+    760 15px/1.25 Figtree,
+    system-ui,
+    sans-serif;
+}
+.guide-camera-heading span {
+  color: #c5d5eb;
+  font-size: 14px;
+}
+.driving-guide .guide-camera button {
+  margin-left: auto;
+  border: 1px solid #9bbad55c;
+  border-radius: 7px;
+  background: #1b344d;
+  padding: 7px 12px;
+  color: #e2f3ff;
+  font:
+    700 14px/1.2 Figtree,
+    system-ui,
+    sans-serif;
+}
+.driving-guide .guide-camera button:hover {
+  background: #264764;
+}
+.guide-camera .chase-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+  gap: 0 28px;
+}
+.guide-camera .menu-slider {
+  grid-template-columns: 108px 1fr 56px;
+  min-height: 38px;
+}
+.guide-camera input {
+  min-width: 0;
+  accent-color: #6aefda;
+}
+.guide-camera [data-pad]:focus {
+  outline: 3px solid #ffbe5c;
+  outline-offset: 3px;
+}
+.guide-camera [role='status'] {
+  color: #ffdc8a;
+}

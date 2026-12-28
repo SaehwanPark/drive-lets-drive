@@ -239,6 +239,7 @@ export async function drive(
       unlocked: event?.unlocked ?? false,
       guide: paused && (
         <DrivingGuide
+          chase={session.chase}
           settings={settings}
           mode={{
             kind: 'circuit',

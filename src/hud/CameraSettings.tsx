@@ -1,5 +1,6 @@
 import type { HudActions } from './App';
 import { cameraViews, cockpitFov, type ViewPreferences } from '../shared/drive-view';
+import { ChaseSettings } from './ChaseSettings';
 import { viewLabel } from './view-notice';
 
 export function CameraSettings({
@@ -53,6 +54,12 @@ export function CameraSettings({
           ))}
         </div>
       </fieldset>
+      <ChaseSettings view={view} change={change} en={en} />
+      <p class="scheme-help">
+        {en
+          ? 'Raise pitch to look down from higher up. Zoom in to move closer to the car. Adjust both from pause, too.'
+          : '상하각을 높이면 위에서 내려다봅니다. 줌을 키우면 차에 가까워집니다. 일시정지에서도 조절할 수 있습니다.'}
+      </p>
       <label class="menu-slider">
         <span>{fovLabel}</span>
         <input

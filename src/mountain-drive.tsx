@@ -279,6 +279,7 @@ export async function driveMountain(
               )}
               {paused && (
                 <DrivingGuide
+                  chase={session.chase}
                   settings={settings}
                   canShift={sim.getPreset().drivetrain.gearRatios.length > 1}
                   mode={{

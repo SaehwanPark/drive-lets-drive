@@ -89,6 +89,7 @@ export async function openCenter(
     }
     render(
       <CenterHud
+        chase={session.chase}
         actions={actions}
         issue={issue}
         {...{ practice, vehicles, surface, settings, intro, paused, test, change, begin }}

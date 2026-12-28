@@ -89,8 +89,9 @@ export function moveInMenu(root: Element, pressed: number, back: () => void, pri
   let target: Field | undefined;
   if (active && dx) {
     if (active instanceof HTMLInputElement && active.type === 'range') {
-      if (dx > 0) active.stepUp();
-      else active.stepDown();
+      const steps = Number(active.dataset.padStep) || 1;
+      if (dx > 0) active.stepUp(steps);
+      else active.stepDown(steps);
       active.dispatchEvent(new Event('input', { bubbles: true }));
       return;
     }

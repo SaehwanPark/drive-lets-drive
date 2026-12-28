@@ -4,7 +4,8 @@ import { carId } from './shared/fleet';
 import { changeView, restoreView, lookBack } from './drive-camera';
 import { DriveClock } from './drive-clock';
 import { dismissView } from './hud/view-notice';
-import type { ViewCommand } from './shared/drive-view';
+import { viewStore } from './view-store';
+import type { ChasePreferences, ViewCommand } from './shared/drive-view';
 import { ProceduralAudioEngine } from './audio';
 import type { CitySpace } from './audio/city-acoustics';
 import type { Gate } from './data/skills-course';
@@ -281,6 +282,21 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     sim.dispose();
   }
   return {
+    chase: {
+      get view() {
+        return viewStore.current;
+      },
+      get temporary() {
+        return viewStore.temporary;
+      },
+      change(patch: ChasePreferences) {
+        if (!paused) return;
+        viewStore.change(patch);
+        renderer.setChase(viewStore.current);
+        // Redraw one frozen frame, without advancing the simulation.
+        stopped = false;
+      },
+    },
     restart,
     alongside: (side: Alongside) => audio.alongside(side),
     speedPenalty() {

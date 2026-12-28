@@ -188,7 +188,9 @@ export async function openRoad(
                         exam.score
                       : t('일시정지', 'Paused')}
               </h1>
-              {paused && <DrivingGuide settings={settings} mode={{ kind: 'road' }} />}
+              {paused && (
+                <DrivingGuide chase={session.chase} settings={settings} mode={{ kind: 'road' }} />
+              )}
               <p>Kimmel Center → Market West Towers</p>
               <p>{instructions()}</p>
               {exam.passed && (
