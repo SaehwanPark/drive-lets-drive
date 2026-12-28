@@ -52,6 +52,7 @@ N210과 B04–B13, F5405의 발행처와 트림은 [제원표](README.md#차종�
 
 | 대상 | 근거·성격·시점 | 비교할 실제 출력과 실패 조건 |
 | --- | --- | --- |
+| 같은 계열의 차고 | [FH-G, PC Gamer가 게시한 플레이어 차고](https://www.pcgamer.com/games/racing/forza-horizon-6-best-cars/)의 좌전방, 1990년 #12 BNR32 Gr.A JTC | 후드의 긴 조명 반사가 펜더를 따라 짧게 꺾이고, 투명 외피 너머 반사경과 어두운 실내가 남는다. 림은 가늘게 밝아지고 타이어는 바닥에 넓고 짧게 접한다. 이 인상의 설득력을 N210 방향에서 대조한다. **경기차**의 흡기구, 차고, 측면 배기관, 림·케이지·도색·표식은 1989년 순정 형상에 적용하지 않는다 |
 | 차체 단품 → 정적 조립 | [FH-B 공식 PC 캡처](https://forza.net/news/forza-horizon-6-pc-experience) 다리 위 낮 정면·사선, [FH-C08 시승기](https://corriente.jp/forza-horizon-6-review/) 차고 저시점 | 넓은 도장 반사 속 날카로운 패널 끝, 타이어와 휠의 서로 다른 광택, 암부 안의 렌즈와 실내 깊이. 중립 정적 렌더에서 형태가 사라지면 #358·359로 복귀 |
 | 실내·앞유리 | [FH-D 시승 화면](https://www.eneba.com/hub/games/forza-horizon-6-review/) 낮 우핸들·나무 그늘, [FH-P 프리뷰 빌드](https://game8.co/articles/reviews/forza-horizon-6-review-preview) 숲속 왼쪽 굽이 | 계기판 후드, 와이퍼, 시선 밖 미러, 반사와 도로의 상대 밝기, 도로 경사와 A필러 사이 여백을 본다. FH-P의 주행 보조 화살표와 도색은 이 장소의 표본에서 제외 |
 | 접근·지형 | [FH-H 공식 하루나산](https://news.xbox.com/en-us/2026/05/18/forza-horizon-6-japan-landmarks-launch-xbox/#mount-haruna-and-tateyama-kurobe) 위쪽 사선의 햇빛과 숲 | 수관 아래로 드러나는 줄기, 도로 양편 높이와 명암, 젖은 듯 어두운 절개면, 길 위로 이어진 잎 그림자와 원경 분리. 압축·변형된 게임 지형은 실제 G18·D15를 덮어쓰지 않는다 |
