@@ -55,7 +55,7 @@ export function landscape(
   const maps = foliageMaps();
   resources.push(...Object.values(maps));
   venue?.landscape?.(track, field, stands, scene, resources, maps);
-  const works = bend?.installBend(bend.pieces, track, field, stands, scene, resources, maps);
+  const works = bend?.installBend(track, field, stands, scene, resources, maps);
   if (track.id === 'haruna') {
     const ridge = bend?.landscape;
     const windows = ridge?.installRidge(ridge.pieces, track, field, stands, scene, resources, maps);
@@ -65,10 +65,18 @@ export function landscape(
         works.light(night);
         windows?.(night);
       });
-    batches.roadside = harunaRoadside(track, field, scene, batches, resources, lights);
+    batches.roadside = harunaRoadside(
+      track,
+      field,
+      scene,
+      batches,
+      resources,
+      lights,
+      bend?.surveyed,
+    );
   }
   skyline?.canopy(stands);
-  const side = cuttings(track, field);
+  const side = cuttings(track, field, bend?.surveyed);
   const valley = hillside(field.geometry, stands, resources, nodes);
   for (const source of [field.geometry, side, ...(works?.land ?? [])]) {
     const ground = nodes ? terrainPlanes(source, corner) : source;

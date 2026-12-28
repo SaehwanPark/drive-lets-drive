@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { historicSpans, offset, spanHeight, spanRadius } from './circuit-location';
 import { fitsFence } from './circuit-barrier';
+import { cutFirst, cutLast } from '../shared/haruna-section';
+import { smoothstep } from '../shared/math';
 import { edge } from '../shared/circuit/ribbon';
 import type { Track } from '../shared/circuit/track';
 import type { relief } from './circuit-relief';
@@ -8,7 +10,7 @@ import type { relief } from './circuit-relief';
 // A small drainage shelf, eroded slope and return skirt continue below
 // the rails. Drop the inside of tight corners more steeply to keep clear
 // of the opposite track. The last strip is buried inside the valley mesh.
-export function cuttings(track: Track, field: ReturnType<typeof relief>) {
+export function cuttings(track: Track, field: ReturnType<typeof relief>, surveyed = false) {
   const vertices: number[] = [],
     colors: number[] = [],
     uv: number[] = [],
@@ -23,7 +25,11 @@ export function cuttings(track: Track, field: ReturnType<typeof relief>) {
         z = p.z + p.rz * r,
         y = p.y + p.bank * r;
       const room = field.closest(x + p.rx * side * 5.6, z + p.rz * side * 5.6).d;
-      const extent = 0.14 + Math.min(5.46, Math.max(0, room - 0.7) * 1.34);
+      // A short lip joins the measured terrain immediately below its first
+      // roots. An untrimmed skirt would bridge across the downhill ravine.
+      const close = surveyed ? smoothstep(0, 3, Math.min(i - cutFirst, cutLast - i)) : 0;
+      const reach = 0.14 + Math.min(5.46, Math.max(0, room - 0.7) * 1.34);
+      const extent = reach + (1.14 - reach) * close;
       const base = vertices.length / 3;
       for (const k of [0, 1, 2, 3]) {
         const shift = k === 0 ? 0 : k === 1 ? extent * 0.29 : extent;
@@ -41,6 +47,11 @@ export function cuttings(track: Track, field: ReturnType<typeof relief>) {
         c.setHex(k < 2 ? 0x8a864d : k === 2 ? 0x5b6439 : 0x303721).multiplyScalar(
           0.9 + 0.15 * Math.sin(p.s * 0.29),
         );
+        if (close > 0) {
+          c.r *= 1 - 0.57 * close;
+          c.g *= 1 - 0.71 * close;
+          c.b *= 1 - 0.56 * close;
+        }
         colors.push(c.r, c.g, c.b);
         uv.push((i === points.length ? track.length : p.s) / 15, (shift + y - v) / 15);
         // At the Arena the two wall faces already meet. There is no

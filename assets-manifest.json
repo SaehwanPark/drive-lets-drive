@@ -2169,6 +2169,51 @@
       "lazy": true
     },
     {
+      "path": "src/renderer/haruna-hardware.ts",
+      "purpose": "Galvanized rail, drainage, signs, mirror bezels and posts at the eastern bend",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-feeders.ts",
+      "purpose": "Suspended lines between insulators fitted to the local slopes",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-mineral.ts",
+      "purpose": "Aggregate, enamel, seepage and bark surface fields",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-revetment.ts",
+      "purpose": "Battered courses with weep holes, toe, safety net and tie rods",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-pass.ts",
+      "purpose": "Surveyed terrain insert for the two arms of the eastern bend",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "src/renderer/haruna-planting.ts",
       "purpose": "Caldera silhouettes, maple groves, silver grass and hillside inn sites",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",

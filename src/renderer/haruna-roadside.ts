@@ -10,7 +10,7 @@ import {
   uniform,
   vec3,
 } from 'three/tsl';
-import { cutMirror } from '../shared/haruna-section';
+import { cutMirror, cutSegment } from '../shared/haruna-section';
 import { valleyBuildings } from './haruna-valley';
 import type { relief } from './circuit-relief';
 import type { Station, Track } from '../shared/circuit/track';
@@ -67,7 +67,14 @@ function bendBoard(metal: MeshBatch, film: MeshBatch, p: Station, side: number, 
     );
 }
 
-function mirror(metal: MeshBatch, glass: MeshBatch, p: Station, side: number, frame = false) {
+function mirror(
+  metal: MeshBatch,
+  glass: MeshBatch,
+  p: Station,
+  side: number,
+  frame = false,
+  seated = false,
+) {
   const r = edge(p, side * 4) + side * 0.62;
   const angle = Math.atan2(-p.rx * side, -p.rz * side);
   const pos = offset(p, r - side * 0.11, 3.02);
@@ -89,7 +96,11 @@ function mirror(metal: MeshBatch, glass: MeshBatch, p: Station, side: number, fr
       0x292e32,
     );
   }
-  const cap = new THREE.SphereGeometry(0.82, 24, 7, 0, Math.PI * 2, 0, 0.67);
+  // Seat the last millimetres behind the rolled rubber edge. A 24-sided
+  // cap exposes a sliver of orange halfway between the rim's 64 vertices.
+  const cap = seated
+    ? new THREE.SphereGeometry(0.82, 64, 19, 0, Math.PI * 2, 0, 0.684)
+    : new THREE.SphereGeometry(0.82, 24, 7, 0, Math.PI * 2, 0, 0.67);
   glass.add(
     cap
       .rotateX(Math.PI / 2)
@@ -138,13 +149,19 @@ function routeNumber(metal: MeshBatch, film: MeshBatch, p: Station, side: number
   }
 }
 
-export function roadsideGeometry(track: Track, field: ReturnType<typeof relief>, bend = false) {
+export function roadsideGeometry(
+  track: Track,
+  field: ReturnType<typeof relief>,
+  bend = false,
+  surveyed = false,
+) {
   const metal = new MeshBatch(),
     film = new MeshBatch(),
     glass = new MeshBatch();
   const sites = mirrorSites(track);
   let count = 0;
   for (let i = 3; i < track.points.length - 2; i += 5) {
+    if (surveyed && cutSegment(track, i)) continue;
     const p = track.points[i]!;
     if (i % 10 !== 3 && (p.s < 1210 || p.s > 8430)) continue;
     for (const side of [-1, 1]) {
@@ -165,7 +182,15 @@ export function roadsideGeometry(track: Track, field: ReturnType<typeof relief>,
     if (i % 350 === 203) routeNumber(metal, film, p, 1);
   }
   for (const { index, side } of sites) {
-    mirror(metal, glass, track.points[index]!, side, bend && index === cutMirror);
+    mirror(
+      metal,
+      glass,
+      track.points[index]!,
+      side,
+      bend && index === cutMirror,
+      surveyed && index === cutMirror,
+    );
+    if (surveyed && index === cutMirror) continue;
     for (const offset of [-7, -4, 4, 7])
       bendBoard(metal, film, track.points[index + offset]!, side, Math.sign(offset));
   }
@@ -189,8 +214,9 @@ export function harunaRoadside(
   batches: CircuitBatches,
   resources: Disposable[],
   bend?: (light: number) => void,
+  surveyed = false,
 ) {
-  const { metal, film, glass, windows } = roadsideGeometry(track, field, !!bend);
+  const { metal, film, glass, windows } = roadsideGeometry(track, field, !!bend, surveyed);
   function add(name: string, geo: THREE.BufferGeometry, mat: THREE.Material) {
     batches.add(geo);
     const mesh = new THREE.Mesh(geo, mat);

@@ -97,7 +97,15 @@ export function cutGrade(x: number, z: number, section: CrossSection) {
     0.046 * Math.sin(x * 6.13 + z * 4.82);
   const target = elevation(x, z) + rock * ramp(1.3, 4, gap);
   const wall = retaining(index, side);
-  const crown = wall * ramp(0.74, 1.37 + wall * 0.39, gap);
+  const knoll =
+    side < 0
+      ? ramp(1967.6, 1968.3, index) *
+        ramp(1997.4, 1996.6, index) *
+        ramp(0.74, 1.24, gap) *
+        ramp(3.6, 1.4, gap) *
+        0.58
+      : 0;
+  const crown = wall * ramp(0.74, 1.37 + wall * 0.39, gap) + knoll;
   const weight = ramp(0.74 + wall * 0.29, 3.82 + wall * 0.55, gap);
   return (skirting + crown) * (1 - weight) + target * weight;
 }
