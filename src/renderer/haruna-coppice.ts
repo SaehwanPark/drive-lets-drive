@@ -41,7 +41,7 @@ export function growCrown(tree: Tree, hill: Hillside, section: CrossSection) {
     const bank = stand * smoothstep(7, 11, gap) * smoothstep(0.2, 0.48, (height - y) / gap);
     // Mix three of the kit's cedar silhouettes into the deepest pockets.
     if (bank > 0.8 && hollow > 0.78 && tree.form < 3) tree.form += 6;
-    tree.tall *= 1 + bank * (0.4 * hollow - 0.21);
+    tree.tall *= 1 + bank * (0.27 * hollow - 0.064);
     tree.wide *= 1 - bank * (0.13 + 0.18 * hollow);
     tree.deep *= 1 - bank * 0.16;
     tree.light *= 1 - bank * (0.12 + 0.24 * hollow);
@@ -63,7 +63,7 @@ export function growCrown(tree: Tree, hill: Hillside, section: CrossSection) {
 // Colonies cross the three-metre construction joints. The exposed bank
 // dries out sooner than the hollow above the drain. Short plants remain
 // between the tufts, leaving room for the soil and fallen leaves to show.
-export function groundCover(hill: Hillside, index: number, gap: number, base: Point) {
+export function groundCover(hill: Hillside, index: number, gap: number, base: Point, rail = false) {
   const active = bend(index) * smoothstep(2.6, 0.7, gap);
   if (!active) return 1;
   const [x, , z] = base;
@@ -82,6 +82,11 @@ export function groundCover(hill: Hillside, index: number, gap: number, base: Po
     0.72 * Math.sin(x * 1.63 + z * 1.29) +
     0.38 * Math.cos(z * 3.14 - x * 2.25);
   const edge = smoothstep(-0.54, 0.53, gap);
-  const fill = smoothstep(-0.59, 0.82, patch + 0.82 * edge - 0.68 * dry);
-  return 1 + active * (fill * (0.98 + 0.35 * edge) - 0.86);
+  const swale = smoothstep(-1.28, 1.43, patch + 0.74 * edge - 0.59 * dry);
+  // Short, sheltered clumps survive by the feet of the posts even
+  // where most of the narrow gravel strip is bare.
+  const post = Math.hypot(3 * (index - Math.round(index)), gap - 0.17);
+  const shelter = rail ? smoothstep(0.57, 0.13, post) * (0.96 - 0.26 * dry) : 0;
+  const fill = Math.max(swale, shelter);
+  return 1 + active * (fill * (0.91 + 0.21 * edge) - 0.71);
 }

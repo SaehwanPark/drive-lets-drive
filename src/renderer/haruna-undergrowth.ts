@@ -79,7 +79,7 @@ export function undergrowth(
         const gap = drain ? rng.range(-0.475, -0.409) : rng.range(-0.52, 0.314);
         const size = (drain ? 0.22 : 0.76 + 0.147 * growth) * rng.range(0.42, 1.1);
         const base = gap < 0 ? at(gap, 0, s) : at(gap, -0.072, s);
-        const cover = canopy && !drain ? groundCover(hill, i + s / 3, gap, base) : 1;
+        const cover = canopy && !drain ? groundCover(hill, i + s / 3, gap, base, true) : 1;
         place(
           spent + rng.range(-0.65, 0.96) > 1.05 ? 'straw' : 'sedge',
           base,
@@ -116,7 +116,8 @@ export function undergrowth(
           (0.58 + 0.19 * weight + 0.34 * smoothstep(0.21, 1.16, gap)) * rng.range(0.63, 1.22);
         if (size <= 0.12) continue;
         const base: Point = [x, y, z];
-        const cover = canopy ? groundCover(hill, index, margin, base) : 1;
+        const growth = canopy ? groundCover(hill, index, margin, base, !drain) : 1;
+        const cover = kind === 'bamboo' ? Math.min(1, growth) : growth;
         hill.foot(x, z, 0.74 * size * cover);
         place(kind, base, size * cover * signClearance(index, side, gap), sun);
       }
