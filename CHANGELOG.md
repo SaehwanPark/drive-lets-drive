@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.126.0] - 2026-12-28
+
+- At night in the GT-32, the edge of the dipped beam picks out the worn white line, the grit beside it and the drain lip on the inside of the Route 33 hairpin.
+
 ## [1.125.0] - 2026-12-28
 
 - At the Route 33 hairpin, the GT-32 passes taller trees rising out of the gullies behind the rail. Gaps between the lower branches reveal the slope, with clumps of grass and bare earth around the posts.

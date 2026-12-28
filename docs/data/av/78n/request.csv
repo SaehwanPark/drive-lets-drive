@@ -1,0 +1,5 @@
+image,flag,tick,station,audio_s,view,kph,gear,grounded_wheels,pose_revision
+approach,corner,32203,1979,268.63466666666665,cockpit,28.49240394797505,1,4,0
+approach,cornerAfter,32237,1980,268.92266666666666,cockpit,28.62076732341793,1,4,0
+driven,corner,32205,1979,268.6453333333333,cockpit,28.493332318364967,1,4,0
+driven,cornerAfter,32243,1980,268.96,cockpit,28.766279683873982,1,4,0
