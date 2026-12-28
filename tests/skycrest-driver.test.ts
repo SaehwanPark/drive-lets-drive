@@ -186,3 +186,31 @@ it('withdraws an unconfirmed hand without replaying a surprise shift', () => {
   expect(read(0.01, 3300, 3)).toBeLessThan(ready);
   expect(read(0.17, 2250)).toBe(0);
 });
+
+it('does not start a late reach when a coasting downshift is followed by braking', () => {
+  const shift = new SkycrestShift();
+  const state = {
+    gear: 3,
+    speedKmh: 72,
+    engineRpm: 3305,
+    simTimeSec: 0,
+    engineLoad: 0,
+    brakingLightsOn: false,
+  };
+  expect(shift.read(state, 1)).toBe(0);
+  // The automatic downshift can happen without a brake cue. The driver
+  // first hits the brake while the engine is settling in the new gear.
+  state.gear = 2;
+  state.engineRpm = 3297;
+  state.simTimeSec = 1 / 120;
+  expect(shift.read(state, 1)).toBe(0);
+  state.brakingLightsOn = true;
+  for (let tick = 2; tick <= 27; tick++) {
+    state.simTimeSec = tick / 120;
+    state.engineRpm = 3860 - 18 * tick;
+    expect(shift.read(state, 1)).toBe(0);
+  }
+  state.brakingLightsOn = false;
+  state.simTimeSec = 0.3;
+  expect(shift.read(state, 1)).toBe(0);
+});

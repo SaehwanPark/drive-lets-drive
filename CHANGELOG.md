@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.127.0] - 2026-12-28
+
+- At the Route 33 hairpin, the GT-32 driver opens the left hand and reaches for the lever as a shift approaches. The hand closes when the gear changes and returns while the right hand steers. A sudden shift no longer triggers a late reach.
+
 ## [1.126.0] - 2026-12-28
 
 - At night in the GT-32, the edge of the dipped beam picks out the worn white line, the grit beside it and the drain lip on the inside of the Route 33 hairpin.

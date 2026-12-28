@@ -1,6 +1,6 @@
 # Phase 78 · 대표 기준점 현재 결과 장부
 
-**현행 판정 · 대표 기준 미달, 확대 보류.** [1.126.0 독립 감사](av-independent-audit-1260.md)에서 #384·385 교정 후 GT-32 한 대와 하루나 1889–2069번을 대조했다. [#389 변속과 왼손 동작](https://github.com/SaehwanPark/drive-lets-drive/issues/389)을 78K로 돌려보낸다. FH6 동급과 사람의 선호는 미확인이다.
+**현행 판정 · 대표 기준 재판정과 확대 보류.** [1.126.0 독립 감사](av-independent-audit-1260.md)에서 78K로 돌려보낸 [#389 변속과 왼손 동작](data/av/78o/README.md)을 GT-32 한 대와 하루나 1889–2069번에서 교정했다. FH6 동급과 사람의 선호는 미확인이다.
 
 [절대 기준과 DAG](av-reference-rebuild.md) · [독립 감사](av-independent-audit-1167.md) · [총괄 #356](https://github.com/SaehwanPark/drive-lets-drive/issues/356)
 
@@ -22,6 +22,7 @@
 | #378 동력계와 정상 진행 | 78L 진행 결함 수정 후 자체 통과 | [실차·보관 입력·심야 운전](data/av/78l/README.md) · [전환과 겹친 변속](data/av/78l/shift.wav) · [제동](data/av/78l/brake.wav) · [추격·변속·타력](data/av/78l/exit.wav) · [시간표](data/av/78l/elapsed.csv). 1889번 진입과 1952번에 약 0.135초의 입력 간격이 남는다. | [#383](https://github.com/SaehwanPark/drive-lets-drive/pull/383) `c4f4cfbe` 보관 입력의 두 사건을 분리했다. `d6187e36` 정상 경로의 [진행 지연](data/av/78l/hold.csv)을 반려하고, `eb7ae261`에서 녹음 전 394틱의 오디오 경과가 23.917초에서 3.275초가 된 것을 확인했다. |
 | #384 한낮 수관·노견 | 78M 국소 교정 | [같은 입력과 실제 진입](data/av/78m/README.md) · [리비전과 해시](data/av/78m/evidence.csv). 1982번 멀리 드러난 사면과 1989번 낮은 잎 모양이 단순하다. | [#387](https://github.com/SaehwanPark/drive-lets-drive/pull/387) `5475b277`에서 뿌리·지주를 유지하고 비탈 낙차와 골 깊이에 따라 가지 높이와 발치의 풀을 바꿨다. |
 | #385 심야 정점 | 78N 국소 교정 | [가시 범위와 실제 진입](data/av/78n/README.md) · [리비전과 해시](data/av/78n/evidence.csv). 왼쪽 측구가 짧고 먼 안쪽 포장의 결이 빨리 사라진다. | [#388](https://github.com/SaehwanPark/drive-lets-drive/pull/388) `b5d16738`에서 하향등 옆의 국소 반사를 도료·골재·측구별로 분리했다. |
+| #389 변속과 왼손 | 78O 국소 교정 | [관절과 사건](data/av/78o/README.md) · [메뉴 출발](data/av/78o/driven.csv) · [리비전과 해시](data/av/78o/evidence.csv). 노브는 화면 아래에 있고 메뉴 출발에서 두 체결은 카메라 표본 사이에 있었다. | [#391](https://github.com/SaehwanPark/drive-lets-drive/pull/391) `6d13ced1`에서 회전 변화와 페달에 따라 왼손을 먼저 열었다. 실제 단이 바뀌어야 닫고, 준비 없이 바뀔 때는 뒤늦게 손을 보내지 않는다. |
 
 각 단계 완료 시 [공통 기록 양식](av-reference-rebuild.md#공통-절대-판정-모든-단계)에 따라 소스/각도/조건/실제 렌더·청취, 잔여 격차/수정/판정을 기록한다. 상대 A/B, 식별, 테스트, 사람/시장 선호, 경쟁작 실기를 분리한다. 새 결과는 필요한 근거만 보존하고 [아카이브 정책](evidence-archive.md)에 따라 관리한다.
 
@@ -137,3 +138,9 @@
 ## 1.126.0 독립 재판정
 
 [보고서](av-independent-audit-1260.md) · [PR #390](https://github.com/SaehwanPark/drive-lets-drive/pull/390). 78M·N의 비탈, 반사와 안쪽 포장 개선은 유지한다. [78K 관절](data/av/78k/motion.csv)에서 단 내림과 올림 모두 새 기어가 적용된 뒤 왼손이 레버로 간다. [78L 실주](data/av/78l/driven-control.csv)는 엔진 반응을 확인한 별도 자료다. 실주 손 접촉 시각은 미측정이다. 변속 동작만 재판정 대상으로 남긴다.
+
+## 78O · 변속 준비와 복귀
+
+**1.127.0 · [#389](https://github.com/SaehwanPark/drive-lets-drive/issues/389) · [PR #391](https://github.com/SaehwanPark/drive-lets-drive/pull/391)**. 78F 입력에서 [2→1단](data/av/78o/release.png)과 [1→2단](data/av/78o/reach.png) 전에 왼손을 열었다. [변속 사건](data/av/78o/events.csv)은 1015·1824틱 그대로다. [관절](data/av/78o/motion.csv)에서 레버 쪽으로 손을 닫는 순간이 1036·1846틱에서 새 단을 읽은 첫 표본 1016·1826틱으로 옮겨졌다. 오른손은 림을 지지하고 [제동 중 왼손](data/av/78o/back.png)이 돌아온 뒤에 풀렸다.
+
+별도 [메뉴 출발](data/av/78o/README.md#메뉴에서-출발한-별도-주행)은 운전석에서 두 자동 변속의 앞뒤 관절을 확인하고 [제동](data/av/78o/brake.wav)과 [가속·E 입력](data/av/78o/exit.wav)을 들었다. 2000번에서 예고 없이 E로 3단을 넣었을 때 [손 경로](data/av/78o/control.csv)는 0을 유지했다. 실제 체결 때의 장갑과 노브 접촉 사진이나 라디오를 포함한 최종 청취는 없다. 다른 시야와 환경·음향·기록·후보는 유지했다. 대표 품질과 제작 확대는 보류한다.
