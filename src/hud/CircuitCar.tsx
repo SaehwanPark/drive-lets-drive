@@ -9,7 +9,7 @@ export function Showroom({ model }: { model: CarId }) {
     : isLegend(model)
       ? legends
       : VEHICLE_PRESET_ORDER;
-  const position = cars.indexOf(model) / (cars.length - 1);
+  const position = model === 'r32' ? 0.5 : cars.indexOf(model) / (cars.length - 1);
   return (
     <div
       class={

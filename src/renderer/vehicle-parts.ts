@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { nightOptics, type MountainLight } from './haruna-optics';
 import { passengerDoor, type PassengerDoor } from './passenger-door';
+import { skycrestFinish } from './skycrest-finish';
 import { vehicleFinish } from './coach-materials';
 import { airBrake } from './air-brake';
 import type { VehicleSnapshot } from '../shared/types';
@@ -29,6 +30,7 @@ export function parts(
   }
   const coupe = node('Coupe');
   if (coupe.userData.model !== expected) throw Error('Wrong vehicle');
+  const skycrest = expected === 'r32' && coupe.userData.build === 'skycrest-1989';
   const body = node('Body');
   const lift = lampLift(body, strict && (expected === 'nsx' || expected === 'ae86'));
   const flap = airBrake(body, strict && expected === 'gt3');
@@ -61,6 +63,16 @@ export function parts(
     (bounds.max.y - bounds.min.y) / plate.geometry.parameters.height,
     1,
   );
+  // The rear plate follows the 13.2 degree slope of the pressed recess.
+  if (skycrest) {
+    plate.position.set(0, 0.463 - 0.9963544117647058, 2.2685);
+    plate.rotation.x = -Math.atan(0.235);
+    plate.scale.set(
+      0.323 / plate.geometry.parameters.width,
+      0.162 / plate.geometry.parameters.height,
+      1,
+    );
+  }
   const wheels = ['FL', 'FR', 'RL', 'RR'].map((id, i) => {
     const steer = node('Steer_' + id),
       spin = node('Spin_' + id);
@@ -77,11 +89,14 @@ export function parts(
   ]);
   const borrowed = new Map<THREE.Mesh, THREE.Material>();
   const original = new Map<THREE.Object3D, boolean>();
+  let paint: THREE.MeshStandardMaterial | undefined;
   let metal: THREE.MeshStandardMaterial | undefined;
   root.traverse((mesh) => {
     if (!(mesh instanceof THREE.Mesh)) return;
     const material: THREE.Material = mesh.material;
     mesh.castShadow = mesh.receiveShadow = true;
+    if (material.name === 'Paint' && material instanceof THREE.MeshStandardMaterial)
+      paint = material;
     if (material.name === 'Ground' && material instanceof THREE.MeshStandardMaterial)
       metal = material;
     const live = materials.get(material.name);
@@ -96,6 +111,7 @@ export function parts(
       borrowed.set(mesh, material);
     }
   });
+  if (skycrest && !paint) throw Error('Missing body finish');
   if (!metal) throw Error('Missing surface layer');
   const ground: THREE.MeshStandardMaterial = metal;
   let maps: SurfaceMaps | undefined;
@@ -113,7 +129,7 @@ export function parts(
   let door: PassengerDoor | undefined;
   let installed: Cockpit | undefined;
   let optics: ReturnType<typeof nightOptics> | undefined;
-  let film: ReturnType<typeof vehicleFinish> | undefined;
+  let film: ReturnType<typeof vehicleFinish | typeof skycrestFinish> | undefined;
   function display(inside?: Cockpit) {
     if (!cabin || !wheel || !parent || installed === inside) return;
     if (installed) {
@@ -137,11 +153,11 @@ export function parts(
       for (let i = 0; i < vents.length; i++) vents[i]!.rotation.x = -state.track.hybrid.ventRad;
     if (lights !== undefined) lift?.(lights, dt);
     display(inside);
-    film?.update();
     for (let i = 0; i < 4; i++) {
       const w = wheels[i]!;
       w.spin.rotation.x = w.base.rotation.x;
     }
+    film?.update(!!inside);
   }
   return {
     id: expected,
@@ -168,7 +184,8 @@ export function parts(
         pivot.add(steer);
       }
       if (cabin) {
-        film = vehicleFinish(vehicle, body);
+        film =
+          skycrest && paint ? skycrestFinish(vehicle, body, paint) : vehicleFinish(vehicle, body);
         film.apply();
         if (city) door = passengerDoor(body);
         if (light) optics = nightOptics(vehicle, body, light);
