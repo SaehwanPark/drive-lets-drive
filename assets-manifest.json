@@ -2349,6 +2349,15 @@
       "lazy": true
     },
     {
+      "path": "src/renderer/haruna-terminal.ts",
+      "purpose": "Tapered end anchor, bolted plate and turned metal lip on the first and last chords of the Route 33 bend",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "src/renderer/haruna-planting.ts",
       "purpose": "Caldera silhouettes, maple groves, silver grass and hillside inn sites",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",

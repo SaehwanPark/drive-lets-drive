@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { MeshLambertNodeMaterial } from 'three/webgpu';
 import { normalViewGeometry } from 'three/tsl';
+import type { Track } from '../shared/circuit/track';
 import type { grove } from './circuit-grove';
 import type { Disposable } from './mesh-batch';
 import type { linePoles } from './haruna-feeders';
@@ -35,6 +36,7 @@ function foliage(geometry: T.BufferGeometry, index: number, resources: Disposabl
 
 export function plantForest(
   kit: GroveKit,
+  track: Track,
   hill: Hillside,
   poles: ReturnType<typeof linePoles>,
   scene: T.Scene,
@@ -51,7 +53,11 @@ export function plantForest(
   };
   const tree = new T.Object3D();
   const bins = Array.from({ length: 17 }, () => new Map<number, Group[]>());
-  for (const { x, y, z, yaw, form, light, warm, wide, tall, deep } of woodland(hill, poles)) {
+  for (const { x, y, z, yaw, form, light, warm, wide, tall, deep, gold = 0 } of woodland(
+    hill,
+    poles,
+    track,
+  )) {
     const shrub = form >= 14,
       tallTree = form < 10;
     const fir = tallTree && form >= 6;
@@ -65,6 +71,9 @@ export function plantForest(
       (fir ? 0.755 : 0.844) * light,
       ((fir ? 1.28 : 1.36) - 0.135 * warm) * light,
     );
+    leaf.r *= 1 + 3.21 * gold;
+    leaf.g *= 1 - 0.64 * gold * gold;
+    leaf.b *= 1 - 0.79 * gold;
     const wood = new T.Color()
       .setRGB(1.13 + 0.12 * warm, 1.08, 1.06 - 0.06 * warm)
       .multiplyScalar(0.64 + 0.39 * light);

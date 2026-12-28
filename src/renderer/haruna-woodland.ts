@@ -1,3 +1,6 @@
+import type { Track } from '../shared/circuit/track';
+import { cutFirst, cutLast } from '../shared/haruna-section';
+import { transform } from './haruna-bank';
 import { SeededRng, smoothstep } from '../shared/math';
 import { retaining, signClearance } from './haruna-contours';
 import type { Hillside } from './haruna-earth';
@@ -14,6 +17,7 @@ type Tree = {
   tall: number;
   light: number;
   warm: number;
+  gold?: number;
 };
 
 // Each elevation band has its own clearings. Slope moisture changes
@@ -34,7 +38,7 @@ function forest(x: number, z: number) {
   return { cedar, sun, moss };
 }
 
-export function woodland(hill: Hillside, poles: ReturnType<typeof linePoles>) {
+export function woodland(hill: Hillside, poles: ReturnType<typeof linePoles>, track: Track) {
   const trees: Tree[] = [];
   const cells = new Map<number, Tree[]>();
   const key = (x: number, z: number) => x * 4096 + z;
@@ -95,10 +99,14 @@ export function woodland(hill: Hillside, poles: ReturnType<typeof linePoles>) {
             ? rng.range(0.59, 1.2) + 0.051 * moss
             : rng.range(0.67, 1.14);
         const above = hilltop - height + (fir ? 1.2 : 5.13) * tall;
-        const limit =
-          high && above > 4.97
+        // A young tree can be rooted several metres below a rail. Its
+        // widest tips are still at bumper height on the uphill side.
+        // Allow the full packed leaf radii (4.34 and 1.52 m) here.
+        const limit = !high
+          ? (gap - 0.093) / (shrub ? 1.53 : 4.35)
+          : above > 4.97
             ? 1.42
-            : (gap + 0.38) / (shrub ? 1.83 : !high ? 4.32 : fir ? 6.41 : 8.64);
+            : (gap + 0.38) / (fir ? 6.41 : 8.64);
         const wide = Math.min(limit, width),
           deep = Math.min(limit, width * rng.range(0.78, 1.14));
         if (high && wide < 0.55) continue;
@@ -129,5 +137,77 @@ export function woodland(hill: Hillside, poles: ReturnType<typeof linePoles>) {
   sow(0, 5.76);
   sow(1, 4.21);
   sow(2, 1.68);
+  // Upper limbs cross the approach in G18. Continue them to the two
+  // end chords, where the old roadside planting starts again. These are
+  // rooted entirely in the new pass and don't consume the course RNG.
+  const rng = new SeededRng(35349);
+  for (const [s, r, form, yaw, width, tall, gold] of [
+    [1889.83, -6.48, 1, 2.47, 1.35, 1.12, 0.46],
+    [1889.48, 6.32, 4, -0.37, 1.3, 1.09, 0.72],
+    [1891.7, -8.04, 5, 1.17, 1.32, 1.46, 0.25],
+    [1957.38, 6.69, 3, 2.79, 1.26, 1.08, 0],
+    [1961.31, -6.89, 2, -1.53, 1.53, 1.24, 0.03],
+    [1964.2, 6.33, 4, -2.39, 1.52, 1.09, 0.13],
+    [1967.65, 6.44, 5, 0.28, 1.62, 1.11, 0.04],
+    [2063.38, -7.1, 0, -0.97, 1.19, 1.16, 0.48],
+    [2065.77, -6.61, 2, 1.08, 1.28, 0.96, 0.97],
+    [2067.65, 6.36, 1, 2.67, 1.47, 1.08, 0.29],
+    [2068.45, -5.98, 4, 1.98, 1.4, 1.01, 0.68],
+  ] as const) {
+    const i = Math.floor(s);
+    const [x, , z] = transform(track, i, Math.sign(r))(Math.abs(r) - 4, 0, 3 * (s - i));
+    const y = hill.ground(x, z);
+    if (trees.some((t) => t.form < 14 && (x - t.x) ** 2 + (z - t.z) ** 2 < 2.04)) continue;
+    if (poles.some((t) => (x - t.x) ** 2 + (z - t.z) ** 2 < 3.44)) continue;
+    trees.push({
+      x,
+      y,
+      z,
+      form,
+      yaw,
+      wide: width,
+      deep: width * 0.97,
+      tall,
+      light: rng.range(0.84, 1.27),
+      warm: rng.range(-0.21, 0.67),
+      gold,
+    });
+  }
+  for (const edge of [cutFirst, cutLast])
+    for (const side of [-1, 1]) {
+      for (let j = 0; j < 37; j++) {
+        const s = edge + (edge === cutFirst ? 1 : -1) * rng.range(0.13, 2.94);
+        const i = Math.floor(s);
+        const d = rng.range(1.53, 6.97);
+        const [x, , z] = transform(track, i, side)(d, 0, 3 * (s - i));
+        if (trees.some((t) => (x - t.x) ** 2 + (z - t.z) ** 2 < 0.77)) continue;
+        const sapling = d > 3.07 && j % 3 === 0;
+        const form = (sapling ? 10 : 14) + Math.floor(rng.next() * (sapling ? 4 : 3));
+        const limit = (d - 0.116) / (sapling ? 4.35 : 1.53);
+        const wide = Math.min(limit, rng.range(0.84, 1.34));
+        const y = hill.ground(x, z);
+        trees.push({
+          x,
+          y,
+          z,
+          form,
+          yaw: rng.range(-3, 3),
+          tall: rng.range(0.89, 1.54),
+          wide,
+          deep: wide * rng.range(0.61, 1),
+          light: rng.range(0.73, 1.1),
+          warm: rng.range(-0.39, 1.21),
+          gold: edge === cutLast ? rng.range(0, 0.54) : 0,
+        });
+      }
+    }
+  for (const tree of trees) {
+    if (tree.form < 10) continue;
+    const { index, side, gap } = hill.survey(tree.x, tree.z);
+    if (gap > 11) continue;
+    const stand = smoothstep(1897, 1889, index) + smoothstep(2058, 2069, index);
+    if (stand > 0.013 && rng.next() < stand * 0.63)
+      tree.gold = stand * rng.range(0.17, side < 0 ? 1 : 0.67);
+  }
   return trees;
 }

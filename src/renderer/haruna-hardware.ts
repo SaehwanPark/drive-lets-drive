@@ -9,6 +9,7 @@ import { retaining } from './haruna-contours';
 import type { Hillside } from './haruna-earth';
 import { transform } from './haruna-bank';
 import { attach, RoadLayer } from './haruna-mesh';
+import { terminals } from './haruna-terminal';
 import { weatherBeam } from './haruna-galvanized';
 import { mineral } from './haruna-mineral';
 import { linePoles, stringLines, type Placement } from './haruna-feeders';
@@ -121,6 +122,9 @@ export function fitSteel(
     bumpMap: grit,
     bumpScale: 0.002,
   });
+  const { anchor, ferrule } = terminals(track);
+  attach(scene, resources, 'end anchor', anchor, cast.clone());
+  attach(scene, resources, 'end ferrule', ferrule, zinc.clone());
   const lines = new T.MeshLambertMaterial(base);
   const retro = new T.MeshStandardMaterial({ ...base, roughness: 0.33 });
   attach(scene, resources, 'rolled steel', steel.build(kit), coating);

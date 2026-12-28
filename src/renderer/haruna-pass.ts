@@ -57,7 +57,7 @@ export function installPass(
   layVerge(track, hill, soil, scene, resources);
   outcrops(track, hill, scene, resources, hardware.grit);
   return {
-    crowns: plantForest(trees, hill, hardware.poles, scene, resources),
+    crowns: plantForest(trees, track, hill, hardware.poles, scene, resources),
     land: [east.geo],
     light(night: number) {
       hardware.light(night);
