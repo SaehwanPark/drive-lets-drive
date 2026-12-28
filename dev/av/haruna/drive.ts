@@ -1,4 +1,4 @@
-import { render } from 'preact';
+import { h, render } from 'preact';
 import { Vector3, Quaternion } from 'three';
 import { RendererController } from '../../../src/renderer';
 import { parseTrack } from '../../../src/shared/circuit/track';
@@ -7,6 +7,8 @@ import { guideProfile } from '../../../src/data/guide-profile';
 import type { DriveView } from '../../../src/shared/drive-view';
 import { STOCK_ASSISTS } from '../../../src/shared/driver-settings';
 import { mountainDash } from '../../../src/hud/MountainDash';
+import { RouteMap } from '../../../src/hud/RouteMap';
+import { courseMap } from '../../../src/course-map-store';
 import '../../../src/hud/styles.css';
 import '../../../src/hud/mountain.css';
 import { record, section } from './section';
@@ -61,6 +63,13 @@ export async function drive(stage: 'midday' | 'late_night', tape?: Float64Array)
     position.copy(v.position);
     const q = orientation.copy(v.rotation);
     const i = renderer['road']!.update(position).index;
+    // A shift starts on the gear edge, including between two stills.
+    // Advance the same articulated hands at every camera sample.
+    if (renderer.view.mode === 'cockpit') {
+      const night = stage === 'late_night';
+      renderer['reflection']?.update(renderer['road'], Number(night));
+      media.current?.animate(renderer.view.cabin, night, dt, v);
+    }
     const p = track.points[i]!;
     const grade = 0.7 * p.grade + 0.3 * track.points[i + 6]!.grade;
     const yaw = Math.atan2(2 * (q.w * q.y + q.z * q.x), 1 - 2 * (q.y * q.y + q.x * q.x));
@@ -92,20 +101,28 @@ export async function drive(stage: 'midday' | 'late_night', tape?: Float64Array)
         continue;
       }
       renderer.renderFrame(state, 1, dt, 1000 * dt, 1, empty, empty, 0);
-      render(
-        mountainDash(
-          state,
-          guide,
-          true,
-          track.length - clock.loc.s,
-          false,
-          false,
-          renderer.adviceHeight(),
-          null,
-          false,
-        ),
-        hud,
+      const dash = mountainDash(
+        state,
+        guide,
+        true,
+        track.length - clock.loc.s,
+        false,
+        false,
+        renderer.adviceHeight(),
+        null,
+        false,
       );
+      const inset =
+        view === 'cockpit' && courseMap.enabled
+          ? h(RouteMap, {
+              hood: renderer.closeView,
+              loc: clock.loc,
+              car: state,
+              section: null,
+              en: false,
+            })
+          : null;
+      render(inset ? h('div', { class: 'mp-hud' }, inset, dash) : dash, hud);
       await renderer.afterSubmission();
     }
     const c = rig.camera;

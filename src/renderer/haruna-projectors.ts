@@ -17,10 +17,14 @@ export function dippedPattern(x: number, y: number) {
   const spread = Math.exp(-4.6 * x * x - 122 * (y + 0.018) ** 2);
   const verge = Math.exp(-18 * (x + 0.317) ** 2 - 184 * (y + 0.013) ** 2);
   const near = Math.exp(-3.2 * x * x - 41 * (y + 0.139) ** 2);
+  // Nearside fan below the cutoff. It reaches the inside line a few
+  // metres from the car without tracking the bend or aiming past it.
+  const apron = Math.exp(-9.6 * (x + 0.726) ** 2 - 151 * (y + 0.106) ** 2);
   const spill = Math.exp(-3.2 * x * x - 16 * y * y);
   return Math.min(
     1,
-    (0.528 * hot + 0.39 * spread + 0.137 * verge + 0.082 * near) * cut * taper + 0.017 * spill,
+    (0.528 * hot + 0.39 * spread + 0.137 * verge + 0.082 * near + 0.129 * apron) * cut * taper +
+      0.017 * spill,
   );
 }
 function distribution() {

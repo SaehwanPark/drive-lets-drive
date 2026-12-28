@@ -219,7 +219,8 @@ export function trackFinish(track: Track, resources: Disposable[], pave?: typeof
   const rear = new RearReflection();
   if (track.id === 'haruna') rear.opponent = new RearReflection();
   const lights = rear.opponent ? rear.energy.add(rear.opponent.energy) : rear.energy;
-  mat.emissiveNode = lights.mul(grainSlope.x.add(1)).mul(mix(1, 0.47, fade));
+  const stop = lights.mul(grainSlope.x.add(1)).mul(mix(1, 0.47, fade));
+  mat.emissiveNode = local?.bounce ? stop.add(local.bounce) : stop;
   return { mat, rear };
 }
 

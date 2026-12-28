@@ -165,5 +165,13 @@ export function passSurface(
     .clamp(0.41, 0.987);
   const grain = canopy ? mix(1, detail.mul(0.64).add(0.155), mask) : undefined;
   const sky = canopy ? mix(1, canopy.occlusion, mask) : undefined;
-  return { mask, color: canopy ? color.mul(canopy.penumbra) : color, roughness, grain, sky };
+  const bounce = canopy?.bounce.mul(color).mul(mask);
+  return {
+    mask,
+    color: canopy ? color.mul(canopy.penumbra) : color,
+    roughness,
+    grain,
+    sky,
+    bounce,
+  };
 }

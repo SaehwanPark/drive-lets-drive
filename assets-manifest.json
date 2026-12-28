@@ -2484,6 +2484,15 @@
       "lazy": false
     },
     {
+      "path": "src/renderer/skycrest-glove.ts",
+      "purpose": "Flexion of the GT-32 glove fingers and thumb around the three-spoke rim",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "src/renderer/skycrest-signals.ts",
       "purpose": "R32 front pupil, pressed glass diffusion and rear number-plate lamp pools in sprung-body coordinates",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",

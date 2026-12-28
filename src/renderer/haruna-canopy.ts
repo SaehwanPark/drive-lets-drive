@@ -1,6 +1,12 @@
-import type { MeshLambertMaterialParameters, MeshStandardMaterialParameters } from 'three';
+import {
+  Vector3,
+  type MeshLambertMaterialParameters,
+  type MeshStandardMaterialParameters,
+  type Quaternion,
+} from 'three';
 import { MeshLambertNodeMaterial, MeshStandardNodeMaterial, type Node } from 'three/webgpu';
 import {
+  dot,
   materialColor,
   mix,
   mx_noise_float,
@@ -20,6 +26,31 @@ import { corner, emptySky, extent } from './haruna-skylight';
 // dynamic shadow map continues to resolve individual leaves, rails and
 // the car. At its outer edge the integrated solar field carries on.
 export class Canopy {
+  private readonly lamps = uniform(new Vector3());
+  private readonly ahead = uniform(new Vector3());
+  private readonly up = uniform(new Vector3());
+  private readonly power = uniform(0);
+  // Short diffuse return from the two near pools. Both the thermoplastic
+  // and the adjacent cast covers receive it, including at grazing angles
+  // outside the projector cutoff. Reject other decks and distant road.
+  readonly bounce = (() => {
+    const ray = positionWorld.sub(this.lamps);
+    const forward = dot(this.ahead, ray);
+    const height = dot(this.up, ray);
+    const deck = smoothstep(0.23, 0.82, height.add(0.57).abs()).oneMinus();
+    const side2 = dot(ray, ray).sub(forward.mul(forward)).sub(height.mul(height)).max(0);
+    const reach = smoothstep(-0.9, 1.9, forward).mul(smoothstep(4.1, 8.5, forward).oneMinus());
+    const spread = side2.mul(-0.056).exp().mul(reach).mul(deck).mul(this.power);
+    return vec3(0.036, 0.031, 0.024).mul(spread);
+  })();
+
+  dipped(point: Vector3, axis: Quaternion, power: number) {
+    this.lamps.value.copy(point);
+    this.ahead.value.set(0, 0, -1).applyQuaternion(axis);
+    this.up.value.set(0, 1, 0).applyQuaternion(axis);
+    this.power.value = power;
+  }
+
   readonly map = emptySky();
   readonly night = uniform(0);
   readonly field = texture3D(this.map, positionWorld.xzy.sub(vec3(corner)).div(vec3(extent)));

@@ -122,7 +122,7 @@ export function skycrestFinish(
         const aperture = driver.mul(0.87).add(0.13);
         part.emissiveNode = vec3(m.color.r, m.color.g, m.color.b).mul(dial).mul(aperture);
       } else if (m.userData.sheen || seat.has(m.name))
-        upholstery(part, night, cluster, optics === 'bay' ? undefined : optics);
+        upholstery(part, night, driver, cluster, optics === 'bay' ? undefined : optics);
       pieces.set(m, part);
     }
     if (

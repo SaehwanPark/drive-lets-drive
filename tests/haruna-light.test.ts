@@ -50,6 +50,8 @@ it('keeps both transition regions inside the same surveyed road on the return', 
 it('dips on the right and preserves the rear lens framebuffer coverage', () => {
   // Both samples sit 38 mm/m above the optical axis.
   expect(dippedPattern(-0.139, 0.038)).toBeGreaterThan(dippedPattern(0.139, 0.038));
+  expect(dippedPattern(-0.72, -0.106)).toBeGreaterThan(2 * dippedPattern(0.72, -0.106));
+  expect(dippedPattern(-0.72, 0.082)).toBeLessThan(0.01);
   expect(dippedPattern(0, 0.074)).toBeLessThan(dippedPattern(0, 0));
   const source = new MeshStandardMaterial({ opacity: 0.36 });
   source.userData = { ior: 1.5, transmission: 0.88, specular: 0.44 };

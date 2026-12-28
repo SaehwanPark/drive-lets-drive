@@ -1,0 +1,62 @@
+/* Keep navigation below the left edge of the windscreen. The mirror,
+   the open drain and the glove all move independently of the map. */
+#canvas-root.haruna-eye ~ #hud-root .route-map[data-hood='true'] {
+  width: clamp(162px, min(15vw, 24vh), 218px);
+  bottom: 4vh;
+  background: #081524d9;
+}
+
+#canvas-root.haruna-eye ~ #hud-root .mp-turn {
+  gap: 0.68em;
+  font-size: clamp(12px, 1.6vh, 18px);
+  border-radius: 0.6em;
+  box-shadow: none;
+  padding: 0.4em 0.78em;
+}
+#canvas-root.haruna-eye ~ #hud-root .mp-turn[data-lifted='false'] {
+  transform: translate(-50%, calc(-50% - 9vh));
+}
+#canvas-root.haruna-eye ~ #hud-root .mp-turn > svg {
+  width: 2.2em;
+  height: 2.2em;
+}
+#canvas-root.haruna-eye ~ #hud-root .mp-turn .corner-cue {
+  min-width: 5.6em;
+}
+#canvas-root.haruna-eye ~ #hud-root .mp-turn .corner-action {
+  display: none;
+}
+#canvas-root.haruna-eye ~ #hud-root .mp-turn .corner-ahead,
+#canvas-root.haruna-eye ~ #hud-root .mp-turn .corner-label {
+  display: inline;
+  font-style: normal;
+}
+#canvas-root.haruna-eye ~ #hud-root .mp-turn .corner-target {
+  color: #bde6e6;
+  border-left: 1px solid #accfeb4d;
+  padding: 0.46em 0 0.46em 0.8em;
+  font-size: 1.08em;
+  font-weight: 730;
+}
+#canvas-root.haruna-eye ~ #hud-root .mp-turn.ct-brake .corner-target {
+  color: #fff0a0;
+  font-weight: 860;
+}
+#canvas-root.haruna-eye ~ #hud-root .mp-turn .corner-target div {
+  display: inline;
+  margin-left: 0.28em;
+  font-size: 0.81em;
+  color: inherit;
+}
+
+/* The present speed stays below the analogue dials as the spokes pass. */
+#canvas-root.haruna-eye.wheel-readout ~ #hud-root .mp-speed {
+  width: min(48vw, 31vh);
+  height: 6.3vh;
+  grid-template-columns: 1fr 1fr 1.16fr;
+  background: #070d15f5;
+}
+#canvas-root.haruna-eye.wheel-readout ~ #hud-root .mp-speed > .meter-digits {
+  font-size: 2.72em;
+  font-style: normal;
+}

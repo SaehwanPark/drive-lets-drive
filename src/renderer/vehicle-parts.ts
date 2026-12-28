@@ -146,6 +146,7 @@ export function parts(
   let door: PassengerDoor | undefined;
   let installed: Cockpit | undefined;
   let mirrors: ReturnType<typeof rearViews> | undefined;
+  let mirrorLight = 0;
   let optics: ReturnType<typeof nightOptics> | undefined;
   let film: ReturnType<typeof vehicleFinish | typeof skycrestFinish> | undefined;
   function display(inside?: Cockpit) {
@@ -225,9 +226,10 @@ export function parts(
     },
     animate,
     reflect(renderer: ActiveRenderer, scene: THREE.Scene, view: THREE.PerspectiveCamera) {
-      if (installed) mirrors?.render(renderer, scene, view);
+      if (installed) mirrors?.render(renderer, scene, view, mirrorLight);
     },
     observe(glow: number) {
+      mirrorLight = glow * (light?.reflection?.amount ?? 0);
       film?.illuminate(glow);
       optics?.update(glow);
       return !!optics;

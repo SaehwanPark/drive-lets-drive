@@ -67,6 +67,7 @@ function silver(mesh: T.Mesh, cabin: T.Object3D) {
     fog: false,
     side: T.DoubleSide,
   });
+  const tint = image.color.clone();
   return {
     mesh,
     material,
@@ -74,6 +75,7 @@ function silver(mesh: T.Mesh, cabin: T.Object3D) {
     camera,
     target,
     image,
+    tint,
     dispose() {
       mesh.material = material;
       target.dispose();
@@ -92,11 +94,13 @@ export function rearViews(cabin: T.Object3D) {
   const lens = new T.Matrix4();
   const visible = new T.Frustum();
   const back = new T.Quaternion(0, 1, 0, 0);
+  const neutral = new T.Color(0xf7f8f8);
   return {
     render(
       renderer: Pick<ActiveRenderer, 'renderTo' | 'backendName'>,
       scene: T.Scene,
       view: T.PerspectiveCamera,
+      night = 0,
     ) {
       if (!renderer.renderTo) return;
       view.updateMatrixWorld();
@@ -105,8 +109,9 @@ export function rearViews(cabin: T.Object3D) {
       cabin.updateWorldMatrix(true, true);
       for (const { mesh } of panes) mesh.visible = false;
       try {
-        for (const { mesh, origin, camera, target, image } of panes) {
+        for (const { mesh, origin, camera, target, image, tint } of panes) {
           if (!visible.intersectsObject(mesh)) continue;
+          image.color.copy(tint).lerp(neutral, night);
           camera.position.copy(origin).applyMatrix4(cabin.matrixWorld);
           cabin.getWorldQuaternion(camera.quaternion).multiply(back);
           // WebGPU addresses a render attachment from its upper left.

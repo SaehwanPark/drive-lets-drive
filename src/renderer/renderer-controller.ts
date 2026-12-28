@@ -6,7 +6,7 @@ import type { VehicleParts } from './vehicle-parts';
 import { OpponentWheels } from './opponent-wheels';
 import { projectors } from './haruna-projectors';
 import { HarunaReflection } from './haruna-reflection';
-import { cutMirror, hasCut } from '../shared/haruna-section';
+import { cutMirror, hasCut, valleyBend } from '../shared/haruna-section';
 import { OpponentShadows } from './opponent-shadows';
 import { type CircuitOpponent, createOpponent, type RivalView } from './circuit-opponent';
 import { SunShadow } from './sun-shadow';
@@ -746,15 +746,23 @@ export class RendererController {
         this.glow,
         this.roadFraction,
       ) ?? false;
-    // The coupled three-spoke wheel can cover the numerical windows as
-    // it turns. Move just those readings below the cluster through the
-    // corner. Never resize the view or swap them on each passing spoke.
+    const seat = !!cabin && bend > 0;
+    this.container.classList.toggle('haruna-eye', seat);
+    // Hold the numbers in one place from turn-in to exit. Even a small
+    // steering correction can put a spoke across one of the two windows.
+    const turning =
+      seat &&
+      road &&
+      valleyBend(
+        road.track.direction === 'reverse' ? road.track.points.length - 2 - road.index : road.index,
+      );
     const obscured = !!(
       this.instruments &&
       readable &&
       cabin &&
-      bend > 0 &&
-      Math.abs(snapshot.steeringAngleRad * cabin.layout.ratio) > (this.spokes ? 0.29 : 0.45)
+      seat &&
+      (turning ||
+        Math.abs(snapshot.steeringAngleRad * cabin.layout.ratio) > (this.spokes ? 0.29 : 0.45))
     );
     cabin?.dials.numbers(!this.instruments || (readable && !obscured));
     this.instrumentArea(readable, !!report, obscured);
@@ -879,6 +887,7 @@ export class RendererController {
     this.container.classList.remove(
       'with-instruments',
       'cabin-readout',
+      'haruna-eye',
       'calm-camera',
       'wheel-readout',
     );

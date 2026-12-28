@@ -5,6 +5,7 @@ import {
   attribute,
   cameraPosition,
   dot,
+  materialColor,
   max,
   output,
   positionWorld,
@@ -150,7 +151,13 @@ export function fitSteel(
     metalness: 0.19,
     roughness: 0.52,
   });
-  const { illuminate, power } = sheeting(retro, coating);
+  const { illuminate, power } = sheeting(retro, coating, canopy);
+  if (canopy) {
+    if (cast instanceof MeshStandardNodeMaterial)
+      cast.emissiveNode = materialColor.rgb.mul(canopy.bounce);
+    if (zinc instanceof MeshStandardNodeMaterial)
+      zinc.emissiveNode = materialColor.rgb.mul(canopy.bounce);
+  }
   canopy?.shade(coating);
   canopy?.shade(fixtures);
   fixtures.outputNode = coating.outputNode;
@@ -170,7 +177,7 @@ export function fitSteel(
 // a glass bead. At the top of a bend much less of the stray light reaches
 // a tall shield than a low amber stud. Follow the dipped lights and the
 // car's attitude, including in a mirror or reflected by a panel.
-function sheeting(film: MeshStandardNodeMaterial, rail: MeshStandardNodeMaterial) {
+function sheeting(film: MeshStandardNodeMaterial, rail: MeshStandardNodeMaterial, canopy?: Canopy) {
   const lamp = uniform(new T.Vector3()),
     index = uniform(new T.Vector3());
   const up = uniform(new T.Vector3()),
@@ -191,6 +198,7 @@ function sheeting(film: MeshStandardNodeMaterial, rail: MeshStandardNodeMaterial
   const roll = peak.mul(power).mul(0.763).add(1);
   rail.outputNode = vec4(output.rgb.div(roll), output.a);
   function illuminate(point: T.Vector3, axis: T.Quaternion, value: number) {
+    canopy?.dipped(point, axis, value);
     lamp.value.copy(point);
     index.value.set(0, 0, -1).applyQuaternion(axis);
     up.value.set(0, 1, 0).applyQuaternion(axis);
