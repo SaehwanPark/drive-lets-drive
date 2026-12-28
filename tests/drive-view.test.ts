@@ -1,5 +1,13 @@
 import { expect, it } from 'vitest';
-import { clampFov, cockpitFov, nextView, readView } from '../src/shared/drive-view';
+import {
+  chasePitch,
+  chaseZoom,
+  clampFov,
+  cockpitFov,
+  defaultChase,
+  nextView,
+  readView,
+} from '../src/shared/drive-view';
 import { ViewStore, VIEW_KEY } from '../src/view-store';
 
 it('carries a driver choice across sessions without touching lap or input settings', () => {
@@ -106,4 +114,54 @@ it('retains all other view choices through motion reduction, quota denial and re
   prefs.change({ reduceMotion: false });
   expect(new ViewStore(storage).current).toEqual(before);
   expect(readView({ ...before, reduceMotion: 'yes' })).toEqual(before);
+});
+
+it('keeps chase pitch, zoom, preset and cockpit choices independent across a denied save', () => {
+  const legacy = { mode: 'cockpit', fov: 72, hideMeter: true, farChase: true, reduceMotion: true };
+  let raw = JSON.stringify(legacy);
+  let blocked = false;
+  const storage = () => ({
+    getItem: (key: string) => (key === VIEW_KEY ? raw : null),
+    setItem(key: string, value: string) {
+      expect(key).toBe(VIEW_KEY);
+      if (blocked) throw Error('full');
+      raw = value;
+    },
+  });
+  const store = new ViewStore(storage);
+  expect(store.current).toEqual(legacy);
+  store.change({ chasePitch: 4 });
+  blocked = true;
+  store.change({ chaseZoom: 88 });
+  expect(store.temporary).toBe(true);
+  expect(store.current).toEqual({ ...legacy, chasePitch: 4, chaseZoom: 88 });
+  expect(new ViewStore(storage).current).toEqual({ ...legacy, chasePitch: 4 });
+  blocked = false;
+  store.change({ chasePitch: -2 });
+  expect(store.temporary).toBe(false);
+  const restored = new ViewStore(storage);
+  expect(restored.current).toEqual({ ...legacy, chasePitch: -2, chaseZoom: 88 });
+  restored.change(defaultChase);
+  expect(new ViewStore(storage).current).toEqual(readView({ ...legacy, farChase: false }));
+  raw = JSON.stringify({ chaseZoom: 999 });
+  expect(new ViewStore(storage).current).toEqual({ mode: null, fov: 64, chaseZoom: chaseZoom.max });
+});
+
+it('repairs each adjustment separately and omits neutral values in the v1 slot', () => {
+  const baseline = readView(null);
+  expect(readView(defaultChase)).toEqual(baseline);
+  expect(readView({ chasePitch: -99, chaseZoom: '87' })).toEqual({
+    ...baseline,
+    chasePitch: chasePitch.min,
+  });
+  expect(readView({ chasePitch: 99, chaseZoom: -4 })).toEqual({
+    ...baseline,
+    chasePitch: chasePitch.max,
+    chaseZoom: chaseZoom.min,
+  });
+  expect(readView({ chasePitch: 3.6, chaseZoom: Infinity })).toEqual({
+    ...baseline,
+    chasePitch: 4,
+  });
+  expect(readView({ chasePitch: NaN, chaseZoom: 102.3 })).toEqual({ ...baseline, chaseZoom: 102 });
 });
