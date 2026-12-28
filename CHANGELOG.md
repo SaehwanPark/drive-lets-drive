@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.128.0] - 2026-12-28
+
+- Press Esc, P or Start to see the keyboard and standard gamepad controls for your current drive. The guide distinguishes recovery from restarting or forfeiting and explains the selected mouse scheme. In a solo mountain drive you can turn the on-road reminder off from pause.
+
 ## [1.127.0] - 2026-12-28
 
 - At the Route 33 hairpin, the GT-32 driver opens the left hand and reaches for the lever as a shift approaches. The hand closes when the gear changes and returns while the right hand steers. A sudden shift no longer triggers a late reach.
