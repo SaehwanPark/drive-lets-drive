@@ -2313,6 +2313,24 @@
       "lazy": true
     },
     {
+      "path": "assets/source/haruna33/coppice.blend",
+      "purpose": "Forked leaders and layered, pendant broadleaf limbs for the Route 33 hairpin",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/haruna33",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/haruna/coppice.glb",
+      "purpose": "Seventeen wood and leaf pairs for the GT-32 at the Route 33 hairpin",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/haruna33",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "src/renderer/haruna-leaf.ts",
       "purpose": "Original leaf, twig, needle and shrub atlas for the surveyed hairpin",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",

@@ -26,10 +26,13 @@ export type Bend = NonNullable<Awaited<ReturnType<typeof loadBend>>>;
 
 // Never suppress a live barrier unless its complete replacement is ready.
 // The previous ten-part kit remains available on failed fetch or decode.
-export async function loadBend() {
+export async function loadBend(gt32 = false) {
+  const original = () => modules(media.grove, forestParts);
   const [local, trees, land] = await Promise.all([
     modules(media.roadside, roadParts).catch(() => undefined),
-    modules(media.grove, forestParts).catch(() => undefined),
+    (gt32 ? modules(media.coppice, forestParts).catch(original) : original()).catch(
+      () => undefined,
+    ),
     modules(media.landscape, landscapeNames).catch(() => undefined),
   ]);
   if (!local || !trees) {

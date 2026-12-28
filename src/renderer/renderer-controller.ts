@@ -223,7 +223,9 @@ export class RendererController {
       : undefined;
     const bend =
       layout.circuit && hasCut(layout.circuit)
-        ? await import('./haruna-kit').then((m) => m.loadBend()).catch(() => undefined)
+        ? await import('./haruna-kit')
+            .then((m) => m.loadBend(carId(initialPreset) === 'r32'))
+            .catch(() => undefined)
         : undefined;
     const venue =
       layout.circuit?.id === 'gp'
