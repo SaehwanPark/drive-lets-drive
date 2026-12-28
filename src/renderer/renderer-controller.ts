@@ -27,6 +27,7 @@ import type {
 } from '../shared/phase2-types';
 import type { GraphicsPreset } from '../shared/driver-settings';
 import type { VehiclePreset } from '../shared/presets';
+import type { ChasePreferences } from '../shared/drive-view';
 import type { RoadGraph } from '../shared/road-graph';
 import { TIME_STAGE_META } from '../shared/time-cycle';
 import type { RenderPerfStats, VehicleSnapshot } from '../shared/types';
@@ -860,6 +861,10 @@ export class RendererController {
   private spokes = false;
   private reportShown = false;
   private meterVisible = false;
+  setChase(view: ChasePreferences) {
+    this.cameraRig.setChase(view);
+  }
+
   setFarChase(far: boolean) {
     this.cameraRig.setFarChase(far);
   }

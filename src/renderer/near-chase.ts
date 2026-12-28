@@ -1,9 +1,8 @@
 import { clamp01 } from '../shared/math';
 import type { VehiclePreset } from '../shared/presets';
 
-/** Frame the rear of the car without scaling it. The focal length gives
- * a distance for the desired width. Pitch is then constrained by the
- * road just behind the bumper, leaving room for the instruments. */
+/** Fit the unscaled car and the patch of road just behind the bumper
+ * to the full viewport. Apply driver adjustments after speed and grade. */
 export class NearChase {
   distance = 0;
   height = 0;
@@ -21,26 +20,22 @@ export class NearChase {
   update(t: number, aspect: number, grade: number, reduced: boolean, dt = 0, bend = 0) {
     const width = this.preset.halfWidthM;
     const delta = width - 0.875;
-    const span = 0.184 - 0.019 * t + delta * (delta < 0 ? 0.095 : 0.126);
+    const span = 0.356 - 0.018 * t + 0.022 * bend + delta * 0.08;
     this.fov = reduced ? 64 : 57 + (10 - 2.5 * bend) * t;
     const lens = Math.tan((this.fov * Math.PI) / 360);
     // Narrow windows need extra room. An ultrawide screen gets more
     // peripheral vision instead of moving the eye inside the car.
     const field = Math.max(1.35, Math.min(aspect, 1.84));
-    const usual = Math.max(4, width / (field * lens * span) - 0.16);
-    // Approach the stock wing above the rear axle. Preserve peripheral road
-    // width through the turn and the existing safety arm when it is blocked.
-    const nearby = Math.max(3.21, width / (field * lens * (0.241 - 0.011 * t)) - 0.1);
-    const gap = usual + (nearby - usual) * bend;
+    const gap = Math.max(2.35 * Math.max(1, width / 0.875), width / (field * lens * span) - 0.1);
     this.distance = this.preset.halfLengthM + gap;
     // Lift on the approach and let the road fall away more slowly.
     // Use seconds rather than frame counts and clear the hold on recovery.
     const climb = clamp01((grade - 0.006) / 0.025);
     this.rise = Math.max(0, this.rise - 0.24 * dt, Math.min(this.rise + 1.32 * dt, climb));
-    const flat = 1.65 + 0.2 * t;
-    this.height = flat + Math.max(Math.min(1.17, Math.abs(grade) * 15), (3.36 - flat) * this.rise);
+    const flat = 0.78 + 0.15 * t;
+    this.height = flat + Math.max(Math.min(0.5, Math.abs(grade) * 6), (2.65 - flat) * this.rise);
     const shoulder =
-      0.956 + t * 0.105 + Math.max(Math.min(0.45, Math.abs(grade) * 2.75), 2.063 * this.rise);
+      0.54 + t * 0.105 + Math.max(Math.min(0.28, Math.abs(grade) * 1.25), 1.34 * this.rise);
     this.height += (shoulder - this.height) * bend;
     this.focus = 5.5 + 4 * t;
     const drop = 0.92 - 0.28 * clamp01((width - 1) / 0.15);

@@ -8,7 +8,7 @@
 
 ## Phase 78 · 대표 한 대와 한 구간의 절대 시청각 품질
 
-**2026-12-28 직접 플레이 후 최우선** · [1.127.0 감사](av-independent-audit-1270.md)의 내부 추천은 비교용으로 남긴다. 다음 단계 전에 [78P 조작표 → 78Q 전체 화면 HUD → 78R 추적 시점](av-reference-rebuild.md#play-feedback)을 순서대로 교정한다. 사용자 후속 확인 전 순정 GT-32와 하루나 1889–2069번 밖으로 확대하지 않는다.
+**2026-12-28 직접 플레이 후 최우선** · [1.127.0 감사](av-independent-audit-1270.md)의 내부 추천은 비교용으로 남긴다. [78P 조작표 → 78Q 전체 화면 HUD → 78R 추적 시점](av-reference-rebuild.md#play-feedback)을 순서대로 교정해 [1.130.0 대표 주행](data/av/78r/README.md)에서 함께 확인했다. 사용자 후속 확인 전 순정 GT-32와 하루나 1889–2069번 밖으로 확대하지 않는다.
 
 <a id="world-art"></a>
 

@@ -39,6 +39,24 @@ it('skips immediately on every driving command without consuming it or leaking t
     expect(raw).toEqual({ ...idle, [key]: 1 });
   }
 });
+it('allows the short default chase to introduce the car and skips a compressed arm', () => {
+  const camera = new PerspectiveCamera(57, 1.6);
+  const car = new Vector3();
+  const intro = new LaunchCamera();
+  const half = mountainPreset('r32').halfLengthM;
+  camera.position.set(0, 1.05, half + 2.57);
+  camera.lookAt(car);
+  intro.begin(half);
+  intro.show(camera, car, 1 / 60);
+  expect(intro.active).toBe(true);
+  expect(camera.fov).toBe(42);
+  intro.restore(camera);
+  camera.position.set(0, 1.05, half + 1);
+  intro.begin(half);
+  intro.show(camera, car, 1 / 60);
+  expect(intro.active).toBe(false);
+  expect(camera.fov).toBe(57);
+});
 it('abandons an obstructed orbit without disturbing the ordinary chase arm', () => {
   const clearance = new ChaseClearance({ ...WHITEBOX_TEST_TRACK, walls: [] });
   clearance.add(3, 4.4, 0.8, 1.1, 14, 0);
@@ -86,12 +104,12 @@ it('uses elapsed time on a crest and clears retained height on recovery', () => 
   for (const fps of [20, 30, 60, 120]) {
     const lens = new NearChase(mountainPreset('r32'));
     for (let i = 0; i < fps; i++) lens.update(0.6, 1.8, 0.05, false, 1 / fps);
-    expect(lens.height).toBeCloseTo(3.36);
+    expect(lens.height).toBeCloseTo(2.65);
     for (let i = 0; i < fps; i++) lens.update(0.6, 1.8, 0, false, 1 / fps);
     heights.push(lens.height);
     lens.reset();
     lens.update(0.6, 1.8, 0, false, 1 / fps);
-    expect(lens.height).toBeCloseTo(1.77);
+    expect(lens.height).toBeCloseTo(0.87);
   }
   expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(1e-9);
 });

@@ -56,7 +56,8 @@ export class LaunchCamera {
     if (!this.active) return;
     const eye = this.eye.subVectors(camera.position, body);
     const distance = Math.sqrt(eye.x * eye.x + eye.z * eye.z);
-    if (distance < 5 || camera.aspect < 1.1) {
+    // A close chase can be under five metres even with a clear path.
+    if (distance < this.halfLength + 1.3 || camera.aspect < 1.1) {
       this.skip();
       return;
     }

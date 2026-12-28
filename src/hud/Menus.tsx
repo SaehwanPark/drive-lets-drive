@@ -13,7 +13,7 @@ import type { HudSnapshot } from '../shared/types';
 import type { HudActions } from './App';
 import { DrivingGuide } from './DrivingGuide';
 import { CameraSettings } from './CameraSettings';
-import { cockpitFov } from '../shared/drive-view';
+import { cockpitFov, defaultChase } from '../shared/drive-view';
 import { HudDialog } from './HudDialog';
 import { Icon } from './Icons';
 import './menus.css';
@@ -28,7 +28,11 @@ export function PauseMenu({ snapshot, actions }: MenuProps) {
   const { onClosePanel: resume } = actions;
   const mouse = snapshot.settings.scheme === 'mouse_steer';
   return (
-    <HudDialog titleId="pause-title" onDismiss={resume}>
+    <HudDialog
+      titleId="pause-title"
+      onDismiss={resume}
+      initialFocus=".pause-actions .hud-btn-primary"
+    >
       <section class="menu-card pause-menu">
         <h2 id="pause-title">
           {snapshot.pointerLockLost && mouse ? t('Pointer Lock Released') : t('Paused')}
@@ -40,6 +44,13 @@ export function PauseMenu({ snapshot, actions }: MenuProps) {
         </p>
         <DrivingGuide
           settings={snapshot.settings}
+          chase={{
+            view: snapshot.view,
+            canPreview: (snapshot.view.mode ?? 'chase') === 'chase',
+            resume,
+            change: actions.onChangeView,
+            temporary: snapshot.settingsTemporary,
+          }}
           mode={{
             kind: 'city',
             dispatch: !!snapshot.phase2?.progression && snapshot.license === 'issued',
@@ -409,7 +420,7 @@ export function SettingsMenu({ snapshot, actions }: MenuProps) {
                     mode: 'chase',
                     fov: cockpitFov.default,
                     hideMeter: false,
-                    farChase: false,
+                    ...defaultChase,
                     reduceMotion: false,
                   })
                 : actions.onChangeSettings(RESET[tab])

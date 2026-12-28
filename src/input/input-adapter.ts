@@ -288,8 +288,17 @@ export class InputAdapter {
       event.altKey
     )
       return;
-    // Do not steal typing keys from HUD inputs or tuning sliders
+    // Range controls own their arrow keys. A paused session still owns
+    // resume and recovery while the driver is adjusting the camera.
     const target = event.target as HTMLElement | null;
+    if (
+      target?.tagName === 'INPUT' &&
+      (target as HTMLInputElement).type === 'range' &&
+      (event.code === 'Escape' || event.code === 'KeyP' || event.code === 'KeyR')
+    ) {
+      this.callbacks.onMenuKey?.(event);
+      return;
+    }
     if (
       target &&
       (target.isContentEditable ||

@@ -92,3 +92,98 @@
   font-size: 14px;
   letter-spacing: normal;
 }
+.guide-camera {
+  grid-column: 1 / -1;
+  padding-top: 6px;
+}
+.guide-camera-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+.guide-camera-heading b {
+  color: #85f1d9;
+  font:
+    760 15px/1.25 Figtree,
+    system-ui,
+    sans-serif;
+}
+.guide-camera-heading span {
+  color: #c5d5eb;
+  font-size: 14px;
+}
+.driving-guide .guide-camera button {
+  flex: none;
+  border: 1px solid #9bbad55c;
+  border-radius: 7px;
+  background: #1b344d;
+  padding: 7px 12px;
+  color: #e2f3ff;
+  font:
+    700 14px/1.2 Figtree,
+    system-ui,
+    sans-serif;
+}
+.driving-guide .guide-camera button:hover {
+  background: #264764;
+}
+.guide-camera .chase-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+  gap: 0 28px;
+}
+.guide-camera .menu-slider {
+  grid-template-columns: 108px 1fr 56px;
+  min-height: 38px;
+}
+.guide-camera input {
+  min-width: 0;
+  accent-color: #6aefda;
+}
+.guide-camera [data-pad]:focus {
+  outline: 3px solid #ffbe5c;
+  outline-offset: 3px;
+}
+.guide-camera [role='status'] {
+  color: #ffdc8a;
+}
+.guide-camera-heading button:first-of-type {
+  margin-left: auto;
+}
+
+/* Leave the paused car in sight. The same inputs keep their focus and
+   the controller visits only the compact panel while previewing. */
+:is(.mp-stop, .ct-stop, .dc-back, .hud-modal-backdrop):has([data-camera-preview]) {
+  background: transparent;
+  backdrop-filter: none;
+}
+#hud-root section:has(> [data-camera-preview]) {
+  position: fixed;
+  inset: var(--hud-edge) var(--hud-edge) auto auto;
+  width: min(428px, 92vw);
+  padding: 15px 18px;
+  background: #07172ded;
+  display: block;
+}
+#hud-root section:has(> [data-camera-preview]) > :not(.driving-guide),
+.driving-guide[data-camera-preview] > :not(.guide-camera) {
+  display: none;
+}
+.driving-guide[data-camera-preview] {
+  display: block;
+  margin: 0;
+}
+[data-camera-preview] .guide-camera {
+  padding: 0;
+}
+[data-camera-preview] .guide-camera-heading {
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.driving-guide .guide-camera .chase-resume {
+  width: 100%;
+  margin-top: 8px;
+  background: #ffce64;
+  color: #081529;
+}

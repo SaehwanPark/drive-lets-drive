@@ -11,6 +11,8 @@ const valid = jsonValidator((v) => {
     ('mode' in v && v.mode === view.mode) ||
     ('fov' in v && v.fov === view.fov) ||
     ('reduceMotion' in v && typeof v.reduceMotion === 'boolean') ||
+    ('chasePitch' in v && Number.isFinite(v.chasePitch)) ||
+    ('chaseZoom' in v && Number.isFinite(v.chaseZoom)) ||
     ('farChase' in v && typeof v.farChase === 'boolean') ||
     ('hideMeter' in v && typeof v.hideMeter === 'boolean')
   );

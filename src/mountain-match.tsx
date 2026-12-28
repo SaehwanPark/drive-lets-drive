@@ -109,6 +109,7 @@ export async function driveBattle(
         paused,
         guide: paused && (
           <DrivingGuide
+            chase={session.chase}
             settings={settings}
             mode={{ kind: 'mountain', recovery: 'withdraw' }}
             canShift={sim.getPreset().drivetrain.gearRatios.length > 1}

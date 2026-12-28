@@ -1,3 +1,4 @@
+import type { PauseChase } from './ChaseSettings';
 import { DrivingGuide } from './DrivingGuide';
 import { focusPrimary } from './circuit-focus';
 import { DriveMeter } from './DriveMeter';
@@ -95,6 +96,7 @@ const surfaces = {
 };
 
 interface Props {
+  chase: PauseChase;
   actions: SchoolActions;
   issue: SaveIssue;
   test: Readonly<SkillsTest>;
@@ -112,6 +114,7 @@ interface Props {
   toggle(): void;
 }
 export function CenterHud({
+  chase,
   actions,
   issue,
   test,
@@ -264,7 +267,11 @@ export function CenterHud({
                     : name}
             </h1>
             {paused && (
-              <DrivingGuide settings={settings} mode={{ kind: practice ? 'practice' : 'skills' }} />
+              <DrivingGuide
+                chase={chase}
+                settings={settings}
+                mode={{ kind: practice ? 'practice' : 'skills' }}
+              />
             )}
             {practice && intro && (
               <p class="dc-license">
