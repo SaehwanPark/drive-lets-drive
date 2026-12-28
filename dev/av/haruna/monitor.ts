@@ -23,12 +23,9 @@ export async function monitor(mixer: Mixer, master: number) {
   const dry = ctx.createGain();
   dry.gain.value = master;
   const buses = [mixer['drive'], mixer['road'], mixer['traffic'], mixer['guidance']];
-  for (const bus of buses) bus.connect(dry);
-  mixer['ceiling'].connect(node, 0, 0);
-  dry.connect(node, 0, 1);
-  node.connect(ctx.destination);
   const blocks: Block[] = [];
   let enabled = false;
+  let connected = false;
   node.port.onmessage = (e: MessageEvent<Block>) => {
     if (enabled) blocks.push(e.data);
   };
@@ -36,7 +33,8 @@ export async function monitor(mixer: Mixer, master: number) {
     let start = -1,
       end = -1;
     const gaps: string[] = [];
-    for (const [at, data, actual] of blocks) {
+    const parts: { offset: number; count: number; first: number; end: number }[] = [];
+    for (const [offset, [at, data, actual]] of blocks.entries()) {
       if (!data) {
         gaps.push(at + ' → ' + actual);
         continue;
@@ -44,11 +42,19 @@ export async function monitor(mixer: Mixer, master: number) {
       if (start < 0) start = at;
       if (end > 0 && end !== at) gaps.push(end + ' / ' + at);
       end = at + data[0]!.length;
+      // A repeated or missing audio timestamp invalidates the join.
+      // Keep each intact region independently with its original time.
+      const last = parts.at(-1);
+      if (last && last.end === at && last.offset + last.count === offset) {
+        last.end = end;
+        last.count++;
+      } else parts.push({ offset, count: 1, first: at, end });
     }
     return {
       start,
       end,
       gaps,
+      parts,
       rate: ctx.sampleRate,
       channels: ctx.destination.channelCount,
       master: dry.gain.value,
@@ -75,13 +81,28 @@ export async function monitor(mixer: Mixer, master: number) {
     get size() {
       return blocks.length;
     },
+    get connected() {
+      return connected;
+    },
     capture(on: boolean) {
+      // Prepare the module before driving, but leave both production
+      // paths alone until the comparison without a recorder has ended.
+      if (on && !connected) {
+        for (const bus of buses) bus.connect(dry);
+        mixer['ceiling'].connect(node, 0, 0);
+        dry.connect(node, 0, 1);
+        node.connect(ctx.destination);
+        connected = true;
+      }
       enabled = on;
     },
     disconnect() {
       enabled = false;
-      for (const bus of buses) bus.disconnect(dry);
-      mixer['ceiling'].disconnect(node);
+      if (connected) {
+        for (const bus of buses) bus.disconnect(dry);
+        mixer['ceiling'].disconnect(node);
+        connected = false;
+      }
       dry.disconnect();
       node.disconnect();
       node.port.close();
