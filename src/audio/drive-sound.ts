@@ -163,6 +163,7 @@ export class DriveSound {
     sampledTyre = false,
     view: DriveView = 'chase',
     back = false,
+    bend = 0,
   ) {
     // The city keeps its mixer across garage changes. Only the powertrain
     // is replaced on a different street model, never on a parts change.
@@ -171,7 +172,7 @@ export class DriveSound {
       this.street = v.presetId;
       this.mounted = new Installation(this.ctx, this.drive, streetEngines[this.street]);
     }
-    this.installation?.local(v, now, view, back);
+    this.installation?.local(v, now, view, back, bend);
     this.electric?.local(v, now, view, back);
     const rpm = clamp01((v.engineRpm - 750) / Math.max(v.maxRpm - 750, 1));
     const load = clamp01(v.engineLoad);

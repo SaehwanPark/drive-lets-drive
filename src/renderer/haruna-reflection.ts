@@ -19,18 +19,10 @@ import {
 } from 'three/tsl';
 import { sillShadow } from './haruna-contact';
 import type { Track, TrackPosition } from '../shared/circuit/track';
-import { cutFirst, cutLast } from '../shared/haruna-section';
+import { bendExposure } from '../shared/haruna-section';
 import type { BuiltVehicleMeshes } from './vehicle-rig';
 
-// Fade across the ends *inside* the surveyed ribbon. Physical route
-// distance, not distance to the closest of two overlapping alignments.
-export function bendExposure(track: Track) {
-  const reverse = track.direction === 'reverse';
-  const station = (i: number) => track.points[reverse ? track.points.length - 1 - i : i]!.s;
-  const from = station(reverse ? cutLast : cutFirst);
-  const to = station(reverse ? cutFirst : cutLast);
-  return (s: number) => T.MathUtils.smoothstep(Math.min(s - from, to - s), 0, 29);
-}
+export { bendExposure };
 
 // The previous skyline only records the tallest crown in each grid cell.
 // Capture this piece of forest, its gaps and both verges from the car.

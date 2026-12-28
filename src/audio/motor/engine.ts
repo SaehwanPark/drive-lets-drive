@@ -18,6 +18,7 @@ export class StrokeEngine {
   private request: Promise<void> | undefined;
   private release = Infinity;
   private closed = false;
+  private bend = 0;
 
   constructor(
     private readonly ctx: BaseAudioContext,
@@ -64,7 +65,7 @@ export class StrokeEngine {
           !!this.split,
         ));
         const now = ctx.currentTime;
-        motor.update(controls, now);
+        motor.update(controls, now, this.bend);
         this.release = overlap(this.dry.gain, this.wet.gain, now);
       })
       .catch(() => this.recover())
@@ -89,12 +90,13 @@ export class StrokeEngine {
     wet.gain.setValueAtTime(0, now);
   }
 
-  update(v: MotorState, now: number, pitch = 1) {
+  update(v: MotorState, now: number, pitch = 1, bend = 0) {
     if (this.closed) return;
     this.controls.read(v);
     // Only the listener hears relative motion. Never spool the turbo from Doppler.
     this.controls.rpm *= pitch;
-    this.motor?.update(this.controls, now);
+    this.bend = bend;
+    this.motor?.update(this.controls, now, bend);
     if (this.backup) {
       if (this.ctx.currentTime >= this.release) {
         this.backup.dispose();

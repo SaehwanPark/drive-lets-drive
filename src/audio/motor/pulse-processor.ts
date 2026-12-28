@@ -7,6 +7,7 @@ import { Plenum } from './plenum';
 import { TwinScroll } from './twin-scroll';
 import { Opposing } from './opposing';
 import { Boxer } from './boxer';
+import { RB26 } from './rb26';
 import { Modes } from './six';
 import { Combustion } from './combustion';
 
@@ -24,10 +25,13 @@ class PulseProcessor extends AudioWorkletProcessor {
       { name: 'load', defaultValue: 0, automationRate: 'k-rate' },
       { name: 'charge', defaultValue: 0, automationRate: 'k-rate' },
       { name: 'relief', defaultValue: 0, automationRate: 'k-rate' },
+      { name: 'bend', defaultValue: 0, minValue: 0, maxValue: 1, automationRate: 'k-rate' },
     ];
   }
   private readonly motor;
   private readonly pair;
+  private readonly rb26;
+  private mix = -1;
   private active = true;
   constructor(options: {
     processorOptions: {
@@ -55,6 +59,7 @@ class PulseProcessor extends AudioWorkletProcessor {
     else if (engine === 'inline4' && induction === 'turbo') this.pair = new TwinScroll(sampleRate);
     else if (engine === 'inline4' && induction === 'natural') this.pair = new Plenum(sampleRate);
     else this.pair = new Modes(sampleRate, mid);
+    if (mid !== undefined && id === 'r32') this.rb26 = new RB26(sampleRate);
     this.port.onmessage = () => {
       this.active = false;
     };
@@ -72,10 +77,21 @@ class PulseProcessor extends AudioWorkletProcessor {
       const tail = outputs[0]![1]!;
       const charge = params.charge![0]!,
         relief = params.relief![0]!;
+      const amount = params.bend![0]!;
+      if (this.mix < 0) this.mix = amount;
       for (let i = 0; i < dst.length; i++) {
         this.pair.sample(rpm, load, charge, relief);
-        dst[i] = this.pair.engine;
-        tail[i] = this.pair.exhaust;
+        const second = this.rb26;
+        if (second && (amount > 0 || this.mix > 0)) {
+          second.sample(rpm, load, charge, relief);
+          const delta = Math.max(-58 / sampleRate, Math.min(58 / sampleRate, amount - this.mix));
+          this.mix += delta;
+          dst[i] = (1 - this.mix) * this.pair.engine + this.mix * second.engine;
+          tail[i] = (1 - this.mix) * this.pair.exhaust + this.mix * second.exhaust;
+        } else {
+          dst[i] = this.pair.engine;
+          tail[i] = this.pair.exhaust;
+        }
       }
     } else for (let i = 0; i < dst.length; i++) dst[i] = this.motor!.sample(rpm, load);
     return true;

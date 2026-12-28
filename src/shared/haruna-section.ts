@@ -1,4 +1,5 @@
 import type { Track } from './circuit/track';
+import { smoothstep } from './math';
 
 // Station numbers always address the downhill survey, even in an uphill run.
 export const cutFirst = 1889,
@@ -18,4 +19,14 @@ export function escarpmentSide(i: number) {
 }
 export function valleyBend(i: number) {
   return i >= 1964 && i < 1998;
+}
+
+// Both the camera and soundscape enter and leave the same 29 m taper
+// inside the measured bend. Use distance along the road, even uphill.
+export function bendExposure(track: Track) {
+  const reverse = track.direction === 'reverse';
+  const station = (i: number) => track.points[reverse ? track.points.length - 1 - i : i]!.s;
+  const from = station(reverse ? cutLast : cutFirst);
+  const to = station(reverse ? cutFirst : cutLast);
+  return (s: number) => smoothstep(0, 29, Math.min(s - from, to - s));
 }

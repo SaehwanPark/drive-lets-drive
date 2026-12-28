@@ -194,7 +194,8 @@ class Mixer {
   ) {
     if (!this.live || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
-    this.engine.update(v, now, this.effects?.hasTyre, view, back);
+    this.pass?.update(v, now, view ?? 'chase', back, cars);
+    this.engine.update(v, now, this.effects?.hasTyre, view, back, this.pass?.amount);
     const duck =
       (mix.guidance > 0 && now < this.cues.quietUntil) ||
       (mix.drive > 0 &&
@@ -204,7 +205,6 @@ class Mixer {
       this.balance(mix, now, duck ? 0.016 : 0.24);
     }
     this.induction.update(this.model ?? v.mountain?.id ?? v.presetId);
-    this.pass?.update(v, now, view ?? 'chase', back, cars);
     this.pit?.update(v, now, view ?? 'chase', back);
     this.avenue?.update(v, now, space, cars, back);
     this.street.update(v, now, cars, view, back, this.pass?.weights);

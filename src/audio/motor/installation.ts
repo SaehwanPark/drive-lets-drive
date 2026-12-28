@@ -27,16 +27,16 @@ export class Installation {
     this.source = new StrokeEngine(ctx, this.block.input, spec, this.tail.input);
     void this.source.prepare();
   }
-  local(v: Readonly<VehicleSnapshot>, now: number, view: DriveView, back: boolean) {
+  local(v: Readonly<VehicleSnapshot>, now: number, view: DriveView, back: boolean, bend = 0) {
     const cabin = view === 'cockpit';
-    this.anchors.locate(view, this.spec, back ? Math.PI : v.freelookYaw);
+    this.anchors.locate(view, this.spec, back ? Math.PI : v.freelookYaw, 0, 0, 0, bend, v.speedKmh);
     this.pan(
-      cabin ? 1.64 : view === 'hood' ? 1.4 : 6.82,
-      cabin ? 2.4 : view === 'hood' ? 2.7 : 5.3,
+      cabin ? 1.64 + bend * 0.34 : view === 'hood' ? 1.4 + bend * 0.16 : 6.82 - bend * 0.76,
+      cabin ? 2.4 + bend * 2.7 : view === 'hood' ? 2.7 - bend * 1.38 : 5.3 - bend * 0.92,
       cabin,
       now,
     );
-    this.source.update(v, now);
+    this.source.update(v, now, 1, bend);
   }
   private pan(block: number, tail: number, cabin: boolean, now: number) {
     const p = this.anchors;
