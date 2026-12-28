@@ -53,6 +53,8 @@ def switch_on(lights):
 
 
 def finishes():
+  finish("Red shield", (0.068, 0.001, 0.003), 0.015, 0.168)
+  finish("Dark reflector", (0.063, 0.055, 0.053), 0.51, 0.288)
   finish("Aluminised", (0.829, 0.852, 0.863), 0.983, 0.111, 0.08)
   finish("Lamp surround", (0.583, 0.597, 0.61), 0.942, 0.206, 0.092)
   finish("Lamp holder", (0.166, 0.164, 0.155), 0.821, 0.329)
@@ -60,11 +62,17 @@ def finishes():
   dielectric("Pressed glass", (0.982, 0.996, 0.997), 0.046, 1.514)
   dielectric("Projector lens", (0.872, 0.948, 0.986), 0.037, 1.528)
   dielectric("Amber", (0.995, 0.396, 0.031), 0.064, 1.49, 0.96)
-  dielectric("Ruby", (0.975, 0.058, 0.042), 0.065, 1.49, 0.962)
-  dielectric("Smoked", (0.574, 0.552, 0.513), 0.085, 1.49, 0.972)
+  dielectric("Ruby", (0.933, 0.103, 0.024), 0.029, 1.49, 0.996)
+  dielectric("Smoked", (0.485, 0.451, 0.416), 0.071, 1.49, 0.972)
   source("Head", (0.172, 0.153, 0.13), (1, 0.819, 0.573))
   source("Indicator", (0.512, 0.261, 0.032), (1, 0.368, 0.054))
-  source("Stop", (0.54, 0.046, 0.018), (1, 0.14, 0.024))
+  lamp = source("Stop", (0.143, 0.001, 0.004), (1, 0.56, 0.13))
+  tree = lamp.node_tree
+  emission = tree.nodes["Principled BSDF"].inputs["Emission Color"]
+  flux = tree.nodes.new("ShaderNodeVertexColor")
+  flux.layer_name = "Flux"
+  flux.location = (-404, -260)
+  tree.links.new(flux.outputs[0], emission)
   source("Reverse", (0.643, 0.634, 0.592), (1, 0.901, 0.757))
 
 

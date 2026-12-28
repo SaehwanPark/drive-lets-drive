@@ -14,6 +14,7 @@ import finishes
 import headlights
 import optics
 import studio
+import tail_lights
 from stations import ROOT, SIDES
 from wheel_frame import ALLOY, CENTRE, CLAMP, HUB, ROTOR, RUBBER
 
@@ -21,7 +22,14 @@ RIM = ("FR " + ALLOY, "FR " + HUB)
 SHELL = ROOT / "assets/source/skycrest/body.blend"
 BEAM = ((-544, 655, 201), 3.2, 2.2, 0.653, 2.6, 0)
 LENSES = ("60 ", "61 ", "62 ", "63 ")
+TAIL = ((551, 756, 4450), 180, 1.6, 0.57, 2.58, 0)
+REAR = ("64 ", "65 ")
 STUDIES = {
+  "tailoff": (TAIL, REAR),
+  "tailon": (TAIL, REAR),
+  "smoke": (((551, 756, 4450), 205, 4, 0.578, 1.74, 0), REAR),
+  "back": (((214, 501, 4467), 182, -3, 0.275, 1.57, 0), ("66 ",)),
+  "backing": (((308, 496, 4467), 196, -2, 0.785, 2.7, 0), ()),
   "projectors": (BEAM, ("62 ", "63 ")),
   "dipped": (BEAM, LENSES),
   "lit": (BEAM, LENSES),
@@ -51,6 +59,7 @@ def build():
   for side in SIDES:
     headlights.assemble(side)
     diffusers.assemble(side)
+  tail_lights.assemble()
 
 
 def light(name):
@@ -58,7 +67,14 @@ def light(name):
   scene.cycles.max_bounces = 12
   scene.cycles.transmission_bounces = 10
   scene.cycles.glossy_bounces = 7
-  optics.switch_on({"Head": 48 if name == "lit" else 0})
+  optics.switch_on(
+    {
+      "Head": 48 if name == "lit" else 0,
+      "Stop": 14.6 if name == "tailon" else 0,
+      "Reverse": 27 if name == "backing" else 0,
+      "Indicator": 34 if name in ("smoke", "backing") else 0,
+    }
+  )
 
 
 def main(argv):
