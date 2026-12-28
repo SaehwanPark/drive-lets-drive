@@ -36,6 +36,12 @@
 
 ## 78B · #358 신규 차체
 
-2026-12-28 UTC, [#368](https://github.com/SaehwanPark/drive-lets-drive/pull/368) · `aa295f83` [Blender 원본](../assets/source/skycrest/body.blend). [N210 대응 좌전방](data/av/78b/n210.png), [범퍼 근접](data/av/78b/fascia.png), [MM08 대응 우후방](data/av/78b/mm08.png)과 [정투상·단독 부품의 수정 경위와 잔여 격차](data/av/78b/README.md#독립-파츠와-접합)를 기록했다. 후드와 펜더의 반사 분리, 어깨선과 안쪽으로 접힌 아치, 램프 자리와 범퍼의 감김, 열린 윙과 필러를 확인했다. 초기 후드 끝, 아치·문턱, 기둥 밑단, 냉각기 통로와 윙 끝판은 재작업 후 해당 시점에서 다시 판정했다.
+2026-12-28 UTC, [#368](https://github.com/SaehwanPark/drive-lets-drive/pull/368) · `aa295f83` [Blender 원본](https://github.com/SaehwanPark/drive-lets-drive/blob/8e17455328d071bbd15f001d6323c456ca5c2b6c/assets/source/skycrest/body.blend). [N210 대응 좌전방](data/av/78b/n210.png), [범퍼 근접](data/av/78b/fascia.png), [MM08 대응 우후방](data/av/78b/mm08.png)과 [정투상·단독 부품의 수정 경위와 잔여 격차](data/av/78b/README.md#독립-파츠와-접합)를 기록했다. 후드와 펜더의 반사 분리, 어깨선과 안쪽으로 접힌 아치, 램프 자리와 범퍼의 감김, 열린 윙과 필러를 확인했다. 초기 후드 끝, 아치·문턱, 기둥 밑단, 냉각기 통로와 윙 끝판은 재작업 후 해당 시점에서 다시 판정했다.
 
 원본 경계·차축·눈은 저장한 장면에서 확인했다. 기본 게임·기존 모델·물리와 소리는 그대로다. 정적 외판 작업으로 주행이나 성능 시험은 하지 않았다. 78C부터의 재질·광학·조립 및 실제 화면, 사람 선호·구매·경쟁작 직접 조작은 미확인이다.
+
+## 78C · #359 · 외장 제작 중
+
+2026-12-28 UTC, [#369](https://github.com/SaehwanPark/drive-lets-drive/pull/369). 78B 독립 재검수에서 [병합 당시 좌전방](data/av/78b/n210.png)의 A필러 밑동·앞바퀴 뒤 문턱·뒤 쿼터에 의도하지 않은 주름이 확인돼 외판으로 회귀했다. 후드 끝과 필러 하단의 실제 높이에 어깨 단면이 닿게 하고, 아치 립에서 문턱까지 폭 변화를 한 방향으로 이어 주고, 뒤 펜더가 넓어지는 구간을 문 뒤쪽까지 늘렸다. 도장 거칠기·광원·촬영 위치는 고정했다.
+
+[수정한 외판과 바퀴](data/av/78c/returns.png)에서 N210과 대조했다. 기둥 밑에 솟던 점, 문턱의 패인 면과 뒤의 U자 반사가 사라졌다. 프레스 선이 손잡이 뒤에서 퍼지며 실차보다 약간 일찍 흐려진다. 건그레이 조립 검수에서 다시 볼 부분이다. [새 외판](../assets/source/skycrest/body.blend) SHA-256 `26c592c113baf58155193491244f0f1b47eec3fff90d118c977e87d9f3bba269`, 사진 대응 렌더 `927d1095ecfd06d87b92d4d2afb5fc5a62f288426c1576ace58baa86b88895f0`. 외곽 치수와 차축·눈 고정 확인. 충돌과 물리는 그대로다. 차창과 등화류가 아직 비어 있어 외장 조합 판정은 보류한다.
