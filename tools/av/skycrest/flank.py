@@ -178,6 +178,12 @@ def outer(s, h):
     lower = ramp(642, 379, h) * ramp(3520, 3188, s)
     pull = mix(pull, fair_to_edge(d, 494), lower)
     edge -= lower * (24 * ramp(496, 318, h) + 5)
+    # Let the rear blister emerge over a long run on both sides,
+    # from the door to the start of the inward lip. An arch-width
+    # blend made a second diagonal shoulder visible under a diffuse sky.
+    blend = ramp(2700, 3010, s) * ramp(4290, 3970, s) * ramp(815, 729, h)
+    reach = 494 - 246 * ramp(346, 763, h)
+    pull = mix(pull, fair_to_edge(d, reach), blend)
   else:
     fade = 149 + 58 * ramp(570, 341, h)
     pull = ramp(fade, 17, fade - 13 * log1p(exp(min(20, (fade - d) / 13))))

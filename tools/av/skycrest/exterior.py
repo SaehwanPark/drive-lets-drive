@@ -24,11 +24,15 @@ from wheel_frame import ALLOY, CENTRE, CLAMP, HUB, ROTOR, RUBBER
 
 RIM = ("FR " + ALLOY, "FR " + HUB)
 SHELL = ROOT / "assets/source/skycrest/body.blend"
+EXTERIOR = SHELL.with_name("exterior.blend")
 BEAM = ((-544, 655, 201), 3.2, 2.2, 0.653, 2.6, 0)
 LENSES = ("60 ", "61 ", "62 ", "63 ")
 TAIL = ((551, 756, 4450), 180, 1.6, 0.57, 2.58, 0)
 REAR = ("64 ", "65 ")
 STUDIES = {
+  "y05": ((studio.TARGET, -0.063, 0.788, 3.36, 10.93, 0.164), ()),
+  "y08": ((studio.TARGET, 180.041, 0.403, 3.36, 13.347, 0.071), ()),
+  "through": (((0, 1078, 2354), -18.4, 2.38, 2.243, 6.04, 0), ()),
   "script": (((126, 742, 4482), 196, 2, 0.896, 3.12, 0), ()),
   "proud": (((-763, 589, 1246), 64, 4, 0.853, 2.44, 0), ()),
   "plate": (((-73, 561, 192), 26.5, 10, 1.342, 3.71, 0), ()),
@@ -79,6 +83,10 @@ STUDIES = {
 def build():
   bpy.ops.wm.open_mainfile(filepath=str(SHELL), load_ui=False)
   bpy.context.preferences.filepaths.save_version = 0
+  outfit()
+
+
+def outfit():
   finishes.running_gear()
   insignia.finishes()
   axles.assemble()
@@ -93,23 +101,55 @@ def build():
   insignia.assemble()
 
 
+def transmission_chart():
+  """Temporary matte step patches, well behind both faces of the windscreen."""
+  from metal import finish, mesh
+
+  for index, albedo in enumerate((0.024, 0.185, 0.74)):
+    surface = finish("Grey step " + str(index), (albedo,) * 3, 0, 0.71)
+    for side in SIDES:
+      x = 343 * side + (index - 1) * 72
+      s = 2471.5
+      # An open slot separates the upper and lower patch. Through the
+      # slot, and to either side, the heated backlight must remain visible.
+      for a, b in ((968, 1105), (1140, 1178)):
+        mesh(
+          "Grey patch",
+          [(x - 36, a, s), (x + 36, a, s), (x + 36, b, s), (x - 36, b, s)],
+          [(0, 1, 2, 3)],
+          "Targets",
+          surface.name,
+          smooth=False,
+        )
+
+
 def light(name):
   scene = bpy.context.scene
+  if name == "through" and "Targets" not in bpy.data.collections:
+    transmission_chart()
+  if "Targets" in bpy.data.collections:
+    bpy.data.collections["Targets"].hide_render = name != "through"
   scene.cycles.max_bounces = 12
   scene.cycles.transmission_bounces = 10
   scene.cycles.glossy_bounces = 7
   optics.switch_on(
     {
-      "Head": 48 if name == "lit" else 0,
-      "Stop": 14.6 if name == "tailon" else 0,
+      "Head": 48 if name in ("lit", "y05") else 0,
+      "Stop": 14.6 if name in ("tailon", "y08") else 0,
       "Reverse": 27 if name == "backing" else 0,
-      "Indicator": 34 if name in ("smoke", "backing") else 0,
+      "Indicator": 34 if name in ("smoke", "backing", "y05") else 0,
     }
   )
 
 
 def main(argv):
   parser = argparse.ArgumentParser()
+  source = parser.add_mutually_exclusive_group()
+  source.add_argument("--save", action="store_true")
+  source.add_argument("--stored", action="store_true", help="inspect the saved exterior")
+  parser.add_argument(
+    "--broad", action="store_true", help="diffuse neutral lighting for the N210 comparison"
+  )
   parser.add_argument("--out", type=Path, default=ROOT / "artifacts/av/78c")
   parser.add_argument("views", nargs="*", metavar="VIEW")
   args = parser.parse_args(argv)
@@ -118,9 +158,14 @@ def main(argv):
   for view in args.views:
     if view not in studio.VIEWS:
       parser.error(f"Unknown view {view}. Choose from {list(studio.VIEWS)}")
-  build()
+  if args.stored:
+    bpy.ops.wm.open_mainfile(filepath=str(EXTERIOR), load_ui=False)
+  else:
+    build()
+  if args.save:
+    bpy.ops.wm.save_as_mainfile(filepath=str(EXTERIOR), compress=True)
   if args.views:
-    studio.render(args.out.resolve(), args.views, light)
+    studio.render(args.out.resolve(), args.views, light, broad=args.broad)
 
 
 if __name__ == "__main__":
