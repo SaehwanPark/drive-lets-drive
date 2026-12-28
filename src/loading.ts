@@ -51,20 +51,22 @@ export function loadFailed(error: unknown) {
   revision++;
   panel.hidden = false;
   panel.dataset.failed = '';
+  document.getElementById('hud-root')!.inert = true;
   panel.querySelector('button')!.focus();
 }
 
 // A submitted WebGPU frame can still be in flight. Its completion must
 // never dismiss the loading screen of a newer session.
-export function firstFrameDrawn(submitted?: Promise<void>) {
-  if (!submitted) return hideLoading();
+export function firstFrameDrawn(submitted?: Promise<void>, focus?: HTMLElement | null) {
   const current = revision;
-  void submitted.then(
-    () => {
-      if (current === revision) hideLoading();
-    },
-    (error) => {
-      if (current === revision) loadFailed(error);
-    },
-  );
+  const ready = () => {
+    if (current !== revision) return;
+    hideLoading();
+    // A title mounted under an inert HUD could not focus its chosen entry.
+    focus?.focus({ preventScroll: true });
+  };
+  if (!submitted) return ready();
+  void submitted.then(ready, (error) => {
+    if (current === revision) loadFailed(error);
+  });
 }

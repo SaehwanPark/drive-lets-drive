@@ -616,30 +616,25 @@ async function bootstrap(): Promise<void> {
     renderer = null;
     let destination;
     try {
-      destination =
-        page === 'mountain'
-          ? await import('./mountain-session')
-              .then((m) => m.visitMountain(canvasRoot, hudRoot, settings.current, pick))
-              .catch(() =>
-                window.alert(
-                  settings.current.language === 'ko'
-                    ? '산길을 불러오지 못했습니다.'
-                    : 'Could not load Mountain Pass.',
-                ),
-              )
-          : page === 'circuit'
-            ? await import('./circuit-session')
-                .then((m) => m.visitCircuit(canvasRoot, hudRoot, settings.current, pick))
-                .catch(() =>
-                  window.alert(
-                    settings.current.language === 'ko'
-                      ? '서킷을 불러오지 못했습니다.'
-                      : 'Could not load circuit menu.',
-                  ),
-                )
-            : await school(page, !title, skip);
+      if (page === 'mountain' || page === 'circuit') {
+        const visit =
+          page === 'mountain'
+            ? (await import('./mountain-session')).visitMountain
+            : (await import('./circuit-session')).visitCircuit;
+        await visit(canvasRoot, hudRoot, settings.current, pick);
+      } else destination = await school(page, !title, skip);
     } catch (error) {
-      return loadFailed(error);
+      if (page !== 'mountain' && page !== 'circuit') return loadFailed(error);
+      const en = settings.current.language === 'en';
+      window.alert(
+        page === 'mountain'
+          ? en
+            ? 'Could not load Mountain Pass.'
+            : '산길을 불러오지 못했습니다.'
+          : en
+            ? 'Could not load circuit menu.'
+            : '서킷을 불러오지 못했습니다.',
+      );
     }
     if (before !== savedProgression) {
       citySim.setProgression(savedProgression);
@@ -1084,7 +1079,11 @@ async function bootstrap(): Promise<void> {
     if (firstFrame && renderer) {
       const initial = renderer;
       const submitted = initial.afterSubmission();
-      firstFrameDrawn(submitted);
+      const entry =
+        title && !panel
+          ? hudRoot?.querySelector<HTMLElement>('.title-' + hudSnapshot.titleEntry)
+          : null;
+      firstFrameDrawn(submitted, entry);
       if (still)
         void submitted?.then(
           () => {
