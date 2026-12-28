@@ -84,7 +84,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   }
   function camera(command: ViewCommand) {
     if (paused || hooks.blocked() || renderer.spectator) return;
-    audio.skipLaunch();
+    if (command !== 'meter') audio.skipLaunch();
     changeView(renderer, settings.language, command);
     if (command === 'cycle') hooks.onViewChange?.();
   }

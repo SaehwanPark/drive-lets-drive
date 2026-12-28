@@ -113,7 +113,7 @@ try {
                   samples++;
                   clear = Math.min(
                     clear,
-                    ((1 - q.y) * innerHeight * r['roadFraction']) / 2 - box.bottom,
+                    ((1 - q.y) * innerHeight) / 2 - box.bottom,
                   );
                 }
                 return {

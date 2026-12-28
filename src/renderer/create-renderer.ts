@@ -8,7 +8,7 @@ export interface ActiveRenderer {
   readonly backendName: string;
   readonly gpu?: WebGPURenderer;
   render(scene: THREE.Scene, camera: THREE.PerspectiveCamera): void;
-  setSize(width: number, height: number, viewHeight?: number): void;
+  setSize(width: number, height: number): void;
   setPixelRatio(ratio: number): void;
   detectTextures(loader: KTX2Loader): void;
   filterEnvironment(source: THREE.Texture): THREE.RenderTarget;
@@ -37,30 +37,6 @@ function offscreen<R>(renderer: {
     } finally {
       renderer.setRenderTarget(previous);
     }
-  };
-}
-
-// Pixel ratio changes reset the viewport in both renderers. Preserve the
-// full backing buffer for captures and DRS while reserving the lower strip.
-function viewport(renderer: WebGPURenderer | THREE.WebGLRenderer, topOrigin: boolean) {
-  let width = 0,
-    height = 0,
-    road = 0;
-  function apply() {
-    if (road && road < height) renderer.setViewport(0, topOrigin ? 0 : height - road, width, road);
-  }
-  return {
-    setSize(w: number, h: number, viewHeight = h) {
-      width = w;
-      height = h;
-      road = viewHeight;
-      renderer.setSize(w, h, true);
-      apply();
-    },
-    setPixelRatio(ratio: number) {
-      renderer.setPixelRatio(ratio);
-      apply();
-    },
   };
 }
 
@@ -124,7 +100,8 @@ export async function createActiveRenderer(container: HTMLElement): Promise<Acti
         gpuRenderer.render(scene, camera);
       },
       renderTo: offscreen(gpuRenderer),
-      ...viewport(gpuRenderer, true),
+      setSize: (w, h) => gpuRenderer.setSize(w, h, true),
+      setPixelRatio: (ratio) => gpuRenderer.setPixelRatio(ratio),
       getDrawCalls() {
         return gpuRenderer.info.render.drawCalls;
       },
@@ -175,7 +152,8 @@ export async function createActiveRenderer(container: HTMLElement): Promise<Acti
         glRenderer.render(scene, camera);
       },
       renderTo: offscreen(glRenderer),
-      ...viewport(glRenderer, false),
+      setSize: (w, h) => glRenderer.setSize(w, h, true),
+      setPixelRatio: (ratio) => glRenderer.setPixelRatio(ratio),
       getDrawCalls() {
         return glRenderer.info.render.calls;
       },

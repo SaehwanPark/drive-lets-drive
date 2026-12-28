@@ -1,7 +1,7 @@
 :root {
   --meter-height: round(nearest, clamp(66px, 12.6vh, 144px), 1px);
 }
-/* Keep the full horizontal road view and frame even the hood above the digits. */
+/* Instrument visibility never changes the projection of the road. */
 .drive-meter {
   position: fixed;
   bottom: 0;
@@ -20,15 +20,6 @@
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
-}
-#canvas-root.with-instruments::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  pointer-events: none;
-  height: var(--meter-height);
-  border-top: 1px solid #91abce44;
-  background: linear-gradient(110deg, #0b1627 18%, #182b40 50%, #0b1627 82%);
 }
 .drive-meter .meter-digits {
   font:

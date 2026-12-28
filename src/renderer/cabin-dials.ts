@@ -240,7 +240,7 @@ export class CabinDials {
   }
   // Test the actual digit area, including an offset centre tachometer.
   // Camera and dashboard share the driver's eye coordinate system.
-  legible(camera: T.PerspectiveCamera, look: T.Quaternion, roadFraction: number) {
+  legible(camera: T.PerspectiveCamera, look: T.Quaternion) {
     const shift = centerTach(this.layout) ? rpmX - width / 2 : 0;
     this.inverse.copy(look).invert();
     for (let i = 0; i < 4; i++) {
@@ -258,7 +258,7 @@ export class CabinDials {
         .applyQuaternion(this.inverse);
       if (q.z >= -camera.near) return false;
       q.applyMatrix4(camera.projectionMatrix);
-      if (Math.abs(q.x) > 0.85 * roadFraction || q.y < -0.955 || q.y > 0.94) return false;
+      if (Math.abs(q.x) > 0.85 || q.y < -0.955 || q.y > 0.94) return false;
     }
     return true;
   }
