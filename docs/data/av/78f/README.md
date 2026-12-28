@@ -37,3 +37,20 @@
 | 선택 화면 `public/av/cars/skycrest.webp` | `f396c64311a164a0a21d5949cfe234e4126459c5d9d269c570eabd09b948bec0` |
 
 최종 메시의 같은 정점은 823.671 mm다. `tools/av/skycrest`의 `make.py`→`exterior.py`→`assembly.py`를 순서대로 Blender에서 `--save`로 실행하고 `delivery.py`와 `brochure.py`로 내보냈다. 패킹은 R32 한 대다. [78D 원본](https://github.com/SaehwanPark/drive-lets-drive/tree/41e6683d/assets/source/skycrest)과 [종전 탑재본](https://github.com/SaehwanPark/drive-lets-drive/blob/41e6683d/public/av/cars/r32.glb)을 복구할 수 있다. 종전 정규화 중간 파일은 `artifacts/av/78f/legacy/assembled-78d.glb`에 둔다.
+
+## 이동하면서 돌아본 운전석
+
+78D 정차 시 안 보이던 두 가지를 고쳤다. `9a50e1ac`의 `daycockpitBend`에서 중앙 거울이 왼쪽 안내선의 두 번째와 세 번째 표식을 가렸다. Y34의 앞유리 개구부와 Y48의 천장 장착 위치, FH-D·FH-P에서 거울 아래로 보이는 노면을 대조했다. 중앙 거울이 운전자 눈 아래 18 mm에 걸려 있었다. 78D [지지대와 하우징](../../../../tools/av/skycrest/mirrors.py)에 돌아갔다.
+
+- 전후 위치 2,028 mm를 유지하고 높이를 지상 1,160에서 1,217 mm로 올렸다. 실차의 절대 부품 높이는 자료가 없어 추정했다. 눈에서 뒤 유리로 향하는 반사각을 다시 정했다. 조립 원본의 앞유리 양면 삼각형과 부품 정점 간 최단거리는 하우징 6.27 mm, 반사판 14.19 mm, 지지대 2.61 mm였다. [천장과 연결된 중앙 반사판의 하단](../../../../tests/skycrest.test.ts)은 실제 GLB에서도 눈보다 높다. 외판과 바퀴는 그대로 쓴다.
+- `eyeIn`·`eyeBendA`·`eyeBend`·`eyeBendB`·`eyeOut`과 `mirrorIn`·`mirrorBend`·`mirrorOut`에서 진입로가 거울에서 빠지고 가드레일이 들어온 다음 반대쪽 노면이 다시 들어온다. 헤어핀 안쪽으로 이어지는 백선과 방향 표식은 거울 아래로 보인다. 하지만 핸들이 왼쪽으로 149°에서 123°까지 풀리면서 회전수에 이어 속도 창을 부분적으로 가렸다.
+
+| 거울 수정 후 원본 | SHA-256 |
+| --- | --- |
+| 조립 원본 | `8c2e5c5328e745d5591390787ddd65dfc89b067621df661cf6308ef2d36ea6fe` |
+| 최종 탑재 `public/av/cars/r32.glb` | `d8ef096b4806120713888ee407ccb585e144467dbf4cd9401df76c4599b2bc14` |
+| 최종 선택 화면 `public/av/cars/skycrest.webp` | `7a014775bd8e7d70a2d4453949324a03d9f02e9b836c03e2ad2eb301ea0f65fb` |
+
+조향비를 그대로 두고 가려지는 숫자만 옮겼다. 이 구간의 새 R32 운전석에서 표시할 계기가 있고 핸들의 절대 회전이 0.45 rad를 넘으면 기존 하단 계기의 값을 조향축 아래로 옮긴다. 0.29 rad까지 풀면 물리 계기로 돌려보낸다. 주행 중 한 스포크마다 바뀌거나 카메라가 확대되지 않는다. 실물 계기의 바늘은 계속 움직인다. 긴급하게 고개를 돌려 다이얼이 화면을 벗어났을 때 쓰는 원래 하단 표시 경로를 유지했다.
+
+처음에는 접근성 글자의 숨김 규칙이 남아 `spokeA`부터 `spokeNight`까지 빈 창이 나타났다. 이 상태는 기각했다. 읽기용 글자를 숨기는 조건과 숫자 메시를 그리는 조건을 분리해 0개 인덱스를 그리던 경고도 고쳤다. [최종 정점](digits.png) 앞뒤 `digitsA`·`digitsB`에서 1단 29→29→30 km/h, 3,150→3,193→3,299 rpm을 읽었다. 같은 심야의 `digitsNight`도 1단 29 km/h 3,193 rpm이다. `release`에서 64 km/h와 6,962 rpm은 계기 안으로 돌아갔다. 스포크 뒤 숫자를 이중으로 남기지 않는다. 이 전환은 게임의 시인성 보완이다.

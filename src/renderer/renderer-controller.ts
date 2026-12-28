@@ -725,8 +725,18 @@ export class RendererController {
         this.glow,
         this.roadFraction,
       ) ?? false;
-    cabin?.dials.numbers(!this.instruments || readable);
-    this.instrumentArea(readable, !!report);
+    // The coupled three-spoke wheel can cover the numerical windows as
+    // it turns. Move just those readings below the cluster through the
+    // corner. Never resize the view or swap them on each passing spoke.
+    const obscured = !!(
+      this.instruments &&
+      readable &&
+      cabin &&
+      bend > 0 &&
+      Math.abs(snapshot.steeringAngleRad * cabin.layout.ratio) > (this.spokes ? 0.29 : 0.45)
+    );
+    cabin?.dials.numbers(!this.instruments || (readable && !obscured));
+    this.instrumentArea(readable, !!report, obscured);
     if (report)
       this.finish.show(
         this.cameraRig.camera,
@@ -815,6 +825,7 @@ export class RendererController {
   }
   private instruments = false;
   private cabinReadout = false;
+  private spokes = false;
   private reportShown = false;
   private inset = false;
   setFarChase(far: boolean) {
@@ -826,7 +837,11 @@ export class RendererController {
     this.instruments = enabled;
     this.instrumentArea(this.cabinReadout, this.reportShown);
   }
-  private instrumentArea(cabin: boolean, report: boolean) {
+  private instrumentArea(cabin: boolean, report: boolean, spokes = false) {
+    if (spokes !== this.spokes) {
+      this.spokes = spokes;
+      this.container.classList.toggle('wheel-readout', spokes);
+    }
     if (cabin !== this.cabinReadout) {
       this.cabinReadout = cabin;
       this.container.classList.toggle('cabin-readout', cabin);
@@ -840,7 +855,12 @@ export class RendererController {
   }
 
   dispose(): void {
-    this.container.classList.remove('with-instruments', 'cabin-readout', 'calm-camera');
+    this.container.classList.remove(
+      'with-instruments',
+      'cabin-readout',
+      'calm-camera',
+      'wheel-readout',
+    );
     window.removeEventListener('resize', this.handleResize);
     this.headlights?.map?.dispose();
     this.headlights?.dispose();

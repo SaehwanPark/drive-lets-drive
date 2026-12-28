@@ -172,8 +172,10 @@ def assemble():
 def rear_view():
   # Y34 and Y48. At the locked eye the normal bisects the path from the
   # driver to the mirror and the line to the middle of the backlight.
-  a = radians(18.58)
-  casing = Frame((0, 1160, 2028), (cos(a), 0, -sin(a)), UP, (sin(a), 0, cos(a))).tilted(0.013)
+  # The top quarter of the screen clears the next left-hand turn below
+  # the dipped tab. Sight from (343, 1178, 2471.5) towards (0, 1084, 3560).
+  a = radians(18.87)
+  casing = Frame((0, 1217, 2028), (cos(a), 0, -sin(a)), UP, (sin(a), 0, cos(a))).tilted(0.0824)
 
   def bevel(w, h, r, d):
     return [casing(x, y, d) for x, y in rectangle(w, h, r, 10)]
@@ -214,17 +216,17 @@ def rear_view():
   points = [
     (0, 1284, 2142),
     (0, 1277, 2142),
-    (0, 1257, 2128),
-    (0, 1238, 2097),
-    (0, 1223, 2055),
-    (0, 1211, 2018),
-    (0, 1198, 1997),
-    (0, 1184, 1992),
-    (0, 1168, 1996),
-    (0, 1162, 2005),
+    (0, 1265, 2129),
+    (0, 1261, 2110),
+    (0, 1259, 2072),
+    (0, 1254, 2034),
+    (0, 1249, 2004),
+    (0, 1239, 1990),
+    (0, 1226, 1994),
+    (0, 1219, 2005),
   ]
   welting("Header link", points, 10.6, (1, 0, 0), HEADER, "Graphite", sides=16)
-  for point in ((0, 1276, 2142), (0, 1167, 1995)):
+  for point in ((0, 1276, 2142), (0, 1224, 1995)):
     joint = Frame(point, (1, 0, 0), (0, 0, -1), UP)
     joint.turn(
       "Ball joint",
