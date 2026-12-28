@@ -431,7 +431,14 @@ export class RendererController {
       this.launch.begin(this.built.vehicle.footprint.y * 0.5);
   }
 
+  // The drivetrain continues between camera submissions on this bend.
+  // Sample the hand alone, without advancing the view or touching the car.
+  observeDriver(snapshot: Readonly<VehicleSnapshot>, s: number): void {
+    if (this.reflection) this.media.current?.observeShift?.(snapshot, this.reflection.exposure(s));
+  }
+
   resetVisuals(snapshot: Readonly<VehicleSnapshot>): void {
+    this.media.current?.observeShift?.();
     this.finish.restore(this.cameraRig.camera);
     this.verdict = undefined;
     this.launch.restore(this.cameraRig.camera);

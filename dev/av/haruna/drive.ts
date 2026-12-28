@@ -63,8 +63,7 @@ export async function drive(stage: 'midday' | 'late_night', tape?: Float64Array)
     position.copy(v.position);
     const q = orientation.copy(v.rotation);
     const i = renderer['road']!.update(position).index;
-    // A shift starts on the gear edge, including between two stills.
-    // Advance the same articulated hands at every camera sample.
+    // Draw the articulated pose at each camera sample, even between stills.
     if (renderer.view.mode === 'cockpit') {
       const night = stage === 'late_night';
       renderer['reflection']?.update(renderer['road'], Number(night));
@@ -93,8 +92,10 @@ export async function drive(stage: 'midday' | 'late_night', tape?: Float64Array)
     await renderer.view.select(view);
     const { state, clock } = trip;
     while (state.tick < tick) {
-      trip.step();
-      trip.step();
+      for (let i = 0; i < 2; i++) {
+        trip.step();
+        renderer.observeDriver(state, clock.loc.s);
+      }
       guide.update(clock.loc, state.speedMs);
       if (!continuous && state.tick < tick) {
         follow();

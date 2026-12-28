@@ -185,6 +185,7 @@ export function parts(
   }
   return {
     id: expected,
+    observeShift: drive?.observeShift,
     get door() {
       return door;
     },
