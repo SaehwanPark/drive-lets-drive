@@ -1,12 +1,16 @@
 import preact from '@preact/preset-vite';
 import { defineConfig } from 'vite';
 import project from './package.json' with { type: 'json' };
+import { buildSource } from './scripts/build-source.ts';
 import { shipping } from './scripts/shipping.ts';
 
 export default defineConfig({
   base: './',
   plugins: [preact(), shipping()],
-  define: { __DRIVE_VERSION__: JSON.stringify(project.version) },
+  define: {
+    __DRIVE_VERSION__: JSON.stringify(project.version),
+    __DRIVE_SOURCE__: JSON.stringify(buildSource(import.meta.dirname)),
+  },
   // Archived builds under artifacts/ are inputs to compatibility tests, not dev pages.
   optimizeDeps: { entries: ['index.html', 'dev/**/*.html'] },
   build: {
