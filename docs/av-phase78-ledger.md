@@ -120,3 +120,7 @@
 - 1960번부터 기본 믹스와 라디오 제외 신호를 동시에 녹음했다. [제동 중 단 내림](data/av/78l/brake.wav)과 [1→2단 및 두 차례의 가속 해제](data/av/78l/exit.wav)를 들었다. 기본 믹스에서는 가벼운 바퀴 접촉 일부가 가려진다. 실차의 정차음과 실제 주행 부하를 동일시하지 않았다. [원본과 버전](data/av/78l/driven-files.csv), [청취 구간](data/av/78l/driven-cuts.csv)은 별도로 남겼다. 라디오가 든 녹음은 로컬에만 있다.
 
 **대표 범위 자체 인수.** 표준 Chrome 기본 WebGPU 1440×900 DPR1 quality, 48 kHz 스테레오에서 한 차와 한 굽이만 확인했다. 메뉴·복구 기능은 [78H 기존 기록](data/av/78h/state.csv)을 함께 사용했다. 전 코스 완주, 실제 사람의 조작·선호·전문가 평가와 시장 선택, FH6 직접 주행·청취 및 동급 여부는 미확인이다. 보존 후보 ZIP과 기존 게임 자산을 유지했다. 확대·배포로 이어지지 않는다.
+
+## 1.124.0 독립 재판정
+
+[1.124.0 독립 감사](av-independent-audit-1240.md)에서 대표 기준 미달로 판정했다. [#384 한낮 수관과 노견](https://github.com/SaehwanPark/drive-lets-drive/issues/384) → [#385 심야 정점 안쪽 경계](https://github.com/SaehwanPark/drive-lets-drive/issues/385) 순으로 재검토한다. 78L의 진행 지연 수정은 유지한다. 추격 카메라와 믹서 전환은 약 0.133초 차이가 있다. 실차 부하별 음색과 FH6 동급 여부는 미확인이다.
