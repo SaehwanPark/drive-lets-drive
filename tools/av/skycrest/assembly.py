@@ -9,17 +9,26 @@ import bpy
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import bench
+import binnacle
 import bolsters
 import exterior
 import handwheel
+import instruments
 import mirrors
 import recliners
 import squabs
 import studio
+import switchgear
 import textiles
 from stations import ROOT
 
 STUDIES = {
+  "column": (((351, 801, 1968), 206, 13, 0.852, 1.086, 0), ("86 ", "87 ", "88 ", "89 ", "90 ")),
+  "wash": (((131, 862, 1934), 157, 9, 0.308, 0.558, 0), ("87 ", "88 ", "89 ", "90 ")),
+  "cowl": (((343, 831, 1894), 193, 16, 0.799, 1.029, 0), ("87 ", "88 ", "89 ")),
+  "y33": (((343, 866, 1919.5), 180, 29.55, 0.553, 0.63448, 0), ("86 ", "87 ", "88 ", "89 ")),
+  "cards": (((343, 866, 1919.5), 180, 11, 0.494, 0.857, 0), ("87 ",)),
+  "eye_cluster": (((343, 865, 1919.5), 180, 29.55, 0.665, 0.63448, 0), ("86 ", "87 ")),
   "rim": (((343, 834, 2066.5), 180, 6, 0.721, 0.95, 0), ("86 ",)),
   "hub": (((343, 836, 2066.5), 207, 19, 0.331, 0.619, 0), ("86 ",)),
   "y38": (((27, 606, 3078), -28, 18, 1.812, 1.921, 0), ("83 ", "84 ")),
@@ -50,6 +59,9 @@ def build():
   recliners.assemble()
   bench.assemble()
   handwheel.assemble()
+  instruments.assemble()
+  binnacle.assemble()
+  switchgear.assemble()
 
 
 def main(argv):
