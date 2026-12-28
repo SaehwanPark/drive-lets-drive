@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bench
 import bolsters
 import exterior
+import handwheel
 import mirrors
 import recliners
 import squabs
@@ -19,6 +20,8 @@ import textiles
 from stations import ROOT
 
 STUDIES = {
+  "rim": (((343, 834, 2066.5), 180, 6, 0.721, 0.95, 0), ("86 ",)),
+  "hub": (((343, 836, 2066.5), 207, 19, 0.331, 0.619, 0), ("86 ",)),
   "y38": (((27, 606, 3078), -28, 18, 1.812, 1.921, 0), ("83 ", "84 ")),
   "sight": (((24, 1045, 2623), 42.849, 2.568, 2.356, 14.566, -0.354), ()),
   "adjuster": (((545, 345, 2328), -79, 33, 0.561, 0.799, 3), ("80 ", "81 ", "82 ")),
@@ -46,6 +49,7 @@ def build():
   squabs.assemble()
   recliners.assemble()
   bench.assemble()
+  handwheel.assemble()
 
 
 def main(argv):
