@@ -56,6 +56,8 @@ def press(name, side, outer, lower, upper, collection, holes=(), ring=None):
   # has concentric support courses following the curled return into the bay.
   top = [*TOP[1:], *range(-98, -560, -18)]
   points = [(s, v) for s in np.arange(lower + 7, upper, 18) for v in top]
+  if lower == 425:
+    points.extend((s, v) for s in range(1390, 1550, 7) for v in range(61, 150, 7))
   if upper == 4386:
     points.extend(
       (4386 + 160 * k * t, 150 * k) for k in span(0, 1, 25)[1:-1] for t in span(0, 1, 26)[:-1]

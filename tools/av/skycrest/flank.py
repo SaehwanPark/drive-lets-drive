@@ -69,7 +69,7 @@ window_x = Line(
   (3800, 680),
   (4386, 656, -0.03),
 )
-window_h = Line(
+_window_h = Line(
   (1518, 921.28, -0.17),
   (1616, 891, 0),
   (2420, 923),
@@ -99,29 +99,149 @@ def arch_clearance(s, h):
   return hypot((s - 3564) * 365 / 372, max(0, h - 330)) - 365
 
 
+# The flare is a pressing that extends beyond the opening, not an offset
+# of the wheel arch. Define the break in vehicle coordinates, independently
+# of the diagonal parametric cuts at either end of the A pillar.
+front_break = Line(
+  (590, 850, 0.14),
+  (720, 864.8, 0.083),
+  (865, 873.6, 0.027),
+  (950, 874.7, 0),
+  (1040, 873.1, -0.039),
+  (1180, 861, -0.094),
+  (1300, 849.7, -0.070),
+  (1440, 840.9, -0.053),
+  (1553, 836, -0.029),
+)
+rear_break = Line(
+  (2430, 830, 0),
+  (2610, 828.1, -0.008),
+  (2750, 827.8, 0.005),
+  (2850, 829, 0.021),
+  (3030, 837.2, 0.067),
+  (3200, 853.2, 0.104),
+  (3350, 869.2, 0.086),
+  (3470, 876.5, 0.024),
+  (3564, 877.5, 0),
+  (3690, 876, -0.025),
+  (3820, 868.5, -0.093),
+  (3970, 854.1, -0.067),
+  (4090, 847.8, -0.041),
+  (4280, 831, -0.14),
+  (4380, 808, -0.21),
+)
+lower_roll = Line(
+  (305, 45, -0.1),
+  (330, 41, -0.196),
+  (417, 17.6, -0.29),
+  (466, 5.4, -0.18),
+  (482, 3.6, -0.066),
+  (535, 0, 0),
+)
+
+
+def crease(s):
+  return mix(width(s), front_break(s), ramp(590, 830, s) * ramp(1553, 1350, s))
+
+
+def fair_to_edge(d, length):
+  return max(0, 1 - max(0, d) / length) ** 2
+
+
 def outer(s, h):
   relief = belt(s) - h
-  x = width(s) + 6.6 * ramp(0, 127, relief) - 5.2 * ramp(141, 298, relief)
-  x += 1.08 * ramp(0, 13, relief) - 1.10 * ramp(13, 45, relief)
-  # The whole lower door rolls in. It is least recessed behind the arches.
-  apron = ramp(700, 1280, s) * ramp(3760, 3200, s)
-  x -= (20 + 25 * apron) * ramp(480, 311, h)
-  x -= 3.6 * ramp(528, 481, h)
-  x -= 39 * ramp(510, 333, h) * ramp(3930, 4250, s)
   d = arch_clearance(s, h)
-  if s > 2800:
-    # The rear quarter is a broad horizontal shelf, not a second concentric
-    # wheel flare. It grows out of the door shutline before reaching the arch.
-    width_at_sill = envelope(s) - 8.6 * ramp(89, 247, relief)
-    shelf = ramp(2852, 3007, s) * ramp(4382, 4181, s)
-    x = mix(x, width_at_sill, shelf * ramp(3, 83, relief) * ramp(333, 605, h))
-    pull = ramp(68 + 142 * ramp(685, 340, h), 17, d)
+  edge = envelope(s)
+  x = crease(s)
+  rise = 6.6 * ramp(0, 127, relief) - 5.2 * ramp(141, 298, relief)
+  rise += 1.08 * ramp(0, 13, relief) - 1.10 * ramp(13, 45, relief)
+  x += rise * mix(1, ramp(0, 12, edge - x), ramp(650, 830, s) * ramp(1250, 1060, s))
+  apron = ramp(700, 1280, s) * ramp(3760, 3200, s)
+  x -= (20 + 25 * apron) * ramp(480, 311, h) + 3.6 * ramp(528, 481, h)
+  plain = width(s) + rise - lower_roll(h)
+  x = mix(x, plain, ramp(1150, 1330, s) * ramp(3340, 3170, s) * ramp(610, 500, h))
+  x -= 39 * ramp(510, 333, h) * ramp(3930, 4250, s)
+  if s > 2200:
+    # A single roll from the door line to the broad shoulder. The slope is
+    # steepest at the break and decreases toward the arch. Keeping its height
+    # monotonic prevents a reflected strip doubling back into a closed loop.
+    amount = ramp(2380, 2840, s) * ramp(4370, 4170, s)
+    delta = rear_break(s) - width(s)
+    # A deeper pressing also has a taller radiused roll. A fixed-height
+    # section would stretch the short reflection just behind the handle.
+    drop = 26 + 2.35 * max(0, delta)
+    section = 1 - (1 - min(1, max(0, relief) / drop)) ** 2
+    shoulder = width(s) + delta * section
+    shoulder -= 8.2 * ramp(113, 317, relief)
+    x = mix(x, shoulder, amount * ramp(329, 617, h))
+    pull = ramp(68 + 132 * ramp(685, 340, h), 17, d)
+    lower = ramp(642, 379, h) * ramp(3520, 3188, s)
+    pull = mix(pull, fair_to_edge(d, 494), lower)
+    edge -= lower * (24 * ramp(496, 318, h) + 5)
+    # Let the rear blister emerge over a long run on both sides,
+    # from the door to the start of the inward lip. An arch-width
+    # blend made a second diagonal shoulder visible under a diffuse sky.
+    blend = ramp(2700, 3010, s) * ramp(4290, 3970, s) * ramp(815, 729, h)
+    reach = 494 - 246 * ramp(346, 763, h)
+    pull = mix(pull, fair_to_edge(d, reach), blend)
   else:
     fade = 149 + 58 * ramp(570, 341, h)
     pull = ramp(fade, 17, fade - 13 * log1p(exp(min(20, (fade - d) / 13))))
-  x = mix(x, envelope(s), pull)
-  x -= 5.35 * ramp(17, -8, d)
+    lower = ramp(1090, 1330, s) * ramp(635, 378, h)
+    pull = mix(pull, fair_to_edge(d, 315), lower)
+    edge -= lower * (11 * ramp(500, 318, h) + 2.4)
+    # Keep the real opening width, without moving the reflection break
+    # when a wider arch happens to pass just below it.
+    pull *= mix(1, ramp(0, 33, relief), ramp(625, 805, s) * ramp(1460, 1290, s))
+  x = mix(x, edge, pull)
+  if 600 < s < 1460:
+    # Run a single radius down to the lip. A sudden second flare here
+    # would reflect the strip twice above the back of the front wheel.
+    start = crease(s)
+    delta = max(0, edge - start)
+    weight = ramp(600, 734, s) * ramp(1460, 1240, s)
+    run = 31 + 13 * delta
+    radius = 1 - (1 - min(1, max(relief, 0) / run)) ** 2
+    x = mix(x, start + delta * radius, weight * ramp(566, 650, h))
+  x -= mix(5.35, 2.75, lower) * ramp(17, -8, d)
   return x
+
+
+# Between the bonnet corner and the door the outline traverses the curved
+# panel diagonally. Cut the opening out of a continuous surface here. Letting
+# that short diagonal dictate the entire section would leave a ripple.
+HEEL_SLOPE = 0.103
+
+
+def section_factor(z):
+  if z <= 1518:
+    x, h, _ = skin(1, z)
+    x += 3.7
+    h -= 0.72
+  else:
+    x, h = window_x(z), _window_h(z)
+  d = h - belt(z)
+  return (crease(z) - x - HEEL_SLOPE * d) / d**2
+
+
+heel_factor = Line(
+  (1518, section_factor(1518), (section_factor(1518) - section_factor(1517.9)) * 10),
+  (1616, section_factor(1616), (section_factor(1616.1) - section_factor(1616)) * 10),
+)
+
+
+def window_h(s):
+  if 1518 < s < 1616:
+    k = heel_factor(s)
+    rise = ((HEEL_SLOPE**2 + 4 * k * (crease(s) - window_x(s))) ** 0.5 - HEEL_SLOPE) / (2 * k)
+    return belt(s) + rise
+  return _window_h(s)
+
+
+def front_section(z, h):
+  k = heel_factor(z) if 1518 < z < 1616 else section_factor(z)
+  rise = h - belt(z)
+  return crease(z) - rise * (HEEL_SLOPE + k * rise)
 
 
 def upper(s, t):
@@ -153,7 +273,10 @@ def upper(s, t):
     + 3 * (h1 - (28 - 16 * arch + 14 * rad)) * u * t * t
     + h1 * t**3
   )
-  return x, h, mix(s, z1, t)
+  z = mix(s, z1, t)
+  if 700 < z < 2320:
+    x = mix(x, front_section(z, h), ramp(700, 997, z) * ramp(2320, 1890, z))
+  return x, h, z
 
 
 def raw(s, v):

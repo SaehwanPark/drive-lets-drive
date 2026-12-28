@@ -99,7 +99,7 @@ def softbox(name, center, aim, power, size, angle=0):
     lamp.rotation_quaternion @= Matrix.Rotation(radians(angle), 3, "Z").to_quaternion()
 
 
-def setup():
+def setup(broad=False):
   scene = bpy.context.scene
   scene.render.engine = "CYCLES"
   prefs = bpy.context.preferences.addons["cycles"].preferences
@@ -120,8 +120,15 @@ def setup():
   scene.render.image_settings.color_mode = "RGB"
   scene.view_settings.view_transform = "AgX"
   scene.view_settings.look = "AgX - Medium High Contrast"
+  if broad:
+    from scrim import setup as broad_light
+
+    broad_light(softbox)
+    return
   scene.world = bpy.data.worlds.new("Neutral")
   scene.world.color = (0.125, 0.125, 0.125)
+  if not bpy.data.materials.get("Backing"):
+    finish("Backing", (0.016, 0.018, 0.021), 0, 0.68)
   finish("Plaster", (0.52, 0.52, 0.52), 0, 0.70)
   mesh(
     "Paper",
@@ -148,12 +155,14 @@ def setup():
   softbox("Rear rim", (1, -4, 1.32), (0, -1, -0.2), 280, (4.3, 0.58))
 
 
-def render(directory, names):
-  setup()
+def render(directory, names, prepare=None, *, broad=False):
+  setup(broad)
   directory.mkdir(parents=True, exist_ok=True)
   scene = bpy.context.scene
   for name in names:
     isolate(name)
+    if prepare:
+      prepare(name)
     scene.camera = camera(name)
     scene.render.filepath = str(directory / (name + ".png"))
     bpy.ops.render.render(write_still=True)

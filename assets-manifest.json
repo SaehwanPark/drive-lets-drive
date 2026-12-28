@@ -1960,6 +1960,15 @@
       "lazy": false
     },
     {
+      "path": "assets/source/skycrest/exterior.blend",
+      "purpose": "Skycrest GT-32 exterior with independent running gear, optical assemblies, glazing, wipers and finishes",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/skycrest",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
       "path": "assets/source/cars/r32/r32.blend",
       "purpose": "Original Skycrest GT-32 coachwork, driver compartment and independent wheel assemblies",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",

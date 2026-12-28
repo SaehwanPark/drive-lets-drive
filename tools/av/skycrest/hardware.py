@@ -5,7 +5,7 @@ from math import cos, sin, tau
 from flank import body, outer
 from metal import patch
 from quarters import DOOR_A, DOOR_B, aperture, jamb
-from stations import SIDES, ramp, span, suffix
+from stations import SIDES, mix, ramp, span, suffix
 from trimmed import panel
 
 GROUP = "14 Locks and appliques"
@@ -153,53 +153,69 @@ def jamb_shadows(side):
 
 
 def sill(side):
-  profile = [
-    (754, 316),
-    (774, 316),
-    (786, 313),
-    (792, 310),
-    (799, 308),
-    (815, 307),
-    (831, 302),
-    (840, 295),
-    (843, 286),
-    (842, 275),
-    (835, 261),
-    (813, 243),
-    (781, 225),
-    (739, 217),
-    (710, 216),
-    (704, 220),
-    (704, 258),
-    (705, 306),
-    (708, 315),
-  ]
+  # Run one continuous rolled section below the door. The upper return tracks
+  # the metal above it, the outer nose changes much less. Ordering the knuckles
+  # between these two lines prevents the bright crease folding onto itself.
   for name, start, end in [("Front spat", 1330, 1578), ("Sill extension", 1582, 3194)]:
     rows = []
     for s in [
       start,
-      start + 3,
-      *span(start + 8, end - 8, max(16, round((end - start) / 15))),
-      end - 3,
+      start + 2.1,
+      *span(start + 5, end - 5, max(22, round((end - start) / 13))),
+      end - 2.1,
       end,
     ]:
-      front = ramp(1440, 1330, s)
-      rear = ramp(3098, 3194, s)
-      seam = ramp(1430, 1580, s) * ramp(1730, 1580, s)
+      front = max(0, 1 - (s - 1330) / 275) ** 2
+      rear = max(0, 1 - (3194 - s) / 336) ** 2
+      seam = ramp(1495, 1580, s) * ramp(1665, 1580, s)
+      cap = outer(s, 318) - 1.4
+      peak = 843.1 + 10.8 * front + 8.4 * rear - 1.4 * seam
+
+      def edge(t, a=cap, b=peak):
+        return mix(a, b, t)
+
+      profile = [
+        (722, 315),
+        (cap - 13, 315.2),
+        (cap - 4, 315.1),
+        (cap - 1, 314.7),
+        (cap, 313.9),
+        (edge(0.027), 312),
+        (edge(0.088), 310.6),
+        (edge(0.22), 309.4),
+        (edge(0.53), 307.1),
+        (edge(0.74), 304.9),
+        (edge(0.88), 301.2),
+        (edge(0.966), 295.1),
+        (peak, 287.4),
+        (peak - 0.66, 279.5),
+        (peak - 5.4, 266.7),
+        (peak - 15, 256),
+        (807 + 9 * front, 240),
+        (779, 225),
+        (741, 217),
+        (712, 216.5),
+        (705, 220),
+        (704, 251),
+        (704, 290),
+        (705, 306),
+        (708, 313),
+      ]
       row = []
       for x, h in profile:
-        cap = ramp(306, 315, h) * ramp(717, 774, x)
-        flare = (front + rear) * (861 - x) * (0.44 * ramp(710, 821, x) + 0.43 * ramp(259, 313, h))
-        xb = x + flare - 2.2 * seam
-        xb += (outer(s, 318) - xb) * cap * 0.88
         drop = ramp(314, 217, h)
-        tip = front - rear
         row.append(
-          (side * xb, h + drop * (front + rear) * 8, s + seam * drop * 17 - tip * drop * 4)
+          (
+            side * x,
+            h + drop * (front + rear) * 7,
+            s + seam * drop * 17 - (front - rear) * drop * 4,
+          )
         )
       rows.append(row)
     patch(name + suffix(side), rows, (side, 0, 0), "15 Sills", wrap=True, closed=True)
-  reveal = [[(side * (outer(s, 318) - 12), h, s) for h in (292, 331)] for s in span(1330, 3192, 72)]
+  reveal = [
+    [(side * (outer(s, 318) - 12), h, s) for h in (292, 331)] for s in span(1330, 3192, 103)
+  ]
   patch("Door threshold seal" + suffix(side), reveal, (side, 0, 0), "15 Sills", "Backing")
 
 
