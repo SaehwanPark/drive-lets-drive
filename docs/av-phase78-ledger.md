@@ -1,6 +1,8 @@
 # Phase 78 · 대표 기준점 현재 결과 장부
 
-**현행 판정 · 내부 비교 기준점 추천, 확대 보류.** [1.127.0 독립 감사](av-independent-audit-1270.md)에서 GT-32 한 대와 하루나 1889–2069번을 검토했다. FH6 동급과 사람의 선호는 미확인이다.
+**현행 판정 · 사용자 교정 요청, 확대 보류.** 2026-12-28 직접 플레이에서 차량 대비 배경의 격차, 조작 안내 누락, 추적 구도와 하단 계기 영역이 지적됐다. [78P–R](av-reference-rebuild.md#play-feedback)은 아직 인수하지 않았다.
+
+**기존 내부 추천.** [1.127.0 독립 감사](av-independent-audit-1270.md)에서 GT-32 한 대와 하루나 1889–2069번을 검토했다. FH6 동급과 사람의 선호는 미확인이다.
 
 [절대 기준과 DAG](av-reference-rebuild.md) · [독립 감사](av-independent-audit-1167.md) · [총괄 #356](https://github.com/SaehwanPark/drive-lets-drive/issues/356)
 
