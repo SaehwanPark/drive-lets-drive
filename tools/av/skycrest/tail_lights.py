@@ -131,7 +131,9 @@ def auxiliary(side, reverse):
   cx, cy = (214, 501) if reverse else (SIGNAL, HUB)
 
   def point(x, y, d):
-    s = 4467 - 0.29 * y if reverse else lens_depth(cx + x, cy + y)
+    # Y14 and MM08: the lower bevel dives into the pocket, the
+    # glazed part above it comes out nearly flush with the registration.
+    s = 4516.5 + 0.196 * y - 0.0051 * max(0, -y) ** 2 if reverse else lens_depth(cx + x, cy + y)
     return side * (cx + x), cy + y, s - d
 
   # Moulded matrix at the rear indicators, fine vertical flutes in
@@ -157,7 +159,8 @@ def auxiliary(side, reverse):
 
   edge = aperture(0, 0, w * 2, h * 2, 4)
   borders = [
-    (1.12, 19),
+    (1.12, 48 if reverse else 19),
+    (1.115, 19),
     (1.086, 3),
     (1.062, 0.1),
     (1.028, 0.1),
@@ -167,6 +170,12 @@ def auxiliary(side, reverse):
   ]
   rows = [[point(x * f, y * f, d) for x, y in edge] for f, d in borders]
   patch(label + " gasket", rows, AFT, group, "Baffle", wrap=True)
+  if reverse:
+    rows = [
+      [point(x, y, d) for x in span(-27, 27, 21)]
+      for y, d in ((-46, 6), (-40, 6), (-30, 7), (-29, 8), (-29, 19))
+    ]
+    patch(label + " sill", rows, AFT, group, "Baffle")
   rows = []
   for f in span(0.19, 0.984, 14):
     rows.append([point(f * x, f * y, 38 - 28 * f * f + 0.27 * cos(14 * f)) for x, y in edge])

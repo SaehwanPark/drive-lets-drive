@@ -55,6 +55,7 @@ def switch_on(lights):
 def finishes():
   finish("Red shield", (0.068, 0.001, 0.003), 0.015, 0.168)
   finish("Dark reflector", (0.063, 0.055, 0.053), 0.51, 0.288)
+  finish("Beam silver", (0.568, 0.598, 0.607), 0.975, 0.128)
   finish("Aluminised", (0.829, 0.852, 0.863), 0.983, 0.111, 0.08)
   finish("Lamp surround", (0.583, 0.597, 0.61), 0.942, 0.206, 0.092)
   finish("Lamp holder", (0.166, 0.164, 0.155), 0.821, 0.329)

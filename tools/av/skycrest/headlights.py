@@ -168,10 +168,10 @@ def main_beam(side):
     for x, h in path:
       u, v = mix(409, x, f), mix(654, h, f)
       d = 15 + 54 * (1 - f * f) - 0.21 * (u - 409) * (1 - f) - 0.26 * (v - 654) * (1 - f)
-      d += 0.47 * cos(i * tau / 6) * f + 0.11 * cos((v - 654) * tau / 10)
+      d += 0.42 * cos(i * tau / 6) * f + 0.46 * cos((v - 654) * tau / 12)
       ring.append((side * u, v, station(u, v) + d))
     rings.append(ring)
-  patch("Main reflector" + suffix(side), rings, FORE, REFLECTORS, "Aluminised", wrap=True)
+  patch("Main reflector" + suffix(side), rings, FORE, REFLECTORS, "Beam silver", wrap=True)
   rings = []
   for f, d in [(0.968, 19), (0.975, 13), (0.994, 9.2), (1, 9), (1.022, 10.1), (1.047, 16)]:
     ring = []
@@ -183,6 +183,11 @@ def main_beam(side):
   fix = round_part(side, 409, 654, 141)
   fix("High beam holder", [(0, 42), (9, 41), (12, 40), (14, 42), (16, 51)], "Lamp holder")
   fix("Main capsule", [(0, 14), (2.7, 15), (3.6, 19), (4.2, 36), (5, 41), (0, 44)], "Pressed glass")
+  fix(
+    "Halogen shield",
+    [(0.1, 12.4), (6.1, 12.8), (9, 14.6), (10.4, 18), (10, 20), (8, 21)],
+    "Lamp holder",
+  )
   fix("Main filament", [(0, 20), (1, 20), (1.2, 29), (0, 31)], "Zinc")
 
 

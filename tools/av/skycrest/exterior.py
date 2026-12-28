@@ -14,6 +14,7 @@ import finishes
 import glazing
 import headlights
 import optics
+import paint
 import studio
 import tail_lights
 import wipers
@@ -27,6 +28,13 @@ LENSES = ("60 ", "61 ", "62 ", "63 ")
 TAIL = ((551, 756, 4450), 180, 1.6, 0.57, 2.58, 0)
 REAR = ("64 ", "65 ")
 STUDIES = {
+  "recess": (((0, 496, 4521), 211, 1.6, 1.081, 4.88, 0), ()),
+  "corner": (((-538, 620, 171), 40.8, 4.1, 0.934, 3.49, 0), ()),
+  "lacquer": (
+    ((-702, 736, 1803), 56, 7, 1.987, 4.15, 0),
+    ("10 ", "11 ", "12 ", "13 ", "14 ", "15 ", "16 "),
+  ),
+  "lower": (((-448, 385, 228), 22, 8, 1.107, 2.86, 0), ("20 ", "21 ", "22 ")),
   "parked": (
     ((-81, 951, 1490), 24, 18, 1.643, 3.76, 0),
     ("10 ", "30 ", "31 ", "32 ", "34 ", "67 ", "71 "),
@@ -42,8 +50,8 @@ STUDIES = {
   "tailoff": (TAIL, REAR),
   "tailon": (TAIL, REAR),
   "smoke": (((551, 756, 4450), 205, 4, 0.578, 1.74, 0), REAR),
-  "back": (((214, 501, 4467), 182, -3, 0.275, 1.57, 0), ("66 ",)),
-  "backing": (((308, 496, 4467), 196, -2, 0.785, 2.7, 0), ()),
+  "back": (((214, 501, 4516), 182, -3, 0.275, 1.57, 0), ("66 ",)),
+  "backing": (((308, 496, 4516), 196, -2, 0.785, 2.7, 0), ()),
   "projectors": (BEAM, ("62 ", "63 ")),
   "dipped": (BEAM, LENSES),
   "lit": (BEAM, LENSES),
@@ -76,6 +84,7 @@ def build():
   tail_lights.assemble()
   glazing.assemble()
   wipers.assemble()
+  paint.apply()
 
 
 def light(name):

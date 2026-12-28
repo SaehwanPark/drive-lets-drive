@@ -72,6 +72,8 @@ def glass(side):
       plane = hypot(x - 545.5, h - 657)
       prism = flute(f) * ramp(36, 44, plane)
       prism *= ramp(2.2, 7, edge) * (0.61 if x < 484 else 0.427)
+      if x < 481:
+        prism += 0.27 * flute(h / 14.3) * ramp(605, 622, h) * ramp(698, 682, h)
       prism += 0.45 * flute(v * 12) * ramp(0.21, 0.087, v) * ramp(1, 6, edge) * (x < 488)
       profile = z + 1.28 - 2 * sin(pi * (x - 298.4) / 379.6) * sin(pi * v)
       row.append((side * x, h, profile + 1.22 * ramp(2.1, 0, edge)))
