@@ -1,3 +1,4 @@
+import { firstFrameDrawn, loadFailed, showLoading } from './loading';
 import { audition } from './audio/ignition';
 import { changeView, restoreView, lookBack } from './drive-camera';
 import { dismissView } from './hud/view-notice';
@@ -110,6 +111,7 @@ async function bootstrap(): Promise<void> {
   };
   let switching = false;
   const attachScene = async (sceneId: SceneId): Promise<RendererController> => {
+    showLoading('scene');
     renderer?.dispose();
     renderer = null;
     citySim?.dispose();
@@ -201,6 +203,7 @@ async function bootstrap(): Promise<void> {
     input?.setElement(renderer.getDomElement());
     syncMouseParams();
     tuningPanel?.syncFromSource();
+    showLoading('frame');
     return renderer;
   };
 
@@ -709,7 +712,7 @@ async function bootstrap(): Promise<void> {
         firstFrame = true;
         resumeFrames();
         refreshHud(true);
-      });
+      }).catch(loadFailed);
     },
     onCycleTimeOfDay: cycleTimeOfDay,
     onToggleNav3d: toggleGuide,
@@ -1064,9 +1067,11 @@ async function bootstrap(): Promise<void> {
     }
     // The first WebGPU submission can still be in flight at the next RAF.
     // Settle a still title once when it finishes, without blocking a live drive.
-    if (firstFrame && still && renderer) {
+    if (firstFrame && renderer) {
       const initial = renderer;
-      void initial.afterSubmission()?.then(
+      const submitted = initial.afterSubmission();
+      firstFrameDrawn(submitted);
+      if (still) void submitted?.then(
         () => {
           if (renderer === initial && (panel || (title && calmTitle()))) redraw();
         },
@@ -1087,4 +1092,4 @@ async function bootstrap(): Promise<void> {
   scheduleFrame();
 }
 
-void bootstrap();
+void bootstrap().catch(loadFailed);

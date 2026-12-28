@@ -53,12 +53,15 @@
         margin: 0;
         background: #0a1322;
       }
-      #loading {
+      #loading:not([hidden]) {
+        z-index: 50;
+        background: radial-gradient(ellipse at center, #162b44, #0a1322 68%);
         position: fixed;
         inset: 0;
         display: grid;
         place-content: center;
-        gap: 24px;
+        justify-items: center;
+        gap: 18px;
         color: #fff9e9;
         text-align: center;
         font:
@@ -73,20 +76,88 @@
       html:lang(en) #loading .mark {
         background-image: url('/drive-lets-drive-en.svg');
       }
+      #loading [role='progressbar'] {
+        width: min(76vw, 320px);
+        height: 6px;
+        overflow: hidden;
+        border-radius: 3px;
+        background: #34485f;
+      }
+      #loading [role='progressbar']::before {
+        content: '';
+        display: block;
+        height: 100%;
+        width: var(--placed, 33.3333%);
+        border-radius: inherit;
+        background: #ffce36;
+      }
+      #loading [role='progressbar']:not([aria-valuenow])::before {
+        animation: drive-wait 1.1s ease-in-out infinite alternate;
+      }
+      @keyframes drive-wait {
+        to {
+          transform: translateX(200%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #loading [role='progressbar']:not([aria-valuenow])::before {
+          animation: none;
+          transform: translateX(100%);
+        }
+      }
+      #loading button {
+        border: 0;
+        border-radius: 8px;
+        background: #ffce36;
+        color: #0a1322;
+        font: inherit;
+        padding: 12px 24px;
+        cursor: pointer;
+      }
       html:lang(en) #loading [lang='ko'],
       html:lang(ko) #loading [lang='en'],
-      #canvas-root:not(:empty) ~ #loading {
+      #loading:not([data-failed]) .load-error,
+      #loading[data-failed] [role='progressbar'],
+      #loading[data-failed] [role='status'] {
         display: none;
       }
     </style>
   </head>
   <body>
     <div id="canvas-root" role="img" aria-label="3D 주행 화면"></div>
-    <div id="loading" role="status">
+    <div id="loading">
       <div class="mark" aria-hidden="true"></div>
-      <span lang="ko">주행 준비 중…</span>
-      <span lang="en">Preparing your drive…</span>
+      <div role="progressbar" aria-labelledby="load-stage"></div>
+      <div id="load-stage" role="status" aria-atomic="true">
+        <span lang="ko">게임 불러오는 중…</span>
+        <span lang="en">Loading the game…</span>
+      </div>
+      <div class="load-error" role="alert">
+        <span lang="ko">화면을 불러오지 못했습니다.</span>
+        <span lang="en">Could not load the game.</span>
+      </div>
+      <button class="load-error" type="button">
+        <span lang="ko">다시 불러오기</span>
+        <span lang="en">Reload</span>
+      </button>
     </div>
+    <script>
+      // The entry module may itself fail to load, before application code can help.
+      const loading = document.getElementById('loading');
+      const reload = loading.querySelector('button');
+      reload.addEventListener('click', () => location.reload());
+      window.addEventListener(
+        'error',
+        (event) => {
+          if (loading.hidden) return;
+          if (event instanceof ErrorEvent || event.target instanceof HTMLScriptElement) {
+            loading.dataset.failed = '';
+            reload.focus();
+          }
+        },
+        true,
+      );
+    </script>
     <div id="hud-root"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
