@@ -3250,8 +3250,8 @@
     },
     {
       "path": "public/av/ignition/r32.ogg",
-      "purpose": "Original starter, contactor and powertrain cue for r32",
-      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/dev/av/paddock",
+      "purpose": "Original Skycrest pinion, compression strokes, first firing and RB26 idle",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/dev/av/haruna",
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural audio)",
       "modified": true,
