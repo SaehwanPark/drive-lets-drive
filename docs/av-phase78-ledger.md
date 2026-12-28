@@ -77,3 +77,7 @@
 
 - [한낮 1968](data/av/78f/turnIn.png)·[1981](data/av/78f/apex.png)·[2005](data/av/78f/unwind.png), [심야 진입](data/av/78f/brakeNight.png)·[후드](data/av/78f/darkhoodBend.png)·[탈출](data/av/78f/runNight.png)에서 길의 명암과 차의 크기, 제동과 감속, 접지와 재가속을 대조했다. [세 시점의 44개 표본](data/av/78f/views.csv)은 원래 구간 물리에 같은 입력을 적용하고 연속 렌더한 구간에서 확인했다.
 - `9a50e1ac`의 정점에서 방향 표식이 중앙 거울에 가렸다. Y34·48과 대조해 `e3d45136`에서 고정된 눈 위로 거울을 옮기고 [진입](data/av/78f/eyeIn.png)과 [정점](data/av/78f/digits.png)에서 반사와 시야, 핸들에 가렸던 숫자를 확인했다. 최종 차량 `d8ef096b`. 실제 FH6 플레이와 사람 선호·구매 의사는 미확인이다.
+
+## 78G · #363 엔진과 구간 청취
+
+2026-12-28 UTC. [닛산의 R32 RB26DETT 실차 녹음과 구간별 청취](data/av/78g/README.md). `e11eeda1`의 실제 믹서 24.45초를 `artifacts/av/78g/game/initial`에 기록했다. 공회전과 재가속의 단음, 반복되는 제동 마찰과 변속 충격, 약한 노면·풍절음과 옹벽 반사 때문에 초기 청취 미달이다. 입력은 78F의 `chrome.bin`이다.
