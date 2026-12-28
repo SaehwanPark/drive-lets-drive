@@ -1812,6 +1812,17 @@
       "lazy": true
     },
     {
+      "path": "src/data/generated/haruna-bend.json",
+      "name": "Haruna · upper slope and ravine heights",
+      "purpose": "Local elevation grid resampled to game coordinates beside the eastern hairpin",
+      "sourceUrl": "https://maps.gsi.go.jp/development/ichiran.html#dem",
+      "author": "出典：国土地理院「地理院タイル（標高タイル（基盤地図情報数値標高モデル））」を加工して作成 https://maps.gsi.go.jp/help/use.html",
+      "license": "PDL-1.0 (GSI)",
+      "licenseUrl": "https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "tools/haruna/samples.json",
       "name": "Haruna · road and elevation samples",
       "purpose": "Gunma 33 · two-lane road profile for downhill and uphill runs",
@@ -2119,6 +2130,231 @@
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "assets/source/haruna33/roadside.blend",
+      "purpose": "Guardrail folds, fixings, mirror housing, plates, drainage and distribution pole",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/haruna33",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/haruna/roadside.glb",
+      "purpose": "Station-fitted components for the eastern hairpin on Gunma 33",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/haruna33",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-earth.ts",
+      "purpose": "The local surface and anchoring lattice of the forested bend",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-contours.ts",
+      "purpose": "Tie the cut, ditch and fill to the surveyed shoulders",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-hardware.ts",
+      "purpose": "Galvanized rail, drainage, signs, mirror bezels and posts at the eastern bend",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-feeders.ts",
+      "purpose": "Suspended lines between insulators fitted to the local slopes",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-mineral.ts",
+      "purpose": "Aggregate, enamel, seepage and bark surface fields",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-revetment.ts",
+      "purpose": "Battered courses with weep holes, toe, safety net and tie rods",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-pass.ts",
+      "purpose": "Surveyed terrain insert for the two arms of the eastern bend",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-patches.ts",
+      "purpose": "Station-specific bitumen joints, asphalt repairs and braking traces",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-paving.ts",
+      "purpose": "Weathered two-way traffic finish and in-bounds paint fillets for Gunma 33",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "assets/source/haruna33/grove.blend",
+      "purpose": "Forked broadleaf crowns, conifer whorls, saplings and shrubs for the eastern bend",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/haruna33",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/haruna/grove.glb",
+      "purpose": "Seventeen combinations of wood and live shoots for the Haruna forest",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/haruna33",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-leaf.ts",
+      "purpose": "Original leaf, twig, needle and shrub atlas for the surveyed hairpin",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-woodland.ts",
+      "purpose": "Grouped upper and lower growth along the two graded legs",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-forest.ts",
+      "purpose": "Grounded lit trunks, foliage and painted vehicle reflection footprints",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-galvanized.ts",
+      "purpose": "Paint, rub marks and water run-off aligned with roll formed highway panels",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-herbs.ts",
+      "purpose": "Sedge, seed heads, ferns and multi-stemmed woodland undergrowth",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-undergrowth.ts",
+      "purpose": "Localized clusters near drain seams and beneath the forest canopy",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-ivy.ts",
+      "purpose": "Trailing stems on the uphill cuts",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-verge.ts",
+      "purpose": "Graded aggregate, low shoots, leaf litter and twigs at the road edge",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-roots.ts",
+      "purpose": "Site-specific flared roots fitted to the triangulated hillside",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-humus.ts",
+      "purpose": "Weathered fragments and forest litter anchored in the hillside",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-convex.ts",
+      "purpose": "Haruna Route 33 live convex traffic mirror with spherical view-dependent projection",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-terminal.ts",
+      "purpose": "Tapered end anchor, bolted plate and turned metal lip on the first and last chords of the Route 33 bend",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
       "lazy": true
     },
     {

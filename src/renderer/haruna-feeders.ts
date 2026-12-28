@@ -1,0 +1,69 @@
+import type { Track } from '../shared/circuit/track';
+import { lerp } from '../shared/math';
+import { edge } from '../shared/circuit/ribbon';
+import type { Hillside } from './haruna-earth';
+import { offset } from './circuit-location';
+import type { Point } from './mesh-batch';
+import { StripMesh } from './haruna-sweep';
+
+export type Placement = (x: number, y: number, z: number) => Point;
+export const poleSites = [
+  [1892, 2.9],
+  [1905, 3.5],
+  [1918, 3.46],
+  [1931, 2.31],
+  [1944, 2.43],
+  [1957, 2.77],
+  [1969, 2.27],
+  [1977, 1.67],
+  [1985, 1.93],
+  [1994, 1.84],
+  [2007, 1.78],
+  [2020, 1.76],
+  [2033, 2.61],
+  [2046, 2.13],
+  [2058, 2],
+  [2066, 1.98],
+] as const;
+
+export function linePoles({ points }: Track, hill: Hillside) {
+  return poleSites.map(([i, r]) => {
+    const p = points[i]!;
+    const [x, , z] = offset(p, edge(p, 4) + r, 0);
+    const y = hill.ground(x, z);
+    const at: Placement = (u, v, w) => [x + p.rx * u - p.rz * w, y + v, z + p.rz * u + p.rx * w];
+    return { x, z, y, at };
+  });
+}
+
+// Locations are an inference from S24 and M12. Fit each span between the
+// insulators in the saved pole, allowing the two pole bases to differ in Y.
+export function stringLines(sites: ReturnType<typeof linePoles>) {
+  const mesh = new StripMesh();
+  const cables = [
+    [0, 10.872, 0, 0.013, 0.016, 0x383b3f],
+    [-1.26, 10.002, 0.16, 0.014, 0.015, 0x323636],
+    [1.26, 10.002, 0.16, 0.014, 0.015, 0x323636],
+    [-0.65, 7.29, 0.16, 0.014, 0.022, 0x363836],
+    [0.65, 7.29, 0.16, 0.014, 0.022, 0x363836],
+    [0.47, 5.37, 0, 0.029, 0.019, 0x202623],
+  ] as const;
+  for (let i = 1; i < sites.length; i++) {
+    for (const [u, v, w, r, d, tint] of cables) {
+      const a = sites[i - 1]!.at(u, v, w),
+        b = sites[i]!.at(u, v, w);
+      const sag = Math.hypot(a[0] - b[0], a[2] - b[2]) * d;
+      const points: Point[] = [];
+      for (let k = 0; k <= 16; k++) {
+        const t = k / 16;
+        points.push([
+          lerp(a[0], b[0], t),
+          lerp(a[1], b[1], t) - sag * 4 * t * (1 - t),
+          lerp(a[2], b[2], t),
+        ]);
+      }
+      mesh.strand(points, r, tint, 5);
+    }
+  }
+  return mesh.geometry();
+}

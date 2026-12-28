@@ -107,7 +107,7 @@ export function buildWhiteboxScene(
   floorMesh.receiveShadow = true;
   const batches = layout.circuit ? new CircuitBatches() : undefined;
   const rear = layout.circuit
-    ? buildCircuitRoad(layout.circuit, scene, disposables, batches!, useNodes, groundCorner, !!bend)
+    ? buildCircuitRoad(layout.circuit, scene, disposables, batches!, useNodes, groundCorner, bend)
     : undefined;
   if (!layout.circuit) scene.add(floorMesh);
   disposables.push(floorGeom, floorMat);

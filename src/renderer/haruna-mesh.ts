@@ -7,14 +7,15 @@ type Job<K extends string> = {
   part: K;
   draw: (x: number, y: number, z: number) => Point;
   tint: THREE.Color;
+  course: number;
 };
 
 // Bake the module into its two surveyed ends at scene creation. The same
 // transformation is used by the contact audit on both arms of the road.
 export class RoadLayer<K extends string = Component> {
   private readonly jobs: Job<K>[] = [];
-  add(part: K, draw: Job<K>['draw'], tint = 0xffffff, scale = 1) {
-    this.jobs.push({ part, draw, tint: new THREE.Color(tint).multiplyScalar(scale) });
+  add(part: K, draw: Job<K>['draw'], tint = 0xffffff, scale = 1, course = 0) {
+    this.jobs.push({ part, draw, course, tint: new THREE.Color(tint).multiplyScalar(scale) });
   }
   build(kit: Record<K, THREE.BufferGeometry>) {
     let n = 0,
@@ -29,7 +30,7 @@ export class RoadLayer<K extends string = Component> {
     const ids = new Uint32Array(m);
     let start = 0,
       cursor = 0;
-    for (const { part, draw, tint } of this.jobs) {
+    for (const { part, draw, tint, course } of this.jobs) {
       const piece = kit[part],
         index = piece.index!;
       const coords = piece.getAttribute('position'),
@@ -41,6 +42,18 @@ export class RoadLayer<K extends string = Component> {
         c[3 * k] = palette.getX(j) * tint.r;
         c[3 * k + 1] = palette.getY(j) * tint.g;
         c[3 * k + 2] = palette.getZ(j) * tint.b;
+        if (part === 'Beam' || part === 'Splice') {
+          // Paint runs down the folds. The oblique UVs of the generic
+          // alloy would put sawtooth stripes on a corrugated panel.
+          uv[2 * k] = (course * 3 + coords.getZ(j)) / 12;
+          uv[2 * k + 1] = (coords.getY(j) - 0.401) * 2.36;
+          continue;
+        }
+        if (part === 'Sump' || part === 'Grate' || part === 'Cover') {
+          uv[2 * k] = (course * 3 + coords.getZ(j)) / 1.77;
+          uv[2 * k + 1] = (coords.getX(j) + 0.43 * coords.getY(j)) / 1.67;
+          continue;
+        }
         const leaf = part === 'Crown0' || part === 'Crown1';
         uv[2 * k] = leaf ? map.getX(j) : map.getX(j) / 3;
         uv[2 * k + 1] = leaf

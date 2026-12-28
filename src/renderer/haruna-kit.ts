@@ -3,6 +3,10 @@ import media from '../shared/haruna-media.json';
 import { modules } from './venue-kit';
 import { landform, installBend } from './haruna-cut';
 import { installRidge, landscapeNames } from './haruna-ridge';
+import { roadParts } from './haruna-hardware';
+import { installPass } from './haruna-pass';
+import { forestParts } from './haruna-forest';
+import { passSurface } from './haruna-paving';
 
 const components = [
   'Rail',
@@ -20,21 +24,44 @@ export type Component = (typeof components)[number];
 export type Modules = Record<Component, THREE.BufferGeometry>;
 export type Bend = NonNullable<Awaited<ReturnType<typeof loadBend>>>;
 
-// Either all ten meshes are ready for the scene build or the original
-// roadside remains intact, including the original wall and mirror.
+// Never suppress a live barrier unless its complete replacement is ready.
+// The previous ten-part kit remains available on failed fetch or decode.
 export async function loadBend() {
-  const [bend, land] = await Promise.all([
-    modules(media.bend, components).catch(() => undefined),
+  const [local, trees, land] = await Promise.all([
+    modules(media.roadside, roadParts).catch(() => undefined),
+    modules(media.grove, forestParts).catch(() => undefined),
     modules(media.landscape, landscapeNames).catch(() => undefined),
   ]);
+  if (!local || !trees) {
+    local?.dispose();
+    trees?.dispose();
+  }
+  const bend =
+    local && trees
+      ? {
+          surveyed: true,
+          install: installPass.bind(null, local.pieces, trees.pieces),
+          dispose() {
+            local.dispose();
+            trees.dispose();
+          },
+        }
+      : await modules(media.bend, components)
+          .then((kit) => ({
+            surveyed: false,
+            install: installBend.bind(null, kit.pieces),
+            dispose: kit.dispose,
+          }))
+          .catch(() => undefined);
   if (!bend) {
     land?.dispose();
     return;
   }
   return {
-    pieces: bend.pieces,
+    surveyed: bend.surveyed,
+    pave: bend.surveyed ? passSurface : undefined,
     landform,
-    installBend,
+    installBend: bend.install,
     landscape: land && { pieces: land.pieces, installRidge },
     dispose() {
       land?.dispose();

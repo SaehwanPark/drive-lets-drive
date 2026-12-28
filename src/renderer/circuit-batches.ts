@@ -1,3 +1,4 @@
+import type { convexGlass } from './haruna-convex';
 import type { harunaRoadside } from './haruna-roadside';
 import { CircuitRegions } from './circuit-regions';
 import { cellCapacity } from './cell-budget';
@@ -18,6 +19,7 @@ export const circuitCellSize = 160;
 const radius = 6;
 const SIZE = circuitCellSize;
 export class CircuitBatches {
+  reflectBend?: ReturnType<typeof convexGlass>;
   roadside?: ReturnType<typeof harunaRoadside>;
   readonly surfaces = new CircuitRegions(SIZE, radius, radius + 1);
   readonly grass = new CircuitRegions(64, 2, 5);

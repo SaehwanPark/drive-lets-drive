@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto';
 import { it, expect } from 'vitest';
 import { parseTrack, reverseRoute } from '../src/shared/circuit/track';
 import {
+  cutFirst,
+  cutLast,
   cutSegment,
   cutMirror,
   hasCut,
@@ -13,7 +15,8 @@ import { mirrorSites } from '../src/renderer/haruna-roadside';
 import { buried } from '../src/renderer/haruna-spur';
 import { transform } from '../src/renderer/haruna-bank';
 import { edge } from '../src/shared/circuit/ribbon';
-import { bend } from '../src/shared/haruna-media.json';
+import { bendLengths } from '../src/renderer/haruna-paving';
+import { bend, roadside, grove } from '../src/shared/haruna-media.json';
 
 const down = parseTrack(JSON.parse(readFileSync('public/circuits/haruna.json', 'utf8')), 'haruna');
 const up = reverseRoute(down);
@@ -53,8 +56,24 @@ it('keeps all running surfaces and shoulders clear of the eastern valley cut', (
   expect(valleyBend(cutMirror)).toBe(true);
   expect(valleyBend(1940)).toBe(false);
 });
-it('pins the packed roadside file to the checked-in registry', () => {
-  const bytes = readFileSync('public/' + bend.path);
-  expect(bytes.length).toBe(bend.bytes);
-  expect(createHash('sha256').update(bytes).digest('hex')).toBe(bend.sha256);
+it('keeps wear, paint and the glass on their downhill stations when reversed', () => {
+  const a = bendLengths(down),
+    b = bendLengths(up);
+  expect(a.sign).toBe(1);
+  expect(b.sign).toBe(-1);
+  expect(a.span).toBeCloseTo(538.053, 3);
+  expect(a.span).toBeCloseTo(b.span, 8);
+  expect(a.mirror).toBeCloseTo(b.mirror, 8);
+  for (const i of [cutFirst, 1964, cutMirror, 1983, 1998, cutLast]) {
+    const s = down.points[i]!.s;
+    const u = up.points[down.points.length - 1 - i]!.s;
+    expect((s - a.first) * a.sign).toBeCloseTo((u - b.first) * b.sign, 8);
+  }
+});
+it('registers both new modules and the recoverable earlier kit together', () => {
+  for (const asset of [roadside, grove, bend]) {
+    const bytes = readFileSync('public/' + asset.path);
+    expect(bytes.length).toBe(asset.bytes);
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(asset.sha256);
+  }
 });

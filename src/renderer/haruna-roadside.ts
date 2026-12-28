@@ -10,7 +10,8 @@ import {
   uniform,
   vec3,
 } from 'three/tsl';
-import { cutMirror } from '../shared/haruna-section';
+import { cutMirror, cutSegment } from '../shared/haruna-section';
+import { convexGlass } from './haruna-convex';
 import { valleyBuildings } from './haruna-valley';
 import type { relief } from './circuit-relief';
 import type { Station, Track } from '../shared/circuit/track';
@@ -138,13 +139,19 @@ function routeNumber(metal: MeshBatch, film: MeshBatch, p: Station, side: number
   }
 }
 
-export function roadsideGeometry(track: Track, field: ReturnType<typeof relief>, bend = false) {
+export function roadsideGeometry(
+  track: Track,
+  field: ReturnType<typeof relief>,
+  bend = false,
+  surveyed = false,
+) {
   const metal = new MeshBatch(),
     film = new MeshBatch(),
     glass = new MeshBatch();
   const sites = mirrorSites(track);
   let count = 0;
   for (let i = 3; i < track.points.length - 2; i += 5) {
+    if (surveyed && cutSegment(track, i)) continue;
     const p = track.points[i]!;
     if (i % 10 !== 3 && (p.s < 1210 || p.s > 8430)) continue;
     for (const side of [-1, 1]) {
@@ -165,6 +172,7 @@ export function roadsideGeometry(track: Track, field: ReturnType<typeof relief>,
     if (i % 350 === 203) routeNumber(metal, film, p, 1);
   }
   for (const { index, side } of sites) {
+    if (surveyed && index === cutMirror) continue;
     mirror(metal, glass, track.points[index]!, side, bend && index === cutMirror);
     for (const offset of [-7, -4, 4, 7])
       bendBoard(metal, film, track.points[index + offset]!, side, Math.sign(offset));
@@ -189,8 +197,9 @@ export function harunaRoadside(
   batches: CircuitBatches,
   resources: Disposable[],
   bend?: (light: number) => void,
+  surveyed = false,
 ) {
-  const { metal, film, glass, windows } = roadsideGeometry(track, field, !!bend);
+  const { metal, film, glass, windows } = roadsideGeometry(track, field, !!bend, surveyed);
   function add(name: string, geo: THREE.BufferGeometry, mat: THREE.Material) {
     batches.add(geo);
     const mesh = new THREE.Mesh(geo, mat);
@@ -231,6 +240,8 @@ export function harunaRoadside(
     .mul(glint(player).add(glint(rival)))
     .mul(night.mul(2.2).add(0.15));
   add('Haruna mirrors', glass, convex);
+  if (surveyed)
+    batches.reflectBend = convexGlass(track.points[cutMirror]!, convex, scene, resources);
   return (
     light: number,
     position: THREE.Vector3,

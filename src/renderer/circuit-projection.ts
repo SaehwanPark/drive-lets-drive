@@ -1,5 +1,5 @@
 import { DataTexture, FloatType, RGBAFormat } from 'three';
-import { attribute, dot, ivec2, mix, step, textureLoad, vec4 } from 'three/tsl';
+import { attribute, dot, ivec2, mix, step, textureLoad, vec3, vec4 } from 'three/tsl';
 import type { Track } from '../shared/circuit/track';
 
 // The tyre projects onto the closest centreline segment. A linear interpolation
@@ -86,5 +86,15 @@ export function pavementBoundary(table: DataTexture) {
   );
   const first = mix(here.mask, last.mask, step(before, 0));
   const nearest = mix(next.mask, first, step(before.min(0), after));
-  return { beyond: nearest.y, kerb: nearest.z, concrete: nearest.w };
+  // Optical paint fillet only. These chord projections never feed the
+  // width, material or nearest-segment tests above.
+  const a = nodes[1]!,
+    b = nodes[2]!,
+    chord = b.point.xz.sub(a.point.xz);
+  const tangent = vec3(
+    dot(chord, a.frame.xy).negate(),
+    dot(chord, b.frame.xy),
+    dot(a.frame.xy, b.frame.xy).oneMinus(),
+  );
+  return { beyond: nearest.y, kerb: nearest.z, concrete: nearest.w, tangent };
 }

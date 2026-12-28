@@ -3,6 +3,11 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.118.0] - 2026-12-28
+
+- Follow the eastern Route 33 hairpin under a dense canopy and out onto a brighter slope. The same 538 m stretch now has worn asphalt, drainage grates, bank protection, new guardrails and a working convex mirror in both directions.
+- The road, its collision boundaries, surface types and existing drive records are unchanged. If a new scenery file is unavailable, the earlier roadside kit is still available.
+
 ## [1.117.0] - 2026-12-28
 
 - Inspect the 1989 Skycrest GT-32 in the mountain car selector. Orbit the assembled car, open the right-hand door or take a closer look at the instruments and trim.
