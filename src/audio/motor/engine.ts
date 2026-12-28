@@ -66,7 +66,7 @@ export class StrokeEngine {
         ));
         const now = ctx.currentTime;
         motor.update(controls, now, this.bend);
-        this.release = overlap(this.dry.gain, this.wet.gain, now);
+        this.release = overlap(this.dry.gain, this.wet.gain, now, 0.086 + this.bend * 0.127);
       })
       .catch(() => this.recover())
       .finally(() => {
@@ -83,7 +83,7 @@ export class StrokeEngine {
     this.backup ??= new Harmonics(ctx, dry, this.controls.spec);
     const now = ctx.currentTime;
     this.backup.update(this.controls, now);
-    measured(this.trim.gain, this.controls, now);
+    measured(this.trim.gain, this.controls, now, this.bend);
     dry.gain.cancelScheduledValues(0);
     wet.gain.cancelScheduledValues(0);
     dry.gain.setValueAtTime(1, now);
@@ -103,7 +103,7 @@ export class StrokeEngine {
         this.backup = undefined;
       } else {
         this.backup.update(this.controls, now);
-        measured(this.trim.gain, this.controls, now);
+        measured(this.trim.gain, this.controls, now, this.bend);
       }
     }
   }

@@ -8,11 +8,29 @@ import type { drive } from './drive';
 // tap of the same take without the radio. It never returns to the speakers.
 const observer = `
 class Observe extends AudioWorkletProcessor {
- process(ins) {
-  const main=ins[0];
-  if(main?.length) this.port.postMessage([currentFrame,main,ins[1]]);
-  return true;
- }
+  pos = 0;
+  start = -1;
+  data = Array.from({length:4}, () => new Float32Array(2048));
+  process(ins) {
+    const main = ins[0], solo = ins[1];
+    if (main.length !== 2 || !solo.length) return true;
+    if (this.pos === 0) this.start = currentFrame;
+    if (currentFrame !== this.start + this.pos) {
+      this.port.postMessage([this.start + this.pos, null, currentFrame]);
+      this.pos = 0;
+      this.start = currentFrame;
+    }
+    for (let i = 0; i < 2; i++) {
+      this.data[i].set(main[i], this.pos);
+      this.data[i+2].set(solo[i] || solo[0], this.pos);
+    }
+    this.pos += main[0].length;
+    if (this.pos === 2048) {
+      this.port.postMessage([this.start, this.data]);
+      this.pos = 0;
+    }
+    return true;
+  }
 }
 registerProcessor('view-of-pass',Observe)`;
 type Run = Awaited<ReturnType<typeof drive>>;
@@ -72,23 +90,29 @@ export async function listen(game: Run, view: DriveView = 'chase', end = 2616, r
     const events: (number | string)[][] = [];
     const marks: (number | string)[][] = [];
     const terrain = mix['pass']!.terrain;
+    const patches = mix['engine'].bendRoad!.patches;
     let captured = 0;
-    let stereo = 0;
+    let gap: string | undefined;
     tap.port.onmessage = ({
-      data: [position, main, solo],
+      data: [position, data, actual],
     }: {
-      data: [number, Float32Array<ArrayBuffer>[], Float32Array<ArrayBuffer>[]];
+      data: [number, Float32Array<ArrayBuffer>[] | null, number?];
     }) => {
-      const offset = position - start;
-      if (offset < 0 || offset >= length) return;
-      if (offset !== captured) throw Error('Gap in audio capture at ' + offset);
-      captured = Math.min(length, offset + main[0]!.length);
-      if (main.length === 2) stereo++;
-      for (let i = 0; i < 2; i++) {
-        const samples = i === 0 ? main : solo;
-        if (!samples[0]) continue;
-        output[i]!.copyToChannel(samples[0], 0, offset);
-        output[i]!.copyToChannel(samples[1] ?? samples[0], 1, offset);
+      if (gap || captured === length) return;
+      if (!data) {
+        if ((actual ?? 0) > start) gap = 'Clock discontinuity ' + position + ' → ' + actual;
+        return;
+      }
+      const skip = Math.max(0, start - position);
+      if (skip >= data[0]!.length) return;
+      const offset = position + skip - start;
+      if (offset !== captured) {
+        gap = 'Missing frames ' + captured + ' → ' + offset;
+        return;
+      }
+      captured = Math.min(length, offset + data[0]!.length - skip);
+      for (let i = 0; i < 4; i++) {
+        output[i >> 1]!.copyToChannel(data[i]!.subarray(skip), i & 1, offset);
       }
     };
     const drop = sim.eventBus.subscribe((e) => {
@@ -126,6 +150,7 @@ export async function listen(game: Run, view: DriveView = 'chase', end = 2616, r
         throw Error('Missing programme');
       const from = music.currentTime;
       while (state.tick < end) {
+        if (gap) throw Error(gap);
         await until(idle + state.tick / 120);
         const frame = step();
         update();
@@ -150,10 +175,14 @@ export async function listen(game: Run, view: DriveView = 'chase', end = 2616, r
           terrain.side,
           terrain.valley,
           terrain.trees,
+          ...patches.edge,
+          ...patches.stripe,
+          state.dominantSurface,
         ]);
       }
       await until(length / rate + 0.08);
-      if (captured !== length || !stereo || music.currentTime <= from)
+      if (gap) throw Error(gap);
+      if (captured !== length || music.currentTime <= from)
         throw Error('Incomplete take ' + captured + '/' + length);
       return {
         key,

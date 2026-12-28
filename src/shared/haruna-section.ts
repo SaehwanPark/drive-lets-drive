@@ -24,9 +24,21 @@ export function valleyBend(i: number) {
 // Both the camera and soundscape enter and leave the same 29 m taper
 // inside the measured bend. Use distance along the road, even uphill.
 export function bendExposure(track: Track) {
-  const reverse = track.direction === 'reverse';
-  const station = (i: number) => track.points[reverse ? track.points.length - 1 - i : i]!.s;
-  const from = station(reverse ? cutLast : cutFirst);
-  const to = station(reverse ? cutFirst : cutLast);
-  return (s: number) => smoothstep(0, 29, Math.min(s - from, to - s));
+  const { first, span, sign } = bendLengths(track);
+  return (s: number) => {
+    const at = sign * (s - first);
+    return smoothstep(0, 29, Math.min(at, span - at));
+  };
+}
+
+export function bendLengths({ direction, points }: Track) {
+  const sign = direction === 'reverse' ? -1 : 1;
+  const station = (i: number) => points[sign > 0 ? i : points.length - 1 - i]!.s;
+  const first = station(cutFirst);
+  return {
+    first,
+    sign,
+    mirror: sign * (station(cutMirror) - first),
+    span: sign * (station(cutLast) - first),
+  };
 }

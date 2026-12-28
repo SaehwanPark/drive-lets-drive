@@ -25,6 +25,8 @@ export class RB26 {
   private bypass = 0;
   private imbalance = 0;
   private cycle = 0;
+  private casing = 0;
+  private tunnel = 0;
   private front = 0;
   private rear = 0;
   private breath = 0;
@@ -89,7 +91,10 @@ export class RB26 {
     const breath = Math.floor(prev + 0.35) !== Math.floor(this.shaft + 0.35);
     const tick = Math.floor(prev + 0.68) !== Math.floor(this.shaft + 0.68);
     if (this.shaft >= 6) this.shaft -= 6;
-    const power = 0.213 + 0.16 * idle + (0.4 + 0.29 * rev) * this.gas + 0.217 * this.inertia;
+    // A closed throttle still drives both banks through the transmission.
+    const overrun = Math.min(1, Math.max(0, (this.speed - 1130) / 1250)) * (1 - this.gas);
+    const power =
+      0.289 + 0.122 * idle + (0.4 + 0.29 * rev) * this.gas + 0.217 * this.inertia + 0.189 * overrun;
     if (strike) {
       const cylinder = order[Math.floor(this.shaft)]!;
       this.cycle = 0.78 * this.cycle + 0.22 * turbulence;
@@ -117,7 +122,7 @@ export class RB26 {
     const bark = (this.front + this.rear) * (0.3 * rasp + puff);
     const chargeNoise = (body + 0.63 * growl) * (0.45 + 0.62 * flow + 0.9 * this.inertia);
     const thud = this.caseMode.ring(strike ? this.spark * power : 0);
-    this.exhaust = 0.302 * Math.tanh(1.26 * pipe + 0.23 * thud + wash + chargeNoise + 0.74 * bark);
+    this.exhaust = 0.326 * Math.tanh(1.26 * pipe + 0.23 * thud + wash + chargeNoise + 0.63 * bark);
 
     const grain = this.coarse - this.rumble;
     const opening = this.hiss - this.coarse;
@@ -126,17 +131,27 @@ export class RB26 {
     const cam = this.valve.ring(tick ? 0.6 + wind * 0.53 : 0);
     const induction = (0.39 + 0.92 * this.breath) * (grain + 0.65 * opening);
     const rush = (this.rustle - this.air) * 0.63 + rasp + puff;
-    const release = this.inertia * 0.23 + this.bypass * 0.78;
+    const release = this.inertia * 0.21 + this.bypass * 1.36;
     const spool = this.snail.ring(0.045 * opening) + this.scroll.ring(0.039 * rasp);
-    const casting = 0.36 * thud + (0.043 + 0.156 * power) * chest + (0.115 + 0.034 * rev) * cam;
-    const intake = (0.053 + (0.25 + 0.61 * rev) * flow) * (0.34 * port + induction);
+    // The mounts and transmission tunnel carry a less directional body
+    // resonance from alternating banks, even with little induction air.
+    this.casing += dt * 1380 * (this.front - this.rear - this.casing);
+    this.tunnel += dt * 924 * (this.casing - this.tunnel);
+    const casing = (0.35 + 0.41 * rev) * this.tunnel + (0.22 + 0.16 * this.gas) * pipe;
+    const casting = 0.34 * thud + (0.043 + 0.128 * power) * chest + (0.123 + 0.018 * rev) * cam;
+    const intake = (0.064 + (0.21 + 0.77 * rev) * flow) * (0.272 * port + induction);
     const mass =
       (0.18 + 0.14 * rev + 0.25 * flow) * (grain + 0.86 * this.rumble) +
-      growl * (0.61 + 1.42 * flow);
+      growl * (0.64 + 1.64 * flow + 0.57 * overrun);
     const block =
-      casting + intake + rush * (0.051 + release) + mass + spool * (this.inertia + this.bypass);
+      casing +
+      casting +
+      intake +
+      rush * (0.051 + release) +
+      mass +
+      spool * (this.inertia + this.bypass);
     this.iron += dt * 16300 * (block - this.iron);
     this.bottom += dt * 254 * (this.iron - this.bottom);
-    this.engine = 0.282 * Math.tanh(1.38 * (this.iron - this.bottom));
+    this.engine = 0.331 * Math.tanh(1.38 * (this.iron - this.bottom));
   }
 }

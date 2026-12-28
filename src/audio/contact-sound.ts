@@ -65,7 +65,7 @@ export class ContactSound {
     level.setTargetAtTime(0.15 + weight * 0.38, now, 0.001);
     level.setTargetAtTime(0, now + 0.006, sheet ? 0.025 : 0.044);
   }
-  update(v: Readonly<VehicleSnapshot>, now: number, back: boolean) {
+  update(v: Readonly<VehicleSnapshot>, now: number, back: boolean, bend = 0) {
     const dt = now - this.last;
     this.last = now;
     if (dt < 0 || dt > 0.2) this.rub = 0;
@@ -110,7 +110,7 @@ export class ContactSound {
         ? play * brakingIntensity(v.forwardSpeedMs, v.weightTransfer.longG)
         : 0;
     this.brake.hz.setTargetAtTime(143 + Math.min(625, 13 * v.speedMs), now, 0.019);
-    this.brake.level.setTargetAtTime(0.53 * decel, now, 0.023);
+    this.brake.level.setTargetAtTime((0.53 - 0.42 * bend) * decel, now, 0.023);
     this.priority = now - this.struck < 0.18 || drag > 0.12 || play * stones > 0.16 || decel > 0.58;
   }
   silence(now: number) {

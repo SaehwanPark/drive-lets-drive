@@ -1,0 +1,5 @@
+audio,source,first_frame,last_frame_exclusive,start_s,stop_s,sha256
+launch.wav,drive4-road.wav,57600,362400,1.2,7.55,1e8375aceee7b079fdf9f276037a58b3658710c3188aa562c4cff9aabd885b01
+entry.wav,cab4-road.wav,417600,717600,8.7,14.95,9b9342c27b8ffe64f3e37a082fc181e3accf82a286836551edfddd24a5b129f1
+exit.wav,drive4-road.wav,773760,1173600,16.12,24.45,93859d461baef83d040e57450ee8d75dd010d6b94917c93cf9a1bde3c077a09f
+handover.wav,retry5-road.wav,19200,121920,0.4,2.54,2a9d9e7852127345548b2c4efab70d59c0d166ca7cf36ea74b4f35974fa4d176

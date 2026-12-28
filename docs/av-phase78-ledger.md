@@ -81,3 +81,5 @@
 ## 78G · #363 엔진과 구간 청취
 
 2026-12-28 UTC. [닛산의 R32 RB26DETT 실차 녹음과 구간별 청취](data/av/78g/README.md). `e11eeda1`의 실제 믹서 24.45초를 `artifacts/av/78g/game/initial`에 기록했다. 공회전과 재가속의 단음, 반복되는 제동 마찰과 변속 충격, 약한 노면·풍절음과 옹벽 반사 때문에 초기 청취 미달이다. 입력은 78F의 `chrome.bin`이다.
+
+- [#373](https://github.com/SaehwanPark/drive-lets-drive/pull/373) `ff282167`의 미달 녹음에서 `47009351`로 돌아가 두 터빈으로 나뉜 직렬 6기통과 덮개·흡기, 실제 배기구 위치를 구현했다. 2차 도로음의 고역과 3차 운전석의 타력음도 미달이었다. [후방 가속](data/av/78g/launch.wav)·[운전석 진입](data/av/78g/entry.wav)·[왼쪽 옹벽](data/av/78g/exit.wav)·[예비음 복구](data/av/78g/handover.wav)에서 바람과 동력계, 변속과 이음매의 방향을 다시 들었다. [이벤트와 시각](data/av/78g/events.csv), [원본과 미달 기록](data/av/78g/takes.csv) 보존. `drive4`·`cab4`의 주행음에 이어 차고와 출발의 짧은 시동음은 별도로 다룬다.

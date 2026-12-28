@@ -87,13 +87,14 @@ export class CircuitEffects {
       Number(!!this.wake)
     );
   }
-  shift(up: boolean, now: number) {
+  shift(up: boolean, now: number, bend = 0, cabin = false) {
     if (!this.gear) return false;
     // Keep both edges half a sample away from a quantisation boundary.
     // Rounding either edge independently can double or drop a shift.
     const rate = this.ctx.sampleRate;
     const start = Math.round((now + 0.004) * rate) - 0.5;
-    this.gear.setValueAtTime(up ? 0.43 : 0.34, start / rate);
+    const gain = 1 - bend * (cabin ? 0.73 : 0.81);
+    this.gear.setValueAtTime((up ? 0.43 : 0.34) * gain, start / rate);
     this.gear.setValueAtTime(0, (start + 1) / rate);
     return true;
   }
@@ -103,6 +104,7 @@ export class CircuitEffects {
     cars?: Readonly<NpcRenderBuffer>,
     weights?: Float32Array,
     back = false,
+    bend = 0,
   ) {
     this.listen?.(v, now, back);
     if (this.tyre) {
@@ -111,7 +113,7 @@ export class CircuitEffects {
       const lock = v.tireCue === 'lock';
       const amount =
         v.tireCue === 'scrub'
-          ? 0.135 * scrubIntensity(grip)
+          ? (1 - bend) * 0.135 * scrubIntensity(grip)
           : (lock ? 0.19 : 0.35) * Math.sqrt(pressure) * skidIntensity(Math.max(1.06, grip));
       this.tyre.level.setTargetAtTime(v.groundedWheels ? amount : 0, now, lock ? 0.012 : 0.026);
       const pitch = lock ? -0.08 : v.tireCue === 'slide' ? 0.25 * pressure : 0.14 * pressure;

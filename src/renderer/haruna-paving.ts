@@ -1,21 +1,11 @@
 import type { Node } from 'three/webgpu';
 import { float, fract, fwidth, mix, smoothstep, texture, uv, vec2, vec3 } from 'three/tsl';
-import { cutFirst, cutLast, cutMirror } from '../shared/haruna-section';
+import { bendLengths } from '../shared/haruna-section';
 import type { Track } from '../shared/circuit/track';
 import type { Disposable } from './mesh-batch';
 import { repairs } from './haruna-patches';
 
-export function bendLengths({ direction, points }: Track) {
-  const sign = direction === 'reverse' ? -1 : 1;
-  const station = (i: number) => points[sign > 0 ? i : points.length - 1 - i]!.s;
-  const first = station(cutFirst);
-  return {
-    first,
-    sign,
-    mirror: sign * (station(cutMirror) - first),
-    span: sign * (station(cutLast) - first),
-  };
-}
+export { bendLengths };
 
 interface Surface {
   track: Track;
