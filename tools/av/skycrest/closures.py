@@ -12,7 +12,13 @@ def floor():
     312, (567, 9), (1332, 14), (1700, 10), (2898, 11), (3194, 9), (3935, 10), (4348, 12)
   ):
     width = 467 + 286 * ramp(1351, 1404, s) * ramp(3183, 3129, s)
-    height = 172 + 26 * ramp(1310, 1610, s) + 98 * ramp(3208, 4133, s) + 29 * ramp(667, 330, s)
+    height = (
+      172
+      + 26 * ramp(1310, 1610, s)
+      + 98 * ramp(3208, 4133, s)
+      + 29 * ramp(667, 330, s)
+      + 59 * ramp(4180, 4338, s)
+    )
     # Central transmission relief, side folds and turned-up perimeter.
     profile = [
       (0, 23),

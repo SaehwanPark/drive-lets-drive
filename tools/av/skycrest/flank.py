@@ -107,6 +107,7 @@ def outer(s, h):
   apron = ramp(700, 1280, s) * ramp(3760, 3200, s)
   x -= (20 + 25 * apron) * ramp(480, 311, h)
   x -= 3.6 * ramp(528, 481, h)
+  x -= 39 * ramp(510, 333, h) * ramp(3930, 4250, s)
   d = arch_clearance(s, h)
   pull = ramp(149, 17, d)
   x = mix(x, envelope(s), pull)
@@ -155,7 +156,30 @@ def raw(s, v):
   return x, h, z
 
 
+def corner(side, station, v):
+  # The quarter rolls onto the tail in the same stamping. The extension
+  # of the parameter grid narrows to zero at the end of the belt.
+  k = v / REVEAL
+  start = body(side, 4386, v)
+  if k <= 0:
+    return start
+  t = (station - 4386) / (160 * k)
+  prev = body(side, 4385.5, v)
+  stop = (
+    start[0] - 3.3 * side * k,
+    mix(start[1], 847 - 4.78 * (1 - k) ** 2, ramp(0, 0.08, k)),
+    4385.68 + 39.32 * (1 - (1 - k) ** 2),
+  )
+  tangent = (-4 * side, -149, 11)
+  return tuple(
+    hermite(start[i], stop[i], 2 * (start[i] - prev[i]) * 106 * k, tangent[i] * k, t)
+    for i in range(3)
+  )
+
+
 def body(side, s, v):
+  if s > 4386:
+    return corner(side, s, v)
   # Blend through the belt in 3-D. The front arch swallows most of the
   # character line, while the flatter door keeps a narrow specular break.
   k = 8 + 24 * ramp(1360, 1100, s)

@@ -122,7 +122,7 @@ def slats():
     ]
 
   for n, h in enumerate([629, 665]):
-    radius = 317 + 21 * n
+    radius = 302 + 18 * n
     patch(
       "Grille blade " + str(n + 1),
       [row(x, h) for x in span(-radius, radius, 48)],

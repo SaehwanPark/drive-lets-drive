@@ -11,14 +11,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import apertures
 import bonnet
 import closures
+import deck
 import front_openings
 import greenhouse
 import hardware
 import intakes
+import lower_tail
 import metal
 import nose
 import quarters
+import rear_cover
+import spoiler
 import studio
+import tail
 import tubs
 from stations import MID, RIDE, ROOT, SPEC
 
@@ -38,6 +43,11 @@ def build():
   front_openings.assemble()
   greenhouse.assemble()
   apertures.assemble()
+  deck.assemble()
+  tail.assemble()
+  rear_cover.assemble()
+  lower_tail.assemble()
+  spoiler.assemble()
 
 
 def main(argv):

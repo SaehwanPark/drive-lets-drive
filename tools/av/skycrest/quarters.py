@@ -56,6 +56,10 @@ def press(name, side, outer, lower, upper, collection, holes=(), ring=None):
   # has concentric support courses following the curled return into the bay.
   top = [*TOP[1:], *range(-98, -560, -18)]
   points = [(s, v) for s in np.arange(lower + 7, upper, 18) for v in top]
+  if upper == 4386:
+    points.extend(
+      (4386 + 160 * k * t, 150 * k) for k in span(0, 1, 25)[1:-1] for t in span(0, 1, 26)[:-1]
+    )
   if ring is not None:
     for gap in (5, 12, 18, 27, 43, 65, 96):
       points.extend(flat(s, h) for s, h in arch(ring, gap) if h < belt(s) - 26)
@@ -101,7 +105,9 @@ def door(side):
 def quarter(side):
   a = jamb(False, 3.05)
   outline = a + [(s, REVEAL) for s in span(a[-1][0], 4386, 85)[1:]]
-  outline += [(4386, v) for v in TOP[1:]]
+  outline += [(s, REVEAL) for s in span(4386, 4546, 29)[1:-1]]
+  outline += [(4386 + 160 * k, 150 * k) for k in span(1, 0, 28)]
+  outline += [(4386, v) for v in TOP if v < 0]
   outline += [flat(4386, h) for h in span(750, 668, 7)]
   outline += [flat(s, 668) for s in span(4386, 4352, 5)[1:]]
   outline += [flat(4352 - (668 - h) * 0.095, h) for h in span(668, 341, 30)[1:]]
