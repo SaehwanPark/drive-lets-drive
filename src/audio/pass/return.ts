@@ -84,13 +84,13 @@ export class NearReturns {
     const inside = p.view === 'cockpit';
     this.input.gain.setTargetAtTime(blend, t, 0.019);
     this.pane.pan.setTargetAtTime(0.19 * Math.sin(turn), t, 0.017);
-    this.room.gain.setTargetAtTime(inside ? 1.2 : 0, t, 0.013);
+    this.room.gain.setTargetAtTime(inside ? 1.2 : 0, t, 0.047);
     const distance = p.stone;
     const reach = Math.min(1.31, 5.27 / distance);
     this.direct.delayTime.setTargetAtTime((2 * distance) / 343, t, 0.061);
     this.bank.pan.setTargetAtTime(0.87 * p.side, t, 0.027);
     const reflection = p.wall * reach;
-    this.terrain.gain.setTargetAtTime((inside ? 0.173 : 0.46) * reflection, t, 0.032);
+    this.terrain.gain.setTargetAtTime((inside ? 0.18 : 0.53) * reflection, t, 0.039);
     this.scatter.delayTime.setTargetAtTime((14.8 + 2 * p.range) / 343, t, 0.078);
     this.tail.gain.setTargetAtTime(
       (inside ? 0.061 : 0.155) * (0.17 * p.valley + 0.48 * p.trees + reflection),

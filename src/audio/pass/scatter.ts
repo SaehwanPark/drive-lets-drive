@@ -60,11 +60,13 @@ export abstract class Stone {
       .connect(this.presence)
       .connect(out);
   }
-  update(p: PassTerrain, t: number) {
+  update(p: PassTerrain, t: number, bend = 0) {
     const cabin = p.view === 'cockpit',
       hood = p.view === 'hood';
-    this.tone.gain.setTargetAtTime((cabin ? -9.4 : hood ? 3.6 : -1.45) - 2.4 * p.trees, t, 0.024);
-    this.body.frequency.setTargetAtTime(cabin ? 260 : hood ? 1520 : 498, t, 0.029);
+    const treble = (cabin ? -9.4 : hood ? 3.6 : -1.45) - 2.4 * p.trees;
+    const distanceLoss = cabin || hood ? 0 : 2.9 * bend;
+    this.tone.gain.setTargetAtTime(treble - distanceLoss, t, 0.024 + 0.094 * bend);
+    this.body.frequency.setTargetAtTime(cabin ? 260 : hood ? 1520 : 498, t, 0.029 + 0.026 * bend);
     this.body.gain.setTargetAtTime(cabin ? 3.2 : hood ? 2.8 : 1.65, t, 0.024);
     const reach = 0.82 + 0.18 * Math.min(1.4, 5.27 / p.range);
     const bias = this.local ? (cabin ? 0.158 : 0.187) * p.wall * p.side * reach : 0;

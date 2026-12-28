@@ -40,8 +40,8 @@ class RoadSide {
     tyre.connect(motion);
     this.bed = band(ctx, motion, pan, 102, 0.89);
     this.shoulder = band(ctx, motion, pan, 231, 0.73);
-    this.tread = band(ctx, motion, pan, 853, 0.85);
-    this.edge = band(ctx, motion, pan, 2350, 1.47);
+    this.tread = band(ctx, motion, pan, 853, 1.43);
+    this.edge = band(ctx, motion, pan, 2350, 1.91);
     this.decel = band(ctx, motion, pan, 490, 1.85);
     this.shear = band(ctx, motion, pan, 1080, 3.08);
     this.pick = band(ctx, tyre, pan, 142, 1.21);
@@ -99,12 +99,15 @@ class RoadSide {
     this.bed.level.setTargetAtTime((cabin ? 0.53 : 0.38) * rolling, now, 0.047);
     this.shoulder.hz.setTargetAtTime(157 + speed * 5.43, now, 0.033);
     this.shoulder.level.setTargetAtTime((cabin ? 0.08 : 0.134) * rolling, now, 0.042);
-    this.tread.hz.setTargetAtTime(420 + speed * 24 + this.side * 46, now, 0.027);
-    this.tread.level.setTargetAtTime((cabin ? 0.018 : 0.049) * rolling, now, 0.035);
+    // Packed patches lose high texture. The narrow tread band follows
+    // wheel speed while the scrape moves up with lateral tyre strain.
+    const texture = rolling * (1 - 0.23 * repair + 0.45 * wave);
+    this.tread.hz.setTargetAtTime(320 + speed * 16 + this.side * 46, now, 0.027);
+    this.tread.level.setTargetAtTime((cabin ? 0.023 : 0.047) * texture, now, 0.063);
     this.edge.level.setTargetAtTime(
-      (cabin ? 0.0037 : 0.021) * rolling * (0.65 + ink * 0.62),
+      (cabin ? 0.0037 : 0.016) * texture * (0.65 + ink * 0.62),
       now,
-      0.024,
+      0.087,
     );
     const decel = v.brakingLightsOn
       ? brakingIntensity(v.forwardSpeedMs, v.weightTransfer.longG)
@@ -114,9 +117,9 @@ class RoadSide {
     this.scrub += (target - this.scrub) * (1 - Math.exp(-dt * (target > this.scrub ? 37 : 8.2)));
     const rubber = load ? this.scrub * speedGain : 0;
     this.decel.hz.setTargetAtTime(182 + speed * 11 + this.side * 27, now, 0.054);
-    this.decel.level.setTargetAtTime((cabin ? 0.126 : 0.163) * rubber, now, 0.042);
-    this.shear.hz.setTargetAtTime(711 + speed * 14 + 133 * this.scrub + this.side * 78, now, 0.035);
-    this.shear.level.setTargetAtTime((cabin ? 0.042 : 0.136) * rubber, now, 0.041);
+    this.decel.level.setTargetAtTime((cabin ? 0.161 : 0.205) * rubber, now, 0.042);
+    this.shear.hz.setTargetAtTime(682 + speed * 11 + 268 * this.scrub + this.side * 78, now, 0.035);
+    this.shear.level.setTargetAtTime((cabin ? 0.047 : 0.094) * rubber, now, 0.041);
     if (hit > 0) {
       this.pick.hz.setTargetAtTime(80 + speed * 3.3, now, 0.004);
       this.pick.level.cancelScheduledValues(now);

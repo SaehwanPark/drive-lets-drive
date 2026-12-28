@@ -51,7 +51,7 @@ export class PassSound {
     const p = this.terrain;
     p.sample(v, view, back);
     this.amount = v.mountain?.id === 'r32' ? this.exposure(p.s) : 0;
-    this.engine.update(p, now);
+    this.engine.update(p, now, this.amount);
     this.traffic.update(p, now);
     this.engine.input.gain.setTargetAtTime(passLevel(v, false), now, 0.037);
     const rival = cars?.count === 1 ? cars.powertrains?.[0] : undefined;

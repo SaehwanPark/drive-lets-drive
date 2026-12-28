@@ -29,13 +29,16 @@ export class Partition {
     now: number,
     directional = false,
     screened = false,
+    bend = 0,
   ) {
     const d = Math.sqrt(x * x + z * z + 0.41);
     // With the roof stowed, more of the short exhaust path reaches
     // the listener over the glass, including the trailing edge on lift.
     const loss = cabin ? (tail ? (this.open ? 0.37 : 0.145) : z > 0 ? 1.36 : 1.21) : 1;
     const aperture = cabin ? d + 0.31 : d;
-    this.input.gain.setTargetAtTime((loss * volume) / (d + 0.5), now, 0.021);
+    // The camera cuts immediately. Ease the pressure at the window
+    // before exposing the high end of the outlet behind the car.
+    this.input.gain.setTargetAtTime((loss * volume) / (d + 0.5), now, 0.021 + bend * 0.032);
     this.pan.setTargetAtTime(x / aperture, now, 0.014);
     const freeField = directional
       ? (screened ? 5020 : 12400) * (1 - 0.54 * Math.max(0, z / d))
@@ -53,7 +56,11 @@ export class Partition {
           : z > 0
             ? 6460
             : 4720;
-    this.frequency.setTargetAtTime((cabin ? cabinCutoff : freeField) / (1 + d * 0.017), now, 0.026);
+    this.frequency.setTargetAtTime(
+      (cabin ? cabinCutoff : freeField) / (1 + d * 0.017),
+      now,
+      0.026 + bend * (tail ? 0.082 : 0.055),
+    );
   }
   dispose() {
     this.input.disconnect();

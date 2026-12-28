@@ -35,13 +35,14 @@ export class Installation {
       cabin ? 2.4 + bend * 2.7 : view === 'hood' ? 2.7 - bend * 1.38 : 5.3 - bend * 0.92,
       cabin,
       now,
+      bend,
     );
     this.source.update(v, now, 1, bend);
   }
-  private pan(block: number, tail: number, cabin: boolean, now: number) {
+  private pan(block: number, tail: number, cabin: boolean, now: number, bend = 0) {
     const p = this.anchors;
-    this.block.move(p.x, p.z, block, cabin, false, now);
-    this.tail.move(p.endX, p.endZ, tail, cabin, true, now);
+    this.block.move(p.x, p.z, block, cabin, false, now, false, false, bend);
+    this.tail.move(p.endX, p.endZ, tail, cabin, true, now, false, false, bend);
   }
   rival(
     v: Readonly<VehicleSnapshot>,
