@@ -1,0 +1,22 @@
+event,stage,hidden,hud_inert,canvas,drive,title
+render-state,게임 불러오는 중…,0,,0,0,0
+render-state,게임 불러오는 중…,0,0,0,0,0
+render-state,주행 환경 준비 중…,0,1,0,0,0
+render-state,주행 환경 준비 중…,0,1,1,0,0
+render-state,첫 화면 그리는 중…,0,1,1,0,0
+render-state,첫 화면 그리는 중…,0,1,1,0,1
+submitted,첫 화면 그리는 중…,0,1,1,0,1
+ready,첫 화면 그리는 중…,0,1,1,0,1
+render-state,첫 화면 그리는 중…,1,0,1,0,1
+render-state,주행 메뉴 불러오는 중…,0,1,0,0,0
+render-state,주행 메뉴 불러오는 중…,1,0,0,0,0
+render-state,코스 불러오는 중…,0,1,0,0,0
+render-state,코스 불러오는 중…,1,0,0,0,0
+render-state,코스 불러오는 중…,0,1,0,0,0
+render-state,차량과 도로 준비 중…,0,1,0,0,0
+render-state,차량과 도로 준비 중…,0,1,1,0,0
+render-state,첫 화면 그리는 중…,0,1,1,1,0
+first-car-frame,첫 화면 그리는 중…,0,1,1,1,0
+submitted,첫 화면 그리는 중…,0,1,1,1,0
+ready,첫 화면 그리는 중…,0,1,1,1,0
+render-state,첫 화면 그리는 중…,1,0,1,1,0

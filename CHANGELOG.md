@@ -5,6 +5,11 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.131.0] - 2026-12-28
+
+- A loading bar now shows what the game is preparing on startup and when you start a drive. It stays visible through the first frame and shows the actual opponent count while placing cars.
+- A failed startup offers a reload. If a course fails to open, you can retry from the setup screen with your selections intact. Repeated start inputs are ignored during loading.
+
 ## [1.130.2] - 2026-12-28
 
 - The near chase camera follows slopes more gently. It keeps the road in view as you accelerate away from the Haruna start and turn into the first corner.
