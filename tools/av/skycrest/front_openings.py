@@ -140,10 +140,16 @@ def assemble():
     rows = []
     for x in span(-366, 366, 43):
       z = 77 + 0.00047 * x * x
-      rows.append(
-        [
-          (x, height - direction * dy, depth)
-          for dy, depth in ((0, z), (2, z + 31), (5, 198), (7, 296))
-        ]
-      )
+      section = [
+        (x, height - direction * dy, depth)
+        for dy, depth in ((0, z), (2, z + 31), (5, 198), (7, 296))
+      ]
+      if direction > 0:
+        # The bumper rolls back behind its upper edge. Seat the lower
+        # crossrail inside that return so steep, oblique rays cannot pass
+        # between it and the radiator shelf.
+        seating = header(abs(x)) - 7
+        start = wrap(x, seating)[2]
+        section[:0] = [(x, seating, start + 5), (x, seating + 2, start + 16)]
+      rows.append(section)
     patch("Radiator crossrail", rows, (0, direction, 0), "22 Cooler and grilles", "Backing")
