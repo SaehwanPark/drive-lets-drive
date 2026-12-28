@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { Vector3 } from 'three';
+import { type Mesh, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { expect, it } from 'vitest';
@@ -39,6 +39,29 @@ it('fits the shipped sleeves to the rim, to the shifter and back to a parked car
         ...['GripL', 'GripR'].map((g) => centre(g).distanceTo(centre('Handwheel'))),
       );
       expect(nearest).toBeLessThan(1e-6);
+      arms();
+    }
+  }
+  // A pull and a push share one shaft. Through the entry taper and
+  // either direction of steering, the supporting hand stays closed.
+  const glove = (side: string) => {
+    const mesh = part('Surface_Grip' + side + '_Glove_back') as Mesh;
+    return mesh.morphTargetInfluences![0]!;
+  };
+  for (const bend of [0, 0.5, 1]) {
+    for (const angle of [0.39, 0.7, 1.09, 1.48, 1.87, 2.26, 2.73, 1.48, 0.7, -0.7]) {
+      state.steeringAngleRad = angle / 12.4;
+      animate(true, state, bend);
+      expect(Math.min(glove('L'), glove('R'))).toBe(0);
+      const displacements = ['GripL', 'GripR'].map((g) =>
+        centre(g).distanceTo(centre('Handwheel')),
+      );
+      expect(Math.min(...displacements)).toBeLessThan(1e-6);
+      if (bend === 1) {
+        expect(Math.max(...displacements)).toBeLessThan(0.002);
+        if (angle === 0.7) expect(glove('L')).toBe(1);
+        if (angle === 1.48 || angle === -0.7) expect(glove('R')).toBe(1);
+      }
       arms();
     }
   }

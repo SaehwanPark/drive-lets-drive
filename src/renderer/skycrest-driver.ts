@@ -1,6 +1,7 @@
 import { MathUtils, type Object3D, Vector3 } from 'three';
 import type { VehicleSnapshot } from '../shared/types';
 import { skycrestRatio } from './cabin-layout';
+import { relaxGlove } from './skycrest-glove';
 
 type Motion = Pick<
   VehicleSnapshot,
@@ -12,20 +13,39 @@ const lerp = MathUtils.lerp;
 // The two hands feed the rim between them. While one hand slides back to
 // the next grip, the other advances exactly with the shaft. The return
 // follows the same continuous path even if the steering reverses half way.
-function feed(hand: Object3D, side: number, angle: number) {
+function feed(hand: Object3D, side: number, angle: number, bend: number) {
   const sign = Math.sign(angle);
   const push = side === sign;
-  const stroke = 0.97;
-  const stop = push ? 0.53 : 0.53 + stroke;
-  const path = Math.abs(angle) - stop;
-  if (path < 0) {
-    hand.rotation.z = angle;
+  // Feed the lower hand first at this hairpin. The outer hand can then
+  // push to twelve o'clock while the inside hand settles above nine.
+  // 42.5 degrees per stroke leaves room between the two thumbs and
+  // clears the returning horizontal spoke at the next closed grip.
+  const travel = MathUtils.degToRad(42.5);
+  const stroke = lerp(0.97, travel, bend);
+  const firstPush = lerp(0.53, 0.31 + travel, bend);
+  const distance = Math.abs(angle);
+  // Enter and leave the measured section with the same alternating
+  // strokes. Only the extra initial pull grows during the 29 m taper.
+  const pull = push ? 0 : bend * travel * 2;
+  if (!push && distance < firstPush) {
+    const u = Math.max(0, (distance - 0.31) / (firstPush - 0.31));
+    hand.rotation.z = sign * (distance - pull * smooth(u, 0, 1));
+    return bend * open(u);
+  }
+  const stop = firstPush + (push ? 0 : stroke);
+  if (distance < stop) {
+    hand.rotation.z = sign * (distance - pull);
     return 0;
   }
-  const u = (path / stroke) % 2;
-  hand.rotation.z = sign * (stop + stroke * (u - 2 * smooth(u, 0, 1)));
-  const slide = u < 1 ? Math.sin(Math.PI * u) : 0;
-  return slide * slide;
+  const u = ((distance - stop) / stroke) % 2;
+  hand.rotation.z = sign * (stop - pull + stroke * (u - 2 * smooth(u, 0, 1)));
+  if (u >= 1) return 0;
+  const slide = Math.sin(Math.PI * u);
+  return lerp(slide * slide, open(u), bend);
+}
+
+function open(u: number) {
+  return smooth(u, 0, 0.29) * (1 - smooth(u, 0.71, 1));
 }
 
 // Solve the elbow as the intersection of spheres about shoulder and
@@ -36,6 +56,7 @@ function arm(node: (id: string) => Object3D, side: number, column: Object3D) {
   const upper = node('Sleeve' + suffix);
   const fore = node('Forearm' + suffix);
   const grip = node('Grip' + suffix);
+  const relax = relaxGlove(grip);
   const palm = node('Palm' + suffix);
   const wrist = new Vector3();
   const axis = new Vector3();
@@ -53,12 +74,17 @@ function arm(node: (id: string) => Object3D, side: number, column: Object3D) {
     b = radius.length();
   humerus.normalize();
   radius.normalize();
-  return (angle: number, shift: number) => {
-    const transfer = feed(grip, side, angle);
+  return (angle: number, shift: number, bend: number) => {
+    const transfer = feed(grip, side, angle, bend) * (1 - shift);
     const turn = grip.rotation.z;
-    // Relax the contact as a spoke passes underneath the returning glove.
-    const radial = side * transfer * 0.022;
-    grip.position.set(radial * Math.cos(turn), radial * Math.sin(turn), transfer * 0.029);
+    // Keep the returning palm on the leather as its fingers uncurl.
+    relax(transfer * bend);
+    const radial = side * transfer * lerp(0.022, 0.0009, bend);
+    grip.position.set(
+      radial * Math.cos(turn),
+      radial * Math.sin(turn),
+      transfer * lerp(0.029, 0.0014, bend),
+    );
     if (shift > 0) {
       // The GT-32 has the lever to the driver's left. The pommel in
       // lever.py is 352 mm inboard of the eye and 585 mm below it.
@@ -104,7 +130,7 @@ export function skycrestDriver(cabin: Object3D, wheel: Object3D) {
   let gear = 0;
   let changed = -Infinity;
   root.visible = false;
-  return (inside: boolean, state?: Motion) => {
+  return (inside: boolean, state?: Motion, bend = 1) => {
     root.visible = !!state;
     stored.visible = !state;
     if (!state) {
@@ -128,9 +154,9 @@ export function skycrestDriver(cabin: Object3D, wheel: Object3D) {
       state.speedKmh > 1
         ? smooth(t, 0, 0.154) *
           (1 - smooth(t, 0.228, 0.402)) *
-          (1 - smooth(Math.abs(angle), 0.305, 0.53))
+          (1 - smooth(Math.abs(angle), lerp(0.305, 0.21, bend), lerp(0.53, 0.31, bend)))
         : 0;
-    left(angle, shift);
-    right(angle, 0);
+    left(angle, shift, bend);
+    right(angle, 0, bend);
   };
 }

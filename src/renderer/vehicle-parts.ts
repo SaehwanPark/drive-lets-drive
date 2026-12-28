@@ -175,7 +175,7 @@ export function parts(
       for (let i = 0; i < vents.length; i++) vents[i]!.rotation.x = -state.track.hybrid.ventRad;
     if (lights !== undefined) lift?.(lights, dt);
     display(inside);
-    drive?.(!!inside, state);
+    drive?.(!!inside, state, light?.reflection?.amount ?? 0);
     for (let i = 0; i < 4; i++) {
       const w = wheels[i]!;
       w.spin.rotation.x = w.base.rotation.x;
