@@ -65,6 +65,20 @@ it('turns the outer cut into a drop without raising soil through either arm of t
   }
 });
 
+it('carries D15 down to the east valley without exposing the buried return', () => {
+  // Direct samples of the GSI tile, relative to the 690 m track datum.
+  // The scene resamples these on the same 4 m grid as the shoulders.
+  for (const [x, z, above] of [
+    [938, -562, 165.93],
+    [962, -558, 144.76],
+    [986, -514, 110.5],
+  ] as const) {
+    const surface = east.ground(x, z);
+    expect(Math.abs(surface - above)).toBeLessThan(0.6);
+    expect(buried(x, z, rim(x, z))).toBeLessThan(surface);
+  }
+});
+
 it('keeps every root, road clearance envelope and planting beyond the hairpin', () => {
   const poles = linePoles(down, hill);
   const original = woodland(hill, poles, down);
