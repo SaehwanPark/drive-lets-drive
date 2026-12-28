@@ -24,6 +24,7 @@ import { runCenter } from './center-session';
 import { HeadlessSimulation } from './core';
 import { RendererController } from './renderer';
 import { CompetitionMusic, type MusicLevel } from './hud/CompetitionMusic';
+import { DrivingGuide } from './hud/DrivingGuide';
 import { CircuitHud } from './hud/CircuitHud';
 import { readLap, writeLap, writeSetup, writeEntry } from './circuit-store';
 import { loadBoundBest } from './ghost-store';
@@ -236,6 +237,17 @@ export async function drive(
       series: event?.series ? (event.book.results.crown ?? event.series) : null,
       temporary: event?.book.temporary ?? false,
       unlocked: event?.unlocked ?? false,
+      guide: paused && (
+        <DrivingGuide
+          settings={settings}
+          mode={{
+            kind: 'circuit',
+            recovery: game ? 'withdraw' : practice || live ? 'restart' : 'recover',
+            ghost: !!replay,
+          }}
+          canShift={spec.drivetrain.gearRatios.length > 1}
+        />
+      ),
       pad: gamepad,
       resume: session.toggle,
       retry: restart,
@@ -259,6 +271,7 @@ export async function drive(
     render(
       <CircuitHud
         contest={panels}
+        controls={actions.guide}
         trophy={<CleanStatus challenge={challenge} en={settings.language === 'en'} />}
         setup={setup}
         practice={practice}
@@ -387,6 +400,7 @@ export async function drive(
     },
     controls: { onToggleNav3d: toggleGuide },
     menu(e) {
+      if (pausedNow) return false;
       if (courseMap.shortcut(e)) {
         if (!e.repeat) draw(pausedNow);
         return true;

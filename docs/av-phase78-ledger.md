@@ -1,6 +1,6 @@
 # Phase 78 · 대표 기준점 현재 결과 장부
 
-**현행 판정 · 사용자 교정 요청, 확대 보류.** 2026-12-28 직접 플레이에서 차량 대비 배경의 격차, 조작 안내 누락, 추적 구도와 하단 계기 영역이 지적됐다. [78P–R](av-reference-rebuild.md#play-feedback)은 아직 인수하지 않았다.
+**현행 판정 · 사용자 교정 요청, 확대 보류.** 2026-12-28 직접 플레이에서 차량 대비 배경의 격차, 조작 안내 누락, 추적 구도와 하단 계기 영역이 지적됐다. [78P–R](av-reference-rebuild.md#play-feedback) 중 조작표를 교정했다. HUD와 추적 시점은 후속이다.
 
 **기존 내부 추천.** [1.127.0 독립 감사](av-independent-audit-1270.md)에서 GT-32 한 대와 하루나 1889–2069번을 검토했다. FH6 동급과 사람의 선호는 미확인이다.
 
@@ -25,6 +25,7 @@
 | #384 한낮 수관·노견 | 78M 국소 교정 | [같은 입력과 실제 진입](data/av/78m/README.md) · [리비전과 해시](data/av/78m/evidence.csv). 1982번 멀리 드러난 사면과 1989번 낮은 잎 모양이 단순하다. | [#387](https://github.com/SaehwanPark/drive-lets-drive/pull/387) `5475b277`에서 뿌리·지주를 유지하고 비탈 낙차와 골 깊이에 따라 가지 높이와 발치의 풀을 바꿨다. |
 | #385 심야 정점 | 78N 국소 교정 | [가시 범위와 실제 진입](data/av/78n/README.md) · [리비전과 해시](data/av/78n/evidence.csv). 왼쪽 측구가 짧고 먼 안쪽 포장의 결이 빨리 사라진다. | [#388](https://github.com/SaehwanPark/drive-lets-drive/pull/388) `b5d16738`에서 하향등 옆의 국소 반사를 도료·골재·측구별로 분리했다. |
 | #389 변속과 왼손 | 78O 국소 교정 | [관절과 사건](data/av/78o/README.md) · [메뉴 출발](data/av/78o/driven.csv) · [리비전과 해시](data/av/78o/evidence.csv). 노브는 화면 아래에 있고 메뉴 출발에서 두 체결은 카메라 표본 사이에 있었다. | [#391](https://github.com/SaehwanPark/drive-lets-drive/pull/391) `6d13ced1`에서 회전 변화와 페달에 따라 왼손을 먼저 열었다. 실제 단이 바뀌어야 닫고, 준비 없이 바뀔 때는 뒤늦게 손을 보내지 않는다. |
+| #393 조작표 | 78P 동작 확인 | [주행 중 일시정지](data/av/78p/README.md) · [화면과 해시](data/av/78p/evidence.csv). 가상 표준 패드, 한낮 산길 솔로 한 조건. | [#397](https://github.com/SaehwanPark/drive-lets-drive/pull/397) `2b772c3e`에서 조작표와 재개·R을 확인했다. `0c95492e`에서 연습 메뉴와 방향키 포커스를 보완했다. |
 
 각 단계 완료 시 [공통 기록 양식](av-reference-rebuild.md#공통-절대-판정-모든-단계)에 따라 소스/각도/조건/실제 렌더·청취, 잔여 격차/수정/판정을 기록한다. 상대 A/B, 식별, 테스트, 사람/시장 선호, 경쟁작 실기를 분리한다. 새 결과는 필요한 근거만 보존하고 [아카이브 정책](evidence-archive.md)에 따라 관리한다.
 

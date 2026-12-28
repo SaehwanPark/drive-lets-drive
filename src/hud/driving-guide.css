@@ -1,0 +1,94 @@
+.mp-stop .mp-menu:has(.driving-guide),
+.ct-stop section:has(.driving-guide),
+.menu-card.pause-menu:has(.driving-guide),
+.dc-panel.dc-card:has(.driving-guide) {
+  width: min(920px, 94vw);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: clamp(18px, 3vh, 30px);
+}
+.ct-stop section:has(.driving-guide) {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+}
+.ct-stop section:has(.driving-guide) > :not(button) {
+  grid-column: 1 / -1;
+}
+.menu-card:has(.driving-guide) .pause-actions {
+  grid-template-columns: 1fr 1fr;
+  margin-top: 12px;
+}
+.driving-guide {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+  align-items: start;
+  gap: 12px 28px;
+  margin: 16px 0;
+  color: #f3f7fe;
+  text-align: left;
+  letter-spacing: normal;
+  font:
+    550 15px/1.25 Figtree,
+    system-ui,
+    sans-serif;
+}
+.driving-guide table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.driving-guide tr {
+  border-bottom: 1px solid #c7dcff21;
+}
+.driving-guide th,
+.driving-guide td {
+  padding: 5px 2px;
+  text-align: center;
+  font: inherit;
+}
+.driving-guide th:first-child {
+  text-align: left;
+  width: 49%;
+}
+.driving-guide thead th {
+  color: #85f1d9;
+  font-weight: 760;
+  padding-bottom: 9px;
+}
+.driving-guide td {
+  color: #97abc2;
+  white-space: nowrap;
+}
+.driving-guide td kbd {
+  display: inline-block;
+  font:
+    740 14px/1.1 Figtree,
+    system-ui,
+    sans-serif;
+  padding: 3px 7px;
+  border: 1px solid #a1b7d364;
+  border-radius: 5px;
+  background: #ffffff0c;
+  opacity: 1;
+  color: #fff;
+}
+.driving-guide td:last-child kbd {
+  color: #ffe2a4;
+  border-color: #ffc85f52;
+}
+.guide-mouse {
+  grid-column: 1 / -1;
+  color: #d5e3f6;
+}
+.mp-menu button[data-pad]:focus {
+  outline: 3px solid #ffbe5c;
+  outline-offset: 2px;
+}
+.mp-menu .mp-guide-switch {
+  flex: 0 1 25%;
+}
+.mp-route .mp-guide-hint {
+  color: #fff;
+  font-weight: 620;
+  font-size: 14px;
+  letter-spacing: normal;
+}

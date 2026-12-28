@@ -1,3 +1,5 @@
+import { DrivingGuide } from './hud/DrivingGuide';
+import { focusPrimary } from './hud/circuit-focus';
 import { DriveMeter } from './hud/DriveMeter';
 import { SteeringGauge } from './hud/SteeringGauge';
 import { TireStatus } from './hud/TireStatus';
@@ -169,7 +171,7 @@ export async function openRoad(
         </footer>
         {modal && (
           <div class="dc-back">
-            <section class="dc-panel dc-card" role="dialog">
+            <section class="dc-panel dc-card" role="dialog" data-paused={paused || undefined}>
               <small>
                 {t('도로주행', 'Road test')} · Philadelphia · {Math.round(roadDistance)} m
               </small>
@@ -186,6 +188,7 @@ export async function openRoad(
                         exam.score
                       : t('일시정지', 'Paused')}
               </h1>
+              {paused && <DrivingGuide settings={settings} mode={{ kind: 'road' }} />}
               <p>Kimmel Center → Market West Towers</p>
               <p>{instructions()}</p>
               {exam.passed && (
@@ -209,7 +212,7 @@ export async function openRoad(
                     {t('수락', 'Accept')} · F
                   </button>
                 ) : paused ? (
-                  <button class="dc-main" onClick={session.toggle}>
+                  <button class="dc-main" ref={focusPrimary} onClick={session.toggle}>
                     {t('계속', 'Resume')}
                   </button>
                 ) : (

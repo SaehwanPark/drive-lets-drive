@@ -18,6 +18,7 @@ import { WHITEBOX_TEST_TRACK } from './data/whitebox-track';
 import type { TuningPanel } from './debug/tuning-panel';
 import { HudController, setDocumentLanguage } from './hud';
 import type { MinimapData } from './hud/Minimap';
+import { watchPad } from './input/gamepad-menu';
 import { InputAdapter } from './input/input-adapter';
 import { ProgressionStore, SAVE_KEY } from './progression-store';
 import { RendererController, type CityRenderInput } from './renderer';
@@ -384,7 +385,7 @@ async function bootstrap(): Promise<void> {
     if (panel === 'trophies') hudSnapshot.trophySelection = null;
     panel = returnToPause ? 'pause' : null;
     returnToPause = false;
-    input?.clearKeys();
+    input?.suspend();
     if (!panel) resumeFrames();
     if (!title && !panel) {
       pointerLockLost = false;
@@ -575,6 +576,9 @@ async function bootstrap(): Promise<void> {
     onUserGesture: () => {
       if (!title && !panel) audio.unlock();
     },
+  });
+  watchPad((pressed) => {
+    if (!switching && !title && (!panel || panel === 'pause') && pressed & (1 << 9)) togglePause();
   });
   input = inputAdapter;
   applyControls(settings.current);

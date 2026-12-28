@@ -57,7 +57,6 @@ export class InputAdapter {
   private brakingS = false;
   private brakingDown = false;
   private lastGamepadConnected = false;
-  private inCircuit = false;
   private bumper = true;
   private rear = false;
   private ignoreHeldPad = false;
@@ -127,7 +126,7 @@ export class InputAdapter {
   suspend(keepBrake = false): void {
     this.clearKeys(keepBrake);
     this.bumper = true;
-    if (this.inCircuit) this.resetForCircuit();
+    this.resetForCircuit();
     if (document.pointerLockElement === this.element) {
       this.pointerLocked = false;
       document.exitPointerLock();
@@ -164,11 +163,13 @@ export class InputAdapter {
 
     // Optional Gamepad API polling (Xbox / PlayStation standard mapping)
     const pad = this.readActiveGamepad();
-    this.lookBack(this.keysDown.has('KeyZ') || !!pad?.buttons[10]?.pressed);
-    const bumper = !!pad?.buttons[4]?.pressed;
-    if (bumper && !this.bumper) this.callbacks.onView?.('cycle');
-    this.bumper = bumper;
     if (this.ignoreHeldPad && (!pad || !hasDrivingInput(pad))) this.ignoreHeldPad = false;
+    this.lookBack(
+      this.keysDown.has('KeyZ') || (!this.ignoreHeldPad && !!pad?.buttons[10]?.pressed),
+    );
+    const bumper = !!pad?.buttons[4]?.pressed;
+    if (!this.ignoreHeldPad && bumper && !this.bumper) this.callbacks.onView?.('cycle');
+    this.bumper = bumper;
     if (pad !== null && !this.ignoreHeldPad) {
       const padSteer = applyDeadzone(-(pad.axes[0] ?? 0), 0.12);
       const padThrottle = pad.buttons[7]?.value ?? 0;
@@ -272,7 +273,6 @@ export class InputAdapter {
   // A controller may still be held when a player confirms a menu item
   // or recovers. Require neutral once before applying another input.
   resetForCircuit(): void {
-    this.inCircuit = true;
     this.freelookYaw = this.freelookPitch = 0;
     const pad = connectedPad();
     this.ignoreHeldPad = pad !== null && hasDrivingInput(pad);
@@ -453,6 +453,7 @@ function hasDrivingInput(pad: Gamepad) {
     (pad.buttons[6]?.value ?? 0) > 0.05 ||
     (pad.buttons[7]?.value ?? 0) > 0.05 ||
     !!pad.buttons[0]?.pressed ||
-    !!pad.buttons[1]?.pressed
+    !!pad.buttons[1]?.pressed ||
+    !!pad.buttons[10]?.pressed
   );
 }

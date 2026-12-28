@@ -131,6 +131,7 @@ export function racePanels(
               {reason ? ' · ' + reason : ''}
             </small>
             <h2>{title}</h2>
+            {paused && actions.guide}
             {result && actions.trophy}
             {result ? (
               <table class="ct-report ct-finish">

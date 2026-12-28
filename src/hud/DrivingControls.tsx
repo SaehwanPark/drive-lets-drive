@@ -201,8 +201,8 @@ export function DrivingControls({
             <span>{t('Q / E Shift')}</span>
             {inCity && (
               <>
-                <span>{t('F Call')}</span>
-                <span>{t('G Garage')}</span>
+                {snapshot.license === 'issued' && <span>{t('F Call')}</span>}
+                {p2?.progression && <span>{t('G Garage')}</span>}
                 <span>{t('L Time')}</span>
                 <span>{t('N Guide')}</span>
               </>

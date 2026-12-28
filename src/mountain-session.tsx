@@ -47,7 +47,14 @@ export function visitMountain(
       rival = false,
       archive: RivalStore | undefined,
       failed = false;
+    let drive: { toggle(): void; resume(): void } | undefined;
     const unwatch = watchPad((pressed) => {
+      if (drive) {
+        if (pressed & (1 << 9)) return drive.toggle();
+        const dialog = hud.querySelector('.mp-stop, .ct-stop');
+        if (dialog) moveInMenu(dialog, pressed, drive.resume, drive.resume);
+        return;
+      }
       if (loading) return;
       const root = hud.querySelector('.mp-paddock');
       if (!root) return;
@@ -100,6 +107,7 @@ export function visitMountain(
       }
     }
     function menu() {
+      drive = undefined;
       loading = false;
       window.addEventListener('keydown', key);
       draw();
@@ -131,6 +139,7 @@ export function visitMountain(
       draw();
     }
     async function open(prior?: TimedTrip) {
+      drive = undefined;
       failed = false;
       draw();
       try {
@@ -144,7 +153,7 @@ export function visitMountain(
               : new RivalSeries(setup.car, setup.duel?.opponent ?? setup.car, setup.time);
           const leg = series.begin();
           leg.guidance = guidance;
-          await driveBattle(
+          drive = await driveBattle(
             canvas,
             hud,
             settings,
@@ -164,7 +173,7 @@ export function visitMountain(
         if (roundTrip) {
           const trip = prior ?? new TimedTrip(track, setup.car, settings);
           const uphill = trip.stage === 'up';
-          await driveMountain(
+          drive = await driveMountain(
             canvas,
             hud,
             settings,
@@ -179,8 +188,9 @@ export function visitMountain(
           return;
         }
         const way = setup.uphill ? reverseRoute(track) : track;
-        if (setup.duel) await driveBattle(canvas, hud, settings, setup, setup.duel, way, menu);
-        else await driveMountain(canvas, hud, settings, setup, way, menu);
+        if (setup.duel)
+          drive = await driveBattle(canvas, hud, settings, setup, setup.duel, way, menu);
+        else drive = await driveMountain(canvas, hud, settings, setup, way, menu);
       } catch (e) {
         console.error(e);
         failed = true;

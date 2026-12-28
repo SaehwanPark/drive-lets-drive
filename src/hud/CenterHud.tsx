@@ -1,3 +1,5 @@
+import { DrivingGuide } from './DrivingGuide';
+import { focusPrimary } from './circuit-focus';
 import { DriveMeter } from './DriveMeter';
 import { SteeringGauge } from './SteeringGauge';
 import { TireStatus } from './TireStatus';
@@ -241,7 +243,7 @@ export function CenterHud({
       </footer>
       {modal && (
         <div class="dc-back">
-          <section role="dialog" class="dc-card dc-panel">
+          <section role="dialog" class="dc-card dc-panel" data-paused={paused || undefined}>
             <small>
               {t('드라이빙 센터', 'Driving center')} / {VEHICLE_PRESETS[v.presetId].name} ·{' '}
               {v.drivingMode}
@@ -261,6 +263,9 @@ export function CenterHud({
                     ? t('일시정지', 'Paused')
                     : name}
             </h1>
+            {paused && (
+              <DrivingGuide settings={settings} mode={{ kind: practice ? 'practice' : 'skills' }} />
+            )}
             {practice && intro && (
               <p class="dc-license">
                 {t('영업 면허', 'Driver license')} ·{' '}
@@ -384,6 +389,7 @@ export function CenterHud({
               )}
               <button
                 class={test.passed && !practice ? '' : 'dc-main'}
+                ref={paused ? focusPrimary : null}
                 onClick={intro ? begin : paused ? toggle : retry}
               >
                 {intro
