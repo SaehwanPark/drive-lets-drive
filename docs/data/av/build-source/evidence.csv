@@ -1,0 +1,2 @@
+revision,branch,dirty,version,entry,browser,renderer,viewport,dpr,graphics,language,file,bytes,sha256
+65929bacb24377c16b69a7ec47ef1fa9ad605c23,codex/406-build-source,false,1.131.1,pnpm run dev,Chrome 159.0.8154.113,WebGPU,1440x900,1,quality,ko,title.jpg,280960,03a70117e975dc4b311a1a2cb3cc901a9408b499cfe54557c4b31cecf77d00ad

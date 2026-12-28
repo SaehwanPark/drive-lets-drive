@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.131.1] - 2026-12-28
+
+- The title screen now shows the game version, source commit, branch or detached HEAD, and local changes captured at build or dev server startup. Copies without Git metadata show that the source is unknown.
+
 ## [1.131.0] - 2026-12-28
 
 - A loading bar now shows what the game is preparing on startup and when you start a drive. It stays visible through the first frame and shows the actual opponent count while placing cars.

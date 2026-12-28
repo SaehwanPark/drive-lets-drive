@@ -17,6 +17,7 @@ export function TitleScreen({
   actions: HudActions;
 }) {
   const { panel, titleEntry, license } = snapshot;
+  const source = __DRIVE_SOURCE__;
   const menu = useRef<HTMLElement>(null);
   const lastPanel = useRef(panel);
   const city = titleEntry === 'drive' || titleEntry === 'garage';
@@ -207,6 +208,24 @@ export function TitleScreen({
             <kbd>{pad ? 'A' : 'Enter'}</kbd> {t('Select')}
           </div>
         )}
+        <small class="title-build">
+          <span>
+            <b>v{__DRIVE_VERSION__}</b> ·{' '}
+            {import.meta.env.DEV ? t('Dev server startup source') : t('Build source')}{' '}
+            {source && <code>{source.commit}</code>}
+          </span>
+          {source ? (
+            <span class="title-checkout">
+              <bdi title={source.branch ?? undefined}>{source.branch ?? t('Detached HEAD')}</bdi>
+              <span>·</span>
+              <span data-dirty={source.dirty}>
+                {source.dirty ? t('Local changes') : t('No local changes')}
+              </span>
+            </span>
+          ) : (
+            <span>{t('Git source unknown')}</span>
+          )}
+        </small>
       </footer>
     </main>
   );
