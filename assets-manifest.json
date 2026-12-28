@@ -2358,6 +2358,24 @@
       "lazy": true
     },
     {
+      "path": "src/renderer/haruna-skylight.ts",
+      "purpose": "Local sky and direct light volume from the actual folded shoots at the eastern hairpin",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-canopy.ts",
+      "purpose": "Leaf transmission, bark mottling and the shared woodland shade on the road and its fittings",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "src/renderer/haruna-galvanized.ts",
       "purpose": "Paint, rub marks and water run-off aligned with roll formed highway panels",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
