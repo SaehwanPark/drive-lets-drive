@@ -1,80 +1,94 @@
 :root {
-  --meter-height: round(nearest, clamp(66px, 12.6vh, 144px), 1px);
+  --hud-edge: clamp(14px, 2.8vh, 34px);
+  --meter-top: clamp(174px, 23.5vh, 252px);
+  --hud-shadow: 0 1px 2px #020812, 0 2px 5px #020812cc;
 }
-/* Keep the full horizontal road view and frame even the hood above the digits. */
+/* The speed and gear share a baseline. A short fade leaves the road under them visible. */
 .drive-meter {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  margin-inline: auto;
-  width: min(47vw, 74vh);
-  height: var(--meter-height);
+  bottom: var(--hud-edge);
+  right: var(--hud-edge);
+  width: clamp(192px, min(24vw, 28vh), 304px);
   display: grid;
-  grid-template-columns: 1fr 46% 1fr;
+  grid-template-columns: 1fr auto;
+  gap: 0.42em 0.85em;
   align-items: center;
   color: #fff;
+  text-shadow: var(--hud-shadow);
   text-align: center;
-  line-height: 1;
-  font-size: clamp(12px, 1.75vh, 20px);
-  font-weight: 800;
+  font:
+    800 clamp(13px, 1.7vh, 19px)/1 Figtree,
+    system-ui,
+    sans-serif;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
+  isolation: isolate;
 }
-#canvas-root.with-instruments::after {
+#canvas-root.with-instruments ~ #hud-root .drive-meter::before {
   content: '';
   position: absolute;
-  inset: auto 0 0;
-  pointer-events: none;
-  height: var(--meter-height);
-  border-top: 1px solid #91abce44;
-  background: linear-gradient(110deg, #0b1627 18%, #182b40 50%, #0b1627 82%);
+  z-index: -1;
+  inset: -2.1em calc(-1 * var(--hud-edge)) calc(-1 * var(--hud-edge)) -4em;
+  background: radial-gradient(
+    ellipse 100% 100% at 88% 86%,
+    #041023b0,
+    #06122666 55%,
+    transparent 92%
+  );
 }
 .drive-meter .meter-digits {
   font:
-    italic 900 min(14.6vw, 13.6vh, 151px)/0.86 system-ui,
+    italic 900 clamp(52px, min(6.8vw, 8.6vh), 98px)/0.9 system-ui,
     sans-serif;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.055em;
-  color: white;
-  text-align: center;
+  letter-spacing: -0.06em;
+  text-align: right;
   padding-right: 0.07em;
+  color: white;
+  grid-area: 2 / 1;
+  -webkit-text-stroke: 2px #08152780;
+  paint-order: stroke fill;
 }
 .drive-meter .meter-digits.dc-warn {
   color: #ff9a8c;
 }
 .meter-transmission {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.75em;
+  grid-area: 2 / 2;
+  display: grid;
+  place-items: center;
+  gap: 0.28em;
 }
 .drive-meter .hud-gear {
-  width: 1.36em;
-  font-size: 2.1em;
+  width: 1.38em;
   font-weight: 900;
-  line-height: 1.28;
+  font-size: 2.05em;
+  line-height: 1.18;
   border: 2px solid currentColor;
   border-radius: 0.18em;
-  color: #ffce36;
+  color: #ffdb6a;
+  background: #09182c75;
 }
 .drive-meter .hud-unit {
   white-space: nowrap;
-  color: #d8e5f8;
-  font-size: 1.1em;
+  color: #f5f9ff;
+  font-size: 1.04em;
 }
 .meter-power {
+  grid-area: 3 / 1 / 4 / -1;
   display: grid;
-  gap: 0.45em;
-  text-align: left;
+  grid-template-columns: 1fr auto;
+  gap: 0.75em;
+  align-items: center;
 }
 .meter-rpm {
-  font-size: 1.28em;
+  font-size: 1.18em;
   white-space: nowrap;
+  grid-column: 2;
+  grid-row: 1;
 }
 .meter-rpm em {
   font-size: 0.65em;
-  color: #adc4df;
+  color: #e0ebfa;
   font-style: normal;
 }
 .hud-rpm-track {
@@ -96,15 +110,14 @@
   background: #ff775d;
 }
 .drive-meter .meter-status {
-  position: fixed;
-  right: 2vw;
-  bottom: calc(var(--meter-height) / 2);
-  transform: translateY(50%);
-  width: 22vw;
+  grid-area: 1 / 1 / 2 / -1;
   text-align: right;
   font-size: 0.94em;
   line-height: 1.35;
-  color: #c7d8ec;
+  color: #e0ecff;
+}
+.drive-meter .meter-status:empty {
+  display: none;
 }
 .meter-status .hud-status-row {
   display: flex;
@@ -127,27 +140,14 @@
 #hud-root .hud-steering {
   position: fixed;
   left: auto;
-  right: 2vw;
-  bottom: calc(var(--meter-height) + 1.5vh);
+  right: var(--hud-edge);
+  bottom: calc(var(--meter-top) + 1.5vh);
   transform: none;
 }
-@media (max-width: 680px) {
-  .meter-transmission {
-    flex-direction: column;
-    gap: 2px;
-  }
-  .meter-rpm {
-    font-size: 1em;
-  }
-  .meter-rpm em {
-    display: block;
-  }
-}
-
 .view-notice {
   position: fixed;
-  right: 2vw;
-  bottom: calc(var(--meter-height) + 2vh);
+  right: var(--hud-edge);
+  bottom: calc(var(--meter-top) + 2vh);
   z-index: 5;
   pointer-events: none;
   border-radius: 0.55em;
@@ -159,18 +159,18 @@
   color: #ffdf76;
   background: #081526ed;
 }
-body:has(.hud-steering) .view-notice {
-  bottom: calc(var(--meter-height) + 11vh);
+body:has(.hud-steering, .ct-hint) .view-notice {
+  bottom: calc(var(--meter-top) + 11vh);
 }
 
 #canvas-root:not(.with-instruments, .wheel-readout) ~ #hud-root .drive-meter > :not(.meter-status) {
   display: none;
 }
 #canvas-root:not(.with-instruments) ~ #hud-root .drive-meter .meter-status:not(:empty) {
-  box-sizing: border-box;
-  padding: 0.5em;
+  justify-self: end;
+  padding: 0.45em 0.72em;
   border-radius: 0.5em;
-  background: #081526df;
+  background: #0815269e;
 }
 .rear-notice {
   position: fixed;
@@ -193,19 +193,27 @@ body:has(.rear-notice) .corner-call {
   visibility: hidden;
 }
 
-/* Keep the viewport and the status message fixed when the steering wheel
-   covers a counter. The same three readings sit just below the binnacle. */
+/* Spokes can hide the real dials. Place their substitute directly below the wheel. */
 #canvas-root.wheel-readout ~ #hud-root .drive-meter {
   bottom: 2.2vh;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
   width: min(48vw, 29vh);
   height: 5.5vh;
   grid-template-columns: 1fr 0.92fr 1.18fr;
+  gap: 0;
   background: #070d15ed;
   box-shadow: inset 0 0 0 1px #adbfd433;
   border-radius: 0.52em;
   font-size: min(2.2vw, 1.55vh);
 }
+#canvas-root.wheel-readout ~ #hud-root .drive-meter > :not(.meter-status) {
+  grid-area: auto;
+}
 #canvas-root.wheel-readout ~ #hud-root .drive-meter > .meter-transmission {
+  display: flex;
+  justify-content: flex-end;
   gap: 0.48em;
 }
 #canvas-root.wheel-readout ~ #hud-root .drive-meter .hud-gear {
@@ -217,17 +225,25 @@ body:has(.rear-notice) .corner-call {
 }
 #canvas-root.wheel-readout ~ #hud-root .drive-meter > .meter-digits {
   font-size: 2em;
+  text-align: center;
 }
 #canvas-root.wheel-readout ~ #hud-root .drive-meter > .meter-power {
+  grid-template-columns: 1fr;
   padding-right: 1em;
   gap: 0.27em;
 }
 #canvas-root.wheel-readout ~ #hud-root .drive-meter .meter-rpm {
+  grid-column: 1;
   font-size: 1.12em;
 }
 #canvas-root.wheel-readout ~ #hud-root .drive-meter .hud-rpm-track {
   height: 0.4em;
 }
 #canvas-root.wheel-readout ~ #hud-root .drive-meter .meter-status {
+  position: fixed;
+  right: var(--hud-edge);
+  bottom: var(--hud-edge);
+  width: max-content;
+  max-width: 28vw;
   font-size: clamp(12px, 1.645vh, 18.8px);
 }

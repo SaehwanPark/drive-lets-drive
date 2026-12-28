@@ -751,14 +751,7 @@ export class RendererController {
     }
     if (rear) this.view.lookBack(this.cameraRig.camera, focus, rotation);
     const readable =
-      cabin?.update(
-        this.cameraRig.camera,
-        snapshot,
-        focus,
-        rotation,
-        this.glow,
-        this.roadFraction,
-      ) ?? false;
+      cabin?.update(this.cameraRig.camera, snapshot, focus, rotation, this.glow) ?? false;
     const seat = !!cabin && bend > 0;
     this.container.classList.toggle('haruna-eye', seat);
     // Hold the numbers in one place from turn-in to exit. Even a small
@@ -778,7 +771,7 @@ export class RendererController {
         Math.abs(snapshot.steeringAngleRad * cabin.layout.ratio) > (this.spokes ? 0.29 : 0.45))
     );
     cabin?.dials.numbers(!this.instruments || (readable && !obscured));
-    this.instrumentArea(readable, !!report, obscured);
+    this.updateReadouts(readable, !!report, obscured);
     if (report)
       this.finish.show(
         this.cameraRig.camera,
@@ -838,13 +831,10 @@ export class RendererController {
     );
   }
 
-  private roadFraction = 1;
   private readonly guideProbe = new THREE.Vector3();
   private screenY(x: number, y: number, z: number) {
     const q = this.guideProbe.set(x, y, z).project(this.cameraRig.camera);
-    return Math.abs(q.x) < 0.46 && q.z >= -1 && q.z < 1 && q.y < 1
-      ? (1 - q.y) * 0.5 * this.roadFraction
-      : 1;
+    return Math.abs(q.x) < 0.46 && q.z >= -1 && q.z < 1 && q.y < 1 ? (1 - q.y) * 0.5 : 1;
   }
   // Reuse the last rendered camera for the HUD. Keep a clear band above
   // the road and nearby roofs, also on crests in the lower bonnet view.
@@ -869,17 +859,18 @@ export class RendererController {
   private cabinReadout = false;
   private spokes = false;
   private reportShown = false;
-  private inset = false;
+  private meterVisible = false;
   setFarChase(far: boolean) {
     this.cameraRig.setFarChase(far);
   }
 
+  // Existing capture tools call this method too. It only changes the DOM overlay.
   reserveInstruments(enabled: boolean) {
     if (this.instruments === enabled) return;
     this.instruments = enabled;
-    this.instrumentArea(this.cabinReadout, this.reportShown);
+    this.updateReadouts(this.cabinReadout, this.reportShown);
   }
-  private instrumentArea(cabin: boolean, report: boolean, spokes = false) {
+  private updateReadouts(cabin: boolean, report: boolean, spokes = false) {
     if (spokes !== this.spokes) {
       this.spokes = spokes;
       this.container.classList.toggle('wheel-readout', spokes);
@@ -890,10 +881,9 @@ export class RendererController {
     }
     this.reportShown = report;
     const enabled = this.instruments && !cabin && !report;
-    if (enabled === this.inset) return;
-    this.inset = enabled;
+    if (enabled === this.meterVisible) return;
+    this.meterVisible = enabled;
     this.container.classList.toggle('with-instruments', enabled);
-    this.handleResize();
   }
 
   dispose(): void {
@@ -929,14 +919,9 @@ export class RendererController {
     const w = Math.max(this.container.clientWidth, 1);
     const h = Math.max(this.container.clientHeight, 1);
     const nativeDpr = Math.min(window.devicePixelRatio || 1, 2);
-    const inset = this.inset
-      ? parseFloat(getComputedStyle(this.container, '::after').height) || 0
-      : 0;
-    const road = Math.max(1, h - Math.round(inset));
-    this.roadFraction = road / h;
-    this.cameraRig.setAspect(w / road);
+    this.cameraRig.setAspect(w / h);
     this.renderer.setPixelRatio(nativeDpr * this.drs.getScale());
-    this.renderer.setSize(w, h, road);
+    this.renderer.setSize(w, h);
   };
 }
 

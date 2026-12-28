@@ -524,7 +524,7 @@ async function bootstrap(): Promise<void> {
         lookBack(renderer, settings.current.language, held && !title && !panel && !switching);
     },
     onView: (command) => {
-      audio.skipLaunch();
+      if (command !== 'meter') audio.skipLaunch();
       if (renderer && !title && !panel && !switching)
         changeView(renderer, settings.current.language, command);
     },

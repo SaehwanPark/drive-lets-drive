@@ -111,10 +111,7 @@ try {
                   const x = ((1 + q.x) * innerWidth) / 2;
                   if (q.z > 1 || q.z < -1 || x < box.left || x > box.right) continue;
                   samples++;
-                  clear = Math.min(
-                    clear,
-                    ((1 - q.y) * innerHeight * r['roadFraction']) / 2 - box.bottom,
-                  );
+                  clear = Math.min(clear, ((1 - q.y) * innerHeight) / 2 - box.bottom);
                 }
                 return {
                   samples,

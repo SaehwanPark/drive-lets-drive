@@ -1,13 +1,12 @@
 .route-map {
   position: absolute;
-  left: clamp(12px, 1.85vw, 36px);
-  bottom: clamp(10px, 2.2vh, 25px);
-  width: clamp(162px, min(19vw, 32vh), 254px);
-  border: 1px solid #accfeb4d;
-  background: linear-gradient(150deg, #0b1e34df, #061525ee);
-  border-radius: 12px;
-  box-shadow: 0 4px 20px #00163433;
-  color: #d2e5f6;
+  left: var(--hud-edge);
+  bottom: var(--hud-edge);
+  width: clamp(162px, min(17vw, 24vh), 238px);
+  background: linear-gradient(160deg, #06132233, #07172d94);
+  border-radius: 9px;
+  color: #edf5ff;
+  text-shadow: var(--hud-shadow);
   font:
     700 clamp(11px, 1.42vh, 16px)/1.25 Figtree,
     system-ui,
@@ -20,7 +19,7 @@
   display: block;
   width: 100%;
   height: auto;
-  background-image: radial-gradient(#a9bfc62e 0.85px, transparent 1px);
+  background-image: radial-gradient(#def3ff30 0.85px, transparent 1px);
   background-size: 1.22em 1.22em;
 }
 .route-scale {
@@ -108,5 +107,5 @@
 }
 
 body:has(.trophy-retry) .route-map:not([data-hood='true']) {
-  bottom: calc(var(--meter-height) + 6px);
+  bottom: max(76px, 9vh);
 }

@@ -18,7 +18,6 @@ export function restoreView(renderer: RendererController, language: Language, ho
   show(renderer, viewStore.mode(hood), language);
 }
 export function changeView(renderer: RendererController, language: Language, command: ViewCommand) {
-  renderer.launch.skip();
   if (command === 'meter') {
     const hidden = !viewStore.current.hideMeter;
     viewStore.change({ hideMeter: hidden });
@@ -26,6 +25,7 @@ export function changeView(renderer: RendererController, language: Language, com
     meterNotice(hidden, language === 'en', viewStore.temporary);
     return;
   }
+  renderer.launch.skip();
   const old = renderer.view.mode;
   if (command !== 'cycle' && old !== 'cockpit') return;
   const mode = command === 'cycle' ? nextView(old) : old;
