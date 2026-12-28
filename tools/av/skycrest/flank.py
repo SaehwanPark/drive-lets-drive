@@ -33,9 +33,13 @@ width = Line(
   (2030, 827, -0.006),
   (2550, 823, -0.01),
   (2850, 818, 0),
-  (3310, 839, 0.028),
-  (3565, 843, 0),
-  (3960, 838, -0.025),
+  (3020, 822.9, 0.055),
+  (3240, 841.7, 0.088),
+  (3420, 854.2, 0.039),
+  (3565, 856.8, 0),
+  (3720, 854.9, -0.025),
+  (3950, 841.8, -0.069),
+  (4110, 831.5, -0.054),
   (4275, 820, -0.11),
   (4390, 804, -0.19),
   (4470, 782, -0.38),
@@ -118,14 +122,12 @@ rear_break = Line(
   (2610, 828.1, -0.008),
   (2750, 827.8, 0.005),
   (2850, 829, 0.021),
-  (3030, 837.2, 0.067),
-  (3200, 853.2, 0.104),
-  (3350, 869.2, 0.086),
-  (3470, 876.5, 0.024),
+  (3020, 837.2, 0.073),
+  (3240, 860.8, 0.104),
+  (3420, 874.9, 0.04),
   (3564, 877.5, 0),
-  (3690, 876, -0.025),
-  (3820, 868.5, -0.093),
-  (3970, 854.1, -0.067),
+  (3720, 875, -0.039),
+  (3920, 856.7, -0.092),
   (4090, 847.8, -0.041),
   (4280, 831, -0.14),
   (4380, 808, -0.21),
@@ -148,6 +150,14 @@ def fair_to_edge(d, length):
   return max(0, 1 - max(0, d) / length) ** 2
 
 
+def quarter_roll(s):
+  # The return underneath the pressed line gets taller as the rear wing
+  # swells. Its top derivative also belongs to the panel above the line.
+  swell = max(0, rear_break(s) - width(s))
+  drop = 88 + swell
+  return swell, drop, ramp(2380, 2840, s) * ramp(4370, 4170, s)
+
+
 def outer(s, h):
   relief = belt(s) - h
   d = arch_clearance(s, h)
@@ -165,11 +175,7 @@ def outer(s, h):
     # A single roll from the door line to the broad shoulder. The slope is
     # steepest at the break and decreases toward the arch. Keeping its height
     # monotonic prevents a reflected strip doubling back into a closed loop.
-    amount = ramp(2380, 2840, s) * ramp(4370, 4170, s)
-    delta = rear_break(s) - width(s)
-    # A deeper pressing also has a taller radiused roll. A fixed-height
-    # section would stretch the short reflection just behind the handle.
-    drop = 26 + 2.35 * max(0, delta)
+    delta, drop, amount = quarter_roll(s)
     section = 1 - (1 - min(1, max(0, relief) / drop)) ** 2
     shoulder = width(s) + delta * section
     shoulder -= 8.2 * ramp(113, 317, relief)
@@ -244,6 +250,25 @@ def front_section(z, h):
   return crease(z) - rise * (HEEL_SLOPE + k * rise)
 
 
+def rear_slope(s):
+  swell, drop, blend = quarter_roll(s)
+  return HEEL_SLOPE + blend * 2 * swell / drop
+
+
+def deck_slope(s):
+  # Derivative at the welded top of the quarter, shared with the C-pillar.
+  return 2 * (width(s) - window_x(s)) / (window_h(s) - belt(s)) - rear_slope(s)
+
+
+def rear_section(s, h):
+  # A shallow break followed by one convex section. Interpolate the
+  # distances in real vertical planes, independent of the sloping cut used
+  # to trim the backlight and the glass. Its reflection cannot fold back.
+  rise = h - belt(s)
+  fraction = rise / (window_h(s) - belt(s))
+  return width(s) - (width(s) - window_x(s)) * fraction**2 - rear_slope(s) * rise * (1 - fraction)
+
+
 def upper(s, t):
   h0 = belt(s)
   x0 = outer(s, h0)
@@ -276,6 +301,8 @@ def upper(s, t):
   z = mix(s, z1, t)
   if 700 < z < 2320:
     x = mix(x, front_section(z, h), ramp(700, 997, z) * ramp(2320, 1890, z))
+  if z >= 1890:
+    x = mix(x, rear_section(z, h), ramp(1890, 2430, z))
   return x, h, z
 
 
@@ -315,7 +342,7 @@ def body(side, s, v):
   # Blend through the belt in 3-D. The front arch swallows most of the
   # character line, while the flatter door keeps a narrow specular break.
   # Keep the blending strip above the return at the crown of the arch.
-  k = 8 + 12 * ramp(1380, 1050, s)
+  k = 8 + 12 * ramp(1380, 1050, s) - 3.2 * ramp(2380, 2860, s)
   if abs(v) < k:
     a, b = raw(s, -k), raw(s, k)
     c, d = raw(s, -k - 0.4), raw(s, k + 0.4)

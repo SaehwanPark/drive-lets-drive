@@ -1,8 +1,8 @@
 """Wrapped bumper fascia and separate lower spoiler. u continues around each cheek."""
 
-from math import asin, cos, exp, sin
+from math import asin, cos, exp, sin, sqrt
 
-from flank import outer
+from flank import arch_clearance, outer
 from metal import patch
 from stations import FORE, SIDES, Line, intervals, mix, ramp, span
 from trimmed import panel, softened, trace
@@ -77,25 +77,36 @@ junction = Line(
 )
 
 
+def sweep(h):
+  # Follow the actual arch rather than fading into a second surface near
+  # the corner. Set the longitudinal radius and its tangent once, at the
+  # joint between the face and the side of the bumper.
+  end = 952 - sqrt(378**2 - max(0, h - 330) ** 2)
+  span = end - 425
+  start = junction(h)
+  stop = outer(end, h) + 5.35 * ramp(17, -8, 0)
+  mean = (stop - start) / span
+  return start, mean + 0.04, 0.04 / span
+
+
 def flank(s, h):
-  fore = junction(h) + 0.195 * (s - 425)
-  upper = outer(s, h) - 8 * ramp(302, 174, h)
-  return mix(fore, upper, ramp(425, 576, s))
+  start, slope, turn = sweep(h)
+  x = start + (s - 425) * (slope - turn * (s - 425))
+  return x - 5.35 * ramp(17, -8, arch_clearance(s, h))
 
 
 def corner(t, h):
+  # Match both tangents and the curvature of the side run. Different
+  # section depths remain free to roll continuously beneath each lamp.
   s0 = face_depth(700, h)
-  x1 = flank(425, h)
-  dx = min(75, (x1 - 700) * 0.7)
-  dz = (cheek(h) - apex(h)) * dx / 350
+  x1, slope, turn = sweep(h)
+  dzdx = (cheek(h) - apex(h)) / 350
+  advance = 425 - s0
+  handle = 0.43 * advance
+  dx = (x1 - 700 - slope * advance - 3 * turn * handle**2) / (1 - slope * dzdx)
   r = 1 - t
-  x = (
-    700 * r**3
-    + 3 * (700 + dx) * t * r * r
-    + 3 * (x1 - 0.195 * (425 - s0) * 0.43) * t * t * r
-    + x1 * t**3
-  )
-  s = s0 * r**3 + 3 * (s0 + dz) * t * r * r + 3 * mix(s0, 425, 0.57) * t * t * r + 425 * t**3
+  x = 700 * r**3 + 3 * (700 + dx) * t * r * r + 3 * (x1 - slope * handle) * t * t * r + x1 * t**3
+  s = s0 * r**3 + 3 * (s0 + dx * dzdx) * t * r * r + 3 * (425 - handle) * t * t * r + 425 * t**3
   return x, s
 
 
@@ -127,7 +138,7 @@ def duct(side, low):
 
 def stations(end):
   positive = intervals(
-    0, (145, 9), (193, 9), (321, 10), (402, 11), (702, 22), (1000, 27), (end, 16)
+    0, (145, 9), (193, 9), (321, 10), (402, 11), (700, 25), (1000, 42), (end, 22)
   )
   return [-x for x in positive[:0:-1]] + positive
 

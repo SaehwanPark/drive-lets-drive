@@ -115,13 +115,17 @@ export function buildVehicleMeshes(
   addPart('brakes', brakeMat);
   addPart('reverse', reverseMat);
   addPart('hazards', hazardMat);
-  const map = plate(preset.mountain?.id.toUpperCase() ?? 'PHL  215');
+  let registration = preset.mountain?.id.toUpperCase() ?? 'PHL  215';
   const plateMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(0.474, 0.165),
-    new THREE.MeshBasicMaterial({ map }),
+    new THREE.MeshBasicMaterial({ map: plate(registration) }),
   );
   bodyTiltGroup.add(plateMesh);
-  disposables.push(map, plateMesh.geometry, plateMesh.material);
+  disposables.push(
+    { dispose: () => plateMesh.material.map?.dispose() },
+    plateMesh.geometry,
+    plateMesh.material,
+  );
 
   const blobTex = createBlobShadowTexture();
   const circuitShadow = circuit ? new CircuitShadow() : undefined;
@@ -224,6 +228,12 @@ export function buildVehicleMeshes(
     for (const [key, mesh] of components) {
       mesh.geometry.dispose();
       mesh.geometry = parts[key].build();
+    }
+    const label = next.mountain?.id.toUpperCase() ?? 'PHL  215';
+    if (registration !== label) {
+      plateMesh.material.map?.dispose();
+      plateMesh.material.map = plate(label);
+      registration = label;
     }
     plateMesh.visible = !next.track;
     plateMesh.position.set(0, -0.477, next.halfLengthM + 0.042);

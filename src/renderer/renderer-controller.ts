@@ -664,7 +664,7 @@ export class RendererController {
         frameDtSec,
         this.watched ? this.watched.loc.track.points[this.watched.loc.index]!.grade : grade,
         !target && !report && this.hoodView,
-        snapshot.track ? veh.footprint.y / 2 : undefined,
+        snapshot.track || snapshot.mountain?.id === 'r32' ? veh.footprint.y / 2 : undefined,
         rear ? 62 : cabin ? this.view.fov : undefined,
       );
     if (this.launch.active) {

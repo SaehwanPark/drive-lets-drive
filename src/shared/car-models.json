@@ -76,8 +76,8 @@
   },
   "r32": {
     "path": "av/cars/r32.glb",
-    "bytes": 25499316,
-    "sha256": "1a52017ee445d6429f07572c2acee2533d132949fdc3d1acc5ad39cfcee2ec7f"
+    "bytes": 25633928,
+    "sha256": "0bc753675ab4a2e48632bf8a4b7221c550f2ff26fd285a6aa4002e94414d37c4"
   },
   "rr_classic": {
     "path": "av/cars/rr_classic.glb",

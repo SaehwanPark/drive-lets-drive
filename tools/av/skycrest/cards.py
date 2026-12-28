@@ -1,6 +1,6 @@
 """Front doors and rear side trim. The front panel moves with its separate outer skin."""
 
-from math import cos, pi, sin, tau
+from math import cos, pi, sin, sqrt, tau
 
 import numpy as np
 from fascia import rim
@@ -85,7 +85,10 @@ def substrate(k, front):
       (768, 607),
       (764, 505),
     ]:
-      s = mix(DOOR_A(h) + 31, DOOR_B(h) - 35, t) if front else mix(DOOR_B(h) - 28, 3388, t)
+      # Follow the outside of the rear wheel tub. A straight vertical
+      # closing edge would pass through it ahead of the crown.
+      stop = min(3388, 3564 - 409 * sqrt(max(0, 1 - ((h - 330) / 401) ** 2)))
+      s = mix(DOOR_A(h) + 31, DOOR_B(h) - 35, t) if front else mix(DOOR_B(h) - 28, stop, t)
       # Quarter trim kicks inboard over the tub but stays behind the backrest.
       offset = ramp(2830, 3197, s) * (53 + ramp(860, 510, h) * 101)
       ring.append((k * (x - offset), h, s))

@@ -93,7 +93,11 @@ export function rearViews(cabin: T.Object3D) {
   const visible = new T.Frustum();
   const back = new T.Quaternion(0, 1, 0, 0);
   return {
-    render(renderer: ActiveRenderer, scene: T.Scene, view: T.PerspectiveCamera) {
+    render(
+      renderer: Pick<ActiveRenderer, 'renderTo' | 'backendName'>,
+      scene: T.Scene,
+      view: T.PerspectiveCamera,
+    ) {
       if (!renderer.renderTo) return;
       view.updateMatrixWorld();
       lens.multiplyMatrices(view.projectionMatrix, view.matrixWorldInverse);

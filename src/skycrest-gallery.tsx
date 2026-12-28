@@ -10,6 +10,7 @@ export function SkycrestGallery({ en, disabled }: { en: boolean; disabled: boole
   const room = useRef<Room>();
   const [open, setOpen] = useState(false);
   const [door, setDoor] = useState(false);
+  const [detail, setDetail] = useState(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -22,6 +23,7 @@ export function SkycrestGallery({ en, disabled }: { en: boolean; disabled: boole
     setFailed(false);
     setReady(false);
     setDoor(false);
+    setDetail(false);
     void import('./renderer/skycrest-room')
       .then(async ({ openSkycrestRoom }) => {
         if (signal.aborted) return;
@@ -100,7 +102,7 @@ export function SkycrestGallery({ en, disabled }: { en: boolean; disabled: boole
         />
         <header>
           <div>
-            <span>1989  /  5MT</span>
+            <span>1989 / 5MT</span>
             <h2>Skycrest GT-32</h2>
           </div>
           <button type="button" autoFocus onClick={() => dialog.current?.close()}>
@@ -144,14 +146,27 @@ export function SkycrestGallery({ en, disabled }: { en: boolean; disabled: boole
                 onClick={() => {
                   room.current?.door(!door);
                   setDoor(!door);
+                  setDetail(false);
                 }}
               >
                 {door ? (en ? 'Close door' : '문 닫기') : en ? 'Open door' : '문 열기'}
               </button>
               <button
                 type="button"
+                aria-pressed={detail}
+                onClick={() => {
+                  room.current?.door(true, !detail);
+                  setDoor(true);
+                  setDetail(!detail);
+                }}
+              >
+                {detail ? (en ? 'Exterior' : '차체 보기') : en ? 'Interior' : '실내 보기'}
+              </button>
+              <button
+                type="button"
                 onClick={() => {
                   room.current?.reset();
+                  setDetail(false);
                   setDoor(false);
                 }}
               >

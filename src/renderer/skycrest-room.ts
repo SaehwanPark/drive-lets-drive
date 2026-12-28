@@ -45,24 +45,28 @@ export async function openSkycrestRoom(container: HTMLElement, abort: AbortSigna
     let azimuth = T.MathUtils.degToRad(42.849),
       elevation = 0.079,
       width = 5.16;
-    const distance = 8.74;
-    const still = renderer.gpu && bayLens(renderer.gpu, scene, lens, distance - 0.65);
+    let interior = false;
+    const aim = new T.Vector3();
+    const still = renderer.gpu && bayLens(renderer.gpu, scene, lens);
     if (still) owned.push(still);
     function view() {
+      const distance = interior ? 1.643 : 8.74;
       const plane = Math.cos(elevation) * distance;
-      const aim = 0.618;
+      if (interior) aim.set(0.122, 0.736, -0.1295);
+      else aim.set(0, 0.618, 0);
       lens.position.set(
         -Math.sin(azimuth) * plane,
-        aim + distance * Math.sin(elevation),
+        distance * Math.sin(elevation),
         -Math.cos(azimuth) * plane,
       );
-      lens.lookAt(0, aim, 0);
+      lens.position.add(aim);
+      lens.lookAt(aim);
       lens.fov = T.MathUtils.radToDeg(
         2 * Math.atan(width / (2 * Math.min(lens.aspect, 1.83) * distance)),
       );
       lens.updateProjectionMatrix();
       renderer.render(scene, lens);
-      still?.settle();
+      still?.settle(distance - (interior ? 0.196 : 0.65));
     }
     function resize() {
       const w = Math.max(1, container.clientWidth),
@@ -80,24 +84,35 @@ export async function openSkycrestRoom(container: HTMLElement, abort: AbortSigna
     abort.addEventListener('abort', dispose, { once: true });
     return {
       turn(dx: number, dy: number) {
-        azimuth -= dx;
-        elevation = T.MathUtils.clamp(elevation + dy, -0.034, 0.51);
+        azimuth = interior ? T.MathUtils.clamp(azimuth - dx, -2.162, -1.8) : azimuth - dx;
+        elevation = interior
+          ? T.MathUtils.clamp(elevation + dy, 0.127, 0.418)
+          : T.MathUtils.clamp(elevation + dy, -0.034, 0.51);
         view();
       },
       zoom(amount: number) {
-        width = T.MathUtils.clamp(width + amount, 2.39, 6.6);
+        width = interior
+          ? T.MathUtils.clamp(width + amount * 0.4, 1.012, 2.189)
+          : T.MathUtils.clamp(width + amount, 2.39, 6.6);
         view();
       },
-      door(open: boolean) {
-        kit.door?.swing(open ? 1.02 : 0);
-        if (open) {
+      door(open: boolean, detail = false) {
+        kit.door?.swing(detail ? 1.186 : open ? 1.02 : 0);
+        if (detail) {
+          // Same open door and sightline as the full-scale cabin study.
+          azimuth = T.MathUtils.degToRad(-114);
+          elevation = T.MathUtils.degToRad(20);
+          width = 1.792;
+        } else if (open || interior) {
           azimuth = T.MathUtils.degToRad(-108);
           elevation = 0.164;
           width = 5.41;
         }
+        interior = detail;
         view();
       },
       reset() {
+        interior = false;
         azimuth = T.MathUtils.degToRad(42.849);
         elevation = 0.079;
         width = 5.16;

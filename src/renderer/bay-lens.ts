@@ -5,12 +5,7 @@ import { texture, vec4 } from 'three/tsl';
 // One still exposure when the photographer stops moving. The pupil is
 // sampled at the live canvas resolution. Shift the lens back to the same
 // point of focus so the body stays sharp and distant mullions soften.
-export function bayLens(
-  gpu: WebGPURenderer,
-  scene: T.Scene,
-  view: T.PerspectiveCamera,
-  focus: number,
-) {
+export function bayLens(gpu: WebGPURenderer, scene: T.Scene, view: T.PerspectiveCamera) {
   const sample = new T.RenderTarget(1, 1, { type: T.HalfFloatType });
   const sum = new T.RenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false });
   const camera = new T.PerspectiveCamera();
@@ -24,7 +19,8 @@ export function bayLens(
   const final = new NodeMaterial();
   final.fragmentNode = vec4(texture(sum.texture).rgb, 1);
   const quad = new QuadMesh(add);
-  let timer = 0,
+  let focus = 1,
+    timer = 0,
     frame = 0,
     index = 0;
 
@@ -70,8 +66,9 @@ export function bayLens(
     clearTimeout(timer);
   }
   return {
-    settle() {
+    settle(distance: number) {
       cancel();
+      focus = distance;
       timer = window.setTimeout(() => {
         gpu.getDrawingBufferSize(size);
         sample.setSize(size.width, size.height);
