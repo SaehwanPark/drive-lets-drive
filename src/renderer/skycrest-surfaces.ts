@@ -6,6 +6,7 @@ import {
   fwidth,
   hash,
   materialColor,
+  max,
   mix,
   normalView,
   normalWorld,
@@ -65,9 +66,14 @@ export function dielectric(
     // The underlay is the real seat, other window or road already drawn
     // into the opaque buffer. Retain the secondary reflection at the eye.
     mat.metalness = 1;
-    mat.color.multiplyScalar(0.53);
-    const alpha = weight.mul(driver.mul(-0.71).add(1));
-    mat.outputNode = vec4(windows.rgb, alpha);
+    mat.color.multiplyScalar(0.47);
+    // Window frames and ceiling strips can be many stops brighter than
+    // what is behind the glass. Limit the reflected energy before alpha
+    // blending so two panes in series still transmit the seat silhouette.
+    const peak = max(windows.r, max(windows.g, windows.b));
+    const reflection = windows.rgb.div(peak.mul(2.94).add(1));
+    const alpha = weight.mul(driver.mul(-0.74).add(1));
+    mat.outputNode = vec4(reflection, alpha);
   } else {
     const colored = source.name === 'Amber' || source.name === 'Ruby';
     mat.color.multiplyScalar(colored ? 0.31 : 0.19);

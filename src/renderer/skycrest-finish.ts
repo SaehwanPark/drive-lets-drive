@@ -64,6 +64,7 @@ export function skycrestFinish(
     if (!(mesh instanceof T.Mesh) || !(mesh.material instanceof T.MeshStandardMaterial)) return;
     const m = mesh.material;
     if (
+      !('ior' in m.userData) ||
       m === coat ||
       m === stop ||
       m === head ||

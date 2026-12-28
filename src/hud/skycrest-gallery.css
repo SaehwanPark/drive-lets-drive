@@ -1,0 +1,130 @@
+.mp-deck:has(.gt-inspect) {
+  position: relative;
+}
+.gt-inspect,
+.gt-gallery button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-width: 44px;
+  height: 44px;
+  border-radius: 7px;
+  border: 1px solid #e8f6ff57;
+  padding: 0 14px;
+  color: #f1f6fc;
+  background: #0f171ee8;
+  font:
+    700 15px Figtree,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.gt-inspect {
+  position: absolute;
+  bottom: 10px;
+  right: 14px;
+  background: #142833d6;
+}
+.gt-gallery[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  overflow: hidden;
+  color: #f8f5ed;
+  background: #202426;
+}
+.gt-gallery::backdrop {
+  background: #101417;
+}
+.gt-gallery header,
+.gt-gallery footer {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  padding: clamp(16px, 3vw, 45px);
+}
+.gt-gallery header {
+  top: 0;
+  align-items: start;
+  background: linear-gradient(#070d13dd, transparent);
+}
+.gt-gallery footer {
+  bottom: 0;
+  align-items: center;
+  background: linear-gradient(transparent, #070d13c9);
+}
+.gt-gallery footer div {
+  display: flex;
+  gap: 0.5em;
+}
+.gt-gallery header span {
+  font-size: 0.91em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+.gt-gallery h2 {
+  margin: 0.08em 0 0;
+  font-size: clamp(26px, 3vw, 46px);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+.gt-gallery button {
+  pointer-events: auto;
+}
+.gt-inspect:hover,
+.gt-gallery button:is(:hover, [aria-pressed='true']) {
+  background: #172634;
+  color: #ffdb80;
+  border-color: currentColor;
+}
+.gt-gallery button:focus-visible,
+.gt-inspect:focus-visible {
+  outline: 3px solid #ffdb80;
+  outline-offset: 2px;
+}
+.gt-display {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+}
+.gt-display:active {
+  cursor: grabbing;
+}
+.gt-display canvas {
+  display: block;
+  pointer-events: none;
+}
+.gt-loading {
+  position: absolute;
+  inset: 45% 0;
+  display: grid;
+  place-content: center;
+}
+@media (max-width: 650px) {
+  .gt-gallery footer span {
+    display: none;
+  }
+  .gt-gallery footer {
+    justify-content: center;
+  }
+  .gt-gallery button,
+  .gt-inspect {
+    font-size: 14px;
+    padding-inline: 10px;
+  }
+  .gt-inspect {
+    position: static;
+    margin-inline: auto;
+    display: flex;
+  }
+}

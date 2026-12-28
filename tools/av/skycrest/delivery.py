@@ -51,6 +51,9 @@ def surface(mat):
       "roughnessFactor": mat.get("roughness", sockets["Roughness"].default_value),
     },
   }
+  if mat.name in ("Intake", "Shadow", "Urethane", "Wheel arch", "Ground"):
+    # The folded intake liners and undertray are thin sheet components.
+    item["doubleSided"] = True
   if alpha < 1:
     item["alphaMode"] = "BLEND"
     item["doubleSided"] = mat.name not in ("Laminated", "Side glass", "Rear glass")

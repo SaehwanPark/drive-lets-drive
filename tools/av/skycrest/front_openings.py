@@ -107,7 +107,43 @@ def pocket(side, corner):
     patch(name + " apron", rows, FORE, COVER, "Fold")
 
 
+def shroud(side):
+  # A ray from the other lamp must hit the jamb or the radiator, even
+  # across the three-quarter view. Return the apron around the cooler.
+  rows = []
+  for t in span(0, 1, 19):
+    x, y, z = light(0, t)
+    h = y - 18 + 34 * t
+    rows.append(
+      [
+        (side * (x + dx), h, depth)
+        for dx, depth in [
+          (-9, z + 25),
+          (-10.2, z + 60),
+          (-11.4, z + 76),
+          (-13.3, z + 85),
+          (-13, z + 105),
+          (-9, 262),
+          (-8, 291),
+        ]
+      ]
+    )
+  patch("Radiator shroud" + suffix(side), rows, (-side, 0, 0), "22 Cooler and grilles", "Backing")
+
+
 def assemble():
   for side in SIDES:
     pocket(side, False)
     pocket(side, True)
+    shroud(side)
+  for height, direction in [(579, 1), (722, -1)]:
+    rows = []
+    for x in span(-366, 366, 43):
+      z = 77 + 0.00047 * x * x
+      rows.append(
+        [
+          (x, height - direction * dy, depth)
+          for dy, depth in ((0, z), (2, z + 31), (5, 198), (7, 296))
+        ]
+      )
+    patch("Radiator crossrail", rows, (0, direction, 0), "22 Cooler and grilles", "Backing")

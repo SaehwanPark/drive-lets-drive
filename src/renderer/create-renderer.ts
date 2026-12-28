@@ -11,6 +11,7 @@ export interface ActiveRenderer {
   setPixelRatio(ratio: number): void;
   detectTextures(loader: KTX2Loader): void;
   filterEnvironment(source: THREE.Texture): THREE.RenderTarget;
+  captureRoom?(scene: THREE.Scene, point: THREE.Vector3): THREE.RenderTarget;
   afterSubmission?(): Promise<void> | undefined;
   getDrawCalls(): number;
   getTriangles(): number;
@@ -76,6 +77,14 @@ export async function createActiveRenderer(container: HTMLElement): Promise<Acti
       detectTextures(loader) {
         loader.detectSupport(gpuRenderer);
       },
+      captureRoom(scene, position) {
+        const generator = new PMREMGenerator(gpuRenderer);
+        try {
+          return generator.fromScene(scene, 0, 0.05, 70, { position, size: 512 });
+        } finally {
+          generator.dispose();
+        }
+      },
       filterEnvironment(source) {
         const generator = new PMREMGenerator(gpuRenderer);
         try {
@@ -120,6 +129,14 @@ export async function createActiveRenderer(container: HTMLElement): Promise<Acti
       domElement: glRenderer.domElement,
       detectTextures(loader) {
         loader.detectSupport(glRenderer);
+      },
+      captureRoom(scene, position) {
+        const generator = new THREE.PMREMGenerator(glRenderer);
+        try {
+          return generator.fromScene(scene, 0, 0.05, 70, { position, size: 512 });
+        } finally {
+          generator.dispose();
+        }
       },
       filterEnvironment(source) {
         const generator = new THREE.PMREMGenerator(glRenderer);

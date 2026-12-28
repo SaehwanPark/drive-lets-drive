@@ -12,6 +12,10 @@
 }
 .ct-showroom.ct-sport-car[data-car='r32'] {
   background-image: url('/av/cars/skycrest.webp');
+  mask-image:
+    linear-gradient(to right, transparent, black 5% 94%, transparent),
+    linear-gradient(transparent, black 6% 92%, transparent);
+  mask-composite: intersect;
 }
 .ct-showroom.ct-legend-car {
   background-image: url('/circuits/legends.webp');

@@ -54,7 +54,16 @@ export function parts(
       }
     }
   }
-  const plate = vehicle.plateMesh.clone();
+  const plate = skycrest
+    ? new THREE.Mesh(
+        vehicle.plateMesh.geometry,
+        new THREE.MeshStandardMaterial({
+          map: vehicle.plateMesh.material.map,
+          roughness: 0.442,
+          metalness: 0.103,
+        }),
+      )
+    : vehicle.plateMesh.clone();
   const bounds = new THREE.Box3().setFromObject(node('Registration'));
   bounds.getCenter(plate.position);
   plate.position.z = bounds.max.z + 0.001;
@@ -206,6 +215,7 @@ export function parts(
       for (const [part, visible] of original) part.visible = visible;
       for (const [mesh, source] of borrowed) mesh.material = source;
       plate.removeFromParent();
+      if (skycrest) plate.material.dispose();
       coupe.add(body);
       for (const w of wheels) coupe.add(w.steer);
       maps?.grain.dispose();
