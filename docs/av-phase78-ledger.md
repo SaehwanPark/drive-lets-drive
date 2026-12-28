@@ -1,6 +1,6 @@
 # Phase 78 · 대표 기준점 현재 결과 장부
 
-**현행 판정 · 대표 기준과 확대 보류.** [1.124.0 독립 감사](av-independent-audit-1240.md) 후 [#384 한낮 수관·노견](data/av/78m/README.md)과 [#385 심야 정점 안쪽 경계](data/av/78n/README.md)를 순서대로 교정했다. 관찰 범위는 GT-32 한 대와 하루나 538.053 m 안의 두 장면이다. FH6 동급 및 사람의 선호·구매 의사는 미확인이다.
+**현행 판정 · 대표 기준 미달, 확대 보류.** [1.126.0 독립 감사](av-independent-audit-1260.md)에서 #384·385 교정 후 GT-32 한 대와 하루나 1889–2069번을 대조했다. [#389 변속과 왼손 동작](https://github.com/SaehwanPark/drive-lets-drive/issues/389)을 78K로 돌려보낸다. FH6 동급과 사람의 선호는 미확인이다.
 
 [절대 기준과 DAG](av-reference-rebuild.md) · [독립 감사](av-independent-audit-1167.md) · [총괄 #356](https://github.com/SaehwanPark/drive-lets-drive/issues/356)
 
@@ -133,3 +133,7 @@
 - **1.126.0 · [#388](https://github.com/SaehwanPark/drive-lets-drive/pull/388)**. 심야 [제동](data/av/78n/entry.png) → [정점](data/av/78n/lock.png) → [풀기](data/av/78n/release.png)를 대조했다. [메뉴 출발 1979번](data/av/78n/driven.png)은 32,193틱 28 km/h 3,151 rpm이다. [첫 저장](data/av/78n/approach.png)은 직전 1978번이었다. [가시 범위와 반례](data/av/78n/README.md)에 화면 밖 측구와 안쪽 재질, 바깥 난간과 미러, 손의 접점을 구분했다.
 
 같은 GT-32와 하루나산에서 두 지적 부위만 확인했다. 기존 주행 입력, 도로와 차량 판정, 음악 및 1.114.2 후보 ZIP을 유지했다. 새 청취·전체 코스·사람의 선택·FH6 실기는 미확인이다. 대표 품질 판정과 제작 확대를 보류한다.
+
+## 1.126.0 독립 재판정
+
+[보고서](av-independent-audit-1260.md) · [PR #390](https://github.com/SaehwanPark/drive-lets-drive/pull/390). 78M·N의 비탈, 반사와 안쪽 포장 개선은 유지한다. [78K 관절](data/av/78k/motion.csv)에서 단 내림과 올림 모두 새 기어가 적용된 뒤 왼손이 레버로 간다. [78L 실주](data/av/78l/driven-control.csv)는 엔진 반응을 확인한 별도 자료다. 실주 손 접촉 시각은 미측정이다. 변속 동작만 재판정 대상으로 남긴다.
