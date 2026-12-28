@@ -84,7 +84,7 @@ export function passSurface(
   const lane = smoothstep(0.041, 0.588, rib).oneMinus();
   const rub = lane
     .mul(rake.g.mul(0.126).add(0.05))
-    .add(flaws.b.mul(rake.g.mul(0.36).add(0.126)))
+    .add(flaws.b.mul(rake.g.mul(canopy ? 0.24 : 0.36).add(canopy ? 0.076 : 0.126)))
     .min(0.55);
   const quartz = gravel.r.sub(0.5).mul(0.737).add(gravel.g.sub(0.5).mul(0.156));
   const raw = fine
@@ -130,7 +130,8 @@ export function passSurface(
   const phase = s.mul(3.27).add(stone.g.mul(0.061));
   const pitch = fract(phase).sub(0.5).abs();
   const aa = fwidth(phase).min(0.28);
-  const line = smoothstep(float(0.056).sub(aa), aa.add(0.056), pitch)
+  const ribWidth = canopy ? 0.084 : 0.056;
+  const line = smoothstep(float(ribWidth).sub(aa), aa.add(ribWidth), pitch)
     .oneMinus()
     .mul(smoothstep(0, 0.09, x.abs()))
     .mul(smoothstep(0.14, 0.72, aa).oneMinus());

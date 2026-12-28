@@ -60,6 +60,7 @@ export function plantForest(
     hill,
     poles,
     track,
+    !!canopy,
   )) {
     const shrub = form >= 14,
       tallTree = form < 10;
