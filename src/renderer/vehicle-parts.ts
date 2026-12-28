@@ -203,7 +203,7 @@ export function parts(
           skycrest && paint ? skycrestFinish(vehicle, body, paint) : vehicleFinish(vehicle, body);
         film.apply();
         if (city) door = passengerDoor(body);
-        if (light) optics = nightOptics(vehicle, body, light);
+        if (light) optics = nightOptics(vehicle, body, light, skycrest);
       }
       animate();
     },

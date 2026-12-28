@@ -48,6 +48,7 @@ export function nightOptics(
   car: Pick<BuiltVehicleMeshes, 'bodyMat' | 'glassMat' | 'brakeMat'>,
   body: T.Object3D,
   { sky, field, camera }: MountainLight,
+  annular = false,
 ) {
   const map = rays();
   const strength = uniform(0);
@@ -96,7 +97,8 @@ export function nightOptics(
     lamp.name = 'Tail scatter';
     lamp.position.copy(p);
     lamp.position.z += 0.065;
-    lamp.scale.set(1.17, 0.83, 1);
+    if (annular) lamp.scale.set(0.438, 0.361, 1);
+    else lamp.scale.set(1.17, 0.83, 1);
     sprites.push(lamp);
   });
   body.add(...sprites);
@@ -115,6 +117,7 @@ export function nightOptics(
       body.worldToLocal(look.copy(camera.position)).normalize();
       beam.opacity =
         night *
+        (annular ? 0.316 : 1) *
         T.MathUtils.smoothstep(look.z, 0.25, 0.84) *
         (car.brakeMat.emissiveIntensity > 1 ? 0.61 : 0.146);
       beam.visible = beam.opacity > 0;

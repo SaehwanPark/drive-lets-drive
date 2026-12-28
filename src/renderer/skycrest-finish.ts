@@ -137,8 +137,8 @@ export function skycrestFinish(
       // Two distinct pools of light behind each annular cover.
       const prism = attribute('color', 'vec3');
       stop.emissiveNode = prism
-        .mul(vec3(4.9, 0.41, 0.09))
-        .add(vec3(0.39, 0.014, 0.002))
+        .mul(vec3(4.9, 0.597, 0.139))
+        .add(vec3(0.36, 0.023, 0.002))
         .mul(power);
       stop.needsUpdate = true;
     }
@@ -172,7 +172,10 @@ export function skycrestFinish(
     },
     update(inside = false) {
       driver.value = inside ? 1 : 0;
-      power.value = stop.emissiveIntensity;
+      // 0.15 is the old unlit reflector's floor. The red lens and the
+      // silvered bowl now supply it without energising the filament.
+      const energy = stop.emissiveIntensity;
+      power.value = energy > 1 ? energy : Math.max(0, energy - 0.15) * 1.81;
       for (const patch of load) patch.update();
     },
     dispose() {
