@@ -1,0 +1,6 @@
+role,revision,local,repository_copy,bytes,sha256
+before,2b772c3e41386359c0eea6e494dcad62510f16d8,artifacts/av/78pqr/p/before.png,docs/data/av/78q/before.png,2021873,94c94d389493abf9888679c492a13a9ed4aec2ce89516117a50dfec43a2a4825
+full,68a442cac5a7896f4973a552593a7762f6fc71c9,artifacts/av/78pqr/q/full.png,docs/data/av/78q/full.png,2270866,3ccced144ce24260cc6246626eca11d9f3735673d14aa6c2023cedd7bbce2607
+approach-before,2b772c3e41386359c0eea6e494dcad62510f16d8,artifacts/av/78pqr/p/active.png,,2005935,e63a9c8850a46c05e682d36e76a02706a08f105376ad93a2ca7d3821fc504827
+approach,68a442cac5a7896f4973a552593a7762f6fc71c9,artifacts/av/78pqr/q/active.png,docs/data/av/78q/active.png,2265438,e2ae5147b444a9074b456a482e511a3b6b681288c9c1c02e3010c91d2ffb901f
+cockpit,68a442cac5a7896f4973a552593a7762f6fc71c9,artifacts/av/78pqr/q/cabin.png,,1454750,cdf91a716f37a1f469e0c387fb542db2ef60eb3fa111f8f3ad02f5e1afa3b803

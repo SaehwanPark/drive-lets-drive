@@ -159,7 +159,7 @@
   color: #ffdf76;
   background: #081526ed;
 }
-body:has(.hud-steering) .view-notice {
+body:has(.hud-steering, .ct-hint) .view-notice {
   bottom: calc(var(--meter-top) + 11vh);
 }
 

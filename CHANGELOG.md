@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.129.0] - 2026-12-28
+
+- The road now fills the screen with instruments on. Speed, gear and RPM sit at the lower right, opposite the map. Mountain corner advice moves to the upper right. Pressing I leaves the camera and horizon in place.
+
 ## [1.128.0] - 2026-12-28
 
 - Press Esc, P or Start to see the keyboard and standard gamepad controls for your current drive. The guide distinguishes recovery from restarting or forfeiting and explains the selected mouse scheme. In a solo mountain drive you can turn the on-road reminder off from pause.
