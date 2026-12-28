@@ -59,7 +59,7 @@ export function lacquer(
   const cosine = dot(normalView, positionViewDirection).abs().clamp(0, 1);
   const outer = cosine.oneMinus().pow(5).mul(0.93).add(0.037);
   const ambient = attribute('color', 'vec3').r;
-  const openness = normalWorld.y.mul(0.39).add(0.61);
+  const openness = smoothstep(-0.37, 0.63, normalWorld.y).mul(0.79).add(0.21);
   const visible = openness.mul(shade.diffuse);
   // Sub-millimetre flake variation integrates out before it can sparkle
   // on the moving car. The specular image stays on the smooth clear film.
@@ -70,13 +70,16 @@ export function lacquer(
   const base = pigment
     .mul(irradiance)
     .mul(visible)
-    .mul(bay ? 0.75 : 0.91);
-  const metal = particles.mul(pigment).mul(flake).mul(shade.diffuse).mul(0.97);
+    .mul(bay ? 1.34 : 0.91);
+  const peel = positionGeometry.mul(174);
+  const scale = smoothstep(0.42, 1.62, fwidth(peel).length()).oneMinus();
+  const variation = mx_noise_float(peel).mul(scale).mul(0.081).add(1);
+  const metal = mix(particles, clear, 0.29).mul(pigment).mul(flake).mul(shade.diffuse);
   // Room lights already contribute through the standard prefilter. Split
   // off their sharp image so the north windows do not reflect twice.
   const lit = output.rgb.mul(bay ? 0.44 : 0.85);
   const peak = max(lit.r, max(lit.g, lit.b));
   const broad = lit.div(peak.mul(0.69).add(1)).mul(shade.diffuse).add(base).add(metal);
-  const reflection = clear.mul(shade.specular).mul(ambient);
+  const reflection = clear.mul(shade.specular).mul(ambient).mul(variation);
   return vec4(mix(broad, reflection, outer), output.a);
 }

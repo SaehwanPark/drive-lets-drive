@@ -3,7 +3,9 @@ import { CubeCamera, CubeRenderTarget, type WebGPURenderer } from 'three/webgpu'
 import {
   cubeTexture,
   float,
+  max,
   min,
+  mix,
   normalWorld,
   output,
   positionWorld,
@@ -43,11 +45,23 @@ export function bayReflection(scene: Scene, renderer: WebGPURenderer) {
   return {
     target,
     finish(glass: boolean) {
-      const clear = cubeTexture(map, direction, float(glass ? 0.56 : 1.46)).rgb;
-      if (glass) return vec4(clear, output.a);
-      const particles = cubeTexture(map, direction, float(5.19)).rgb;
-      const ambient = cubeTexture(map, normalWorld, float(7.36)).rgb;
-      return lacquer(clear, particles, ambient, true);
+      const clear = cubeTexture(map, direction, float(glass ? 1.41 : 1.28)).rgb;
+      const particles = cubeTexture(map, direction, float(5.36)).rgb;
+      // Include the room surrounding each strip in its image. Scatter
+      // occurs before the glazing or metallic layers attenuate the light.
+      const image = mix(clear, particles, glass ? 0.22 : 0.15);
+      const peak = max(image.r, max(image.g, image.b));
+      const reflected = image.div(peak.mul(glass ? 0.38 : 0.58).add(1));
+      if (glass) return vec4(reflected, output.a);
+      // Integrate both banks of high windows. A single lookup along
+      // the door normal only sees the dark enamel below the sill.
+      const light = vec3(0.84, 0.31, 0);
+      const opposite = vec3(-0.84, 0.31, 0);
+      const north = cubeTexture(map, opposite, float(6.87)).rgb;
+      const south = cubeTexture(map, light, float(6.87)).rgb;
+      const fill = mix(north, south, normalWorld.x.mul(0.41).add(0.5));
+      const ambient = cubeTexture(map, normalWorld, float(7.28)).rgb;
+      return lacquer(reflected, particles, ambient.add(fill.mul(1.31)), true);
     },
   };
 }

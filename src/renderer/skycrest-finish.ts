@@ -6,7 +6,7 @@ import type { BuiltVehicleMeshes } from './vehicle-rig';
 import {
   dielectric,
   footprint,
-  rubyCover,
+  clearCover,
   shadeBarrel,
   surface,
   upholstery,
@@ -67,7 +67,7 @@ export function skycrestFinish(
   const load: ReturnType<typeof footprint>[] = [];
   const worn = new Set<MeshPhysicalNodeMaterial>();
   const covers: [T.Mesh, T.Mesh][] = [];
-  let dome: MeshPhysicalNodeMaterial | undefined;
+  const shells = new Map<T.MeshStandardMaterial, MeshPhysicalNodeMaterial>();
   const cluster = body.getObjectByName('DialMount');
   const night = uniform(0);
   const driver = uniform(0);
@@ -128,10 +128,14 @@ export function skycrestFinish(
       } else if (m.userData.sheen || seat.has(m.name)) upholstery(part, night, cluster);
       pieces.set(m, part);
     }
-    if (m.name === 'Ruby') {
-      dome ??= rubyCover(m, windows);
+    if (m.name === 'Ruby' || m.name === 'Pressed glass' || m.name === 'Amber') {
+      let dome = shells.get(m);
+      if (!dome) {
+        dome = clearCover(m, windows);
+        shells.set(m, dome);
+      }
       const gloss = new T.Mesh(mesh.geometry, dome);
-      gloss.name = 'Combination reflection';
+      gloss.name = m.name + ' reflection';
       gloss.renderOrder = mesh.renderOrder + 1;
       covers.push([mesh, gloss]);
     }
@@ -198,7 +202,7 @@ export function skycrestFinish(
     },
     dispose() {
       for (const [, gloss] of covers) gloss.removeFromParent();
-      dome?.dispose();
+      for (const shell of shells.values()) shell.dispose();
       for (const [mesh, material] of original) mesh.material = material;
       for (const material of pieces.values()) material.dispose();
       for (const material of worn) material.dispose();

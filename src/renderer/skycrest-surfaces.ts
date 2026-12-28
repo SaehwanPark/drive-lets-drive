@@ -66,7 +66,8 @@ export function dielectric(
   const mat = surface(source);
   // Tint at one interface only. The red cover has moulded prisms on its
   // inner face and a continuous clear reflection over the outer one.
-  mat.side = source.name === 'Ruby' ? BackSide : FrontSide;
+  const flutes = ['Ruby', 'Amber', 'Pressed glass'].includes(source.name);
+  mat.side = flutes ? BackSide : FrontSide;
   mat.transparent = true;
   mat.depthWrite = false;
   const pane = ['Side glass', 'Laminated', 'Rear glass'].includes(source.name);
@@ -130,8 +131,14 @@ export function dielectric(
     mat.blendDstAlpha = OneFactor;
     mat.metalness = 0.73;
     const dye = orange ? vec3(0.847, 0.221, 0.016) : vec3(0.839, 0.175, 0.052);
-    const glint = output.rgb.div(output.rgb.add(1)).mul(0.29);
-    const scatter = orange ? weight.mul(0.166) : weight.mul(0.059).add(glint.r.mul(0.331));
+    // The faceted interior sees the sky and ground at different angles
+    // from the outer cap. Return light through the dye a second time.
+    const exterior = windows.rgb;
+    const reflected = exterior.div(exterior.add(0.66));
+    const glint = output.rgb.div(output.rgb.add(1)).mul(0.19);
+    const scatter = orange
+      ? weight.mul(0.166).add(reflected.r.mul(0.19))
+      : weight.mul(0.036).add(glint.r.mul(0.26)).add(reflected.r.mul(0.24));
     mat.outputNode = vec4(dye.add(glint), scatter);
   } else {
     mat.color.multiplyScalar(0.19);
@@ -139,14 +146,16 @@ export function dielectric(
     // The rear repeaters use a much darker smoked screen than the
     // clear front headlamps. Leave a subdued amber bulb behind it.
     const veil = source.name === 'Smoked' ? weight.mul(0.289).add(0.711) : weight;
-    mat.outputNode = vec4(output.rgb, veil);
+    const reflected = flutes ? windows.rgb.mul(0.71) : windows.rgb;
+    const specular = reflected.mul(fresnel.div(veil.max(0.001)));
+    mat.outputNode = vec4(output.rgb.mul(0.67).add(specular), veil);
   }
   return mat;
 }
 
 // Specular reflection over the flutes. This surface uses the other side
 // of the same piece of glass, so the reflection follows the outer dome.
-export function rubyCover(source: MeshStandardMaterial, windows: Node<'vec4'>) {
+export function clearCover(source: MeshStandardMaterial, windows: Node<'vec4'>) {
   const mat = surface(source);
   mat.side = FrontSide;
   mat.transparent = true;
@@ -156,7 +165,10 @@ export function rubyCover(source: MeshStandardMaterial, windows: Node<'vec4'>) {
   const glancing = dot(normalView, positionViewDirection).abs().clamp(0, 1).oneMinus();
   // Foreshortening can reveal the reverse slope of an *inner* prism.
   // Only the continuous outward-facing cap has this air interface.
-  const cap = smoothstep(0.692, 0.912, normalLocal.z);
+  const cap =
+    source.name === 'Ruby'
+      ? smoothstep(0.692, 0.912, normalLocal.z)
+      : smoothstep(0.08, 0.36, normalLocal.z.abs());
   const reflection = windows.rgb;
   const reflected = reflection.div(
     max(reflection.r, max(reflection.g, reflection.b)).mul(0.23).add(1),

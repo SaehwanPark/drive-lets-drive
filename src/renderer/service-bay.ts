@@ -53,7 +53,7 @@ export function serviceBay(scene: T.Scene, renderer: ActiveRenderer, owned: Disp
       walls.box(0x9f9e96, [0.46, 5.9, 0.38], [9.6 * side, 2.95, cz + 2.255], 0.018);
       const h = side < 0 ? 2.52 : 3.12;
       enamel.box(graphite, [0.078, 1.92, 3.99], [9.7 * side, h, cz]);
-      panes.box(side < 0 ? 0xe3f2ff : 0xfff0d6, [0.025, 1.8, 3.84], [9.65 * side, h, cz]);
+      panes.box(side < 0 ? 0xe3f2ff : 0xfff9ee, [0.025, 1.8, 3.84], [9.65 * side, h, cz]);
       for (let k = -2; k < 3; k++)
         steel.box(graphite, [0.093, 1.86, 0.047], [9.602 * side, h, cz + 0.96 * k], 0.005);
       for (const dh of [-0.9, -0.25, 0.9])
