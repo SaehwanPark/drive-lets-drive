@@ -4,7 +4,7 @@ import {
   cubeTexture,
   dot,
   float,
-  materialColor,
+  fwidth,
   mix,
   normalView,
   normalWorld,
@@ -18,6 +18,7 @@ import {
   vec3,
 } from 'three/tsl';
 import { sillShadow } from './haruna-contact';
+import { lacquer } from './skycrest-lacquer';
 import type { Track, TrackPosition } from '../shared/circuit/track';
 import { bendExposure } from '../shared/haruna-section';
 import type { BuiltVehicleMeshes } from './vehicle-rig';
@@ -40,6 +41,11 @@ export class HarunaReflection {
   private readonly across = uniform(new T.Vector3());
   private readonly blend = uniform(0);
   private readonly night = uniform(0);
+  readonly optics = {
+    weight: this.blend,
+    gather: (ray: Node<'vec3'>, mip: number) =>
+      cubeTexture(this.map.texture, ray, float(mip)).rgb.mul(this.blend),
+  };
   private readonly omit: T.Object3D[];
   private readonly shown: boolean[];
   private readonly restore;
@@ -150,21 +156,29 @@ export class HarunaReflection {
     const canopy = lift.max(0).mul(26).add(8.41);
     const distance = ground.min(reach.add(trees.mul(canopy)));
     const direction = from.add(ray.mul(distance)).normalize();
-    const light = cubeTexture(this.map.texture, direction, float(glass ? 0.62 : 1.16)).rgb;
-    const broad = cubeTexture(this.map.texture, direction, float(4.45)).rgb;
-    const high = normalWorld.y.mul(0.5).add(0.5);
-    const clear = light.mul(glass ? 0.95 : 0.877).add(broad.mul(glass ? 0.05 : 0.123));
-    const fresnel = view.pow(4.45);
-    const coat = fresnel.mul(0.858).add(0.086);
-    const open = high.mul(0.72).add(0.28);
-    const diffuse = materialColor.rgb.mul(open).mul(this.night.mul(-0.8).add(1));
-    const scatter = vec3(0.215, 0.278, 0.418)
-      .mul(materialColor.rgb)
-      .mul(high)
-      .mul(this.night.pow(3));
-    const body = output.rgb.add(diffuse.mul(0.259)).add(clear.mul(coat)).add(scatter);
-    const pane = clear.mul(view.mul(0.973).add(0.735)).add(output.rgb.mul(0.163));
-    return vec4(mix(existing.rgb, glass ? pane : body, this.blend), existing.a);
+    // Integrate small highlights on the curved wing ends and lamp domes
+    // over a pixel. A flatter window still resolves branches and wires.
+    const spread = fwidth(direction).length().mul(148).max(1).log2();
+    const level = spread.clamp(glass ? 0.57 : 1.04, glass ? 3.94 : 4.62);
+    const clear = cubeTexture(this.map.texture, direction, level).rgb;
+    const broad = cubeTexture(this.map.texture, direction, float(4.97)).rgb;
+    if (glass) {
+      const pane = mix(clear, broad, 0.076)
+        .mul(view.mul(0.54).add(0.94))
+        .add(output.rgb.mul(0.079));
+      return vec4(mix(existing.rgb, pane, this.blend), existing.a);
+    }
+    // The flanks receive the opening above the opposite bank. A roof or
+    // deck under the same tree looks almost straight into the crown.
+    const upper = normalWorld.add(this.up.mul(0.54)).normalize();
+    const skylight = cubeTexture(this.map.texture, upper, float(6.85)).rgb;
+    // On a vertical panel the overhead opening fills only the upper
+    // portion of the projected hemisphere. Keep the sill ground-facing.
+    const gap = cubeTexture(this.map.texture, this.up, float(7.47)).rgb;
+    const fill = gap.mul(smoothstep(-0.39, 0.46, normalWorld.y).mul(0.83));
+    const reflected = skylight.add(fill).add(vec3(0.24, 0.31, 0.45).mul(this.night.pow(3)));
+    const body = lacquer(clear, broad, reflected, false);
+    return vec4(mix(existing.rgb, body.rgb, this.blend), existing.a);
   }
 
   dispose() {

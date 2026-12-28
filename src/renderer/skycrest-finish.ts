@@ -3,14 +3,9 @@ import { MeshPhysicalNodeMaterial, MeshStandardNodeMaterial, type Node } from 't
 import { attribute, output, uniform, vec3 } from 'three/tsl';
 import { coverScatter, projectorGlass, plateLight } from './skycrest-signals';
 import type { BuiltVehicleMeshes } from './vehicle-rig';
-import {
-  dielectric,
-  footprint,
-  clearCover,
-  shadeBarrel,
-  surface,
-  upholstery,
-} from './skycrest-surfaces';
+import type { HarunaReflection } from './haruna-reflection';
+import { upholstery } from './skycrest-upholstery';
+import { dielectric, footprint, clearCover, shadeBarrel, surface } from './skycrest-surfaces';
 
 const seat = new Set([
   'Padded dash',
@@ -41,6 +36,7 @@ export function skycrestFinish(
   body: T.Object3D,
   paint: T.MeshStandardMaterial,
   plate?: T.Material,
+  optics?: 'bay' | HarunaReflection['optics'],
 ) {
   const {
     bodyMat: coat,
@@ -99,7 +95,7 @@ export function skycrestFinish(
     if (!nodes) return;
     let part = pieces.get(m);
     if (!part) {
-      part = m.transparent ? dielectric(m, windows, driver) : surface(m);
+      part = m.transparent ? dielectric(m, windows, driver, optics, power) : surface(m);
       if (m.name === 'Projector lens') {
         projectorGlass(part, night);
       } else if (m.name === 'Pressed glass') {
@@ -125,17 +121,21 @@ export function skycrestFinish(
         const dial = night.mul(-0.105).add(0.34);
         const aperture = driver.mul(0.87).add(0.13);
         part.emissiveNode = vec3(m.color.r, m.color.g, m.color.b).mul(dial).mul(aperture);
-      } else if (m.userData.sheen || seat.has(m.name)) upholstery(part, night, cluster);
+      } else if (m.userData.sheen || seat.has(m.name))
+        upholstery(part, night, cluster, optics === 'bay' ? undefined : optics);
       pieces.set(m, part);
     }
-    if (m.name === 'Ruby' || m.name === 'Pressed glass' || m.name === 'Amber') {
+    if (
+      m.name === 'Ruby' ||
+      (optics === 'bay' && (m.name === 'Pressed glass' || m.name === 'Amber'))
+    ) {
       let dome = shells.get(m);
       if (!dome) {
-        dome = clearCover(m, windows);
+        dome = clearCover(m, windows, optics);
         shells.set(m, dome);
       }
       const gloss = new T.Mesh(mesh.geometry, dome);
-      gloss.name = m.name + ' reflection';
+      gloss.name = m.name === 'Ruby' ? 'Combination reflection' : m.name + ' reflection';
       gloss.renderOrder = mesh.renderOrder + 1;
       covers.push([mesh, gloss]);
     }

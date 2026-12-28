@@ -24,7 +24,7 @@ export function parts(
   expected: CarId = 'fr_coupe',
   strict = true,
   light?: MountainLight,
-  city = false,
+  city: boolean | 'bay' = false,
 ) {
   function node(name: string) {
     const part = root.getObjectByName(name);
@@ -209,7 +209,13 @@ export function parts(
       if (cabin) {
         film =
           skycrest && paint
-            ? skycrestFinish(vehicle, body, paint, plate.material)
+            ? skycrestFinish(
+                vehicle,
+                body,
+                paint,
+                plate.material,
+                city === 'bay' ? 'bay' : light?.reflection?.optics,
+              )
             : vehicleFinish(vehicle, body);
         film.apply();
         if (city) door = passengerDoor(body);
@@ -253,7 +259,7 @@ export async function prepareVehicle(
   signal: AbortSignal,
   id: CarId,
   light?: MountainLight,
-  city = false,
+  city: boolean | 'bay' = false,
 ) {
   const [geometry, color, roughness] = await Promise.all([
     readMedia(media.shell, signal),

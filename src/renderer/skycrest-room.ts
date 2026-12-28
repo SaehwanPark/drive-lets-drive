@@ -24,7 +24,7 @@ export async function openSkycrestRoom(container: HTMLElement, abort: AbortSigna
     abort.throwIfAborted();
     const spec = mountainPreset('r32');
     const rig = buildVehicleMeshes(spec, owned, false, renderer.backendName.startsWith('WebGPU'));
-    const kit = await prepareVehicle(model, rig, renderer, abort, 'r32', undefined, true);
+    const kit = await prepareVehicle(model, rig, renderer, abort, 'r32', undefined, 'bay');
     owned.push(kit);
     abort.throwIfAborted();
     const finish = serviceBay(scene, renderer, owned);
