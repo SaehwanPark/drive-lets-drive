@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { clamp01, expDamp, lerp } from '../shared/math';
 import { SURFACES } from '../shared/surfaces';
 import type { VehicleSnapshot } from '../shared/types';
-import { chaseProfile } from './chase-profile';
+import { chaseProfile, ChaseOrbit } from './chase-profile';
+import { defaultChase, type ChasePreferences } from '../shared/drive-view';
 import type { ChaseClearance } from './chase-clearance';
 import type { VehiclePreset } from '../shared/presets';
 import { NearChase } from './near-chase';
@@ -35,10 +36,23 @@ export class ChaseCameraRig {
   private initialized = false;
   private framing?: NearChase;
   private far = false;
+  private readonly orbit = new ChaseOrbit();
 
   setVehicle(preset: Readonly<VehiclePreset>) {
     this.framing = new NearChase(preset);
+    this.orbit.rear = preset.halfLengthM;
     this.initialized = false;
+  }
+
+  setChase(view: ChasePreferences) {
+    this.setFarChase(!!view.farChase);
+    if (
+      this.orbit.configure(
+        view.chasePitch ?? defaultChase.chasePitch,
+        view.chaseZoom ?? defaultChase.chaseZoom,
+      )
+    )
+      this.initialized = false;
   }
 
   setFarChase(far: boolean) {
@@ -109,16 +123,18 @@ export class ChaseCameraRig {
     );
     this.carForward.set(0, 0, -1).applyQuaternion(this.tempQuat);
     this.smoothedYaw = Math.atan2(-this.carForward.x, -this.carForward.z);
-    const distance = near?.distance ?? 7.2;
     const focus = near?.focus ?? 6;
+    const grade = near ? slope : 0;
+    this.orbit.place(near?.distance ?? 7.2, near?.height ?? 2.85, near?.aim ?? 0.9, focus, grade);
+    const distance = this.orbit.distance;
     this.currentPos.set(
       snapshot.position.x + Math.sin(this.smoothedYaw) * distance,
-      snapshot.position.y + (near ? near.height - slope * distance : 2.85),
+      snapshot.position.y + (this.orbit.height - grade * distance),
       snapshot.position.z + Math.cos(this.smoothedYaw) * distance,
     );
     this.currentLook.set(
       snapshot.position.x - Math.sin(this.smoothedYaw) * focus,
-      snapshot.position.y + (near ? near.aim + slope * focus : 0.9),
+      snapshot.position.y + (this.orbit.aim + grade * focus),
       snapshot.position.z - Math.cos(this.smoothedYaw) * focus,
     );
     this.camera.position.copy(this.currentPos);
@@ -192,10 +208,16 @@ export class ChaseCameraRig {
     const speedT = clamp01(snapshot.speedKmh / 150);
     const reduced = this.reduced;
     near?.update(speedT, this.camera.aspect, slope, reduced, dt, bend);
-    const dist =
-      near?.distance ?? lerp(chaseProfile.nearDistance, chaseProfile.farDistance, speedT);
-    const height = (near?.height ?? lerp(2.7, 3.03, speedT)) + snapshot.freelookPitch * 2.2;
     const focus = near?.focus ?? lerp(5.5, 9.5, speedT);
+    this.orbit.place(
+      near?.distance ?? lerp(chaseProfile.nearDistance, chaseProfile.farDistance, speedT),
+      near?.height ?? lerp(2.7, 3.03, speedT),
+      near?.aim ?? 0.85,
+      focus,
+      slope,
+    );
+    const dist = this.orbit.distance;
+    const height = this.orbit.height + snapshot.freelookPitch * 2.2;
 
     this.targetPos.set(
       interpPos.x + Math.sin(viewYaw) * dist,
@@ -204,7 +226,7 @@ export class ChaseCameraRig {
     );
     this.targetLook.set(
       interpPos.x - Math.sin(viewYaw) * focus,
-      interpPos.y + (near?.aim ?? 0.85) + slope * focus + snapshot.freelookPitch * 1.4,
+      interpPos.y + this.orbit.aim + slope * focus + snapshot.freelookPitch * 1.4,
       interpPos.z - Math.cos(viewYaw) * focus,
     );
 

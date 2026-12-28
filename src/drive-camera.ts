@@ -13,7 +13,7 @@ function show(renderer: RendererController, mode: DriveView, language: Language)
 }
 export function restoreView(renderer: RendererController, language: Language, hood = false) {
   renderer.setReducedMotion(!!viewStore.current.reduceMotion);
-  renderer.setFarChase(!!viewStore.current.farChase);
+  renderer.setChase(viewStore.current);
   renderer.reserveInstruments(!viewStore.current.hideMeter);
   show(renderer, viewStore.mode(hood), language);
 }

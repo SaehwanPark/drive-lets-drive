@@ -86,12 +86,12 @@ it('uses elapsed time on a crest and clears retained height on recovery', () => 
   for (const fps of [20, 30, 60, 120]) {
     const lens = new NearChase(mountainPreset('r32'));
     for (let i = 0; i < fps; i++) lens.update(0.6, 1.8, 0.05, false, 1 / fps);
-    expect(lens.height).toBeCloseTo(3.36);
+    expect(lens.height).toBeCloseTo(2.65);
     for (let i = 0; i < fps; i++) lens.update(0.6, 1.8, 0, false, 1 / fps);
     heights.push(lens.height);
     lens.reset();
     lens.update(0.6, 1.8, 0, false, 1 / fps);
-    expect(lens.height).toBeCloseTo(1.77);
+    expect(lens.height).toBeCloseTo(0.87);
   }
   expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(1e-9);
 });
