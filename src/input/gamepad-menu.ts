@@ -63,8 +63,9 @@ export function moveInMenu(root: Element, pressed: number, back: () => void, pri
     back();
     return;
   }
+  const scope = root.querySelector('[data-camera-preview]') ?? root;
   const fields = Array.from(
-    root.querySelectorAll<Field>('button:enabled,select:enabled,input:enabled:not([hidden])'),
+    scope.querySelectorAll<Field>('button:enabled,select:enabled,input:enabled:not([hidden])'),
   );
   const active = fields.find((f) => f === document.activeElement);
   if (pressed & 1) {
@@ -84,7 +85,7 @@ export function moveInMenu(root: Element, pressed: number, back: () => void, pri
   let row = active ? rows.findIndex((r) => r.includes(active)) : -1;
   const horizontal = pressed & 0x4000 ? -1 : pressed & 0x8000 ? 1 : 0;
   // Each pause action is a separate stop. Moving focus must not toggle a setting.
-  const dx = active?.closest('.mp-stop .mp-tabs') ? 0 : horizontal;
+  const dx = active?.closest('.mp-stop .mp-tabs, .guide-camera-heading') ? 0 : horizontal;
   const dy = pressed & 0x1000 ? -1 : pressed & 0x2000 ? 1 : dx ? 0 : horizontal;
   let target: Field | undefined;
   if (active && dx) {

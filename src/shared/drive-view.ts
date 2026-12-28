@@ -3,8 +3,8 @@ export type DriveView = (typeof cameraViews)[number];
 export const cockpitFov = { min: 54, default: 64, max: 78 } as const;
 
 // Relative to the selected chase preset. Zoom is the inverse bumper distance.
-export const chasePitch = { min: -5, default: 0, max: 10 } as const;
-export const chaseZoom = { min: 65, default: 100, max: 120 } as const;
+export const chasePitch = { min: -3, default: 0, max: 10 } as const;
+export const chaseZoom = { min: 65, default: 100, max: 115 } as const;
 export const defaultChase = {
   farChase: false,
   chasePitch: chasePitch.default,

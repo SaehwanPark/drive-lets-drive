@@ -46,6 +46,8 @@ export function PauseMenu({ snapshot, actions }: MenuProps) {
           settings={snapshot.settings}
           chase={{
             view: snapshot.view,
+            canPreview: (snapshot.view.mode ?? 'chase') === 'chase',
+            resume,
             change: actions.onChangeView,
             temporary: snapshot.settingsTemporary,
           }}

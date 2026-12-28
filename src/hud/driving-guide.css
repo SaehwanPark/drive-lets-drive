@@ -114,7 +114,7 @@
   font-size: 14px;
 }
 .driving-guide .guide-camera button {
-  margin-left: auto;
+  flex: none;
   border: 1px solid #9bbad55c;
   border-radius: 7px;
   background: #1b344d;
@@ -147,4 +147,43 @@
 }
 .guide-camera [role='status'] {
   color: #ffdc8a;
+}
+.guide-camera-heading button:first-of-type {
+  margin-left: auto;
+}
+
+/* Leave the paused car in sight. The same inputs keep their focus and
+   the controller visits only the compact panel while previewing. */
+:is(.mp-stop, .ct-stop, .dc-back, .hud-modal-backdrop):has([data-camera-preview]) {
+  background: transparent;
+  backdrop-filter: none;
+}
+#hud-root section:has(> [data-camera-preview]) {
+  position: fixed;
+  inset: var(--hud-edge) var(--hud-edge) auto auto;
+  width: min(428px, 92vw);
+  padding: 15px 18px;
+  background: #07172ded;
+  display: block;
+}
+#hud-root section:has(> [data-camera-preview]) > :not(.driving-guide),
+.driving-guide[data-camera-preview] > :not(.guide-camera) {
+  display: none;
+}
+.driving-guide[data-camera-preview] {
+  display: block;
+  margin: 0;
+}
+[data-camera-preview] .guide-camera {
+  padding: 0;
+}
+[data-camera-preview] .guide-camera-heading {
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.driving-guide .guide-camera .chase-resume {
+  width: 100%;
+  margin-top: 8px;
+  background: #ffce64;
+  color: #081529;
 }

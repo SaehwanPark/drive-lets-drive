@@ -283,6 +283,12 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   }
   return {
     chase: {
+      get canPreview() {
+        return renderer.view.mode === 'chase' && !renderer.spectator;
+      },
+      resume: () => {
+        if (paused) toggle();
+      },
       get view() {
         return viewStore.current;
       },

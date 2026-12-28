@@ -58,7 +58,7 @@ export function CameraSettings({
       <p class="scheme-help">
         {en
           ? 'Raise pitch to look down from higher up. Zoom in to move closer to the car. Adjust both from pause, too.'
-          : '상하각을 높이면 위에서 내려다봅니다. 줌을 키우면 차에 가까워집니다. 일시정지에서도 조절할 수 있습니다.'}
+          : '상하각을 높이면 위에서 보고, 줌을 키우면 차에 가까워집니다. 일시정지에서도 조절하세요.'}
       </p>
       <label class="menu-slider">
         <span>{fovLabel}</span>

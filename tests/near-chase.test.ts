@@ -4,6 +4,7 @@ import { HeadlessSimulation } from '../src/core/simulation';
 import { WHITEBOX_TEST_TRACK } from '../src/data/whitebox-track';
 import { ChaseClearance } from '../src/renderer/chase-clearance';
 import { ChaseCameraRig } from '../src/renderer/camera-rig';
+import { chasePitch, chaseZoom } from '../src/shared/drive-view';
 import { mountainPreset } from '../src/shared/mountain-cars';
 
 it('frames moving cars immediately on restart, including a grade, and reverts to the old spring', async () => {
@@ -95,8 +96,8 @@ it('orbits a fixed rear point without coupling zoom to pitch or changing the len
       };
       const base = measure(0, 100);
       for (const [pitch, zoom] of [
-        [-5, 65],
-        [10, 120],
+        [chasePitch.min, chaseZoom.min],
+        [chasePitch.max, chaseZoom.max],
         [0, 86],
         [4, 100],
       ] as const) {

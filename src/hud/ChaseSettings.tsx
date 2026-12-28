@@ -6,6 +6,8 @@ export interface ChaseSettingsProps {
 }
 export interface PauseChase extends ChaseSettingsProps {
   temporary: boolean;
+  canPreview: boolean;
+  resume(): void;
 }
 
 export function ChaseSettings({ view, change, en }: ChaseSettingsProps & { en: boolean }) {

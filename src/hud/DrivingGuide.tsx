@@ -1,3 +1,4 @@
+import { useState } from 'preact/hooks';
 import type { DriverSettings } from '../shared/driver-settings';
 import { drivingBindings, type Binding, type GuideMode } from './driving-guide';
 import { defaultChase } from '../shared/drive-view';
@@ -13,6 +14,8 @@ interface Props {
 
 export function DrivingGuide({ settings, mode, chase, canShift = true }: Props) {
   const en = settings.language === 'en';
+  const [preview, setPreview] = useState(false);
+  const framing = preview && chase.canPreview;
   const { drive, view, mouse } = drivingBindings(mode, settings, canShift);
   function bindings(title: string, rows: Binding[]) {
     return (
@@ -37,7 +40,14 @@ export function DrivingGuide({ settings, mode, chase, canShift = true }: Props) 
     );
   }
   return (
-    <div class="driving-guide" role="group" aria-label={en ? 'Driving controls' : '주행 조작표'}>
+    <div
+      class="driving-guide"
+      role="group"
+      data-camera-preview={framing || undefined}
+      aria-label={
+        framing ? (en ? 'Chase preview' : '추적 미리보기') : en ? 'Driving controls' : '주행 조작표'
+      }
+    >
       {bindings(en ? 'Driving' : '운전', drive)}
       {bindings(en ? 'View & sound' : '시점 · 표시 · 소리', view)}
       {mouse && <div class="guide-mouse">{mouse}</div>}
@@ -52,14 +62,31 @@ export function DrivingGuide({ settings, mode, chase, canShift = true }: Props) 
                 ? 'Near chase'
                 : '근접 추적'}
           </b>
-          <span>
-            {en ? 'Tab or D-pad ↑↓ to move · ←→ to adjust' : 'Tab 또는 패드 ↑↓ 이동 · ←→ 조절'}
-          </span>
+          {!framing && (
+            <span>
+              {en ? 'Tab or D-pad ↑↓ to move · ←→ to adjust' : 'Tab 또는 패드 ↑↓ 이동 · ←→ 조절'}
+            </span>
+          )}
+          {chase.canPreview && (
+            <button
+              type="button"
+              class="chase-preview"
+              aria-pressed={framing}
+              onClick={() => setPreview(!framing)}
+            >
+              {framing ? (en ? 'Controls' : '조작표로') : en ? 'Preview' : '미리보기'}
+            </button>
+          )}
           <button type="button" class="chase-reset" onClick={() => chase.change(defaultChase)}>
             {en ? 'Reset chase' : '추적 기본값'}
           </button>
         </div>
         <ChaseSettings view={chase.view} change={chase.change} en={en} />
+        {framing && (
+          <button class="chase-resume" type="button" onClick={chase.resume}>
+            {en ? 'Resume' : '계속'} · Esc / Start
+          </button>
+        )}
         {chase.temporary && (
           <div role="status">
             {en ? 'Storage unavailable · Session only' : '저장 불가 · 이번 실행에만 적용'}
