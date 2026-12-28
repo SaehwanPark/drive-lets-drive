@@ -1,3 +1,4 @@
+import { DrivingGuide } from './hud/DrivingGuide';
 import { focusPrimary } from './hud/circuit-focus';
 import type { Verdict } from './shared/circuit/finish';
 import { CleanStatus } from './hud/CleanStatus';
@@ -77,6 +78,7 @@ export async function driveMountain(
     idle = true,
     reset = false;
   const v = sim.getSnapshot();
+  let showHint = true;
   let leaving = false,
     pausedNow = false;
   function leave() {
@@ -167,6 +169,11 @@ export async function driveMountain(
             <span>
               {en ? 'Round trip best' : '왕복 최고'} {formatTime(trip.best * FIXED_DT)}
             </span>
+          )}
+          {showHint && !paused && !done && !idle && (
+            <small class="mp-guide-hint">
+              {en ? 'Esc / Start · Controls' : 'Esc / Start · 조작표'}
+            </small>
           )}
           {invalid && <strong>{en ? 'Invalid run' : '기록 무효'}</strong>}
         </aside>
@@ -266,6 +273,17 @@ export async function driveMountain(
               {run.unsaved && (
                 <p role="alert">{en ? 'Save incomplete' : '저장하지 못한 항목이 있습니다'}</p>
               )}
+              {paused && (
+                <DrivingGuide
+                  settings={settings}
+                  canShift={sim.getPreset().drivetrain.gearRatios.length > 1}
+                  mode={{
+                    kind: 'mountain',
+                    recovery: trip ? 'trip' : run.timer ? 'restart' : 'recover',
+                    ghost: !!run.replay?.available,
+                  }}
+                />
+              )}
               <div class="mp-tabs">
                 {paused && (
                   <button class="mp-go" ref={focusPrimary} onClick={session.toggle}>
@@ -284,6 +302,18 @@ export async function driveMountain(
                 >
                   {trip ? (en ? 'Restart trip' : '왕복 재시작') : en ? 'Restart' : '재시작'}
                 </button>
+                {paused && (
+                  <button
+                    class="mp-guide-switch"
+                    aria-pressed={showHint}
+                    onClick={() => {
+                      showHint = !showHint;
+                      draw(true);
+                    }}
+                  >
+                    {en ? 'Driving hint' : '주행 중 힌트'} · {showHint ? 'ON' : 'OFF'}
+                  </button>
+                )}
                 <button onClick={leave}>{en ? 'Menu' : '산길 메뉴'}</button>
               </div>
             </section>
@@ -316,6 +346,7 @@ export async function driveMountain(
         },
       },
       menu(e) {
+        if (pausedNow && e.code !== 'KeyR') return false;
         if (courseMap.shortcut(e)) {
           if (!e.repeat) draw(pausedNow);
           return true;
@@ -331,7 +362,7 @@ export async function driveMountain(
           }
           return false;
         }
-        if (run.replay && e.code === 'KeyG' && !e.repeat) {
+        if (run.replay?.available && e.code === 'KeyG' && !e.repeat) {
           run.replay.enabled = !run.replay.enabled;
           return true;
         }
@@ -385,4 +416,5 @@ export async function driveMountain(
     };
   session.input.resetForCircuit();
   draw(false);
+  return session;
 }

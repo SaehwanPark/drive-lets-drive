@@ -1,3 +1,5 @@
+import { DrivingGuide } from './DrivingGuide';
+import { focusPrimary } from './circuit-focus';
 import { DriveMeter } from './DriveMeter';
 import { SteeringGauge } from './SteeringGauge';
 import { TireStatus } from './TireStatus';
@@ -261,6 +263,9 @@ export function CenterHud({
                     ? t('일시정지', 'Paused')
                     : name}
             </h1>
+            {paused && (
+              <DrivingGuide settings={settings} mode={{ kind: practice ? 'practice' : 'skills' }} />
+            )}
             {practice && intro && (
               <p class="dc-license">
                 {t('영업 면허', 'Driver license')} ·{' '}
@@ -384,6 +389,7 @@ export function CenterHud({
               )}
               <button
                 class={test.passed && !practice ? '' : 'dc-main'}
+                ref={paused ? focusPrimary : null}
                 onClick={intro ? begin : paused ? toggle : retry}
               >
                 {intro

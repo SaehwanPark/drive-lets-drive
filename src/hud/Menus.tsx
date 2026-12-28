@@ -11,6 +11,7 @@ import {
 } from '../shared/driver-settings';
 import type { HudSnapshot } from '../shared/types';
 import type { HudActions } from './App';
+import { DrivingGuide } from './DrivingGuide';
 import { CameraSettings } from './CameraSettings';
 import { cockpitFov } from '../shared/drive-view';
 import { HudDialog } from './HudDialog';
@@ -37,6 +38,14 @@ export function PauseMenu({ snapshot, actions }: MenuProps) {
             ? t('Resume to lock the pointer. If your browser blocks it, drag on the road to steer.')
             : snapshot.presetName + ' · ' + t(snapshot.drivingMode)}
         </p>
+        <DrivingGuide
+          settings={snapshot.settings}
+          mode={{
+            kind: 'city',
+            dispatch: !!snapshot.phase2?.progression && snapshot.license === 'issued',
+            garage: !!snapshot.phase2?.progression,
+          }}
+        />
         <div class="pause-actions">
           <button
             type="button"

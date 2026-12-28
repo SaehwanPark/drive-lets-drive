@@ -25,6 +25,7 @@ import { TireStatus } from './TireStatus';
 
 interface Props {
   trophy: ComponentChildren;
+  controls: ComponentChildren;
   contest?: ContestPanels | undefined;
   setup: Setup;
   practice: PracticeTimer | null;
@@ -62,6 +63,7 @@ interface Props {
 }
 export function CircuitHud({
   contest,
+  controls,
   trophy,
   setup,
   practice,
@@ -407,6 +409,7 @@ export function CircuitHud({
                   {!fixed && ' · ' + mode}
                 </small>
                 <h2>{t('일시정지', 'Paused')}</h2>
+                {controls}
                 {target && (
                   <div class="ct-podium">
                     <span>

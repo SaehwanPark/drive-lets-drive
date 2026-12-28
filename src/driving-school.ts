@@ -61,14 +61,15 @@ export async function runSchool(
     const back = () => go('home');
     const unwatch = watchPad((pressed) => {
       const panel = hud.querySelector('.dc-panel');
-      if (panel)
+      if (pressed & (1 << 9) && (!panel || panel.querySelector('.driving-guide'))) session.toggle();
+      else if (panel)
         moveInMenu(panel, pressed, back, () =>
           panel.querySelector<HTMLButtonElement>('.dc-main')?.click(),
         );
-      else if (pressed & (1 << 9)) session.toggle();
     });
     const dismiss = (e: KeyboardEvent) => {
       if (e.code === 'Escape' && !e.repeat && hud.querySelector('.dc-panel')) {
+        if (hud.querySelector('.dc-panel .driving-guide')) return;
         e.preventDefault();
         back();
       }

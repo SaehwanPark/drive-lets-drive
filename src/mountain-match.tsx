@@ -9,6 +9,7 @@ import { rivalResult } from './hud/MountainRival';
 import { mountainBattle } from './mountain-battle';
 import { runCenter } from './center-session';
 import { guideProfile } from './data/guide-profile';
+import { DrivingGuide } from './hud/DrivingGuide';
 import { battlePanels } from './hud/BattleHud';
 import { mountainDash } from './hud/MountainDash';
 import { RendererController } from './renderer';
@@ -106,6 +107,13 @@ export async function driveBattle(
         gain: session.gain(),
         waitForFinish: settings.waitForFinish,
         paused,
+        guide: paused && (
+          <DrivingGuide
+            settings={settings}
+            mode={{ kind: 'mountain', recovery: 'withdraw' }}
+            canShift={sim.getPreset().drivetrain.gearRatios.length > 1}
+          />
+        ),
         pad: false,
         music: null,
         trophy,
@@ -202,6 +210,7 @@ export async function driveBattle(
         },
       },
       menu(e) {
+        if (pausedNow) return false;
         if (courseMap.shortcut(e)) {
           if (!e.repeat) draw(pausedNow);
           return true;
@@ -238,4 +247,5 @@ export async function driveBattle(
   );
   session.input.resetForCircuit();
   draw(false);
+  return session;
 }
