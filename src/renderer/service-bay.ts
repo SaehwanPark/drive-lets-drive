@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { fitOut } from './bay-equipment';
+import { bayReflection } from './bay-reflection';
 import { concrete, formwork, lightPanels, shopPaint } from './bay-materials';
 import { MeshBatch, type Disposable, type Point } from './mesh-batch';
 import type { ActiveRenderer } from './create-renderer';
@@ -147,7 +148,8 @@ export function serviceBay(scene: T.Scene, renderer: ActiveRenderer, owned: Disp
   const fill = new T.DirectionalLight(0xf3f6ff, 0.307);
   fill.position.set(-1, 0.25, 0.41);
   scene.add(top, key, key.target, reflected, fill);
-  const room = renderer.captureRoom?.(scene, new T.Vector3(0, 0.98, 0));
+  const probe = nodes && renderer.gpu ? bayReflection(scene, renderer.gpu) : undefined;
+  const room = probe?.target ?? renderer.captureRoom?.(scene, new T.Vector3(0, 0.98, 0));
   if (room) {
     scene.environment = room.texture;
     scene.environmentIntensity = 1.28;
@@ -168,4 +170,5 @@ export function serviceBay(scene: T.Scene, renderer: ActiveRenderer, owned: Disp
   key.shadow.normalBias = 0.003;
   key.shadow.radius = 5;
   owned.push(key);
+  return probe?.finish;
 }

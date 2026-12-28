@@ -129,7 +129,7 @@ export function skycrestFinish(
       pieces.set(m, part);
     }
     if (m.name === 'Ruby') {
-      dome ??= rubyCover(m);
+      dome ??= rubyCover(m, windows);
       const gloss = new T.Mesh(mesh.geometry, dome);
       gloss.name = 'Combination reflection';
       gloss.renderOrder = mesh.renderOrder + 1;

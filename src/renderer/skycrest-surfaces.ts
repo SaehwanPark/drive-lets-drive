@@ -146,7 +146,7 @@ export function dielectric(
 
 // Specular reflection over the flutes. This surface uses the other side
 // of the same piece of glass, so the reflection follows the outer dome.
-export function rubyCover(source: MeshStandardMaterial) {
+export function rubyCover(source: MeshStandardMaterial, windows: Node<'vec4'>) {
   const mat = surface(source);
   mat.side = FrontSide;
   mat.transparent = true;
@@ -157,7 +157,11 @@ export function rubyCover(source: MeshStandardMaterial) {
   // Foreshortening can reveal the reverse slope of an *inner* prism.
   // Only the continuous outward-facing cap has this air interface.
   const cap = smoothstep(0.692, 0.912, normalLocal.z);
-  mat.outputNode = vec4(output.rgb, glancing.pow(5).mul(0.961).add(0.039).mul(cap));
+  const reflection = windows.rgb;
+  const reflected = reflection.div(
+    max(reflection.r, max(reflection.g, reflection.b)).mul(0.23).add(1),
+  );
+  mat.outputNode = vec4(reflected, glancing.pow(5).mul(0.961).add(0.039).mul(cap));
   return mat;
 }
 
