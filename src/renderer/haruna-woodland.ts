@@ -5,20 +5,7 @@ import { SeededRng, smoothstep } from '../shared/math';
 import { retaining, signClearance } from './haruna-contours';
 import type { Hillside } from './haruna-earth';
 import type { linePoles } from './haruna-feeders';
-
-type Tree = {
-  x: number;
-  y: number;
-  z: number;
-  yaw: number;
-  form: number;
-  wide: number;
-  deep: number;
-  tall: number;
-  light: number;
-  warm: number;
-  gold?: number;
-};
+import { growCrown, type Tree } from './haruna-coppice';
 
 // Each elevation band has its own clearings. Slope moisture changes
 // slowly across adjacent trees, crown shape and age change per stem.
@@ -67,7 +54,8 @@ export function woodland(
       for (let v = -607; v < -312; v += pitch) {
         const x = u + rng.next() * pitch,
           z = v + rng.next() * pitch;
-        const { gap, index, side, height, reach, outskirts } = hill.survey(x, z);
+        const section = hill.survey(x, z);
+        const { gap, index, side, height, reach, outskirts } = section;
         if (reach <= 0.002 || outskirts < 9 || gap > (high ? 70 : shrub ? 10 : 27)) continue;
         const face = retaining(index, side);
         if (gap < (high ? 1.97 : shrub ? 1.29 : 2.84) + face * 0.457) continue;
@@ -139,6 +127,7 @@ export function woodland(
           tree.wide *= 1 - 0.26 * group;
           tree.deep *= 1 - 0.26 * group;
         }
+        if (coppice) growCrown(tree, hill, section);
         if (shrub) {
           const f = signClearance(index, side, gap);
           tree.tall *= f;
