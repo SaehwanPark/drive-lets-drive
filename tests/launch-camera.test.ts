@@ -99,17 +99,25 @@ it('returns to the live chase within 0.83 seconds plus one display frame', () =>
     expect(camera.quaternion.angleTo(base.quaternion)).toBeLessThan(0.02);
   }
 });
-it('uses elapsed time on a crest and clears retained height on recovery', () => {
-  const heights: number[] = [];
+it('follows the grade in elapsed time and restores the parked framing on recovery', () => {
+  const grades: number[] = [];
   for (const fps of [20, 30, 60, 120]) {
     const lens = new NearChase(mountainPreset('r32'));
     for (let i = 0; i < fps; i++) lens.update(0.6, 1.8, 0.05, false, 1 / fps);
-    expect(lens.height).toBeCloseTo(2.65);
+    expect(lens.grade).toBeGreaterThan(0.04);
+    expect(lens.grade).toBeLessThan(0.05);
     for (let i = 0; i < fps; i++) lens.update(0.6, 1.8, 0, false, 1 / fps);
-    heights.push(lens.height);
+    grades.push(lens.grade);
     lens.reset();
-    lens.update(0.6, 1.8, 0, false, 1 / fps);
-    expect(lens.height).toBeCloseTo(0.87);
+    lens.update(0, 1.6, 0, false);
+    expect(lens.grade).toBe(0);
+    expect(lens.height).toBeCloseTo(0.78);
+    lens.reset(0.014);
+    lens.update(0, 1.6, 0.014, false);
+    expect(lens.height).toBeCloseTo(1.4);
+    lens.reset(-0.08);
+    lens.update(0, 1.6, -0.08, false, 0, 1);
+    expect(lens.height).toBeCloseTo(0.64);
   }
-  expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(1e-9);
+  expect(Math.max(...grades) - Math.min(...grades)).toBeLessThan(1e-9);
 });

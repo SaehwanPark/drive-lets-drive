@@ -100,7 +100,7 @@ export class ChaseCameraRig {
     this.camera.up.set(0, 1, 0);
     this.camera.near = 0.2;
     const near = this.far ? undefined : this.framing;
-    near?.reset();
+    near?.reset(slope);
     near?.update(
       clamp01(snapshot.speedKmh / 150),
       this.camera.aspect,
@@ -121,7 +121,7 @@ export class ChaseCameraRig {
     this.carForward.set(0, 0, -1).applyQuaternion(this.tempQuat);
     this.smoothedYaw = Math.atan2(-this.carForward.x, -this.carForward.z);
     const focus = near?.focus ?? 6;
-    const grade = near ? slope : 0;
+    const grade = near?.grade ?? 0;
     const distance = near?.distance ?? 7.2;
     this.currentPos.set(
       snapshot.position.x + Math.sin(this.smoothedYaw) * distance,
@@ -209,6 +209,7 @@ export class ChaseCameraRig {
     const speedT = clamp01(snapshot.speedKmh / 150);
     const reduced = this.reduced;
     near?.update(speedT, this.camera.aspect, slope, reduced, dt, bend);
+    const grade = near?.grade ?? slope;
     const focus = near?.focus ?? lerp(5.5, 9.5, speedT);
     const dist =
       near?.distance ?? lerp(chaseProfile.nearDistance, chaseProfile.farDistance, speedT);
@@ -216,12 +217,12 @@ export class ChaseCameraRig {
 
     this.targetPos.set(
       interpPos.x + Math.sin(viewYaw) * dist,
-      Math.max(slope ? -Infinity : 0.85, interpPos.y + height - slope * dist),
+      Math.max(grade ? -Infinity : 0.85, interpPos.y + height - grade * dist),
       interpPos.z + Math.cos(viewYaw) * dist,
     );
     this.targetLook.set(
       interpPos.x - Math.sin(viewYaw) * focus,
-      interpPos.y + (near?.aim ?? 0.85) + slope * focus + snapshot.freelookPitch * 1.4,
+      interpPos.y + (near?.aim ?? 0.85) + grade * focus + snapshot.freelookPitch * 1.4,
       interpPos.z - Math.cos(viewYaw) * focus,
     );
 
@@ -276,7 +277,7 @@ export class ChaseCameraRig {
     } else {
       this.hood.reset();
       this.camera.up.set(0, 1, 0);
-      this.applyChase(interpPos, slope, dt);
+      this.applyChase(interpPos, grade, dt);
     }
 
     // The hood and the original far camera share their previous lens.
