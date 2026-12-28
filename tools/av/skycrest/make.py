@@ -52,16 +52,21 @@ def build():
 
 def main(argv):
   parser = argparse.ArgumentParser()
-  parser.add_argument("--save", action="store_true")
+  source = parser.add_mutually_exclusive_group()
+  source.add_argument("--save", action="store_true")
+  source.add_argument("--stored", action="store_true", help="inspect the committed Blender scene")
   parser.add_argument("--out", type=Path, default=ROOT / "artifacts/av/78b")
   parser.add_argument("views", nargs="*", metavar="VIEW")
   args = parser.parse_args(argv)
   for view in args.views:
     if view not in studio.VIEWS:
       parser.error(f"Unknown view {view}. Choose from {list(studio.VIEWS)}")
-  build()
+  target = ROOT / "assets/source/skycrest/body.blend"
+  if args.stored:
+    bpy.ops.wm.open_mainfile(filepath=str(target), load_ui=False)
+  else:
+    build()
   if args.save:
-    target = ROOT / "assets/source/skycrest/body.blend"
     target.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(target), compress=True)
   if args.views:

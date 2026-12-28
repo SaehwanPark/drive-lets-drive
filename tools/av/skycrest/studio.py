@@ -27,9 +27,40 @@ VIEWS = {
   "boot": ((0, 753, 4231), 180, 0.6, 2.18, 10.6, 0),
   "posts": ((516, 1091, 2836), -143, 9, 3.27, 5.7, 0),
   "door": ((761, 552, 2268), -104, 3, 2.27, 6.9, 0),
+  "sill": ((-723, 451, 2412), 76, 4.4, 2.917, 7.2, 0),
+  "left_quarter": ((-712, 648, 3405), 49, 4, 1.924, 7.2, 0),
   "quarter": ((780, 631, 3710), -127, 6, 2.07, 6.6, 0),
   "bonnet": ((0, 832, 773), 29, 26, 2.36, 4.6, 0),
 }
+
+
+# The very same geometry can be checked before neighbouring panels, wheels
+# or paint disguise a gap. The handed pressings keep their own world positions.
+STUDIES = {
+  "handle_cut": (((820, 799, 2685), -90, 0, 0.405, 0, 0), ("Door.R",)),
+  "fuel_cut": (((840, 733, 3959), -90, 0, 0.461, 0, 0), ("Quarter.R",)),
+  "hood": (VIEWS["bonnet"], ("Bonnet",)),
+  "fender": (((-770, 605, 944), 52, 11, 1.58, 4.46, 0), ("Front wing.L",)),
+  "door_skin": (((789, 625, 2198), -118, 13, 1.69, 4.76, 0), ("Door.R",)),
+  "rear_wing": (((760, 639, 3582), -128, 9, 1.97, 5.42, 0), ("Quarter.R",)),
+  "roof": (((0, 1131, 2622), 42, 24, 3.41, 6.1, 0), ("30 ", "31 ")),
+  "nose": (((0, 434, 283), 33, 11, 2.42, 5.4, 0), ("20 ", "21 ", "22 ")),
+  "lid": (((0, 881, 4186), -144, 29, 1.989, 4.45, 0), ("Boot lid",)),
+  "valance": (((0, 508, 4408), -151, 13, 2.24, 4.8, 0), ("43 ", "44 ")),
+  "airfoil": (((0, 1015, 4237), -145, 16, 1.921, 3.45, 0), ("46 ",)),
+}
+VIEWS.update({name: values[0] for name, values in STUDIES.items()})
+
+
+def isolate(name):
+  subjects = STUDIES[name][1] if name in STUDIES else ()
+  for ob in bpy.context.scene.objects:
+    if ob.type != "MESH":
+      continue
+    group_name = ob.users_collection[0].name
+    if group_name == "Studio":
+      continue
+    ob.hide_render = bool(subjects) and not (group_name.startswith(subjects) or ob.name in subjects)
 
 
 def camera(name):
@@ -122,6 +153,7 @@ def render(directory, names):
   directory.mkdir(parents=True, exist_ok=True)
   scene = bpy.context.scene
   for name in names:
+    isolate(name)
     scene.camera = camera(name)
     scene.render.filepath = str(directory / (name + ".png"))
     bpy.ops.render.render(write_still=True)

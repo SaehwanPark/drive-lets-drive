@@ -15,10 +15,10 @@ def bell(path, centre, label, collection, surface, reach, through=False):
   for fraction, depth in (
     (1.045, 15),
     (0.993, 5.4),
-    (0.956, 12),
-    (0.904, 26),
-    (0.879, 40),
-    (0.812, reach),
+    (0.985 if through else 0.956, 12),
+    (0.976 if through else 0.904, 26),
+    (0.961 if through else 0.879, 40),
+    (0.951 if through else 0.812, reach),
   ):
     rim = []
     for p in path:
@@ -26,6 +26,11 @@ def bell(path, centre, label, collection, surface, reach, through=False):
       x, _, s = wrap(u, h)
       rim.append((x, h, s + depth))
     rows.append(rim)
+  if through:
+    # No line of sight from the lip past the ends of the core at oblique angles.
+    throat = rows[-1]
+    for z, flare in ((210, 1.02), (242, 1.058), (299, 1.099)):
+      rows.append([(x * flare, 371 + (h - 371) * flare, z) for x, h, _ in throat])
   i = len(path) // 2
   aim = (centre[0] - rows[0][i][0], centre[1] - rows[0][i][1], -36)
   patch(label, rows, aim, collection, surface, wrap=True)
@@ -97,7 +102,7 @@ def weave():
 
 
 def cooler():
-  bell(midport(), (0, 371), "Intercooler mouth", COVER, "Fold", 56, True)
+  bell(midport(), (0, 371), "Intercooler mouth", COVER, "Backing", 45, True)
   weave()
   patch(
     "Core shadow", [[(x, h, 298) for x in (-393, 393)] for h in (242, 497)], FORE, GRILLE, "Backing"

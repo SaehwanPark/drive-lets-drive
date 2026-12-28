@@ -120,9 +120,16 @@ def helmet(k, t):
   crest = ramp(0.42, 1.11, k) * ramp(2.40, 1.85, k)
   bow = 4.4 + 1.7 * crest + 9.3 * ramp(1.89, 2.48, k)
   arch = 4 * t * (1 - t)
-  foot = max(ramp(0.073, 0, k), ramp(2.84, 3, k))
-  x = mix(x + arch * bow, window_x(s), foot)
-  h = mix(h + arch * (3.4 + 5.2 * crest + 3.7 * ramp(1.98, 2.51, k)), window_h(s), foot)
+  # Correct the offset at the foot while keeping the rail's inclination.
+  # Sliding along the side edge here would flatten the last strip to a line
+  # and reverse the normal on its returned flange.
+  foot = max(ramp(0.185, 0, k), ramp(2.73, 3, k))
+  u = 0 if k < 1.5 else 3
+  x0, h0, z0 = mix(reveal(u), edge(u), t)
+  x += arch * bow * (1 - foot) + foot * (window_x(z0) - x0)
+  h += arch * (3.4 + 5.2 * crest + 3.7 * ramp(1.98, 2.51, k)) * (1 - foot) + foot * (
+    window_h(z0) - h0
+  )
   # A continuous fillet into the C-pillar preserves the large soft
   # quarter-panel reflection and does not introduce a horizontal seam.
   x += 1.2 * exp(-(((t - 0.08) / 0.08) ** 2)) * ramp(0, 0.13, k) * ramp(2.24, 1.92, k)
@@ -145,7 +152,7 @@ def rail(side):
   ks = intervals(0, (0.18, 13), (0.76, 24), (1.2, 32), (1.73, 24), (2.2, 30), (2.79, 32), (3, 16))
   ts = intervals(0, (0.21, 9), (0.90, 18), (1, 5))
   rows = [[mirrored(side, helmet(k, t)) for t in ts] for k in ks]
-  patch("Roof side" + suffix(side), rows, (side, 0.7, 0), SIDESHELL, roll=1.95, depth=21)
+  patch("Roof side" + suffix(side), rows, (side, 0.7, 0), SIDESHELL, roll=1.3, depth=12)
   rows = []
   for k in ks:
     x, h, s = reveal(k)

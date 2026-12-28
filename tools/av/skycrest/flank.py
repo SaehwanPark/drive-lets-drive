@@ -1,6 +1,6 @@
 """Continuous shoulder and arch surfaces, split into bolt-on and welded panels."""
 
-from math import hypot
+from math import exp, hypot, log1p
 
 from bonnet import skin
 from stations import Line, hermite, mix, ramp
@@ -51,8 +51,8 @@ envelope = Line(
   (1378, 850, -0.125),
   (1510, 843, -0.036),
   (2550, 839, 0),
-  (3000, 841, 0.025),
-  (3200, 859, 0.096),
+  (3000, 845, 0.046),
+  (3200, 861, 0.097),
   (3350, 874, 0.05),
   (3564, 877.5, 0),
   (3730, 875, -0.034),
@@ -109,7 +109,16 @@ def outer(s, h):
   x -= 3.6 * ramp(528, 481, h)
   x -= 39 * ramp(510, 333, h) * ramp(3930, 4250, s)
   d = arch_clearance(s, h)
-  pull = ramp(149, 17, d)
+  if s > 2800:
+    # The rear quarter is a broad horizontal shelf, not a second concentric
+    # wheel flare. It grows out of the door shutline before reaching the arch.
+    width_at_sill = envelope(s) - 8.6 * ramp(89, 247, relief)
+    shelf = ramp(2852, 3007, s) * ramp(4382, 4181, s)
+    x = mix(x, width_at_sill, shelf * ramp(3, 83, relief) * ramp(333, 605, h))
+    pull = ramp(68 + 142 * ramp(685, 340, h), 17, d)
+  else:
+    fade = 149 + 58 * ramp(570, 341, h)
+    pull = ramp(fade, 17, fade - 13 * log1p(exp(min(20, (fade - d) / 13))))
   x = mix(x, envelope(s), pull)
   x -= 5.35 * ramp(17, -8, d)
   return x
@@ -182,7 +191,8 @@ def body(side, s, v):
     return corner(side, s, v)
   # Blend through the belt in 3-D. The front arch swallows most of the
   # character line, while the flatter door keeps a narrow specular break.
-  k = 8 + 24 * ramp(1360, 1100, s)
+  # Keep the blending strip above the return at the crown of the arch.
+  k = 8 + 12 * ramp(1380, 1050, s)
   if abs(v) < k:
     a, b = raw(s, -k), raw(s, k)
     c, d = raw(s, -k - 0.4), raw(s, k + 0.4)
