@@ -25,9 +25,11 @@ import {
   normalLocal,
   normalView,
   normalWorld,
+  objectPosition,
   output,
   positionGeometry,
   positionViewDirection,
+  positionWorld,
   smoothstep,
   uniform,
   vec3,
@@ -161,11 +163,31 @@ export function rubyCover(source: MeshStandardMaterial) {
 
 // Small grain belongs to the upholstery. Fade its contrast past the
 // sampling limit. The masks and instrument markings keep sharp edges.
-export function upholstery(mat: MeshPhysicalNodeMaterial, night: Node<'float'>) {
+export function upholstery(
+  mat: MeshPhysicalNodeMaterial,
+  night: Node<'float'>,
+  cluster?: Object3D,
+) {
   const high = smoothstep(-0.43, 0.93, normalWorld.y);
   const open = high.max(normalView.x.abs().mul(0.35).add(0.23));
   const ambient = mix(vec3(0.155, 0.169, 0.185), vec3(0.027, 0.038, 0.062), night);
-  const bounce = materialColor.rgb.sqrt().mul(open).mul(ambient);
+  // A short return from the shaded instruments grazes the steering
+  // column and the fingers. Keep this attached to the cluster as Cabin
+  // moves between the car and the driver's eye. It cannot light the seats.
+  const dark = smoothstep(0.65, 1, night);
+  let light = open.mul(ambient);
+  if (cluster) {
+    const toward = objectPosition(cluster).sub(positionWorld);
+    const distance = toward.length().max(0.001);
+    const reach = smoothstep(0.125, 0.493, distance).oneMinus();
+    const facing = dot(normalWorld, toward.div(distance)).max(0).mul(0.79).add(0.21);
+    const dial = vec3(0.114, 0.136, 0.117).mul(facing).mul(reach);
+    // Diffuse road return through the screen. Upturned leather and
+    // cloth catch more of the sky than the underside of the dashboard.
+    const road = vec3(0.048, 0.045, 0.042).mul(high.mul(0.91).add(0.09));
+    light = light.add(road.add(dial).mul(dark));
+  }
+  const bounce = materialColor.rgb.sqrt().mul(light);
   const base = output.rgb.mul(high.mul(0.24).add(0.55)).add(bounce);
   // The glove is cut from fine leather. At the eye the larger cells
   // appropriate to pile would each span several pixels.

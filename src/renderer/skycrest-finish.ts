@@ -68,6 +68,7 @@ export function skycrestFinish(
   const worn = new Set<MeshPhysicalNodeMaterial>();
   const covers: [T.Mesh, T.Mesh][] = [];
   let dome: MeshPhysicalNodeMaterial | undefined;
+  const cluster = body.getObjectByName('DialMount');
   const night = uniform(0);
   const driver = uniform(0);
   const power = uniform(0);
@@ -124,7 +125,7 @@ export function skycrestFinish(
         const dial = night.mul(-0.105).add(0.34);
         const aperture = driver.mul(0.87).add(0.13);
         part.emissiveNode = vec3(m.color.r, m.color.g, m.color.b).mul(dial).mul(aperture);
-      } else if (m.userData.sheen || seat.has(m.name)) upholstery(part, night);
+      } else if (m.userData.sheen || seat.has(m.name)) upholstery(part, night, cluster);
       pieces.set(m, part);
     }
     if (m.name === 'Ruby') {

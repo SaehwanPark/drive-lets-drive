@@ -55,6 +55,13 @@ export async function driveMountain(
     throw e;
   }
   renderer.circuitTime = setup.time;
+  if (setup.car === 'r32' && setup.time === 'late_night') {
+    renderer.setGraphics(settings.graphics);
+    // Keep shader preparation out of the running clock and ignition.
+    await renderer.prepareNightBend(sim.getSnapshot()).catch((error) => {
+      console.warn('Unable to prepare night reflections', error);
+    });
+  }
   renderer.markPractice(run.section);
   if (run.replay) renderer.followGhost(run.replay);
   const guide = (renderer.guide = new CornerGuide(
