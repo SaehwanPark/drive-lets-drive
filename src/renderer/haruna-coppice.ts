@@ -52,6 +52,16 @@ export function growCrown(tree: Tree, hill: Hillside, section: CrossSection) {
   // Thin, upright saplings reach above the lower, spreading shrub
   // layer. Never widen the original road and sign clearance envelopes.
   const shrub = tree.form >= 14;
+  // The inner wedge alternates small exposed shelves and tall hummocks.
+  // Let the stone show through between neighbouring groups of low leaves.
+  if (shrub && side < 0) {
+    const shelf = stand * smoothstep(5.4, 1.8, gap) * smoothstep(0.45, 1.34, y - height);
+    const pocket = smoothstep(-0.6, 0.85, Math.sin(x * 0.9 + z * 0.52) - 0.51 * hollow);
+    tree.tall *= 1 - 0.71 * shelf * pocket;
+    tree.wide *= 1 - 0.38 * shelf * pocket;
+    tree.deep *= 1 - 0.44 * shelf * pocket;
+    tree.light *= 1 - 0.23 * shelf;
+  }
   const lift = shrub ? 0.46 * hollow - 0.46 : 0.7 * hollow - 0.25;
   tree.tall *= 1 + stand * lift;
   if (!shrub && side > 0) {

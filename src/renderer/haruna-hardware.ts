@@ -25,6 +25,8 @@ import { retaining } from './haruna-contours';
 import type { Hillside } from './haruna-earth';
 import { transform } from './haruna-bank';
 import { attach, RoadLayer } from './haruna-mesh';
+import { StripMesh } from './haruna-sweep';
+import { inset, hasDrain, seatDrain } from './haruna-drain';
 import { terminals } from './haruna-terminal';
 import { weatherBeam } from './haruna-galvanized';
 import { mineral } from './haruna-mineral';
@@ -50,7 +52,6 @@ export const roadParts = [
 type Part = (typeof roadParts)[number];
 export type RoadKit = Record<Part, T.BufferGeometry>;
 
-export const inset = (i: number, side: number) => side < 0 && i >= 1968 && i < 1997;
 export const supported = (i: number, side: number) =>
   !inset(i, side) && ((i >= 1940 && i < 1998) || retaining(i + 0.5, side) < 1.1);
 
@@ -62,6 +63,7 @@ export function fitSteel(
   resources: Disposable[],
   canopy?: Canopy,
 ) {
+  const bedding = new StripMesh();
   const steel = new RoadLayer<Part>(),
     post = new RoadLayer<Part>(),
     grate = new RoadLayer<Part>();
@@ -92,7 +94,8 @@ export function fitSteel(
         post.add('Stud', at);
         film.add('StudGlass', at);
       }
-      if (retaining(i + 0.5, side) > 0.13 || inset(i, side)) {
+      if (hasDrain(i, side)) {
+        seatDrain(bedding, along, i, side);
         const flush: Placement = (x, h, z) => along(x, h * 0.56, z);
         stone.add('Sump', flush, 0xffffff, damp, i);
         if (i % 4 === 1 || i % 12 === 6) grate.add('Grate', flush, 0xffffff, 1, i);
@@ -167,6 +170,7 @@ export function fitSteel(
   fixtures.outputNode = coating.outputNode;
   attach(scene, resources, 'rolled steel', steel.build(kit), coating);
   attach(scene, resources, 'fixtures', post.build(kit), fixtures);
+  attach(scene, resources, 'drain foundation', bedding.geometry(), cast.clone());
   attach(scene, resources, 'conduits', stone.build(kit), cast);
   attach(scene, resources, 'inlets', grate.build(kit), zinc);
   attach(scene, resources, 'reflectors', film.build(kit), retro);

@@ -51,11 +51,11 @@ export function plantRavine(
       const slope = Math.hypot(dx, dz);
       const gully = channel(x, z);
       const exposed = smoothstep(0.84, 1.67, slope);
-      if (rng.next() < 0.04 + exposed * 0.83) continue;
+      if (rng.next() < 0.037 + exposed * 0.38) continue;
       const cluster = Math.sin(0.058 * x - 0.11 * z) + 0.52 * Math.cos(0.17 * x + 0.072 * z);
       const needle = rng.next() < 0.46 + 0.27 * cluster + 0.31 * gully;
-      const height = rng.range(7.4, 14.6) * (1.08 + 0.19 * gully - 0.38 * exposed);
-      const spread = height * (needle ? 1.04 : 1.42);
+      const height = rng.range(7.4, 14.6) * (1.08 + 0.19 * gully - 0.21 * exposed);
+      const spread = height * (needle ? 1.24 : 1.57);
       const light = rng.range(0.78, 1.13) * (1 - 0.34 * gully - 0.19 * Math.tanh(dx - dz));
       tint
         .copy(cedar)

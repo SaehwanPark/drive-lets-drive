@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.133.0] - 2026-12-28
+
+- Around the Route 33 hairpin, two wooded gullies now break up the opposite ridge. Repaired asphalt meets a sloping concrete lip along the drain, with dark mineral stains at the foot of the retaining wall.
+
 ## [1.132.0] - 2026-12-28
 
 - Leaving the game window or switching away freezes driving and silences gameplay audio without covering the screenshot. Click the driving view to continue. Esc still opens the pause menu.

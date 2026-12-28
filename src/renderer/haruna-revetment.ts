@@ -58,15 +58,20 @@ function stonework(
       const w = 0.45 + 0.16 * Math.cos((u + end) * 0.7) + 0.22 * Math.sin(u * 3.17 + row * 0.74);
       const brightness =
         (low ? 0.93 : 0.71) * rng.range(0.82, 1.17) * (0.76 + smoothstep(0, 0.57, bottom) * 0.25);
-      const c = w > 0.69 && !low ? 0x676a4c : tint;
+      // Rain leaves dark fans at the foot of the wall. Align the fans
+      // across courses, widening out where they meet the gutter seat.
+      const flow = Math.sin(u * 2.81 + 0.34 * bottom) + 0.56 * Math.cos(u * 7.13);
+      const stain = smoothstep(0.19, 1.39, flow - 0.42 * bottom);
+      const c = stain > 0.69 ? 0x5d604a : w > 0.69 && !low ? 0x676a4c : tint;
+      const dry = brightness * (1 - 0.41 * stain);
       const l = u + seam,
         r = end - seam;
       if (r - l < 0.008) continue;
       const front = [
-        knot(l, bottom + lift, -m, brightness * 0.51),
-        knot(r, bottom + lift, -m, brightness * 0.55),
-        knot(r + pitch, h2 - lift, -m, brightness),
-        knot(l + pitch, h - lift, -m, brightness * 0.89),
+        knot(l, bottom + lift, -m, dry * 0.41),
+        knot(r, bottom + lift, -m, dry * 0.53),
+        knot(r + pitch, h2 - lift, -m, dry),
+        knot(l + pitch, h - lift, -m, dry * 0.89),
       ];
       const back = [
         knot(u, bottom, 0.007, 0.32),
