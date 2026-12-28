@@ -2214,6 +2214,24 @@
       "lazy": true
     },
     {
+      "path": "src/renderer/haruna-patches.ts",
+      "purpose": "Station-specific bitumen joints, asphalt repairs and braking traces",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-paving.ts",
+      "purpose": "Weathered two-way traffic finish and in-bounds paint fillets for Gunma 33",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "src/renderer/haruna-planting.ts",
       "purpose": "Caldera silhouettes, maple groves, silver grass and hillside inn sites",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",

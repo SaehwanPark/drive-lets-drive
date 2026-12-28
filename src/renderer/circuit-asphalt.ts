@@ -24,6 +24,7 @@ import {
   vec4,
   uniform,
 } from 'three/tsl';
+import type { passSurface } from './haruna-paving';
 import type { Track } from '../shared/circuit/track';
 import { projectSurface } from './circuit-planes';
 import { pavementBoundary, stationTable } from './circuit-projection';
@@ -33,14 +34,14 @@ import { gridPaint } from './circuit-grid';
 import { tyreImprints } from './circuit-rubber';
 import type { Disposable } from './mesh-batch';
 
-export function trackFinish(track: Track, resources: Disposable[]) {
+export function trackFinish(track: Track, resources: Disposable[], pave?: typeof passSurface) {
   const mat = new MeshStandardNodeMaterial({ side: THREE.DoubleSide });
   const table = stationTable(track),
     grain = surfaceGrain(),
     rubber = tyreImprints();
   const coverage = surfaceWear();
   resources.push(table, grain, rubber, coverage);
-  const { beyond, concrete, kerb } = pavementBoundary(table);
+  const { beyond, concrete, kerb, tangent } = pavementBoundary(table);
   const wear = attribute('wear', 'vec4');
   const passes = attribute('passes', 'vec4');
   const historic = track.id === 'south';
@@ -180,8 +181,8 @@ export function trackFinish(track: Track, resources: Disposable[]) {
   const edgeShade = smoothstep(0, 1.17, foot);
   const cutGrass = turf.mul(mowing).mul(mix(vec3(0.28, 0.382, 0.654), vec3(1), edgeShade));
   const verge = mix(cutGrass.mul(clippings.add(0.89)), blockColor, apron);
-  mat.colorNode = mix(paved, patch ? grating(verge, beyond, kerb, fleck) : verge, fade);
-  mat.roughnessNode = mix(
+  const color = mix(paved, patch ? grating(verge, beyond, kerb, fleck) : verge, fade);
+  const roughness = mix(
     paving(
       float(0.83)
         .add(fleck.mul(0.22))
@@ -194,6 +195,21 @@ export function trackFinish(track: Track, resources: Disposable[]) {
     mix(0.964, 0.676, apron),
     fade,
   );
+  const local = pave?.({
+    track,
+    resources,
+    stone,
+    weather,
+    rake,
+    gx,
+    gy,
+    fraction: passes.z,
+    tangent,
+    beyond,
+    damage,
+  });
+  mat.colorNode = local ? mix(color, local.color, local.mask) : color;
+  mat.roughnessNode = local ? mix(roughness, local.roughness, local.mask) : roughness;
   const grainSlope = vec3(fleck, 0, rake.r.sub(0.5)).mul(mix(0.139, 0.47, fade));
   mat.normalNode = transformNormalToView(normalWorldGeometry.add(grainSlope).normalize());
   mat.receivedShadowPositionNode = point;

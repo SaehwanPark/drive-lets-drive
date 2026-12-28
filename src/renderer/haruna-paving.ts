@@ -1,0 +1,144 @@
+import type { Node } from 'three/webgpu';
+import { float, fract, fwidth, mix, smoothstep, texture, uv, vec2, vec3 } from 'three/tsl';
+import { cutFirst, cutLast, cutMirror } from '../shared/haruna-section';
+import type { Track } from '../shared/circuit/track';
+import type { Disposable } from './mesh-batch';
+import { repairs } from './haruna-patches';
+
+export function bendLengths({ direction, points }: Track) {
+  const sign = direction === 'reverse' ? -1 : 1;
+  const station = (i: number) => points[sign > 0 ? i : points.length - 1 - i]!.s;
+  const first = station(cutFirst);
+  return {
+    first,
+    sign,
+    mirror: sign * (station(cutMirror) - first),
+    span: sign * (station(cutLast) - first),
+  };
+}
+
+interface Surface {
+  track: Track;
+  resources: Disposable[];
+  stone: Node<'vec4'>;
+  weather: Node<'vec4'>;
+  rake: Node<'vec4'>;
+  gx: Node<'vec2'>;
+  gy: Node<'vec2'>;
+  fraction: Node<'float'>;
+  tangent: Node<'vec3'>;
+  beyond: Node<'float'>;
+  damage: Node<'vec4'>;
+}
+
+// Keep the projection, stripe bounds and collision ribbon from the road
+// builder. Only the optical response in this local stretch is replaced.
+export function passSurface({
+  track,
+  resources,
+  stone,
+  weather,
+  rake,
+  gx,
+  gy,
+  fraction,
+  tangent,
+  beyond,
+  damage,
+}: Surface) {
+  const { first, sign, mirror, span } = bendLengths(track);
+  const map = repairs(span, mirror);
+  resources.push(map);
+  // Round the paint between successive station centres. The tangent
+  // correction is zero at both ends, the axis stays under the 150 mm
+  // line and the edge fillet cannot consume the 34 mm outer margin.
+  const t = fract(fraction).oneMinus();
+  const window = t.mul(t.oneMinus());
+  const lateral = uv().x;
+  const curve = mix(tangent.x, tangent.y, t).add(tangent.z.mul(lateral));
+  const flex = curve.mul(window);
+  const x = lateral.sub(flex.div(window.mul(1.42).add(1)).clamp(-0.066, 0.066)).mul(sign);
+  const restricted = lateral.sub(flex.div(window.mul(10).add(1)).clamp(-0.031, 0.031));
+  const side = mix(x.mul(sign), restricted, smoothstep(-0.045, 0.05, curve.mul(lateral)));
+  const edge = side
+    .abs()
+    .sub(3 - 0.034 - 0.165 * 0.5)
+    .abs();
+  const band = (delta: Node<'float'>, half: number) => {
+    const aa = fwidth(delta).mul(0.52).clamp(0.002, 0.138);
+    return smoothstep(float(half).sub(aa), aa.add(half), delta).oneMinus();
+  };
+  const yellow = band(x.abs(), 0.075);
+  const paint = band(edge, 0.165 * 0.5).mul(smoothstep(-0.012, 0, beyond).oneMinus());
+  const s = uv().y.sub(first).mul(sign);
+  const mask = smoothstep(0, 7, s.min(float(span).sub(s)));
+  const center = vec2(x.div(8).add(0.5), s.div(span));
+  const grad = vec2(sign / 8, sign / span);
+  const flaws = texture(map, center).grad(gx.mul(grad), gy.mul(grad));
+  const fine = stone.r.sub(0.5);
+  const pit = smoothstep(0.106, 0.238, fine.negate().add(stone.b.mul(0.11)));
+  const soil = weather.g.mul(0.38).add(weather.b.mul(0.36)).add(weather.a.mul(0.26));
+  const patch = flaws.g.mul(0.276);
+  const vein = flaws.r.mul(0.62).add(damage.r.mul(soil).mul(0.46)).min(0.75);
+
+  // Four diffuse wheel paths from two-way traffic. Disperse in the turn
+  // instead of forcing all vehicles to race down the centre of the paint.
+  const drift = s.sub(mirror).mul(0.088).sin().mul(0.087).add(rake.b.sub(0.5).mul(0.156));
+  const rib = x.sub(drift).abs().sub(1.499).abs().sub(0.752).abs();
+  const lane = smoothstep(0.041, 0.588, rib).oneMinus();
+  const rub = lane
+    .mul(rake.g.mul(0.126).add(0.05))
+    .add(flaws.b.mul(rake.g.mul(0.36).add(0.126)))
+    .min(0.55);
+  const chips = fine.mul(0.831).add(1).add(stone.g.sub(0.5).mul(0.22)).sub(pit.mul(0.086));
+  const shift = soil.sub(0.5).mul(0.38).add(weather.b.sub(0.5).mul(0.159));
+  const worn = vec3(0.138, 0.135, 0.131)
+    .mul(chips)
+    .mul(shift.add(1))
+    .mul(patch.oneMinus())
+    .mul(vein.oneMinus())
+    .mul(rub.oneMinus());
+
+  // Orange thermoplastic breaks into transverse ribs where traffic has
+  // been wearing the side of the line. Keep pigment inside both margins.
+  const depth = rake.g.mul(0.53).add(weather.r.mul(0.23)).add(stone.b.mul(0.24));
+  const pigment = depth.add(fine.mul(0.62)).sub(vein.mul(0.53));
+  const white = smoothstep(0.194, 0.396, pigment);
+  const orange = smoothstep(0.21, 0.437, pigment);
+  const phase = s.mul(3.27).add(stone.g.mul(0.061));
+  const pitch = fract(phase).sub(0.5).abs();
+  const aa = fwidth(phase).min(0.28);
+  const line = smoothstep(float(0.056).sub(aa), aa.add(0.056), pitch)
+    .oneMinus()
+    .mul(smoothstep(0, 0.09, x.abs()))
+    .mul(smoothstep(0.14, 0.72, aa).oneMinus());
+  const tint = mix(vec3(0.753, 0.716, 0.632), vec3(0.85, 0.266, 0.022), yellow)
+    .mul(chips)
+    .mul(soil.mul(0.21).add(0.901))
+    .mul(line.mul(0.64).oneMinus());
+  const stripe = paint.mul(white).max(yellow.mul(orange));
+  const asphalt = mix(worn, tint, stripe);
+
+  const grit = stone.g.sub(0.5).mul(0.079).add(soil.sub(0.5).mul(0.341)).add(fine.mul(0.102));
+  const apron = smoothstep(-0.024, 0.177, beyond.add(grit));
+  const bank = smoothstep(0.166, 0.655, beyond.sub(grit.mul(1.4)));
+  const moss = smoothstep(0.381, 0.67, stone.b.mul(0.475).add(weather.b.mul(0.525)));
+  const dust = mix(vec3(0.101, 0.072, 0.04), vec3(0.057, 0.076, 0.017), moss);
+  const verge = mix(vec3(0.091, 0.085, 0.071), dust, bank)
+    .mul(chips)
+    .mul(stone.g.mul(0.84).add(stone.a.mul(0.72)).add(0.19));
+  const shade = bank
+    .mul(0.47)
+    .add(smoothstep(0.79, 0.99, beyond).mul(0.23))
+    .oneMinus();
+  const color = mix(asphalt, verge, apron).mul(shade);
+  const roughness = float(0.837)
+    .sub(rub.mul(0.513))
+    .sub(stripe.mul(0.201))
+    .add(fine.mul(0.22))
+    .sub(flaws.g.mul(0.079))
+    .add(vein.mul(0.11))
+    .add(bank.mul(0.094))
+    .clamp(0.41, 0.987);
+  return { mask, color, roughness };
+}

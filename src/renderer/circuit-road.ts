@@ -4,6 +4,7 @@ import type { Track } from '../shared/circuit/track';
 import { rubberLine } from './circuit-rubber';
 import { roadPlanes } from './circuit-planes';
 import { trackFinish } from './circuit-asphalt';
+import type { Bend } from './haruna-kit';
 import { drawSimpleGrid, simpleGridUV } from './circuit-grid';
 import { layGrass } from './track-grass';
 import { barriers } from './circuit-barrier';
@@ -131,12 +132,12 @@ export function buildCircuitRoad(
   batches: CircuitBatches,
   nodes: boolean,
   corner: 0 | 2,
-  bend = false,
+  bend?: Bend,
 ) {
   const tiles = circuitTiles(track);
   const geo = roadGeometry(track, tiles, nodes);
   const partition = nodes ? roadPlanes(geo, corner) : geo.index;
-  const finish = nodes ? trackFinish(track, dispose) : undefined;
+  const finish = nodes ? trackFinish(track, dispose, bend?.pave) : undefined;
   const mat = finish?.mat ?? simpleFinish(track, dispose);
   batches.surfaces.surface(scene, geo, mat, dispose, partition);
   dispose.push(geo, mat);
@@ -147,7 +148,7 @@ export function buildCircuitRoad(
     scene,
     dispose,
     batches,
-    bend,
+    !!bend,
   );
   return finish?.rear;
 }

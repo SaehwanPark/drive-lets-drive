@@ -5,6 +5,7 @@ import { landform, installBend } from './haruna-cut';
 import { installRidge, landscapeNames } from './haruna-ridge';
 import { roadParts } from './haruna-hardware';
 import { installPass } from './haruna-pass';
+import { passSurface } from './haruna-paving';
 
 const components = [
   'Rail',
@@ -44,6 +45,7 @@ export async function loadBend() {
   }
   return {
     surveyed: bend.surveyed,
+    pave: bend.surveyed ? passSurface : undefined,
     landform,
     installBend: bend.install,
     landscape: land && { pieces: land.pieces, installRidge },
