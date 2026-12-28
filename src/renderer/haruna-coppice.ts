@@ -54,6 +54,14 @@ export function growCrown(tree: Tree, hill: Hillside, section: CrossSection) {
   const shrub = tree.form >= 14;
   const lift = shrub ? 0.46 * hollow - 0.46 : 0.7 * hollow - 0.25;
   tree.tall *= 1 + stand * lift;
+  if (!shrub && side > 0) {
+    // Between the lip and the mature trees below it, young leaders grow
+    // up through the sun gap. Retain a lower tier on the convex spurs.
+    const gully =
+      smoothstep(7, 10, gap) * smoothstep(18, 12, gap) * smoothstep(3.5, 5.5, height - y);
+    const growth = Math.min(0.13 + 1.24 * hollow, Math.max(0, 1.64 - tree.tall));
+    tree.tall += stand * gully * growth;
+  }
   tree.wide *= 1 - stand * (shrub ? 0.09 : 0.19 + hollow * 0.18);
   tree.deep *= 1 - stand * (shrub ? 0.04 : 0.26 - hollow * 0.13);
   tree.light *= 1 - stand * (0.23 + 0.22 * (1 - hollow));
