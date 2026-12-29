@@ -20,7 +20,7 @@ export async function southCourse(track: Track, village?: Venue): Promise<Venue>
     landscape: (...args) => {
       profile.clear(...args);
       village?.landscape?.(...args);
-      hillsides(track, layers, profile, args[1]);
+      hillsides(track, layers, profile, args[1], args[2]);
     },
     light: (n) => {
       village?.light?.(n);
