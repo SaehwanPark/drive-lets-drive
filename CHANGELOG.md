@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.135.0] - 2026-12-28
+
+- Pick the rebuilt blue Civic Hatch in the garage. Its split tailgate, original-style wheel covers and three-spoke wheel take their shape from the 1991 SiR. From the driver's seat, watch traffic in the mirrors and the right hand leave the wheel as the revs rise.
+
 ## [1.134.0] - 2026-12-28
 
 - Driving north on Broad Street, look past the stone arcade and bronze windows at Chestnut Street to see City Hall’s stepped roofs and clock tower. The dressed kerbs and crossing thresholds stay visible beyond the pools of shop light.
