@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.155.0] - 2026-12-29
+
+- Rebuilt Broad St Coupe around the 1999 S15 spec-R Aero. The wraparound lights, three-leg wing, six-speed cabin, pillar load gauge and single-turbo straight four follow the same fitted body in the selector and on the road.
+
 ## [1.154.0] - 2026-12-29
 
 - Rebuilt the Center City Sedan around a 2003 CL9 Executive with a six-speed cabin, working front passenger door, twin rear outlets and long-stroke four-cylinder sound.

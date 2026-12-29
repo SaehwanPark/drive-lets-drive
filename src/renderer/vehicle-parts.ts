@@ -3,6 +3,7 @@ import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { nightOptics, type MountainLight } from './haruna-optics';
 import { passengerDoor, type PassengerDoor } from './passenger-door';
 import { rearViews } from './skycrest-mirrors';
+import { silviaDriver } from './silvia-driver';
 import { saitamaDriver } from './saitama-driver';
 import { tochigiDriver } from './tochigi-driver';
 import { lancerDriver } from './lancer-driver';
@@ -22,6 +23,22 @@ import type { BuiltVehicleMeshes } from './vehicle-rig';
 import type { ActiveRenderer } from './create-renderer';
 import { decodeMaps, decodeModel, releaseModel, type SurfaceMaps } from './vehicle-decoder';
 
+type Driver = ((inside: boolean, state?: Readonly<VehicleSnapshot>) => void) & {
+  observeShift?: (state?: Readonly<VehicleSnapshot>, exposure?: number) => unknown;
+};
+type Assembly = readonly [string, (cabin: THREE.Object3D, wheel: THREE.Object3D) => Driver];
+// Match both the public vehicle and the build tag. The archived pilot
+// and the original donor bodies share IDs with their replacements.
+const fitted: Partial<Record<CarId, Assembly>> = {
+  ff_compact: ['civic-1991', civicDriver],
+  ae86: ['trueno-1983', truenoDriver],
+  gc8: ['impreza-1999', imprezaDriver],
+  evo6: ['lancer-1999', lancerDriver],
+  nsx: ['tochigi-1990', tochigiDriver],
+  ff_exec: ['saitama-2003', saitamaDriver],
+  fr_coupe: ['silvia-1999', silviaDriver],
+};
+
 // The legacy vehicle owns the contact solver, signal materials and view
 // switches. Attach only the replacement surfaces and wheel assemblies.
 export function parts(
@@ -40,12 +57,8 @@ export function parts(
   const coupe = node('Coupe');
   if (coupe.userData.model !== expected) throw Error('Wrong vehicle');
   const skycrest = expected === 'r32' && coupe.userData.build === 'skycrest-1989';
-  const civic = expected === 'ff_compact' && coupe.userData.build === 'civic-1991';
-  const trueno = expected === 'ae86' && coupe.userData.build === 'trueno-1983';
-  const cl9 = expected === 'ff_exec' && coupe.userData.build === 'saitama-2003';
-  const na1 = expected === 'nsx' && coupe.userData.build === 'tochigi-1990';
-  const lancer = expected === 'evo6' && coupe.userData.build === 'lancer-1999';
-  const impreza = expected === 'gc8' && coupe.userData.build === 'impreza-1999';
+  const entry = fitted[expected];
+  const makeDriver = entry && entry[0] === coupe.userData.build ? entry[1] : undefined;
   const body = node('Body');
   const lift = lampLift(body, strict && (expected === 'nsx' || expected === 'ae86'));
   const flap = airBrake(body, strict && expected === 'gt3');
@@ -150,17 +163,12 @@ export function parts(
   const cabin = root.getObjectByName('Cabin');
   const parent = cabin?.parent;
   const trim = cabin?.getObjectByName('InnerTrim');
-  if (trim) trim.visible = civic || trueno || impreza || lancer || na1 || cl9;
+  if (trim) trim.visible = !!makeDriver;
   const wheel = cabin?.getObjectByName('Handwheel');
   const loadPointer = expected === 'fr_coupe' ? cabin?.getObjectByName('LoadPointer') : undefined;
   if (cabin && (!parent || !wheel)) throw Error('Missing driver assembly');
   const drive = skycrest && cabin && wheel ? skycrestDriver(cabin, wheel) : undefined;
-  const hatch = civic && cabin && wheel ? civicDriver(cabin, wheel) : undefined;
-  const apex = trueno && cabin && wheel ? truenoDriver(cabin, wheel) : undefined;
-  const cp = lancer && cabin && wheel ? lancerDriver(cabin, wheel) : undefined;
-  const na = na1 && cabin && wheel ? tochigiDriver(cabin, wheel) : undefined;
-  const cl = cl9 && cabin && wheel ? saitamaDriver(cabin, wheel) : undefined;
-  const wr = impreza && cabin && wheel ? imprezaDriver(cabin, wheel) : undefined;
+  const driver = cabin && wheel ? makeDriver?.(cabin, wheel) : undefined;
   let door: PassengerDoor | undefined;
   let installed: Cockpit | undefined;
   let mirrors: ReturnType<typeof rearViews> | undefined;
@@ -174,10 +182,9 @@ export function parts(
       installed.useStock();
       parent.add(cabin);
     }
-    if (trim) trim.visible = civic || trueno || impreza || lancer || na1 || cl9 || !!inside;
+    if (trim) trim.visible = !!makeDriver || !!inside;
     if (inside) {
-      if (skycrest || civic || trueno || impreza || lancer || na1 || cl9)
-        mirrors ??= rearViews(cabin);
+      if (skycrest || makeDriver) mirrors ??= rearViews(cabin);
       inside.useModel(cabin, wheel);
     }
     installed = inside;
@@ -196,12 +203,7 @@ export function parts(
     if (lights !== undefined) lift?.(lights, dt);
     display(inside);
     drive?.(!!inside, state, light?.reflection?.amount ?? 0);
-    hatch?.(!!inside, state);
-    apex?.(!!inside, state);
-    wr?.(!!inside, state);
-    cp?.(!!inside, state);
-    na?.(!!inside, state);
-    cl?.(!!inside, state);
+    driver?.(!!inside, state);
     for (let i = 0; i < 4; i++) {
       const w = wheels[i]!;
       w.spin.rotation.x = w.base.rotation.x;
@@ -210,13 +212,7 @@ export function parts(
   }
   return {
     id: expected,
-    observeShift:
-      drive?.observeShift ??
-      apex?.observeShift ??
-      wr?.observeShift ??
-      cp?.observeShift ??
-      na?.observeShift ??
-      cl?.observeShift,
+    observeShift: drive?.observeShift ?? driver?.observeShift,
     get door() {
       return door;
     },
