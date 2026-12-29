@@ -263,6 +263,13 @@ def dashboard(trim, m):
     block(
       'VentScroll' + k, (s * 0.007, 0.751, -0.356), (0.01, 0.041, 0.008), m['forged'], parent, 0.003
     )
+  molded(
+    'SwitchSurround',
+    [[(x, y, z) for x, y in boxpath(-585, 638, 88, 53, 37)] for z in (-397, -367, -359)],
+    m['weave'],
+    parent,
+    smooth=False,
+  )
   for x, k in ((-627, 'Lights'), (-543, 'Start')):
     lathe(
       'Switch' + k,

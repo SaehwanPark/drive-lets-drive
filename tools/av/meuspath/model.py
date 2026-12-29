@@ -18,6 +18,7 @@ from .quarters import quarters
 from .sight import rearview, wipers
 from .snout import cooling
 from .tail import tail
+from .tunnel import pedals, tunnel
 from .wheel import steering
 
 
@@ -76,6 +77,8 @@ def assemble(spec, root, body, waist, m, variant):
   instruments(cabin, m)
   dashboard(trim, m)
   steering(spec, cabin, m)
+  pedals(trim, m)
+  tunnel(trim, m)
   for s, k in ((-1, 'L'), (1, 'R')):
     card(doors[k], m, s, k)
     jamb(trim, m, s, k)
