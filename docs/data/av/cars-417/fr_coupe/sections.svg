@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1020" viewBox="0 0 1000 1020" role="img" aria-labelledby="t d">
+<title id="t">Broad St Coupe · 1999 Silvia spec-R Aero 6MT</title>
+<desc id="d">Fixed game dimensions with a hand-drawn interpretation of trim, height stations and apertures from launch data and one 1999 Aero. Stock right-hand instrumentation placed on the left.</desc>
+<defs>
+  <linearGradient id="red" x2="0" y2="1"><stop stop-color="#fc8b78"/><stop offset=".35" stop-color="#f64f4b"/><stop offset=".49" stop-color="#fc7260"/><stop offset=".56" stop-color="#ce3335"/><stop offset=".78" stop-color="#a81c2b"/><stop offset=".9" stop-color="#831c28"/><stop offset="1" stop-color="#ec443f"/></linearGradient>
+  <linearGradient id="smoke" x2="0" y2="1"><stop stop-color="#152536"/><stop offset=".64" stop-color="#415262"/><stop offset="1" stop-color="#1b2a35"/></linearGradient>
+  <path id="blade" d="M-12-18L-15-36Q0-46 15-36L11-18Q7-12 8-5H-8Q-7-12-12-18Z" fill="#b2bfc4" stroke="none"/>
+  <g id="alloy"><circle r="64.68" fill="#18232c"/><circle r="57" fill="none" stroke="#3b4347"/><circle r="43" fill="#354048" stroke="#d5dcda" stroke-width="5"/>
+    <use href="#blade" transform="rotate(0)"/><use href="#blade" transform="rotate(72)"/><use href="#blade" transform="rotate(144)"/><use href="#blade" transform="rotate(216)"/><use href="#blade" transform="rotate(288)"/>
+    <circle r="17" fill="#b7c1c2" stroke="none"/><circle r="8" fill="#d7dedd"/><circle r="12.3" fill="none" stroke="#2a333f" stroke-width="5" stroke-dasharray="4.4 11.06"/>
+  </g>
+  <g id="left">
+    <path d="M-182-45L-180-2Q-166 2-143-2L-142-47" fill="#18232c"/>
+    <path d="M1-22L-139-22Q-181-22-182-34L-182-96Q-182-119-161-153L-138-166Q-92-247-61-249L1-252" fill="url(#red)" stroke="none"/>
+    <path d="M1-241L-64-238Q-93-234-126-168L1-171" fill="url(#smoke)" stroke="#233240"/>
+  </g>
+  <g id="nose">
+    <path d="M-166-117Q-147-140-81-123L-62-105Q-137-106-166-117Z" fill="#bed3d8"/><circle cx="-128" cy="-118" r="9" fill="#445464"/><circle cx="-150" cy="-119" r="6" fill="#eee6cb"/>
+    <path d="M-157-44Q-175-57-157-72L-108-73L-117-42Z" fill="#1c252c"/><circle cx="-128" cy="-58" r="10" fill="#96a0a8" stroke="#dde3e1" stroke-width="3"/>
+    <path d="M-88-119L-97-155L-103-161M-180-85L-110-85" fill="none"/>
+  </g>
+  <g id="tail">
+    <path d="M-136-156L-142-201L-111-195L-118-157Z" fill="url(#red)"/>
+    <path d="M-176-129L-177-153Q-167-166-123-155L-75-128Z" fill="#821325" stroke-width="3"/>
+    <path d="M-175-148L-175-155Q-163-163-124-155L-114-148Z" fill="#ff9c25"/><path d="M-116-130L-106-143L-88-131Z" fill="#e2dedb"/>
+    <path d="M-177-116L-77-116L-46-115M-176-76L-52-76" fill="none"/>
+  </g>
+</defs>
+<rect width="100%" height="100%" fill="#f4f2eb"/>
+<g font-family="Helvetica,Arial,sans-serif" fill="#1a2b36">
+<text x="52" y="40" font-size="21" font-weight="bold">BROAD ST COUPE</text><text x="274" y="40" font-size="19">1999 · GF-S15 · spec-R Aero · 6MT</text><text x="945" y="39" text-anchor="end" font-size="13">06 / 16    •    417</text>
+<g fill="none" stroke="#99a8aa" stroke-width="1.15">
+<path d="M52 59H948M52 376H948M52 766H948M52 948H948"/><path stroke-dasharray="3 4" d="M59 103H941M59 88V410M941 88V410M229.5 94V410M758.7 94V410M52 121H948M52 311H948M52 508H948M52 701H948"/>
+</g>
+<g font-size="14" text-anchor="middle"><text x="144" y="90">870</text><text x="494" y="90">2 700 mm</text><text x="850" y="90">930</text><text x="140" y="406" fill="#9c2c31">FRONT</text><text x="488" y="406">4 500 × 1 860 × 1 299    /    Ø 660</text><text x="854" y="406">RWD</text></g>
+<g stroke="#212f3a" stroke-width="1.5" stroke-linejoin="round">
+  <path d="M60 331Q53 269 93 245Q132 219 351 201Q458 125 519 123Q579 117 640 131L813 188L903 195Q928 199 928 212L932 246L941 258L938 320L834 331Q829 235 759 235Q678 235 681 339L307 339Q308 229 229 235Q151 234 151 335Z" fill="url(#red)"/>
+  <path d="M367 201Q470 130 525 132Q589 129 634 144L707 168Q730 184 698 185Z" fill="url(#smoke)"/>
+  <path d="M609 136L606 191M617 139L615 191" fill="none" stroke="#151d26" stroke-width="6"/>
+  <path d="M384 201Q340 213 358 301Q362 319 382 321L566 321Q600 320 614 191M79 262L162 260M292 255Q532 222 928 216M302 297L686 291M313 319H677M834 284L940 278" fill="none" stroke="#842434"/>
+  <path d="M80 248Q93 230 132 240L109 254L73 257Z" fill="#b6c8cf"/><path d="M894 204L926 206L928 236L906 230Z" fill="#931129"/><path d="M894 204L926 206L927 218L900 215Z" fill="#fa9735"/>
+  <path d="M828 190L875 168L923 160L907 188L911 195L883 192L894 173L866 178L852 192Z" fill="url(#red)"/>
+  <path d="M395 198Q402 174 421 171Q444 171 440 196Z" fill="url(#red)"/>
+  <rect x="564" y="213" width="35" height="10" rx="5" fill="#9e2734"/><rect x="316" y="264" width="15" height="8" rx="3" fill="#f9941c"/>
+  <use href="#alloy" x="229.5" y="311.32"/><use href="#alloy" x="758.7" y="311.32"/>
+  <g transform="translate(260 766)">
+    <use href="#left"/><use href="#left" transform="scale(-1 1)"/><use href="#nose"/><use href="#nose" transform="scale(-1 1)"/>
+    <path d="M-73-108L73-108" stroke-width="5"/><path d="M-87-74H87L96-40H-96Z" fill="#18222d"/><rect x="-32" y="-96" width="64" height="32" rx="2" fill="#e6e2d7"/>
+  </g>
+  <g transform="translate(740 766)">
+    <use href="#left"/><use href="#left" transform="scale(-1 1)"/><use href="#tail"/><use href="#tail" transform="scale(-1 1)"/>
+    <path d="M-151-175Q-178-204-140-209Q0-224 140-209Q178-204 151-175L139-193Q0-204-139-193Z" fill="url(#red)"/>
+    <path d="M0-160V-186L-23-207H23L0-186" fill="#ad1123" stroke-width="4"/><path d="M-53-107H53L45-57H-45Z" fill="#682230"/><rect x="-32" y="-98" width="64" height="32" rx="3" fill="#e4e1d9"/>
+    <circle cx="-91" cy="-39" r="8" fill="#16202a" stroke="#bfc0bb" stroke-width="2"/><circle cx="-71" cy="-39" r="8" fill="#16202a" stroke="#bfc0bb" stroke-width="2"/>
+  </g>
+</g>
+<g font-size="14"><text x="56" y="451">B4 · B54 · B62</text><text x="540" y="451">B17 · B44 · B81</text><text x="54" y="804">LHD    /    B185 · B199</text></g>
+<path d="M60 922Q67 820 191 820Q312 820 325 909L373 907Q391 874 428 884L527 883Q558 885 564 919H942" fill="none" stroke="#26353d" stroke-width="8"/>
+<circle cx="117" cy="883" r="31" fill="#d8d3c9" stroke="#384650" stroke-width="5"/><path d="M117 883l-21.389999999999997 14.879999999999999" stroke="#c02b24" stroke-width="4"/><circle cx="191" cy="876" r="39" fill="#d8d3c9" stroke="#384650" stroke-width="5"/><path d="M191 876l-26.909999999999997 18.72" stroke="#c02b24" stroke-width="4"/><circle cx="265" cy="883" r="31" fill="#d8d3c9" stroke="#384650" stroke-width="5"/><path d="M265 883l-21.389999999999997 14.879999999999999" stroke="#c02b24" stroke-width="4"/><circle cx="49" cy="846" r="16" fill="#d8d3c9" stroke="#384650" stroke-width="5"/><path d="M49 846l-11.04 7.68" stroke="#c02b24" stroke-width="4"/>
+<circle cx="417" cy="913" r="20" fill="#1b2530" stroke="#909896" stroke-width="3"/><path d="M404 907h26m-26 6h26m-26 6h26" stroke="#adb3b1"/><circle cx="471" cy="913" r="20" fill="#1b2530" stroke="#909896" stroke-width="3"/><path d="M458 907h26m-26 6h26m-26 6h26" stroke="#adb3b1"/><circle cx="525" cy="913" r="20" fill="#1b2530" stroke="#909896" stroke-width="3"/><path d="M512 907h26m-26 6h26m-26 6h26" stroke="#adb3b1"/>
+<g font-size="13"><text x="95" y="888">km/h</text><text x="174" y="872">×1000</text><text x="247" y="886">C    F</text><text x="600" y="844">SR20DET    /    86 × 86    /    1 998 cm³</text><text x="600" y="872">Centre tach · orange reflection · driver pod</text><text x="55" y="985">Geometry estimated from observed stock surfaces on the game axles. Game tyre, ride and eye points retained.</text></g>
+</g>
+</svg>
