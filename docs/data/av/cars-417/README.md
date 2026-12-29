@@ -11,3 +11,4 @@
 | 3 | [`evo6` · Lance Evo VI](evo6/README.md) | [실차](evo6/reference.md) · [원본 기록](evo6/evidence.csv) | [#439](https://github.com/SaehwanPark/drive-lets-drive/pull/439) · 1.152.0 | 어두운 유리 안쪽과 타이어 잠김 마찰음 |
 | 4 | [`nsx` · Nexis NA-1](nsx/README.md) | [실차](nsx/reference.md) · [원본 기록](nsx/evidence.csv) | [#440](https://github.com/SaehwanPark/drive-lets-drive/pull/440) · 1.153.0 | 야간 하부와 보조계 일부, 일정한 고회전음 |
 | 5 | [`ff_exec` · Center City Sedan](ff_exec/README.md) | [실차](ff_exec/reference.md) · [원본 기록](ff_exec/evidence.csv) | [#441](https://github.com/SaehwanPark/drive-lets-drive/pull/441) · 1.154.0 | 야간 장갑과 실내 분리, 가속음의 일정한 주기 |
+| 6 | [`fr_coupe` · Broad St Coupe](fr_coupe/README.md) | [실차](fr_coupe/reference.md) · [원본 기록](fr_coupe/evidence.csv) | [#442](https://github.com/SaehwanPark/drive-lets-drive/pull/442) · 1.155.0 | 심야 뒤 유리와 장갑, 고회전 주기와 제동 마찰음 |
