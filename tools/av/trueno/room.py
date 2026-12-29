@@ -13,8 +13,10 @@ from .seats import seating
 
 def room(body, spec, doors, m):
   eye = spec['cameras']['Eye']
-  cabin = mount('Cabin', eye, body)
-  mount('DriverEye', parent=cabin)
+  # Cockpit attaches the cabin to a group already centred at the eye.
+  # Leave the chassis offset on the stationary bracket during that move.
+  mount_eye = mount('DriverEye', eye, body)
+  cabin = mount('Cabin', parent=mount_eye)
   origin = (-eye[0], -eye[1] - spec['ride'], -eye[2])
   trim = mount('InnerTrim', origin, cabin)
   frame = mount('Fittings', origin, cabin)

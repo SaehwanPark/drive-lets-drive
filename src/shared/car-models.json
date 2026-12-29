@@ -1,8 +1,8 @@
 {
   "ae86": {
     "path": "av/cars/ae86.glb",
-    "bytes": 5746312,
-    "sha256": "465ee9932f63e99585d2c0d4e360ecff0617ad4ee8762b81037f306cdfe9aeb7"
+    "bytes": 5745864,
+    "sha256": "ceb6e2a20ef9d67da5c210cbb54ec0fe1df7111673a89b739f34eb40548e8748"
   },
   "awd_hatch": {
     "path": "av/cars/awd_hatch.glb",

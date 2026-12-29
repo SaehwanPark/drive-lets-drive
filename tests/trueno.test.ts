@@ -17,6 +17,10 @@ const centre = (key: string) => part(key).getWorldPosition(new Vector3());
 it('fits the real packed Trueno to its current right eye, beam pivots and mechanical outlets', () => {
   expect(part('Coupe').userData.build).toBe('trueno-1983');
   expect(centre('DriverEye').x).toBeCloseTo(0.316);
+  // Real V transitions transport Cabin to a group already at the eye.
+  expect(part('Cabin').parent).toBe(part('DriverEye'));
+  expect(part('Cabin').position.length()).toBeLessThan(1e-6);
+  expect(centre('Handwheel').sub(centre('DriverEye')).x).toBeCloseTo(0, 6);
   expect(centre('Camera_Eye').distanceTo(centre('DriverEye'))).toBeLessThan(0.00001);
   expect(centre('Camera_Chase').z).toBeCloseTo(4.4525);
   expect(part('RoadSpeed').userData.limitFraction).toBe(0.75);
