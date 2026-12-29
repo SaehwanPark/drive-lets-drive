@@ -1,6 +1,6 @@
 import { visitors } from '../shared/circuit/north-sectors';
 import { gpBays } from '../shared/circuit/gp-terrace';
-import { fieldCrowd, ropeOffset } from '../shared/circuit/south-fields';
+import { fieldCrowd, ropeOffset, ridgeCrowd, ridgeOffset } from '../shared/circuit/south-fields';
 import { access, arcCount, arenaAxis } from '../shared/circuit/gp-arena';
 import { clamp, clamp01, yawFromQuat } from '../shared/math';
 import type { Track } from '../shared/circuit/track';
@@ -21,6 +21,10 @@ export function seating(track: Track) {
     centers.push({ x: p.x + row * p.rx, z: p.z + row * p.rz });
   }
   if (south) {
+    for (const i of ridgeCrowd) {
+      const p = points[i];
+      if (p) centers.push({ x: p.x + ridgeOffset * p.rx, z: p.z + ridgeOffset * p.rz });
+    }
     for (const i of fieldCrowd) {
       const p = points[i];
       if (!p) continue;

@@ -39,6 +39,7 @@ if __name__ == '__main__':
     'skills',
     'grandprix',
     'nordschleife',
+    'sued',
   ):
     raise ValueError(name)
   module = importlib.import_module(name)

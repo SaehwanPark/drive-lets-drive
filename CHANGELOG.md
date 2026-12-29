@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.149.0] - 2026-12-29
+
+- Rebuilt the 1968 Südschleife grid, race control, viewing banks, field and hedged return. Matched the pit and bridge reflections to the road. Recorded a day lap and a night lap with ghost playback and 20 listening excerpts.
+
 ## [1.148.0] - 2026-12-29
 
 - Rebuilt T13, Adenau, both bridge approaches and spectator banks for the full 20.832 km Nordschleife. Linked directional returns, day and night laps, listening notes and saved ghosts.

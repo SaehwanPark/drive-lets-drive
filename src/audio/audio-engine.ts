@@ -87,7 +87,7 @@ class Mixer {
       );
     if (circuit && course?.id === 'gp')
       this.pit = new PitReturns(this.ctx, course, this.induction.input, this.traffic);
-    if (circuit && course?.id === 'north')
+    if (circuit && (course?.id === 'north' || course?.id === 'south'))
       this.valley = new ValleyReturns(this.ctx, course, this.induction.input, this.drive);
     if (!circuit && street)
       this.avenue = new StreetSound(this.ctx, this.induction.input, this.traffic);

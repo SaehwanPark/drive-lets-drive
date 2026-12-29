@@ -57,7 +57,17 @@ export function trackSide(
     glass = 0x31576b;
   const historic = track.id === 'south';
   if (historic) {
-    historicPaddock(track, box, batch, venue?.rail);
+    historicPaddock(
+      track,
+      box,
+      batch,
+      venue?.rail,
+      venue?.southFacilities
+        ? (hidden) => {
+            clearanceOnly = hidden;
+          }
+        : undefined,
+    );
     enamel(track, scene, resources);
   } else {
     const span = start.right + start.runoff + 0.65;
