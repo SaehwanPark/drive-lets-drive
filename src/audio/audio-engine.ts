@@ -200,7 +200,7 @@ class Mixer {
     if (!this.live || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
     this.pass?.update(v, now, view ?? 'chase', back, cars);
-    const brakeRub = !!this.pit && rollingBrake(v);
+    const brakeRub = (!!this.pit || !!this.valley) && rollingBrake(v);
     this.engine.update(v, now, this.effects?.hasTyre, view, back, this.pass, brakeRub);
     const bend = this.pass?.rolling ?? 0;
     const warning = !brakeRub && v.tireCue !== 'quiet' && (v.tireCue !== 'scrub' || bend < 0.5);
