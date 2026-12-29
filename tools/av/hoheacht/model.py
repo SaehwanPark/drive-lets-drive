@@ -2,9 +2,11 @@
 
 from kit import material, mount
 
+from .canopy import superstructure
 from .chin import nose
 from .extractor import extractors
 from .matrix import headlights
+from .mirrors import mirrors
 from .panels import pressings
 from .skin import doorskin, hinges
 from .splitrim import wheel
@@ -49,5 +51,7 @@ def assemble(spec, root, body, waist, m, variant):
   headlights(apertures, sight, m)
   extractors(sight, m)
   nose(waist, m)
+  superstructure(sight, waist, doors, m)
+  mirrors(offset, cabin, doors, sight, m)
   for s, k in sides():
     doorskin(s, k, sight, doors[k], m)
