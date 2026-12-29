@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.137.0] - 2026-12-28
+
+- Drive both ways across Haruna’s open grassland, forest cuts and tight switchbacks to the inns above Ikaho. New cable barriers and stone stairs follow the terrain. The GT-32 tyres respond to the same repairs you see on the road.
+
 ## [1.136.0] - 2026-12-28
 
 - Follow the GT-32 down the wooded slope before Haruna’s switchbacks. The road below comes into view between the trees. New drainage channels, steel posts and a smoother tyre sound follow the grade and eight resurfaced patches.

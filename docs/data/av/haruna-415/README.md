@@ -8,4 +8,4 @@
 
 - D는 [#412](https://github.com/SaehwanPark/drive-lets-drive/pull/419)의 내리막 굴곡 기록을 유지한다.
 - E는 [숲과 열린 사면의 기준](opening/reference.md)과 [1.136.0 내리막 461 m 결과](opening/README.md)를 연결한다.
-- 나머지 구간과 반대 방향, 필라델피아 네 구역은 각 경계를 실제로 지나며 기록한다. 대표 장면이나 지도 한 장으로 전체 구간을 통과 처리하지 않는다.
+- [1.137.0 A–H의 전 구간 주행](route/README.md)과 [양방향 경계 통과](route/crossings.csv)를 연결한다. 필라델피아의 네 구역은 별도로 기록한다.
