@@ -2830,6 +2830,24 @@
       "lazy": true
     },
     {
+      "path": "assets/source/courses/nordschleife.blend",
+      "purpose": "Original T13 photovoltaic bays, Eifel village, corner posts, two spans and spectator meadow source",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/courses",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/venues/nordschleife.glb",
+      "purpose": "Original T13 photovoltaic bays, Eifel village, corner posts, two spans and spectator meadow",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/courses",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "assets/source/philadelphia/old.blend",
       "purpose": "Third Street granite archivolts, shutters, lamps and open iron stair landings source",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/philadelphia",

@@ -47,10 +47,14 @@ export function trees(track: Track, field: ReturnType<typeof relief>, extra: For
               : shade < -0.76
                 ? 0xd6ece2
                 : 0xf6f2e2;
+        // Advance the rotation even in the two new clearings so the
+        // downstream forest remains fixed in the Fuchsröhre study.
+        const yaw = rng.range(0, Math.PI * 2);
+        if (Math.abs(i - 1242) <= 5 || (side > 0 && Math.abs(i - 1279) <= 2)) return;
         extra[kind].push({
           center: [u, y, v],
           size: [radius * 2, h * scale, radius * 2],
-          yaw: rng.range(0, Math.PI * 2),
+          yaw,
           color,
         });
       };

@@ -59,6 +59,11 @@
     "bytes": 96244,
     "sha256": "152d44c309549a0c7dc5029ed983cb9ca71e37cc6108967e821fd14a896dd80a"
   },
+  "nordschleife": {
+    "path": "av/venues/nordschleife.glb",
+    "bytes": 643612,
+    "sha256": "997ec36f3f56371f9c6b288148c49fb0a263d1290ae4075b9e32d97178c815b3"
+  },
   "old": {
     "path": "av/venues/old.glb",
     "bytes": 125396,

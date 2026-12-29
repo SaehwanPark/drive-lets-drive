@@ -1,3 +1,4 @@
+import { visitors } from '../shared/circuit/north-sectors';
 import { gpBays } from '../shared/circuit/gp-terrace';
 import { fieldCrowd, ropeOffset } from '../shared/circuit/south-fields';
 import { access, arcCount, arenaAxis } from '../shared/circuit/gp-arena';
@@ -9,6 +10,7 @@ import type { VehicleSnapshot } from '../shared/types';
 // side of their respective grids. Use sections along the curve so a distant
 // part of the circuit doesn't sound like the start line.
 export function seating(track: Track) {
+  if (track.id === 'north') return Array.from(visitors(track), ({ x, z }) => ({ x, z }));
   const south = track.id === 'south';
   if (!south && track.id !== 'gp') return;
   const row = south ? 19 : 27,

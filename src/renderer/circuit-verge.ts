@@ -53,20 +53,7 @@ function undergrowth(
   return mix(vec3(0.19, 0.28, 0.48), vec3(1), canopy);
 }
 
-// A seamless patch of turf projected onto all the surrounding hills. The UVs
-// stay in world metres so there are no seams or scale changes between cells.
-export function hillside(
-  geo: THREE.BufferGeometry,
-  stands: ReturnType<typeof grove>,
-  resources: Disposable[],
-  nodes: boolean,
-) {
-  if (!nodes) {
-    const uv: number[] = [];
-    const pos = geo.getAttribute('position');
-    for (let i = 0; i < pos.count; i++) uv.push(pos.getX(i) / turfSpan, pos.getZ(i) / turfSpan);
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  }
+export function grassTexture() {
   const size = 512,
     rng = new SeededRng(339);
   const canvas = document.createElement('canvas');
@@ -98,6 +85,24 @@ export function hillside(
   map.wrapS = map.wrapT = THREE.RepeatWrapping;
   map.anisotropy = 4;
   map.colorSpace = THREE.SRGBColorSpace;
+  return map;
+}
+
+// A seamless patch of turf projected onto all the surrounding hills. The UVs
+// stay in world metres so there are no seams or scale changes between cells.
+export function hillside(
+  geo: THREE.BufferGeometry,
+  stands: ReturnType<typeof grove>,
+  resources: Disposable[],
+  nodes: boolean,
+) {
+  if (!nodes) {
+    const uv: number[] = [];
+    const pos = geo.getAttribute('position');
+    for (let i = 0; i < pos.count; i++) uv.push(pos.getX(i) / turfSpan, pos.getZ(i) / turfSpan);
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  }
+  const map = grassTexture();
   const mat = nodes
     ? new MeshLambertNodeMaterial({ vertexColors: true, side: THREE.DoubleSide })
     : new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide });

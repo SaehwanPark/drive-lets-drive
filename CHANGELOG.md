@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.148.0] - 2026-12-29
+
+- Rebuilt T13, Adenau, both bridge approaches and spectator banks for the full 20.832 km Nordschleife. Linked directional returns, day and night laps, listening notes and saved ghosts.
+
 ## [1.147.0] - 2026-12-29
 
 - Follow the full GP lap past four banks of spectators, gravel slopes and marshal posts. GP tyre scrub now settles as power returns on nearly straight wheels.
