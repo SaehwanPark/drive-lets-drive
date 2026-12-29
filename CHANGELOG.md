@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.158.0] - 2026-12-29
+
+- Rebuilt Fairmount Turbo as a four-door 2019 VA with a high wing, pierced discs, an illuminated dual-scale cluster, a lift-collar six-speed and uneven-length turbo boxer pulses. Retained its handling and input settings.
+
 ## [1.157.0] - 2026-12-29
 
 - Rebuilt Schuylkill AWD around the 2016 US six-speed hatch with a moving selector, dual-scale needles and a separate turbo four synthesis.

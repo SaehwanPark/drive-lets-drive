@@ -47,6 +47,9 @@
 .ct-showroom[data-car='awd_hatch'] {
   background-image: url('/av/cars/awd_hatch.webp');
 }
+.ct-showroom[data-car='awd_rally'] {
+  background-image: url('/av/cars/awd_rally.webp');
+}
 
 .car-browse,
 .car-step,

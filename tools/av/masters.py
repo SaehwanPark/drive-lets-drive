@@ -13,4 +13,5 @@ SOURCES = {
   'fr_coupe': 'silvia',
   'fr_grand': 'motomachi',
   'awd_hatch': 'wolfsburg',
+  'awd_rally': 'gunma',
 }
