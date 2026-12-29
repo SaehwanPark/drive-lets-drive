@@ -6,4 +6,5 @@ module. Passing an older variant must still build from the original module.
 
 SOURCES = {
   'ae86': 'trueno',
+  'gc8': 'impreza',
 }
