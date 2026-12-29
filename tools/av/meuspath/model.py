@@ -2,8 +2,10 @@
 
 from kit import material, mount
 
+from .airfoil import aero
 from .bonnet import hood
 from .canopy import glasshouse
+from .deck import lid
 from .exhaust import exhaust
 from .magnesium import corners
 from .optics import optics
@@ -60,3 +62,5 @@ def assemble(spec, root, body, waist, m, variant):
   wipers(sight, m)
   tail(waist, m)
   exhaust(waist, m)
+  lid(waist, m)
+  aero(waist, m)
