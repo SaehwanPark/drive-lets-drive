@@ -138,7 +138,16 @@ function entrance({
 }: Elevation) {
   const p = roof.portal;
   face(0, base, 0.23 * h, -0.035, 2 * p);
-  block(0, (base + h * 0.229) / 2, -2.1, 2 * p, 0.229 * h - base, 4.08, granite);
+  // Only the returns need stone. A solid core directly behind the doors
+  // alternates with the atlas at the cockpit's long viewing distance.
+  for (const s of [-1, 1])
+    piece(
+      new THREE.PlaneGeometry(4.12, h * 0.229 - base).rotateY((s * Math.PI) / 2),
+      s * p,
+      (base + h * 0.229) / 2,
+      -2.095,
+      granite,
+    );
   arch(0, spring, 0.057, r, r * 0.24, joint);
   for (let i = 0; i < 15; i++)
     piece(
@@ -228,6 +237,7 @@ function wings({
   belt,
   sash,
   hood,
+  piece,
 }: Elevation) {
   const { portal, corner, pier: edge, lights, step, wingTop, cornerTop } = roof;
   face(0, 0, base, 0, w * 2);
@@ -238,6 +248,13 @@ function wings({
     const width = edge - portal;
     face(x, base, h * 0.176, -setback, width);
     face(cornerX, base, h * 0.203, -0.085, corner);
+    piece(
+      new THREE.PlaneGeometry(setback - 0.085, h * 0.203 - base).rotateY((-s * Math.PI) / 2),
+      s * edge,
+      (h * 0.203 + base) / 2,
+      -(setback + 0.085) / 2,
+      granite,
+    );
     block(x, (h * 0.176 + wingTop) / 2, -setback - 1.82, width, wingTop - h * 0.176, 3.54, slate);
     belt(x, h * 0.103, -setback, width);
     belt(x, h * 0.175, -setback, width);
@@ -297,11 +314,6 @@ export function cityPavilions(lm: LandmarkDef, wall: MeshBatch, finish: HallFini
     for (const sz of [-1, 1]) {
       const x = sx * (w - corner / 2),
         z = sz * (d - corner / 2);
-      wall.box(
-        granite,
-        [corner - 0.236, h * 0.202 - base, corner - 0.236],
-        [x, (base + h * 0.202) / 2, z],
-      );
       wall.add(
         new THREE.CylinderGeometry(0.571, 1, cornerTop - h * 0.202, 4)
           .rotateY(Math.PI / 4)
