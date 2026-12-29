@@ -8,6 +8,7 @@ import { clubMap } from './boat-bays';
 import { MeshBatch, type Disposable } from './mesh-batch';
 
 type House = ReturnType<typeof landmarkParts>[number];
+const lights = [0x8eb4ff, 0xd2eaff, 0xbad4ff, 0xf2f5ff, 0x89b8ff, 0xdbe9ff];
 const fascia = 0xdfcfad;
 const slate = [0x364656, 0x663b36, 0x344453, 0x485c58, 0x303844, 0x803d34];
 const planks = [0x304c44, 0xb3a489, 0x863b32, 0xe2d5c0, 0x374b55, 0x61513f];
@@ -91,7 +92,8 @@ function windows(wall: MeshBatch, glow: MeshBatch, h: House, i: number) {
     for (const end of [-1, 1]) {
       const edge = z + end * (l * 0.5 - 0.358);
       wall.box(0x423c39, [0.213, b - 2.5, 0.174], [x, (b + 2.5) / 2, edge]);
-      glow.box(0xffce82, [0.079, b - 2.6, 0.086], [x + side * 0.117, (b + 2.6) / 2, edge]);
+      for (let m = 2.655; m < b - 0.21; m += 0.385)
+        glow.box(lights[i]!, [0.121, 0.129, 0.117], [x + side * 0.152, m, edge]);
     }
   }
 }
@@ -122,7 +124,13 @@ function roof(
       slate[i]!,
     );
     wall.box(0x28313a, [x * 2, 0.18, 0.19], [0, base - 0.14, z + side * run]);
-    glow.box(0xffe0a4, [x * 2, 0.091, 0.118], [0, base - 0.046, z + side * (run + 0.085)]);
+    const count = Math.ceil((2 * x) / 0.362);
+    for (let j = 1; j < count; j++)
+      glow.box(
+        lights[i]!,
+        [0.136, 0.124, 0.113],
+        [((2 * j) / count - 1) * x, base - 0.095, z + side * (run + 0.156)],
+      );
     const plane = (side * h.width) / 2;
     const a = [plane, base, z - side * span] as const;
     // Close the end of the roof without adding a box above the pitch.
@@ -144,7 +152,16 @@ function roof(
           tint,
         );
       brace(wall, fascia, 0.341, 0.226, 0);
-      brace(glow, 0xffe6b5, 0.094, 0.09, 0.126);
+      brace(wall, 0x212f42, 0.042, 0.039, 0.119);
+      const bulbs = Math.ceil(slope / 0.34);
+      for (let j = 0; j < bulbs + (k === 1 ? 1 : 0); j++) {
+        const t = j / bulbs;
+        glow.box(
+          lights[i]!,
+          [0.132, 0.118, 0.119],
+          [side * (x + 0.162), base + t * rise, z + k * (1 - t) * run],
+        );
+      }
     }
     const y = base + rise * 0.38;
     for (const [r, color, shift] of [

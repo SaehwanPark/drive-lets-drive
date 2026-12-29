@@ -1,3 +1,4 @@
+import { type ParkKit, sortFlags } from './park-fittings';
 import { type StreetRange, streetRanges as bands } from './street-range';
 import { opaqueCoverage } from './foliage';
 import { plantBeds } from './root-beds';
@@ -21,6 +22,7 @@ export function buildStreetscape(
   disposables: Disposable[],
   nodes: boolean,
   range: StreetRange,
+  kit?: ParkKit,
 ) {
   const details = layout.street ?? streetLayout(graph, layout);
   const layers: NearbyInstances[] = [];
@@ -90,7 +92,24 @@ export function buildStreetscape(
     true,
     range.surface(bands.lamp, { vertexColors: true, roughness: 0.86 }),
   );
-  layer(details.flags, flag(), bands.furniture, true);
+  if (kit) {
+    const { cloth, ordinary } = sortFlags(graph, details);
+    if (ordinary.length) layer(ordinary, flag(), bands.furniture, true);
+    for (const [name, entries] of cloth) {
+      if (!entries.length) continue;
+      layer(
+        entries,
+        kit[name].clone(),
+        bands.furniture,
+        true,
+        range.surface(bands.furniture, {
+          vertexColors: true,
+          roughness: 0.91,
+          side: THREE.DoubleSide,
+        }),
+      );
+    }
+  } else layer(details.flags, flag(), bands.furniture, true);
   const lamps = buildLamps(
     details.lamps,
     details.borders.curbs,
