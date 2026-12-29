@@ -64,6 +64,11 @@
     "bytes": 643612,
     "sha256": "997ec36f3f56371f9c6b288148c49fb0a263d1290ae4075b9e32d97178c815b3"
   },
+  "sued": {
+    "path": "av/venues/sued.glb",
+    "bytes": 432920,
+    "sha256": "66b9a5cae45f9e83f1ef25f0d3aec1bd2990af9e5809f89f36ae9549efc5a9b0"
+  },
   "old": {
     "path": "av/venues/old.glb",
     "bytes": 125396,

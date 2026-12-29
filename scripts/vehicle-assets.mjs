@@ -128,6 +128,7 @@ export function inventory(root, stage, check) {
     skills: info('av/venues/skills.glb'),
     grandprix: info('av/venues/grandprix.glb'),
     nordschleife: info('av/venues/nordschleife.glb'),
+    sued: info('av/venues/sued.glb'),
     old: info('av/venues/old.glb'),
     river: info('av/venues/river.glb'),
   });
