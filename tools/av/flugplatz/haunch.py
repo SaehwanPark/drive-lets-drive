@@ -21,8 +21,8 @@ def wings(front, rear, m):
     ):
       rows = [rail(s, z) for z in zs if start <= z <= end]
       if i == 1:
-        skin('Peak' + k, [row[:8] for row in rows], m['coat'], parent, flip=s > 0, both=True)
-        rows = [row[7:] for row in rows]
+        skin('Peak' + k, [row[:6] for row in rows], m['coat'], parent, flip=s > 0, both=True)
+        rows = [row[5:] for row in rows]
       skin('Arch' + k + str(i), rows, m[mat], parent, flip=s > 0, both=True)
 
     for i, (centre, r, y, _) in enumerate(ARCHES):

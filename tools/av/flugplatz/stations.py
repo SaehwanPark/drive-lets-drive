@@ -129,3 +129,15 @@ def steps(extra=()):
     if k - last > 0.02:
       yield k
       last = k
+
+
+def trace(s, x, z, dy=0):
+  """Value on the transverse loft, including the rolled cap of each arch."""
+  if x <= 570:
+    u, h, t = spine(s, x, z)
+  else:
+    from meuspath.form import linear
+
+    h, t = linear(rail(1, z), x)
+    u = s * x
+  return u, h + dy, t

@@ -3,6 +3,7 @@
 from kit import material, mount
 
 from .haunch import wings
+from .nose import nose
 from .running import running
 from .wheel import corner
 
@@ -43,3 +44,4 @@ def assemble(spec, root, body, waist, m, variant):
   sight = mount('DriverSurround', offset, cabin)
   wings(sight, waist, m)
   running(waist, m)
+  nose(sight, m)
