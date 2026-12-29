@@ -2,7 +2,10 @@
 
 from kit import material, mount
 
+from .bonnet import hood
 from .magnesium import corners
+from .optics import optics
+from .quarters import quarters
 
 
 def assemble(spec, root, body, waist, m, variant):
@@ -27,6 +30,9 @@ def assemble(spec, root, body, waist, m, variant):
     acid=material('Coil', 0x71AE12, 0.337, 0.404),
   )
   corners(spec, root, m)
+  quarters(waist, m)
+  optics(waist, m)
+  hood(waist, m)
   eye = spec['cameras']['Eye']
   cabin = mount('Cabin', eye, body)
   mount('DriverEye', parent=cabin)

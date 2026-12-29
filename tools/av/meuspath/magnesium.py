@@ -426,3 +426,61 @@ def corners(spec, root, m):
     cup(tag, spin, m, s, h, r)
     spokes(tag, spin, m, s, h, r, not front)
     ceramic(tag, spin, pivot, m, s, h, front)
+    suspension(tag, pivot, m, s, front)
+
+
+def suspension(tag, parent, m, s, front):
+  # Pivot follows steering. Attachment offsets are visual estimates.
+  d = 0.186 if front else 0.213
+
+  def point(h, z=0):
+    return -s * (d + h * 0.147), h, z + (0.019 * h if front else -0.036)
+
+  rail('Damper' + tag, [point(-0.082), point(0.261)], 0.024, m['fast'], parent)
+  rail('Rod' + tag, [point(0.248), point(0.364)], 0.012, m['ti'], parent)
+  for j, h in enumerate((0.116, 0.129, 0.341)):
+    rail(
+      'Preload' + tag + str(j),
+      [point(h), point(h + 0.011)],
+      0.053,
+      m['fast' if j == 1 else 'ti'],
+      parent,
+    )
+  spring = []
+  for a in run(0, 6.25 * tau, 132):
+    x, y, z = point(0.137 + 0.201 * a / (6.25 * tau))
+    spring.append((x + 0.044 * cos(a), y, z + 0.044 * sin(a)))
+  rail('Coil' + tag, spring, 0.0068, m['acid'], parent, steps=7)
+  for j, u in enumerate((-0.129, 0.153)):
+    rail(
+      'Link' + tag + str(j),
+      [(-s * 0.076, -0.092, 0), (-s * 0.219, -0.119, 0.23 * u), (-s * 0.476, -0.147, u)],
+      0.022,
+      m['ti'],
+      parent,
+    )
+  rail('Carrier' + tag, [(-s * 0.063, 0, 0), point(0)], 0.053, m['fast'], parent)
+  if not front:
+    rail('Halfshaft' + tag, [point(0), (-s * 0.69, 0.036, -0.075)], 0.021, m['forged'], parent)
+    for j in range(5):
+      a = 0.231 + 0.011 * j
+      rail(
+        'Bellows' + tag + str(j),
+        [(-s * a, 0, -0.027), (-s * (a + 0.009), 0, -0.027)],
+        0.052 - 0.0049 * j,
+        m['seal'],
+        parent,
+      )
+  rail(
+    'Hydraulic' + tag,
+    [
+      (-s * 0.117, 0.06, 0.172 if front else -0.154),
+      point(0.09),
+      point(0.244, 0.069),
+      point(0.32, 0.123),
+    ],
+    0.005,
+    m['trim'],
+    parent,
+    steps=7,
+  )
