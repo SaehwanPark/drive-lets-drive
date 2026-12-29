@@ -1,4 +1,5 @@
-import { cutFirst, cutLast } from '../shared/haruna-section';
+import { cutFirst } from '../shared/haruna-section';
+import { openingEnd } from './haruna-opening';
 import { lerp, smoothstep } from '../shared/math';
 import type { Track } from '../shared/circuit/track';
 import { transform } from './haruna-bank';
@@ -12,7 +13,7 @@ export function terminals(track: Track) {
     iron = new StripMesh();
   for (const side of [-1, 1])
     for (const start of [true, false]) {
-      const at = transform(track, start ? cutFirst : cutLast - 1, side);
+      const at = transform(track, start ? cutFirst : openingEnd - 1, side);
       function vertex(s: number, x: number, h: number, b: number): Knot {
         return [at(x, h, start ? s : 3 - s), (s + x * 0.293) / 1.76, (h + x * 0.36) / 1.63, b];
       }

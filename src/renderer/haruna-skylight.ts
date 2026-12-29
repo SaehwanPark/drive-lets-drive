@@ -1,15 +1,15 @@
 import { Data3DTexture, LinearFilter, Vector3, type BufferGeometry, type Matrix4 } from 'three';
 import { TIME_STAGE_META } from '../shared/time-cycle';
 
-// The D15 grid surrounding both chords, with room for branches past the
+// The D15 grid surrounding the hairpin and the following descent, with the
 // edge and the upper storey above the highest ground. Data order is X,Z,Y.
-const width = 208,
-  depth = 160,
+const width = 272,
+  depth = 320,
   height = 104;
 const area = width * depth;
 const step = 2,
   rise = 2.5;
-export const corner = new Vector3(392, -624, 150);
+export const corner = new Vector3(264, -944, 150);
 export const extent = new Vector3(width * step, depth * step, height * rise);
 
 export function emptySky() {

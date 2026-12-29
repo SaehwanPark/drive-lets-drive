@@ -15,7 +15,8 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
-import { cutFirst, cutLast, cutMirror } from '../shared/haruna-section';
+import { openingEnd } from './haruna-opening';
+import { cutFirst, cutMirror } from '../shared/haruna-section';
 import { edge } from '../shared/circuit/ribbon';
 import type { Track } from '../shared/circuit/track';
 import { smoothstep } from '../shared/math';
@@ -77,17 +78,17 @@ export function fitSteel(
     return (x, h, z) => offset(p, edge(p, 4 * side) + x * side, h + p.grade * side * z, -side * z);
   };
   for (const side of [-1, 1]) {
-    for (let i = cutFirst; i < cutLast; i++) {
+    for (let i = cutFirst; i < openingEnd; i++) {
       const along = transform(track, i, side);
       const damp = 0.94 + 0.09 * Math.sin(i * 1.913) + 0.05 * Math.sin(i * 0.221 + side);
       const running = supported(i, side);
       if (running) steel.add('Beam', along, 0xffffff, damp, i);
-      const end = i === cutLast - 1;
+      const end = i === openingEnd - 1;
       if (running || i % 5 === 3 || (i > cutFirst && supported(i - 1, side))) {
         const at = lamp(i, side);
         post.add('Stanchion', at, 0xffffff, damp);
         if (i % 2 === 0 && running) steel.add('Splice', along, 0xffffff, damp, i);
-        if (end) post.add('Stanchion', lamp(cutLast, side));
+        if (end) post.add('Stanchion', lamp(openingEnd, side));
       }
       if (i % 5 === 3) {
         const at = lamp(i, side);

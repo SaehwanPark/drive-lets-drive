@@ -59,7 +59,16 @@ export function landscape(
   if (track.id === 'haruna') {
     if (works && 'illuminate' in works) batches.illuminate = works.illuminate;
     const ridge = bend?.landscape;
-    const windows = ridge?.installRidge(ridge.pieces, track, field, stands, scene, resources, maps);
+    const windows = ridge?.installRidge(
+      ridge.pieces,
+      track,
+      field,
+      stands,
+      scene,
+      resources,
+      maps,
+      bend?.surveyed,
+    );
     const lights =
       works &&
       ((night: number) => {

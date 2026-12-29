@@ -1,5 +1,6 @@
 import type { Track } from '../shared/circuit/track';
 import { cutFirst, cutLast } from '../shared/haruna-section';
+import { aboveValley } from './haruna-opening';
 import { transform } from './haruna-bank';
 import { SeededRng, smoothstep } from '../shared/math';
 import { retaining, signClearance } from './haruna-contours';
@@ -46,15 +47,19 @@ export function woodland(
   }
   // Use a separate seed per layer, independent of the course seed and
   // the pre-existing plantings beyond these two arms.
-  function sow(layer: number, pitch: number) {
-    const rng = new SeededRng(72985 + layer * 3789);
+  function sow(layer: number, pitch: number, extension = false) {
+    const rng = new SeededRng((extension ? 90733 : 72985) + layer * 3789);
     const high = layer === 0,
       shrub = layer === 2;
-    for (let u = 409; u < 800; u += pitch)
-      for (let v = -607; v < -312; v += pitch) {
+    const [west, north, east, south] = extension
+      ? ([280, -936, 616, -472] as const)
+      : ([409, -607, 800, -312] as const);
+    for (let u = west; u < east; u += pitch)
+      for (let v = north; v < south; v += pitch) {
         const x = u + rng.next() * pitch,
           z = v + rng.next() * pitch;
-        const section = hill.survey(x, z);
+        const section = extension ? hill.opening(x, z) : hill.survey(x, z);
+        if (!section) continue;
         const { gap, index, side, height, reach, outskirts } = section;
         if (reach <= 0.002 || outskirts < 9 || gap > (high ? 70 : shrub ? 10 : 27)) continue;
         const face = retaining(index, side);
@@ -64,13 +69,21 @@ export function woodland(
         const { cedar, sun, moss } = forest(x, z);
         // G18 shows a canopy across the approach, with a longer break on
         // the north leg after it turns west. Shrubs continue under that gap.
-        const sky = smoothstep(1983, 1992, index) * smoothstep(2021, 2004, index);
+        // The ground below the first break falls 17 m in 32 m. Low
+        // coppice follows the hollow while the opposite bank stays tall.
+        const opening = extension && side > 0 ? aboveValley(index) : 0;
+        const sky = extension
+          ? opening
+          : smoothstep(1983, 1992, index) * smoothstep(2021, 2004, index);
         const cover = high
           ? 1 + 0.14 * sun - 0.58 * sky * smoothstep(12, 2, gap)
           : shrub
             ? 0.78 + 0.22 * moss - 0.56 * smoothstep(4, 10, gap)
             : 0.65 + 0.23 * sun - 0.34 * smoothstep(13, 27, gap);
-        if (rng.next() > cover || !room(x, z, high ? 3.55 : shrub ? 0.94 : 1.92)) continue;
+        const reveal = opening * smoothstep(49, 23, gap);
+        const density = high ? 1 - 0.83 * reveal : shrub ? 1 - 0.22 * reveal : 1 - 0.65 * reveal;
+        if (rng.next() > cover * density || !room(x, z, high ? 3.55 : shrub ? 0.94 : 1.92))
+          continue;
         const fir = high && rng.next() < 0.12 + 0.62 * smoothstep(0.37, 1.9, cedar) && gap > 5.1;
         const form = shrub
           ? 14 + Math.floor(3 * rng.next())
@@ -79,18 +92,22 @@ export function woodland(
             : fir
               ? 6 + Math.floor(4 * rng.next())
               : Math.floor(6 * rng.next());
-        const tall = high
+        const leader = high
           ? rng.range(0.81, 1.28) + 0.064 * sun + (fir ? 0.139 : 0)
           : shrub
             ? rng.range(0.39, 1.12) + 0.09 * moss
             : rng.range(0.54, 1.24);
         // Avoid low branches over the pavement, including downhill trunks
         // whose first live whorl might otherwise reach the roof of the car.
-        const width = high
+        const spread = high
           ? rng.range(0.79, 1.17) + 0.046 * sun
           : shrub
             ? rng.range(0.59, 1.2) + 0.051 * moss
             : rng.range(0.67, 1.14);
+        const fall = smoothstep(0.2, 7.8, height - hilltop);
+        const reduction = reveal * (0.61 + 0.19 * fall + 0.07 * sun);
+        const tall = leader * (1 - reduction * (high ? 0.93 : shrub ? 0.43 : 0.81));
+        const width = spread * (1 - reduction * (shrub ? 0.32 : 0.65));
         const above = hilltop - height + (fir ? 1.2 : 5.13) * tall;
         // A young tree can be rooted several metres below a rail. Its
         // widest tips are still at bumper height on the uphill side.
@@ -103,7 +120,7 @@ export function woodland(
         const wide = Math.min(limit, width),
           deep = Math.min(limit, width * rng.range(0.78, 1.14));
         if (high && wide < 0.55) continue;
-        const tree = {
+        const tree: Tree = {
           x,
           y: hilltop,
           z,
@@ -127,7 +144,11 @@ export function woodland(
           tree.wide *= 1 - 0.26 * group;
           tree.deep *= 1 - 0.26 * group;
         }
-        if (coppice) growCrown(tree, hill, section);
+        if (extension) {
+          const ochre = Math.sin(0.47 * x + 0.09 * z) + Math.sin(0.082 * x - 0.13 * z);
+          tree.gold = !fir ? smoothstep(0.57, 1.97, ochre) * (shrub ? 0.68 : 0.39) : 0;
+          tree.light *= 0.88 + 0.26 * opening + 0.07 * fall;
+        } else if (coppice) growCrown(tree, hill, section);
         if (shrub) {
           const f = signClearance(index, side, gap);
           tree.tall *= f;
@@ -215,5 +236,8 @@ export function woodland(
     if (stand > 0.013 && rng.next() < stand * 0.63)
       tree.gold = stand * rng.range(0.17, side < 0 ? 1 : 0.67);
   }
+  sow(0, 5.26, true);
+  sow(1, 4.13, true);
+  sow(2, 1.6, true);
   return trees;
 }

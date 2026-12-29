@@ -1,7 +1,8 @@
 import * as T from 'three';
 import type { Canopy } from './haruna-canopy';
 import type { Track } from '../shared/circuit/track';
-import { cutFirst, cutLast } from '../shared/haruna-section';
+import { cutFirst } from '../shared/haruna-section';
+import { openingEnd } from './haruna-opening';
 import { SeededRng } from '../shared/math';
 import type { Hillside } from './haruna-earth';
 import type { Disposable } from './mesh-batch';
@@ -115,7 +116,7 @@ export function outcrops(
 ) {
   const rng = new SeededRng(182883);
   const mesh = new StripMesh();
-  for (let i = cutFirst + 1; i < cutLast - 1; i++)
+  for (let i = cutFirst + 1; i < openingEnd - 1; i++)
     for (const side of [-1, 1]) {
       const at = transform(track, i, side);
       const h = retaining(i + 0.5, side);

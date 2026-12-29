@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { SeededRng } from '../shared/math';
 import { repairLayout } from '../shared/haruna-repairs';
 
 // Unique metres down the pass. R = open aggregate / tar joints, G = newer
@@ -82,6 +83,88 @@ export function repairs(span: number, mirror: number) {
     g.strokeStyle = '#8b1400';
     g.stroke();
   }
+  return surfaceMap(c);
+}
+
+// A narrowing strip beside the uphill drain, a seam where the shaded
+// left turn was resurfaced and braking wear before the first hairpin.
+// Distances run downhill from the previous join. No audio events here.
+export function openingRepairs(span: number) {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 8192;
+  const g = c.getContext('2d')!;
+  const rng = new SeededRng(80314);
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, c.width, c.height);
+  g.setTransform(c.width / 8, 0, 0, c.height / span, c.width / 2, 0);
+  g.lineJoin = 'round';
+  g.lineCap = 'round';
+  g.globalCompositeOperation = 'lighter';
+  for (const [s, length, outer, inner] of [
+    [24, 18, -3.49, -2.35],
+    [99, 3.44, -3.31, -0.81],
+    [166, 12, 1.87, 3.32],
+    [193, 29, -3.38, -0.21],
+    [241, 5.43, -3.39, -1.99],
+    [291, 18.62, -3.42, -2.72],
+    [366, 8.9, -2.93, -1.03],
+    [416, 11.71, 2.73, 3.44],
+  ] as const) {
+    g.beginPath();
+    g.moveTo(outer, s);
+    for (let k = 0; k <= 31; k++)
+      g.lineTo(
+        inner + rng.range(-0.03, 0.03) + Math.sin(0.28 * k) * 0.046,
+        s + 0.11 + (k * length) / 31,
+      );
+    g.lineTo(outer, s + length);
+    g.closePath();
+    g.fillStyle = 'rgb(0,' + Math.floor(rng.range(76, 171)) + ',0)';
+    g.fill();
+    g.strokeStyle = '#ae1000';
+    g.lineWidth = 0.026;
+    g.stroke();
+  }
+  for (let n = 0; n < 224; n++) {
+    let x = (n % 2 ? 1 : -1) * rng.range(0.24, 3.27);
+    let s = rng.range(2, span - 9);
+    g.beginPath();
+    g.moveTo(x, s);
+    for (let k = 0; k < rng.range(5, 57); k++) {
+      s += rng.range(-0.042, 0.21);
+      x += rng.range(-0.077, 0.078);
+      g.lineTo(x, s);
+    }
+    g.strokeStyle = '#8b0000';
+    g.lineWidth = rng.range(0.011, 0.025);
+    g.stroke();
+  }
+  for (const [bend, turn] of [
+    [113, -1],
+    [261, 1],
+    [span - 9, 1],
+  ] as const)
+    for (let j = 0; j < 24; j++) {
+      const s = bend - rng.range(12, 65),
+        length = rng.range(4, 22);
+      const offset = (j % 2 ? 1 : -1) * rng.range(1.31, 1.87);
+      const stain = g.createLinearGradient(0, s, 0, s + length);
+      stain.addColorStop(0, '#000');
+      stain.addColorStop(0.57, '#00004b');
+      stain.addColorStop(1, '#000');
+      g.strokeStyle = stain;
+      g.lineWidth = rng.range(0.045, 0.156);
+      for (const tire of [-0.71, 0.71]) {
+        g.beginPath();
+        for (let j = 0; j < 31; j++)
+          g.lineTo(offset + tire + turn * 0.42 * (j / 30) ** 2, s + (length * j) / 30);
+        g.stroke();
+      }
+    }
+  return surfaceMap(c);
+}
+function surfaceMap(c: HTMLCanvasElement) {
   const map = new T.CanvasTexture(c);
   map.flipY = false;
   map.anisotropy = 8;
