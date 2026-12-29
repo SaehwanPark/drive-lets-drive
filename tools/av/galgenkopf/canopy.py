@@ -133,10 +133,11 @@ def front_glass(s, k, front, m):
     'WindscreenSeal' + k, [inset_glass(s, t, -904) for t in run(0, 0.945, 37)], 2.1, m['wax'], front
   )
   post = []
-  for z in run(-892, -324, 24):
+  for z in run(-892, -235, 44):
+    blend = ease(-407, -235, z)
     post.append(
       [
-        (x - s * d, y - b, z)
+        (x - s * d - s * 22 * blend, y - b * (1 - 0.88 * blend), z)
         for t, d, b in [
           (0.908, 0, 1),
           (0.896, 0, 14),

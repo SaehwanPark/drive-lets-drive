@@ -5,9 +5,12 @@ Body, engine and cabin sections are in millimetres above the front contact plane
 from kit import material, mount
 
 from .bonnet import bonnet
+from .bridge import tunnel
 from .canopy import glazing
+from .cell import cockpit
 from .coach import exterior
 from .cover import cover
+from .dash import fascia
 from .diffuser import tailtray
 from .drive import hybrid
 from .headlamp import bonnet_lamps
@@ -78,5 +81,8 @@ def assemble(spec, root, body, waist, m, variant):
   hybrid(waist, m)
   pack(waist, m)
   seats(trim, m)
+  cockpit(trim, m)
+  tunnel(trim, m)
+  fascia(trim, m)
   mirrors(offset, cabin, front, m)
   m['coat'].use_backface_culling = True
