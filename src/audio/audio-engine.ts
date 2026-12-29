@@ -53,6 +53,7 @@ class Mixer {
   private readonly pass?: PassSound;
   private readonly pit?: PitReturns;
   private readonly valley?: ValleyReturns;
+  private readonly ringBraking: boolean;
   readonly cues: Cues;
   readonly finish?: FinishSound;
   readonly spotter?: AlongsideSound;
@@ -71,6 +72,8 @@ class Mixer {
     street?: VehicleId,
   ) {
     const circuit = this.scene !== 'city';
+    this.ringBraking =
+      circuit && (course?.id === 'gp' || course?.id === 'north' || course?.id === 'south');
     if (circuit) this.finish = new FinishSound(this.ctx, this.ceiling);
     if (this.scene === 'contest') this.spotter = new AlongsideSound(this.guidance);
     if (circuit && course && hasCut(course))
@@ -200,7 +203,7 @@ class Mixer {
     if (!this.live || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
     this.pass?.update(v, now, view ?? 'chase', back, cars);
-    const brakeRub = (!!this.pit || !!this.valley) && rollingBrake(v);
+    const brakeRub = this.ringBraking && rollingBrake(v);
     this.engine.update(v, now, this.effects?.hasTyre, view, back, this.pass, brakeRub);
     const bend = this.pass?.rolling ?? 0;
     const warning = !brakeRub && v.tireCue !== 'quiet' && (v.tireCue !== 'scrub' || bend < 0.5);

@@ -11,6 +11,7 @@ import type { Disposable } from './mesh-batch';
 export interface Venue {
   // Optional visual replacements take effect only after the whole kit decodes.
   crowns?: Partial<ReturnType<typeof grove>>;
+  light?(night: number): void;
   rail?(index: number): boolean;
   wire?(index: number, sign: number): boolean;
   contour?: NonNullable<Parameters<typeof relief>[1]>;

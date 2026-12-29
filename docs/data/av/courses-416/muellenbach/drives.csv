@@ -1,0 +1,3 @@
+run,commit,course,car,mode,stage,start_index,start_m,ticks,end_m,peak_km_h,max_lateral_m,min_grounded,hits,practice,elapsed_s,entry_km_h,minimum_km_h,exit_km_h,resumed_tick,recovery_pose,gas_km_h,recovered_fault
+day,7e6823c8266885ac493ff27511ac55e23d6702d2,south,r32,Sport,midday,1109,3558.184,4199,4175.008,125.587,0.547,4,0,Müllenbach,22.670226757882816,78.02432717182927,39.37300706179419,125.58512572030999,43,0,2.7665901151593157,
+night,ddac50b337082b165f9a76554d5bd49c60ee9f5b,south,r32,Sport,late_night,1109,3558.184,4199,4175.011,125.587,0.547,4,0,Müllenbach,22.67019378613091,78.02527913781935,39.37313890508545,125.58447242222955,41,0,2.7665901151593157,

@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.145.0] - 2026-12-29
+
+- Restore a 1968 Müllenbach village approach, protected bends and spectator groups with directional sound. Keep the 435 m practice section, barriers and timing intact.
+
 ## [1.144.0] - 2026-12-29
 
 - Rebuild the Nordschleife Fuchsröhre descent with asymmetric wooded banks, folded barriers, resurfacing and stereo hillside returns. Preserve the practice clock and keep straight braking audible through repeated tyre cues.

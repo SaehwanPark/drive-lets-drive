@@ -124,6 +124,7 @@ export function inventory(root, stage, check) {
     yard: info('av/venues/yard.glb'),
     pitlane: info('av/venues/pitlane.glb'),
     foxhole: info('av/venues/foxhole.glb'),
+    muellenbach: info('av/venues/muellenbach.glb'),
     old: info('av/venues/old.glb'),
     river: info('av/venues/river.glb'),
   });
