@@ -3,7 +3,21 @@
 from kit import material, mount
 from profiles import glaze
 
-from . import canopy, chin, lower, mirrors, projectors, quarter, tail, wheels
+from . import (
+  canopy,
+  chin,
+  console,
+  lower,
+  meters,
+  mirrors,
+  panel,
+  projectors,
+  quarter,
+  steering,
+  tail,
+  upholstery,
+  wheels,
+)
 
 SIDES = (('L', -1), ('R', 1))
 
@@ -30,7 +44,7 @@ def assemble(spec, root, body, waist, m, variant):
   base = mount('DriverEye', eye, body)
   cabin = mount('Cabin', parent=base)
   offset = tuple(-v for v in ref)
-  mount('Furniture', offset, cabin)
+  room = mount('Furniture', offset, cabin)
   trim = mount('InnerTrim', offset, cabin)
   doors = {}
   for name, s in SIDES:
@@ -45,3 +59,8 @@ def assemble(spec, root, body, waist, m, variant):
   lower.build(waist, m)
   mirrors.build(cabin, ref, trim, doors, m)
   wheels.build(spec, root, m)
+  upholstery.build(room, doors, m)
+  console.build(room, m)
+  panel.build(room, m)
+  meters.build(cabin, ref, m)
+  steering.build(cabin, spec, m)
