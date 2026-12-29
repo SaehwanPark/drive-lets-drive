@@ -61,8 +61,8 @@
   },
   "idr": {
     "path": "av/cars/idr.glb",
-    "bytes": 1631484,
-    "sha256": "23f4cc73f8615810186057e8f9906838a4e152be2862ba9e1aa8e07cee3c101d"
+    "bytes": 9436836,
+    "sha256": "7585ddb05d37057ca0a9f5998797a3aaf19252ee798913bbb5ccc0f81e08e827"
   },
   "nsx": {
     "path": "av/cars/nsx.glb",

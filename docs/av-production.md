@@ -108,6 +108,12 @@
 
 `DRIVE_VIEWS_DIR`에 새 경로를 정해 `python3 tools/av/cars.py gt3 hoheacht`로 제작한다. 현재 원본 재출력은 `python3 tools/av/cars.py gt3` → `pnpm run assets:pack --only=public/av/cars/gt3.glb` 순이다. [게임 스튜디오](../dev/circuit/studio.ts)의 `plates(['gt3'], 'tail')` 결과에서 [모델 목록](../src/shared/car-models.json)의 해시와 일치하는 행을 쓴다.
 
+### Volt ID-X · 2019 Nordschleife · 1.163.0
+
+[실차 시트](data/av/cars-417/idr/reference.md) · [현재 원본과 가이드](../assets/source/cars/idr/flugplatz) · [제작 코드](../tools/av/flugplatz) · [선택 카드](../public/av/cars/idr.webp)
+
+`DRIVE_VIEWS_DIR`에 새 경로를 정해 `python3 tools/av/cars.py idr flugplatz`로 제작한다. 현재 원본 재출력은 `python3 tools/av/cars.py idr` → `pnpm run assets:pack --only=public/av/cars/idr.glb` 순이다. [게임 스튜디오](../dev/circuit/studio.ts)의 `plates(['idr'], 'nose')` 결과에서 [모델 목록](../src/shared/car-models.json)의 해시와 일치하는 행을 쓴다.
+
 <a id="civic-dash"></a>
 
 ### Civic Hatch 원본과 차고 이미지

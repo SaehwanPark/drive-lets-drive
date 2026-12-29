@@ -62,6 +62,9 @@
 .ct-showroom.ct-legend-car[data-car='gt3'] {
   background-image: url('/av/cars/gt3.webp');
 }
+.ct-showroom.ct-legend-car[data-car='idr'] {
+  background-image: url('/av/cars/idr.webp');
+}
 
 .car-browse,
 .car-step,

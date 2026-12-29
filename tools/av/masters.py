@@ -18,4 +18,5 @@ SOURCES = {
   'rr_classic': 'weissach',
   'gt2': 'meuspath',
   'gt3': 'hoheacht',
+  'idr': 'flugplatz',
 }

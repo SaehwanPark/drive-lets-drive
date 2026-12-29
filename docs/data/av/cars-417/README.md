@@ -19,3 +19,4 @@
 | 11 | [`rr_classic` · 911 Heritage (RR)](rr_classic/README.md) | [실차](rr_classic/reference.md) · [원본 기록](rr_classic/evidence.csv) | [#448](https://github.com/SaehwanPark/drive-lets-drive/pull/448) · 1.160.0 | 심야 흡기구, 고회전 팬과 제동음 |
 | 12 | [`gt2` · Flat Six GT2-R](gt2/README.md) | [실차](gt2/reference.md) · [원본 기록](gt2/evidence.csv) | [#449](https://github.com/SaehwanPark/drive-lets-drive/pull/449) · 1.161.0 | 야간 배기구, 림에 가린 아날로그 눈금, 제동 시 엔진음 |
 | 13 | [`gt3` · Flat Six GT3-R](gt3/README.md) | [실차](gt3/reference.md) · [원본 기록](gt3/evidence.csv) | [#450](https://github.com/SaehwanPark/drive-lets-drive/pull/450) · 1.162.0 | 심야의 하부 핀과 배기 안쪽, 일정 고회전과 패들 복귀음 |
+| 14 | [`idr` · Volt ID-X](idr/README.md) | [실차](idr/reference.md) · [원본 기록](idr/evidence.csv) | [#451](https://github.com/SaehwanPark/drive-lets-drive/pull/451) · 1.163.0 | 검은 받침과 바닥, 회생과 마찰음 분리. 실차 대비 넓은 윤거와 자동 DRS 유지. |

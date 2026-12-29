@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.163.0] - 2026-12-29
+
+- Rebuilt Volt ID-X for the 2019 Nordschleife run with faired wheels, a slotted active wing, a fitted single-seat cell, a live steering display and separate motor and regeneration sounds. Kept the existing electric drive, automatic DRS and cameras.
+
 ## [1.162.0] - 2026-12-29
 
 - Rebuilt Flat Six GT3-R from the 2026 992.1 record car with twin hood vents, a linked upper wing, rear wheel covers, a central tachometer with shift lights, magnetic paddles and a six-throttle flat-six sound. The existing brake cue, tyres, camera and drivetrain are unchanged.
