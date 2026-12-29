@@ -134,6 +134,7 @@ export class DriveSound {
     spec?: MountainSpec,
     private street?: VehicleId,
     track?: Track,
+    private readonly training = false,
   ) {
     if (model || spec) this.street = undefined;
     const motor = motorSpec(model, spec, this.street);
@@ -259,12 +260,13 @@ export class DriveSound {
     const rumble = surface.rumbleGain * clamp01(v.speedMs / 18) * speed;
     // Bias the existing road voice towards the wheels actually touching the verge.
     const tag = v.dominantSurface;
+    const rail = this.training && tag === 'trolley_rail';
     const setts = tag === 'cobblestone',
       kerb = tag === 'kerb',
       concrete = tag === 'concrete',
       grass = tag === 'grass';
     let side = 0;
-    if (kerb || grass || concrete || setts) {
+    if (kerb || grass || concrete || setts || rail) {
       for (let i = 0; i < 4; i++) {
         const wheel = v.wheels[i]!;
         if (wheel.grounded && wheel.surface === tag) side += i % 2 ? 1 : -1;
@@ -289,8 +291,13 @@ export class DriveSound {
       now,
       0.037,
     );
+    // Two short joint returns per 5.5 m of embedded rail. The long
+    // exercise pad otherwise masks the intake with continuous hiss.
+    const joint = rail
+      ? 0.174 + 0.093 * Math.max(0, Math.cos((this.phase * tau) / 2.75)) ** 4
+      : 0.55;
     this.rumble.level.setTargetAtTime(
-      (grass ? 0.34 : setts ? 0.165 : 0.55) * rumble * pulse * (tag === 'asphalt' ? 1 - bend : 1),
+      (grass ? 0.34 : setts ? 0.165 : joint) * rumble * pulse * (tag === 'asphalt' ? 1 - bend : 1),
       now,
       kerb || concrete ? 0.009 : 0.034,
     );
