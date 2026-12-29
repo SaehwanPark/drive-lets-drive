@@ -7,6 +7,7 @@ from kit import material, mount
 from .bonnet import bonnet
 from .coach import exterior
 from .headlamp import bonnet_lamps
+from .side import channels
 from .splitter import nose
 from .vent import vent
 from .wheel import corner
@@ -53,4 +54,5 @@ def assemble(spec, root, body, waist, m, variant):
   vent(front, m)
   bonnet_lamps(front, m)
   nose(front, m)
+  channels(waist, m)
   m['coat'].use_backface_culling = True

@@ -1,5 +1,7 @@
 """Continuous shoulder highlights, folded returns and a cut louvre bed."""
 
+from math import sqrt
+
 from flugplatz.form import pair
 from meuspath.form import run, seam, skin
 
@@ -13,6 +15,20 @@ def wheelhouses(s, k, zs, front, rear, m):
     tag = ('R' if i else 'F') + k
     section = [shoulders(s, t) for t in zs if a <= t <= b]
     border = [row[-1] for row in section]
+    if not i:
+      # A diagonal end plate reaches the shoulder while the actual opening
+      # continues to follow the tyre. Cap the 145 mm difference in carbon.
+      arc = [
+        (x, min(y, base + 389 * sqrt(max(0, 1 - ((v - z) / r) ** 2))), v) for x, y, v in border
+      ]
+      skin(
+        'EndCap' + tag,
+        [[hi, lo] for hi, lo in zip(border, arc) if hi[2] >= -944],
+        m['carbon'],
+        par,
+        both=True,
+      )
+      border = arc
     skin(
       'Opening' + tag,
       [
@@ -30,7 +46,7 @@ def wheelhouses(s, k, zs, front, rear, m):
         'StopEnd' + tag + str(j),
         [
           [(s * (x + w + o), h, t + sign * shift) for o in (0, -9, -28, -64, -154, -263, -377)]
-          for h, w, shift in [(base, 0, 0), (260, 1, 0), (201, 0, 1), (155, -4, 0), (77, -9, -16)]
+          for h, w, shift in [(base, 0, 0), (260, 1, 0), (201, 0, 1), (155, -4, 0), (87, -21, -8)]
         ],
         m['under'],
         par,
