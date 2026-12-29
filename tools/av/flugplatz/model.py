@@ -2,6 +2,8 @@
 
 from kit import material, mount
 
+from .haunch import wings
+from .running import running
 from .wheel import corner
 
 
@@ -38,4 +40,6 @@ def assemble(spec, root, body, waist, m, variant):
   cabin = mount('Cabin', parent=mount('DriverEye', eye, body))
   offset = (-eye[0], -eye[1] - spec['ride'], -eye[2])
   mount('InnerTrim', offset, cabin)
-  mount('DriverSurround', offset, cabin)
+  sight = mount('DriverSurround', offset, cabin)
+  wings(sight, waist, m)
+  running(waist, m)
