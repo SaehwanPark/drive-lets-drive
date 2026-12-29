@@ -1,0 +1,1043 @@
+{
+  "forging/stud": {
+    "view": "stud",
+    "eye": [
+      1.349,
+      0.405,
+      1.164
+    ],
+    "aim": [
+      0.853,
+      0.308,
+      1.265
+    ],
+    "fov": 28,
+    "only": [
+      "Spin_RR"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 359,
+    "source": "62015b97bc57313ef1b55d0eef51c504273907415031b4a5f3e44ec049fbd58b",
+    "sha": "8a514f7511683b7ec3d1cdf93163c977552b1fe8d313b2ea781ba647567e1cff",
+    "browser": "159.0.8154.113"
+  },
+  "turned/stud": {
+    "view": "stud",
+    "eye": [
+      1.349,
+      0.405,
+      1.164
+    ],
+    "aim": [
+      0.853,
+      0.308,
+      1.265
+    ],
+    "fov": 28,
+    "only": [
+      "Spin_RR"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 359,
+    "source": "0160dcbf1f63cb2eea2c467688248a3409b6147031a5dd1fc73f4863a3624f76",
+    "sha": "ea174e6ad354b468dda548eb0777bfefeaa5411718908432025045b13e9e8495",
+    "browser": "159.0.8154.113"
+  },
+  "ducting/duct": {
+    "view": "duct",
+    "eye": [
+      -1.69,
+      0.882,
+      -0.592
+    ],
+    "aim": [
+      -0.789,
+      0.558,
+      0.514
+    ],
+    "fov": 26,
+    "only": [
+      "DoorHingeL",
+      "IntakeL",
+      "HaunchL",
+      "SillL"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 32,
+    "source": "40ee79c278069a9b22f34dcc9df596c4a5acb79b2d6db8ed0a8846f66291bad3",
+    "sha": "a6635d50f388918a3e8297cf47a0263bad1cb603e3853404f5c22be559a4febe",
+    "browser": "159.0.8154.113"
+  },
+  "bubble/canopy": {
+    "view": "canopy",
+    "eye": [
+      -3.213,
+      1.962,
+      -1.607
+    ],
+    "aim": [
+      0,
+      0.92,
+      0.16
+    ],
+    "fov": 27,
+    "only": [
+      "Roof",
+      "Screen",
+      "HatchGlass",
+      "Sidelights",
+      "DoorHingeL",
+      "DoorHingeR",
+      "Bay"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 130,
+    "source": "f0429f3dd4d2f8103c15225c260481ba5f6507b7b671eb4619660e589c28b8db",
+    "sha": "311b8152a39aee6f05f45c6d53e092f7805c5df339422c5132311a159bfd9397",
+    "browser": "159.0.8154.113"
+  },
+  "projection/lowbeam": {
+    "view": "lowbeam",
+    "eye": [
+      0.061,
+      0.785,
+      -4.149
+    ],
+    "aim": [
+      0,
+      0.51,
+      -1.015
+    ],
+    "fov": 31,
+    "only": [],
+    "hide": [],
+    "lights": true,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1918,
+    "source": "35eb90ebf5b5d3ad4ec170beb1c599f115b80cb374c86ff3ad91275e32a6ed89",
+    "sha": "f101d5267f5d00f7ac7b406c17411936870ddb3ac7296443f93c0a771dabe0dd",
+    "browser": "159.0.8154.113"
+  },
+  "stowed/lowbeam": {
+    "view": "lowbeam",
+    "eye": [
+      0.061,
+      0.785,
+      -4.149
+    ],
+    "aim": [
+      0,
+      0.51,
+      -1.015
+    ],
+    "fov": 31,
+    "only": [],
+    "hide": [],
+    "lights": true,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1960,
+    "source": "4e655b03bdabcbe8a054431d1940b36b3918bef2ec8f044517348ec31aaa2a78",
+    "sha": "7242baaee6226c2ccf16aeae2a9917ae1fafdda6c846655123df987c1774c423",
+    "browser": "159.0.8154.113"
+  },
+  "hoop/outlet": {
+    "view": "outlet",
+    "eye": [
+      -1.106,
+      0.214,
+      3.166
+    ],
+    "aim": [
+      -0.532,
+      0.259,
+      2.051
+    ],
+    "fov": 34,
+    "only": [
+      "Silencer",
+      "Valance",
+      "Slats",
+      "Underside"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 91,
+    "source": "84f70a14449eef002b0fd591d338230dd44caeb34fbfd693e581796ba13561e7",
+    "sha": "4142d8b0ff9fb1131ba6fc7b7579917c9b1e6ae00ebb82a2a08e79749135b153",
+    "browser": "159.0.8154.113"
+  },
+  "hoop/pan": {
+    "view": "pan",
+    "eye": [
+      -0.323,
+      -3.138,
+      1.309
+    ],
+    "aim": [
+      0,
+      0.349,
+      0.228
+    ],
+    "fov": 54,
+    "only": [
+      "Silencer",
+      "Underside",
+      "Slats"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 79,
+    "source": "84f70a14449eef002b0fd591d338230dd44caeb34fbfd693e581796ba13561e7",
+    "sha": "181e946a25f4d1b5dab87abf4887a085dbe6768ffced3b3222b6d00de0daac99",
+    "browser": "159.0.8154.113"
+  },
+  "tinted/end": {
+    "view": "end",
+    "eye": [
+      0,
+      0.59,
+      6
+    ],
+    "aim": [
+      0,
+      0.59,
+      0
+    ],
+    "ortho": 1.16,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2232,
+    "source": "a69ae5fc556e927773daa93e2babe1fb83061c12012a57b1dff9a7043d30389b",
+    "sha": "aaa29e5b78f7bc6a1a7625f2dbadb4b7b344181bdcbf61d393bb4ed8652a5dd3",
+    "browser": "159.0.8154.113"
+  },
+  "redline/lamp": {
+    "view": "lamp",
+    "eye": [
+      1.153,
+      1.017,
+      2.936
+    ],
+    "aim": [
+      0.51,
+      0.739,
+      2.064
+    ],
+    "fov": 33,
+    "only": [
+      "TailLenses",
+      "Hoop",
+      "Boot"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 177,
+    "source": "007ad0b5119f50a00195b81055440a001356203e067ba7429dad35dd8b21718f",
+    "sha": "a2359e78106ff2e4b6f8f1bd01c7d4e26fcc6a4bcc63f36f80837c5862716659",
+    "browser": "159.0.8154.113"
+  },
+  "leather/hem": {
+    "view": "hem",
+    "eye": [
+      0.593,
+      0.744,
+      -0.418
+    ],
+    "aim": [
+      0.39,
+      0.648,
+      0.245
+    ],
+    "fov": 39,
+    "only": [
+      "SeatR"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 42,
+    "source": "15716db122e43b8137365e2d3c7e0707e9fc5bd64746266ebcbe9eb774d87791",
+    "sha": "f6aba1ebd3fafd65c606c2d3082f610468ace079060fad58930a3e802ee68e3f",
+    "browser": "159.0.8154.113"
+  },
+  "ratchet/hem": {
+    "view": "hem",
+    "eye": [
+      0.593,
+      0.744,
+      -0.418
+    ],
+    "aim": [
+      0.39,
+      0.648,
+      0.245
+    ],
+    "fov": 39,
+    "only": [
+      "SeatR"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 42,
+    "source": "4f36aa56d059262ac362bdeb164907789b658f787e8a3763a3abf7065fc29d2e",
+    "sha": "0baf086a1107d194a118eedafdf7deda5620db13e7627ac595982d3c38720622",
+    "browser": "159.0.8154.113"
+  },
+  "srs/through": {
+    "view": "through",
+    "eye": [
+      0.344,
+      1.011,
+      0.025
+    ],
+    "aim": [
+      0.344,
+      0.676,
+      -0.638
+    ],
+    "fov": 29,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2678,
+    "source": "41c71366898da6addaeadf44e05aedb9c27f8de9209bf5a99bb3262d7bd1191b",
+    "sha": "1eb2af54a1a837f7a9161fc2be9fca01187d919b2d0b7d439d576ff0dced2dd6",
+    "browser": "159.0.8154.113"
+  },
+  "pearl/cluster": {
+    "view": "cluster",
+    "eye": [
+      0.349,
+      0.768,
+      -0.291
+    ],
+    "aim": [
+      0.344,
+      0.676,
+      -0.638
+    ],
+    "fov": 35,
+    "only": [
+      "DialMount"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 31,
+    "source": "e3e818a9ccc2aca4163ccd76f8cf87d1f183669d762e5150ab6b6e17804ea18d",
+    "sha": "37cd76d5c2352728987a5a5f5ec536009f69fdf939c57698d826d958847eb86a",
+    "browser": "159.0.8154.113"
+  },
+  "pearl/glove": {
+    "view": "glove",
+    "eye": [
+      0.244,
+      0.721,
+      -0.695
+    ],
+    "aim": [
+      0.179,
+      0.716,
+      -0.43
+    ],
+    "fov": 42,
+    "only": [
+      "GripL",
+      "Handwheel",
+      "LowerL"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 69,
+    "source": "e3e818a9ccc2aca4163ccd76f8cf87d1f183669d762e5150ab6b6e17804ea18d",
+    "sha": "b9e838ed5ea8c206b1b2c09a329ce0c3208f793ff2e1ff6b68f1afa7524d97bf",
+    "browser": "159.0.8154.113"
+  },
+  "pearl/hip": {
+    "view": "hip",
+    "eye": [
+      1.611,
+      0.687,
+      -0.326
+    ],
+    "aim": [
+      0.347,
+      0.687,
+      -0.128
+    ],
+    "fov": 48,
+    "only": [
+      "Pilot",
+      "Column",
+      "ConsoleGate",
+      "SeatR",
+      "Spine",
+      "Brow"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 239,
+    "source": "e3e818a9ccc2aca4163ccd76f8cf87d1f183669d762e5150ab6b6e17804ea18d",
+    "sha": "f5a457a7f12d599fc8bf96bfeef3395863513e3bc8e403d73604179eb6ffb2a6",
+    "browser": "159.0.8154.113"
+  },
+  "pearl/pairseat": {
+    "view": "pairseat",
+    "eye": [
+      0.947,
+      1.517,
+      -1.637
+    ],
+    "aim": [
+      -0.021,
+      0.602,
+      -0.027
+    ],
+    "fov": 46,
+    "only": [
+      "Tub",
+      "SeatL",
+      "SeatR",
+      "LiningL"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 129,
+    "source": "e3e818a9ccc2aca4163ccd76f8cf87d1f183669d762e5150ab6b6e17804ea18d",
+    "sha": "909277d8063760d45e91bf50b05852854dc512161c7f42a07d1bfee3be95fb0f",
+    "browser": "159.0.8154.113"
+  },
+  "pearl/card": {
+    "view": "card",
+    "eye": [
+      -0.413,
+      0.804,
+      -0.37
+    ],
+    "aim": [
+      0.654,
+      0.507,
+      -0.112
+    ],
+    "fov": 47,
+    "only": [
+      "DoorHingeR"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 62,
+    "source": "e3e818a9ccc2aca4163ccd76f8cf87d1f183669d762e5150ab6b6e17804ea18d",
+    "sha": "740c7aaba8e08d197a99d9ada5265369a5162ae3a280bc81fe4bfacc38873acd",
+    "browser": "159.0.8154.113"
+  },
+  "pearl/steer": {
+    "view": "steer",
+    "eye": [
+      -2.313,
+      0.432,
+      -2.333
+    ],
+    "aim": [
+      -0.629,
+      0.29,
+      -1.301
+    ],
+    "fov": 31,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 29,
+    "meshes": 2787,
+    "source": "e3e818a9ccc2aca4163ccd76f8cf87d1f183669d762e5150ab6b6e17804ea18d",
+    "sha": "3dd635f8ad5c0bedbbc7ba5761e11a7262c6dff1eea8aa3f2b8229cb72e4f4d9",
+    "browser": "159.0.8154.113"
+  },
+  "sight/mounting": {
+    "view": "mounting",
+    "eye": [
+      0.344,
+      1.011,
+      0.025
+    ],
+    "aim": [
+      0.048,
+      1.039,
+      -0.495
+    ],
+    "fov": 17,
+    "only": [
+      "Cabin",
+      "Sidelights",
+      "Bay"
+    ],
+    "hide": [
+      "Hip"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 637,
+    "source": "8121e68e10f28bf36f60ad3d8d50f599c367da50fc96fff8176341d2843619a3",
+    "sha": "3125480006b082a5678591d2ef6d311f6b9964a7a34a3cb9b54a733516a4f367",
+    "browser": "159.0.8154.113"
+  },
+  "na1/mounting": {
+    "view": "mounting",
+    "eye": [
+      0.344,
+      1.011,
+      0.025
+    ],
+    "aim": [
+      0.048,
+      1.039,
+      -0.495
+    ],
+    "fov": 17,
+    "only": [
+      "Cabin",
+      "Sidelights",
+      "Bay"
+    ],
+    "hide": [
+      "Hip"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 637,
+    "source": "af50baf8a0ef937d14a9abea32fa290a495e2b7e6ae5c972b5e0a5833787921b",
+    "sha": "bef5f8dc00ed508c90f9ae32e5d9c34370f423aff246365f2185b094efc980c4",
+    "browser": "159.0.8154.113"
+  },
+  "na1/nose": {
+    "view": "nose",
+    "eye": [
+      0,
+      0.615,
+      -5
+    ],
+    "aim": [
+      0,
+      0.615,
+      0
+    ],
+    "ortho": 1.148,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2678,
+    "source": "af50baf8a0ef937d14a9abea32fa290a495e2b7e6ae5c972b5e0a5833787921b",
+    "sha": "df962d9f6e0160a33f1926cdf9601a4287445067fd130608e5e7481dc5173d29",
+    "browser": "159.0.8154.113"
+  },
+  "na1/side": {
+    "view": "side",
+    "eye": [
+      -7,
+      0.61,
+      0
+    ],
+    "aim": [
+      0,
+      0.61,
+      0
+    ],
+    "ortho": 2.38,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2678,
+    "source": "af50baf8a0ef937d14a9abea32fa290a495e2b7e6ae5c972b5e0a5833787921b",
+    "sha": "fb40b376b24e6e4b2f85a5de2cce486004a100a07db4eb26d78148306d811bd3",
+    "browser": "159.0.8154.113"
+  },
+  "na1/gallery": {
+    "view": "gallery",
+    "eye": [
+      -4.435,
+      1.203,
+      -5.826
+    ],
+    "aim": [
+      0,
+      0.531,
+      -0.017
+    ],
+    "fov": 22.1,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2678,
+    "source": "af50baf8a0ef937d14a9abea32fa290a495e2b7e6ae5c972b5e0a5833787921b",
+    "sha": "793e40f98cf70c73c659b118408af9384f8aa711e2a1da1cf8deeedcc1ce4e26",
+    "browser": "159.0.8154.113"
+  },
+  "na1/raised": {
+    "view": "raised",
+    "eye": [
+      4.34,
+      2.21,
+      -5.21
+    ],
+    "aim": [
+      0,
+      0.572,
+      -0.015
+    ],
+    "fov": 24.4,
+    "only": [],
+    "hide": [],
+    "lights": true,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2787,
+    "source": "af50baf8a0ef937d14a9abea32fa290a495e2b7e6ae5c972b5e0a5833787921b",
+    "sha": "4832860a4c464184bee11930116dbbe490533092bff2b54685254382462e4450",
+    "browser": "159.0.8154.113"
+  },
+  "na1/rear": {
+    "view": "rear",
+    "eye": [
+      -4.867,
+      1.568,
+      5.137
+    ],
+    "aim": [
+      0,
+      0.535,
+      0.11
+    ],
+    "fov": 23.7,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2678,
+    "source": "af50baf8a0ef937d14a9abea32fa290a495e2b7e6ae5c972b5e0a5833787921b",
+    "sha": "3b4cebafd32056949ddc2050d5862493caf8e28cf28de32f62552a9f7c04f9db",
+    "browser": "159.0.8154.113"
+  },
+  "na1/end": {
+    "view": "end",
+    "eye": [
+      0,
+      0.59,
+      6
+    ],
+    "aim": [
+      0,
+      0.59,
+      0
+    ],
+    "ortho": 1.16,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2678,
+    "source": "af50baf8a0ef937d14a9abea32fa290a495e2b7e6ae5c972b5e0a5833787921b",
+    "sha": "59352db2e16c0e68cdd42b56a21ee3fcaf122615de32d30ee000e2e391536f1e",
+    "browser": "159.0.8154.113"
+  },
+  "na1/duct": {
+    "view": "duct",
+    "eye": [
+      -1.69,
+      0.882,
+      -0.592
+    ],
+    "aim": [
+      -0.789,
+      0.558,
+      0.514
+    ],
+    "fov": 26,
+    "only": [
+      "DoorHingeL",
+      "IntakeL",
+      "HaunchL",
+      "SillL"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 87,
+    "source": "af50baf8a0ef937d14a9abea32fa290a495e2b7e6ae5c972b5e0a5833787921b",
+    "sha": "6e669b6c29cb2f65c0caf9267b3cadf312a0ee0d2418430bdf59b33748352a18",
+    "browser": "159.0.8154.113"
+  },
+  "na1/wheel": {
+    "view": "wheel",
+    "eye": [
+      -1.939,
+      0.4,
+      -1.565
+    ],
+    "aim": [
+      -0.755,
+      0.293,
+      -1.265
+    ],
+    "fov": 34,
+    "only": [
+      "Steer_FL"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 364,
+    "source": "af50baf8a0ef937d14a9abea32fa290a495e2b7e6ae5c972b5e0a5833787921b",
+    "sha": "569bf120f080c9900f91be1d1acc6c6e50bb3926519116c362b0c98d0cdf6165",
+    "browser": "159.0.8154.113"
+  },
+  "na1/brake": {
+    "view": "brake",
+    "eye": [
+      1.55,
+      0.425,
+      -1.63
+    ],
+    "aim": [
+      0.785,
+      0.293,
+      -1.265
+    ],
+    "fov": 32,
+    "only": [
+      "CarrierFR",
+      "RotorFR"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 44,
+    "source": "af50baf8a0ef937d14a9abea32fa290a495e2b7e6ae5c972b5e0a5833787921b",
+    "sha": "9c697b79b20484ad50d5d981b1a6812b540cef62c0bfaf4814f81811f56ebb45",
+    "browser": "159.0.8154.113"
+  },
+  "na1/outlet": {
+    "view": "outlet",
+    "eye": [
+      -1.106,
+      0.214,
+      3.166
+    ],
+    "aim": [
+      -0.532,
+      0.259,
+      2.051
+    ],
+    "fov": 34,
+    "only": [
+      "Silencer",
+      "Valance",
+      "Slats",
+      "Underside"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 95,
+    "source": "af50baf8a0ef937d14a9abea32fa290a495e2b7e6ae5c972b5e0a5833787921b",
+    "sha": "9b7f5edfaa7994e22ecf3caff018cd70acaa9bdf4800bcf12bb3c48dffe2fb47",
+    "browser": "159.0.8154.113"
+  },
+  "na1/occupied": {
+    "view": "occupied",
+    "eye": [
+      1.648,
+      1.072,
+      0.122
+    ],
+    "aim": [
+      0.16,
+      0.598,
+      -0.039
+    ],
+    "fov": 44,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0.94,
+    "turn": 0,
+    "meshes": 2787,
+    "source": "af50baf8a0ef937d14a9abea32fa290a495e2b7e6ae5c972b5e0a5833787921b",
+    "sha": "3e9170ac9fc09170c1204f9af0d104015d63a92b9e006f1f8dbe022fe2b4da08",
+    "browser": "159.0.8154.113"
+  },
+  "na1/centre": {
+    "view": "centre",
+    "eye": [
+      0.326,
+      0.877,
+      -0.046
+    ],
+    "aim": [
+      0,
+      0.562,
+      -0.396
+    ],
+    "fov": 54,
+    "only": [
+      "Spine",
+      "ConsoleGate",
+      "Stack",
+      "SeatL",
+      "SeatR"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 200,
+    "source": "af50baf8a0ef937d14a9abea32fa290a495e2b7e6ae5c972b5e0a5833787921b",
+    "sha": "8d01cd15f8689d446dac8255474bd05b676b66b2a89771355c5509d19c8823bb",
+    "browser": "159.0.8154.113"
+  },
+  "na1/through": {
+    "view": "through",
+    "eye": [
+      0.344,
+      1.011,
+      0.025
+    ],
+    "aim": [
+      0.344,
+      0.676,
+      -0.638
+    ],
+    "fov": 29,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2678,
+    "source": "af50baf8a0ef937d14a9abea32fa290a495e2b7e6ae5c972b5e0a5833787921b",
+    "sha": "09add6fff4de4ca9a2a811810af9b8aa22dff1d0b187fc7c0dc49a8acb1cf483",
+    "browser": "159.0.8154.113"
+  },
+  "na1/hands": {
+    "view": "hands",
+    "eye": [
+      0.29,
+      0.914,
+      -0.072
+    ],
+    "aim": [
+      0.343,
+      0.693,
+      -0.429
+    ],
+    "fov": 51,
+    "only": [
+      "GripL",
+      "GripR",
+      "Column",
+      "LowerL",
+      "LowerR",
+      "Brow",
+      "DialMount"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 168,
+    "source": "af50baf8a0ef937d14a9abea32fa290a495e2b7e6ae5c972b5e0a5833787921b",
+    "sha": "44021152c1820f83e472c11fb703ea99fe4af27d07bc9ba3d44348367d19ddc5",
+    "browser": "159.0.8154.113"
+  },
+  "na1/spokes": {
+    "view": "spokes",
+    "eye": [
+      0.313,
+      0.846,
+      0.076
+    ],
+    "aim": [
+      0.344,
+      0.669,
+      -0.37
+    ],
+    "fov": 47,
+    "only": [
+      "Column"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 43,
+    "source": "af50baf8a0ef937d14a9abea32fa290a495e2b7e6ae5c972b5e0a5833787921b",
+    "sha": "be9edd9988aeab882ac8e743145907bbee575fd9cf3a9a1483db79395e12db18",
+    "browser": "159.0.8154.113"
+  },
+  "na1/eye": {
+    "view": "eye",
+    "eye": [
+      0.344000012,
+      1.0109999991797267,
+      0.0250000004
+    ],
+    "aim": [
+      0.344000012,
+      0.8873759333104523,
+      -0.9749999996000001
+    ],
+    "fov": 64,
+    "only": [],
+    "hide": [
+      "Hip"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2764,
+    "source": "af50baf8a0ef937d14a9abea32fa290a495e2b7e6ae5c972b5e0a5833787921b",
+    "sha": "3d2a9d886bd2fd199b7a546e63f0070f9442581264159e61bd77b82f2d92e11c",
+    "browser": "159.0.8154.113"
+  },
+  "na1/chase": {
+    "view": "chase",
+    "eye": [
+      0,
+      1.720281,
+      4.65672
+    ],
+    "aim": [
+      0,
+      0.532,
+      0.563
+    ],
+    "fov": 45,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2787,
+    "source": "af50baf8a0ef937d14a9abea32fa290a495e2b7e6ae5c972b5e0a5833787921b",
+    "sha": "8ae948dad432a53d48fe0fdc3bbb6f7bf567c8321e4b50bc9d6e95286ef7faa3",
+    "browser": "159.0.8154.113"
+  },
+  "na1/entry": {
+    "view": "entry",
+    "eye": [
+      1.587,
+      1.08,
+      -0.067
+    ],
+    "aim": [
+      0.05,
+      0.572,
+      -0.064
+    ],
+    "fov": 44,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 1.004,
+    "turn": 0,
+    "meshes": 2678,
+    "source": "af50baf8a0ef937d14a9abea32fa290a495e2b7e6ae5c972b5e0a5833787921b",
+    "sha": "cab03b54334000baa5b0ea3d4213578982b26116182bcdbada6d6a734b3ea2f9",
+    "browser": "159.0.8154.113"
+  },
+  "na1/mirror": {
+    "view": "mirror",
+    "eye": [
+      1.471,
+      1.013,
+      -1.338
+    ],
+    "aim": [
+      0.876,
+      0.834,
+      -0.511
+    ],
+    "fov": 29,
+    "only": [
+      "DoorHingeR",
+      "Sidelights",
+      "Screen"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 110,
+    "source": "af50baf8a0ef937d14a9abea32fa290a495e2b7e6ae5c972b5e0a5833787921b",
+    "sha": "e48d1820693d9a0d051b85c7cc4c9a8316320757e29c1e0323204564eb258d9a",
+    "browser": "159.0.8154.113"
+  }
+}
