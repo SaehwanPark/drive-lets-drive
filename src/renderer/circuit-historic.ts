@@ -18,7 +18,12 @@ type Box = (
 ) => void;
 
 // A low timber paddock, canvas awnings and a hand-painted lap board.
-export function historicPaddock(track: Track, box: Box, batch: MeshBatch) {
+export function historicPaddock(
+  track: Track,
+  box: Box,
+  batch: MeshBatch,
+  replaced?: (i: number) => boolean,
+) {
   const { points } = track;
   const seated = grandstand(batch, true);
   const cream = 0xf1e7c9,
@@ -127,14 +132,19 @@ export function historicPaddock(track: Track, box: Box, batch: MeshBatch) {
       const sign = p.bank < 0 ? -1 : 1;
       const x = edge(p, sign * 4) + sign * 0.83;
       const height = rng.range(1.47, 1.65);
-      box(p, 0x89643c, x, 0.52, 0, 1, 1.04, 3.16);
+      // Keep later bays on the same seeded sequence when the detailed
+      // fence replaces a whole corner, including the fibres on its bales.
+      const hidden = replaced?.(i + j);
+      if (!hidden) box(p, 0x89643c, x, 0.52, 0, 1, 1.04, 3.16);
       for (const mid of [-0.79, 0.79]) {
         const h = height + rng.range(-0.07, 0.07);
-        box(p, rng.next() > 0.49 ? 0xb98641 : 0xc79c51, x, h / 2 + 0.51, mid, 1.06, h - 1, 1.56);
-        for (const d of [-0.449, 0.449]) {
-          box(p, timber, x, h / 2 + 0.51, mid + d, 1.09, h - 0.95, 0.036);
-          box(p, 0xc9a775, x, h + 0.054, mid + d, 0.27, 0.042, 0.119);
-        }
+        const colour = rng.next() > 0.49 ? 0xb98641 : 0xc79c51;
+        if (!hidden) box(p, colour, x, h / 2 + 0.51, mid, 1.06, h - 1, 1.56);
+        if (!hidden)
+          for (const d of [-0.449, 0.449]) {
+            box(p, timber, x, h / 2 + 0.51, mid + d, 1.09, h - 0.95, 0.036);
+            box(p, 0xc9a775, x, h + 0.054, mid + d, 0.27, 0.042, 0.119);
+          }
         for (let k = 0; k < 30; k++) {
           const dz = rng.range(-0.75, 0.75);
           const y = h - rng.range(0.02, 0.46);
@@ -142,6 +152,7 @@ export function historicPaddock(track: Track, box: Box, batch: MeshBatch) {
           const right = mid + Math.min(0.779, dz + rng.range(0.07, 0.39));
           const front = x - 0.537 * sign;
           const rise = rng.range(-0.027, 0.023);
+          if (hidden) continue;
           batch.quad(
             k % 2 ? 0xd7b66b : 0x8c6432,
             offset(p, front, y, left),

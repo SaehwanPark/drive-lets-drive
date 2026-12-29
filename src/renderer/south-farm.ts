@@ -1,4 +1,5 @@
-import { smoothstep, lerp } from '../shared/math';
+import type { relief } from './circuit-relief';
+import { SeededRng, smoothstep, lerp } from '../shared/math';
 import { edge } from '../shared/circuit/ribbon';
 import type { Track } from '../shared/circuit/track';
 import { woodland, type grove } from './circuit-grove';
@@ -92,4 +93,35 @@ export function villageProfile({ points }: Track) {
       smoothstep(5.8, 9, d) * (1 - smoothstep(6.8, 14, Math.hypot(x - hx, z - hz))),
     );
   };
+}
+
+// Uneven rows behind the plaster houses and compact orchard crowns
+// between the two plots. Keep the wires, porch and roofs unobstructed.
+export function plantOrchards(field: ReturnType<typeof relief>, stands: ReturnType<typeof grove>) {
+  const rng = new SeededRng(514);
+  for (let j = 0; j < 5; j++)
+    for (let i = 0; i < 21; i++) {
+      if (rng.next() < 0.33) continue;
+      const x = -2252 + 9.18 * i + rng.range(-3.2, 2.5);
+      const z =
+        (j < 2 ? 1796 + j * 11.5 : 1694 + (j - 2) * 18.16) +
+        0.132 * (x + 2212) +
+        rng.range(-3.8, 3.8);
+      const y = field.ground(x, z);
+      if (!Number.isFinite(y) || field.closest(x, z).d < 22) continue;
+      if (
+        farmsteads.some(
+          ([name, b, , c, , k]) => Math.hypot(b - x, c - z) < (name === 'Farm' ? 11.8 : 14) * k,
+        )
+      )
+        continue;
+      const h = rng.range(4.61, 9.16);
+      const width = h * rng.range(0.67, 0.94);
+      stands.beech.push({
+        center: [x, y - 0.39, z],
+        size: [width, h, width],
+        color: rng.next() < 0.4 ? 0x91a657 : 0x778b53,
+        yaw: rng.next() * 6.28,
+      });
+    }
 }

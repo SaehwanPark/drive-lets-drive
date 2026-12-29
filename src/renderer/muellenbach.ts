@@ -7,11 +7,19 @@ import { RoadLayer } from './haruna-mesh';
 import { MeshBatch } from './mesh-batch';
 import { verge } from './eifel';
 import { boardPositions } from './circuit-boards';
-import { clearFields, historicVerge, villageProfile, vergeFrom, vergeTo } from './south-farm';
+import {
+  plantOrchards,
+  clearFields,
+  historicVerge,
+  villageProfile,
+  vergeFrom,
+  vergeTo,
+} from './south-farm';
 import { villageParts, hamlet, type Load } from './south-village';
 import type { relief } from './circuit-relief';
 
-function gates(track: Track, layer: Load) {
+function gates(track: Track, layer: Load, stands: Parameters<NonNullable<Venue['landscape']>>[2]) {
+  const shoots = new SeededRng(3133);
   const rng = new SeededRng(19680421);
   const { brakes } = boardPositions(track);
   const { points } = track;
@@ -35,7 +43,18 @@ function gates(track: Track, layer: Load) {
         layer.add('Paling', at, 0xffffff, rng.range(0.71, 1.1));
         continue;
       }
-      const h = rng.range(0.75, 0.87) + 0.15 * f;
+      const h = rng.range(0.61, 0.74) + 0.138 * f;
+      for (let j = 0; j < 3; j++) {
+        const height = h * shoots.range(1.56, 2.34);
+        const center = at(shoots.range(0.59, 1.08), -0.205, j + shoots.range(0.14, 0.93));
+        const w = shoots.range(1.06, 1.71);
+        stands.hazel.push({
+          center,
+          size: [w, height, w],
+          color: shoots.next() < 0.46 ? 0x97a05c : 0x6b8344,
+          yaw: shoots.next() * 6.28,
+        });
+      }
       layer.add(
         'Brush',
         (x, y, z) => at(x + 0.15, y < 0 ? y : y * h, z),
@@ -48,6 +67,7 @@ function gates(track: Track, layer: Load) {
 
 export async function muellenbach(track: Track): Promise<Venue> {
   const file = await modules(courseMedia, villageParts);
+  const posts: Load = new RoadLayer();
   let ground: ReturnType<typeof relief>['ground'] | undefined;
   const windows = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
   const day = new THREE.Color(0x4c7997),
@@ -64,14 +84,14 @@ export async function muellenbach(track: Track): Promise<Venue> {
     landscape: (_, field, stands) => {
       ground = field.ground;
       clearFields(stands);
+      plantOrchards(field, stands);
+      gates(track, posts, stands);
     },
     install(course, scene, owned, reflection) {
       if (!ground) throw Error('Missing village relief');
       const props: Load = new RoadLayer(),
-        glass: Load = new RoadLayer(),
-        posts: Load = new RoadLayer();
+        glass: Load = new RoadLayer();
       const yard = new MeshBatch();
-      gates(course, posts);
       hamlet(course, ground, props, glass, yard, reflection);
       const finish = { side: THREE.DoubleSide, vertexColors: true, roughness: 0.87 };
       for (const [part, geometry, mat] of [
