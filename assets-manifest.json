@@ -3703,9 +3703,36 @@
       "lazy": false
     },
     {
+      "path": "assets/source/cars/rr_targa/targa/contract.json",
+      "purpose": "Rittenhouse S axle centres, eye and near chase guide in metres",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/av/cars/guide.ts",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural data)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "assets/source/cars/rr_targa/targa/rr_targa.blend",
+      "purpose": "Original 2015 US Targa study with open hoop, wraparound glazing, four outlets, active rear foil, five instruments and a seven-slot manual gate",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/targa",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/cars/rr_targa.webp",
+      "purpose": "Rittenhouse S selection plate rendered from the assembled driving model",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/circuit/studio.ts",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "public/av/cars/rr_targa.glb",
       "purpose": "Rittenhouse S body, running gear, cockpit and lighting for the driving and selection views",
-      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/cars/rr_targa",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/cars/rr_targa/targa",
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": true,

@@ -59,13 +59,13 @@ const layouts = {
     chase: 4.724571428571428,
   },
   rr_targa: {
-    block: 1.52,
-    end: 2.154,
+    block: 1.463,
+    end: 2.0775,
     side: 0,
     eye: -0.343,
     cockpit: 0.04,
     hood: -0.82,
-    chase: 6.881667873589004,
+    chase: 4.632917625593378,
   },
   rr_classic: {
     block: 1.55,

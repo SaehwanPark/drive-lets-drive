@@ -62,6 +62,10 @@ export class Installation {
       // Measured VA block and offset pairs are now 6.270 and 2.590 m
       // ahead of the chase lens. Preserve their free-field balance.
       this.pan(5.285, 3.158, false, now, bend);
+    } else if (view === 'chase' && this.spec.id === 'rr_targa') {
+      // 3.170 m to the two head centres and 2.555 m to the mean lip.
+      // Keep the open cabin partition and match chase pressure at the new eye.
+      this.pan(4.316, 3.152, false, now, bend);
     } else if (view === 'chase' && this.spec.id === 'nsx') {
       // The rear camera moves 2.25 m closer. Match the original
       // pressure after distance loss for the block and both tips.

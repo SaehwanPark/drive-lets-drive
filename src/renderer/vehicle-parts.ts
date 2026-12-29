@@ -3,6 +3,7 @@ import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { nightOptics, type MountainLight } from './haruna-optics';
 import { passengerDoor, type PassengerDoor } from './passenger-door';
 import { rearViews } from './skycrest-mirrors';
+import { targaDriver, targaSpoiler } from './targa-driver';
 import { gunmaDriver } from './gunma-driver';
 import { wolfsburgDriver } from './wolfsburg-driver';
 import { motomachiDriver, motomachiSkirt } from './motomachi-driver';
@@ -43,6 +44,7 @@ const fitted: Partial<Record<CarId, Assembly>> = {
   fr_grand: ['motomachi-1993', motomachiDriver],
   awd_hatch: ['wolfsburg-2016', wolfsburgDriver],
   awd_rally: ['gunma-2019', gunmaDriver],
+  rr_targa: ['targa-2015', targaDriver],
 };
 
 // The legacy vehicle owns the contact solver, signal materials and view
@@ -66,6 +68,7 @@ export function parts(
   const entry = fitted[expected];
   const makeDriver = entry && entry[0] === coupe.userData.build ? entry[1] : undefined;
   const body = node('Body');
+  const spoiler = makeDriver === targaDriver ? targaSpoiler(node('Tailplane')) : undefined;
   const skirt = makeDriver === motomachiDriver ? motomachiSkirt(node('AirDam')) : undefined;
   const lift = lampLift(body, strict && (expected === 'nsx' || expected === 'ae86'));
   const flap = airBrake(body, strict && expected === 'gt3');
@@ -199,6 +202,7 @@ export function parts(
   function animate(inside?: Cockpit, lights?: boolean, dt = 0, state?: Readonly<VehicleSnapshot>) {
     if (state) flap?.(state, dt);
     skirt?.(state, dt);
+    spoiler?.(state, dt);
     // Indicate normalized engine load on the pillar. No pressure estimate
     // is written to suspension or powertrain state.
     if (loadPointer && state)
@@ -277,6 +281,7 @@ export function parts(
     },
     dispose() {
       skirt?.();
+      spoiler?.();
       door?.dispose();
       optics?.dispose();
       display();

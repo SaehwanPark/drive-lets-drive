@@ -7,7 +7,7 @@ import { HatchFour, AirSix } from './tailpipe';
 import { PressureRipples } from './pressure-ripples';
 import { Plenum } from './plenum';
 import { TwinScroll } from './twin-scroll';
-import { Opposing } from './opposing';
+import { MA103 } from './ma103';
 import { Boxer } from './boxer';
 import { RB26 } from './rb26';
 import { CrossChamber } from './cross-chamber';
@@ -56,7 +56,7 @@ class PulseProcessor extends AudioWorkletProcessor {
     else if (id === 'awd_hatch') this.pair = new EA888(sampleRate);
     else if (id === 'rr_classic') this.pair = new AirSix(sampleRate);
     else if (id === 'awd_rally') this.pair = new EJ257(sampleRate);
-    else if (id === 'rr_targa') this.pair = new Opposing(sampleRate, { cylinders: 6 });
+    else if (id === 'rr_targa') this.pair = new MA103(sampleRate);
     else if (engine === 'boxer6')
       this.pair = new PressureRipples(sampleRate, induction === 'twin-turbo');
     else if (engine === 'boxer4') this.pair = new Boxer(sampleRate);
