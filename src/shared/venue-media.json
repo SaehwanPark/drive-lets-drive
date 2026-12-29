@@ -49,6 +49,11 @@
     "bytes": 570332,
     "sha256": "a64341dd84e5e9576ef34f7089df46cbe7c04717a34d352a5050275d98d8e875"
   },
+  "skills": {
+    "path": "av/venues/skills.glb",
+    "bytes": 172332,
+    "sha256": "1fa9f748171640975f274dcffe4f0443647c33b9933c9734c1cd28f353f8035f"
+  },
   "old": {
     "path": "av/venues/old.glb",
     "bytes": 125396,
