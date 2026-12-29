@@ -50,13 +50,13 @@ const layouts = {
     chase: 4.655229792986932,
   },
   awd_rally: {
-    block: -1.29,
-    end: 2.19,
+    block: -1.545,
+    end: 2.135,
     side: 0,
     eye: -0.357,
     cockpit: 0.138,
     hood: -0.84,
-    chase: 6.963170885834301,
+    chase: 4.724571428571428,
   },
   rr_targa: {
     block: 1.52,

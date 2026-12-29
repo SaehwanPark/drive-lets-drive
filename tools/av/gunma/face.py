@@ -90,12 +90,43 @@ def paint(p, m):
     sheet('Nose' + key, lip, m['coat'], p, flip=s > 0)
   foot = []
   for h, d in ((0.186, 0), (0.164, 0.001), (0.148, -0.008), (0.146, -0.021), (0.153, -0.114)):
-    foot.append([face(u * half(0.186, START), h, d) for u in samples(-1, 1, 88)])
+    foot.append(
+      [face(u * half(0.186, START), h, d * (1 - abs(u) ** 17)) for u in samples(-1, 1, 88)]
+    )
   sheet('Chin', foot, m['coat'], p)
   sheet(
     'TurnUnder', [foot[-1], [(0.769 * t, 0.17, -1.785) for t in samples(-1, 1, 88)]], m['seal'], p
   )
-  rail('Stub', [face(0.83 * u, 0.159, -0.026) for u in samples(-1, 1, 39)], 0.009, m['trim'], p)
+  # The front apron rolls round each corner, below the tall cutout.
+  for s, tag in ((-1, 'L'), (1, 'R')):
+    chain = []
+    for z in samples(START, -1.736, 22):
+      w = half(0.186, z)
+      chain.append(
+        [
+          (s * (w + d - 0.0022 * min(1, max(0, (w - 0.924) / 0.016))), y, z)
+          for d, y in [
+            (-0.115, 0.156),
+            (-0.036, 0.149),
+            (-0.009, 0.147),
+            (-0.002, 0.149),
+            (0.001, 0.156),
+            (0.002, 0.166),
+            (0, 0.186),
+            (-0.004, 0.191),
+          ]
+        ]
+      )
+    sheet('ChinCorner' + tag, chain, m['coat'], p, flip=s < 0)
+    # Turn the lower corner into the wheel-house liner.
+    sheet(
+      'ChinStop' + tag,
+      [chain[-1], [(x, y + 0.036, z - 0.002) for x, y, z in chain[-1]]],
+      m['seal'],
+      p,
+      flip=s > 0,
+    )
+  rail('Stub', [face(0.793 * u, 0.159, -0.026) for u in samples(-1, 1, 39)], 0.009, m['trim'], p)
 
 
 def screen(name, p, m, sx, sy, depth, spacing, width, height, allows, step=0):
@@ -246,7 +277,7 @@ def lower(p, m):
           (0.816, 0.545, -0.126),
         ]
       ],
-      m['trim'],
+      m['seal'],
       p,
       flip=s > 0,
     )
@@ -256,29 +287,48 @@ def lower(p, m):
         'Fin' + key + str(i),
         (0.26 * s, 0.246 + 0.01 * i, -1.98),
         (0.52, 0.003, 0.016),
-        m['iron'],
+        m['liner'],
         p,
         0.001,
       )
-    for j in range(3):
-      x = s * (0.092 + 0.163 * j)
+    # Recessed number-plate land and two short embossed ribs on the US trim.
+    shelf = []
+    for y in samples(0.367, 0.448, 12):
+      shelf.append(
+        [
+          face(s * x, y, 0.023 + 0.003 * (1 - abs(y - 0.404) / 0.044))
+          for x in samples(0, 0.505, 22)
+        ]
+      )
+    sheet('BridgeTrim' + key, shelf, m['seal'], p, flip=s > 0)
+    for i, y in enumerate((0.389, 0.399)):
+      rail(
+        'CheekLand' + key + str(i),
+        [face(s * x, y, 0.03) for x in samples(0.196, 0.482, 16)],
+        0.0023,
+        m['rubber'],
+        p,
+        steps=6,
+      )
+    for j in range(2):
+      x = s * (0.231 + 0.203 * j)
       block(
         'Web' + key + str(j),
         (x, 0.312, base(x, 0.31) + 0.062),
-        (0.013, 0.202, 0.079),
+        (0.011, 0.129, 0.079),
         m['black'],
         p,
-        0.006,
+        0.005,
       )
-  for j, h in enumerate([0.28, 0.346]):
-    rail(
-      'Grate' + str(j),
-      [face(x, h, -0.018) for x in samples(-0.526, 0.526, 44)],
-      0.0092,
-      m['seal'],
-      p,
-      steps=7,
-    )
+  block('Spar', (0, 0.309, -2.102), (0.031, 0.151, 0.074), m['seal'], p, 0.007)
+  rail(
+    'Grate',
+    [face(x, 0.306, -0.018) for x in samples(-0.526, 0.526, 44)],
+    0.0074,
+    m['seal'],
+    p,
+    steps=7,
+  )
   for s, key in ((-1, 'L'), (1, 'R')):
     corners = [
       (0.586, 0.489),

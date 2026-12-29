@@ -15,8 +15,10 @@ from .face import nose
 from .glass import panes, pillars, sideglass
 from .grip import steering
 from .notch import lid
+from .occupant import occupant
 from .pair import cluster
 from .pedals import set_pedals
+from .reach import grasp
 from .reflect import centre, door_mirror
 from .shifter import manual
 from .side import doors
@@ -98,7 +100,9 @@ def assemble(spec, root, body, coach, m, variant):
   stack(trim, m)
   manual(trim, m)
   set_pedals(trim, m)
+  pilot = occupant(cabin, origin, m)
   for s, key in ((-1, 'L'), (1, 'R')):
+    grasp(pilot, m, s, key)
     lamp(coach, m, s, key)
     frame = doors(coach, cabin, origin, m, s, key)
     door_mirror(frame, m, s, key)

@@ -3,6 +3,7 @@ import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { nightOptics, type MountainLight } from './haruna-optics';
 import { passengerDoor, type PassengerDoor } from './passenger-door';
 import { rearViews } from './skycrest-mirrors';
+import { gunmaDriver } from './gunma-driver';
 import { wolfsburgDriver } from './wolfsburg-driver';
 import { motomachiDriver, motomachiSkirt } from './motomachi-driver';
 import { silviaDriver } from './silvia-driver';
@@ -41,6 +42,7 @@ const fitted: Partial<Record<CarId, Assembly>> = {
   fr_coupe: ['silvia-1999', silviaDriver],
   fr_grand: ['motomachi-1993', motomachiDriver],
   awd_hatch: ['wolfsburg-2016', wolfsburgDriver],
+  awd_rally: ['gunma-2019', gunmaDriver],
 };
 
 // The legacy vehicle owns the contact solver, signal materials and view

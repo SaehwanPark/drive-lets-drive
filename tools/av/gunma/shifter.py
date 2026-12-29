@@ -146,7 +146,7 @@ def manual(trim, m):
 
 
 def selector(p, m):
-  lever = mount('Lever', (0, 0.498, -0.135), p)
+  lever = mount('Selector', (0, 0.498, -0.135), p)
   lathe(
     'ShortShaft',
     [(0, 0.002), (0.001, 0.012), (0.153, 0.012), (0.153, 0.001)],

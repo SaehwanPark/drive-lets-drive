@@ -190,7 +190,10 @@ def cluster(cabin, m):
     m['card'],
     p,
   )
-  readout(p, m)
+  # Matching the live overlay also in depth keeps its upper digits in front.
+  windows = mount('ReadoutPlane', parent=p)
+  windows.rotation_euler.x = -0.19
+  readout(windows, m)
   for kind in ['EngineSpeed', 'RoadSpeed']:
     disc(p, m, kind)
   block('ShiftBar', (0, 0.065, -0.006), (0.041, 0.007, 0.006), m['pointer'], p, 0.002)

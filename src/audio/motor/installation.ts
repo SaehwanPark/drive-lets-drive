@@ -58,6 +58,10 @@ export class Installation {
       // Near hatch lens, 5.991 m to the head and 2.522 m to the
       // four outlets' mean lip. Match the previous distance loss.
       this.pan(5.146, 3.099, false, now, bend);
+    } else if (view === 'chase' && this.spec.id === 'awd_rally') {
+      // Measured VA block and offset pairs are now 6.270 and 2.590 m
+      // ahead of the chase lens. Preserve their free-field balance.
+      this.pan(5.285, 3.158, false, now, bend);
     } else if (view === 'chase' && this.spec.id === 'nsx') {
       // The rear camera moves 2.25 m closer. Match the original
       // pressure after distance loss for the block and both tips.

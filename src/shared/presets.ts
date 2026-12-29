@@ -559,7 +559,7 @@ export const VEHICLE_PRESETS: Readonly<Record<VehicleId, VehiclePreset>> = {
   awd_rally: {
     id: 'awd_rally',
     name: 'Fairmount Turbo (AWD)',
-    description: 'Turbocharged AWD rally hatchback with strong traction out of hairpins.',
+    description: 'Turbocharged AWD rally sedan with strong traction out of hairpins.',
     massKg: 1380,
     halfWidthM: 0.94,
     halfHeightM: 0.41,

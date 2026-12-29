@@ -11,8 +11,8 @@
   },
   "awd_rally": {
     "path": "av/cars/awd_rally.glb",
-    "bytes": 3655092,
-    "sha256": "f2995c8b92bef670af4c8a9dc25df69cca77b5b06ac1a54338e262cc35d74ea0"
+    "bytes": 11486020,
+    "sha256": "f51b9eeec09d85c3daa08a13a4bb724e2d9b2dd44d3ad6b0e999dbf729ee8f06"
   },
   "evo": {
     "path": "av/cars/evo.glb",

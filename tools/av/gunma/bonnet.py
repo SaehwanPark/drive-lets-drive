@@ -177,10 +177,52 @@ def skin(sight, m):
       )
     sheet('Passage' + key, rows, m['liner'], sight, flip=s > 0)
   ramp = [
-    [stamped(x, THROAT + 0.404 * v, -0.117 * v**1.5) for x in samples(-0.362, 0.362, 56)]
+    [stamped(x, THROAT + 0.404 * v, -0.084 * v**1.5) for x in samples(-0.362, 0.362, 56)]
     for v in samples(0, 1, 19)
   ]
   sheet('Ramp', ramp, m['pearl'], sight, flip=True)
+  for i, x in enumerate(samples(-0.286, 0.286, 28)):
+    rail(
+      'IntercoolerGuard' + str(i),
+      [stamped(x, z, y) for z, y in [(-1.154, -0.061), (-1.119, 0.011)]],
+      0.0036,
+      m['liner'],
+      sight,
+      steps=6,
+    )
+  rail(
+    'ScoopBreak',
+    [
+      stamped(x, THROAT - 0.066 + 0.012 * abs(x / 0.365) ** 12, 0.002)
+      for x in samples(-0.365, 0.365, 60)
+    ],
+    0.0016,
+    m['seal'],
+    sight,
+    steps=7,
+  )
+
+  for s, k in [(-1, 'L'), (1, 'R')]:
+    rail(
+      'ReturnBreak' + k,
+      [
+        stamped(s * x, THROAT + d, 0.0016)
+        for x, d in [
+          (0.365, -0.054),
+          (0.378, -0.049),
+          (0.388, -0.037),
+          (0.392, -0.022),
+          (0.389, 0),
+          (0.382, 0.043),
+          (0.365, 0.137),
+          (0.343, 0.286),
+        ]
+      ],
+      0.0016,
+      m['seal'],
+      sight,
+      steps=7,
+    )
   sheet('ToCore', [ramp[-1], under[23]], m['liner'], sight, flip=True)
   rail(
     'LipLine',
