@@ -1,0 +1,398 @@
+{
+  "day": {
+    "rev": "8fe2ef5c0c048ea36364a88ff89bdb1a64a11ff0",
+    "helper": "da6cd206d5d2f4fc02d72dfa21777a2e55233898bd7b450db8d8cb010086333a",
+    "sink": [
+      "Test output muted none 48000"
+    ],
+    "samples": {
+      "rendered": 223,
+      "loaded": 223,
+      "cockpit": 50,
+      "gears": [
+        1
+      ],
+      "rpm": [
+        11.4898696127334,
+        13428.244528633602
+      ],
+      "rearRadians": [
+        -0.37,
+        -0.034999999999999976
+      ],
+      "energyKWh": [
+        164.13667831287842,
+        164.99999931397087
+      ],
+      "fullDRS": 64,
+      "recoveredKWh": 0.07555555555555557,
+      "peakPowerKW": 480.00000000000006,
+      "peakRegenKW": 320,
+      "serviceBrake": 18,
+      "recoveryFrames": 18,
+      "coasting": 24
+    },
+    "fit": {
+      "maxSteerError": 0,
+      "worstNearestGripM": 4.541911697251945e-10,
+      "lcdVisible": 50,
+      "screenMountErrorM": 4.98701798063163e-12,
+      "missingPilot": 0,
+      "readingErrors": 0,
+      "rowErrors": 0,
+      "wingErrors": 0,
+      "chargeErrors": 0
+    },
+    "events": [
+      {
+        "at": 1.421,
+        "state": "chase-drive-closed",
+        "tick": 88,
+        "index": 11,
+        "kmh": 32.2,
+        "rpm": 1971,
+        "kW": 128.8,
+        "regenKW": 0
+      },
+      {
+        "at": 4.091,
+        "state": "chase-drive-moving",
+        "tick": 410,
+        "index": 33,
+        "kmh": 147.8,
+        "rpm": 9128,
+        "kW": 480,
+        "regenKW": 0
+      },
+      {
+        "at": 4.32,
+        "state": "chase-drive-open",
+        "tick": 436,
+        "index": 37,
+        "kmh": 154.9,
+        "rpm": 9573,
+        "kW": 480,
+        "regenKW": 0
+      },
+      {
+        "at": 5.64,
+        "state": "hood-drive-open",
+        "tick": 596,
+        "index": 58,
+        "kmh": 192.2,
+        "rpm": 11881,
+        "kW": 480,
+        "regenKW": 0
+      },
+      {
+        "at": 5.84,
+        "state": "cockpit-drive-open",
+        "tick": 618,
+        "index": 61,
+        "kmh": 196.5,
+        "rpm": 12151,
+        "kW": 480,
+        "regenKW": 0
+      },
+      {
+        "at": 6.283,
+        "state": "cockpit-free-moving",
+        "tick": 672,
+        "index": 70,
+        "kmh": 205.2,
+        "rpm": 12702,
+        "kW": 0,
+        "regenKW": 0
+      },
+      {
+        "at": 6.36,
+        "state": "cockpit-free-closed",
+        "tick": 680,
+        "index": 71,
+        "kmh": 204.8,
+        "rpm": 12678,
+        "kW": 0,
+        "regenKW": 0
+      },
+      {
+        "at": 7.011,
+        "state": "cockpit-drive-closed",
+        "tick": 760,
+        "index": 84,
+        "kmh": 201.5,
+        "rpm": 12463,
+        "kW": 455,
+        "regenKW": 0
+      },
+      {
+        "at": 7.541,
+        "state": "cockpit-drive-moving",
+        "tick": 824,
+        "index": 94,
+        "kmh": 211.6,
+        "rpm": 13090,
+        "kW": 455,
+        "regenKW": 0
+      },
+      {
+        "at": 7.781,
+        "state": "cockpit-drive-open",
+        "tick": 852,
+        "index": 98,
+        "kmh": 215.9,
+        "rpm": 13353,
+        "kW": 455,
+        "regenKW": 0
+      },
+      {
+        "at": 7.891,
+        "state": "cockpit-regen-closed",
+        "tick": 864,
+        "index": 100,
+        "kmh": 215.1,
+        "rpm": 13346,
+        "kW": 0,
+        "regenKW": 320
+      },
+      {
+        "at": 7.971,
+        "state": "chase-regen-closed",
+        "tick": 872,
+        "index": 102,
+        "kmh": 211.2,
+        "rpm": 13104,
+        "kW": 0,
+        "regenKW": 320
+      },
+      {
+        "at": 8.781,
+        "state": "chase-drive-closed",
+        "tick": 968,
+        "index": 116,
+        "kmh": 169.3,
+        "rpm": 10467,
+        "kW": 455,
+        "regenKW": 0
+      },
+      {
+        "at": 9.36,
+        "state": "chase-drive-moving",
+        "tick": 1032,
+        "index": 124,
+        "kmh": 182.4,
+        "rpm": 11277,
+        "kW": 455,
+        "regenKW": 0
+      },
+      {
+        "at": 9.6,
+        "state": "chase-drive-open",
+        "tick": 1062,
+        "index": 129,
+        "kmh": 188.2,
+        "rpm": 11634,
+        "kW": 455,
+        "regenKW": 0
+      }
+    ]
+  },
+  "night": {
+    "rev": "f7e2fc0719fcadae804d49a01742c490cc38db30",
+    "helper": "f25484d64fa12cb2a934c5891581d284856a952511da1f693d8fbacaee8f4da6",
+    "sink": [
+      "Test output muted none 48000"
+    ],
+    "samples": {
+      "rendered": 260,
+      "loaded": 260,
+      "cockpit": 183,
+      "gears": [
+        1
+      ],
+      "rpm": [
+        11.4898696127334,
+        13467.847748392027
+      ],
+      "rearRadians": [
+        -0.37,
+        -0.034999999999999976
+      ],
+      "energyKWh": [
+        164.13239027581088,
+        164.99999931397087
+      ],
+      "fullDRS": 78,
+      "recoveredKWh": 0.0725925925925926,
+      "peakPowerKW": 480.00000000000006,
+      "peakRegenKW": 320,
+      "serviceBrake": 20,
+      "recoveryFrames": 20,
+      "coasting": 20,
+      "straightRecovery": 20,
+      "maxSlip": 0.0013853255239938522
+    },
+    "fit": {
+      "maxSteerError": 0,
+      "worstNearestGripM": 4.5840326087528456e-10,
+      "lcdVisible": 183,
+      "screenMountErrorM": 3.5375610156055724e-12,
+      "missingPilot": 0,
+      "readingErrors": 0,
+      "rowErrors": 0,
+      "wingErrors": 0,
+      "chargeErrors": 0
+    },
+    "events": [
+      {
+        "at": 1.928,
+        "state": "cockpit-drive-closed",
+        "tick": 88,
+        "index": 11,
+        "kmh": 32.2,
+        "rpm": 1971,
+        "kW": 128.8,
+        "regenKW": 0
+      },
+      {
+        "at": 4.549,
+        "state": "cockpit-drive-moving",
+        "tick": 406,
+        "index": 33,
+        "kmh": 146.6,
+        "rpm": 9057,
+        "kW": 480,
+        "regenKW": 0
+      },
+      {
+        "at": 4.808,
+        "state": "cockpit-drive-open",
+        "tick": 436,
+        "index": 36,
+        "kmh": 154.9,
+        "rpm": 9573,
+        "kW": 480,
+        "regenKW": 0
+      },
+      {
+        "at": 5.928,
+        "state": "chase-drive-open",
+        "tick": 570,
+        "index": 54,
+        "kmh": 186.8,
+        "rpm": 11549,
+        "kW": 480,
+        "regenKW": 0
+      },
+      {
+        "at": 6.829,
+        "state": "chase-free-moving",
+        "tick": 672,
+        "index": 70,
+        "kmh": 205.2,
+        "rpm": 12702,
+        "kW": 0,
+        "regenKW": 0
+      },
+      {
+        "at": 6.88,
+        "state": "chase-free-closed",
+        "tick": 678,
+        "index": 71,
+        "kmh": 204.9,
+        "rpm": 12684,
+        "kW": 0,
+        "regenKW": 0
+      },
+      {
+        "at": 7.589,
+        "state": "chase-drive-closed",
+        "tick": 760,
+        "index": 84,
+        "kmh": 202,
+        "rpm": 12490,
+        "kW": 455,
+        "regenKW": 0
+      },
+      {
+        "at": 8.109,
+        "state": "chase-drive-moving",
+        "tick": 824,
+        "index": 94,
+        "kmh": 212,
+        "rpm": 13115,
+        "kW": 455,
+        "regenKW": 0
+      },
+      {
+        "at": 8.339,
+        "state": "chase-drive-open",
+        "tick": 852,
+        "index": 98,
+        "kmh": 216.3,
+        "rpm": 13378,
+        "kW": 455,
+        "regenKW": 0
+      },
+      {
+        "at": 8.488,
+        "state": "chase-regen-closed",
+        "tick": 868,
+        "index": 101,
+        "kmh": 214.8,
+        "rpm": 13324,
+        "kW": 0,
+        "regenKW": 320
+      },
+      {
+        "at": 8.619,
+        "state": "hood-regen-closed",
+        "tick": 886,
+        "index": 104,
+        "kmh": 206,
+        "rpm": 12780,
+        "kW": 0,
+        "regenKW": 320
+      },
+      {
+        "at": 8.819,
+        "state": "cockpit-regen-closed",
+        "tick": 908,
+        "index": 107,
+        "kmh": 195.3,
+        "rpm": 12120,
+        "kW": 0,
+        "regenKW": 320
+      },
+      {
+        "at": 9.269,
+        "state": "cockpit-drive-closed",
+        "tick": 964,
+        "index": 115,
+        "kmh": 171.4,
+        "rpm": 10593,
+        "kW": 455,
+        "regenKW": 0
+      },
+      {
+        "at": 9.789,
+        "state": "cockpit-drive-moving",
+        "tick": 1026,
+        "index": 124,
+        "kmh": 183.8,
+        "rpm": 11366,
+        "kW": 455,
+        "regenKW": 0
+      },
+      {
+        "at": 10.051,
+        "state": "cockpit-drive-open",
+        "tick": 1058,
+        "index": 128,
+        "kmh": 189.9,
+        "rpm": 11741,
+        "kW": 455,
+        "regenKW": 0
+      }
+    ]
+  }
+}
