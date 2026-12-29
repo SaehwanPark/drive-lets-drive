@@ -13,5 +13,6 @@
 | --- | --- |
 | 연습장 | [실물과 판정 좌표](skills/reference.md) · [1.146.0 전 과목](skills/README.md) |
 | GP | [실경과 고도](grandprix/reference.md) · [1.147.0 전체 랩](grandprix/README.md) |
+| 북쪽 | [실경과 고도](nordschleife/reference.md) · [1.148.0 전체 랩](nordschleife/README.md) |
 
 네 대표 주행 뒤 코스별 나머지 구간을 분리한다. 같은 노면에서 앞선 차량·조작 검증은 다시 돌리지 않는다. 코스별 변경 화면, 청취 구간, 남은 차이와 기록 동작을 각 결과에 붙인다.
