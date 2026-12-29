@@ -81,6 +81,26 @@ def wheelhouses(s, k, zs, front, rear, m):
       par,
       both=True,
     )
+    # Join the inboard liner to the recessed vent bed. The shallow view
+    # over the tyre otherwise reaches the wipers through the louvre cut.
+    if not i:
+      for side, (lo, hi) in enumerate(((0, 4), (9, 16))):
+        rows = []
+        for row in section:
+          if not CUT[0] <= row[0][2] <= CUT[1]:
+            continue
+          strip = [(x, y - 7, v) for x, y, v in row[lo:hi]]
+          if side:
+            x, y, v = row[9]
+            strip[0] = (s * 909, y - 27, v)
+            x, y, v = row[-1]
+            strip[-1] = (x - s * 16, y - 6, v)
+          else:
+            x, y, v = row[0]
+            strip[0] = (x, y - 12, v)
+            strip[-1] = (s * 628, row[3][1] - 21, v)
+          rows.append(strip)
+        skin('LouvreReturn' + tag + str(side), rows, m['under'], par, both=True)
     for j, (lo, hi) in enumerate([(a, b)] if i else [(a, CUT[0]), (CUT[1], b)]):
       skin(
         'Return' + tag + str(j),
