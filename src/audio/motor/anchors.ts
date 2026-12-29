@@ -78,12 +78,12 @@ const layouts = {
   },
   gt2: {
     block: 1.57,
-    end: 2.26,
+    end: 2.176,
     side: 0,
     eye: -0.342,
     cockpit: 0.19,
     hood: -0.9145,
-    chase: 7.0376708858343004,
+    chase: 4.799071428571429,
   },
   gt3: {
     block: 1.55,

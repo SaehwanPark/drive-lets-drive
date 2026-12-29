@@ -56,6 +56,9 @@
 .ct-showroom[data-car='rr_classic'] {
   background-image: url('/av/cars/rr_classic.webp');
 }
+.ct-showroom.ct-legend-car[data-car='gt2'] {
+  background-image: url('/av/cars/gt2.webp');
+}
 
 .car-browse,
 .car-step,
