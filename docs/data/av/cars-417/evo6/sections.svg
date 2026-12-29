@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 880" role="img" aria-labelledby="title desc">
+<title id="title">CP9A · 052 · Japanese GSR, I 1999</title>
+<desc id="desc">Estimated contours in side, front and rear elevation. Wheelbase and lens heights in millimetres from the owner's technical data. The symmetric ends and right eye are the game's.</desc>
+<defs>
+ <linearGradient id="enamel" x2="0" y2="1"><stop stop-color="#faf9ee"/><stop offset=".51" stop-color="#cad6e1"/><stop offset=".55" stop-color="#f8faff"/><stop offset=".6" stop-color="#b3c2ce"/><stop offset=".9" stop-color="#718699"/><stop offset="1" stop-color="#d6e2ee"/></linearGradient>
+ <linearGradient id="blue" x2=".2" y2="1"><stop stop-color="#547694"/><stop offset="1" stop-color="#23334d"/></linearGradient>
+ <g id="wheel" stroke="#222e3c">
+  <circle r="63.43" fill="#162235"/><circle r="45" stroke="#a5b8c7" stroke-width="2" fill="#263341"/><circle r="31" fill="#859aab"/>
+  <path d="M-24 -23 Q-40 -13 -35 12 L-25 20 Q-20 2 -17 -13Z" fill="#c44132"/>
+  <path d="M-2 -17 Q-1 -25 -2 -43 H2 L2 -17Z" id="spoke" fill="#eaf2ff" stroke="#aeb9c6" stroke-width=".7"/>
+  <use href="#spoke" transform="rotate(24)"/>
+  <use href="#spoke" transform="rotate(48)"/>
+  <use href="#spoke" transform="rotate(72)"/>
+  <use href="#spoke" transform="rotate(96)"/>
+  <use href="#spoke" transform="rotate(120)"/>
+  <use href="#spoke" transform="rotate(144)"/>
+  <use href="#spoke" transform="rotate(168)"/>
+  <use href="#spoke" transform="rotate(192)"/>
+  <use href="#spoke" transform="rotate(216)"/>
+  <use href="#spoke" transform="rotate(240)"/>
+  <use href="#spoke" transform="rotate(264)"/>
+  <use href="#spoke" transform="rotate(288)"/>
+  <use href="#spoke" transform="rotate(312)"/>
+  <use href="#spoke" transform="rotate(336)"/>
+  <circle r="19" stroke="#c7d3df" stroke-width="3" fill="#96a7bd"/><circle r="5" fill="#e3edf5"/>
+  <circle cy="-11.43" r="2.4" fill="#253344" transform="rotate(0)"/><circle cy="-11.43" r="2.4" fill="#253344" transform="rotate(72)"/><circle cy="-11.43" r="2.4" fill="#253344" transform="rotate(144)"/><circle cy="-11.43" r="2.4" fill="#253344" transform="rotate(216)"/><circle cy="-11.43" r="2.4" fill="#253344" transform="rotate(288)"/>
+ </g>
+ <g id="end">
+  <path fill="url(#enamel)" d="M-174 -56 L-173 -134 L-153 -158 L-117 -258 Q-110 -285 0 -283 Q110 -285 117 -258 L153 -158 L173 -134 L174 -56 L168 -37 H-168Z"/>
+  <path fill="#152c48" d="M-170 -56 L-170 0H-128 L-122 -56 M170 -56V0H128L122 -56"/>
+  <path fill="url(#blue)" d="M-107 -253 Q0 -271 107 -253 L138 -166 Q0 -181 -138 -166Z"/>
+  <path fill="url(#enamel)" d="M-145 -174L-185 -180Q-191 -213 -161 -202L-145 -180M145 -174L185 -180Q191 -213 161 -202L145 -180"/>
+ </g>
+ <g id="front" stroke="#395470">
+  <path fill="#c6daea" d="M57 -112 L65 -139 L145 -136 L160 -113Z"/>
+  <path fill="#f1e1ca" d="M131 -135H150L158 -116H131Z"/>
+  <path fill="#142b46" d="M110 -97H146V-55H110Z"/>
+  <circle cy="-79" cx="134" r="17" fill="#98acbe"/><circle cy="-79" cx="134" r="11" fill="#ecf6fa"/>
+  <path fill="#13243a" d="M75 -49H136V-38H78Z"/>
+ </g>
+ <g id="lamp">
+  <path fill="#a9242d" d="M96 -138 L134 -208 Q161 -201 163 -141Z"/>
+  <path fill="#da7222" d="M115 -170L134 -205L159 -171Z"/>
+  <path fill="#e5ecf4" d="M115 -170L123 -182H154L157 -170Z"/>
+ </g>
+</defs>
+<rect width="1000" height="880" fill="#edf3f5"/>
+<g font-family="Helvetica Neue,Arial,sans-serif" fill="#1d3553">
+ <text x="54" y="42" font-size="26" font-weight="700">CP9A   /   VI</text>
+ <text x="945" y="41" font-size="16" text-anchor="end">GSR   ·   5MT   /   01 1999   /   1 unit = 5 mm</text>
+ <g stroke="#8da4b6" stroke-width="1" fill="none">
+  <path d="M38 376H962M65 220V460M935 184V460M249 312V428M751 312V428M65 414H935M65 450H935M249 409V419M751 409V419M948 93V376M589 93H955"/>
+  <path d="M180 312H820M65 193H935M65 261H935M38 773H962M53 490H938" stroke-dasharray="4 7"/>
+ </g>
+ <g stroke-width="1.6" stroke="#2c435a">
+  <path d="M65 346 V276 L80 267 L91 235 Q137 210 300 195 L442 107 Q464 91 542 93 L650 96 Q698 96 728 123 L831 174 L913 175 Q930 178 926 245 L935 248 L933 329 L918 338 L826 344 Q820 232 751 239 Q682 242 677 345 H326 Q321 237 249 239 Q177 240 174 345Z" fill="url(#enamel)"/>
+  <path fill="url(#blue)" d="M318 191 L459 110 Q516 96 647 104 Q695 108 710 178 L516 187Z M682 105L813 175L723 176Z"/>
+  <path fill="#19324a" d="M502 102H525L519 187L494 188Z M655 104L678 180 L684 180L662 106Z"/>
+  <path fill="none" d="M331 333L352 333Q322 285 334 194L457 108M511 100L505 188L509 331M684 105L711 178V214L674 296L670 330H351M75 264L171 264 Q240 183 316 256 M674 257Q760 195 844 251L926 245M331 255L690 249M326 316L668 314"/>
+  <path fill="#e9f2f7" d="M93 238L163 231L166 257L82 262Z M330 197Q324 160 356 168L368 192Z"/>
+  <path fill="#971925" d="M898 177Q864 192 866 235L926 234L921 181Z"/>
+  <path fill="#dbe8ef" d="M824 168L919 163L927 126Q889 117 840 157L817 166Z"/>
+  <path d="M856 168L844 177H883L895 167M87 285L146 283L141 303H91" fill="#263d57"/>
+  <rect x="453" y="210" width="34" height="9" rx="4" fill="#becbd4"/><rect x="644" y="205" width="34" height="9" rx="4" fill="#becbd4"/>
+  <ellipse cx="308" cy="238" rx="7" ry="3" fill="#ffa737"/>
+  <use href="#wheel" x="249" y="312.57"/><use href="#wheel" transform="translate(751 312.57) scale(-1 1)"/>
+  <path d="M535.6 93V156 M511 127.6H562" fill="none" stroke="#e0a33d"/>
+  <circle cx="535.6" cy="127.6" r="5" fill="#ffbc4f"/>
+ </g>
+ <g font-size="15" text-anchor="middle"><text x="157" y="408">920</text><text x="500" y="408">2510</text><text x="843" y="408">920</text><text x="500" y="444">4350</text><text x="967" y="227" transform="rotate(90 967 227)">1415</text></g>
+ <g stroke-width="1.5" stroke="#39526a">
+  <g transform="translate(232 773)">
+   <use href="#end"/><path d="M-148 -160 L-72 -144L67 -144L148 -160M-177 -110H177M-177 -60H177" fill="none"/>
+   <path d="M-65 -138H65L50 -109H-50Z M-83 -97H83V-54H-83Z" fill="#1b2e42"/>
+   <path d="M-77 -92h154" stroke="#8298ac" stroke-width="3"/><path d="M-77 -86h154" stroke="#8298ac" stroke-width="3"/><path d="M-77 -80h154" stroke="#8298ac" stroke-width="3"/><path d="M-77 -74h154" stroke="#8298ac" stroke-width="3"/><path d="M-77 -68h154" stroke="#8298ac" stroke-width="3"/><path d="M-77 -62h154" stroke="#8298ac" stroke-width="3"/>
+   <use href="#front"/><use href="#front" transform="scale(-1 1)"/>
+   <rect x="40" y="-95" width="66" height="33" fill="#e0e7ed"/>
+  </g>
+  <g transform="translate(768 773)">
+   <use href="#end"/>
+   <path fill="#7b94ad" d="M-108 -180H108L91 -139H-91Z M-99 -60H99V-49H-99Z"/>
+   <use href="#lamp"/><use href="#lamp" transform="scale(-1 1)"/>
+   <rect x="-33" y="-175" width="66" height="33" fill="#e6edf1"/>
+   <path fill="#e7eef5" d="M-127 -191 L-149 -211 L-147 -251 H147 L149 -211L127 -191 L104 -196L122 -208Q0 -227 -122 -208 L-104 -196 Z M-135 -216 Q0 -237 135 -216 L137 -246H-137Z" fill-rule="evenodd"/>
+   <path d="M-44 -222H44" stroke="#bf273e" stroke-width="4"/>
+   <circle cx="-101" cy="-50" r="9" stroke="#7f8588" stroke-width="3" fill="#0e1e2e"/>
+  </g>
+ </g>
+ <g font-size="15" text-anchor="middle">
+  <text x="232" y="804">LOW    575–675    /    FOG    340–450</text>
+  <text x="768" y="804">TAIL    740–845    /    STOP STRIP    1100</text>
+  <text x="500" y="851">MT    8-2, 8-3, 8-9      ·      1770 wide      ·      225/45 ZR17      ·      EYE   R348 / 1242 / +178</text>
+ </g>
+</g>
+</svg>
