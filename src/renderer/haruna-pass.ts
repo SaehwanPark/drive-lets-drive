@@ -17,10 +17,12 @@ import { meadow } from './haruna-meadow';
 import { eastSlope } from './haruna-hills';
 import { plantRavine, ravineHeight } from './haruna-ravine';
 import type { Canopy } from './haruna-canopy';
+import type { WaysideKit } from './haruna-wayside';
 
 export function installPass(
   parts: RoadKit,
   trees: GroveKit,
+  path: WaysideKit,
   canopy: Canopy | undefined,
   track: Track,
   field: ReturnType<typeof relief>,
@@ -56,7 +58,7 @@ export function installPass(
   };
   const earth = canopy?.surface(ground) ?? new T.MeshStandardMaterial(ground);
   attach(scene, resources, 'survey', hill.surface, earth);
-  const hardware = fitSteel(parts, track, hill, scene, resources, canopy);
+  const hardware = fitSteel(parts, path, track, hill, scene, resources, canopy);
   const coping = buildWalls(
     track,
     hill,

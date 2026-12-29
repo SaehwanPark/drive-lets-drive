@@ -9,6 +9,7 @@ import { forestParts } from './haruna-forest';
 import { passSurface } from './haruna-paving';
 import { Canopy } from './haruna-canopy';
 import { shoulders } from './haruna-shoulders';
+import { waysideNames } from './haruna-wayside';
 
 const components = [
   'Rail',
@@ -30,27 +31,30 @@ export type Bend = NonNullable<Awaited<ReturnType<typeof loadBend>>>;
 // The previous ten-part kit remains available on failed fetch or decode.
 export async function loadBend(gt32 = false) {
   const original = () => modules(media.grove, forestParts);
-  const [local, trees, land] = await Promise.all([
+  const [local, trees, land, paths] = await Promise.all([
     modules(media.roadside, roadParts).catch(() => undefined),
     (gt32 ? modules(media.coppice, forestParts).catch(original) : original()).catch(
       () => undefined,
     ),
     modules(media.landscape, landscapeNames).catch(() => undefined),
+    modules(media.wayside, waysideNames).catch(() => undefined),
   ]);
-  if (!local || !trees) {
+  if (!local || !trees || !paths) {
+    paths?.dispose();
     local?.dispose();
     trees?.dispose();
   }
-  const canopy = gt32 && local && trees ? new Canopy() : undefined;
+  const canopy = gt32 && local && trees && paths ? new Canopy() : undefined;
   const bend =
-    local && trees
+    local && trees && paths
       ? {
           surveyed: true,
-          install: installPass.bind(null, local.pieces, trees.pieces, canopy),
+          install: installPass.bind(null, local.pieces, trees.pieces, paths.pieces, canopy),
           dispose() {
             canopy?.dispose();
             local.dispose();
             trees.dispose();
+            paths.dispose();
           },
         }
       : await modules(media.bend, components)

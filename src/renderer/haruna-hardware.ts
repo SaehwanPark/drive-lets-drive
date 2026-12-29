@@ -29,6 +29,8 @@ import { attach, RoadLayer } from './haruna-mesh';
 import { StripMesh } from './haruna-sweep';
 import { inset, hasDrain, seatDrain } from './haruna-drain';
 import { terminals } from './haruna-terminal';
+import type { WaysideKit } from './haruna-wayside';
+import { routeLine } from './haruna-line';
 import { weatherBeam } from './haruna-galvanized';
 import { mineral } from './haruna-mineral';
 import { linePoles, stringLines, type Placement } from './haruna-feeders';
@@ -58,6 +60,7 @@ export const supported = (i: number, side: number) =>
 
 export function fitSteel(
   kit: RoadKit,
+  path: WaysideKit,
   track: Track,
   hill: Hillside,
   scene: T.Scene,
@@ -169,6 +172,7 @@ export function fitSteel(
   canopy?.shade(coating);
   canopy?.shade(fixtures);
   fixtures.outputNode = coating.outputNode;
+  routeLine(track, kit, path, scene, resources, coating, fixtures, retro, lines);
   attach(scene, resources, 'rolled steel', steel.build(kit), coating);
   attach(scene, resources, 'fixtures', post.build(kit), fixtures);
   attach(scene, resources, 'drain foundation', bedding.geometry(), cast.clone());

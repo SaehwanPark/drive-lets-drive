@@ -10,8 +10,7 @@ import {
   uniform,
   vec3,
 } from 'three/tsl';
-import { beyondBend } from './haruna-opening';
-import { cutMirror, cutSegment } from '../shared/haruna-section';
+import { cutMirror } from '../shared/haruna-section';
 import { convexGlass } from './haruna-convex';
 import { valleyBuildings } from './haruna-valley';
 import type { relief } from './circuit-relief';
@@ -155,7 +154,10 @@ export function roadsideGeometry(
   const sites = mirrorSites(track);
   let count = 0;
   for (let i = 3; i < track.points.length - 2; i += 5) {
-    if (surveyed && (cutSegment(track, i) || beyondBend(track, i))) continue;
+    if (surveyed) {
+      if (i % 350 === 203 && i !== 1953) routeNumber(metal, film, track.points[i]!, 1);
+      continue;
+    }
     const p = track.points[i]!;
     if (i % 10 !== 3 && (p.s < 1210 || p.s > 8430)) continue;
     for (const side of [-1, 1]) {
