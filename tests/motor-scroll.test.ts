@@ -12,11 +12,11 @@ it('locates a transverse four and a left outlet from the right seat', () => {
   p.locate('cockpit', spec, 0);
   expect(p.x).toBeCloseTo(-0.348);
   expect(p.z).toBeCloseTo(-1.328);
-  expect(p.endX).toBeCloseTo(-0.937);
+  expect(p.endX).toBeCloseTo(-0.856);
   expect(p.endZ).toBeCloseTo(1.962);
   p.locate('chase', spec, 0);
-  expect(p.endX).toBeCloseTo(-0.589);
-  expect(p.endZ).toBeCloseTo(2.14 - 6.823498166495261);
+  expect(p.endX).toBeCloseTo(-0.508);
+  expect(p.endZ).toBeCloseTo(2.14 - 4.571699468399418);
 });
 
 it('releases on the 2–3 change and builds boost without feeding back into RPM', () => {

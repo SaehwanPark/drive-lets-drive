@@ -42,6 +42,12 @@
 
 `DRIVE_VIEWS_DIR`에 새 경로를 정해 `python3 tools/av/cars.py gc8 impreza`로 제작한다. 현재 원본 재출력은 `python3 tools/av/cars.py gc8` → `pnpm run assets:pack --only=public/av/cars/gc8.glb` 순이다. [게임 스튜디오](../dev/circuit/studio.ts)의 `plates(['gc8'], 'turn')` 결과에서 [모델 목록](../src/shared/car-models.json)의 해시와 일치하는 행을 쓴다.
 
+### Lance Evo VI · 1.152.0
+
+[실차 시트](data/av/cars-417/evo6/reference.md) · [현재 원본과 가이드](../assets/source/cars/evo6/lancer) · [제작 코드](../tools/av/lancer) · [선택 카드](../public/av/cars/evo6.webp)
+
+`DRIVE_VIEWS_DIR`에 새 경로를 정해 `python3 tools/av/cars.py evo6 lancer`로 제작한다. 현재 원본 재출력은 `python3 tools/av/cars.py evo6` → `pnpm run assets:pack --only=public/av/cars/evo6.glb` 순이다. [게임 스튜디오](../dev/circuit/studio.ts)의 `plates(['evo6'], 'turn')` 결과에서 [모델 목록](../src/shared/car-models.json)의 해시와 일치하는 행을 쓴다.
+
 <a id="civic-dash"></a>
 
 ### Civic Hatch 원본과 차고 이미지

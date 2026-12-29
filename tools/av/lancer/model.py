@@ -4,12 +4,18 @@ from kit import material, mount
 
 from . import (
   bonnet,
+  cards,
   dam,
+  fascia,
   flanks,
   floor,
   headlamps,
+  manual,
+  meters,
   mirrors,
+  occupant,
   rear_lamps,
+  recaro,
   rolling,
   roof,
   tail,
@@ -38,7 +44,7 @@ def assemble(spec, root, body, waist, m, variant):
   bracket = mount('DriverEye', eye, body)
   cabin = mount('Cabin', parent=bracket)
   offset = tuple(-x for x in ref)
-  mount('Furniture', offset, cabin)
+  room = mount('Furniture', offset, cabin)
   trim = mount('InnerTrim', offset, cabin)
   doors = {}
   hinges = {}
@@ -58,3 +64,9 @@ def assemble(spec, root, body, waist, m, variant):
   headlamps.build(waist, m)
   rear_lamps.build(waist, m)
   mirrors.build(cabin, trim, ref, hinges, doors, m)
+  recaro.build(room, m)
+  cards.build(room, doors, m)
+  fascia.build(room, m)
+  meters.build(cabin, ref, m)
+  manual.build(spec, cabin, room, m)
+  occupant.build(cabin, ref, m, spec['rim'])

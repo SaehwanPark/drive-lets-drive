@@ -38,6 +38,10 @@ export class Installation {
       // The near camera is 5.785 m behind the engine and 2.372 m
       // behind the tip. Match the pressure at the former viewing distance.
       this.pan(4.95, 2.77, false, now, bend);
+    } else if (view === 'chase' && this.spec.id === 'evo6') {
+      // Keep the previous pressure at the closer lens with a 2.432 m
+      // longitudinal gap to the single outlet on the left.
+      this.pan(5.02, 3.09, false, now, bend);
     } else
       this.pan(
         cabin ? 1.64 + bend * 0.34 : view === 'hood' ? 1.4 + bend * 0.16 : 6.82 - bend * 0.76,

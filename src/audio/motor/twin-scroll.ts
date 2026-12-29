@@ -1,8 +1,12 @@
+import { Resonance } from './combustion';
 import { Gates } from './gates';
 const tau = 2 * Math.PI;
 // A short junction and a longer return through the outlet. Keep their
 // pressure memories across throttle lifts, independently of the inlet sound.
 export class TwinScroll extends Gates {
+  private readonly box;
+  private readonly bypass;
+  private vent = 0;
   private readonly short;
   private readonly long;
   private shortIndex = 0;
@@ -19,6 +23,10 @@ export class TwinScroll extends Gates {
   private breath = 0;
   constructor(private readonly frequency: number) {
     super(frequency);
+    // Estimated rear silencer and recirculation hose modes. Both ring
+    // across a load cut, but only the front path carries the valve.
+    this.box = new Resonance(frequency, 146, 0.0081);
+    this.bypass = new Resonance(frequency, 1857, 0.00091);
     this.short = new Float32Array(Math.round(frequency * 0.00092));
     this.long = new Float32Array(Math.round(frequency * 0.00261));
   }
@@ -64,7 +72,13 @@ export class TwinScroll extends Gates {
       15491 *
       ((0.41 + 0.66 * this.gate + 0.157 * charge) * (air + breath * 0.58) + flex - this.crackle);
     this.plume += dt * 138 * (this.crackle - this.plume);
-    this.exhaust += 0.201 * (this.crackle - this.plume);
-    this.engine += 0.171 * (0.81 * air + flex + breath * (0.334 + 0.371 * relief));
+    const chamber = this.box.ring(
+      j !== k ? (0.39 + 0.49 * this.gate + 0.12 * charge) * this.force : 0,
+    );
+    this.vent += dt * (relief > this.vent ? 182 : 28) * (relief - this.vent);
+    const throat = this.bypass.ring((this.breath - this.wind) * this.vent);
+    this.exhaust += 0.159 * (this.crackle - this.plume) + 0.037 * chamber;
+    this.engine +=
+      0.164 * (0.83 * air + flex + breath * (0.301 + 0.434 * this.vent)) + 0.026 * throat;
   }
 }

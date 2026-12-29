@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.152.0] - 2026-12-29
+
+- Rebuilt the Lance Evo VI as a 1999 GSR sedan with twin rear planes, separate cooling ducts, blue sports seats and a right-hand five-speed cockpit. Placed the twin-scroll release at the intake and matched the low exhaust resonance to the recessed outlet.
+
 ## [1.151.0] - 2026-12-29
 
 - Rebuilt the Impulse WR-6 as the September 1999 four-door with a single high wing, gold five-spokes, a right-hand cockpit and working left-hand shifts. Matched the boxer exhaust pulses and intake release to the new outlet and near chase view.

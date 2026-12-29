@@ -29,6 +29,9 @@
 .ct-showroom.ct-sport-car[data-car='gc8'] {
   background-image: url('/av/cars/gc8.webp');
 }
+.ct-showroom.ct-sport-car[data-car='evo6'] {
+  background-image: url('/av/cars/evo6.webp');
+}
 
 .car-browse,
 .car-step,

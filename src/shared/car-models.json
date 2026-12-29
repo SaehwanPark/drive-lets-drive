@@ -21,8 +21,8 @@
   },
   "evo6": {
     "path": "av/cars/evo6.glb",
-    "bytes": 3757000,
-    "sha256": "4273fd74acec0885ab70de095d572f70009dc5934d82efc1a6c85afbf396bc49"
+    "bytes": 8315552,
+    "sha256": "9e3d6d03ff39bc2193abe6c30f2227658d353ba7a0ccc2cd0da6d48d26603f9c"
   },
   "ff_compact": {
     "path": "av/cars/ff_compact.glb",
