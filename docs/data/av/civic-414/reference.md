@@ -4,7 +4,7 @@
 
 ## 기준차와 게임의 차이
 
-형태와 엔진 기준은 혼다 [3도어 제원](https://www.honda.co.jp/factbook/auto/CIVIC/19910910/cv91-028.html)의 SiR 5단 수동 기본형이다. 일본형 SiR·II의 실내외 사진은 동일한 차체 형식과 조작부를 관찰하는 데 한정한다. 장비와 중량은 [장비표](https://www.honda.co.jp/factbook/auto/CIVIC/19910910/cv91-027.html)와 구분한다. 게임 기준은 [차량 가이드](../../../../assets/source/cars/ff_compact/contract.json)와 [기존 프리셋](../../../../src/shared/presets.ts)이며 이 작업에서 바꾸지 않는다.
+형태와 엔진 기준은 혼다 [3도어 제원](https://www.honda.co.jp/factbook/auto/CIVIC/19910910/cv91-028.html)의 SiR 5단 수동 기본형이다. 일본형 SiR·II의 실내외 사진은 동일한 차체 형식과 조작부를 관찰하는 데 한정한다. 장비와 중량은 [장비표](https://www.honda.co.jp/factbook/auto/CIVIC/19910910/cv91-027.html)와 구분한다. 게임 기준은 [차량 가이드](../../../../assets/source/cars/ff_compact/eg6/contract.json)와 [기존 프리셋](../../../../src/shared/presets.ts)이며 이 작업에서 바꾸지 않는다.
 
 | 항목 | 실차 공표값 또는 표시한 추정 | 게임 고정값과 제작 판단 |
 | --- | --- | --- |
@@ -16,6 +16,8 @@
 | 중량 · 구동 | 1040 kg, 가로 배치 FF, B16A 1595 cc | 1220 kg, FF. 튜닝과 주행 특성 유지 |
 | 엔진 | 자연흡기 직렬 4기통 DOHC VTEC, 170 PS/7800 rpm, 16.0 kgf·m/7300 rpm | 최대 260 N·m. 공회전 850, 자동 변속 6100, 레드라인 6600, 한계 7200 rpm. 게임의 고회전 구간에서 부하와 변속음을 듣는다. |
 | 변속 | 3.230/2.105/1.458/1.107/0.848, 종감속 4.400 | 3.40/2.08/1.44/1.08/0.86/0.71, 종감속 3.90 |
+
+[이전 모델의 가이드](../../../../assets/source/cars/ff_compact/contract.json)와 [현행 추적 시점](../../../../src/renderer/near-chase.ts)에서 추출한 가이드의 차이는 Chase 하나다. 78R 이후의 기준 y 0.78 m, z 4.558 m를 신규 원본에 넣고 과거 원본과 y 1.65 m, z 6.809 m 기준은 함께 보존한다. 실제 주행 카메라는 계속 게임에서 계산한다.
 
 ## 관찰에서 제작으로
 

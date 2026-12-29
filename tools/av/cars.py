@@ -17,6 +17,7 @@ def run(action, folder, dest):
     blender,
     '-b',
     '--factory-startup',
+    '--disable-autoexec',
     '--python-exit-code',
     '1',
     '-P',
@@ -54,6 +55,9 @@ def main(car, variants):
         print(variant, digest(folder / (car + '.glb')), flush=True)
     else:
       source = Path('assets/source/cars') / car
+      # Retain the first master with its own pre-78R chase reference.
+      if car == 'ff_compact':
+        source = source / 'eg6'
       if json.loads((guide / 'contract.json').read_bytes()) != json.loads(
         (source / 'contract.json').read_bytes()
       ):

@@ -2,10 +2,15 @@
 
 from kit import block, material, mount
 
+from .cabin import upholstery
+from .dashboard import dashboard
+from .driver import occupant
 from .ends import apron, bumper, front_lamps
 from .gate import gate
+from .rolling import axles
 from .roof import foredeck, greenhouse
 from .sides import SIDES, pressings
+from .views import fit
 
 
 def glazing(name, tint, roughness, opacity):
@@ -35,13 +40,14 @@ def finishes(m):
   )
 
 
-def coach(root, body, waist, m):
+def assemble(spec, root, body, waist, m, variant):
+  if variant != 'eg' or spec['id'] != 'ff_compact':
+    raise ValueError('Expected the Civic Hatch guide')
   root['build'] = 'civic-1991'
   finishes(m)
   fixed = mount('Shell', parent=waist)
   hatch = mount('Hatch', parent=waist)
   doors = {tag: pressings(h, tag, m, fixed) for h, tag in SIDES}
-  foredeck(m, fixed)
   greenhouse(m, fixed, doors, hatch)
   apron(m, fixed)
   bumper(m, fixed)
@@ -50,4 +56,9 @@ def coach(root, body, waist, m):
   block('Pan', (0, 0.196, -0.047), (1.525, 0.065, 1.781), m['liner'], fixed, 0.028)
   block('Sump', (0, 0.359, -1.316), (0.974, 0.369, 1.170), m['liner'], fixed, 0.047)
   block('Boot', (0, 0.345, 1.406), (0.962, 0.293, 1.083), m['liner'], fixed, 0.034)
-  return fixed, doors
+  axles(spec, root, m)
+  cabin, trim, floor = fit(spec, body, doors, m)
+  foredeck(m, floor)
+  dashboard(cabin, trim, m)
+  upholstery(floor, doors, m)
+  occupant(cabin, m)

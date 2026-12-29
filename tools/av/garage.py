@@ -37,7 +37,8 @@ def build(folder, spec, variant):
     trim=material('Satin', 0x41444B, 0.41, 0.12),
     gloss=material('Enamel', 0x090C12, 0.127, 0.41),
   )
-  module = import_module(name + '.model')
+  study = 'civic' if name == 'ff_compact' and variant == 'eg' else name
+  module = import_module(study + '.model')
   module.assemble(spec, root, body, waist, m, variant)
   save(folder / (name + '.blend'))
 
