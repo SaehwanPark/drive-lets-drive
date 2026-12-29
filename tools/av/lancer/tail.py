@@ -4,6 +4,7 @@ from math import sqrt
 
 from kit import mount, rail, sheet
 
+from .rear_lamps import corner
 from .section import SIDES, at, mix, smooth, steps
 
 REAR = [
@@ -105,26 +106,24 @@ def build(waist, m):
     )
     rail(
       'CutBumper' + name,
-      [rear(s, k, 0.646 + 0.016 * smooth((k - 0.49) / 0.23), 0.063) for k in steps(0, 0.862, 41)],
+      [rear(s, k, 0.644 + 0.016 * smooth((k - 0.49) / 0.23), 0.047) for k in steps(0, 0.862, 41)],
       0.0025,
       m['gasket'],
       root,
     )
     # Panel between the outboard upper corner of the boot and bumper.
     rows = []
-    for t in steps(0, 1, 27):
-      w = mix(0.46, 0.766, t)
+    for u in steps(0, 1, 36):
+      x, top, z = corner(s, u, 0.709)
       rows.append(
         [
-          (s * w, y + 0.015 * t, z - 0.067 * t * t)
-          for y, z in [(0.635, 2.104), (0.65, 2.106), (0.691, 2.105), (0.707, 2.102), (0.73, 2.09)]
+          (x - s * (1 - t) * 0.014, mix(0.636 + 0.007 * u, top, t), z - 0.01 * (1 - t))
+          for t in [0, 0.35, 0.79, 1]
         ]
       )
     sheet('LowerQuarter' + name, rows, m['coat'], root, flip=s > 0)
-    sheet(
-      'InsideQuarter' + name,
-      [[row[-1], (s * (0.602 + 0.158 * i / 27), 1.012, 1.978)] for i, row in enumerate(rows)],
-      m['liner'],
-      root,
-      flip=s > 0,
-    )
+    shell = []
+    for v in steps(0.709, 1.013, 31):
+      x, y, z = corner(s, 1, v)
+      shell.append([(x, y, z), (x - s * 0.027, y, z - 0.002), (x - s * 0.071, y, z - 0.029)])
+    sheet('OuterRebate' + name, shell, m['liner'], root, flip=s > 0)

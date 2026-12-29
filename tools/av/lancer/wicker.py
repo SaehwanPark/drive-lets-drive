@@ -61,7 +61,17 @@ def lid(waist, m):
       root,
       flip=s < 0,
     )
-  block('PlateFrame', (0, 0.806, 2.072), (0.351, 0.175, 0.021), m['dark'], root, 0.005)
+    sheet(
+      'InnerRebate' + k,
+      [
+        [(x, y, z - 0.003), (x - s * 0.035, y, z - 0.015), (x - s * 0.035, y, z - 0.123)]
+        for x, y, z in edge
+      ],
+      m['dark'],
+      root,
+      flip=s > 0,
+    )
+  block('PlateFrame', (0, 0.806, 2.072), (0.343, 0.173, 0.021), m['dark'], root, 0.005)
   block('Registration', (0, 0.806, 2.084), (0.33, 0.165, 0.007), m['reflector'], root, 0.0028)
   for k, s in SIDES:
     block('Wash' + k, (s * 0.083, 0.889, 2.089), (0.06, 0.009, 0.029), m['reverse'], root, 0.003)

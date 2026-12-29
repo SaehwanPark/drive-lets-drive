@@ -2,7 +2,19 @@
 
 from kit import material, mount
 
-from . import bonnet, dam, flanks, floor, roof, tail, wicker
+from . import (
+  bonnet,
+  dam,
+  flanks,
+  floor,
+  headlamps,
+  mirrors,
+  rear_lamps,
+  rolling,
+  roof,
+  tail,
+  wicker,
+)
 from .section import SIDES, glaze
 
 
@@ -42,3 +54,7 @@ def assemble(spec, root, body, waist, m, variant):
   dam.build(waist, m)
   tail.build(waist, m)
   floor.build(waist, m)
+  rolling.build(spec, root, m)
+  headlamps.build(waist, m)
+  rear_lamps.build(waist, m)
+  mirrors.build(cabin, trim, ref, hinges, doors, m)
