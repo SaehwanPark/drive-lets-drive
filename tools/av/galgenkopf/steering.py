@@ -341,18 +341,18 @@ def keys(s, k, w, m):
   )
 
 
-def handoff():
-  """Contact centres and outward normals from the upper corner to the grip.
+def handoff(sign):
+  """Contact centres and outward normals from each shoulder to the grip.
 
   Store the actual curve with the wheel so the driver can slide back down
   the side while the other hand crosses. Mirrored for the other direction.
   """
   samples = []
-  for t in run(0.93, 5.592, 18):
+  for t in run(0.93 if sign > 0 else 10.08, 5.592, 18):
     x, y, z, *_ = curve(EDGE, t)
     a, b, *_ = curve(EDGE, t - 0.01)
     u, v, *_ = curve(EDGE, t + 0.01)
-    samples.extend((0.001 * x, 0.001 * y, 0.001 * z, atan2(u - a, b - v)))
+    samples.extend((0.001 * x, sign * 0.001 * y, 0.001 * z, sign * atan2(u - a, b - v)))
   samples[-4:] = [0.001 * GRIP, 0, 0, 0]
   return samples
 
@@ -395,7 +395,8 @@ def steering(cabin, m):
     column,
   )
   w = mount('Handwheel', parent=column)
-  w['gripPath'] = handoff()
+  w['gripPath'] = handoff(1)
+  w['returnPath'] = handoff(-1)
   can(
     'SteeringBoss',
     (0, 0, 0),
