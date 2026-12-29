@@ -65,6 +65,9 @@
 .ct-showroom.ct-legend-car[data-car='idr'] {
   background-image: url('/av/cars/idr.webp');
 }
+.ct-showroom.ct-legend-car[data-car='one'] {
+  background-image: url('/av/cars/one.webp');
+}
 
 .car-browse,
 .car-step,
