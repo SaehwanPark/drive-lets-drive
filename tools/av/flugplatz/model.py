@@ -7,6 +7,7 @@ from .cell import survival
 from .cutoff import dashboard
 from .haunch import wings
 from .nose import nose
+from .pilot import pilot
 from .running import running
 from .tail import rear
 from .tunnel import floor
@@ -59,3 +60,4 @@ def assemble(spec, root, body, waist, m, variant):
   survival(trim, m)
   dashboard(trim, m)
   wheel(cabin, m)
+  pilot(cabin, offset, m)

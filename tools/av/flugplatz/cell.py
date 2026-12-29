@@ -259,8 +259,18 @@ def bucket(cell, m):
       tub,
       10,
     )
-    for j, z in enumerate([-205, 81]):
+    for j, z in enumerate([-205, -7]):
       billet('SeatFoot' + k + str(j), (s * 175, 139, z), (47, 59, 104), m['mg'], tub, 6)
+      high = 226 if j == 0 else 242
+      ribs(
+        'FootBrace' + k + str(j),
+        s,
+        [(z - 44, 154), (z + 42, 154), (z + 35, high - 9), (z, high), (z - 35, high - 4)],
+        [155, 169],
+        m['hub'],
+        tub,
+        4,
+      )
       lathe(
         'FloorNut' + k + str(j),
         [(-0.009, 0.007), (0.001, 0.01), (0.008, 0.008), (0.009, 0.002)],
