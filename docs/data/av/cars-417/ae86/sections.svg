@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 926" width="1260" height="926">
+  <title>AE86 · May 1983 · 3-door GT APEX · measured length, estimated sections</title>
+  <rect width="1260" height="926" fill="#f4f2ea"/>
+  <defs>
+    <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" stroke="#c8cec9" stroke-width="1.5" fill="none"/></pattern>
+    <g id="roadwheel" stroke="#18262e" fill="#232a30">
+      <circle r="70.7"/><circle r="57" stroke="#45515a" fill="none"/><circle fill="#c1bdaf" r="42.2"/><circle fill="#414849" r="35.5"/>
+      <path fill="#eee6cf" d="M-8-35Q0-38 8-35L13-10 36-6V6L13 10 8 35H-8L-13 10-36 6V-6L-13-10Z"/>
+      <circle r="11" fill="#767774"/><circle r="5" fill="#d9d5cb"/>
+    </g>
+    <g id="carriage" fill="#b43527" stroke="#29343b" stroke-width="1.8" stroke-linejoin="round">
+      <path d="M-187-128L-158-219 -121-306 -92-318Q0-327 92-318L121-306 158-219 187-128Z"/>
+      <path d="M-160-210L-118-301Q0-312 118-301L160-210Q0-205 -160-210Z" fill="#304049"/>
+      <path d="M-187-186Q-197-175-193-111L-189-64H189L193-111Q197-175 187-186Z"/>
+      <path fill="#222c33" d="M-185-77H-145V-6Q-162 4-185-3ZM185-77H145V-6Q162 4 185-3Z"/>
+      <path fill="#242f34" d="M-161-203Q-233-239-217-204L-166-195ZM161-203Q233-239 217-204L166-195Z"/>
+    </g>
+    <g id="head" stroke="#2c2a28"><path d="M-176-159V-193H-94V-159" fill="#a63529"/><path d="M-176-161V-199L-161-214H-99L-96-158" fill="#2a3033"/><rect x="-168" y="-204" width="63" height="39" rx="6" fill="#f6e9c9"/></g>
+    <g id="lens">
+      <path d="M-189-176H-55V-117H-189Z" fill="#451920"/>
+      <path d="M-189-159H-151V-147H-189Z" fill="#d5772b"/>
+      <path d="M-149-159H-60V-148H-149Z" fill="#ac262b"/>
+      <path d="M-120-146H-93V-119H-120Z" fill="#918c86"/>
+      <path d="M-188-169H-55" stroke="#281b1c" stroke-width="9"/>
+    </g>
+  </defs>
+  <g fill="#172b36" font-family="Arial, sans-serif">
+    <text x="53" y="51" font-size="27" font-weight="bold">AE86 · GT APEX 3D</text>
+    <text x="53" y="82" font-size="17">Japan · 1983.05 · 4A-GEU · FR · 5MT</text>
+    <text x="1207" y="51" font-size="18" text-anchor="end">240 units / m · geometry study</text>
+    <text x="1207" y="82" text-anchor="end" font-size="16">A-5275 §202, §204, §206, §209 · AT1 / AT4 / AT6</text>
+    <rect x="55" y="115" width="1150" height="390" fill="url(#grid)" />
+    <g transform="translate(630 478)">
+      <path d="M-517 0H517M-504.6 13V34H504.6V13M-288-104V36M288-104V36" stroke="#446c70" fill="none"/>
+      <path d="M-504-112L-491-146L-400-165Q-330-178 -186-198L-32-305Q2-321 55-320Q135-322 208-313L243-300 441-212 470-203 486-168L504-92 494-51H379L373-81 A85 85 0 0 0 203-81L198-44H-198L-203-81A85 85 0 0 0-373-81L-381-48 -487-52Z" fill="#c6382b" stroke="#152a32" stroke-width="2.5"/>
+      <path d="M-504-111H-368V-126H-504ZM-206-115L206-126V-140L-206-128ZM366-129L488-132V-146L366-143Z" fill="#26292a"/>
+      <path d="M-504-96L-373-99  -381-48 -474-50 -498-72ZM-204-99L203-110 197-45 -197-45ZM374-111L504-117 504-75 489-50H381Z" fill="#303136"/>
+      <path fill="#293d47" d="M-164-197L-21-295Q-8-303 16-304L129-302 157-201ZM158-302L203-299Q231-292 252-282L406-213 391-206 181-202Z"/>
+      <path d="M-185-196L-177-54 164-55 168-201 143-306M-320-157L-363-155M213-296L420-212" stroke="#632721" stroke-width="2" fill="none"/>
+      <rect x="98" y="-189" width="48" height="11" rx="3" fill="#2b2c32"/>
+      <path fill="#1e2934" d="M-167-190L-159-214 -104-212 -100-193Z"/>
+      <path d="M-378-87A91 91 0 0 1-198-87 M198-87A91 91 0 0 1 378-87" fill="none" stroke="#313239" stroke-width="10"/>
+      <use href="#roadwheel" x="-288" y="-71"/><use href="#roadwheel" x="288" y="-71"/>
+      <path stroke="#b53925" stroke-width="3" d="M-488.4 8V38 M520.8 8V38"/>
+      <g font-size="18" text-anchor="middle">
+        <text x="-397" y="59">835 / 902.5</text><text y="59">2,400 mm · game pivots ±1,200</text><text x="397" y="59">970 / 902.5</text>
+      </g>
+    </g>
+    <g transform="translate(298 884)">
+      <use href="#carriage"/>
+      <path d="M-188-142L-161-207 Q0-198 161-207L188-142" fill="#cc3f31"/>
+      <path d="M-192-166H192V-111H-192Z" fill="#1c2427"/>
+      <path d="M-188-149H188V-159H-188ZM-116-122H116V-140H-116Z" fill="#090f13"/>
+      <path d="M-157-139H-114V-120H-157ZM157-139H114V-120H157Z" fill="#d57230"/>
+      <use href="#head"/>
+      <path d="M87-158L92-181H168L176-158Z" stroke="#5e322f" fill="#b93126"/>
+      <path d="M-193-102H193V-57L181-47H-181L-193-59Z" fill="#283136"/>
+      <path d="M-102-93H102L106-57H-106Z" fill="#151b1d"/>
+      <rect x="-40" y="-97" width="80" height="39" fill="#dcdaca"/>
+      <text text-anchor="middle" y="28" font-size="17">TG7 / AT7 · travel study · 1,610 at axle</text>
+    </g>
+    <g transform="translate(961 884)">
+      <use href="#carriage"/>
+      <path d="M-155-206L-178-173H178L155-206Z" fill="#cb4339"/>
+      <circle cy="-194" r="4"/>
+      <rect x="-193" y="-178" width="386" height="72" fill="#171f25"/>
+      <use href="#lens"/><use href="#lens" transform="scale(-1 1)"/>
+      <rect x="-39" y="-157" width="78" height="39" fill="#ebe8da"/>
+      <path d="M-195-97H195V-57L175-43H-175L-195-57Z" fill="#282e31"/>
+      <path d="M-127-215L23-224" stroke="#101c21" stroke-width="4"/>
+      <circle cx="-123" cy="-39" r="6" fill="#161b1d" stroke="#8d9089" stroke-width="2"/>
+      <text text-anchor="middle" y="28" font-size="17">AT5 / AT6 · 1,625 at axle · single outlet</text>
+    </g>
+  </g>
+</svg>
