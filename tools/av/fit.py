@@ -43,9 +43,9 @@ def measure(folder, *, front_bump=False):
   inside = set(trim.children_recursive)
   components = [o for o in body.children_recursive if o not in inside]
   verts, faces, names = poly(components)
-  # The open 991's rear trim turns inboard of the wheel tubs. Include its
-  # interior in the travel check while retaining exterior-only dimensions.
-  if spec['id'] == 'rr_targa':
+  # The rear trim turns inboard of the wheel tubs on both road 911s.
+  # Check cabin clearance while retaining the exterior-only dimensions.
+  if spec['id'] in ('rr_targa', 'rr_classic'):
     cabin_verts, cabin_faces, names = poly(body.children_recursive)
     shell = bvh(cabin_verts, cabin_faces)
   else:
@@ -53,7 +53,7 @@ def measure(folder, *, front_bump=False):
   # The driver's helmet surrounds the eye and disappears in the
   # driver's view. Measure that view against the actual visible trim,
   # hands and steering wheel. Preserve the full exterior collision test.
-  torso = objects.get('Hip') if spec['id'] in ('ae86', 'gc8', 'evo6', 'nsx', 'ff_exec', 'fr_coupe', 'fr_grand', 'awd_hatch', 'awd_rally', 'rr_targa') else None
+  torso = objects.get('Hip') if spec['id'] in ('ae86', 'gc8', 'evo6', 'nsx', 'ff_exec', 'fr_coupe', 'fr_grand', 'awd_hatch', 'awd_rally', 'rr_targa', 'rr_classic') else None
   hidden = set()
   if torso and torso.parent and torso.parent == objects.get('Pilot'):
     hidden.update(torso.children_recursive)
@@ -93,7 +93,7 @@ def measure(folder, *, front_bump=False):
   if spec['id'] in ('gt2', 'gt3'):
     points, _, _ = poly([o for o in components if o.name.startswith('Roof')])
     extra['crown'] = max(p.z for p in points) + spec['ride']
-  if spec['id'] in ('ae86', 'gc8', 'evo6', 'nsx', 'ff_exec', 'fr_coupe', 'fr_grand', 'awd_hatch', 'awd_rally', 'rr_targa', 'gt2', 'gt3', 'one', 'evo'):
+  if spec['id'] in ('ae86', 'gc8', 'evo6', 'nsx', 'ff_exec', 'fr_coupe', 'fr_grand', 'awd_hatch', 'awd_rally', 'rr_targa', 'rr_classic', 'gt2', 'gt3', 'one', 'evo'):
     # Exclude mirrors and their stalks from the published body width.
     points, _, _ = poly([o for o in components if not o.name.startswith(('Mirror', 'Arm'))])
     extra['width'] = max(p.x for p in points) - min(p.x for p in points)
