@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.141.0] - 2026-12-28
+
+- Finish the fourth Philadelphia drive through Logan Circle and Kelly Drive. Shape a recessed museum stair, lit boathouse arches and a directional spray, and draw asphalt and markings above the park lawns.
+
 ## [1.140.0] - 2026-12-28
 
 - Give the Market Street crossing stone balusters and grouped lamps, face it with the 30th Street colonnade and a rail yard, and mark both choices on the Vine Street approach.
