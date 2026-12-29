@@ -9,12 +9,18 @@ from .bonnet import skin
 from .card import floor, liner
 from .chairs import chairs
 from .corner import wheels
+from .dash import desk
 from .eyes import pair
 from .face import nose
 from .glass import panes, pillars, sideglass
+from .grip import steering
 from .notch import lid
+from .pair import cluster
+from .pedals import set_pedals
 from .reflect import centre, door_mirror
+from .shifter import manual
 from .side import doors
+from .stack import stack
 from .tails import high, lamp
 from .under import mechanical
 from .valance import valance
@@ -25,6 +31,14 @@ def assemble(spec, root, body, coach, m, variant):
   root['build'] = 'gunma-2019'
   m.update(
     plenum=material('RedOxide', 0x9F2521, 0.413, 0.174),
+    dash=material('DashGrain', 0x30323B, 0.727, 0.053),
+    mark=material('Mark', 0xDBE3EB, 0.552, 0.04, 0xB9D7F1),
+    pale=material('SmallMark', 0x979EBC, 0.52, 0.074, 0x7290AB),
+    redTick=material('RedIndex', 0xAE1823, 0.54, 0.012, 0xC82A33),
+    pointer=material('Pointer', 0xEE2923, 0.239, 0.11, 0xF32521),
+    card=material('ScaleCard', 0x12151D, 0.842, 0.013),
+    glassBlue=material('Digital', 0x101920, 0.52, 0.045, 0x102032),
+    warm=material('PanelAmber', 0xDF8028, 0.39, 0.011, 0xDD7821),
     silver=material('Silvering', 0x92ABBD, 0.117, 0.864),
     grain=material('Nappa', 0x292831, 0.601, 0.093),
     inlay=material('CentreSuede', 0x242637, 0.864),
@@ -75,9 +89,15 @@ def assemble(spec, root, body, coach, m, variant):
   panes(sight, trim, m)
   origin = (x, y + spec['ride'], z)
   centre(cabin, trim, m, origin)
+  cluster(cabin, m)
+  steering(cabin, m)
   chairs(trim, m)
   bench(trim, m)
   floor(trim, m)
+  desk(trim, m)
+  stack(trim, m)
+  manual(trim, m)
+  set_pedals(trim, m)
   for s, key in ((-1, 'L'), (1, 'R')):
     lamp(coach, m, s, key)
     frame = doors(coach, cabin, origin, m, s, key)
