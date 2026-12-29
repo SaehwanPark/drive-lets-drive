@@ -4,17 +4,18 @@ import type { Node } from 'three/webgpu';
 import type { Disposable } from './mesh-batch';
 import { SeededRng } from '../shared/math';
 
-// One non-repeating plan, in metres, between the gantry and the Arena exit.
+// Preserve the grid and Arena at 5 px/m. Pack repairs on the rest of the lap
+// into the upper half, so the patches never recur in the next corner.
 // Red is the cut edge, green the replacement mix and blue loose rubber.
 export function repairs(owned: Disposable[], grain: Node<'float'>) {
   const rng = new SeededRng(73312);
   const map = document.createElement('canvas');
   map.width = 512;
-  map.height = 4096;
+  map.height = 8192;
   const c = map.getContext('2d')!;
   c.fillStyle = '#000';
   c.fillRect(0, 0, map.width, map.height);
-  c.setTransform(32, 0, 0, -5, 256, 4096);
+  c.setTransform(32, 0, 0, -5, 256, map.height);
   c.lineJoin = 'round';
   function patch(x: number, s: number, w: number, l: number) {
     const skew = rng.range(-1.1, 1.09);
@@ -52,6 +53,8 @@ export function repairs(owned: Disposable[], grain: Node<'float'>) {
   ] as const)
     patch(x, s, w, l);
   c.globalCompositeOperation = 'lighter';
+  const outer = 4096 / (5148 - 819.2);
+  const beyondArena = () => c.setTransform(32, 0, 0, -outer, 256, 4096 + 819.2 * outer);
   for (const [s, x, length, turn] of [
     [415, -2.73, 49, 0.53],
     [464, -2.33, 65, 0.48],
@@ -60,7 +63,9 @@ export function repairs(owned: Disposable[], grain: Node<'float'>) {
     [647, 1.67, 28, -1.94],
     [681, 0.91, 35, 1.34],
     [721, 1.41, 32, -0.47],
-  ] as const) {
+  ] as const)
+    wear(s, x, length, turn);
+  function wear(s: number, x: number, length: number, turn: number) {
     for (let n = 0; n < 13; n++) {
       const at = rng.range(0, 0.74);
       const span = rng.range(0.09, 0.39);
@@ -86,12 +91,70 @@ export function repairs(owned: Disposable[], grain: Node<'float'>) {
       c.fillRect(x, s + rng.next() * length, rng.range(0.03, 0.112), rng.range(0.11, 0.32));
     }
   }
+  beyondArena();
+  c.globalCompositeOperation = 'source-over';
+  for (const [x, s, w, l] of [
+    [-5.72, 880, 3.7, 18],
+    [2.43, 984, 3.31, 28],
+    [-1.62, 1129, 4.04, 21],
+    [-0.41, 1545, 4.71, 23],
+    [-5.5, 1784, 2.76, 16],
+    [2.25, 1906, 3.7, 12],
+    [-4.72, 2223, 1.86, 26],
+    [-4.31, 2288, 3.7, 16],
+    [1.74, 2464, 4.32, 13],
+    [1.84, 2520, 3.5, 22],
+    [-5.51, 2760, 1.92, 23],
+    [0.23, 2961, 3.23, 15],
+    [1.74, 3359, 4.34, 21],
+    [-4.87, 3496, 2.95, 33],
+    [-3.87, 3595, 1.99, 13],
+    [3.77, 4034, 2.08, 49],
+    [-5.3, 4176, 1.41, 48],
+    [3.16, 4419, 2.56, 27],
+    [1.14, 4470, 4.47, 28],
+    [-5.02, 4533, 2.79, 11],
+    [-2.26, 4605, 5.38, 15],
+    [-5.5, 4702, 2.45, 20],
+    [-3.25, 4748, 2.63, 39],
+    [1.2, 4845, 4.16, 16],
+  ] as const)
+    patch(x, s, w, l);
+  c.globalCompositeOperation = 'lighter';
+  for (const [s, x, length, turn] of [
+    [916, 2.26, 62, -0.87],
+    [978, 1.77, 54, -3.54],
+    [1516, 2.54, 91, -0.64],
+    [1612, 1.42, 79, -3.24],
+    [1761, -2.94, 73, 2.74],
+    [1835, 1.24, 56, 1.85],
+    [2267, -2.78, 85, 0.38],
+    [2352, -2.17, 66, 3.72],
+    [2441, 1.53, 73, 1.21],
+    [2541, 2.54, 95, -5.36],
+    [2716, 2.95, 84, -2.45],
+    [2837, -1.84, 79, 3.63],
+    [3261, 2.61, 82, -0.71],
+    [3346, 0.76, 66, -3.55],
+    [3495, -2.43, 63, 0.97],
+    [3571, 0.22, 49, 2.09],
+    [4360, 2.64, 81, -0.43],
+    [4449, 2.17, 74, -3.73],
+    [4530, -1.57, 55, 3.57],
+    [4686, -2.46, 60, 0.83],
+    [4764, -0.81, 72, 3.25],
+    [4867, 2.34, 88, -4.16],
+  ] as const)
+    wear(s, x, length, turn);
   const atlas = new THREE.CanvasTexture(map);
   atlas.anisotropy = 8;
   owned.push(atlas);
   const pos = uv();
-  const sample = texture(atlas, vec2(pos.x.div(16).add(0.5), pos.y.div(819.2)));
-  const zone = smoothstep(789, 812, pos.y)
+  const sample = texture(
+    atlas,
+    vec2(pos.x.div(16).add(0.5), pos.y.mul(5).min(pos.y.sub(819.2).mul(outer).add(4096)).div(8192)),
+  );
+  const zone = smoothstep(5010, 5110, pos.y)
     .oneMinus()
     .mul(smoothstep(7, 7.5, pos.x.abs()).oneMinus());
   const tar = sample.r.mul(0.64).add(sample.g.mul(0.302)).add(sample.b.mul(0.51)).mul(zone);

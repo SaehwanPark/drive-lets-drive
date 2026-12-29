@@ -22,8 +22,16 @@ export function grating(
     .mul(smoothstep(0.001, 0.011, joint).mul(0.38).add(0.62));
   const steel = vec3(0.112, 0.128, 0.137).mul(grate.mul(0.97).add(0.084));
   const strip = smoothstep(float(0.287).sub(aa), aa.add(0.287), distance).oneMinus();
+  const run = (a: number, b: number) =>
+    smoothstep(a, a + 3, s).mul(smoothstep(b - 3, b, s).oneMinus());
   const active = smoothstep(3, 9, s)
     .mul(smoothstep(762, 776, s).oneMinus())
+    .max(run(933, 1156))
+    .max(run(1676, 1943))
+    .max(run(2318, 2588))
+    .max(run(3432, 3696))
+    .max(run(4403, 4611))
+    .max(run(4709, 4937))
     .mul(kerb.oneMinus());
   return mix(verge, mix(mixin, steel, metal), strip.mul(active));
 }
