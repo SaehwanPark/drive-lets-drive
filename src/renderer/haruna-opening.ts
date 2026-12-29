@@ -2,9 +2,10 @@ import type { Track } from '../shared/circuit/track';
 import { cutLast } from '../shared/haruna-section';
 import { smoothstep } from '../shared/math';
 
-// The scenery crosses the old joint. Physics, audio and the chase camera
-// keep using the original bend boundaries in shared/haruna-section.
-export const openingEnd = 2223;
+import { openingEnd } from '../shared/haruna-districts';
+export { openingEnd };
+// Only the replacement steel uses this range. Keep the chase camera
+// on the original bend boundaries in shared/haruna-section.
 export function beyondBend(track: Track, segment: number) {
   const i = track.direction === 'reverse' ? track.points.length - 2 - segment : segment;
   return i >= cutLast && i < openingEnd;

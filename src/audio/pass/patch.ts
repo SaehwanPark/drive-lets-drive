@@ -1,5 +1,5 @@
 import { TrackPosition, type Track } from '../../shared/circuit/track';
-import { repairLayout } from '../../shared/haruna-repairs';
+import { descentLayout, repairLayout } from '../../shared/haruna-repairs';
 import { bendLengths } from '../../shared/haruna-section';
 import { clamp01 } from '../../shared/math';
 import type { VehicleSnapshot, WheelSnapshot } from '../../shared/types';
@@ -25,6 +25,8 @@ export class PatchCrossings {
     this.loc = new TrackPosition(track, 0);
     this.road = bendLengths(track);
     this.repairs = repairLayout(this.road.span).patches;
+    for (const patch of descentLayout().patches)
+      this.repairs.push({ ...patch, y: this.road.span + patch.y });
   }
   clear() {
     this.previous.fill(NaN);

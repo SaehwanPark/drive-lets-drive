@@ -21,6 +21,7 @@ export const faces: readonly (readonly [number, number, -1 | 1])[] = [
   [2674, 2732, 1],
   [2808, 2851, -1],
 ];
+export const openingEnd = 2223;
 export const meadowEnd = 465,
   villageStart = 2911;
 export function outlook(i: number) {
