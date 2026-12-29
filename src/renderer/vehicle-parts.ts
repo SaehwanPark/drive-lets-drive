@@ -3,6 +3,7 @@ import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { nightOptics, type MountainLight } from './haruna-optics';
 import { passengerDoor, type PassengerDoor } from './passenger-door';
 import { rearViews } from './skycrest-mirrors';
+import { truenoDriver } from './trueno-driver';
 import { civicDriver } from './civic-driver';
 import { skycrestDriver } from './skycrest-driver';
 import { skycrestFinish } from './skycrest-finish';
@@ -36,6 +37,7 @@ export function parts(
   if (coupe.userData.model !== expected) throw Error('Wrong vehicle');
   const skycrest = expected === 'r32' && coupe.userData.build === 'skycrest-1989';
   const civic = expected === 'ff_compact' && coupe.userData.build === 'civic-1991';
+  const trueno = expected === 'ae86' && coupe.userData.build === 'trueno-1983';
   const body = node('Body');
   const lift = lampLift(body, strict && (expected === 'nsx' || expected === 'ae86'));
   const flap = airBrake(body, strict && expected === 'gt3');
@@ -140,12 +142,13 @@ export function parts(
   const cabin = root.getObjectByName('Cabin');
   const parent = cabin?.parent;
   const trim = cabin?.getObjectByName('InnerTrim');
-  if (trim) trim.visible = civic;
+  if (trim) trim.visible = civic || trueno;
   const wheel = cabin?.getObjectByName('Handwheel');
   const loadPointer = expected === 'fr_coupe' ? cabin?.getObjectByName('LoadPointer') : undefined;
   if (cabin && (!parent || !wheel)) throw Error('Missing driver assembly');
   const drive = skycrest && cabin && wheel ? skycrestDriver(cabin, wheel) : undefined;
   const hatch = civic && cabin && wheel ? civicDriver(cabin, wheel) : undefined;
+  const apex = trueno && cabin && wheel ? truenoDriver(cabin, wheel) : undefined;
   let door: PassengerDoor | undefined;
   let installed: Cockpit | undefined;
   let mirrors: ReturnType<typeof rearViews> | undefined;
@@ -159,9 +162,9 @@ export function parts(
       installed.useStock();
       parent.add(cabin);
     }
-    if (trim) trim.visible = civic || !!inside;
+    if (trim) trim.visible = civic || trueno || !!inside;
     if (inside) {
-      if (skycrest || civic) mirrors ??= rearViews(cabin);
+      if (skycrest || civic || trueno) mirrors ??= rearViews(cabin);
       inside.useModel(cabin, wheel);
     }
     installed = inside;
@@ -181,6 +184,7 @@ export function parts(
     display(inside);
     drive?.(!!inside, state, light?.reflection?.amount ?? 0);
     hatch?.(!!inside, state);
+    apex?.(!!inside, state);
     for (let i = 0; i < 4; i++) {
       const w = wheels[i]!;
       w.spin.rotation.x = w.base.rotation.x;
@@ -189,7 +193,7 @@ export function parts(
   }
   return {
     id: expected,
-    observeShift: drive?.observeShift,
+    observeShift: drive?.observeShift ?? apex?.observeShift,
     get door() {
       return door;
     },

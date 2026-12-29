@@ -44,7 +44,14 @@ def measure(folder, *, front_bump=False):
   components = [o for o in body.children_recursive if o not in inside]
   verts, faces, names = poly(components)
   shell = bvh(verts, faces)
-  v, f, parts = poly(cabin.children_recursive)
+  # The Trueno's helmet surrounds the eye and disappears in the
+  # driver's view. Measure that view against the actual visible trim,
+  # hands and steering wheel. Preserve the full exterior collision test.
+  torso = objects.get('Hip') if spec['id'] == 'ae86' else None
+  hidden = set()
+  if torso and torso.parent and torso.parent == objects.get('Pilot'):
+    hidden.update(torso.children_recursive)
+  v, f, parts = poly(o for o in cabin.children_recursive if o not in hidden)
   eye = objects['DriverEye'].matrix_world.translation
   _, _, idx, nearest = bvh(v, f).find_nearest(eye)
   results = []

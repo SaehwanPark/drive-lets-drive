@@ -30,13 +30,18 @@ export class Installation {
   local(v: Readonly<VehicleSnapshot>, now: number, view: DriveView, back: boolean, bend = 0) {
     const cabin = view === 'cockpit';
     this.anchors.locate(view, this.spec, back ? Math.PI : v.freelookYaw, 0, 0, 0, bend, v.speedKmh);
-    this.pan(
-      cabin ? 1.64 + bend * 0.34 : view === 'hood' ? 1.4 + bend * 0.16 : 6.82 - bend * 0.76,
-      cabin ? 2.4 + bend * 2.7 : view === 'hood' ? 2.7 - bend * 1.38 : 5.3 - bend * 0.92,
-      cabin,
-      now,
-      bend,
-    );
+    // Match the close AE86 reference view. Cancel the extra free-field
+    // gain of the shorter path while keeping its wider left outlet pan.
+    if (view === 'chase' && this.spec.id === 'ae86') {
+      this.pan(5.07, 3.17, false, now, bend);
+    } else
+      this.pan(
+        cabin ? 1.64 + bend * 0.34 : view === 'hood' ? 1.4 + bend * 0.16 : 6.82 - bend * 0.76,
+        cabin ? 2.4 + bend * 2.7 : view === 'hood' ? 2.7 - bend * 1.38 : 5.3 - bend * 0.92,
+        cabin,
+        now,
+        bend,
+      );
     this.source.update(v, now, 1, bend);
   }
   private pan(block: number, tail: number, cabin: boolean, now: number, bend = 0) {

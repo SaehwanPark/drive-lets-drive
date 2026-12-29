@@ -64,6 +64,19 @@ def door_hoop(s, side, m, door, fixed):
     ],
     door,
   )
+  lining = m['foam']
+  lining.use_backface_culling = False
+  sheet(
+    'RevealInner' + side,
+    [
+      [p(y, z, d) for y, z in ring]
+      for ring, d in [(edge, -0.037), (bead, -0.039), (frame, -0.023), (frame, -0.005)]
+    ],
+    lining,
+    door,
+    wrap=True,
+    flip=s > 0,
+  )
   glass('Drop' + side, p, pane, -0.014, m['pane'], door, flip=s < 0)
   loop('Flock' + side, [p(y, z, -0.004) for y, z in bead], 0.003, m['gasket'], door)
   loop('Reveal' + side, [p(y, z, 0.001) for y, z in rubber], 0.002, m['reveal'], door)
@@ -273,7 +286,7 @@ def pavilion(waist, m, doors):
       row.append(
         (
           rail_width(z) * u,
-          y + 0.025 * sin(pi * t) + 0.008 * u * u * sin(pi * t),
+          y + 0.02597 * sin(pi * t) + 0.008 * u * u * sin(pi * t),
           z,
         )
       )

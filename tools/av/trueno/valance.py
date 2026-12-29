@@ -81,7 +81,7 @@ def bumper(front, body, m):
       flip=not front,
     )
     if j == 1:
-      rail(name + 'Scoring', across(0.399 + dy, 0.002), 0.0027, m['cover'], body)
+      rail(name + 'Scoring', across(0.399 + dy, 0.0025), 0.0023, m['cover'], body)
   if front:
     sheet(
       'Apron',
@@ -299,7 +299,7 @@ def front(m, fixed):
   for i, x in enumerate([-0.108, 0.108]):
     block(
       'Pin' + str(i),
-      (x, 0.373, -2.101),
+      (x, 0.373, -2.0989),
       (0.009, 0.009, 0.003),
       m['raw'],
       val,

@@ -96,12 +96,12 @@ const layouts = {
   },
   ae86: {
     block: -0.981,
-    end: 1.984,
+    end: 2.015,
     side: -0.512,
     eye: 0.316,
     cockpit: 0.193,
     hood: -0.7425,
-    chase: 6.535524339682616,
+    chase: 4.4525,
   },
   evo6: {
     block: -1.15,

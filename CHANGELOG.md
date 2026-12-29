@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.150.0] - 2026-12-29
+
+- Rebuilt the Thunder Apex 86 as an early three-door with hinged headlights, separate running gear, a right-hand cabin, working mirrors and a five-speed lever. Aligned the exhaust position with its visible tip and the near chase guide.
+
 ## [1.149.0] - 2026-12-29
 
 - Rebuilt the 1968 Südschleife grid, race control, viewing banks, field and hedged return. Matched the pit and bridge reflections to the road. Recorded a day lap and a night lap with ghost playback and 20 listening excerpts.

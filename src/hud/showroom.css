@@ -23,6 +23,9 @@
 .ct-showroom.ct-legend-car {
   background-image: url('/circuits/legends.webp');
 }
+.ct-showroom.ct-sport-car[data-car='ae86'] {
+  background-image: url('/av/cars/ae86.webp');
+}
 
 .car-browse,
 .car-step,

@@ -4,11 +4,13 @@ Without a variant, validate the game guide and reopen the tracked production mod
 import hashlib
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess as sp
 import sys
+from pathlib import Path
 from tempfile import TemporaryDirectory
+
+from masters import SOURCES
 
 
 def run(action, folder, dest):
@@ -27,7 +29,9 @@ def run(action, folder, dest):
     str(folder),
     str(dest),
   ]
-  result = sp.run(cmd, env={**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'}, capture_output=True)
+  result = sp.run(
+    cmd, env={**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'}, capture_output=True, check=False
+  )
   if result.returncode:
     raise RuntimeError((result.stdout + result.stderr).decode()[-2100:])
 
@@ -58,6 +62,8 @@ def main(car, variants):
       # Retain the first master with its own pre-78R chase reference.
       if car == 'ff_compact':
         source = source / 'eg6'
+      elif car in SOURCES:
+        source = source / SOURCES[car]
       if json.loads((guide / 'contract.json').read_bytes()) != json.loads(
         (source / 'contract.json').read_bytes()
       ):

@@ -6,6 +6,7 @@ from .belly import pans
 from .bonnet import bonnet
 from .flanks import flanks
 from .pavilion import pavilion
+from .room import room
 from .sections import finishes
 from .stern import tail
 from .valance import front
@@ -25,3 +26,4 @@ def assemble(spec, root, body, waist, m, variant):
   tail(m, hatch, waist)
   pans(fixed, m)
   rolling(spec, root, m)
+  room(body, spec, doors, m)
