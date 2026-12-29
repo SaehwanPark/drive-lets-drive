@@ -11,8 +11,10 @@ from .dashboard import dashboard
 from .deck import lid
 from .doors import card, jamb
 from .exhaust import exhaust
+from .grip import grips
 from .instruments import instruments
 from .magnesium import corners
+from .occupant import occupant
 from .optics import optics
 from .quarters import quarters
 from .sight import rearview, wipers
@@ -79,6 +81,8 @@ def assemble(spec, root, body, waist, m, variant):
   steering(spec, cabin, m)
   pedals(trim, m)
   tunnel(trim, m)
+  pilot = occupant(cabin, m, origin)
+  grips(pilot, m, origin, spec)
   for s, k in ((-1, 'L'), (1, 'R')):
     card(doors[k], m, s, k)
     jamb(trim, m, s, k)

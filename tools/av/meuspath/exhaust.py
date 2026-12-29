@@ -7,6 +7,7 @@ from kit import block, lathe, material, mesh, mount
 from .form import boxpath, molded, outer, run, seam, skin, xyz
 from .grille import contour, radius, screen
 from .quarters import edge
+from .service import panels
 from .tail import end, opening
 
 PORT = 582
@@ -269,3 +270,4 @@ def exhaust(waist, m):
   for s, k in ((-1, 'L'), (1, 'R')):
     bell(parent, m, s, k)
   belly(parent, m)
+  panels(parent, m)

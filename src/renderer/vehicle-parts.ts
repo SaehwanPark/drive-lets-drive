@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { nightOptics, type MountainLight } from './haruna-optics';
 import { passengerDoor, type PassengerDoor } from './passenger-door';
+import { meuspathDriver } from './meuspath-driver';
 import { finishGt2Carbon } from './gt2-carbon';
 import { rearViews } from './skycrest-mirrors';
 import { weissachDriver, weissachSpoiler } from './weissach-driver';
@@ -46,6 +47,7 @@ const fitted: Partial<Record<CarId, Assembly>> = {
   fr_grand: ['motomachi-1993', motomachiDriver],
   awd_hatch: ['wolfsburg-2016', wolfsburgDriver],
   awd_rally: ['gunma-2019', gunmaDriver],
+  gt2: ['meuspath-2021', meuspathDriver],
   rr_classic: ['weissach-1992', weissachDriver],
   rr_targa: ['targa-2015', targaDriver],
 };
