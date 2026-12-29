@@ -3406,9 +3406,36 @@
       "lazy": false
     },
     {
+      "path": "assets/source/cars/rr_classic/weissach/contract.json",
+      "purpose": "911 Heritage (RR) axle centres, eye and near chase guide in metres",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/av/cars/guide.ts",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural data)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "assets/source/cars/rr_classic/weissach/rr_classic.blend",
+      "purpose": "Original 1992 lightweight 964 with separate Cup wheels and calipers, a working engine intake lift, five instruments and a manual G50 cabin",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/weissach",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/cars/rr_classic.webp",
+      "purpose": "911 Heritage (RR) selection plate rendered from the assembled driving model",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/circuit/studio.ts",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "public/av/cars/rr_classic.glb",
       "purpose": "911 Heritage body, running gear, cockpit and lighting for the driving and selection views",
-      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/cars/rr_classic",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/cars/rr_classic/weissach",
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": true,

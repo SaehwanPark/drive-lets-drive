@@ -3,6 +3,7 @@ import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { nightOptics, type MountainLight } from './haruna-optics';
 import { passengerDoor, type PassengerDoor } from './passenger-door';
 import { rearViews } from './skycrest-mirrors';
+import { weissachDriver, weissachSpoiler } from './weissach-driver';
 import { targaDriver, targaSpoiler } from './targa-driver';
 import { gunmaDriver } from './gunma-driver';
 import { wolfsburgDriver } from './wolfsburg-driver';
@@ -44,6 +45,7 @@ const fitted: Partial<Record<CarId, Assembly>> = {
   fr_grand: ['motomachi-1993', motomachiDriver],
   awd_hatch: ['wolfsburg-2016', wolfsburgDriver],
   awd_rally: ['gunma-2019', gunmaDriver],
+  rr_classic: ['weissach-1992', weissachDriver],
   rr_targa: ['targa-2015', targaDriver],
 };
 
@@ -68,7 +70,12 @@ export function parts(
   const entry = fitted[expected];
   const makeDriver = entry && entry[0] === coupe.userData.build ? entry[1] : undefined;
   const body = node('Body');
-  const spoiler = makeDriver === targaDriver ? targaSpoiler(node('Tailplane')) : undefined;
+  const spoiler =
+    makeDriver === weissachDriver
+      ? weissachSpoiler(node('Tailplane'))
+      : makeDriver === targaDriver
+        ? targaSpoiler(node('Tailplane'))
+        : undefined;
   const skirt = makeDriver === motomachiDriver ? motomachiSkirt(node('AirDam')) : undefined;
   const lift = lampLift(body, strict && (expected === 'nsx' || expected === 'ae86'));
   const flap = airBrake(body, strict && expected === 'gt3');

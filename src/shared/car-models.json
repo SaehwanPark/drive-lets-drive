@@ -81,8 +81,8 @@
   },
   "rr_classic": {
     "path": "av/cars/rr_classic.glb",
-    "bytes": 3355896,
-    "sha256": "2876b941ce25bd55fa99905d30ef47f33f52f2b89c1c60b822c7262e557b7c0c"
+    "bytes": 16543640,
+    "sha256": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366"
   },
   "rr_targa": {
     "path": "av/cars/rr_targa.glb",

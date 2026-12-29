@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.160.0] - 2026-12-29
+
+- Rebuilt 911 Heritage around the 1992 Swiss-market 964 Carrera RS Basic, including the moving intake grille, the five black dials and an air-cooled six routed to the right outlet. The existing RR and six game ratios remain in place.
+
 ## [1.159.0] - 2026-12-29
 
 - Rebuilt Rittenhouse S around a US 2015 open Targa, with a rising rear spoiler, a five-dial cockpit and a naturally aspirated rear flat-six voice. Existing RR physics and six forward ratios remain in place.

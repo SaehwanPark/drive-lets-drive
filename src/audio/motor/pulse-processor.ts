@@ -3,7 +3,8 @@ import { JZ } from './jz';
 import { Collector } from './collector';
 import { EJ257 } from './ej257';
 import { EA888 } from './ea888';
-import { HatchFour, AirSix } from './tailpipe';
+import { HatchFour } from './tailpipe';
+import { M64 } from './m64';
 import { PressureRipples } from './pressure-ripples';
 import { Plenum } from './plenum';
 import { TwinScroll } from './twin-scroll';
@@ -54,7 +55,7 @@ class PulseProcessor extends AudioWorkletProcessor {
     else if (id === 'ff_compact') this.pair = new HatchFour(sampleRate);
     else if (id === 'ff_exec') this.pair = new Collector(sampleRate);
     else if (id === 'awd_hatch') this.pair = new EA888(sampleRate);
-    else if (id === 'rr_classic') this.pair = new AirSix(sampleRate);
+    else if (id === 'rr_classic') this.pair = new M64(sampleRate);
     else if (id === 'awd_rally') this.pair = new EJ257(sampleRate);
     else if (id === 'rr_targa') this.pair = new MA103(sampleRate);
     else if (engine === 'boxer6')

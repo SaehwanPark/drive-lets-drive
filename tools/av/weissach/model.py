@@ -11,11 +11,13 @@ from .deck import tailgate
 from .fascia import cowling, switches
 from .felt import belt, visor, well
 from .four import wheel
+from .g50 import console, pedals, selector
 from .h4 import lamp
 from .hardware import filler, handles, repeater, wipers
 from .instruments import cluster
 from .m64 import under
 from .mounts import damper
+from .pilot import person
 from .press import carrier, sides
 from .quarter import front_window, haunch
 from .roof import shell
@@ -45,6 +47,11 @@ def assemble(spec, root, body, coach, m, variant):
     clear=glaze('CrownGlass', 0xA3BCCC, 0.16, 0.117, 0.178),
     flute=glaze('Flint', 0xB6AB95, 0.409, 0.159, 0.422),
     warm=glaze('Filament', 0xFFD89C, 0.34, 0.285, 0.22),
+    porcelain=material('EnamelWhite', 0xEEE4CF, 0.249, 0.198),
+    satin=material('OchrePiping', 0xD89B37, 0.576),
+    suit=material('Herringbone', 0x25272D, 0.759),
+    suede=material('GloveBack', 0x583621, 0.532, 0.064),
+    leather=material('GauntletLeather', 0x361E17, 0.434, 0.111),
     skin=material('Nappa', 0x1D1D23, 0.385, 0.047),
     thread=material('FrenchSeam', 0x37343A, 0.711),
     slate=material('DarkSilver', 0x625F65, 0.539),
@@ -101,6 +108,10 @@ def assemble(spec, root, body, coach, m, variant):
   wheel(cabin, m, spec)
   cowling(trim, m, spec['height'])
   switches(trim, m)
+  console(trim, m)
+  selector(trim, m)
+  pedals(trim, m)
+  person(cabin, m, spec, origin)
   for k, s in [('L', -1), ('R', 1)]:
     bucket(trim, m, k, s)
     visor(trim, m, s, k, spec['height'])

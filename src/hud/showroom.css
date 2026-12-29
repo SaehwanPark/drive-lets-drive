@@ -53,6 +53,9 @@
 .ct-showroom[data-car='rr_targa'] {
   background-image: url('/av/cars/rr_targa.webp');
 }
+.ct-showroom[data-car='rr_classic'] {
+  background-image: url('/av/cars/rr_classic.webp');
+}
 
 .car-browse,
 .car-step,
