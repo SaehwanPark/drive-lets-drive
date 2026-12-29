@@ -3568,9 +3568,36 @@
       "lazy": false
     },
     {
+      "path": "assets/source/cars/fr_grand/motomachi/contract.json",
+      "purpose": "Parkway GT axle centres, eye and near chase guide in metres",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/av/cars/guide.ts",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural data)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "assets/source/cars/fr_grand/motomachi/fr_grand.blend",
+      "purpose": "Original early A80 fixed-roof coupe, moving front skirt, single outlet, sequential six, swept dash and six-speed pilot",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/motomachi",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/cars/fr_grand.webp",
+      "purpose": "Parkway GT selection plate rendered from the assembled driving model",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/circuit/studio.ts",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "public/av/cars/fr_grand.glb",
       "purpose": "Parkway GT body, running gear, cockpit and lighting for the driving and selection views",
-      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/cars/fr_grand",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/cars/fr_grand/motomachi",
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": true,

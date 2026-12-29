@@ -32,13 +32,13 @@ const layouts = {
     chase: 4.747714285714286,
   },
   fr_grand: {
-    block: -1.07,
-    end: 2.306,
-    side: -0.552,
+    block: -1.249,
+    end: 2.202,
+    side: -0.701,
     eye: -0.364,
     cockpit: 0.288,
     hood: -0.98,
-    chase: 7.123137772259969,
+    chase: 4.8914285714285715,
   },
   awd_hatch: {
     block: -1.22,

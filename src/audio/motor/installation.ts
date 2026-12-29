@@ -50,6 +50,10 @@ export class Installation {
       // 5.994 m behind the block and 2.533 m behind the twin tips.
       // Compensate the shorter paths, retaining the leftward pan.
       this.pan(5.17, 3.13, false, now, bend);
+    } else if (view === 'chase' && this.spec.id === 'fr_grand') {
+      // Preserve direct pressure with the axle guide's near lens.
+      // The A80 tip remains 701 mm to the left at the new 2.689 m gap.
+      this.pan(5.221, 3.296, false, now, bend);
     } else if (view === 'chase' && this.spec.id === 'nsx') {
       // The rear camera moves 2.25 m closer. Match the original
       // pressure after distance loss for the block and both tips.

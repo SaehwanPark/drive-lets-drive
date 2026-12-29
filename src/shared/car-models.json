@@ -41,8 +41,8 @@
   },
   "fr_grand": {
     "path": "av/cars/fr_grand.glb",
-    "bytes": 3884936,
-    "sha256": "b766cfb8fc6c851b8f8cb2394d5b0996b0c446dc5ed1e75b72a1283be52e324b"
+    "bytes": 10439040,
+    "sha256": "cc263a09ac907c6c163ecaf6d6da987c8d36e3ef1901b5f37f94cfffd5a81f18"
   },
   "gc8": {
     "path": "av/cars/gc8.glb",
