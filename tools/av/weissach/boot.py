@@ -77,9 +77,18 @@ def lid(parent, m):
       u = mix(z, nose, t)
       row.append((x, mix(h, slope(x, nose), t), u))
     rows.append(row)
+  # Terminate on the bowed screen seal, leaving a clear skin inside the front glass.
   for z in samples(nose, -0.661, 122):
-    w, _ = edge(z)
-    rows.append([(x, slope(x, z), z) for x in samples(-w, w, 68)])
+    row = []
+    for u in samples(-1, 1, 68):
+      s = smooth((z + 0.956) / 0.295)
+      stop = -0.77 + 0.124 * u * u
+      rear = z + (stop + 0.661) * s
+      x = u * edge(rear)[0]
+      j = 1 - u * u
+      sill = 0.854 + 0.006 * (0.37 * j + 0.63 * (1 - u**8))
+      row.append((x, mix(slope(x, rear), sill, smooth((z + 0.741) / 0.08)), rear))
+    rows.append(row)
   sheet('FrontLid', rows, m['coat'], parent, flip=True)
   for s, k in ((-1, 'L'), (1, 'R')):
     rail(

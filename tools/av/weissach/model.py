@@ -8,9 +8,12 @@ from .cards import card
 from .chin import cover
 from .cup import corners
 from .deck import tailgate
+from .fascia import cowling, switches
 from .felt import belt, visor, well
+from .four import wheel
 from .h4 import lamp
 from .hardware import filler, handles, repeater, wipers
+from .instruments import cluster
 from .m64 import under
 from .mounts import damper
 from .press import carrier, sides
@@ -51,6 +54,12 @@ def assemble(spec, root, body, coach, m, variant):
     stitch=material('GreySeam', 0x9A958F, 0.652),
     web=material('Harness', 0xC50922, 0.65),
     pile=material('CharcoalPile', 0x292832, 0.934),
+    dial=material('BlackCard', 0x14131A, 0.65),
+    ivory=material('LuminousWhite', 0xF7EEE7, 0.56, 0.047, 0xE2D9CB),
+    alert=material('RedScale', 0xED4028, 0.387, 0.03, 0xD62616),
+    verm=material('Vermilion', 0xFE552F, 0.337, 0.117, 0xFC481C),
+    warning=material('DarkLens', 0x3C2025, 0.413, 0.108),
+    crystal=glaze('DialGlass', 0x979FAB, 0.081, 0.122, 0.15),
     brass=material('BackSilver', 0x807A71, 0.233, 0.768),
     optic=material('RibWall', 0x393737, 0.287, 0.653),
     tea=glaze('ProtectiveBlank', 0x686257, 0.437, 0.156, 0.24),
@@ -88,6 +97,10 @@ def assemble(spec, root, body, coach, m, variant):
   bumper(coach, m)
   under(coach, m)
   well(trim, m)
+  cluster(cabin, m)
+  wheel(cabin, m, spec)
+  cowling(trim, m, spec['height'])
+  switches(trim, m)
   for k, s in [('L', -1), ('R', 1)]:
     bucket(trim, m, k, s)
     visor(trim, m, s, k, spec['height'])
