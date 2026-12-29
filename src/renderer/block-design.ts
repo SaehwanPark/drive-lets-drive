@@ -1,3 +1,4 @@
+import { marketProfile, type EastFront } from './market-profile';
 import { SeededRng } from '../shared/math';
 import {
   findNearestEdge,
@@ -11,6 +12,7 @@ export const plinth = { depth: 2.8, height: 0.018 };
 
 export interface BlockDesign extends BuildingBlockDef {
   readonly district: DistrictTag;
+  readonly east?: EastFront;
   readonly seed: number;
   readonly brick: boolean;
   readonly curtain: boolean;
@@ -80,6 +82,8 @@ export function designBlocks(graph: RoadGraph): BlockDesign[] {
         frame,
       };
     }
+    const special = marketProfile(b);
+    if (special) return { ...b, district, seed, ...special };
     tint.setHex(b.colorHex);
     const brick = tint.r > tint.b * 1.42;
     const curtain = !brick && b.heightM > 42 && i % 3 === 0;
@@ -103,12 +107,12 @@ export function elevation(b: BlockDesign, i: number, retail: boolean) {
   // Retain the brick / stone family and variation from the city pack.
   const tint = new Color(b.colorHex);
   const { brick, curtain } = b;
-  if (!b.frontage)
+  if (!b.frontage && !b.east)
     tint.lerp(
       new Color(brick ? 0xc98862 : curtain ? 0x435d78 : 0xbfb6a1),
       brick ? 0.14 : curtain ? 0.35 : 0.38 + (i % 4) * 0.067,
     );
-  const historic = b.district === 'old_city' && b.heightM < 43;
+  const historic = !b.east && b.district === 'old_city' && b.heightM < 43;
   const lightStone =
     b.district === 'parkway' || b.frontage === 'arcade' || b.frontage === 'granite';
   if (historic) tint.lerp(new Color(0xa04a33), 0.47);
@@ -118,10 +122,12 @@ export function elevation(b: BlockDesign, i: number, retail: boolean) {
   return { tint, historic, lightStone, bottom, floors };
 }
 export function storeys(b: BlockDesign, bottom: number) {
+  if (b.east === 'terminal') return 12;
   const pitch = b.frontage === 'arcade' ? 4.39 : b.brick ? 3.39 : 3.89;
   return Math.max(2, Math.round((b.heightM - bottom) / pitch));
 }
 export function windowCount(b: BlockDesign, length: number) {
+  if (b.east === 'terminal') return Math.max(2, Math.round(length / (2 * b.spacing)) * 2);
   return Math.max(1, Math.round(length / b.spacing));
 }
 

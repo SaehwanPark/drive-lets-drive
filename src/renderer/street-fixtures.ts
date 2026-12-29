@@ -29,8 +29,24 @@ export function barkMap() {
   return map;
 }
 
-export function trunk() {
+export function trunk(trained = false) {
   const { treeRadius: r, treeHeight: h } = fixture;
+  if (trained) {
+    // Keep the full collision radius at bumper height. Flare into the
+    // soil and taper from above the roof of a van to the upper forks.
+    const stem = new THREE.CylinderGeometry(r, r, h, 18, 10).translate(0, h / 2, 0);
+    const p = stem.getAttribute('position');
+    for (let i = 0; i < p.count; i++) {
+      const y = p.getY(i),
+        x = p.getX(i),
+        z = p.getZ(i);
+      const flare = Math.max(0, 1 - y / 0.63) * (0.46 + 0.29 * Math.cos(6 * Math.atan2(x, z)));
+      const scale = 1 + flare - Math.max(0, y - 2.37) * 0.194;
+      p.setXYZ(i, x * scale, y, z * scale);
+    }
+    stem.computeVertexNormals();
+    return stem;
+  }
   return new THREE.CylinderGeometry(r, r, h, 32).translate(0, h / 2, 0);
 }
 

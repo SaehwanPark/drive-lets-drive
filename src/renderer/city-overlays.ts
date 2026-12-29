@@ -65,7 +65,7 @@ export class CityOverlays {
   private readonly troubleBeaconMesh: THREE.InstancedMesh;
 
   private readonly passenger?: WaitingPassenger;
-  private readonly sconce?: (night: number) => void;
+  private readonly sconce?: (night: number, hour: number) => void;
   private readonly curb = new CurbMarker(this.group);
   private readonly facades: ReturnType<typeof buildFacades>;
   private readonly builtLandmarks: BuiltLandmarks | null;
@@ -324,7 +324,7 @@ export class CityOverlays {
     if (this.waves) this.waves.offset.y = simTimeSec * 0.012;
     const blinkOn = Math.floor(simTimeSec * 4.8) % 2 === 0;
     this.streetLights?.update(nightGlowFactor, poles);
-    this.sconce?.(nightGlowFactor);
+    this.sconce?.(nightGlowFactor, clockHour);
     this.facades.update(nightGlowFactor, sky);
     this.builtLandmarks?.update(nightGlowFactor, clockHour);
 

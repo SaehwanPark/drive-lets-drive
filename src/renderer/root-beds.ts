@@ -7,6 +7,7 @@ import { createCanvas } from './textures';
 
 function beds() {
   const { canvas, ctx: g } = createCanvas(512);
+  canvas.width = 768;
   const rng = new SeededRng(7726);
   function circle(x: number, y: number, r: number, color: string | CanvasGradient) {
     g.fillStyle = color;
@@ -42,6 +43,8 @@ function beds() {
   circle(128, 128, 42, '#7c7264');
   circle(128, 128, 39, '#634736');
   shade(128, 128, 53, '#151110');
+  g.save();
+  g.translate(256, 0);
   // Soft soil, roots and a loose rim of leaves in the parks.
   shade(384, 128, 126, '#231b12ea');
   shade(384, 128, 56, '#5e3a22');
@@ -53,6 +56,31 @@ function beds() {
     g.fillStyle = i % 2 ? '#39251367' : i % 5 ? '#a15f394d' : '#e1b7567d';
     g.fillRect(x, y, rng.range(1, 5), rng.range(1, 3));
   }
+  g.restore();
+  // Market Street brick surround. Keep the edge inside the same
+  // pavement-clipped rectangle as the iron grilles on other streets.
+  g.save();
+  g.translate(384, 128);
+  g.fillStyle = '#30221a';
+  g.fillRect(-90, -110, 180, 220);
+  for (let i = 0; i < 590; i++) {
+    g.fillStyle = i % 3 ? '#b78a5942' : '#0b0a0be3';
+    g.fillRect(rng.range(-80, 78), rng.range(-100, 98), rng.range(2, 6), rng.range(1, 3));
+  }
+  shade(0, 0, 83, '#110d08e9');
+  for (let side = 0; side < 4; side++) {
+    g.rotate(Math.PI / 2);
+    const n = side % 2 === 0 ? 10 : 8;
+    for (let i = 0; i < n; i++) {
+      const x = -n * 10 + 20 * i,
+        y = 10 * n - 190;
+      g.fillStyle = rng.next() < 0.45 ? '#ad6855' : '#965440';
+      g.fillRect(x + 0.5, y, 19, 9);
+      g.fillStyle = '#d8ac8863';
+      g.fillRect(x + 0.5, y, 18.5, 1);
+    }
+  }
+  g.restore();
   // The two contacts under each seat follow the leg centres.
   g.save();
   g.translate(256, 384);
@@ -85,6 +113,7 @@ export function footprints(details: Street) {
     indices: number[] = [];
   function ink(entry: Placement, bench: boolean) {
     const [x, , z] = entry.center;
+    const brick = 'district' in entry && entry.district === 'center_city';
     let paved = false;
     const positionStart = positions.length,
       indexStart = indices.length,
@@ -116,9 +145,11 @@ export function footprints(details: Street) {
             const diff = entry.yaw - yaw;
             const du = along * Math.cos(diff) + across * Math.sin(diff);
             const dv = across * Math.cos(diff) - along * Math.sin(diff);
-            uvs.push(0.5 + (0.494 * du) / depth, 0.25 + (0.244 * dv) / width);
-          } else
-            uvs.push(0.25 + tile * 0.5 + (0.244 * across) / width, 0.75 + (0.244 * along) / depth);
+            uvs.push((1 + (0.988 * du) / depth) / 3, 0.25 + (0.244 * dv) / width);
+          } else {
+            const column = tile === 1 ? 2 : brick ? 1 : 0;
+            uvs.push((column + 0.5 + (0.488 * across) / width) / 3, 0.75 + (0.244 * along) / depth);
+          }
         }
       indices.push(i, i + 1, i + 2, i + 2, i + 1, i + 3);
     }

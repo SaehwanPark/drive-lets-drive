@@ -118,12 +118,14 @@ export function inventory(root, stage, check) {
     gp: info('av/venues/gp.glb'),
     ring: info('av/venues/ring.glb'),
     market: info('av/venues/market.glb'),
+    center: info('av/venues/center.glb'),
     river: info('av/venues/river.glb'),
   });
   register('haruna-media', {
     bend: info('av/haruna/bend.glb'),
     landscape: info('av/haruna/landscape.glb'),
     roadside: info('av/haruna/roadside.glb'),
+    wayside: info('av/haruna/wayside.glb'),
     grove: info('av/haruna/grove.glb'),
     coppice: info('av/haruna/coppice.glb'),
   });

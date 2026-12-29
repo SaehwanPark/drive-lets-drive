@@ -45,13 +45,17 @@ export function buildStreetscape(
   const neutral = details.trees.map((tree) => ({ ...tree, color: 0xffffff }));
   const bark = barkMap();
   disposables.push(bark);
-  layer(
-    neutral,
-    trunk(),
-    bands.trunk,
-    true,
-    range.surface(bands.trunk, { color: 0x796351, map: bark, roughness: 0.94 }),
-  );
+  for (const trained of [false, true]) {
+    const group = neutral.filter((t) => (t.district === 'center_city') === trained);
+    if (!group.length) continue;
+    layer(
+      group,
+      trunk(trained),
+      bands.trunk,
+      true,
+      range.surface(bands.trunk, { color: 0x796351, map: bark, roughness: 0.94 }),
+    );
+  }
   const crowns = new Map<ReturnType<typeof canopyForm>, Placement[]>();
   for (const tree of details.trees) {
     const form = canopyForm(tree.district, tree.seed);

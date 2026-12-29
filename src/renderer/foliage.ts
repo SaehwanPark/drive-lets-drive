@@ -67,10 +67,14 @@ export class Crown {
   // Three-sided limbs taper from the central stem to the attachment
   // point shared by every spray at this fork, including the lower ones.
   fork(root: number, end: Point, radius: number) {
+    this.limb([0, root, 0], end, radius, radius * 0.32);
+  }
+
+  limb(start: Point, end: Point, thickness: number, tipRadius: number) {
     const joint = (i: number, tip: boolean): Point => {
       const a = (i * tau) / 3;
-      const [x, y, z] = tip ? end : ([0, root, 0] as const);
-      const r = radius * (tip ? 0.32 : 1);
+      const [x, y, z] = tip ? end : start;
+      const r = tip ? tipRadius : thickness;
       return [x + Math.cos(a) * r, y, z + Math.sin(a) * r];
     };
     for (let i = 0; i < 3; i++)

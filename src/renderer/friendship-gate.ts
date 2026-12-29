@@ -10,13 +10,13 @@ const jade = 0x168078;
 
 // Each tile strip rises toward both the ridge and the swept corner.
 // The underside and gold trim share the very same curves.
-function roof(wall: MeshBatch, span: number, depth: number, y: number, rise: number) {
+function roof(wall: MeshBatch, span: number, depth: number, y: number, rise: number, center = 0) {
   const half = Math.round(span / 0.269);
   for (const side of [-1, 1]) {
     const point = (i: number, v: number, offset = 0): Point => {
       const u = i / half;
       return [
-        side * span * (1 - 0.18 * v) * u,
+        center + side * span * (1 - 0.18 * v) * u,
         y + rise * (v * v * 0.69 + v * 0.31 + (0.77 - 0.54 * v) * u ** 6) + offset,
         side * depth * (1 - v),
       ];
@@ -206,8 +206,50 @@ export function friendshipGate(lm: LandmarkDef, wall: MeshBatch, glow: MeshBatch
     }
   }
   brackets(wall, 8, beam + 1.227, 2.46);
-  roof(wall, 10.294, 2.785, beam + 1.909, 1.368);
-  wall.box(blue, [10.195, 1.37, 2.171], [0, beam + 3.07, 0]);
+  // Low wings over the columns, raised central attic and a narrow line
+  // of light under the timber. Keep all trim above the existing opening.
+  for (const k of [-1, 1]) {
+    roof(wall, 3.174, 2.277, beam + 1.881, 0.783, k * 7.12);
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 7; i++) {
+        const x = k * (4.76 + i * 0.601);
+        const y = beam + 1.15;
+        glow.box(0x258489, [0.257, 0.102, 0.066], [x, y, side * 1.93]);
+        glow.box(0x58b1a4, [0.463, 0.066, 0.068], [x, y + 0.322, side * 2.252]);
+      }
+    }
+  }
+  wall.box(blue, [10.195, 1.989, 2.171], [0, beam + 2.488, 0]);
+  for (const sign of [-1, 1]) {
+    const plate = (x: number, h: number, w: number, height: number, d: number, color: number) => {
+      wall.box(color, [w, height, d], [x, beam + h, sign * (1.074 + d * 0.5)]);
+    };
+    for (const x of [-4.94, 4.94, -3.36, 3.36]) {
+      plate(x, 2.514, 0.286, 1.895, 0.438, lacquer);
+      plate(x, 2.514, 0.064, 1.91, 0.469, gilt);
+    }
+    for (const h of [1.692, 3.271]) {
+      plate(0, h, 9.86, 0.128, 0.477, gilt);
+      glow.box(0xb78d49, [9.7, 0.039, 0.061], [0, beam + h - 0.044, sign * 1.57]);
+    }
+    // An original fret pattern catches the blue-green underlight.
+    for (let k = -4; k <= 4; k++) {
+      for (let i = 0; i < 2; i++) {
+        const w = 0.72 - i * 0.287;
+        wall.add(
+          new THREE.BoxGeometry(w, w, 0.124)
+            .rotateZ(Math.PI / 4)
+            .translate(k * 1.026, beam + 2.487, sign * (1.218 + i * 0.116)),
+          i ? jade : 0xc68539,
+        );
+      }
+      glow.box(0x429685, [0.152, 0.151, 0.075], [k * 1.026, beam + 2.487, sign * 1.449]);
+    }
+    for (let k = -5; k <= 5; k++) {
+      glow.box(0x379995, [0.289, 0.087, 0.061], [k * 0.934, beam + 3.725, sign * 1.512]);
+      glow.box(0x2b636e, [0.602, 0.079, 0.071], [k * 0.934, beam + 4.009, sign * 1.806]);
+    }
+  }
   brackets(wall, 5, beam + 3.769, 1.966);
   roof(wall, 6.756, 2.246, beam + 4.45, 1.244);
   wall.add(new THREE.SphereGeometry(0.37, 12, 6).translate(0, beam + 6.195, 0), gilt);
