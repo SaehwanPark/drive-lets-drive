@@ -18,6 +18,7 @@ from .quarters import quarters
 from .sight import rearview, wipers
 from .snout import cooling
 from .tail import tail
+from .wheel import steering
 
 
 def assemble(spec, root, body, waist, m, variant):
@@ -74,6 +75,7 @@ def assemble(spec, root, body, waist, m, variant):
   visors(trim, m)
   instruments(cabin, m)
   dashboard(trim, m)
+  steering(spec, cabin, m)
   for s, k in ((-1, 'L'), (1, 'R')):
     card(doors[k], m, s, k)
     jamb(trim, m, s, k)

@@ -5,6 +5,7 @@ The PDK window and road speed sit in the central dial. The right screen
 uses the game's rpm channel instead of inventing a telemetry feed.
 """
 
+from itertools import pairwise
 from math import cos, radians, sin
 
 from kit import block, lathe, material, mesh, mount
@@ -64,7 +65,7 @@ def printline(key, word, x, y, z, h, mat, parent, slant=0):
         )
         for a, b in pairs
       ]
-      for (u, v), (s, t) in zip(points, points[1:]):
+      for (u, v), (s, t) in pairwise(points):
         r = ((u - s) ** 2 + (v - t) ** 2) ** 0.5
         if not r:
           continue
@@ -191,7 +192,7 @@ def instruments(cabin, m):
     hot=material('StopSector', 0xEC2510, 0.46, glow=0xDB1606),
     titan=material('TitaniumGrey', 0x514F54, 0.61, 0.17),
   )
-  frame = mount('DialMount', (0, -0.269, -0.625), cabin)
+  frame = mount('DialMount', (0, -0.298, -0.625), cabin)
   frame.rotation_euler.x = -0.19
   tach = dial('Revcounter', frame, 0, 21, -12, 62, m, m['titan'])
   ticks(tach, m, 55, 225, 270, 40, 5, '012345678', 8.1, 11)
@@ -225,8 +226,8 @@ def instruments(cabin, m):
   hand('RoadSpeed', speed, m, 44, 225, 166, (0, -23))
   right = dial('Display', frame, 101, 5, -29, 54, m, m['blackout'])
   printline('RpmUnit', 'RPM', 0, 19, 0.6, 5.1, m['chalk'], right)
-  printline('Six', 'FLAT 6', 0, -22, 0.6, 4.23, m['chalk'], right)
-  for j, y in enumerate((14, -15)):
+  printline('Six', 'FLAT 6', 0, -28, 0.6, 4.23, m['chalk'], right)
+  for j, y in enumerate((14, -20)):
     seam('RedRule' + str(j), [(-27, y, 1), (27, y, 1)], 0.47, m['hot'], right, 5)
   for s, k in ((-1, 'Oil'), (1, 'Tank')):
     side = dial(k, frame, 181 * s, -14, -46, 44, m, m['field'])

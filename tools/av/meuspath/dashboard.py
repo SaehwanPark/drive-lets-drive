@@ -61,7 +61,7 @@ def crown(parent, m):
   back = []
   for x in run(-586, -95, 46):
     z, base, h = shape(x)
-    back.append([(x, y, q) for y, q in boxpath((h + 670) / 2, -536, (h - 670) / 2, 29, 16)])
+    back.append([(x, y, q) for y, q in boxpath((h + 636) / 2, -536, (h - 636) / 2, 29, 16)])
   molded('DialCavity', back, m['channel'], parent)
   for s in (-1, 1):
     molded(
@@ -83,7 +83,7 @@ def crown(parent, m):
   cards = []
   for x in run(-683, 683, 113):
     d = abs(x + 342)
-    h = 695 + 13 * ease(293, 45, d)
+    h = 695 - 23 * ease(293, 45, d)
     z = -385 + 19 * (x / 688) ** 2
     cards.append(
       [
@@ -110,7 +110,7 @@ def crown(parent, m):
     strip = []
     for x in run(a, b, 63):
       z = -379 + 19 * (x / 688) ** 2
-      h = 677 + 13 * ease(293, 45, abs(x + 342))
+      h = 677 - 23 * ease(293, 45, abs(x + 342))
       strip.append([(x, y, q) for y, q in boxpath(h, z, 21, 12, 9)])
     molded('Fascia' + k, strip, m['weave'], parent)
     seam(
@@ -222,8 +222,29 @@ def timer(parent, m):
     7,
     3.9,
   )
-  seam('StopHand', [(0, -6, 3), (0, 31, 3)], 0.87, m['orange'], clock)
-  printline('ChronoText', 'GT', 0, -12, 1, 4.1, m['chalk'], clock)
+  second = mount('ChronoSecond', (0, 0, 0.006), clock)
+  seam('StopHand', [(0, -6, 0), (0, 31, 0)], 0.87, m['orange'], second)
+  lathe(
+    'ChronoPin',
+    [(0.004, 0.0002), (0.004, 0.002), (0.008, 0.0019), (0.009, 0.0002)],
+    m['forged'],
+    clock,
+    2,
+    steps=16,
+  )
+  lathe(
+    'InsetDial',
+    [(0.001, 0.0001), (0.001, 0.011), (0.002, 0.011), (0.002, 0.0001)],
+    m['seal'],
+    clock,
+    2,
+    (0, -0.013, 0),
+    steps=28,
+  )
+  for key, length, width, z in (('Hour', 6, 0.89, 3), ('Minute', 9, 0.67, 4)):
+    pivot = mount('Chrono' + key, xyz((0, -13, z)), clock)
+    seam('Clock' + key, [(0, -2, 0), (0, length, 0)], width, m['chalk'], pivot)
+  printline('ChronoText', 'GT', 0, 11, 1, 4.1, m['chalk'], clock)
 
 
 def dashboard(trim, m):
