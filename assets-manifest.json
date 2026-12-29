@@ -3082,9 +3082,36 @@
       "lazy": false
     },
     {
+      "path": "assets/source/cars/ae86/trueno/contract.json",
+      "purpose": "Thunder Apex 86 axle centres, eye and near chase guide in metres",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/av/cars/guide.ts",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural data)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "assets/source/cars/ae86/trueno/ae86.blend",
+      "purpose": "1983 three-door study with pop-up headlights, four-blade wheels, a five-speed selector and right-seat driver",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/trueno",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/cars/ae86.webp",
+      "purpose": "Thunder Apex 86 selection plate rendered from the assembled driving model",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/circuit/studio.ts",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "public/av/cars/ae86.glb",
       "purpose": "Thunder Apex 86 body, running gear, cockpit and lighting for the driving and selection views",
-      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/cars/ae86",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/cars/ae86/trueno",
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": true,

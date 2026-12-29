@@ -1,0 +1,9 @@
+"""Additional masters. The first production file stays at its original path.
+
+The directory is also the import name of an independent Blender authoring
+module. Passing an older variant must still build from the original module.
+"""
+
+SOURCES = {
+  'ae86': 'trueno',
+}

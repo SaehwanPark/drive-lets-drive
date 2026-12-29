@@ -30,6 +30,12 @@
 5. 음원은 각 차의 저속·부분 부하·전가속·타력·재가속을 구분한다. 흡기·배기·기계·구동계·회생의 레이어와 시점별 거리, RPM·부하·변속·점화 차수, 루프 경계와 실패 대체음을 기록한다. 같은 틱에서 화면과 음향이 반응하고 시점 전환으로 루프 위상이 초기화되지 않게 한다.
 6. 원본과 텍스처·음원은 버전·해시와 재생성 명령으로 추적한다. 대용량 원본은 자동 접근 가능한 허용 저장소에 보관하고 경로와 복구 절차를 남긴다. 64A에서 Blender 배경 실행용 내보내기 스크립트와 도구 버전을 고정한다. 64B에서 [기존 패킹 도구](../scripts/pack-assets.mjs)의 assets/normalized 입력에서 GLB·Meshopt, KTX2의 색상·선형 채널과 Opus까지 연결한다. 고품질 원본을 덮어쓰지 않는다.
 
+### Thunder Apex 86 · 1.150.0
+
+[실차 시트](data/av/cars-417/ae86/reference.md) · [현재 원본과 가이드](../assets/source/cars/ae86/trueno) · [제작 코드](../tools/av/trueno) · [선택 카드](../public/av/cars/ae86.webp)
+
+`DRIVE_VIEWS_DIR`에 새 경로를 정해 `python3 tools/av/cars.py ae86 trueno`로 제작한다. 현재 원본 재출력은 `python3 tools/av/cars.py ae86` → `pnpm run assets:pack --only=public/av/cars/ae86.glb` 순이다. [게임 스튜디오](../dev/circuit/studio.ts)의 `plates(['ae86'], 'turn')` 결과에서 [모델 목록](../src/shared/car-models.json)의 해시와 일치하는 행을 쓴다. 디스크 표면을 읽을 때 필요한 UV를 보존한다.
+
 <a id="civic-dash"></a>
 
 ### Civic Hatch 원본과 차고 이미지

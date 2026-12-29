@@ -1,0 +1,9 @@
+# [#417](https://github.com/SaehwanPark/drive-lets-drive/issues/417) · 차량별 시연 기록
+
+[제작 순서](../../../roadmap.md#world-art) · [전체 장부](../../../av-phase78-ledger.md) · [다시 출력하는 방법](../../../av-production.md) · [공통으로 대조한 FH6 장면](../78a/observations.md)
+
+각 행의 주행 보고서에 실제로 실행한 커밋과 확인 범위를 남긴다. PR에서 제작 이력과 병합 커밋을 볼 수 있다. 실차 이미지는 링크와 해시만 남긴다. 게임 화면과 음악 없는 자체 합성 주행음은 해당 폴더에서 확인할 수 있다. 기록한 주행 구간에 한정한 내부 시연이며 사람의 선호, 경쟁작 실기와 동급 여부는 확인하지 않았다.
+
+| 순서 | 차량과 주행 | 근거 | 변경 | 남은 차이 |
+| --- | --- | --- | --- | --- |
+| 1 | [`ae86` · Thunder Apex 86](ae86/README.md) | [실차](ae86/reference.md) · [원본 기록](ae86/evidence.csv) | [#437](https://github.com/SaehwanPark/drive-lets-drive/pull/437) · 1.150.0 | 심야 뒷유리 아래의 대비, 긴 고회전과 잠김음 |

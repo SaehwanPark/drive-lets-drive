@@ -11,9 +11,14 @@ it('keeps the front block and left tail aligned with the three-door camera mount
   expect(a.x).toBeCloseTo(-0.316);
   expect(a.z).toBeCloseTo(-1.174);
   expect(a.endX).toBeCloseTo(-0.828);
-  expect(a.endZ).toBeCloseTo(1.791);
+  expect(a.endZ).toBeCloseTo(1.822);
   a.locate('chase', spec, 0);
-  expect(a.endZ).toBeCloseTo(1.984 - 6.535524339682616);
+  expect(a.endZ).toBeCloseTo(2.015 - 4.4525);
+  expect(a.endX).toBeCloseTo(-0.512);
+  expect(a.z).toBeCloseTo(-0.981 - 4.4525);
+  a.locate('chase', spec, Math.PI);
+  expect(a.endX).toBeCloseTo(0.512);
+  expect(a.endZ).toBeCloseTo(4.4525 - 2.015);
 });
 
 it.each([44100, 48000, 96000])('keeps the two tracts and firing interval at %i Hz', (rate) => {

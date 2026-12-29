@@ -12,6 +12,7 @@ base = Path(__file__).resolve().parent
 sys.path.insert(0, str(base))
 from export import point, require
 from kit import begin, material, mount, save
+from masters import SOURCES
 from rig import palette
 
 
@@ -38,6 +39,8 @@ def build(folder, spec, variant):
     gloss=material('Enamel', 0x090C12, 0.127, 0.41),
   )
   study = 'civic' if name == 'ff_compact' and variant == 'eg' else name
+  if variant == SOURCES.get(name):
+    study = variant
   module = import_module(study + '.model')
   module.assemble(spec, root, body, waist, m, variant)
   save(folder / (name + '.blend'))
@@ -45,7 +48,9 @@ def build(folder, spec, variant):
 
 def emit(source, output, spec):
   name = spec['id']
-  bpy.ops.wm.open_mainfile(filepath=str(source / (name + '.blend')), load_ui=False, use_scripts=False)
+  bpy.ops.wm.open_mainfile(
+    filepath=str(source / (name + '.blend')), load_ui=False, use_scripts=False
+  )
   # Keep the archived master intact. Only the Civic's arched dash needs
   # this fit, before the usual mesh, transform and camera checks.
   if name == 'ff_compact' and 'Arc' in bpy.data.objects:
@@ -72,7 +77,12 @@ def emit(source, output, spec):
   for key, pos in spec['cameras'].items():
     require(dist(point(objects['Camera_' + key]), pos) < 0.001, key)
   for side, sign in [('L', -1), ('R', 1)]:
-    for prefix, direction in [('Head_', -1), ('Brake_', 1), ('Signal_F', -1), ('Signal_R', 1)]:
+    for prefix, direction in [
+      ('Head_', -1),
+      ('Brake_', 1),
+      ('Signal_F', -1),
+      ('Signal_R', 1),
+    ]:
       x, _, z = point(objects[prefix + side])
       require(x * sign > 0 and z * direction > 0, 'lens orientation')
   output.mkdir(parents=True, exist_ok=True)

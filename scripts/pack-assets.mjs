@@ -87,8 +87,11 @@ if (!check) {
             '-kn',
             '-km',
             '-ke',
-            // Skycrest uses a colour field for the woven panels and lamp diffusers.
-            ...(/^public\/av\/(haruna\/|venues\/|cars\/r32\.glb$)/.test(asset.path) ? ['-kv'] : []),
+            // Preserve paint colours and the rotor UVs. The game binds the
+            // grain and roughness maps after decoding the vehicle.
+            ...(/^public\/av\/(haruna\/|venues\/|cars\/(?:r32|ae86)\.glb$)/.test(asset.path)
+              ? ['-kv']
+              : []),
             '-noq',
           ],
           {
