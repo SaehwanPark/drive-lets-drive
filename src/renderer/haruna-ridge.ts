@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { clamp01 } from '../shared/math';
-import { beyondBend } from './haruna-opening';
+import { beyondBend, openingEnd } from './haruna-opening';
 import { faces } from '../shared/haruna-districts';
 import type { Track } from '../shared/circuit/track';
 import type { grove } from './circuit-grove';
@@ -34,7 +34,9 @@ type Pieces = Record<RidgePart, THREE.BufferGeometry>;
 export function slopes(track: Track, parts: Pieces, surveyed = false) {
   const layer = new RoadLayer<RidgePart>();
   for (const [a, b, side] of faces) {
-    if (surveyed && beyondBend(track, a)) continue;
+    // The next hairpin doubles back below this shoulder. Its old
+    // triangular rock shell had no backfill on the descending side.
+    if (surveyed && (beyondBend(track, a) || a === openingEnd)) continue;
     function height(i: number) {
       return (
         0.041 +

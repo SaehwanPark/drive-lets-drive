@@ -3,7 +3,7 @@ import { clamp01, SeededRng } from '../shared/math';
 import { edge } from '../shared/circuit/ribbon';
 import type { Track } from '../shared/circuit/track';
 import { bankSide, meadowEnd, outlook, villageStart } from '../shared/haruna-districts';
-import { beyondBend } from './haruna-opening';
+import { beyondBend, openingEnd } from './haruna-opening';
 import { cutFirst, cutLast } from '../shared/haruna-section';
 import { offset } from './circuit-location';
 import type { grove } from './circuit-grove';
@@ -161,6 +161,18 @@ export function roadside(
       const wood = rng.range(0.91, 1.58),
         leaf = rng.range(1.63, 2.85);
       if (replaced) continue;
+      // The return leg is just 31 m away across the saddle. Keep the low
+      // brush beneath the sightline rather than projecting upright cards
+      // above the crowns rooted on the higher bank.
+      if (surveyed && i >= openingEnd && i < 2280) {
+        stands.hazel.push({
+          center: base,
+          yaw: angle,
+          size: [2.6 * w, size[1] * 1.65, 2.36 * w],
+          color: patch > 0.83 ? 0x969348 : 0x57723a,
+        });
+        continue;
+      }
       place(variant ? 'Bole1' : 'Bole0', base, angle, size, 0xffffff, wood);
       place(variant ? 'Spray1' : 'Spray0', base, angle, size, hue, leaf);
     }

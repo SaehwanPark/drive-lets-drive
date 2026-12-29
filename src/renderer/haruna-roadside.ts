@@ -50,7 +50,10 @@ function face(p: Station, side: number, r: number, flip = 1) {
 function bendBoard(metal: MeshBatch, film: MeshBatch, p: Station, side: number, flip: number) {
   const r = edge(p, side * 4) + side * 0.85;
   const at = face(p, side, r, flip);
-  metal.box(0x888884, [0.088, 2.3, 0.088], at(0, 0.99));
+  // The post has a 63 mm half-diagonal in the tightest orientation.
+  // Sit it behind the back plate on both approaches, with two clamps.
+  metal.box(0x888884, [0.088, 2.3, 0.088], at(0, 0.99, -0.089));
+  for (const h of [1.59, 2.05]) metal.box(0x636967, [0.061, 0.053, 0.061], at(0, h, -0.044));
   metal.quad(0x343b40, at(-0.41, 1.44), at(0.41, 1.44), at(0.41, 2.54), at(-0.41, 2.54));
   film.quad(
     0xffe9a1,
