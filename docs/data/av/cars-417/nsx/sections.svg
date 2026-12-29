@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 918" role="img" aria-labelledby="title desc">
+<title id="title">Tochigi · September 1990 · E-NA1, 5MT</title>
+<desc id="desc">Original proportion study. Millimetres, upright axes, estimated body stations on fixed game centres. Yellow is the game's finish. The catalogue schedules that colour for March 1991.</desc>
+<defs>
+ <linearGradient id="paint" x2="0" y2="1"><stop stop-color="#ffe599"/><stop offset=".18" stop-color="#ffc922"/><stop offset=".32" stop-color="#f6b81b"/><stop offset=".54" stop-color="#ffe395"/><stop offset=".63" stop-color="#e19b0d"/><stop offset=".9" stop-color="#c77d0a"/><stop offset="1" stop-color="#ffc932"/></linearGradient>
+ <linearGradient id="glass" x2=".3" y2="1"><stop stop-color="#536879"/><stop offset="1" stop-color="#102230"/></linearGradient>
+ <g id="wheel" fill="#c4cbd4" stroke="#2b3c48">
+  <circle r="58.6" fill="#172433"/><circle r="40.5"/><circle r="36" fill="#1b2734"/>
+  <path id="rib" d="M-17 -11 Q-9 -18 -11 -37 H11 Q8 -17 17 -11L0 0Z" stroke="none"/>
+  <use href="#rib" transform="rotate(72)"/><use href="#rib" transform="rotate(144)"/><use href="#rib" transform="rotate(216)"/><use href="#rib" transform="rotate(288)"/>
+  <circle r="19" stroke="none"/><circle r="7.2"/><g fill="#455766"><circle cy="-12" r="2"/><circle cx="11.4" cy="-3.7" r="2"/><circle cx="7.1" cy="9.7" r="2"/><circle cx="-7.1" cy="9.7" r="2"/><circle cx="-11.4" cy="-3.7" r="2"/></g>
+ </g>
+ <g id="face">
+  <path fill="#121a21" d="M-162 0Q-133 -70 -110 -75Q0 -86 110 -75Q133 -70 162 0"/>
+  <path fill="url(#glass)" d="M-142 -7Q-125 -60 -103 -65Q0 -74 103 -65Q125 -60 142 -7Z"/>
+  <path fill="url(#paint)" d="M-152 0Q-197 -1 -191 -22Q-160 -38 -152 -12H152Q160 -38 191 -22Q197 -1 152 0Z"/>
+  <path fill="#1d2935" d="M-172 78V153H-130V107H130V153H172V78Z"/>
+ </g>
+</defs>
+<rect width="1000" height="918" fill="#f0f0ea"/>
+<g font-family="Helvetica Neue,Arial,sans-serif" fill="#192c39">
+<text x="57" y="43" font-size="24" font-weight="600">04   /   NEXIS NA-1     ·     TOCHIGI</text>
+<text x="944" y="42" font-size="16" text-anchor="end">IX 1990    /    JP    /    5MT    /    E-NA1    /    mm</text>
+<g stroke="#26343a" stroke-width="1.6" stroke-linejoin="round">
+<path d="M57 262 Q63 247 118 223 Q185 190 283 187 Q308 188 340 178 L452 126 Q484 109 517 109 L581 109 Q623 110 648 123L774 166 Q813 171 867 160 Q895 151 924 158 L930 208 L943 216V253L897 292 L830 305H73Z" fill="url(#paint)"/>
+<path d="M271 192L293 186Q371 149 450 119Q471 109 516 109H577Q620 108 648 121L781 166L757 170L348 188Z" fill="#111f29"/>
+<path d="M304 187Q394 143 449 127L469 121L350 184Z M373 183L462 125Q484 116 577 118L594 176Z M606 175L589 119Q624 118 657 172Z M666 172L628 122L770 166Z" fill="url(#glass)"/>
+<path d="M326 190 L603 179 Q608 214 591 253 Q583 282 553 282H339Z M129 229L113 204L188 208 M78 270L152 263 M831 265L937 258 M344 294H681" fill="none"/>
+<path d="M343 209L649 204Q642 255 632 263H356" fill="#d58607" stroke="#a5620e"/>
+<path d="M345 209L612 217L606 249L353 262Z" fill="#f5b62a" stroke="none"/>
+<path d="M601 210L643 207Q638 246 630 258H594Z" fill="#26303a"/>
+<path d="M388 184L360 166Q360 153 388 161L399 175Z" fill="url(#paint)"/>
+<path d="M945 217L903 214L909 180L929 179" fill="#74262c"/><path d="M925 177L925 158L833 162L839 168L904 170L910 178" fill="#f6ba23"/>
+<path d="M68 252L110 243V253H67" fill="#dee5df"/>
+<path d="M179 306Q165 213 247 212Q329 213 315 306 M679 306Q662 206 753 205Q844 206 827 306" fill="#0d131b"/>
+<use href="#wheel" transform="translate(247 284.4)"/><use href="#wheel" transform="translate(753 279.86) scale(1.077)"/>
+<g fill="none" stroke="#287a7e" stroke-width="1.1"><path d="M39 343H961M57 343V380M247 343V380M753 343V380M943 343V380M57 361H943"/>
+<path d="M508 141L428 81H263 M625 230L704 91H826 M503 135V147M497 141H509"/></g>
+<use href="#face" transform="translate(260 502)"/>
+<path d="M86 622Q68 565 97 506Q124 487 161 496L353 496Q397 487 422 506Q452 565 434 622Q260 648 86 622Z" fill="url(#paint)"/>
+<path d="M108 527L129 501L183 502L174 529Z M412 527L391 501L337 502L346 529Z M174 529H346" fill="none"/>
+<path d="M183 580H337L346 618H174Z M96 581L163 584V614H98Z M424 581L357 584V614H422Z" fill="#1c2631"/>
+<path d="M94 551L162 557V571L93 565Z M426 551L358 557V571L427 565Z M123 589H154V609H123Z M397 589H366V609H397Z" fill="#cbd7d8"/>
+<path d="M182 597H338" stroke-width="4" stroke="#eab224"/>
+<use href="#face" transform="translate(740 502)"/>
+<path fill="url(#paint)" d="M569 540Q582 470 623 461Q740 455 857 461Q898 470 911 540L921 592L897 622H583L559 592Z"/>
+<path fill="#19232e" d="M609 492L626 470H854L871 492Z M595 603H885V624H595Z"/>
+<path fill="#8b2527" d="M577 539L589 495L607 472L609 496H871L873 472L891 495L903 539Z"/>
+<path fill="#b0a1a2" d="M691 503H713V533H691Z M767 503H789V533H767Z"/><path stroke="#ed5845" stroke-width="5" d="M654 468H826"/>
+<g fill="#121c28" stroke="#aebdca" stroke-width="3"><ellipse cx="617" cy="617" rx="14" ry="7"/><ellipse cx="863" cy="617" rx="14" ry="7"/></g>
+<path d="M56 655H944" stroke="#287a7e"/>
+</g>
+<g font-size="15">
+<text x="57" y="85">Eye 1,011   /   roof 1,170</text><text x="712" y="85">Tapered intake   /   2 seats</text>
+<g text-anchor="middle"><text x="152" y="383">950</text><text x="500" y="383">2,530    ·    WB</text><text x="848" y="383">950</text>
+<text x="260" y="684">1,510   /   205/50ZR15    ·    2 + 2 projectors</text>
+<text x="740" y="684">1,530   /   225/50ZR16    ·    twin ovals</text></g>
+<path d="M57 710H943" stroke="#9ca9a5"/>
+<text x="57" y="744" font-weight="bold">TWO SEATS    /    SRS    /    6 DIALS</text>
+<text x="57" y="777">High bridge console, left parking brake</text><text x="57" y="804">RHD    ·    344 off centre    ·    eye 25 aft</text>
+<text x="57" y="831">Transverse V6 behind cabin    ·    42 / 58</text>
+<text x="57" y="883" font-size="14">NJ9 + NM4–10    /    estimated skins    /    fixed game overhangs and finish     ·     Indy Yellow planned III 1991</text>
+</g>
+<g transform="translate(724 783)" fill="#202e3c" stroke="#566674" stroke-width="2">
+<path d="M-165 -36Q-147 -70 0 -61Q147 -70 165 -36L177 43H-177Z"/>
+<g fill="#101925" stroke="#c59674"><circle cx="-49" r="42"/><circle cx="49" r="42"/>
+<circle cx="-118" cy="-24" r="19"/><circle cx="-132" cy="20" r="19"/><circle cx="118" cy="-24" r="19"/><circle cx="132" cy="20" r="19"/></g>
+<path stroke="#ef6438" stroke-width="4" d="M-49 0L-40 -32M49 0L28 -26M118 -24L125 -12M-118 -24L-127 -34M-132 20L-123 12M132 20L145 18"/>
+</g></g></svg>
