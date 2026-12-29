@@ -16,6 +16,7 @@ from .drive import hybrid
 from .headlamp import bonnet_lamps
 from .links import corners
 from .optical import mirrors
+from .panel import monitors
 from .seat import seats
 from .shield import pack
 from .side import channels
@@ -83,6 +84,6 @@ def assemble(spec, root, body, waist, m, variant):
   seats(trim, m)
   cockpit(trim, m)
   tunnel(trim, m)
-  fascia(trim, m)
+  monitors(spec, cabin, fascia(trim, m), m)
   mirrors(offset, cabin, front, m)
   m['coat'].use_backface_culling = True
