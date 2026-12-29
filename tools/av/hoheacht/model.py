@@ -2,7 +2,12 @@
 
 from kit import material, mount
 
+from .matrix import headlights
+from .panels import pressings
+from .skin import doorskin, hinges
 from .splitrim import wheel
+from .surface import sides
+from .suspension import suspension
 
 
 def assemble(spec, root, body, waist, m, variant):
@@ -31,8 +36,14 @@ def assemble(spec, root, body, waist, m, variant):
   )
   for w in spec['wheels']:
     wheel(w, root, m)
+  suspension(waist, m)
   eye = spec['cameras']['Eye']
   cabin = mount('Cabin', parent=mount('DriverEye', eye, body))
   offset = (-eye[0], -eye[1] - spec['ride'], -eye[2])
   mount('InnerTrim', offset, cabin)
-  mount('DriverSurround', offset, cabin)
+  sight = mount('DriverSurround', offset, cabin)
+  doors = hinges(cabin, offset)
+  apertures = pressings(sight, m)
+  headlights(apertures, sight, m)
+  for s, k in sides():
+    doorskin(s, k, sight, doors[k], m)
