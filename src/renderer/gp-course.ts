@@ -3,7 +3,7 @@ import { gpBays, wallFoot } from '../shared/circuit/gp-terrace';
 import type { Track } from '../shared/circuit/track';
 import { grandprix } from '../shared/venue-media.json';
 import { modules, type Venue } from './venue-kit';
-import { aprons, clearWalks, posts } from './gp-grounds';
+import { aprons, clearWalks, postRise, posts } from './gp-grounds';
 import { RoadLayer } from './haruna-mesh';
 import { raked } from './gp-shoulder';
 import type { Point } from './mesh-batch';
@@ -54,7 +54,7 @@ function terraces(track: Track, structure: Layer, glass: Layer, lit: Layer) {
 
   for (const [i, sign, d] of posts) {
     const p = wallFoot(track.points[i]!, sign, d);
-    const post = foundation([p.x, p.y + 0.39, p.z], p.rx, p.rz);
+    const post = foundation([p.x, p.y + 0.39 + postRise(i, sign, d), p.z], p.rx, p.rz);
     structure.add('Post', post);
     glass.add('Screen', post);
     lit.add('TaskLight', post);

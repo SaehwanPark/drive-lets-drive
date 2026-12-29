@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { parseTrack } from '../src/shared/circuit/track';
-import { gpBays, wallFoot } from '../src/shared/circuit/gp-terrace';
+import { relief } from '../src/renderer/circuit-relief';
+import { apronLift, setback, gpBays, wallFoot } from '../src/shared/circuit/gp-terrace';
 import { posts } from '../src/renderer/gp-grounds';
 import { seating } from '../src/audio/grandstand';
 
@@ -46,4 +47,16 @@ it('joins neighbouring terraces at both lips and keeps the microphone out of the
       expect(sources.some((q) => q.x === x && q.z === outside)).toBe(bay.aisle ? z !== 0 : z === 0);
     }
   }
+});
+
+it('lifts the service walk clear of the existing GP hairpin bank', () => {
+  const ground = relief(track);
+  let gap = Infinity;
+  for (let i = 734; i <= 806; i++) {
+    const span = setback(i, 11);
+    const d = wallFoot(track.points[i]!, -1, span);
+    gap = Math.min(gap, d.y + apronLift(span) + 0.45 - ground.ground(d.x, d.z));
+  }
+  ground.geometry.dispose();
+  expect(gap).toBeGreaterThan(0.16);
 });

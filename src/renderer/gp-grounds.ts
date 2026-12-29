@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { gpBays, setback, wallFoot } from '../shared/circuit/gp-terrace';
+import { apronLift, gpBays, setback, wallFoot } from '../shared/circuit/gp-terrace';
 import type { Track } from '../shared/circuit/track';
 import { MeshBatch, type Point } from './mesh-batch';
 import { woodland } from './circuit-grove';
@@ -35,7 +35,7 @@ export const posts = [
   [581, -1, 7],
   [621, 1, 8],
   [697, -1, 7],
-  [752, 1, 8],
+  [752, 1, 5.17],
   [814, -1, 8],
   [858, -1, 8],
   [907, 1, 7],
@@ -57,11 +57,16 @@ type Walk = (
   surface: number,
   stand: boolean,
 ) => void;
+function pathWidth([start, end, , d]: (typeof paths)[number], i: number) {
+  if (start === 1287) return d - 0.5 * Math.max(0, 1 - (i - start) / 6);
+  if (start === 1450) return d + 2 * Math.max(0, 1 - (i - start) / 6);
+  return start === 736 ? d - 1.61 * Math.sin((Math.PI * (i - start)) / (end - start)) : d;
+}
 function visit(track: Track, fn: Walk) {
-  for (const [start, end, side, d, c] of paths) {
-    const width = (i: number) =>
-      start === 736 ? 7.5 - 1.61 * Math.sin((Math.PI * (i - start)) / (end - start)) : d;
-    for (let i = start; i < end; i++) fn(i, side, width(i), width(i + 1), c, false);
+  for (const path of paths) {
+    const [start, end, side, , c] = path;
+    for (let i = start; i < end; i++)
+      fn(i, side, pathWidth(path, i), pathWidth(path, i + 1), c, false);
   }
   for (const bay of gpBays(track)) {
     for (let i = bay.index; i < bay.index + 2; i++) {
@@ -75,6 +80,13 @@ function visit(track: Track, fn: Walk) {
       );
     }
   }
+}
+
+export function postRise(i: number, sign: number, d: number) {
+  const path = paths.find(([start, end, side]) => i >= start && i <= end && sign === side);
+  if (!path) return 0;
+  const span = pathWidth(path, i);
+  return apronLift(span) * Math.min(1, d / (span - 3.65));
 }
 
 export const clearWalks: NonNullable<Venue['landscape']> = (track, _, stands) => {
@@ -111,7 +123,9 @@ export function aprons(track: Track) {
       b = track.points[i + 1]!;
     const point = (next: boolean, f: number, h: number): Point => {
       const foot = wallFoot(next ? b : a, side, (next ? end : start) - f);
-      return [foot.x, foot.y + h, foot.z];
+      const width = next ? end : start;
+      const rise = apronLift(width) * Math.min(1, (width - f) / (width - 3.65));
+      return [foot.x, foot.y + h + rise, foot.z];
     };
     const strip = (c: number, d: number, h: number, e: number, k: number) => {
       const u = d < 0 ? start - 0.055 : d,
@@ -143,6 +157,30 @@ export function aprons(track: Track) {
       uv.push(0, 0, 0.014, 0, 0.014, 0.2, 0, 0, 0.014, 0.2, 0, 0.2);
     } else strip(0x727645, 0, 0.45, 0, -4);
   });
+  // Close the raised ends down to the existing hillside, including the
+  // narrow shoulder between the inside of the hairpin and its service loop.
+  function cheek(i: number, side: number, width: number) {
+    const p = track.points[i]!;
+    const vertex = (r: number, h: number): Point => {
+      const foot = wallFoot(p, side, r);
+      return [foot.x, foot.y + h, foot.z];
+    };
+    const top = apronLift(width) + 0.433;
+    const face = (a: number, h: number, b: number, k: number) => {
+      batch.quad(0x8e8c79, vertex(a, -4), vertex(a, h), vertex(b, k), vertex(b, -4));
+      uv.push(0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0);
+    };
+    face(0.055, -0.064, width - 3.65, top);
+    face(width - 3.65, top, width, top);
+  }
+  for (const path of paths) {
+    if (path[0] !== 1287 && path[0] !== 1450) cheek(path[0], path[2], path[3]);
+    if (path[1] !== 1287 && path[1] !== 1450) cheek(path[1], path[2], path[3]);
+  }
+  for (const bay of gpBays(track)) {
+    if (bay.first) cheek(bay.index, bay.side, setback(bay.index, bay.span));
+    if (bay.last) cheek(bay.index + 2, bay.side, setback(bay.index + 2, bay.span));
+  }
   const solid = batch.build();
   solid.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   return solid;

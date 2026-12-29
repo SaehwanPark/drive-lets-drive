@@ -22,6 +22,10 @@ export function wallFoot(p: Station, side: number, depth: number) {
   };
 }
 
+// The simulated Eifel terrain climbs past the outside of the barrier. Grade
+// the gravel fan up to the service road and seat the modules on that level.
+export const apronLift = (span: number) => Math.max(0, span - 3.85) * 0.238;
+
 export function setback(index: number, span: number) {
   const distance = Math.abs(index - 772);
   if (distance > 38) return span;
@@ -31,7 +35,12 @@ export function setback(index: number, span: number) {
 export function* gpBays(track: Track) {
   if (track.id !== 'gp') return;
   for (const [start, count, side, span, box] of banks) {
-    const base = (index: number) => wallFoot(track.points[index]!, side, setback(index, span));
+    const base = (index: number) => {
+      const depth = setback(index, span);
+      const point = wallFoot(track.points[index]!, side, depth);
+      point.y += apronLift(depth);
+      return point;
+    };
     for (let j = 0; j < count; j++) {
       const index = start + 2 * j;
       const a = base(index),
