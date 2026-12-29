@@ -5,6 +5,10 @@
 | [![신규 운전자 첫 화면](images/driving-center/first.png)](images/driving-center/first.png) | [![도로주행 합격과 영업 면허 발급](images/driving-center/issued.png)](images/driving-center/issued.png) |
 | [![기능 시험 25km/h 슬라럼](images/driving-center/slalom.png)](images/driving-center/slalom.png) | [![WebGL2 영어 첫 정산](images/driving-center/settled.png)](images/driving-center/settled.png) |
 
+## 연습장에서 심야 제동을 연습하려면 (1.142.0)
+
+[운전 연습 → 지정 제동](data/av/courses-416/yard/README.md)을 시작하고 주행 중 L을 두 번 누르면 심야로 바뀐다. 60, 40, 20은 노란 구역 중심까지 남은 거리(m)다. 속도에 따라 제동 시점을 조절한다. 재시작해도 시간대는 유지된다. 기능 시험에서는 한낮으로 고정된다.
+
 ## 지정 제동에서 거리가 기록되지 않을 때 (1.116.7)
 
 운전 연습의 **지정 제동**과 기능 시험 두 번째 과목에서는 **속도가 15km/h를 넘을 때 S를 눌러** 제동을 시작한다. 노란 구역 안에서 4km/h 미만으로 감속하면 제동거리가 기록된다. 화면은 속도를 반올림하므로 정지 판정 때 4가 보일 수 있다.
