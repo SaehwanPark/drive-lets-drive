@@ -3,7 +3,7 @@
 from flugplatz.form import pair
 from meuspath.form import run, seam, skin
 
-from .section import ARCHES, CUT, END, TIP, centre, crown, shoulders, station, steps
+from .section import ARCHES, CUT, END, centre, crown, shoulders, station, steps
 
 
 def wheelhouses(s, k, zs, front, rear, m):
@@ -80,7 +80,7 @@ def exterior(front, rear, m):
   for s, k in pair():
     for i, (a, b, lo, hi, par) in enumerate(
       [
-        (TIP, CUT[0], 0, 16, front),
+        (-1840, CUT[0], 0, 16, front),
         (CUT[0], CUT[1], 0, 4, front),
         (CUT[0], CUT[1], 9, 16, front),
         (CUT[1], -908, 0, 16, front),
@@ -95,16 +95,13 @@ def exterior(front, rear, m):
         flip=s > 0,
       )
     wheelhouses(s, k, zs, front, rear, m)
-    # The bridge across the nose and the upturned ledge below the wing
-    # share a boundary with the shoulders. Reserve the two exhaust beds.
-    for j, (lo, hi, par) in enumerate([(TIP, -1840, front), (2020, END, rear)]):
-      skin(
-        'Bridge' + k + str(j),
-        [[centre(s, z, t) for t in run(0, 1, 16)] for z in zs if lo <= z <= hi],
-        m['coat'],
-        par,
-        flip=s > 0,
-      )
+    skin(
+      'DeckEdge' + k,
+      [[centre(s, z, t) for t in run(0, 1, 16)] for z in zs if 2020 <= z <= END],
+      m['coat'],
+      rear,
+      flip=s > 0,
+    )
     skin(
       'Roof' + k,
       [[crown(s, z, t) for t in run(0, 1, 22)] for z in sorted({*run(-326, 969, 48), 35})],

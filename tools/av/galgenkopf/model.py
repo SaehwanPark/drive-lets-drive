@@ -6,6 +6,8 @@ from kit import material, mount
 
 from .bonnet import bonnet
 from .coach import exterior
+from .headlamp import bonnet_lamps
+from .splitter import nose
 from .vent import vent
 from .wheel import corner
 
@@ -17,6 +19,8 @@ def assemble(spec, root, body, waist, m, variant):
   m['coat'].name = 'GuideFinish'
   m.update(
     coat=material('Paint', 0xEF5638, 0.226, 0.48),
+    silver=material('LightChannel', 0x999FA8, 0.197, 0.629),
+    accent=material('SealRed', 0xD93423, 0.272, 0.398),
     carbon=material('GalgenkopfCF', 0x434854, 0.415, 0.346),
     tray=material('DryCarbon', 0x242934, 0.453, 0.298),
     under=material('Undertray', 0x131923, 0.825),
@@ -47,4 +51,6 @@ def assemble(spec, root, body, waist, m, variant):
   exterior(front, waist, m)
   bonnet(front, m)
   vent(front, m)
+  bonnet_lamps(front, m)
+  nose(front, m)
   m['coat'].use_backface_culling = True
