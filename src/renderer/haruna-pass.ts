@@ -18,6 +18,8 @@ import { eastSlope } from './haruna-hills';
 import { plantRavine, ravineHeight } from './haruna-ravine';
 import type { Canopy } from './haruna-canopy';
 import type { WaysideKit } from './haruna-wayside';
+import { embankments } from './haruna-embankment';
+import { clearPath, treebelt } from './haruna-treebelt';
 
 export function installPass(
   parts: RoadKit,
@@ -31,6 +33,7 @@ export function installPass(
   resources: Disposable[],
 ) {
   // Retain the background outside the bend and its deterministic plantings.
+  clearPath(stands, field);
   const east = eastSlope(rim, stands, ravineHeight);
   meadow(field, stands);
   const terrace = larch(stands, east.ground);
@@ -59,6 +62,7 @@ export function installPass(
   const earth = canopy?.surface(ground) ?? new T.MeshStandardMaterial(ground);
   attach(scene, resources, 'survey', hill.surface, earth);
   const hardware = fitSteel(parts, path, track, hill, scene, resources, canopy);
+  embankments(track, field, hill, path, scene, resources, soil, hardware.grit);
   const coping = buildWalls(
     track,
     hill,
@@ -73,7 +77,16 @@ export function installPass(
   layVerge(track, hill, soil, scene, resources, hardware.power, canopy);
   outcrops(track, hill, scene, resources, hardware.grit, canopy);
   return {
-    crowns: plantForest(trees, track, hill, hardware.poles, scene, resources, canopy),
+    crowns: plantForest(
+      trees,
+      track,
+      hill,
+      hardware.poles,
+      scene,
+      resources,
+      treebelt(track, field, hill),
+      canopy,
+    ),
     land: [east.geo],
     illuminate: hardware.illuminate,
     light(night: number) {

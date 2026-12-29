@@ -72,18 +72,21 @@ export function installRidge(
   const { groups, place } = clusters();
   peaks(track, place);
   const sites = footpath(track, field, place);
-  roadside(track, field, stands, place, sites, surveyed);
+  if (!surveyed) roadside(track, field, stands, place, sites);
   const base = { side: THREE.DoubleSide, vertexColors: true };
   const mineral = weather(false);
   const stone = new THREE.MeshLambertMaterial({ ...base, map: mineral });
   const lit = new THREE.MeshLambertMaterial(base);
   const leaves = new THREE.MeshLambertMaterial({ ...base, map: maps.birch, alphaTest: 0.29 });
   const lantern = new THREE.MeshBasicMaterial(base);
-  const bank = new THREE.Mesh(slopes(track, parts, surveyed), stone);
-  bank.castShadow = bank.receiveShadow = true;
-  bank.name = 'Haruna landscape slope';
-  scene.add(bank);
-  resources.push(mineral, stone, lit, leaves, lantern, bank.geometry);
+  if (!surveyed) {
+    const bank = new THREE.Mesh(slopes(track, parts), stone);
+    bank.castShadow = bank.receiveShadow = true;
+    bank.name = 'Haruna landscape slope';
+    scene.add(bank);
+    resources.push(bank.geometry);
+  }
+  resources.push(mineral, stone, lit, leaves, lantern);
   for (const [name, cells] of groups) {
     const geo = parts[name].clone();
     const canopy = name.startsWith('Spray'),

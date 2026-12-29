@@ -13,6 +13,9 @@ export function valleyBuildings(
   let count = 0;
   for (let x = 1140; x < 1550; x += 29)
     for (let z = -1150; z <= -836; z += 26) {
+      // The close town begins after the wooded return. Leave the near
+      // terraces for the measured approach to the stairs.
+      if (field.spacing === 4 && (x < 1350 || field.closest(x, z).d < 42)) continue;
       const y = field.ground(x, z);
       if (!Number.isFinite(y) || field.closest(x, z).d < 19 || rng.next() < 0.42) continue;
       const floors = 2 + Math.floor(rng.range(0, 5)),

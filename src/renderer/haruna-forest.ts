@@ -8,6 +8,7 @@ import type { linePoles } from './haruna-feeders';
 import type { Hillside } from './haruna-earth';
 import { seatRoots } from './haruna-roots';
 import { woodland } from './haruna-woodland';
+import type { Tree } from './haruna-coppice';
 import { opaqueCoverage } from './foliage';
 import { mineral } from './haruna-mineral';
 import { leafTexture } from './haruna-leaf';
@@ -43,6 +44,7 @@ export function plantForest(
   poles: ReturnType<typeof linePoles>,
   scene: T.Scene,
   resources: Disposable[],
+  outside: Tree[],
   canopy?: Canopy,
 ) {
   const crowns: ReturnType<typeof grove> = {
@@ -56,11 +58,14 @@ export function plantForest(
   };
   const tree = new T.Object3D();
   const bins = Array.from({ length: 17 }, () => new Map<number, Group[]>());
-  for (const { x, y, z, yaw, form, light, warm, wide, tall, deep, gold = 0 } of woodland(
+  const local = woodland(
     hill,
-    poles,
+    poles.filter((p) => p.local),
     track,
     !!canopy,
+  );
+  for (const { x, y, z, yaw, form, light, warm, wide, tall, deep, gold = 0 } of local.concat(
+    outside,
   )) {
     const shrub = form >= 14,
       tallTree = form < 10;

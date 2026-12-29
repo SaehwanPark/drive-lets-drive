@@ -29,7 +29,7 @@ import { attach, RoadLayer } from './haruna-mesh';
 import { StripMesh } from './haruna-sweep';
 import { inset, hasDrain, seatDrain } from './haruna-drain';
 import { terminals } from './haruna-terminal';
-import type { WaysideKit } from './haruna-wayside';
+import { repeat, type WaysideKit } from './haruna-wayside';
 import { routeLine } from './haruna-line';
 import { weatherBeam } from './haruna-galvanized';
 import { mineral } from './haruna-mineral';
@@ -73,8 +73,7 @@ export function fitSteel(
     grate = new RoadLayer<Part>();
   const film = new RoadLayer<Part>(),
     stone = new RoadLayer<Part>();
-  const poles = linePoles(track, hill);
-  for (const { at } of poles) stone.add('Pole', at);
+  const poles = linePoles(track, hill, true);
 
   const lamp = (i: number, side: number): Placement => {
     const p = track.points[i]!;
@@ -151,6 +150,12 @@ export function fitSteel(
   const { anchor, ferrule } = terminals(track);
   attach(scene, resources, 'end anchor', anchor, cast.clone());
   attach(scene, resources, 'end ferrule', ferrule, zinc.clone());
+  const poleGroup = repeat(scene, resources);
+  for (const { at, local } of poles) {
+    if (local) stone.add('Pole', at);
+    else poleGroup.place('power', kit.Pole, cast, at);
+  }
+  poleGroup.finish();
   const lines = new T.MeshLambertMaterial(base);
   const retro = new MeshStandardNodeMaterial({ ...base, roughness: 0.33 });
   const fixtures = new MeshStandardNodeMaterial({
