@@ -1,8 +1,14 @@
 """Rittenhouse S, in the game's envelope, with the front roof stowed."""
 
-from kit import material
+from kit import material, mount
 from profiles import glaze
 
+from .apron import chin
+from .boot import front
+from .flank import exterior
+from .hoop import glass, hoop
+from .pdls import clear_strip, lamp
+from .screen import receiver
 from .ten import corners
 
 
@@ -28,6 +34,8 @@ def assemble(spec, root, body, coach, m, variant):
     white=material('Mark', 0xD6DFEF, 0.464, 0.036, 0xCCDDEB),
     orange=material('Pointer', 0xFA6F30, 0.263, 0.094, 0xFC6533),
     redTick=material('RedIndex', 0xC43622, 0.444, 0.043, 0xDF4322),
+    filter=glaze('NeutralLens', 0x36485D, 0.539, 0.088, 0.439),
+    projector=glaze('CoolCoat', 0x233E58, 0.589, 0.128, 0.518),
     smoke=glaze('BentGlass', 0x304753, 0.312, 0.102, 0.423),
     frost=glaze('Solar', 0xA3BDCB, 0.117, 0.088, 0.286),
     clear=glaze('Ellipse', 0xC5DBE6, 0.17, 0.073, 0.396),
@@ -39,4 +47,18 @@ def assemble(spec, root, body, coach, m, variant):
   brushed['Base Color'].default_value = (0.120, 0.109, 0.101, 1)
   brushed['Metallic'].default_value = 0.663
   brushed['Roughness'].default_value = 0.432
+  hoop(coach, m)
+  glass(coach, m)
+  chin(coach, m)
   corners(spec, root, m)
+  eye = spec['cameras']['Eye']
+  origin = (eye[0], eye[1] + spec['ride'], eye[2])
+  cabin = mount('Cabin', parent=mount('DriverEye', eye, body))
+  trim = mount('InnerTrim', [-v for v in origin], cabin)
+  sight = mount('DriverSurround', [-v for v in origin], cabin)
+  front(sight, m)
+  receiver(sight, trim, m)
+  for s, k in [(-1, 'L'), (1, 'R')]:
+    lamp(sight, m, s, k)
+    clear_strip(coach, m, s, k)
+    exterior(cabin, origin, coach, m, s, k)
