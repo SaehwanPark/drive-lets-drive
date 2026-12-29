@@ -5,8 +5,10 @@ Body, engine and cabin sections are in millimetres above the front contact plane
 from kit import material, mount
 
 from .bonnet import bonnet
+from .canopy import glazing
 from .coach import exterior
 from .headlamp import bonnet_lamps
+from .optical import mirrors
 from .side import channels
 from .splitter import nose
 from .vent import vent
@@ -55,4 +57,6 @@ def assemble(spec, root, body, waist, m, variant):
   bonnet_lamps(front, m)
   nose(front, m)
   channels(waist, m)
+  glazing(front, waist, m)
+  mirrors(offset, cabin, front, m)
   m['coat'].use_backface_culling = True

@@ -6,7 +6,7 @@ import type { ActiveRenderer } from './create-renderer';
 // The central pane is flat, including along the rolled edge of its backing.
 function silver(mesh: T.Mesh, cabin: T.Object3D) {
   const centre = mesh.parent === cabin;
-  const { geometry, material } = mesh;
+  const { geometry } = mesh;
   const offset = centre ? new T.Vector3() : mesh.parent!.position;
   const position = geometry.getAttribute('position');
   const normal = geometry.getAttribute('normal');
@@ -36,7 +36,6 @@ function silver(mesh: T.Mesh, cabin: T.Object3D) {
   for (let i = 0; i < uv.count; i++) {
     uv.setXY(i, (uv.getX(i) - bounds.min.x) / width, (uv.getY(i) - bounds.min.y) / height);
   }
-  geometry.setAttribute('uv', uv);
 
   // Virtual eye behind the centre of the pane. Paraxial focus of each
   // convex door mirror is half its 1.235 m radius. The near clip excludes
@@ -58,6 +57,40 @@ function silver(mesh: T.Mesh, cabin: T.Object3D) {
     width,
     height,
   );
+  return feed(mesh, origin, camera, uv, centre);
+}
+
+// The ONE has a camera under the rear wing. The monitor doesn't obey
+// mirror optics. Anchor a wide-angle feed at the lens, clear of the fin.
+function video(mesh: T.Mesh, cabin: T.Object3D) {
+  const lens = cabin.getObjectByName('TailCamera');
+  if (!lens) throw Error('Rear monitor needs the tail camera');
+  const origin = cabin.worldToLocal(lens.getWorldPosition(new T.Vector3()));
+  const { geometry } = mesh;
+  const p = geometry.getAttribute('position');
+  const uv = new T.BufferAttribute(new Float32Array(p.count * 2), 2);
+  geometry.computeBoundingBox();
+  const { min, max } = geometry.boundingBox!;
+  for (let i = 0; i < p.count; i++) {
+    // The planar display is yawed toward the driver. In a rear-facing
+    // camera, the car's right shoulder is on the left side of the image.
+    uv.setXY(i, (max.x - p.getX(i)) / (max.x - min.x), (p.getY(i) - min.y) / (max.y - min.y));
+  }
+  const camera = new T.PerspectiveCamera(20, 214 / 52, 0.089, 2400);
+  camera.setViewOffset(214, 52, 0, 6, 214, 52);
+  return feed(mesh, origin, camera, uv, true);
+}
+
+function feed(
+  mesh: T.Mesh,
+  origin: T.Vector3,
+  camera: T.PerspectiveCamera,
+  uv: T.BufferAttribute,
+  centre: boolean,
+) {
+  const { geometry, material } = mesh;
+  const originalUV = geometry.getAttribute('uv');
+  geometry.setAttribute('uv', uv);
   const target = new T.WebGLRenderTarget(centre ? 544 : 336, centre ? 144 : 208, {
     type: T.HalfFloatType,
   });
@@ -80,7 +113,8 @@ function silver(mesh: T.Mesh, cabin: T.Object3D) {
       mesh.material = material;
       target.dispose();
       image.dispose();
-      geometry.deleteAttribute('uv');
+      if (originalUV) geometry.setAttribute('uv', originalUV);
+      else geometry.deleteAttribute('uv');
     },
   };
 }
@@ -90,6 +124,8 @@ export function rearViews(cabin: T.Object3D) {
   cabin.traverse((item) => {
     if (item instanceof T.Mesh && item.material.name === 'Silvering')
       panes.push(silver(item, cabin));
+    if (item instanceof T.Mesh && item.material.name === 'RearVideo')
+      panes.push(video(item, cabin));
   });
   const lens = new T.Matrix4();
   const visible = new T.Frustum();
