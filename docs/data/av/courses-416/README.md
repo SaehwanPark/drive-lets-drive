@@ -7,6 +7,6 @@
 | 운전 연습 · 지정 제동 | [거리와 설비](yard/reference.md) · [1.142.0 주야 정차](yard/README.md) |
 | GP | [피트 직선과 첫 제동](pitlane/reference.md) · [1.143.0 주야 헤어핀](pitlane/README.md) |
 | 북쪽 | [숲과 고저차](foxhole/reference.md) · [1.144.0 푹스뢰레 800 m](foxhole/README.md) |
-| 1968 남쪽 | 당시 도로와 시설물 |
+| 1968 남쪽 | [당시 도로와 시설물](muellenbach/reference.md) · [1.145.0 뮐렌바흐 435 m](muellenbach/README.md) |
 
 네 대표 주행 뒤 코스별 나머지 구간을 분리한다. 같은 노면에서 앞선 차량·조작 검증은 다시 돌리지 않는다. 코스별 변경 화면, 청취 구간, 남은 차이와 기록 동작을 각 결과에 붙인다.
