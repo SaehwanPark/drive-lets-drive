@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.146.0] - 2026-12-29
+
+- Complete the practice grounds with an observation wing, turn markings, aligned rail pairs, fieldstone courses and quieter rail joints. Show a completed 50 km/h launch during directed practice.
+
 ## [1.145.0] - 2026-12-29
 
 - Restore a 1968 Müllenbach village approach, protected bends and spectator groups with directional sound. Keep the 435 m practice section, barriers and timing intact.

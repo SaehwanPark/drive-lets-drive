@@ -9,4 +9,8 @@
 | 북쪽 | [숲과 고저차](foxhole/reference.md) · [1.144.0 푹스뢰레 800 m](foxhole/README.md) |
 | 1968 남쪽 | [당시 도로와 시설물](muellenbach/reference.md) · [1.145.0 뮐렌바흐 435 m](muellenbach/README.md) |
 
+| 전체 주행 | 구간과 판정 |
+| --- | --- |
+| 연습장 | [실물과 판정 좌표](skills/reference.md) · [1.146.0 전 과목](skills/README.md) |
+
 네 대표 주행 뒤 코스별 나머지 구간을 분리한다. 같은 노면에서 앞선 차량·조작 검증은 다시 돌리지 않는다. 코스별 변경 화면, 청취 구간, 남은 차이와 기록 동작을 각 결과에 붙인다.
