@@ -30,7 +30,7 @@ export function rsCloth() {
       bytes[i + 3] = 255;
     }
   const roll = new DataTexture(bytes, side, side);
-  roll.name = 'GT2 clearcoated carbon, 2x2 twill';
+  roll.name = 'Clearcoated carbon, 2x2 twill';
   roll.wrapS = roll.wrapT = RepeatWrapping;
   roll.repeat.setScalar(1 / 0.0232);
   roll.generateMipmaps = true;
@@ -42,12 +42,16 @@ export function rsCloth() {
 }
 
 export function finishGt2Carbon(coupe: Object3D) {
+  return finishCarbon(coupe, 'MeuspathTwill');
+}
+
+export function finishCarbon(coupe: Object3D, material: string) {
   const cloth = new Set<MeshStandardMaterial>();
   coupe.traverse((obj) => {
     if (
       obj instanceof Mesh &&
       obj.material instanceof MeshStandardMaterial &&
-      obj.material.name === 'MeuspathTwill'
+      obj.material.name === material
     )
       cloth.add(obj.material);
   });

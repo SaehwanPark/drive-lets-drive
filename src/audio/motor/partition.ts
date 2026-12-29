@@ -8,6 +8,8 @@ const partitions: Partial<Record<MotorSpec['id'], typeof closed>> = {
   rr_targa: { tailGain: 0.37, tailHz: 3540, behindHz: 8250, aheadHz: 8250 },
   // Cage, thin glazing and an enclosed shelf above the turbo pair.
   gt2: { tailGain: 0.254, tailHz: 2480, behindHz: 7810, aheadHz: 6950 },
+  // The shelf screens the central outlets, with the inlets just behind the cage.
+  gt3: { tailGain: 0.26, tailHz: 2540, behindHz: 8340, aheadHz: 6950 },
   rr_classic: { tailGain: 0.214, tailHz: 2190, behindHz: 7330, aheadHz: 7330 },
 };
 

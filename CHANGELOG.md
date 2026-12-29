@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.162.0] - 2026-12-29
+
+- Rebuilt Flat Six GT3-R from the 2026 992.1 record car with twin hood vents, a linked upper wing, rear wheel covers, a central tachometer with shift lights, magnetic paddles and a six-throttle flat-six sound. The existing brake cue, tyres, camera and drivetrain are unchanged.
+
 ## [1.161.0] - 2026-12-29
 
 - Rebuilt Flat Six GT2-R around the 2021 991.2 record kit, including its fixed wing, NACA brake inlets, rear aero discs, metric gauges, PDK paddles and twin VTG flat-six sound. The seven existing ratios, tyre envelope and controls are unchanged.

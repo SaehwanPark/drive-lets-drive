@@ -85,14 +85,15 @@ const layouts = {
     hood: -0.9145,
     chase: 4.799071428571429,
   },
+  // Acoustic centre of the 992 pair at x = ±0.065 m.
   gt3: {
     block: 1.55,
-    end: 2.27,
+    end: 2.22,
     side: 0,
     eye: -0.348,
     cockpit: 0.147,
     hood: -0.926,
-    chase: 7.069137772259969,
+    chase: 4.837428571428571,
   },
   ae86: {
     block: -0.981,
