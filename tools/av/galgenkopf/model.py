@@ -10,6 +10,7 @@ from .coach import exterior
 from .cover import cover
 from .diffuser import tailtray
 from .headlamp import bonnet_lamps
+from .links import corners
 from .optical import mirrors
 from .side import channels
 from .snorkel import spine
@@ -70,5 +71,6 @@ def assemble(spec, root, body, waist, m, variant):
   transom(waist, m)
   lamps(waist, m)
   tailtray(waist, m)
+  corners(waist, m)
   mirrors(offset, cabin, front, m)
   m['coat'].use_backface_culling = True
