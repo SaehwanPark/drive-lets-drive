@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { historicSpans, offset, spanHeight, spanRadius } from './circuit-location';
 import { fitsFence } from './circuit-barrier';
-import { cutFirst, cutLast } from '../shared/haruna-section';
+import { cutFirst } from '../shared/haruna-section';
+import { openingEnd } from './haruna-opening';
 import { smoothstep } from '../shared/math';
 import { edge } from '../shared/circuit/ribbon';
 import type { Track } from '../shared/circuit/track';
@@ -27,7 +28,7 @@ export function cuttings(track: Track, field: ReturnType<typeof relief>, surveye
       const room = field.closest(x + p.rx * side * 5.6, z + p.rz * side * 5.6).d;
       // A short lip joins the measured terrain immediately below its first
       // roots. An untrimmed skirt would bridge across the downhill ravine.
-      const close = surveyed ? smoothstep(0, 3, Math.min(i - cutFirst, cutLast - i)) : 0;
+      const close = surveyed ? smoothstep(0, 3, Math.min(i - cutFirst, openingEnd - i)) : 0;
       const reach = 0.14 + Math.min(5.46, Math.max(0, room - 0.7) * 1.34);
       const extent = reach + (1.14 - reach) * close;
       const base = vertices.length / 3;

@@ -12,6 +12,7 @@ import { StripMesh } from '../src/renderer/haruna-sweep';
 import { eastSlope } from '../src/renderer/haruna-hills';
 import { linePoles } from '../src/renderer/haruna-feeders';
 import { woodland } from '../src/renderer/haruna-woodland';
+import { openingEnd, beyondBend } from '../src/renderer/haruna-opening';
 import { groundCover } from '../src/renderer/haruna-coppice';
 
 const down = parseTrack(JSON.parse(readFileSync('public/circuits/haruna.json', 'utf8')), 'haruna');
@@ -63,6 +64,42 @@ it('turns the outer cut into a drop without raising soil through either arm of t
     const p = down.points[i]!;
     expect(hill.survey(p.x, p.z).reach).toBe(0);
   }
+});
+
+it('fits the wooded opening to D15 without filling the playable corridor or the return leg', () => {
+  const reverse = { ...down, direction: 'reverse' } as const;
+  for (let i = cutLast - 1; i <= openingEnd + 1; i++) {
+    const here = i >= cutLast && i < openingEnd;
+    expect(beyondBend(down, i)).toBe(here);
+    expect(beyondBend(reverse, down.points.length - 2 - i)).toBe(here);
+    for (const side of [-1, 1]) {
+      const at = transform(down, i, side);
+      for (const r of [-4, -2, -1, -0.15, 0])
+        for (let k = 0; k <= 12; k++) {
+          const [x, y, z] = at(r, 0, k / 4);
+          if (!(hill.ground(x, z) < y))
+            throw Error('Earth through road at ' + i + ' side ' + side + ' gap ' + r);
+        }
+    }
+  }
+  for (const [i, left, right] of [
+    [2089, 2.76, -6.19],
+    [2130, 6.43, -3.77],
+    [2170, 5.92, -8.71],
+    [2195, 3.54, -3.09],
+    [2208, 5.33, -2.21],
+  ] as const) {
+    const p = down.points[i]!;
+    for (const [r, dy] of [
+      [-16, left],
+      [16, right],
+    ] as const) {
+      const y = hill.ground(p.x + r * p.rx, p.z + r * p.rz);
+      expect(Math.abs(y - p.y - dy), 'station ' + i + ' side ' + r).toBeLessThan(0.65);
+    }
+  }
+  for (const p of down.points.slice(openingEnd, openingEnd + 190))
+    expect(hill.opening(p.x, p.z)?.reach ?? 0).toBe(0);
 });
 
 it('carries D15 down to the east valley without exposing the buried return', () => {

@@ -16,6 +16,7 @@ import {
   normalWorld,
 } from 'three/tsl';
 import type { Track } from '../shared/circuit/track';
+import { openingEnd } from './haruna-opening';
 import { cutFirst, cutLast } from '../shared/haruna-section';
 import { SeededRng, smoothstep } from '../shared/math';
 import type { Point, Disposable } from './mesh-batch';
@@ -61,7 +62,7 @@ export function undergrowth(
     cells.get(k)!.push({ matrix: clump.matrix.clone(), tint });
   }
 
-  for (let i = cutFirst; i < cutLast; i++)
+  for (let i = cutFirst; i < openingEnd; i++)
     for (const side of [-1, 1]) {
       const at = transform(track, i, side);
       const wall = retaining(i + 0.5, side);
@@ -95,7 +96,9 @@ export function undergrowth(
         const t = rng.next();
         const gap = start + t * t * 6.14;
         const [x, , z] = at(gap, 0, 3 * rng.next());
-        const { gap: margin, reach, index } = hill.survey(x, z);
+        const section = i < cutLast ? hill.survey(x, z) : hill.opening(x, z);
+        if (!section) continue;
+        const { gap: margin, reach, index } = section;
         if (margin < 0.02 || reach <= 0.03) continue;
         const y = hill.ground(x, z);
         const weight = Math.cos(x * 1.3 - z * 0.88) + Math.sin(0.63 * x + 0.83 * z) + swale * 0.46;
@@ -124,7 +127,8 @@ export function undergrowth(
     }
   for (const p of coping) {
     const kind = rng.next() < 0.15 ? 'fern' : rng.next() < 0.17 ? 'straw' : 'sedge';
-    const { index, gap } = hill.survey(p[0], p[2]);
+    const next = hill.opening(p[0], p[2]);
+    const { index, gap } = next && next.gap < next.outskirts - 4 ? next : hill.survey(p[0], p[2]);
     const cover = canopy ? groundCover(hill, index, gap, p) : 1;
     place(kind, p, rng.range(0.29, 0.72) * cover, rng.range(0.53, 0.91));
   }

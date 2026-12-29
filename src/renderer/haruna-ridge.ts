@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { clamp01 } from '../shared/math';
+import { beyondBend, openingEnd } from './haruna-opening';
 import { faces } from '../shared/haruna-districts';
 import type { Track } from '../shared/circuit/track';
 import type { grove } from './circuit-grove';
@@ -30,9 +31,12 @@ type Pieces = Record<RidgePart, THREE.BufferGeometry>;
 
 // Both ends share the same taper and the exact surveyed station. The rock
 // behind the steel mesh joins the soil and casts a continuous shadow.
-export function slopes(track: Track, parts: Pieces) {
+export function slopes(track: Track, parts: Pieces, surveyed = false) {
   const layer = new RoadLayer<RidgePart>();
   for (const [a, b, side] of faces) {
+    // The next hairpin doubles back below this shoulder. Its old
+    // triangular rock shell had no backfill on the descending side.
+    if (surveyed && (beyondBend(track, a) || a === openingEnd)) continue;
     function height(i: number) {
       return (
         0.041 +
@@ -63,18 +67,19 @@ export function installRidge(
   scene: THREE.Scene,
   resources: Disposable[],
   maps: ReturnType<typeof foliageMaps>,
+  surveyed = false,
 ) {
   const { groups, place } = clusters();
   peaks(track, place);
   const sites = footpath(track, field, place);
-  roadside(track, field, stands, place, sites);
+  roadside(track, field, stands, place, sites, surveyed);
   const base = { side: THREE.DoubleSide, vertexColors: true };
   const mineral = weather(false);
   const stone = new THREE.MeshLambertMaterial({ ...base, map: mineral });
   const lit = new THREE.MeshLambertMaterial(base);
   const leaves = new THREE.MeshLambertMaterial({ ...base, map: maps.birch, alphaTest: 0.29 });
   const lantern = new THREE.MeshBasicMaterial(base);
-  const bank = new THREE.Mesh(slopes(track, parts), stone);
+  const bank = new THREE.Mesh(slopes(track, parts, surveyed), stone);
   bank.castShadow = bank.receiveShadow = true;
   bank.name = 'Haruna landscape slope';
   scene.add(bank);

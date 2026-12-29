@@ -255,6 +255,10 @@ export function buildWalls(
     [1952, 1972, 1, false],
     [1968, 1997, -1, true],
     [2010, 2068, -1, false],
+    [2075, 2100, -1, false],
+    [2127, 2147, -1, false],
+    [2157, 2176, -1, false],
+    [2192, 2220, -1, false],
   ] as const) {
     const face = surface(track, side, low);
     cap(coping, fill, verge, hill, face, a, b, low);
@@ -265,6 +269,7 @@ export function buildWalls(
       if (face.height(i) > 0.78) weep(mesh, face, i, 0.34);
     }
     if (a === 1890) netting(sheet, links, face, 1895, 1925);
+    if (a === 2127) netting(sheet, links, face, 2131, 2140);
     if (a === 1952) netting(sheet, links, face, 1956, 1967);
   }
   const standard = (opts: T.MeshStandardMaterialParameters) =>

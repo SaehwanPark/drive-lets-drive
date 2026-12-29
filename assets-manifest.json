@@ -1886,6 +1886,17 @@
       "lazy": true
     },
     {
+      "path": "src/data/generated/haruna-opening.json",
+      "name": "Haruna · outer shoulder below the eastern hairpin",
+      "purpose": "Local elevation grid resampled to game coordinates below the eastern hairpin to the first switchback",
+      "sourceUrl": "https://maps.gsi.go.jp/development/ichiran.html#dem",
+      "author": "出典：国土地理院「地理院タイル（標高タイル（基盤地図情報数値標高モデル））」を加工して作成 https://maps.gsi.go.jp/help/use.html",
+      "license": "PDL-1.0 (GSI)",
+      "licenseUrl": "https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "tools/haruna/samples.json",
       "name": "Haruna · road and elevation samples",
       "purpose": "Gunma 33 · two-lane road profile for downhill and uphill runs",

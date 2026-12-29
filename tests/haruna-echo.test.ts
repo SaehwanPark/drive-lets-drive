@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { parseTrack, reverseRoute, trackRotation, type Track } from '../src/shared/circuit/track';
 import { edge } from '../src/shared/circuit/ribbon';
+import { roadLevel } from '../src/audio/pass/sound';
+import { bendExposure } from '../src/shared/haruna-section';
 import { PassTerrain } from '../src/audio/pass/terrain';
 import { corridor } from '../src/audio/pass/corridor';
 import { NearbyTraffic } from '../src/audio/nearby-traffic';
@@ -23,6 +25,19 @@ function pose(track: Track, i: number, lateral = 0, freelookYaw = 0) {
 for (const track of [down, up]) {
   const direction = track.direction;
   const sign = track === up ? -1 : 1;
+  it(direction + ' carries rolling contact across the joint while engine exposure fades', () => {
+    const room = new PassTerrain(track);
+    const bend = bendExposure(track);
+    for (let n = 0; n <= 2228 - 2059; n++) {
+      const i = track === down ? 2059 + n : 2228 - n;
+      room.sample(pose(track, i), 'chase');
+      expect(room.station).toBeCloseTo(i, 5);
+      const mix = roadLevel(room.station, bend(room.s));
+      if (i <= 2216 || i >= 2223) expect(mix).toBeCloseTo(i < 2223 ? 1 : 0, 4);
+      else expect(mix > 0 && mix < 1).toBe(true);
+      if (i >= 2069) expect(bend(room.s)).toBeCloseTo(0, 4);
+    }
+  });
   it(
     direction + ' keeps the stone in world space through a turn, look back and practice jump',
     () => {

@@ -196,7 +196,7 @@ class Mixer {
     const now = this.ctx.currentTime;
     this.pass?.update(v, now, view ?? 'chase', back, cars);
     this.engine.update(v, now, this.effects?.hasTyre, view, back, this.pass);
-    const bend = this.pass?.amount ?? 0;
+    const bend = this.pass?.rolling ?? 0;
     const warning = v.tireCue !== 'quiet' && (v.tireCue !== 'scrub' || bend < 0.5);
     const duck =
       (mix.guidance > 0 && now < this.cues.quietUntil) ||

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { it, expect } from 'vitest';
 import { parseTrack, reverseRoute } from '../src/shared/circuit/track';
 import { bendLengths } from '../src/shared/haruna-section';
-import { repairLayout } from '../src/shared/haruna-repairs';
+import { descentLayout, repairLayout } from '../src/shared/haruna-repairs';
 import { PatchCrossings } from '../src/audio/pass/patch';
 import { mountainPreset } from '../src/shared/mountain-cars';
 import { EngineAnchors } from '../src/audio/motor/anchors';
@@ -11,45 +11,55 @@ import { RB26 } from '../src/audio/motor/rb26';
 const track = parseTrack(JSON.parse(readFileSync('public/circuits/haruna.json', 'utf8')), 'haruna');
 const { first, span } = bendLengths(track);
 
-it('hears only the tyre at the repair edge on either approach and skips recovery jumps', () => {
-  const { patches } = repairLayout(span, () => {});
-  const target = patches.find((r) => r.y > 210 && r.y < 220)!;
-  const metre = first + target.y;
-  const hint = track.points.findIndex((r) => r.s > metre) - 1;
-  const a = track.points[hint]!,
-    b = track.points[hint + 1]!;
-  const sample = (delta: number, grounded = true) => {
-    const u = (metre + delta - a.s) / (b.s - a.s);
-    const x = a.x + (b.x - a.x) * u + target.x * (a.rx + (b.rx - a.rx) * u);
-    const z = a.z + (b.z - a.z) * u + target.x * (a.rz + (b.rz - a.rz) * u);
-    return { worldPos: { x, y: a.y, z }, normalLoadN: 3500, surface: 'asphalt' as const, grounded };
-  };
-  for (const road of [track, reverseRoute(track)]) {
-    const listener = new PatchCrossings(road);
-    const i = road === track ? hint : track.points.length - 2 - hint;
-    const step = (t: number, d: number, loaded = true) => {
-      const other = sample(0, false);
-      listener.update(
-        {
-          simTimeSec: t,
-          speedMs: 16,
-          wheels: [other, sample(road === track ? d : -d, loaded), other, other],
-        },
-        i,
-      );
-      return listener.edge[1]!;
+it.each(['hairpin', 'opening'])(
+  'hears only the tyre at the %s repair edge on either approach and skips recovery jumps',
+  (zone) => {
+    const target =
+      zone === 'hairpin'
+        ? repairLayout(span, () => {}).patches.find((r) => r.y > 210 && r.y < 220)!
+        : descentLayout().patches[3]!;
+    const metre = first + target.y + (zone === 'opening' ? span : 0);
+    const hint = track.points.findIndex((r) => r.s > metre) - 1;
+    const a = track.points[hint]!,
+      b = track.points[hint + 1]!;
+    const sample = (delta: number, grounded = true) => {
+      const u = (metre + delta - a.s) / (b.s - a.s);
+      const x = a.x + (b.x - a.x) * u + target.x * (a.rx + (b.rx - a.rx) * u);
+      const z = a.z + (b.z - a.z) * u + target.x * (a.rz + (b.rz - a.rz) * u);
+      return {
+        worldPos: { x, y: a.y, z },
+        normalLoadN: 3500,
+        surface: 'asphalt' as const,
+        grounded,
+      };
     };
-    expect(step(0, -0.22)).toBe(0);
-    expect(step(0.025, 0.18)).toBeGreaterThan(0.4);
-    expect(Array.from(listener.edge).filter(Boolean)).toHaveLength(1);
-    expect(step(0.05, 0.46)).toBe(0);
-    expect(step(0.075, -0.21, false)).toBe(0);
-    expect(step(0.1, 0.19)).toBe(0);
-    expect(step(0, -0.2)).toBe(0);
-    listener.clear();
-    expect(step(0.025, 0.2)).toBe(0);
-  }
-});
+    for (const road of [track, reverseRoute(track)]) {
+      const listener = new PatchCrossings(road);
+      const i = road === track ? hint : track.points.length - 2 - hint;
+      const step = (t: number, d: number, loaded = true) => {
+        const other = sample(0, false);
+        listener.update(
+          {
+            simTimeSec: t,
+            speedMs: 16,
+            wheels: [other, sample(road === track ? d : -d, loaded), other, other],
+          },
+          i,
+        );
+        return listener.edge[1]!;
+      };
+      expect(step(0, -0.22)).toBe(0);
+      expect(step(0.025, 0.18)).toBeGreaterThan(0.4);
+      expect(Array.from(listener.edge).filter(Boolean)).toHaveLength(1);
+      expect(step(0.05, 0.46)).toBe(0);
+      expect(step(0.075, -0.21, false)).toBe(0);
+      expect(step(0.1, 0.19)).toBe(0);
+      expect(step(0, -0.2)).toBe(0);
+      listener.clear();
+      expect(step(0.025, 0.2)).toBe(0);
+    }
+  },
+);
 
 it('keeps the left outlet behind the right-hand eye and reverses it when looking back', () => {
   const spec = mountainPreset('r32').mountain!;

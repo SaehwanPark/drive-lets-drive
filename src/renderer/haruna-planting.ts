@@ -3,6 +3,7 @@ import { clamp01, SeededRng } from '../shared/math';
 import { edge } from '../shared/circuit/ribbon';
 import type { Track } from '../shared/circuit/track';
 import { bankSide, meadowEnd, outlook, villageStart } from '../shared/haruna-districts';
+import { beyondBend, openingEnd } from './haruna-opening';
 import { cutFirst, cutLast } from '../shared/haruna-section';
 import { offset } from './circuit-location';
 import type { grove } from './circuit-grove';
@@ -91,6 +92,7 @@ export function roadside(
   stands: ReturnType<typeof grove>,
   place: Place,
   sites: Point[],
+  surveyed = false,
 ) {
   const rng = new SeededRng(1042);
   const { points } = track;
@@ -110,6 +112,9 @@ export function roadside(
   for (let i = 0; i < points.length - 1; i++) {
     if (i >= cutFirst && i < cutLast) continue;
     const p = points[i]!;
+    // Consume the same draws on the replaced strip. Changing one bend
+    // must not rearrange trees at the village or the following hairpin.
+    const replaced = surveyed && beyondBend(track, i);
     const clearing = outlook(i);
     for (const side of [-1, 1]) {
       if (bankSide(i) === side) continue;
@@ -123,23 +128,21 @@ export function roadside(
         const c = at(d, -0.19, rng.range(-0.82, 0.82));
         const w = rng.range(1.4, 2.51),
           h = rng.range(0.64, 1.31) * (clearing ? 0.78 : 1.14);
-        stands.bracken.push({
-          center: c,
-          size: [w, h, w],
-          yaw: rng.range(0, 6.28),
-          color: wave > 0.91 ? 0xae8b34 : 0x607a3b,
-        });
+        const yaw = rng.range(0, 6.28);
+        if (!replaced)
+          stands.bracken.push({
+            center: c,
+            size: [w, h, w],
+            yaw,
+            color: wave > 0.91 ? 0xae8b34 : 0x607a3b,
+          });
         if (summit || (clearing && wave > -0.49)) {
           if (wave + 0.27 * j < -0.82) continue;
           const lift = rng.range(0.93, 1.68) * (0.93 + wave * 0.18);
-          place(
-            rng.next() > 0.5 ? 'Grass0' : 'Grass1',
-            at(d, 0.03),
-            Math.atan2(-p.rz, p.rx),
-            [1.25, lift, 1.01],
-            0xfff9e6,
-            rng.range(0.73, 1.12),
-          );
+          const grass = rng.next() > 0.5 ? 'Grass0' : 'Grass1';
+          const tint = rng.range(0.73, 1.12);
+          if (!replaced)
+            place(grass, at(d, 0.03), Math.atan2(-p.rz, p.rx), [1.25, lift, 1.01], 0xfff9e6, tint);
         }
       }
       if (clearing && (i < meadowEnd - 42 || wave < 1.26)) continue;
@@ -155,8 +158,23 @@ export function roadside(
       const patch = Math.cos(i * 0.061 + side * 0.86) + 0.43 * Math.cos(i * 0.52);
       const hue =
         patch > 0.83 ? 0xf15323 : patch > 0.25 ? 0xf49e21 : patch > -0.28 ? 0xb6b32e : 0x81a948;
-      place(variant ? 'Bole1' : 'Bole0', base, angle, size, 0xffffff, rng.range(0.91, 1.58));
-      place(variant ? 'Spray1' : 'Spray0', base, angle, size, hue, rng.range(1.63, 2.85));
+      const wood = rng.range(0.91, 1.58),
+        leaf = rng.range(1.63, 2.85);
+      if (replaced) continue;
+      // The return leg is just 31 m away across the saddle. Keep the low
+      // brush beneath the sightline rather than projecting upright cards
+      // above the crowns rooted on the higher bank.
+      if (surveyed && i >= openingEnd && i < 2280) {
+        stands.hazel.push({
+          center: base,
+          yaw: angle,
+          size: [2.6 * w, size[1] * 1.65, 2.36 * w],
+          color: patch > 0.83 ? 0x969348 : 0x57723a,
+        });
+        continue;
+      }
+      place(variant ? 'Bole1' : 'Bole0', base, angle, size, 0xffffff, wood);
+      place(variant ? 'Spray1' : 'Spray0', base, angle, size, hue, leaf);
     }
   }
 }

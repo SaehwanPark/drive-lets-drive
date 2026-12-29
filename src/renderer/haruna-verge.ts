@@ -3,7 +3,8 @@ import type { Canopy } from './haruna-canopy';
 import type { Node } from 'three/webgpu';
 import { blades } from './haruna-undergrowth';
 import type { Track } from '../shared/circuit/track';
-import { cutFirst, cutLast } from '../shared/haruna-section';
+import { cutFirst } from '../shared/haruna-section';
+import { openingEnd } from './haruna-opening';
 import { SeededRng, smoothstep } from '../shared/math';
 import type { Disposable, Point } from './mesh-batch';
 import { StripMesh, type Knot } from './haruna-sweep';
@@ -202,7 +203,7 @@ export function layVerge(
   const mat = blades(power, 3.07, canopy);
   const mesh = new StripMesh(),
     toe = new StripMesh();
-  for (let i = cutFirst; i < cutLast; i++)
+  for (let i = cutFirst; i < openingEnd; i++)
     for (const side of [-1, 1]) {
       const at = transform(track, i, side);
       const drain = hasDrain(i, side);

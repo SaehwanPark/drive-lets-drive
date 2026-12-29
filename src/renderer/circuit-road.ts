@@ -149,6 +149,7 @@ export function buildCircuitRoad(
     dispose,
     batches,
     !!bend,
+    bend?.surveyed,
   );
   return finish?.rear;
 }

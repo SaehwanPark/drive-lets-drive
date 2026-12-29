@@ -179,9 +179,9 @@ export class DriveSound {
       this.street = v.presetId;
       this.mounted = new Installation(this.ctx, this.drive, streetEngines[this.street]);
     }
-    const bend = pass?.amount ?? 0;
+    const bend = pass?.rolling ?? 0;
     if (pass) this.bendRoad?.update(v, pass.terrain, now, back, bend);
-    this.installation?.local(v, now, view, back, bend);
+    this.installation?.local(v, now, view, back, pass?.amount ?? 0);
     this.electric?.local(v, now, view, back);
     const rpm = clamp01((v.engineRpm - 750) / Math.max(v.maxRpm - 750, 1));
     const load = clamp01(v.engineLoad);

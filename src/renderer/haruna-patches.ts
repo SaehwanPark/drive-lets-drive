@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { repairLayout } from '../shared/haruna-repairs';
+import { descentLayout, repairLayout } from '../shared/haruna-repairs';
 
 // Unique metres down the pass. R = open aggregate / tar joints, G = newer
 // repairs, B = braking scuffs. This drawing is never reused on the next bend.
@@ -82,6 +82,74 @@ export function repairs(span: number, mirror: number) {
     g.strokeStyle = '#8b1400';
     g.stroke();
   }
+  return surfaceMap(c);
+}
+
+// A narrowing strip beside the uphill drain, a seam where the shaded
+// left turn was resurfaced and braking wear before the first hairpin.
+// Distances run downhill from the previous join.
+export function openingRepairs(span: number) {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 8192;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, c.width, c.height);
+  g.setTransform(c.width / 8, 0, 0, c.height / span, c.width / 2, 0);
+  g.lineJoin = 'round';
+  g.lineCap = 'round';
+  g.globalCompositeOperation = 'lighter';
+  const { rng } = descentLayout((s, length, outer, inner, waviness, green) => {
+    g.beginPath();
+    g.moveTo(outer, s);
+    for (let k = 0; k <= 31; k++) g.lineTo(inner + waviness[k]!, s + 0.11 + (k * length) / 31);
+    g.lineTo(outer, s + length);
+    g.closePath();
+    g.fillStyle = 'rgb(0,' + green + ',0)';
+    g.fill();
+    g.strokeStyle = '#ae1000';
+    g.lineWidth = 0.026;
+    g.stroke();
+  });
+  for (let n = 0; n < 224; n++) {
+    let x = (n % 2 ? 1 : -1) * rng.range(0.24, 3.27);
+    let s = rng.range(2, span - 9);
+    g.beginPath();
+    g.moveTo(x, s);
+    for (let k = 0; k < rng.range(5, 57); k++) {
+      s += rng.range(-0.042, 0.21);
+      x += rng.range(-0.077, 0.078);
+      g.lineTo(x, s);
+    }
+    g.strokeStyle = '#8b0000';
+    g.lineWidth = rng.range(0.011, 0.025);
+    g.stroke();
+  }
+  for (const [bend, turn] of [
+    [113, -1],
+    [261, 1],
+    [span - 9, 1],
+  ] as const)
+    for (let j = 0; j < 24; j++) {
+      const s = bend - rng.range(12, 65),
+        length = rng.range(4, 22);
+      const offset = (j % 2 ? 1 : -1) * rng.range(1.31, 1.87);
+      const stain = g.createLinearGradient(0, s, 0, s + length);
+      stain.addColorStop(0, '#000');
+      stain.addColorStop(0.57, '#00004b');
+      stain.addColorStop(1, '#000');
+      g.strokeStyle = stain;
+      g.lineWidth = rng.range(0.045, 0.156);
+      for (const tire of [-0.71, 0.71]) {
+        g.beginPath();
+        for (let j = 0; j < 31; j++)
+          g.lineTo(offset + tire + turn * 0.42 * (j / 30) ** 2, s + (length * j) / 30);
+        g.stroke();
+      }
+    }
+  return surfaceMap(c);
+}
+function surfaceMap(c: HTMLCanvasElement) {
   const map = new T.CanvasTexture(c);
   map.flipY = false;
   map.anisotropy = 8;

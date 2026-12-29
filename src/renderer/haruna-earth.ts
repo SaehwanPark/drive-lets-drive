@@ -3,7 +3,13 @@ import { smoothstep, lerp } from '../shared/math';
 import type { Track } from '../shared/circuit/track';
 import type { grove } from './circuit-grove';
 import type { relief } from './circuit-relief';
-import { cutGrade, containsBend, surveyBend } from './haruna-contours';
+import {
+  cutGrade,
+  containsBend,
+  surveyBend,
+  surveyOpening,
+  containsOpening,
+} from './haruna-contours';
 
 const coarse = 8,
   scale = 2;
@@ -18,6 +24,7 @@ export type Hillside = ReturnType<typeof fitHillside>;
 // seed. The perimeter vertices lie on the original faces and diagonals.
 export function fitHillside(track: Track, field: ReturnType<typeof relief>, east: Ground) {
   const survey = surveyBend(track);
+  const opening = surveyOpening(track);
   const grid = field.geometry;
   const vertices = grid.getAttribute('position');
   const keep: number[] = [],
@@ -38,15 +45,17 @@ export function fitHillside(track: Track, field: ReturnType<typeof relief>, east
     if (cached !== undefined) return cached;
     const x = u / scale,
       z = v / scale;
-    const cross = survey(x, z);
-    const { gap, reach } = cross;
+    const cross = containsBend(x, z) ? survey(x, z) : undefined;
+    const next = opening(x, z);
+    const gap = Math.min(cross?.gap ?? Infinity, next?.gap ?? Infinity);
+    const reach = Math.max(cross?.reach ?? 0, next?.reach ?? 0);
     const old = field.ground(x, z);
     // The distant spur has a separate return skirt. Meet its upper surface
     // before the new triangles disappear below the two original meshes.
     const base = x > 744 ? Math.max(east(x, z), old) : old;
-    const local = reach > 0 ? cutGrade(x, z, cross) : old;
-    const background = lerp(old, base, smoothstep(0, 0.17, reach));
-    const y = lerp(background, local, reach);
+    let y = lerp(old, base, smoothstep(0, 0.17, reach));
+    if (cross && cross.reach > 0) y = lerp(y, cutGrade(x, z, cross), cross.reach);
+    if (next && next.reach > 0) y = lerp(y, cutGrade(x, z, next, true), next.reach);
     const i = points.length / 3;
     points.push(x, y, z);
     uv.push(...soilCoordinates(x, y, z));
@@ -88,11 +97,15 @@ export function fitHillside(track: Track, field: ReturnType<typeof relief>, east
       c = source.getX(j + 2);
     const x = Math.min(vertices.getX(a), vertices.getX(b), vertices.getX(c));
     const z = Math.min(vertices.getZ(a), vertices.getZ(b), vertices.getZ(c));
-    if (containsBend(x + 4, z + 4)) {
+    if (containsBend(x + 4, z + 4) || containsOpening(x + 4, z + 4)) {
       const k = key(x, z);
       if (cells.has(k)) continue;
-      const { gap, outskirts } = survey(x + 4, z + 4);
-      if (gap < 76 && (outskirts > 5 || gap < 14)) {
+      const bend = containsBend(x + 4, z + 4) ? survey(x + 4, z + 4) : undefined;
+      const next = opening(x + 4, z + 4);
+      if (
+        (bend && bend.gap < 76 && (bend.outskirts > 5 || bend.gap < 14)) ||
+        (next && next.gap < 66 && (next.outskirts > 4 || next.gap < 14))
+      ) {
         refine(x, z);
         cells.add(k);
         continue;
@@ -181,12 +194,14 @@ export function fitHillside(track: Track, field: ReturnType<typeof relief>, east
         color.setXYZ(index, w * color.getX(index), w * color.getY(index), w * color.getZ(index));
       }
   }
-  return { surface, ground, survey, foot, bedIn };
+  return { surface, ground, survey, opening, foot, bedIn };
 }
 
 export function clearBend(hill: Hillside, stands: ReturnType<typeof grove>) {
   for (const row of Object.values(stands)) {
     const kept = row.filter(({ center: [x, , z] }) => {
+      const next = hill.opening(x, z);
+      if (next && (next.reach > 0.002 || (next.gap <= 15 && next.outskirts >= 5))) return false;
       if (!containsBend(x, z)) return true;
       const { reach, gap, outskirts } = hill.survey(x, z);
       return reach <= 0.002 && (gap > 15 || outskirts < 5);

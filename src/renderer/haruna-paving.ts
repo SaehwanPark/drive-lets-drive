@@ -3,7 +3,8 @@ import { float, fract, fwidth, mix, smoothstep, texture, uv, vec2, vec3 } from '
 import { bendLengths } from '../shared/haruna-section';
 import type { Track } from '../shared/circuit/track';
 import type { Disposable } from './mesh-batch';
-import { repairs } from './haruna-patches';
+import { openingEnd } from './haruna-opening';
+import { openingRepairs, repairs } from './haruna-patches';
 import type { Canopy } from './haruna-canopy';
 
 export { bendLengths };
@@ -44,7 +45,11 @@ export function passSurface(
 ) {
   const { first, sign, mirror, span } = bendLengths(track);
   const map = repairs(span, mirror);
-  resources.push(map);
+  const last = track.points[sign > 0 ? openingEnd : track.points.length - 1 - openingEnd]!.s;
+  const total = sign * (last - first);
+  const length = total - span;
+  const next = openingRepairs(length);
+  resources.push(map, next);
   // Round the paint between successive station centres. The tangent
   // correction is zero at both ends, the axis stays under the 150 mm
   // line and the edge fillet cannot consume the 34 mm outer margin.
@@ -67,10 +72,17 @@ export function passSurface(
   const yellow = band(x.abs(), 0.075);
   const paint = band(edge, 0.165 * 0.5).mul(smoothstep(-0.012, 0, beyond).oneMinus());
   const s = uv().y.sub(first).mul(sign);
-  const mask = smoothstep(0, 7, s.min(float(span).sub(s)));
+  const mask = smoothstep(0, 7, s.min(float(total).sub(s)));
   const center = vec2(x.div(8).add(0.5), s.div(span));
   const grad = vec2(sign / 8, sign / span);
-  const flaws = texture(map, center).grad(gx.mul(grad), gy.mul(grad));
+  const join = s.sub(span);
+  const axis = vec2(center.x, join.div(length));
+  const tangentNext = vec2(sign / 8, sign / length);
+  const flaws = mix(
+    texture(map, center).grad(gx.mul(grad), gy.mul(grad)),
+    texture(next, axis).grad(gx.mul(tangentNext), gy.mul(tangentNext)),
+    smoothstep(-1, 1, join),
+  );
   const fine = stone.r.sub(0.5);
   const pit = smoothstep(0.106, 0.238, fine.negate().add(stone.b.mul(0.11)));
   const soil = weather.g.mul(0.38).add(weather.b.mul(0.36)).add(weather.a.mul(0.26));

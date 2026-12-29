@@ -38,20 +38,23 @@ def local_height(tile, x, z):
   return round(row(b) * (b + 1 - v) + row(b + 1) * (v - b))
 
 
-def prepare(path):
+def prepare(path, *, opening=False):
   if hashlib.sha256(path.read_bytes()).hexdigest() != TILE:
     raise ValueError("Expected D15 from the frozen survey")
   with Image.open(path) as source:
     tile = source.convert("RGB")
   # D15 continues below the road to the bottom of the east-facing
   # valley. Keep every existing 4 m knot in the original coordinate frame.
-  x0, z0, step = 400, -708, 4
+  step = 4
+  x0, z0, x1, z1 = (272, -944, 624, -460) if opening else (400, -708, 992, -304)
   samples = [
-    [local_height(tile, x, z) for x in range(x0, 993, step)] for z in range(z0, -303, step)
+    [local_height(tile, x, z) for x in range(x0, x1 + 1, step)] for z in range(z0, z1 + 1, step)
   ]
   return {"west": x0, "north": z0, "step": step, "centimetres": samples}
 
 
 if __name__ == "__main__":
-  data = prepare(Path(sys.argv[1]))
-  TARGET.write_text(json.dumps(data, separators=(",", ":")) + "\n")
+  for opening in (False, True):
+    data = prepare(Path(sys.argv[1]), opening=opening)
+    target = TARGET.with_name("haruna-opening.json") if opening else TARGET
+    target.write_text(json.dumps(data, separators=(",", ":")) + "\n")
