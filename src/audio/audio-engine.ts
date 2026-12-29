@@ -205,10 +205,10 @@ class Mixer {
     if (!this.live || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
     this.pass?.update(v, now, view ?? 'chase', back, cars);
-    // On this prototype longitudinal scrub can alternate on consecutive
-    // updates under steady regeneration. Keep the falling motor order
-    // audible. Lateral slip, wheel lock and spin still take priority.
-    const recovering = this.model === 'idr' && (v.track?.electric?.regenKW ?? 0) > 0;
+    // Keep the falling motor order and the One downshift audible through
+    // sustained regeneration. Angular slip, lock and spin retain priority.
+    const recovering =
+      (this.model === 'idr' || this.model === 'one') && (v.track?.electric?.regenKW ?? 0) > 0;
     const softRub =
       ((this.ringBraking || recovering) && rollingBrake(v)) ||
       (this.ringBraking && this.course?.id === 'gp' && rollingDrive(v));

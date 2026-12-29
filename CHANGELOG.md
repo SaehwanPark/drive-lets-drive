@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.164.0] - 2026-12-29
+
+- Rebuilt Apex One Hybrid from the 2024 Race Plus car with a central fin and intake, working rear wing and arch louvres, tail camera, two instrument screens, a fitted driver and separate V6, turbo and motor sounds. Kept the existing 7-speed drivetrain, energy flow, DRS logic and cameras.
+
 ## [1.163.0] - 2026-12-29
 
 - Rebuilt Volt ID-X for the 2019 Nordschleife run with faired wheels, a slotted active wing, a fitted single-seat cell, a live steering display and separate motor and regeneration sounds. Kept the existing electric drive, automatic DRS and cameras.

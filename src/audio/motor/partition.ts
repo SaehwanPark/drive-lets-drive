@@ -3,7 +3,10 @@ import type { MotorSpec } from './spec';
 const closed = { tailGain: 0.145, tailHz: 1130, behindHz: 6460, aheadHz: 4720 };
 // The closed lightweight has bare carpet over the wheel tubs. More of
 // the fan and crossover reach the driver than through an insulated seat.
-const partitions: Partial<Record<MotorSpec['id'], typeof closed>> = {
+type Housing = MotorSpec['id'] | 'one';
+const partitions: Partial<Record<Housing, typeof closed>> = {
+  // Thin rear bulkhead, a roof intake and a floor battery ahead of the seats.
+  one: { tailGain: 0.218, tailHz: 2430, behindHz: 7280, aheadHz: 5660 },
   ff_exec: { tailGain: 0.145, tailHz: 760, behindHz: 3150, aheadHz: 3150 },
   rr_targa: { tailGain: 0.37, tailHz: 3540, behindHz: 8250, aheadHz: 8250 },
   // Cage, thin glazing and an enclosed shelf above the turbo pair.
@@ -20,7 +23,7 @@ export class Partition {
   private readonly pan;
   private readonly frequency;
   private readonly panel;
-  constructor(ctx: BaseAudioContext, out: AudioNode, id?: MotorSpec['id']) {
+  constructor(ctx: BaseAudioContext, out: AudioNode, id?: Housing) {
     this.panel = (id && partitions[id]) || closed;
     this.input = ctx.createGain();
     this.input.gain.value = 0;

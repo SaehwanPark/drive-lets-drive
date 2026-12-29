@@ -166,6 +166,7 @@ export function setPointer(pivot: T.Object3D, fraction: number) {
 
 export class CabinDials {
   private readonly rpmLimit: number;
+  private fixedPanel = false;
   private lcd?: { mount: T.Object3D; wheel: T.Object3D; column: T.Object3D };
   private movements?: { speed: T.Object3D; rpm: T.Object3D };
   private readonly corner = new T.Vector3();
@@ -227,8 +228,14 @@ export class CabinDials {
     const wheel = mount?.parent,
       column = wheel?.parent;
     const moving = mount?.userData.movingLCD === true;
-    if (moving || (speed && rpm)) {
-      if (moving && mount && wheel && column && column.parent === cabin) {
+    const fixed = mount?.userData.fixedLCD === true;
+    if (fixed || moving || (speed && rpm)) {
+      this.fixedPanel = fixed;
+      if (fixed && mount && mount.parent === cabin) {
+        this.mesh.quaternion.copy(mount.quaternion);
+        delete this.lcd;
+        delete this.movements;
+      } else if (moving && mount && wheel && column && column.parent === cabin) {
         this.lcd = { mount, wheel, column };
         delete this.movements;
       } else if (speed && rpm) {
@@ -248,7 +255,12 @@ export class CabinDials {
           );
         }
       };
-      if (this.lcd) {
+      if (fixed) {
+        // Independent of the steering wheel, with the gear on the left.
+        window(1, 3, -15, -3, 67, 38);
+        window(4, 1, -85, -4, 24, 33);
+        window(5, 5, 69, -4, 64, 24);
+      } else if (this.lcd) {
         window(1, 3, -7, 14, 53, 29);
         window(4, 1, 43, 14, 21, 29);
         window(5, 5, -5, -19, 58.5, 20);
@@ -258,7 +270,8 @@ export class CabinDials {
         window(4, 1, 0, -1, 14, 23);
         window(5, 5, rpm.userData.windowX ?? 60, rpm.userData.windowY ?? -24.6, 43.7, 16);
       }
-    } else if (this.movements || this.lcd) {
+    } else if (this.movements || this.lcd || this.fixedPanel) {
+      this.fixedPanel = false;
       delete this.movements;
       delete this.lcd;
       this.mesh.rotation.set(-0.19, 0, 0);
@@ -282,6 +295,12 @@ export class CabinDials {
           (i & 2 ? 0.031 : -0.031) / this.mesh.scale.y,
           0,
         );
+      else if (this.fixedPanel)
+        this.corner.set(
+          (i & 1 ? 0.103 : -0.101) / this.mesh.scale.x,
+          (i & 2 ? 0.019 : -0.022) / this.mesh.scale.y,
+          0,
+        );
       else if (this.movements)
         this.corner.set(
           (i & 1 ? 0.082 : -0.082) / this.mesh.scale.x,
@@ -301,7 +320,7 @@ export class CabinDials {
     return true;
   }
   numbers(on: boolean) {
-    const start = this.movements || this.lcd ? 18 : 0;
+    const start = this.movements || this.lcd || this.fixedPanel ? 18 : 0;
     this.mesh.visible = on || !start;
     this.geometry.setDrawRange(start, (on ? 72 : 18) - start);
   }
@@ -375,7 +394,7 @@ export class CabinDials {
     if (this.movements) {
       setPointer(this.movements.speed, speed / this.layout.scale);
       setPointer(this.movements.rpm, rpm / this.rpmLimit);
-    } else if (!this.lcd) {
+    } else if (!this.lcd && !this.fixedPanel) {
       this.needle(40, speedX, speed / this.layout.scale);
       this.needle(44, centerTach(this.layout) ? width / 2 : rpmX, rpm / this.rpmLimit);
       this.position.needsUpdate = true;

@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1240" width="1600" height="1240">
+<title>Apex One Hybrid · Race Plus, sections, rolling stock and visibility</title>
+<defs>
+ <linearGradient id="fire" x2="0.08" y2="1"><stop stop-color="#ff9266"/><stop offset=".23" stop-color="#f66642"/><stop offset=".56" stop-color="#db4329"/><stop offset=".82" stop-color="#8d291d"/><stop offset="1" stop-color="#451a1b"/></linearGradient>
+ <linearGradient id="carbon" x2="0" y2="1"><stop stop-color="#495965"/><stop offset=".36" stop-color="#2d3745"/><stop offset=".87" stop-color="#141d29"/><stop offset="1" stop-color="#3a4a52"/></linearGradient>
+ <linearGradient id="glass" x2=".3" y2="1"><stop stop-color="#698597"/><stop offset=".45" stop-color="#253e4a"/><stop offset="1" stop-color="#0a151f"/></linearGradient>
+ <pattern id="twill" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 0H8V8H0Z" fill="#192737"/><path stroke="#334557" stroke-width="2" d="M-2 2L6 10M2 -2L10 6"/></pattern>
+ <style>
+  text{font:20px Helvetica,Arial,sans-serif;fill:#ede7dd}
+  .ttl{font:bold 30px Helvetica;letter-spacing:2px}
+  .note{font:18px Helvetica;fill:#a8bfd1}
+  .d{font:19px Menlo,monospace;fill:#ffb883}
+  .k{fill:none;stroke:#90b2c8;stroke-width:1.4}
+  .v{fill:none;stroke:#d28654;stroke-dasharray:9 6}
+  .guide{fill:none;stroke:#213747;stroke-width:1.5}
+  .cut{fill:none;stroke:#050e19;stroke-width:2}
+  .lip{fill:none;stroke:#ff9563;stroke-width:2}
+ </style>
+ <g id="spoke"><path fill="#47515b" d="M-6 -12Q-3 -35 -4 -55L4 -55Q2 -35 6 -12Z"/>
+ <path fill="#61707d" d="M4 -49Q20 -48 30 -39L20 -27Q12 -33 4 -33Z"/>
+ <path fill="#0f1c27" d="M5 -47L12 -46L10 -35L5 -35Z"/><path d="M5 -12L9 -27Q12 -19 17 -10L9 -8Z" fill="#13969c"/></g>
+ <g id="rim">
+  <circle r="73" fill="#060b11" stroke="#495969"/><circle r="67" class="guide"/>
+  <circle r="53" fill="#1d2d39" stroke="#8193a4" stroke-width="3"/><circle r="41" fill="#263341" stroke="#0c1822" stroke-width="7"/>
+  <path fill="#b75e28" d="M-33 -20Q-50 -3 -35 18L-21 13L-22 -17Z"/>
+  <use xlink:href="#spoke" transform="rotate(0)"/><use xlink:href="#spoke" transform="rotate(40)"/><use xlink:href="#spoke" transform="rotate(80)"/><use xlink:href="#spoke" transform="rotate(120)"/><use xlink:href="#spoke" transform="rotate(160)"/><use xlink:href="#spoke" transform="rotate(200)"/><use xlink:href="#spoke" transform="rotate(240)"/><use xlink:href="#spoke" transform="rotate(280)"/><use xlink:href="#spoke" transform="rotate(320)"/>
+  <circle r="13" fill="#0d1d29" stroke="#b6afa5" stroke-width="3"/><circle r="8" stroke="#8496a1" fill="none"/>
+ </g>
+ <g id="vane"><path fill="url(#fire)" stroke="#3a1511" d="M-5 1L13 -9L14 -6L-4 4Z"/></g>
+ <g id="beam"><path fill="#0c1826" stroke="#728b94" d="M0 0Q9 -6 59 -12L52 3L39 6L10 4Z"/><path d="M4 0L55 -9M17 -2Q16 6 26 2L31 -5M29 -4Q28 5 38 1L42 -7M41 -6Q41 2 50 -1L54 -8" stroke="#cdfcff" stroke-width="2" fill="none"/></g>
+ <g id="slot"><path d="M0 0Q4 -3 45 -2L50 2L3 3Z" fill="#070f1a" stroke="#4e6b7e"/></g>
+</defs>
+<path fill="#101e2b" d="M0 0H1600V1240H0Z"/>
+<path fill="#1a2d3c" d="M0 0H1600V90H0Z"/>
+<text class="ttl" x="48" y="56">15 / APEX ONE HYBRID</text>
+<text x="554" y="54">23 SEP 2024   /   RACE PLUS</text>
+<text class="d" x="1134" y="54">ONE  ·  GALGENKOPF</text>
+<path class="guide" d="M1128 112V979M30 490H1570M30 983H1570"/>
+<g>
+ <text x="49" y="134">01    AXLE AND GLASS  /  L4 · S3 · M6</text>
+ <path class="k" d="M92 422H1091M92 416V466M1091 416V466M316 420V466M888 420V466M92 455H1091"/>
+ <path class="v" d="M316 218V423M888 218V423M57 157H557M57 188H597M69 155V423"/>
+ <text class="d" x="174" y="449">1068</text><text class="d" x="567" y="449">2720</text><text class="d" x="963" y="449">968</text>
+ <text class="d" transform="translate(54 356) rotate(-90)">1261</text>
+ <path fill="url(#fire)" d="M92 398L100 354L112 322Q144 300 203 286Q252 265 309 265L383 273L470 208Q513 173 657 195Q754 207 819 226Q906 243 970 253L1077 264L1060 303L1081 366L1091 395L965 399L806 404L393 404L224 400Z"/>
+ <path fill="url(#glass)" d="M370 274L468 208Q498 196 522 201L429 272ZM454 263Q484 200 553 201Q635 196 792 249L747 264L557 270L527 264Z"/>
+ <path d="M647 211L627 270L643 268L666 215Z" fill="#0c171e"/>
+ <path fill="url(#carbon)" d="M557 157Q613 158 696 174L1032 187L975 245L841 228L647 193L564 178Z"/>
+ <path fill="#050e18" d="M554 158Q550 167 564 179L573 176L569 159Z"/>
+ <path fill="url(#carbon)" d="M94 375L118 361L155 389L223 302L401 298L462 305L516 354L731 351L799 317L968 314L1071 334L1091 395L964 404H215L92 401Z"/>
+ <path fill="#0a171f" d="M382 306H447L508 358H721Q765 357 806 310L791 398H419Z"/>
+ <path fill="url(#twill)" d="M385 298L477 402H385ZM739 400L804 341L818 400Z"/>
+ <path fill="url(#fire)" d="M385 298Q451 293 494 303L547 341L747 338L800 308L764 279L405 280Z"/>
+ <path class="cut" d="M427 270Q404 276 406 299M659 196L634 265Q662 276 643 302L614 400M632 276L655 276"/>
+ <path class="lip" d="M383 296Q464 289 494 303L542 339H748M391 402H802M764 275Q920 236 997 266"/>
+ <path d="M118 327L162 303L193 299L158 321Z" fill="#a3d2d3"/>
+ <path d="M92 402H212L155 397L124 356L103 353Z" fill="#09131e"/>
+ <path fill="url(#carbon)" d="M394 290L434 241H448L417 286Z"/><path d="M422 237Q453 226 472 237L467 247H422Z" fill="#de4423"/>
+ <path d="M997 258L1011 205H1020L1015 259Z" fill="#151e27"/>
+ <path d="M959 199Q1029 201 1081 197L1087 203Q1046 209 967 208ZM1006 197L1067 172L1072 180L1021 200Z" fill="url(#fire)"/>
+ <path d="M1022 196L1080 194" stroke="#67edec" stroke-width="2" stroke-dasharray="6 3"/>
+ <use xlink:href="#vane" transform="translate(279 265)"/><use xlink:href="#vane" transform="translate(297 263.5)"/><use xlink:href="#vane" transform="translate(315 262)"/><use xlink:href="#vane" transform="translate(333 263.5)"/>
+ <path fill="#0a131c" d="M229 408L233 341A84 84 0 0 1 400 343L405 406ZM802 410L805 343A84 84 0 0 1 971 344L976 404Z"/>
+ <use xlink:href="#rim" x="316" y="348"/><use xlink:href="#rim" x="888" y="348"/>
+ <path class="v" d="M283 348H348M316 318V381M856 348H920M888 318V381M385 224H587"/>
+ <circle cx="599" cy="224" r="5" fill="#63e2e5"/><path class="k" d="M599 224L670 129H836M311 248L253 202H131"/>
+ <text class="d" x="682" y="121">EYE 937.09</text><text class="note" x="128" y="193">4 VANES + LINK</text>
+</g>
+<g>
+ <text x="1156" y="133">02    WHEEL  /  M15 · L39</text>
+ <use xlink:href="#rim" transform="translate(1265 271) scale(1.43)"/>
+ <text class="d" x="1388" y="231">285/35</text>
+ <text class="d" x="1388" y="257">19 x 10</text>
+ <text class="d" x="1388" y="317">335/30</text>
+ <text class="d" x="1388" y="343">20 x 12</text>
+ <text class="note" x="1157" y="409">9 VANES   /   CENTRE LOCK</text>
+ <text class="note" x="1157" y="436">398 × 38   /   380 × 34 CERAMIC</text>
+ <text class="d" x="1157" y="466">R 348  ·  TRACK 1686</text>
+</g>
+<g>
+ <text x="48" y="524">03    FLOW PATHS  /  A26 · L7 · L44</text>
+ <g id="half">
+  <path fill="url(#fire)" d="M92 750L97 675Q97 615 156 572Q219 539 313 539Q380 537 451 560L648 570Q771 544 872 539Q1035 539 1079 617L1091 750Z"/>
+  <path fill="url(#carbon)" d="M211 750Q218 648 310 632L390 630L356 750Z"/>
+  <path fill="url(#glass)" d="M359 750L387 625Q440 602 512 602Q663 602 783 646Q803 657 831 750Z"/>
+  <path fill="url(#fire)" d="M511 750L531 633Q594 611 733 654L810 668L810 750Z"/>
+  <path fill="url(#twill)" d="M702 750L709 670L874 642L1013 658L1018 750Z"/>
+  <path fill="#0a141e" d="M741 724L869 659L869 730Z"/>
+  <path fill="#ff7852" d="M741 724L869 659L836 689Z"/>
+  <path fill="#17222d" d="M348 540L400 544L486 570L699 572L761 561L734 578L441 582Z"/>
+  <path fill="#ffad71" d="M410 552L447 503L466 500L466 548L434 543L427 561Z"/>
+  <path class="cut" d="M510 632Q490 638 482 613L440 575M639 624L644 607L660 568"/>
+  <path d="M149 680Q179 615 225 578Q211 624 176 671Z" fill="#1e3445" stroke="#afe2ed" stroke-width="3"/>
+  <path d="M276 632L265 750M335 639L317 750M237 711L280 711M244 730L272 729M296 710L333 709M292 729L326 728" class="cut"/>
+  <path class="cut" d="M114 614Q112 681 121 749M977 609L981 750"/>
+  <path d="M579 750L584 711L644 722L801 738L982 745L986 750Z" fill="url(#carbon)" stroke="#8393a4" stroke-width="1.6"/>
+  <path d="M582 712L582 750H574L575 727Z" fill="#0c161f"/>
+  <path d="M999 562Q1002 622 988 750H1072L1074 590Z" fill="url(#fire)" stroke="#4b292f"/>
+  <path d="M1027 624H1081V750H1027Z" fill="#af3d31" stroke="#2f1923"/>
+  <path fill="#c54229" stroke="#ff9271" d="M281 557q-6 32 0 64h17q-5 -32 0 -64Z"/><path fill="#c54229" stroke="#ff9271" d="M300 557q-6 32 0 64h17q-5 -32 0 -64Z"/><path fill="#c54229" stroke="#ff9271" d="M319 557q-6 32 0 64h17q-5 -32 0 -64Z"/><path fill="#c54229" stroke="#ff9271" d="M338 557q-6 32 0 64h17q-5 -32 0 -64Z"/>
+  <use xlink:href="#slot" transform="translate(890 722) rotate(-96)"/><use xlink:href="#slot" transform="translate(911 722) rotate(-96)"/><use xlink:href="#slot" transform="translate(932 722) rotate(-96)"/><use xlink:href="#slot" transform="translate(953 722) rotate(-96)"/><use xlink:href="#slot" transform="translate(974 722) rotate(-96)"/>
+ </g>
+ <use xlink:href="#half" transform="translate(0 1500) scale(1 -1)"/>
+ <path d="M67 750H1115M316 528V971M888 528V971" class="v"/>
+ <path d="M555 742H277M555 742L523 755M555 742L523 730M409 549L457 575H615" fill="none" stroke="#64dce2" stroke-width="2"/>
+ <text class="note" x="667" y="527">TWIN NACA · 5 SLOTS EACH</text>
+</g>
+<g>
+ <text x="1156" y="526">04    END SECTIONS</text>
+ <g id="front">
+  <path d="M1355 736H1149Q1158 652 1181 631L1246 624L1302 574H1355Z" fill="url(#fire)"/>
+  <path d="M1355 629H1254L1308 581H1355Z" fill="url(#glass)"/>
+  <path d="M1355 562Q1330 562 1336 574H1355Z" fill="#0b1119" stroke="#7896a2"/>
+  <path d="M1355 683H1267L1232 670Q1167 661 1163 714L1178 735H1355Z" fill="#080f18"/>
+  <path d="M1355 708H1289L1257 732H1182Q1143 713 1186 672L1225 671" stroke="#97a3a6" stroke-width="4" fill="none"/>
+  <path class="guide" d="M1173 693H1269M1169 707H1282M1285 685L1246 730"/>
+  <use xlink:href="#beam" transform="translate(1269 652) scale(-1 1)"/>
+ </g>
+ <use xlink:href="#front" transform="translate(2710 0) scale(-1 1)"/>
+ <g id="aft">
+  <path d="M1355 934H1153L1160 840Q1160 819 1200 817L1304 789H1355Z" fill="url(#fire)"/>
+  <path d="M1355 826L1280 824L1304 786H1355Z" fill="url(#carbon)"/>
+  <path d="M1355 842L1174 836Q1151 859 1171 908H1212L1192 933H1355Z" fill="#0d121a" stroke="#62788a"/>
+  <path fill="#f74532" d="M1173 848L1195 851L1201 857L1180 854ZM1198 851L1222 852L1230 859L1206 857ZM1228 852H1251L1260 859H1236Z"/>
+  <path d="M1355 856H1315L1209 909H1322L1337 931M1245 893V937M1270 893V937M1296 893V937" class="k"/>
+  <path d="M1355 795H1184L1163 803L1168 787H1355ZM1355 783H1254L1262 772H1355Z" fill="url(#fire)"/>
+  <path d="M1272 796L1261 833L1277 833L1288 796" fill="#111926"/>
+ </g>
+ <use xlink:href="#aft" transform="translate(2710 0) scale(-1 1)"/>
+ <rect x="1310" y="856" width="90" height="23" rx="2" fill="#b1bfc0"/>
+ <circle cx="1355" cy="906" r="18" fill="#080e18" stroke="#91928e" stroke-width="4"/>
+ <circle cx="1344" cy="930" r="6" fill="#080e18" stroke="#91928e" stroke-width="2"/>
+ <circle cx="1366" cy="930" r="6" fill="#080e18" stroke="#91928e" stroke-width="2"/>
+ <text class="note" x="1192" y="966">3 LIGHTS   /   1 + 2 OUTLETS</text>
+</g>
+<g>
+ <text x="49" y="1023">05    SIGHT LINE   /   R4 · L27</text>
+ <rect x="108" y="1048" width="220" height="84" rx="9" fill="#080f19" stroke="#6f818c"/>
+ <path d="M119 1066H300" stroke="#41c7d1" stroke-width="5"/>
+ <path d="M280 1066H317" stroke="#f7563f" stroke-width="5"/>
+ <text class="d" x="154" y="1091">4  /  184</text>
+ <rect x="374" y="1075" width="222" height="86" rx="12" fill="#080f19" stroke="#6f818c"/>
+ <text class="d" x="400" y="1104">V6 · K · F · H</text>
+ <path d="M402 1126H480M402 1136H512M402 1146H466" stroke="#43ced1" stroke-width="5"/>
+ <rect x="404" y="1162" width="72" height="30" rx="6" class="k"/><rect x="483" y="1162" width="72" height="30" rx="6" class="k"/>
+ <rect x="380" y="1005" width="171" height="42" rx="8" fill="url(#glass)" stroke="#6a8387"/>
+ <rect x="84" y="1110" width="270" height="103" rx="34" fill="none" stroke="#364754" stroke-width="23"/>
+ <circle cx="220" cy="1161" r="49" fill="url(#carbon)" stroke="#586e7e"/>
+ <path d="M98 1137L212 1146L344 1137V1183H98Z" fill="#152535"/>
+ <circle cx="135" cy="1141" r="9" fill="#2796f3"/><circle cx="157" cy="1137" r="9" fill="#ffb04a"/>
+ <circle cx="283" cy="1137" r="9" fill="#4e9967"/><circle cx="305" cy="1141" r="9" fill="#ef4732"/>
+ <circle cx="156" cy="1111" r="4.3" fill="#58d899"/><circle cx="167.5" cy="1111" r="4.3" fill="#58d899"/><circle cx="179" cy="1111" r="4.3" fill="#58d899"/><circle cx="190.5" cy="1111" r="4.3" fill="#58d899"/><circle cx="202" cy="1111" r="4.3" fill="#58d899"/><circle cx="213.5" cy="1111" r="4.3" fill="#f4c365"/><circle cx="225" cy="1111" r="4.3" fill="#f4c365"/><circle cx="236.5" cy="1111" r="4.3" fill="#f4c365"/><circle cx="248" cy="1111" r="4.3" fill="#f4c365"/><circle cx="259.5" cy="1111" r="4.3" fill="#ff5535"/><circle cx="271" cy="1111" r="4.3" fill="#ff5535"/><circle cx="282.5" cy="1111" r="4.3" fill="#ff5535"/>
+ <text x="664" y="1023">06    RACE PLUS   /   DRS</text>
+ <text class="d" x="664" y="1062">FORE</text><text class="d" x="1165" y="1062">AFT</text>
+ <path d="M664 1135H1019M1166 1135H1512" class="k"/>
+ <path d="M676 1114L749 1075M752 1114L825 1075M828 1114L901 1075M904 1114L977 1075M1173 1116H1472M1293 1109L1465 1042" stroke="#ff734a" stroke-width="9" fill="none"/>
+ <path d="M676 1114H977M1293 1109L1472 1103" stroke="#61e3dd" stroke-dasharray="10 5" stroke-width="3" fill="none"/>
+ <text class="d" x="664" y="1168">−0.49 → 0 rad</text><text class="d" x="1165" y="1168">−0.37 → −0.035 rad</text>
+ <text class="note" x="664" y="1212">GAME PACKAGE IN MM   /   SECTIONS AND HINGES INFERRED</text>
+</g>
+</svg>

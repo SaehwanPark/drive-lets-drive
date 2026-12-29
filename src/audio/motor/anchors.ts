@@ -157,14 +157,16 @@ const evo = {
   hood: -1.179,
   chase: 7.322137772259969,
 };
+// Midpoint of the two machines, middle pair of ignition coils and the
+// rolled lip of the large central exhaust on the Race Plus assembly.
 const one = {
-  block: -1.31,
-  end: 2.373,
+  block: -1.382,
+  end: 2.372,
   side: 0,
   eye: -0.308,
   cockpit: 0.035,
   hood: -1.018,
-  chase: 7.26646713378,
+  chase: 5.0771428571428565,
 };
 const idr = {
   block: -1.385,
@@ -186,12 +188,20 @@ export class EngineAnchors {
   readonly block;
   readonly outlet;
   readonly outletX;
+  private readonly blend;
+  get bayX() {
+    return this.x + this.blend * (this.endX - this.x);
+  }
+  get bayZ() {
+    return this.z + this.blend * (this.endZ - this.z);
+  }
   x = 0;
   z = 0;
   endX = 0;
   endZ = 0;
   constructor(spec: ListeningPosition) {
     const source = layout(spec);
+    this.blend = spec === 'one' ? (0.94 - one.block) / (one.end - one.block) : 0.68;
     this.block = source.block;
     this.outletX = source.side;
     this.outlet = source.end;
