@@ -4,6 +4,9 @@ Body, engine and cabin sections are in millimetres above the front contact plane
 
 from kit import material, mount
 
+from .bonnet import bonnet
+from .coach import exterior
+from .vent import vent
 from .wheel import corner
 
 
@@ -40,5 +43,8 @@ def assemble(spec, root, body, waist, m, variant):
   cabin = mount('Cabin', parent=mount('DriverEye', eye, body))
   offset = (-eye[0], -eye[1] - spec['ride'], -eye[2])
   mount('InnerTrim', offset, cabin)
-  mount('DriverSurround', offset, cabin)
+  front = mount('DriverSurround', offset, cabin)
+  exterior(front, waist, m)
+  bonnet(front, m)
+  vent(front, m)
   m['coat'].use_backface_culling = True
