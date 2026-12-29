@@ -4,7 +4,9 @@ from kit import material, mount
 
 from .canopy import superstructure
 from .chin import nose
+from .deck import deck
 from .extractor import extractors
+from .flap import flaps
 from .matrix import headlights
 from .mirrors import mirrors
 from .panels import pressings
@@ -51,6 +53,8 @@ def assemble(spec, root, body, waist, m, variant):
   headlights(apertures, sight, m)
   extractors(sight, m)
   nose(waist, m)
+  deck(waist, m)
+  flaps(waist, m)
   superstructure(sight, waist, doors, m)
   mirrors(offset, cabin, doors, sight, m)
   for s, k in sides():
