@@ -1,3 +1,5 @@
+import { loganPaths, paths } from '../src/renderer/park-walks';
+import { boulevardTree } from '../src/renderer/park-grove';
 import { expect, it } from 'vitest';
 import { PHILLY_GRAPH as graph, PHILLY_WORLD_LAYOUT as layout } from '../src/data/philly-city';
 import { parkFittings, sortFlags, loganRing } from '../src/renderer/park-fittings';
@@ -87,4 +89,32 @@ it('sends every spout towards the centre and returns each parcel to the flush pa
   expect(height).toBeLessThan(9.1);
   expect(radius).toBeLessThan(4.7);
   g.dispose();
+});
+
+it('passes the flush walks through existing gaps in the upright grove', () => {
+  const trees = street.trees.filter((t) => t.district === 'parkway');
+  const profiles = trees.map((t) => boulevardTree(t.center[0], t.center[2], t.seed));
+  expect(profiles.filter((t) => t === 'plane')).toHaveLength(22);
+  expect(profiles.filter((t) => t === 'oak').length).toBeGreaterThan(32);
+  expect(profiles.filter((t) => t === 'upright')).toHaveLength(38);
+  let clearance = Infinity;
+  for (const { sx, sz, length } of loganPaths) {
+    for (const t of street.obstacles) {
+      const x = t.centerX - square!.x,
+        z = t.centerZ - square!.z;
+      const along = x * sx + z * sz;
+      const side = Math.abs(x * sz - z * sx);
+      clearance = Math.min(
+        clearance,
+        Math.hypot(Math.max(0, along - length, 5.548 - along), Math.max(0, side - 1.456)),
+      );
+    }
+  }
+  expect(clearance).toBeGreaterThan(0.9);
+  const paving = paths();
+  const normals = paving.getAttribute('normal');
+  let up = 1;
+  for (let i = 0; i < normals.count; i++) up = Math.min(up, normals.getY(i));
+  expect(up).toBeGreaterThan(0.999);
+  paving.dispose();
 });

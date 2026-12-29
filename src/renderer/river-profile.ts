@@ -55,10 +55,12 @@ export function reflectionProfile(layout: WorldLayout, w: WaterZoneDef) {
     }
   }
   for (const t of layout.street?.trees ?? []) {
-    const form = canopyForm(t.district, t.seed);
+    const form = canopyForm(t.district, t.seed, t.center[0], t.center[2]);
+    const broad = form === 'oak' || form === 'mature';
+    const slim = form === 'upright' || form === 'column';
     const scale = t.size[0];
-    const r = scale * (form === 'column' ? 1.42 : form === 'spreading' ? 3.18 : 2.35);
-    const height = scale * (form === 'column' ? 11.4 : form === 'spreading' ? 8.87 : 9.65);
+    const r = scale * (broad ? 5.71 : slim ? 1.62 : form === 'spreading' ? 3.18 : 2.35);
+    const height = scale * (broad ? 11.92 : slim ? 11.4 : form === 'spreading' ? 8.87 : 9.65);
     section(t.center[0], t.center[2], r, (u) => {
       const outline = Math.sqrt(Math.max(0, 1 - (u / r) ** 2));
       const center = (height + scale * 4.6) * 0.5;

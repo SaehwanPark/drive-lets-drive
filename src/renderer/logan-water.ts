@@ -1,3 +1,4 @@
+import { loganWalks } from './park-walks';
 import * as T from 'three';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
 import { attribute, cameraWorldMatrix, fract, positionLocal, uniform, vec3, vec4 } from 'three/tsl';
@@ -150,7 +151,9 @@ function inlay() {
   return map;
 }
 
-export function loganWater(x: number, z: number, { group, owned }: StreetJob) {
+export function loganWater(x: number, z: number, job: StreetJob) {
+  const { group, owned } = job;
+  loganWalks(x, z, job);
   const surface = new T.CircleGeometry(5.76, 96).rotateX(-Math.PI / 2);
   const map = inlay();
   const stone = new T.MeshStandardMaterial({

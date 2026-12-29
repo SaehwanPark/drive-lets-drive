@@ -1,3 +1,4 @@
+import { boulevardTree } from './park-grove';
 import { type ParkKit, sortFlags } from './park-fittings';
 import { type StreetRange, streetRanges as bands } from './street-range';
 import { opaqueCoverage } from './foliage';
@@ -49,7 +50,11 @@ export function buildStreetscape(
   disposables.push(bark);
   for (const trained of [false, true]) {
     const group = neutral.filter(
-      (t) => (t.district === 'center_city' || t.district === 'old_city') === trained,
+      (t) =>
+        (t.district === 'center_city' ||
+          t.district === 'old_city' ||
+          (t.district === 'parkway' && !!boulevardTree(t.center[0], t.center[2], t.seed))) ===
+        trained,
     );
     if (!group.length) continue;
     layer(
