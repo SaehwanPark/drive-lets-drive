@@ -1,0 +1,3312 @@
+{
+  "cup/wheel": {
+    "view": "wheel",
+    "eye": [
+      -2.57,
+      0.515,
+      -1.385
+    ],
+    "aim": [
+      -0.87,
+      0.348,
+      -1.31
+    ],
+    "fov": 26,
+    "only": [
+      "Steer_FL"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 92,
+    "source": "9a565b0661170cfa21e368c59ff64d618e13d1485a39a3652bfc01ba7b99037e",
+    "sha": "21bcd31eb9f1370a4402f2095175c0376e345dbd63d8a8dc742e38d5091c0e8f",
+    "browser": "159.0.8154.113"
+  },
+  "nine/wheel": {
+    "view": "wheel",
+    "eye": [
+      -2.57,
+      0.515,
+      -1.385
+    ],
+    "aim": [
+      -0.87,
+      0.348,
+      -1.31
+    ],
+    "fov": 26,
+    "only": [
+      "Steer_FL"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 129,
+    "source": "9c311fe8c29e13d9ea7cf4d586a025aabf5f525e6c014854741faa33a07842b7",
+    "sha": "e28d58bfb7f0755c3f2459aaab3a4f82947ae6fdfdbffb7619234e21e10f9dff",
+    "browser": "159.0.8154.113"
+  },
+  "nine/naked": {
+    "view": "naked",
+    "eye": [
+      -2.4,
+      0.608,
+      -0.57
+    ],
+    "aim": [
+      -0.846,
+      0.348,
+      -1.31
+    ],
+    "fov": 25,
+    "only": [
+      "Steer_FL"
+    ],
+    "hide": [
+      "ScoopsFL"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 83,
+    "source": "9c311fe8c29e13d9ea7cf4d586a025aabf5f525e6c014854741faa33a07842b7",
+    "sha": "26b99c5986573533a46e4de162ff166e154b8daa772b36840a889a57e8f02d0b",
+    "browser": "159.0.8154.113"
+  },
+  "nine/rearWheel": {
+    "view": "rearWheel",
+    "eye": [
+      -2.21,
+      0.685,
+      2.23
+    ],
+    "aim": [
+      -0.843,
+      0.341,
+      1.41
+    ],
+    "fov": 28,
+    "only": [
+      "Steer_RL"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 128,
+    "source": "9c311fe8c29e13d9ea7cf4d586a025aabf5f525e6c014854741faa33a07842b7",
+    "sha": "79b83c5ddf37cdd3900a417af33c2f1cae59aac9225bb93b55c43e80f634e7db",
+    "browser": "159.0.8154.113"
+  },
+  "press/shell": {
+    "view": "shell",
+    "eye": [
+      -3.87,
+      3.22,
+      -4.15
+    ],
+    "aim": [
+      -0.14,
+      0.48,
+      -0.123
+    ],
+    "fov": 29,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 556,
+    "source": "116769f8a43faa505ab7602314c158b2a6bcabe8576e0dc279fbb970b06cc890",
+    "sha": "3defe9883c12dabbc560385e0ea9ecfd9f1b680152c6307e35ef32653c23d7c3",
+    "browser": "159.0.8154.113"
+  },
+  "press/lock": {
+    "view": "lock",
+    "eye": [
+      -2.82,
+      0.622,
+      -2.66
+    ],
+    "aim": [
+      -0.656,
+      0.46,
+      -1.54
+    ],
+    "fov": 32,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": -35,
+    "meshes": 556,
+    "source": "116769f8a43faa505ab7602314c158b2a6bcabe8576e0dc279fbb970b06cc890",
+    "sha": "49ca5e0e8a2f28420797ed12005f50644b0f29ae1338e64a6310ce6846b8181c",
+    "browser": "159.0.8154.113"
+  },
+  "vents/outlet": {
+    "view": "outlet",
+    "eye": [
+      0.681,
+      2.677,
+      -3.57
+    ],
+    "aim": [
+      0,
+      0.689,
+      -1.393
+    ],
+    "fov": 31,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 634,
+    "source": "4b3bff4b9dedf95159514698a71bb2d379d92ee6836afd8bcfa2fba4c55e6642",
+    "sha": "f53a2ccba66558b5e256c2571589d24a895b7fc6f16acefb158e9d0c17786896",
+    "browser": "159.0.8154.113"
+  },
+  "rocker/outlet": {
+    "view": "outlet",
+    "eye": [
+      0.681,
+      2.677,
+      -3.57
+    ],
+    "aim": [
+      0,
+      0.689,
+      -1.393
+    ],
+    "fov": 31,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 636,
+    "source": "0fd4ae65bf42b34300851cfdc53bc230633023d01a01cf1f3a4c2b38bab98e8c",
+    "sha": "183af43476b4183055f40ff6fb2a90fb368c75f51157cf927f6956f8aa34c83c",
+    "browser": "159.0.8154.113"
+  },
+  "rocker/flush": {
+    "view": "flush",
+    "deployed": true,
+    "eye": [
+      -1.897,
+      1.52,
+      -2.61
+    ],
+    "aim": [
+      -0.707,
+      0.702,
+      -1.302
+    ],
+    "fov": 21,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 636,
+    "source": "0fd4ae65bf42b34300851cfdc53bc230633023d01a01cf1f3a4c2b38bab98e8c",
+    "sha": "84655b46165843ced80f2eb5ce050881ff00b6921293f97b244506a0db88e223",
+    "browser": "159.0.8154.113"
+  },
+  "tubs/outlet": {
+    "view": "outlet",
+    "eye": [
+      0.681,
+      2.677,
+      -3.57
+    ],
+    "aim": [
+      0,
+      0.689,
+      -1.393
+    ],
+    "fov": 31,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 640,
+    "source": "d93d8de3999fec1b5a485b64240d0437ddd48274012446ff48a5cf92915afee9",
+    "sha": "b01fedb8e5a5d3b704c3f1963b1ae437eda7bafefd84d36e2fb9b8731f46de02",
+    "browser": "159.0.8154.113"
+  },
+  "quartz/hook": {
+    "view": "hook",
+    "eye": [
+      -0.858,
+      0.692,
+      -3.459
+    ],
+    "aim": [
+      -0.607,
+      0.567,
+      -2.01
+    ],
+    "fov": 16.5,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 715,
+    "source": "1a786275b7f43ed79e6ce803cb4e4b9381d033a540b130b1988dd48e88b652d2",
+    "sha": "e1932c6fa896107c8ff85eda9cc73afae3d5a7375090d84aa36794ed567e8369",
+    "browser": "159.0.8154.113"
+  },
+  "quartz/apron": {
+    "view": "apron",
+    "eye": [
+      -1.62,
+      1.399,
+      -4.688
+    ],
+    "aim": [
+      0,
+      0.432,
+      -1.997
+    ],
+    "fov": 32,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 715,
+    "source": "1a786275b7f43ed79e6ce803cb4e4b9381d033a540b130b1988dd48e88b652d2",
+    "sha": "d5e38e840c11440828c804ab7f36b6ff3a77cc956d7fb9f7bab14490a048858d",
+    "browser": "159.0.8154.113"
+  },
+  "split/headOn": {
+    "view": "headOn",
+    "eye": [
+      0,
+      0.745,
+      -5.182
+    ],
+    "aim": [
+      0,
+      0.461,
+      -1.767
+    ],
+    "fov": 26,
+    "only": [],
+    "hide": [],
+    "lights": true,
+    "door": 0,
+    "turn": 0,
+    "meshes": 766,
+    "source": "3cc82e97e5bdd6fb4a56a7547083abac6b3ccf873bb75e226484c86fdd6f5ab3",
+    "sha": "a85946e83d333b977cc1c4de7951315e32d76d363ee74ea4b4c3dd24d7c7116b",
+    "browser": "159.0.8154.113"
+  },
+  "split/apron": {
+    "view": "apron",
+    "eye": [
+      -1.62,
+      1.399,
+      -4.688
+    ],
+    "aim": [
+      0,
+      0.432,
+      -1.997
+    ],
+    "fov": 32,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 766,
+    "source": "3cc82e97e5bdd6fb4a56a7547083abac6b3ccf873bb75e226484c86fdd6f5ab3",
+    "sha": "3d888969467635ea6a5dc211d6db4046c6d61fff65de4ecd86aec80bdfd61e5d",
+    "browser": "159.0.8154.113"
+  },
+  "split/optics": {
+    "view": "optics",
+    "eye": [
+      -1.697,
+      1.43,
+      -3.233
+    ],
+    "aim": [
+      -0.673,
+      0.492,
+      -1.961
+    ],
+    "fov": 19,
+    "only": [],
+    "hide": [],
+    "lights": true,
+    "door": 0,
+    "turn": 0,
+    "meshes": 766,
+    "source": "3cc82e97e5bdd6fb4a56a7547083abac6b3ccf873bb75e226484c86fdd6f5ab3",
+    "sha": "8f3fce98315d26bd92c376247aa4d308ef736f5e375bde52e3e5260e3f0a8ff9",
+    "browser": "159.0.8154.113"
+  },
+  "split/chin": {
+    "view": "chin",
+    "eye": [
+      -2.19,
+      0.35,
+      -3.606
+    ],
+    "aim": [
+      -0.524,
+      0.264,
+      -2.15
+    ],
+    "fov": 22,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 766,
+    "source": "3cc82e97e5bdd6fb4a56a7547083abac6b3ccf873bb75e226484c86fdd6f5ab3",
+    "sha": "8aebd9de54657b67e09a3c4342ea5c0c871851f30eebd6e23d51c3046dde3998",
+    "browser": "159.0.8154.113"
+  },
+  "channel/exit": {
+    "view": "exit",
+    "eye": [
+      -2.52,
+      1.028,
+      -1.684
+    ],
+    "aim": [
+      -0.852,
+      0.373,
+      -0.435
+    ],
+    "fov": 28,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 820,
+    "source": "02f307b4a227ac51e4219973ec55d7cab6753c2a2a174e3313c253f493324bcf",
+    "sha": "d522f94cf36701fcd43d2017be2df2258f02c2ddd3ba7b22e1a03e1ed24c2fd8",
+    "browser": "159.0.8154.113"
+  },
+  "channel/inlet": {
+    "view": "inlet",
+    "eye": [
+      -2.3,
+      0.466,
+      0.135
+    ],
+    "aim": [
+      -0.798,
+      0.271,
+      0.638
+    ],
+    "fov": 25,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 820,
+    "source": "02f307b4a227ac51e4219973ec55d7cab6753c2a2a174e3313c253f493324bcf",
+    "sha": "e6d7b08aaa3ae7d76026592f10c6fcb231f92f32379cd7ae6d641c19261f4ddc",
+    "browser": "159.0.8154.113"
+  },
+  "chine/exit": {
+    "view": "exit",
+    "eye": [
+      -2.52,
+      1.028,
+      -1.684
+    ],
+    "aim": [
+      -0.852,
+      0.373,
+      -0.435
+    ],
+    "fov": 28,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 822,
+    "source": "334f31fed114083ac673e35dadf77851092b622978965b3ec911ae0e2e0e542a",
+    "sha": "3a88b97d9b6216e26619176ea92bb2ae6f74003f52a54e75eca2d7d13b2d6419",
+    "browser": "159.0.8154.113"
+  },
+  "bow/rail": {
+    "view": "rail",
+    "eye": [
+      -2.11,
+      1.841,
+      -2.34
+    ],
+    "aim": [
+      -0.57,
+      0.834,
+      -0.441
+    ],
+    "fov": 27,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 906,
+    "source": "6f243799f0a1e4785bd462dcf1d10a9d4f55791cfdc9cdede6ba6b2adf0f5657",
+    "sha": "cb1dde211d0b3397010f653b0294cec3f1df36ac333e00e31e1470587dccee5c",
+    "browser": "159.0.8154.113"
+  },
+  "stalk/wipers": {
+    "view": "wipers",
+    "eye": [
+      0.37,
+      1.811,
+      -2.613
+    ],
+    "aim": [
+      0,
+      0.819,
+      -0.78
+    ],
+    "fov": 26,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 932,
+    "source": "53ec1b3c942643a95461096a1ca8babe6ea47c2110c188deb6ff5f8b59260c99",
+    "sha": "0c386430187de3e94200431ca9c35a81e041a9fdc090e1624743ce189e38438f",
+    "browser": "159.0.8154.113"
+  },
+  "stalk/mirror": {
+    "view": "mirror",
+    "eye": [
+      -2.221,
+      1.24,
+      -1.871
+    ],
+    "aim": [
+      -0.91,
+      0.813,
+      -0.455
+    ],
+    "fov": 18,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 932,
+    "source": "53ec1b3c942643a95461096a1ca8babe6ea47c2110c188deb6ff5f8b59260c99",
+    "sha": "aa399621fcd7eb9b62babe43f8d90824d11128d32e663383993424601e2e9e76",
+    "browser": "159.0.8154.113"
+  },
+  "lens/mirror": {
+    "view": "mirror",
+    "eye": [
+      -2.221,
+      1.24,
+      -1.871
+    ],
+    "aim": [
+      -0.91,
+      0.813,
+      -0.455
+    ],
+    "fov": 18,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 944,
+    "source": "52769694f1d72f7bf3a355d5ccdc2cead344e460db1669d00243d910cdea230a",
+    "sha": "064f640a438ea966c455483d6b26e9af1ed681d271d92fbf581a4cf071b770fc",
+    "browser": "159.0.8154.113"
+  },
+  "lens/eye": {
+    "view": "eye",
+    "eye": [
+      -0.30799999833106995,
+      0.9370875040531158,
+      0.03500000014901161
+    ],
+    "aim": [
+      -0.30799999833106995,
+      0.8134634381838414,
+      -0.9649999998509884
+    ],
+    "fov": 64,
+    "only": [],
+    "hide": [
+      "Hip"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 944,
+    "source": "52769694f1d72f7bf3a355d5ccdc2cead344e460db1669d00243d910cdea230a",
+    "sha": "25dfb78395a6404e4c6e09b8274bd84e20e4413844409d8a34b0ea7fa6eed7d9",
+    "browser": "159.0.8154.113"
+  },
+  "header/eye": {
+    "view": "eye",
+    "eye": [
+      -0.30799999833106995,
+      0.9370875040531158,
+      0.03500000014901161
+    ],
+    "aim": [
+      -0.30799999833106995,
+      0.8134634381838414,
+      -0.9649999998509884
+    ],
+    "fov": 64,
+    "only": [],
+    "hide": [
+      "Hip"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 944,
+    "source": "816c471ab7a72a33150b5f66d25f4534eeaccca3f13cdecc2166f936abaad117",
+    "sha": "faab5703c36d7d87473650d2c578cd140e978ca8fd9847bff372d67cea83658b",
+    "browser": "159.0.8154.113"
+  },
+  "core/plan": {
+    "view": "plan",
+    "eye": [
+      0,
+      7,
+      1.301
+    ],
+    "aim": [
+      0,
+      0,
+      1.3
+    ],
+    "ortho": 3,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1022,
+    "source": "3b5c97989b4caf5215729a503b9868faeeda1dbfac0128920439e2091aa56229",
+    "sha": "93989132de35e235f69cf41c8659c23513aaba3407f9ce0232b2603fb3d06688",
+    "browser": "159.0.8154.113"
+  },
+  "core/core": {
+    "view": "core",
+    "eye": [
+      -0.522,
+      2.401,
+      2.774
+    ],
+    "aim": [
+      0.001,
+      0.818,
+      1.456
+    ],
+    "fov": 34,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1022,
+    "source": "3b5c97989b4caf5215729a503b9868faeeda1dbfac0128920439e2091aa56229",
+    "sha": "802c1670c57a2e756d55b5551d156aae0e553cb475742a7f4da6f163d337d7cd",
+    "browser": "159.0.8154.113"
+  },
+  "core/ramp": {
+    "view": "ramp",
+    "eye": [
+      -1.245,
+      1.808,
+      0.217
+    ],
+    "aim": [
+      -0.226,
+      0.881,
+      1.147
+    ],
+    "fov": 24,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1022,
+    "source": "3b5c97989b4caf5215729a503b9868faeeda1dbfac0128920439e2091aa56229",
+    "sha": "d43c8d8a2dc93682ffd23d9233866fc482953e6ce5742b7e6117d7d5868b6fcc",
+    "browser": "159.0.8154.113"
+  },
+  "core/slits": {
+    "view": "slits",
+    "eye": [
+      -0.821,
+      1.6,
+      0.605
+    ],
+    "aim": [
+      -0.221,
+      0.811,
+      1.686
+    ],
+    "fov": 22,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1022,
+    "source": "3b5c97989b4caf5215729a503b9868faeeda1dbfac0128920439e2091aa56229",
+    "sha": "9bf0d513111dd2fa2c446fb5f614a8a67b280892fcc06d4f5b937fd53b68b6de",
+    "browser": "159.0.8154.113"
+  },
+  "fin/knife": {
+    "view": "knife",
+    "eye": [
+      -1.556,
+      1.375,
+      2.333
+    ],
+    "aim": [
+      0,
+      0.964,
+      1.626
+    ],
+    "fov": 26,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1040,
+    "source": "e4e532ed15092fa8b2311b675ab90c2fa5b400debec2afef68059e5d7ce16172",
+    "sha": "de3853db0781e4383e2a5fdfd8355d221e1dcf31ac73a94fe7c225f1cb83e535",
+    "browser": "159.0.8154.113"
+  },
+  "fin/intake": {
+    "view": "intake",
+    "eye": [
+      -0.566,
+      1.431,
+      -1.204
+    ],
+    "aim": [
+      0,
+      1.116,
+      0.366
+    ],
+    "fov": 17,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1040,
+    "source": "e4e532ed15092fa8b2311b675ab90c2fa5b400debec2afef68059e5d7ce16172",
+    "sha": "df232c46a987fad808b8bff723e76b6558e8d3a5a3e870caa504259907246d9f",
+    "browser": "159.0.8154.113"
+  },
+  "cowl/intake": {
+    "view": "intake",
+    "eye": [
+      -0.566,
+      1.431,
+      -1.204
+    ],
+    "aim": [
+      0,
+      1.116,
+      0.366
+    ],
+    "fov": 17,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1040,
+    "source": "cccce704f77795fd40e8a4b3d45065b21e67194a32593bb80555f1a2452bc3c8",
+    "sha": "2e2a1cc4dffb036136ace57a2e4d79fa4f007f2a6806522f6abf227e4df266ce",
+    "browser": "159.0.8154.113"
+  },
+  "blade/journal": {
+    "view": "journal",
+    "eye": [
+      0.639,
+      0.957,
+      2.711
+    ],
+    "aim": [
+      0.31,
+      0.883,
+      2.176
+    ],
+    "fov": 23,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1106,
+    "source": "24b7fc2af998b38fa7b9d9e6e50984685125ac6d0c8858450e7fb52e515ba69d",
+    "sha": "b0a1d49055952e8ed8dde84d764f12354973f5e3e4e0ccdfe96287d56b713f6d",
+    "browser": "159.0.8154.113"
+  },
+  "blade/release": {
+    "view": "release",
+    "deployed": true,
+    "eye": [
+      0.639,
+      0.957,
+      2.711
+    ],
+    "aim": [
+      0.31,
+      0.883,
+      2.176
+    ],
+    "fov": 23,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1106,
+    "source": "24b7fc2af998b38fa7b9d9e6e50984685125ac6d0c8858450e7fb52e515ba69d",
+    "sha": "3c8850dc816578d4be046105ba67107fa65e520cdd159f30d32589660be08ced",
+    "browser": "159.0.8154.113"
+  },
+  "blade/atRest": {
+    "view": "atRest",
+    "deployed": true,
+    "eye": [
+      -2.06,
+      1.032,
+      2.866
+    ],
+    "aim": [
+      -0.07,
+      0.872,
+      1.983
+    ],
+    "fov": 23,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1106,
+    "source": "24b7fc2af998b38fa7b9d9e6e50984685125ac6d0c8858450e7fb52e515ba69d",
+    "sha": "563ed7177838bebb96f5988cf0d4a7a20f08e07f868a0972808e5748afbd9cc6",
+    "browser": "159.0.8154.113"
+  },
+  "blade/crest": {
+    "view": "crest",
+    "eye": [
+      -2.06,
+      1.032,
+      2.866
+    ],
+    "aim": [
+      -0.07,
+      0.872,
+      1.983
+    ],
+    "fov": 23,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1106,
+    "source": "24b7fc2af998b38fa7b9d9e6e50984685125ac6d0c8858450e7fb52e515ba69d",
+    "sha": "70202cad9ff85f25a696229e0a4e116a1e2ad704a4b73eec26edbb83317684ad",
+    "browser": "159.0.8154.113"
+  },
+  "halo/tailMask": {
+    "view": "tailMask",
+    "eye": [
+      0,
+      0.727,
+      5.71
+    ],
+    "aim": [
+      0,
+      0.583,
+      2.183
+    ],
+    "fov": 25,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1150,
+    "source": "ca9c3ef48a8c22631e5ab477291072dc7d1c7e9741b8b8ba66d2840449266830",
+    "sha": "d84a6a2faf50bacc0701ba271427eb9dd6ba03f3cf88f9d10a071a4d35780115",
+    "browser": "159.0.8154.113"
+  },
+  "jewel/cluster": {
+    "view": "cluster",
+    "eye": [
+      1.04,
+      0.828,
+      3.294
+    ],
+    "aim": [
+      0.61,
+      0.548,
+      2.202
+    ],
+    "fov": 21,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1178,
+    "source": "f22314692957383223e525819ae9188a485b566dcc8163347ada8f953a2545c3",
+    "sha": "b233118aa2a418701c2619dc6acd0385898727f87a77de3f305c040f94ace1e9",
+    "browser": "159.0.8154.113"
+  },
+  "jewel/brakes": {
+    "view": "brakes",
+    "eye": [
+      -0.614,
+      0.42,
+      3.388
+    ],
+    "aim": [
+      -0.574,
+      0.568,
+      2.231
+    ],
+    "fov": 21,
+    "only": [],
+    "hide": [],
+    "lights": true,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1178,
+    "source": "f22314692957383223e525819ae9188a485b566dcc8163347ada8f953a2545c3",
+    "sha": "8240a205c9ebb0f83d59bf9da491c5e77b38c7d7eb353918a1d72fbc6a421eaf",
+    "browser": "159.0.8154.113"
+  },
+  "shroud/pipe": {
+    "view": "pipe",
+    "eye": [
+      -0.604,
+      0.491,
+      3.33
+    ],
+    "aim": [
+      -0.057,
+      0.23,
+      2.338
+    ],
+    "fov": 22,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1242,
+    "source": "be09aa5e6d774ebeabad64cd13c2491da7623230d784ade5acf967541c446665",
+    "sha": "40442cc89559e0d6af9c26ee5c62af38a4b2c9657cade9276f661cc2e9170eb4",
+    "browser": "159.0.8154.113"
+  },
+  "hot/pipe": {
+    "view": "pipe",
+    "eye": [
+      -0.604,
+      0.491,
+      3.33
+    ],
+    "aim": [
+      -0.057,
+      0.23,
+      2.338
+    ],
+    "fov": 22,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1244,
+    "source": "a317e56fbae8aa6344ec9400a6cea546fa75b909d3f875dbec8bd388fa22b5b2",
+    "sha": "934f94c4b6d7d2fbd4bce17cfd4f4ab4e7bc4c2732410793455fc39da4f07cfa",
+    "browser": "159.0.8154.113"
+  },
+  "hot/pans": {
+    "view": "pans",
+    "eye": [
+      0.601,
+      0.685,
+      3.687
+    ],
+    "aim": [
+      0,
+      0.25,
+      2.217
+    ],
+    "fov": 30,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1244,
+    "source": "a317e56fbae8aa6344ec9400a6cea546fa75b909d3f875dbec8bd388fa22b5b2",
+    "sha": "8fbff081bd51dcd772c4fdcd60c402ef52582351d9457c03c1eeb7db035b86cc",
+    "browser": "159.0.8154.113"
+  },
+  "hot/quarter": {
+    "view": "quarter",
+    "eye": [
+      -3.1,
+      1.749,
+      4.707
+    ],
+    "aim": [
+      0,
+      0.559,
+      0.18
+    ],
+    "fov": 35,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1244,
+    "source": "a317e56fbae8aa6344ec9400a6cea546fa75b909d3f875dbec8bd388fa22b5b2",
+    "sha": "1df262b71dc759263776409abf7ae3f4316c8bf3706047892249680e8027963f",
+    "browser": "159.0.8154.113"
+  },
+  "carrier/lower": {
+    "view": "lower",
+    "eye": [
+      -0.53,
+      0.257,
+      -2.791
+    ],
+    "aim": [
+      -0.331,
+      0.321,
+      -1.301
+    ],
+    "fov": 39,
+    "only": [
+      "LinksF",
+      "Steer_FL",
+      "Steer_FR"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": -35,
+    "meshes": 324,
+    "source": "580c9d35131c2e354b2215086755ee227d04c16056c75eea963141d9ce088dea",
+    "sha": "6fa2e1ae24fa4976ef1a7654576af820f9ad6a6656979152253fc683411051d9",
+    "browser": "159.0.8154.113"
+  },
+  "dogleg/lower": {
+    "view": "lower",
+    "eye": [
+      -0.53,
+      0.257,
+      -2.791
+    ],
+    "aim": [
+      -0.331,
+      0.321,
+      -1.301
+    ],
+    "fov": 39,
+    "only": [
+      "LinksF",
+      "Steer_FL",
+      "Steer_FR"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": -35,
+    "meshes": 324,
+    "source": "c24b2bfd8836ee55f45a6774b3dd79db798b479e05e3d4b339031d66c9c6540d",
+    "sha": "84f950f4b911194866b8b01454a35982c0a4d41c754bb88c49dd89100e9ad675",
+    "browser": "159.0.8154.113"
+  },
+  "compressor/front": {
+    "view": "front",
+    "eye": [
+      -0.994,
+      1.705,
+      -2.07
+    ],
+    "aim": [
+      0,
+      0.331,
+      -1.269
+    ],
+    "fov": 32,
+    "only": [
+      "LinksF",
+      "Machines"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 200,
+    "source": "949a93729e9aad76bd9dc01d1a219a4e63166d37b04d4dc9e779cd2c355b6b1d",
+    "sha": "52faa1798098e28ad071a8392ba49ce746c78f37a4198dabd32f9c7c76c50f45",
+    "browser": "159.0.8154.113"
+  },
+  "compressor/over": {
+    "view": "over",
+    "eye": [
+      0.006,
+      2.815,
+      1.259
+    ],
+    "aim": [
+      0,
+      0.31,
+      1.222
+    ],
+    "fov": 36,
+    "only": [
+      "Machines",
+      "LinksR",
+      "Steer_RL",
+      "Steer_RR"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 456,
+    "source": "949a93729e9aad76bd9dc01d1a219a4e63166d37b04d4dc9e779cd2c355b6b1d",
+    "sha": "c1f50d4d62b1d46fa0c3d4e31d569fe04ed4ca549e563fabf604bf9f9d660c9a",
+    "browser": "159.0.8154.113"
+  },
+  "compressor/shaft": {
+    "view": "shaft",
+    "eye": [
+      1.519,
+      1.25,
+      0.759
+    ],
+    "aim": [
+      0,
+      0.367,
+      0.974
+    ],
+    "fov": 23,
+    "only": [
+      "Machines",
+      "LinksR"
+    ],
+    "hide": [
+      "BankR",
+      "CamChestR",
+      "Plenum",
+      "AirCassetteR"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 196,
+    "source": "949a93729e9aad76bd9dc01d1a219a4e63166d37b04d4dc9e779cd2c355b6b1d",
+    "sha": "7aa84ad769e267fe77241453ccde3e7df897b740152bdae15dd2d307eaf75fa1",
+    "browser": "159.0.8154.113"
+  },
+  "insulate/shield": {
+    "view": "shield",
+    "eye": [
+      -0.634,
+      2.487,
+      2.723
+    ],
+    "aim": [
+      -0.076,
+      0.539,
+      1.467
+    ],
+    "fov": 32,
+    "only": [
+      "Machines",
+      "LinksR",
+      "HeatManagement"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 281,
+    "source": "656fec02f91bd69072a3f5030c357fa9a27c70e7383014b84e917f1cd1dcd54b",
+    "sha": "aa43bc50ae336811a0e177a24559e0b85f349187132bc0b5f0da0c47373b33e1",
+    "browser": "159.0.8154.113"
+  },
+  "chairs/buckets": {
+    "view": "buckets",
+    "eye": [
+      -1.11,
+      0.92,
+      -1.486
+    ],
+    "aim": [
+      0.022,
+      0.539,
+      -0.01
+    ],
+    "fov": 33,
+    "only": [
+      "Buckets"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 115,
+    "source": "febd18a8b8489b86a3bbb3d668458cb2efdfb277587f07da51aa2627e191130c",
+    "sha": "aefe154e960328381b9c7b26e089decd2940f84ce37b94c3cd34225c85caa69e",
+    "browser": "159.0.8154.113"
+  },
+  "chairs/slitsSeat": {
+    "view": "slitsSeat",
+    "eye": [
+      -0.025,
+      1.099,
+      -0.623
+    ],
+    "aim": [
+      -0.317,
+      0.713,
+      0.218
+    ],
+    "fov": 32,
+    "only": [
+      "Buckets"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 115,
+    "source": "febd18a8b8489b86a3bbb3d668458cb2efdfb277587f07da51aa2627e191130c",
+    "sha": "264ad13c0fb62a51731fe21f710d5c9d52d4a15ece3665a7058d038dc23b97ce",
+    "browser": "159.0.8154.113"
+  },
+  "cell/lining": {
+    "view": "lining",
+    "eye": [
+      0.12,
+      0.798,
+      -0.36
+    ],
+    "aim": [
+      -0.47,
+      0.914,
+      0.15
+    ],
+    "fov": 49,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1823,
+    "source": "654d82a8a5b6aceb4965e047f8563149785f13381207d77f1c9d10a1fedb27c4",
+    "sha": "4e01bf191bcaa8c8b7df994a19779d41304d8b7bd89275661e09773373a553d3",
+    "browser": "159.0.8154.113"
+  },
+  "cell/pull": {
+    "view": "pull",
+    "eye": [
+      0.21,
+      0.848,
+      0.099
+    ],
+    "aim": [
+      -0.583,
+      0.536,
+      -0.31
+    ],
+    "fov": 46,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1823,
+    "source": "654d82a8a5b6aceb4965e047f8563149785f13381207d77f1c9d10a1fedb27c4",
+    "sha": "9e23506b2e6b15a12548ee80134532116eb65c391efc8b0fa86010aca4209f2c",
+    "browser": "159.0.8154.113"
+  },
+  "bridge/pillar": {
+    "view": "pillar",
+    "eye": [
+      -0.213,
+      0.887,
+      0.051
+    ],
+    "aim": [
+      -0.502,
+      0.93,
+      -0.476
+    ],
+    "fov": 46,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1868,
+    "source": "a45c0df76b6af6d6e8eacb9de90d0a2bcbc5c0a3470ddd78232b4568a056aa42",
+    "sha": "1a962025b733822c02bc4080b360d7912d7ce11dcf6dc69f61159a4971e25578",
+    "browser": "159.0.8154.113"
+  },
+  "bridge/well": {
+    "view": "well",
+    "eye": [
+      -0.313,
+      0.57,
+      -0.13
+    ],
+    "aim": [
+      -0.292,
+      0.292,
+      -0.684
+    ],
+    "fov": 57,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1868,
+    "source": "a45c0df76b6af6d6e8eacb9de90d0a2bcbc5c0a3470ddd78232b4568a056aa42",
+    "sha": "2423f5509e0178c9dbcffecf01e73d827bf4f561cca9addaae31819442c09782",
+    "browser": "159.0.8154.113"
+  },
+  "bridge/tunnel": {
+    "view": "tunnel",
+    "eye": [
+      0.471,
+      0.65,
+      0.011
+    ],
+    "aim": [
+      0,
+      0.354,
+      -0.329
+    ],
+    "fov": 50,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1868,
+    "source": "a45c0df76b6af6d6e8eacb9de90d0a2bcbc5c0a3470ddd78232b4568a056aa42",
+    "sha": "50aa4568403a1207c71f5df47f3391edda90032a4e8244fd2207272a0c6be63b",
+    "browser": "159.0.8154.113"
+  },
+  "fascia/eye": {
+    "view": "eye",
+    "eye": [
+      -0.30799999833106995,
+      0.9370875040531158,
+      0.03500000014901161
+    ],
+    "aim": [
+      -0.30799999833106995,
+      0.8134634381838414,
+      -0.9649999998509884
+    ],
+    "fov": 64,
+    "only": [],
+    "hide": [
+      "Hip"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1941,
+    "source": "f923bd32a65bdf4f738d735d8b8de885d652d44de3a5feaa05d784171c3f4a44",
+    "sha": "4d794b3593594ec7491c30b51f6d89b85ad4618127c4356b04fd3d6478cc032e",
+    "browser": "159.0.8154.113"
+  },
+  "fascia/pillar": {
+    "view": "pillar",
+    "eye": [
+      -0.213,
+      0.887,
+      0.051
+    ],
+    "aim": [
+      -0.502,
+      0.93,
+      -0.476
+    ],
+    "fov": 46,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1941,
+    "source": "f923bd32a65bdf4f738d735d8b8de885d652d44de3a5feaa05d784171c3f4a44",
+    "sha": "eb83a083bdcb3087a85b02642162af9192158174e974381bc3226eaca12d230b",
+    "browser": "159.0.8154.113"
+  },
+  "fascia/well": {
+    "view": "well",
+    "eye": [
+      -0.313,
+      0.57,
+      -0.13
+    ],
+    "aim": [
+      -0.292,
+      0.292,
+      -0.684
+    ],
+    "fov": 57,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1941,
+    "source": "f923bd32a65bdf4f738d735d8b8de885d652d44de3a5feaa05d784171c3f4a44",
+    "sha": "a0a36309d6afceaca3d44b449e6c10cb442f7712b97b082b599e98182003672d",
+    "browser": "159.0.8154.113"
+  },
+  "panel/primary": {
+    "view": "primary",
+    "eye": [
+      -0.33,
+      0.826,
+      -0.117
+    ],
+    "aim": [
+      -0.308,
+      0.705,
+      -0.569
+    ],
+    "fov": 39,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2034,
+    "source": "7ad83f0e538b4429c7d50441a8a9f038d52a19c23f17fab314870a40ce2b0124",
+    "sha": "a9ff7c3ccdb70a35e83b055b59b5760b52f3c8ad7dd86329e8774ff8b50775f9",
+    "browser": "159.0.8154.113"
+  },
+  "displays/meter": {
+    "view": "meter",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 1,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.035
+    },
+    "h": {
+      "ventRad": 0,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": true,
+    "deployed": true,
+    "eye": [
+      -0.33,
+      0.826,
+      -0.117
+    ],
+    "aim": [
+      -0.308,
+      0.705,
+      -0.569
+    ],
+    "fov": 39,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2035,
+    "source": "c76da3de9a0197c4a25833aa171c50394aced631cfdc25f4dd4a835192e4290f",
+    "sha": "b5f16676f70d4fb48e6ef940735795dfbf31d550a36ec7bf4c5e642ff8c27780",
+    "browser": "159.0.8154.113"
+  },
+  "displays/power": {
+    "view": "power",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 1,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.035
+    },
+    "h": {
+      "ventRad": 0,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": true,
+    "deployed": true,
+    "eye": [
+      -0.268,
+      0.778,
+      -0.116
+    ],
+    "aim": [
+      0,
+      0.583,
+      -0.498
+    ],
+    "fov": 38,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2035,
+    "source": "c76da3de9a0197c4a25833aa171c50394aced631cfdc25f4dd4a835192e4290f",
+    "sha": "5e62bbc90bb7bafe4918d5e3be48a6ded87b4363c82a5f851c8a2dacd6f0af9b",
+    "browser": "159.0.8154.113"
+  },
+  "displays/regen": {
+    "view": "regen",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 195,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 195,
+      "motorKW": 0,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 0,
+      "crankKW": 0,
+      "frontKW": 0,
+      "generatorKW": 0,
+      "compressorKW": 0
+    },
+    "inside": true,
+    "eye": [
+      -0.268,
+      0.778,
+      -0.116
+    ],
+    "aim": [
+      0,
+      0.583,
+      -0.498
+    ],
+    "fov": 38,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2035,
+    "source": "c76da3de9a0197c4a25833aa171c50394aced631cfdc25f4dd4a835192e4290f",
+    "sha": "042bc26c1e8ed21dcb1d283cba3cdf5520c35b1290faac34e67efa6fb21d2bb1",
+    "browser": "159.0.8154.113"
+  },
+  "rim/rimface": {
+    "view": "rimface",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "eye": [
+      -0.308,
+      0.704,
+      -0.029
+    ],
+    "aim": [
+      -0.308,
+      0.609,
+      -0.371
+    ],
+    "fov": 42,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2171,
+    "source": "bf7969e2fbdca25a25a8eca1427089fd1e34a9f3362233cdbf6326b47fd47ada",
+    "sha": "073a2358d28cce86e6f27a14dfdf2262d7a34cc187217f11f60c27d87b019e4f",
+    "browser": "159.0.8154.113"
+  },
+  "rim/edgeL": {
+    "view": "edgeL",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "eye": [
+      -0.427,
+      0.759,
+      -0.187
+    ],
+    "aim": [
+      -0.41,
+      0.642,
+      -0.378
+    ],
+    "fov": 39,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2171,
+    "source": "bf7969e2fbdca25a25a8eca1427089fd1e34a9f3362233cdbf6326b47fd47ada",
+    "sha": "fcbf63b4bbf3c00188ceda7df63fc917d82d0d9afa68e700753d390f34c68bb0",
+    "browser": "159.0.8154.113"
+  },
+  "rim/edgeR": {
+    "view": "edgeR",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "eye": [
+      -0.156,
+      0.754,
+      -0.237
+    ],
+    "aim": [
+      -0.208,
+      0.644,
+      -0.386
+    ],
+    "fov": 39,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2171,
+    "source": "bf7969e2fbdca25a25a8eca1427089fd1e34a9f3362233cdbf6326b47fd47ada",
+    "sha": "6d436c556af923cbbe369c0ad2498d1530808b47abb623e18c7d20b366fe6ae1",
+    "browser": "159.0.8154.113"
+  },
+  "hans/lid": {
+    "view": "lid",
+    "live": false,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "eye": [
+      -0.827,
+      1.039,
+      -0.662
+    ],
+    "aim": [
+      -0.311,
+      0.913,
+      0.037
+    ],
+    "fov": 28,
+    "only": [
+      "Hip",
+      "SeatL"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 142,
+    "source": "62ca45bf46f3c4a0341d27d88a674918533270e7791a394ef55969aa823a7db9",
+    "sha": "e536db0a8ca44d1c7d0e929188fce941626c43105f12a74936756355f380df51",
+    "browser": "159.0.8154.113"
+  },
+  "hans/belt": {
+    "view": "belt",
+    "live": false,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "eye": [
+      -0.088,
+      0.75,
+      -0.517
+    ],
+    "aim": [
+      -0.298,
+      0.632,
+      0.071
+    ],
+    "fov": 44,
+    "only": [
+      "Hip",
+      "SeatL"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 142,
+    "source": "62ca45bf46f3c4a0341d27d88a674918533270e7791a394ef55969aa823a7db9",
+    "sha": "64db1ce2c974e10dfe4a7786b6cdaa3b8426759dd8041d369b401aa1123593a5",
+    "browser": "159.0.8154.113"
+  },
+  "crew/knit": {
+    "view": "knit",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": true,
+    "eye": [
+      -0.164,
+      0.819,
+      -0.081
+    ],
+    "aim": [
+      -0.445,
+      0.582,
+      -0.318
+    ],
+    "fov": 36,
+    "only": [],
+    "hide": [
+      "Hip"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2227,
+    "source": "10229c1a08cc84885fb8ab0c2732a7d716e4f02bfb531914a7461035c7376ce3",
+    "sha": "95f4ca11d749b2dc8a854ad8a542d7865afea9dd5c1840035323567646f6ab4e",
+    "browser": "159.0.8154.113"
+  },
+  "crew/belt": {
+    "view": "belt",
+    "live": false,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "eye": [
+      -0.088,
+      0.75,
+      -0.517
+    ],
+    "aim": [
+      -0.298,
+      0.632,
+      0.071
+    ],
+    "fov": 44,
+    "only": [
+      "Hip",
+      "SeatL"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 140,
+    "source": "10229c1a08cc84885fb8ab0c2732a7d716e4f02bfb531914a7461035c7376ce3",
+    "sha": "c59b82a0dc894383a546903cbd6bfa5e60596c61a55b5f1b2f72061e4a12bdba",
+    "browser": "159.0.8154.113"
+  },
+  "pass/knit": {
+    "view": "knit",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": true,
+    "eye": [
+      -0.164,
+      0.819,
+      -0.081
+    ],
+    "aim": [
+      -0.445,
+      0.582,
+      -0.318
+    ],
+    "fov": 36,
+    "only": [],
+    "hide": [
+      "Hip"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2240,
+    "source": "a0d00e832f4d32631bb214b908581fa277fbd3b2aab444398c5272e51dfde767",
+    "sha": "a4c2b785e69692fa8df0309c129fb949f05787c6ff65d98019bbf2f8e1b4e6f4",
+    "browser": "159.0.8154.113"
+  },
+  "pass/cross": {
+    "view": "cross",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 1.55,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": true,
+    "eye": [
+      -0.16,
+      0.93,
+      0.09
+    ],
+    "aim": [
+      -0.324,
+      0.651,
+      -0.386
+    ],
+    "fov": 57,
+    "only": [],
+    "hide": [
+      "Hip"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2240,
+    "source": "a0d00e832f4d32631bb214b908581fa277fbd3b2aab444398c5272e51dfde767",
+    "sha": "e5c2dab0efac2393e57039f122aa75d215d9db1905035c39cb7a95a38eea5cde",
+    "browser": "159.0.8154.113"
+  },
+  "dive/transfer": {
+    "view": "transfer",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 4.08,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": true,
+    "eye": [
+      -0.16,
+      0.93,
+      0.09
+    ],
+    "aim": [
+      -0.324,
+      0.651,
+      -0.386
+    ],
+    "fov": 57,
+    "only": [],
+    "hide": [
+      "Hip"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2240,
+    "source": "745580965074a234fd371adc6bd85a6199ca704cd91ad685be0dfd9a0d0135be",
+    "sha": "24c620594de342c63653ff2555ccb23cec862bda3f0135ac6a0ae3330098fff3",
+    "browser": "159.0.8154.113"
+  },
+  "dive/full": {
+    "view": "full",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 6.597,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": true,
+    "eye": [
+      -0.16,
+      0.93,
+      0.09
+    ],
+    "aim": [
+      -0.324,
+      0.651,
+      -0.386
+    ],
+    "fov": 57,
+    "only": [],
+    "hide": [
+      "Hip"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2240,
+    "source": "745580965074a234fd371adc6bd85a6199ca704cd91ad685be0dfd9a0d0135be",
+    "sha": "d4ccdac019d19e19bc8086ed7681f03a693f72300f4d6a8a44eb1bd8f59c227c",
+    "browser": "159.0.8154.113"
+  },
+  "race/lock": {
+    "view": "lock",
+    "live": false,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "eye": [
+      -2.82,
+      0.622,
+      -2.66
+    ],
+    "aim": [
+      -0.656,
+      0.46,
+      -1.54
+    ],
+    "fov": 32,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": -35,
+    "meshes": 2316,
+    "source": "43fa8d780948a9b013ceee983e438de68df5e9f5e2cc637c7d382843b39f7371",
+    "sha": "9e77b45398ab7773a0757312dfbe1727215ec8d43df45597d45e29e7ffc6864c",
+    "browser": "159.0.8154.113"
+  },
+  "race/under": {
+    "view": "under",
+    "live": false,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "eye": [
+      0.217,
+      0.137,
+      3.773
+    ],
+    "aim": [
+      0.122,
+      0.184,
+      2.28
+    ],
+    "fov": 36,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2316,
+    "source": "43fa8d780948a9b013ceee983e438de68df5e9f5e2cc637c7d382843b39f7371",
+    "sha": "e6e85893a4d530de3d76d7bc7592dfa56c4a8be5de44ae85f1e0df144794600e",
+    "browser": "159.0.8154.113"
+  },
+  "race/unloaded": {
+    "view": "unloaded",
+    "live": true,
+    "kmh": 122,
+    "rpm": 6270,
+    "gear": 3,
+    "lock": -0.55,
+    "regenKW": 196,
+    "e": {
+      "motorRpm": 16738.709532078647,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 196,
+      "motorKW": 0,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 0,
+      "crankKW": 0,
+      "frontKW": 0,
+      "generatorKW": 0,
+      "compressorKW": 0
+    },
+    "inside": true,
+    "deployed": false,
+    "eye": [
+      -0.307999998,
+      0.937087504,
+      0.0350000001
+    ],
+    "aim": [
+      -0.307999998,
+      0.8134634381307255,
+      -0.9649999999
+    ],
+    "fov": 64,
+    "only": [],
+    "hide": [
+      "Hip"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2232,
+    "source": "43fa8d780948a9b013ceee983e438de68df5e9f5e2cc637c7d382843b39f7371",
+    "sha": "ef16e3b20c052247855b1b6bf942583b24e53a5e4b3574344ba1e66f46076367",
+    "browser": "159.0.8154.113"
+  },
+  "race/apex": {
+    "view": "apex",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "eye": [
+      3.91,
+      1.087,
+      -4.182
+    ],
+    "aim": [
+      0,
+      0.537,
+      -0.29
+    ],
+    "fov": 34,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2325,
+    "source": "43fa8d780948a9b013ceee983e438de68df5e9f5e2cc637c7d382843b39f7371",
+    "sha": "742f477a8cc87725c5af1fd9f5b78f1cd5fa8c163c1b90dace10208cc59a59a4",
+    "browser": "159.0.8154.113"
+  },
+  "race/belt": {
+    "view": "belt",
+    "live": false,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "eye": [
+      -0.088,
+      0.75,
+      -0.517
+    ],
+    "aim": [
+      -0.298,
+      0.632,
+      0.071
+    ],
+    "fov": 44,
+    "only": [
+      "Hip",
+      "SeatL"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 140,
+    "source": "43fa8d780948a9b013ceee983e438de68df5e9f5e2cc637c7d382843b39f7371",
+    "sha": "aa8a313a1426c1c4354b00feb7d9d9c63174c1ba61bfd1d804f341968276f441",
+    "browser": "159.0.8154.113"
+  },
+  "race/pilot": {
+    "view": "pilot",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "eye": [
+      0.61,
+      0.868,
+      -0.965
+    ],
+    "aim": [
+      -0.331,
+      0.58,
+      0.03
+    ],
+    "fov": 48,
+    "only": [
+      "Pilot",
+      "SeatL",
+      "Column",
+      "PedalPivotBrake",
+      "PedalPivotPower"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 379,
+    "source": "43fa8d780948a9b013ceee983e438de68df5e9f5e2cc637c7d382843b39f7371",
+    "sha": "f30ffd653f5e8d854ea5cd21f9969c86fa77d3cd05ba34cccc1f909c1123cff2",
+    "browser": "159.0.8154.113"
+  },
+  "race/lid": {
+    "view": "lid",
+    "live": false,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "eye": [
+      -0.827,
+      1.039,
+      -0.662
+    ],
+    "aim": [
+      -0.311,
+      0.913,
+      0.037
+    ],
+    "fov": 28,
+    "only": [
+      "Hip",
+      "SeatL"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 140,
+    "source": "43fa8d780948a9b013ceee983e438de68df5e9f5e2cc637c7d382843b39f7371",
+    "sha": "d92db8d94dc342f7b96e9eb9fc35f772e771aba45d923183fb3e0fb6b1322f10",
+    "browser": "159.0.8154.113"
+  },
+  "race/cross": {
+    "view": "cross",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 1.55,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": true,
+    "eye": [
+      -0.16,
+      0.93,
+      0.09
+    ],
+    "aim": [
+      -0.324,
+      0.651,
+      -0.386
+    ],
+    "fov": 57,
+    "only": [],
+    "hide": [
+      "Hip"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2240,
+    "source": "43fa8d780948a9b013ceee983e438de68df5e9f5e2cc637c7d382843b39f7371",
+    "sha": "7ee2664725f6290edabac132df54c549dad829ea469f1f94dbef616b342098c3",
+    "browser": "159.0.8154.113"
+  },
+  "race/power": {
+    "view": "power",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 1,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.035
+    },
+    "h": {
+      "ventRad": 0,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": true,
+    "deployed": true,
+    "eye": [
+      -0.268,
+      0.778,
+      -0.116
+    ],
+    "aim": [
+      0,
+      0.583,
+      -0.498
+    ],
+    "fov": 38,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2325,
+    "source": "43fa8d780948a9b013ceee983e438de68df5e9f5e2cc637c7d382843b39f7371",
+    "sha": "429151144b065aeac0df31548331db33f581fb9da6e7385edef2ddfe40d96032",
+    "browser": "159.0.8154.113"
+  },
+  "race/regen": {
+    "view": "regen",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 195,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 195,
+      "motorKW": 0,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 0,
+      "crankKW": 0,
+      "frontKW": 0,
+      "generatorKW": 0,
+      "compressorKW": 0
+    },
+    "inside": true,
+    "eye": [
+      -0.268,
+      0.778,
+      -0.116
+    ],
+    "aim": [
+      0,
+      0.583,
+      -0.498
+    ],
+    "fov": 38,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2325,
+    "source": "43fa8d780948a9b013ceee983e438de68df5e9f5e2cc637c7d382843b39f7371",
+    "sha": "a3cc6da7b776c2bd0437065bc1347d37b31210c6423d8d9a646016a6e49d9fc1",
+    "browser": "159.0.8154.113"
+  },
+  "race/meter": {
+    "view": "meter",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 1,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.035
+    },
+    "h": {
+      "ventRad": 0,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": true,
+    "deployed": true,
+    "eye": [
+      -0.33,
+      0.826,
+      -0.117
+    ],
+    "aim": [
+      -0.308,
+      0.705,
+      -0.569
+    ],
+    "fov": 39,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2325,
+    "source": "43fa8d780948a9b013ceee983e438de68df5e9f5e2cc637c7d382843b39f7371",
+    "sha": "53395e879d9e69687169b3f75892236ac06c89fcd052e31165a8230f7492f4f1",
+    "browser": "159.0.8154.113"
+  },
+  "liners/lock": {
+    "view": "lock",
+    "live": false,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "eye": [
+      -2.82,
+      0.622,
+      -2.66
+    ],
+    "aim": [
+      -0.656,
+      0.46,
+      -1.54
+    ],
+    "fov": 32,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": -35,
+    "meshes": 2320,
+    "source": "9f8bb54aa2afd2f369d0c5d0a7fc0e3781e734a103ee9f12a84527609cb9c4da",
+    "sha": "2b277dfb6aea692c6b7ad756522d9593c3b050a9b7be0a79ea9850b8e60de21b",
+    "browser": "159.0.8154.113"
+  },
+  "liners/outlet": {
+    "view": "outlet",
+    "live": false,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "eye": [
+      0.681,
+      2.677,
+      -3.57
+    ],
+    "aim": [
+      0,
+      0.689,
+      -1.393
+    ],
+    "fov": 31,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2320,
+    "source": "9f8bb54aa2afd2f369d0c5d0a7fc0e3781e734a103ee9f12a84527609cb9c4da",
+    "sha": "fa396b6938c9d53e4b44ccac399a7a2935f06afc9575e6dc75d2aa7bc6f7b6cf",
+    "browser": "159.0.8154.113"
+  },
+  "tagged/tag": {
+    "view": "tag",
+    "live": false,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "eye": [
+      -0.376,
+      0.519,
+      3.206
+    ],
+    "aim": [
+      0.004,
+      0.495,
+      2.25
+    ],
+    "fov": 29,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2331,
+    "source": "e61375469c1db9cc8e1b1d2ba85ea0b9cdd26bf9de7fbe5f67589fd21b978cff",
+    "sha": "8172bcd75bd91ea116ae24a3dd4c4515da76ba65e62fba4b5b13aabf6ef18439",
+    "browser": "159.0.8154.113"
+  },
+  "tagged/tailMask": {
+    "view": "tailMask",
+    "live": false,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "eye": [
+      0,
+      0.727,
+      5.71
+    ],
+    "aim": [
+      0,
+      0.583,
+      2.183
+    ],
+    "fov": 25,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2331,
+    "source": "e61375469c1db9cc8e1b1d2ba85ea0b9cdd26bf9de7fbe5f67589fd21b978cff",
+    "sha": "8a82242538d1808d5e25f90ab1cc169399ea1eb2594f11f0829a9759f8d8635d",
+    "browser": "159.0.8154.113"
+  },
+  "tagged/rake": {
+    "view": "rake",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "eye": [
+      0.56,
+      1.48,
+      5.714
+    ],
+    "aim": [
+      0,
+      0.634,
+      0.161
+    ],
+    "fov": 32.5,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2340,
+    "source": "e61375469c1db9cc8e1b1d2ba85ea0b9cdd26bf9de7fbe5f67589fd21b978cff",
+    "sha": "98eeb791233225978a2c28eb8988260b7812d37efb03672754d3088af1923beb",
+    "browser": "159.0.8154.113"
+  },
+  "tagged/strait": {
+    "view": "strait",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 1,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.035
+    },
+    "h": {
+      "ventRad": 0,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "deployed": true,
+    "eye": [
+      -3.1,
+      1.749,
+      4.707
+    ],
+    "aim": [
+      0,
+      0.559,
+      0.18
+    ],
+    "fov": 35,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2340,
+    "source": "e61375469c1db9cc8e1b1d2ba85ea0b9cdd26bf9de7fbe5f67589fd21b978cff",
+    "sha": "612a5c3fc1631448854b69d0a47a115560c95bf5e63b7a3e08845c9f9a807381",
+    "browser": "159.0.8154.113"
+  },
+  "tagged/hero": {
+    "view": "hero",
+    "live": false,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "eye": [
+      -4.9,
+      2.32,
+      -6.89
+    ],
+    "aim": [
+      0,
+      0.585,
+      -0.12
+    ],
+    "fov": 23.5,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2331,
+    "source": "e61375469c1db9cc8e1b1d2ba85ea0b9cdd26bf9de7fbe5f67589fd21b978cff",
+    "sha": "74a29f9b9c6ce44b3e850edad9e1aa4f6af3dbbfc47f7c19f45f20693c9d1e03",
+    "browser": "159.0.8154.113"
+  },
+  "tagged/runIn": {
+    "view": "runIn",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": -1.5079644737231008,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "eye": [
+      -4.9,
+      2.32,
+      -6.89
+    ],
+    "aim": [
+      0,
+      0.585,
+      -0.12
+    ],
+    "fov": 23.5,
+    "only": [],
+    "hide": [],
+    "lights": true,
+    "door": 0,
+    "turn": -8,
+    "meshes": 2340,
+    "source": "e61375469c1db9cc8e1b1d2ba85ea0b9cdd26bf9de7fbe5f67589fd21b978cff",
+    "sha": "3f3d613f7ef40acb1aefeae349b8edb86cc0aeb7a7f96af0c8a6ae1f62fba7e0",
+    "browser": "159.0.8154.113"
+  },
+  "tagged/quarter": {
+    "view": "quarter",
+    "live": false,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "eye": [
+      -3.1,
+      1.749,
+      4.707
+    ],
+    "aim": [
+      0,
+      0.559,
+      0.18
+    ],
+    "fov": 35,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2331,
+    "source": "e61375469c1db9cc8e1b1d2ba85ea0b9cdd26bf9de7fbe5f67589fd21b978cff",
+    "sha": "efda7c6bf698bc968f04ac8d03184c01ebb753144121caa5a5312e315465c485",
+    "browser": "159.0.8154.113"
+  },
+  "tagged/profile": {
+    "view": "profile",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "eye": [
+      -10,
+      0.545,
+      0.01
+    ],
+    "aim": [
+      0,
+      0.545,
+      0.01
+    ],
+    "ortho": 2.74,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2340,
+    "source": "e61375469c1db9cc8e1b1d2ba85ea0b9cdd26bf9de7fbe5f67589fd21b978cff",
+    "sha": "62449e7784fae31f203fe28f81eeca62211feea7f96ab3e521e31de7f624c58a",
+    "browser": "159.0.8154.113"
+  },
+  "tagged/lock": {
+    "view": "lock",
+    "live": false,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": false,
+    "eye": [
+      -2.82,
+      0.622,
+      -2.66
+    ],
+    "aim": [
+      -0.656,
+      0.46,
+      -1.54
+    ],
+    "fov": 32,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": -35,
+    "meshes": 2331,
+    "source": "e61375469c1db9cc8e1b1d2ba85ea0b9cdd26bf9de7fbe5f67589fd21b978cff",
+    "sha": "2b277dfb6aea692c6b7ad756522d9593c3b050a9b7be0a79ea9850b8e60de21b",
+    "browser": "159.0.8154.113"
+  },
+  "tagged/forward": {
+    "view": "forward",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": 0,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 1,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.035
+    },
+    "h": {
+      "ventRad": 0,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": true,
+    "deployed": true,
+    "eye": [
+      -0.307999998,
+      0.937087504,
+      0.0350000001
+    ],
+    "aim": [
+      -0.307999998,
+      0.8134634381307255,
+      -0.9649999999
+    ],
+    "fov": 64,
+    "only": [],
+    "hide": [
+      "Hip"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2255,
+    "source": "e61375469c1db9cc8e1b1d2ba85ea0b9cdd26bf9de7fbe5f67589fd21b978cff",
+    "sha": "dcda7e7a6ce5d612b86c5c2208a59f2c24d44cb956dbca9979079b292431e371",
+    "browser": "159.0.8154.113"
+  },
+  "tagged/pulse": {
+    "view": "pulse",
+    "live": true,
+    "kmh": 211,
+    "rpm": 10416,
+    "gear": 4,
+    "lock": 0.14,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": true,
+    "eye": [
+      -0.257,
+      0.803,
+      0.077
+    ],
+    "aim": [
+      -0.307,
+      0.603,
+      -0.368
+    ],
+    "fov": 31,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2343,
+    "source": "e61375469c1db9cc8e1b1d2ba85ea0b9cdd26bf9de7fbe5f67589fd21b978cff",
+    "sha": "b4e2d94c62c136e8166995150a1142a0829d9cd12a3c680b2e1358eaaded7248",
+    "browser": "159.0.8154.113"
+  },
+  "tagged/second": {
+    "view": "second",
+    "live": true,
+    "kmh": 211,
+    "rpm": 9180,
+    "gear": 4,
+    "lock": -5.265,
+    "regenKW": 0,
+    "e": {
+      "motorRpm": 28949.735338267168,
+      "opening": 0,
+      "energyKWh": 6.47,
+      "capacityKWh": 8.4,
+      "regenKW": 0,
+      "motorKW": 236,
+      "wingRad": 0.37
+    },
+    "h": {
+      "ventRad": 0.49,
+      "engineKW": 372,
+      "crankKW": 72,
+      "frontKW": 164,
+      "generatorKW": 44,
+      "compressorKW": 0
+    },
+    "inside": true,
+    "eye": [
+      -0.16,
+      0.93,
+      0.09
+    ],
+    "aim": [
+      -0.324,
+      0.651,
+      -0.386
+    ],
+    "fov": 57,
+    "only": [],
+    "hide": [
+      "Hip"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 2255,
+    "source": "e61375469c1db9cc8e1b1d2ba85ea0b9cdd26bf9de7fbe5f67589fd21b978cff",
+    "sha": "a4ef2dad6b952c0e53f6cac3a2ca1d1537a9d43494b29b09bb7c3ae4096b6b13",
+    "browser": "159.0.8154.113"
+  }
+}
