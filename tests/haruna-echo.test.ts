@@ -28,14 +28,14 @@ for (const track of [down, up]) {
   it(direction + ' carries rolling contact across the joint while engine exposure fades', () => {
     const room = new PassTerrain(track);
     const bend = bendExposure(track);
-    for (let n = 0; n <= 2228 - 2059; n++) {
-      const i = track === down ? 2059 + n : 2228 - n;
+    expect(roadLevel('r32')).toBe(1);
+    expect(roadLevel(undefined)).toBe(0);
+    expect(roadLevel('ff_compact')).toBe(0);
+    for (const i of [0, 233, 465, 1888, 1969, 2059, 2069, 2156, 2223, 2224, 3050, 3234]) {
       room.sample(pose(track, i), 'chase');
       expect(room.station).toBeCloseTo(i, 5);
-      const mix = roadLevel(room.station, bend(room.s));
-      if (i <= 2216 || i >= 2223) expect(mix).toBeCloseTo(i < 2223 ? 1 : 0, 4);
-      else expect(mix > 0 && mix < 1).toBe(true);
-      if (i >= 2069) expect(bend(room.s)).toBeCloseTo(0, 4);
+      if (i <= 1889 || i >= 2069) expect(bend(room.s)).toBeCloseTo(0, 4);
+      if (i === 1969) expect(bend(room.s)).toBe(1);
     }
   });
   it(

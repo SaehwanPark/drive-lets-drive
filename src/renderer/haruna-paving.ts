@@ -4,7 +4,7 @@ import { bendLengths } from '../shared/haruna-section';
 import type { Track } from '../shared/circuit/track';
 import type { Disposable } from './mesh-batch';
 import { openingEnd } from './haruna-opening';
-import { openingRepairs, repairs } from './haruna-patches';
+import { openingRepairs, repairs, passAtlas } from './haruna-patches';
 import type { Canopy } from './haruna-canopy';
 
 export { bendLengths };
@@ -25,7 +25,7 @@ interface Surface {
 }
 
 // Keep the projection, stripe bounds and collision ribbon from the road
-// builder. Only the optical response in this local stretch is replaced.
+// builder. Colour, roughness and wear share the two-way distance datum.
 export function passSurface(
   {
     track,
@@ -49,7 +49,8 @@ export function passSurface(
   const total = sign * (last - first);
   const length = total - span;
   const next = openingRepairs(length);
-  resources.push(map, next);
+  const route = passAtlas(track);
+  resources.push(map, next, route.map);
   // Round the paint between successive station centres. The tangent
   // correction is zero at both ends, the axis stays under the 150 mm
   // line and the edge fillet cannot consume the 34 mm outer margin.
@@ -78,11 +79,25 @@ export function passSurface(
   const join = s.sub(span);
   const axis = vec2(center.x, join.div(length));
   const tangentNext = vec2(sign / 8, sign / length);
-  const flaws = mix(
+  const measured = mix(
     texture(map, center).grad(gx.mul(grad), gy.mul(grad)),
     texture(next, axis).grad(gx.mul(tangentNext), gy.mul(tangentNext)),
     smoothstep(-1, 1, join),
   );
+  const chord = s
+    .sub(route.start)
+    .div(route.span)
+    .clamp(0, route.cols - 0.000001);
+  const point = vec2(
+    chord.floor().add(center.x).div(route.cols),
+    fract(chord)
+      .mul(route.span)
+      .add(2)
+      .div(route.span + 4),
+  );
+  const slope = vec2(sign / (route.cols * 8), sign / (route.span + 4));
+  const other = texture(route.map, point).grad(gx.mul(slope), gy.mul(slope));
+  const flaws = mix(other, measured, mask);
   const fine = stone.r.sub(0.5);
   const pit = smoothstep(0.106, 0.238, fine.negate().add(stone.b.mul(0.11)));
   const soil = weather.g.mul(0.38).add(weather.b.mul(0.36)).add(weather.a.mul(0.26));
@@ -151,7 +166,17 @@ export function passSurface(
     .mul(chips)
     .mul(soil.mul(0.21).add(0.901))
     .mul(line.mul(0.64).oneMinus());
-  const stripe = paint.mul(white).max(yellow.mul(orange));
+  const yard = s.sub(route.start);
+  const summit = smoothstep(route.meadow - 70, route.meadow - 6, s).oneMinus();
+  const dashPitch = yard.div(5.86);
+  const ease = fwidth(dashPitch).clamp(0.005, 0.28);
+  const dashes = smoothstep(
+    float(0.19).sub(ease),
+    ease.add(0.19),
+    fract(dashPitch).sub(0.5).abs(),
+  ).oneMinus();
+  const teeth = band(x.abs().sub(0.233).abs(), 0.045).mul(dashes).mul(summit);
+  const stripe = paint.max(teeth).mul(white).max(yellow.mul(orange));
   const asphalt = mix(worn, tint, stripe);
 
   const grit = stone.g.sub(0.5).mul(0.151).add(soil.sub(0.5).mul(0.341)).add(fine.mul(0.102));
@@ -166,7 +191,9 @@ export function passSurface(
     .mul(0.47)
     .add(smoothstep(0.79, 0.99, beyond).mul(0.23))
     .oneMinus();
-  const color = mix(asphalt, verge, apron).mul(shade);
+  const color = mix(asphalt, verge, apron)
+    .mul(shade)
+    .mul(mix(vec3(1), vec3(1.07, 1.041, 0.997), summit));
   const roughness = float(0.837)
     .sub(rub.mul(0.513))
     .sub(stripe.mul(0.201))
@@ -175,7 +202,7 @@ export function passSurface(
     .add(vein.mul(0.11))
     .add(bank.mul(0.094))
     .clamp(0.41, 0.987);
-  const grain = canopy ? mix(1, detail.mul(0.64).add(0.155), mask) : undefined;
+  const grain = canopy ? detail.mul(0.64).add(0.155) : undefined;
   const sky = canopy ? mix(1, canopy.occlusion, mask) : undefined;
   let bounce;
   if (canopy) {
@@ -183,11 +210,11 @@ export function passSurface(
     // broken edge of the asphalt and lose that return in the dark silt.
     const gravelEdge = smoothstep(-0.086, 0.089, beyond.add(grit)).mul(bank.mul(0.73).oneMinus());
     const response = smoothstep(1.65, 2.85, x.negate()).mul(gravelEdge.mul(2.04).add(0.82));
-    bounce = canopy.roadReturn(response).mul(color).mul(mask);
+    bounce = canopy.roadReturn(response).mul(color);
   }
   return {
-    mask,
-    color: canopy ? color.mul(canopy.penumbra) : color,
+    mask: float(1),
+    color: canopy ? color.mul(mix(1, canopy.penumbra, mask)) : color,
     roughness,
     grain,
     sky,
