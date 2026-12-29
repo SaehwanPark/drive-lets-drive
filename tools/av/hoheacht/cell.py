@@ -332,6 +332,6 @@ def interior(trim, m):
     thread=material('SeamYellow', 0xD1A840, 0.697, 0.021),
     hound=material('Pepita', 0x7C7C80, 0.863, 0.019),
     belt=material('SafetyRed', 0xB32428, 0.652, 0.047),
-    velvet=material('Flock', 0x353742, 0.91, 0.011),
+    velvet=material('Flock', 0x3B3D47, 0.91, 0.011),
   )
   floor(trim, m)

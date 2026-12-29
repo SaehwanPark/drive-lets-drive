@@ -7,6 +7,9 @@ from .bucket import bucket, cage
 from .canopy import superstructure
 from .cell import interior
 from .chin import nose
+from .chrono import instruments
+from .console import console
+from .dash import dash
 from .deck import deck
 from .diffuser import underbody
 from .extractor import extractors
@@ -17,6 +20,7 @@ from .outlets import outlets
 from .panels import pressings
 from .skin import doorskin, hinges
 from .splitrim import wheel
+from .steering import steering
 from .surface import sides
 from .suspension import suspension
 from .valance import fascia
@@ -55,6 +59,10 @@ def assemble(spec, root, body, waist, m, variant):
   trim = mount('InnerTrim', offset, cabin)
   interior(trim, m)
   cage(trim, m)
+  instruments(cabin, trim, m)
+  dash(trim, m)
+  console(trim, m)
+  steering(cabin, m)
   sight = mount('DriverSurround', offset, cabin)
   doors = hinges(cabin, offset)
   apertures = pressings(sight, m)
