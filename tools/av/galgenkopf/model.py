@@ -9,9 +9,11 @@ from .canopy import glazing
 from .coach import exterior
 from .cover import cover
 from .diffuser import tailtray
+from .drive import hybrid
 from .headlamp import bonnet_lamps
 from .links import corners
 from .optical import mirrors
+from .shield import pack
 from .side import channels
 from .snorkel import spine
 from .splitter import nose
@@ -72,5 +74,7 @@ def assemble(spec, root, body, waist, m, variant):
   lamps(waist, m)
   tailtray(waist, m)
   corners(waist, m)
+  hybrid(waist, m)
+  pack(waist, m)
   mirrors(offset, cabin, front, m)
   m['coat'].use_backface_culling = True
