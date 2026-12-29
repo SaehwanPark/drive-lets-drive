@@ -6,12 +6,14 @@ from profiles import glaze
 from .boot import inner, lid
 from .chin import cover
 from .cup import corners
+from .deck import tailgate
 from .h4 import lamp
 from .hardware import filler, handles, repeater, wipers
 from .mounts import damper
 from .press import carrier, sides
 from .quarter import front_window, haunch
 from .roof import shell
+from .rubies import lenses
 from .sill import ledge
 from .teardrops import inside, outside
 
@@ -19,6 +21,12 @@ from .teardrops import inside, outside
 def assemble(spec, root, body, coach, m, variant):
   root['build'] = 'weissach-1992'
   m.update(
+    ruby=glaze('GarnetSkin', 0x68091F, 0.741, 0.206, 0.192),
+    rose=glaze('RoseTint', 0x5F0314, 0.761, 0.166, 0.208),
+    cherry=material('RearMarker', 0x9C0917, 0.284, 0.322),
+    claret=material('Claret', 0x5C0920, 0.307, 0.382),
+    letter=material('Relief', 0xB94C54, 0.312, 0.44),
+    fresnel=material('MiniaturePrisms', 0xBD2729, 0.213, 0.187),
     silver=material('Silvering', 0x859DA8, 0.097, 0.832),
     pane=glaze('Windscreen', 0x58819B, 0.111, 0.084, 0.296),
     window=glaze('LightGlass', 0x235374, 0.327, 0.094, 0.49),
@@ -59,6 +67,8 @@ def assemble(spec, root, body, coach, m, variant):
   filler(sight, m)
   wipers(sight, m, spec['height'])
   cover(coach, m)
+  tailgate(coach, m, spec['height'])
+  lenses(coach, m)
   for k, s in [('L', -1), ('R', 1)]:
     leaf = carrier(cabin, origin, s, k)
     lamp(coach, m, k, s)
