@@ -8,13 +8,17 @@ from .bonnet import bonnet
 from .canopy import glazing
 from .coach import exterior
 from .cover import cover
+from .diffuser import tailtray
 from .headlamp import bonnet_lamps
 from .optical import mirrors
 from .side import channels
 from .snorkel import spine
 from .splitter import nose
+from .tail import lamps
+from .transom import transom
 from .vent import vent
 from .wheel import corner
+from .wing import aerofoil
 
 
 def assemble(spec, root, body, waist, m, variant):
@@ -62,5 +66,9 @@ def assemble(spec, root, body, waist, m, variant):
   glazing(front, waist, m)
   cover(waist, m)
   spine(waist, m)
+  aerofoil(waist, m)
+  transom(waist, m)
+  lamps(waist, m)
+  tailtray(waist, m)
   mirrors(offset, cabin, front, m)
   m['coat'].use_backface_culling = True
