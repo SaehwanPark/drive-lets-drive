@@ -12,16 +12,20 @@ it('places the low forward block and the left outlet relative to a right-hand dr
   expect(a.x).toBeCloseTo(-0.335);
   expect(a.z).toBeCloseTo(-1.42);
   expect(a.endX).toBeCloseTo(-0.78);
-  expect(a.endZ).toBeCloseTo(2.01);
+  expect(a.endZ).toBeCloseTo(1.993);
   a.locate('cockpit', spec, Math.PI / 2);
   expect(a.x).toBeCloseTo(1.42);
   expect(a.z).toBeCloseTo(-0.335);
-  expect(a.endX).toBeCloseTo(-2.01);
+  expect(a.endX).toBeCloseTo(-1.993);
   expect(a.endZ).toBeCloseTo(-0.78);
   a.locate('hood', spec, 0, 2, -1, Math.PI / 2);
   expect(a.x).toBeCloseTo(0.74);
-  expect(a.endX).toBeCloseTo(4.17);
-  expect(a.endZ).toBeCloseTo(0.26);
+  expect(a.endX).toBeCloseTo(4.153);
+  expect(a.endZ).toBeCloseTo(0.261);
+  a.locate('chase', spec, 0);
+  expect(a.z).toBeCloseTo(-5.785);
+  expect(a.endX).toBeCloseTo(-0.446);
+  expect(a.endZ).toBeCloseTo(-2.372);
 });
 
 function magnitude(x: Float32Array, order: number, rate: number) {

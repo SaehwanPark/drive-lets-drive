@@ -1,6 +1,6 @@
 """Boot reveal, two-level curved tail lights and number plate pocket."""
 
-from math import cos, pi, sin
+from math import cos, pi, sin, sqrt
 
 from kit import block, lathe, mesh, mount, rail, sheet
 
@@ -40,8 +40,28 @@ def fascia(x, y, d=0):
 
 
 def bumper(node, m):
+  # Let the skirt climb above the left tailpipe. All layers share
+  # the same stations along the reveal so there is no blue membrane.
+  stations = steps(-0.521, -0.371, 34)
+
+  def arch(x, y, d=0):
+    r = abs(x + 0.446)
+    lift = 0.019 * ease((0.075 - r) / 0.016) + 0.058 * sqrt(max(0, 1 - (r / 0.059) ** 2))
+    return fascia(x, y + lift * max(0, (0.367 - y) / 0.154), d)
+
   def surface(label, a, b, h, material='coat', d=0):
-    sheet(label, [[fascia(x, y, d) for x in steps(a, b, 58)] for y in h], m[material], node)
+    xs = steps(a, b, 58)
+    if a < -0.521 and b > -0.371 and min(h) < 0.367:
+      xs = sorted([x for x in xs if abs(x + 0.446) > 0.075] + stations)
+    sheet(label, [[arch(x, y, d) for x in xs] for y in h], m[material], node)
+
+  sheet(
+    'Outlet lip',
+    [[arch(x, 0.213, d) for x in stations] for d in [0, 0.006, 0.026, 0.061]],
+    m['sill'],
+    node,
+    flip=True,
+  )
 
   surface('Top land', -1.086, 1.086, [0.457, 0.476, 0.507, 0.537, 0.551, 0.566, 0.58])
   surface('Number shadow', -0.216, 0.216, [0.218, 0.262, 0.449, 0.467], 'sill', 0.082)
@@ -80,7 +100,7 @@ def bumper(node, m):
       m['deep'],
       node,
     )
-    block('Tab' + k, (s * 0.421, 0.262, 2.115), (0.033, 0.013, 0.011), m['crush'], node, 0.005)
+    block('Tab' + k, (s * 0.341, 0.262, 2.115), (0.033, 0.013, 0.011), m['crush'], node, 0.005)
   for j, y in enumerate([0.256, 0.438]):
     sheet(
       'Pocket' + str(j),

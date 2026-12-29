@@ -36,6 +36,12 @@
 
 `DRIVE_VIEWS_DIR`에 새 경로를 정해 `python3 tools/av/cars.py ae86 trueno`로 제작한다. 현재 원본 재출력은 `python3 tools/av/cars.py ae86` → `pnpm run assets:pack --only=public/av/cars/ae86.glb` 순이다. [게임 스튜디오](../dev/circuit/studio.ts)의 `plates(['ae86'], 'turn')` 결과에서 [모델 목록](../src/shared/car-models.json)의 해시와 일치하는 행을 쓴다. 디스크 표면을 읽을 때 필요한 UV를 보존한다.
 
+### Impulse WR-6 · 1.151.0
+
+[실차 시트](data/av/cars-417/gc8/reference.md) · [현재 원본과 가이드](../assets/source/cars/gc8/impreza) · [제작 코드](../tools/av/impreza) · [선택 카드](../public/av/cars/gc8.webp)
+
+`DRIVE_VIEWS_DIR`에 새 경로를 정해 `python3 tools/av/cars.py gc8 impreza`로 제작한다. 현재 원본 재출력은 `python3 tools/av/cars.py gc8` → `pnpm run assets:pack --only=public/av/cars/gc8.glb` 순이다. [게임 스튜디오](../dev/circuit/studio.ts)의 `plates(['gc8'], 'turn')` 결과에서 [모델 목록](../src/shared/car-models.json)의 해시와 일치하는 행을 쓴다.
+
 <a id="civic-dash"></a>
 
 ### Civic Hatch 원본과 차고 이미지

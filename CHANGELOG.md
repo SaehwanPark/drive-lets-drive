@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.151.0] - 2026-12-29
+
+- Rebuilt the Impulse WR-6 as the September 1999 four-door with a single high wing, gold five-spokes, a right-hand cockpit and working left-hand shifts. Matched the boxer exhaust pulses and intake release to the new outlet and near chase view.
+
 ## [1.150.0] - 2026-12-29
 
 - Rebuilt the Thunder Apex 86 as an early three-door with hinged headlights, separate running gear, a right-hand cabin, working mirrors and a five-speed lever. Aligned the exhaust position with its visible tip and the near chase guide.
