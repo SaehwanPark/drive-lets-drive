@@ -1,3 +1,5 @@
+import { cityPavilions } from './city-pavilions';
+import { municipalTower } from './municipal-tower';
 import { bays, floors, hallProfile } from './hall-profile';
 import type { HallFinish } from './hall-atlas';
 import { addClockHands } from './tower-clock';
@@ -10,8 +12,7 @@ const shadow = 0x344357,
   limestone = 0xdcd8c8,
   slate = 0x41475a;
 
-// Both historic halls have a stepped tower. The four clock faces must be
-// readable from either direction of the avenue, including in silhouette.
+// Independence Hall keeps the brick steeple and its four working dials.
 function clockTower(wall: MeshBatch, glow: MeshBatch, h: number, cap: number) {
   const r = h * 0.071;
   const y = h * 0.705;
@@ -111,13 +112,13 @@ function clockTower(wall: MeshBatch, glow: MeshBatch, h: number, cap: number) {
 // Decorative stonework at car height is inset into the box. The sill,
 // voussoirs and upper colonnade can project above the driver's head.
 function elevation(lm: LandmarkDef, wall: MeshBatch, side: number, finish: HallFinish) {
-  const { brick, w, d, h, radius, spring, paneWidth, paneHeight } = hallProfile(lm, side % 2 === 1);
+  const { w, d, h, radius, spring, paneWidth, paneHeight } = hallProfile(lm, side % 2 === 1);
   const yaw = (side * Math.PI) / 2;
-  const trim = brick ? 0xf7e9d0 : 0xe4dac6;
-  const grey = brick ? 0xcdbfa5 : 0xaa9f8c;
-  const sash = brick ? 0xbfb39c : 0x746a59;
+  const trim = 0xf7e9d0;
+  const grey = 0xcdbfa5;
+  const sash = 0xbfb39c;
   const ink = 0x233347;
-  const gate = brick ? 0x663124 : 0x1c2d41;
+  const gate = 0x663124;
   const face = (
     geo: THREE.BufferGeometry,
     x: number,
@@ -216,71 +217,59 @@ function elevation(lm: LandmarkDef, wall: MeshBatch, side: number, finish: HallF
     block(j * w * 0.078, middle, 0.45, w * 0.023, h * 0.11, 0.694, trim);
   block(0, middle - 0.048 * h, 0.224, 0.593 * w, h * 0.009, 0.77, grey);
   block(0, middle + 0.055 * h, 0.297, 0.621 * w, h * 0.008, 0.81, trim);
-  if (brick) {
-    face(
-      new THREE.ConeGeometry(1, h * 0.122, 4).rotateY(Math.PI / 4).scale(w * 0.51, 1, w * 0.12),
+  face(
+    new THREE.ConeGeometry(1, h * 0.122, 4).rotateY(Math.PI / 4).scale(w * 0.51, 1, w * 0.12),
+    0,
+    h * 0.337,
+    -w * 0.069,
+    trim,
+  );
+  block(0, h * 0.279, 0.47, w * 0.721, 0.242, 0.338, grey);
+  // A vent recessed between the raking cornices of the pediment.
+  const iris = Math.min(h * 0.032, w * 0.053);
+  face(new THREE.CircleGeometry(iris, 24), 0, h * 0.318, 0.191, shadow);
+  face(new THREE.TorusGeometry(iris, 0.142, 6, 24), 0, h * 0.318, 0.211, grey);
+  for (const row of [-2, -1, 0, 1, 2]) {
+    const inset = row * 0.307;
+    block(
       0,
-      h * 0.337,
-      -w * 0.069,
-      trim,
+      h * 0.318 + iris * inset,
+      0.237,
+      1.79 * iris * Math.sqrt(1 - inset * inset),
+      0.094,
+      0.116,
+      sash,
     );
-    block(0, h * 0.279, 0.47, w * 0.721, 0.242, 0.338, grey);
-    // A vent recessed between the raking cornices of the pediment.
-    const iris = Math.min(h * 0.032, w * 0.053);
-    face(new THREE.CircleGeometry(iris, 24), 0, h * 0.318, 0.191, shadow);
-    face(new THREE.TorusGeometry(iris, 0.142, 6, 24), 0, h * 0.318, 0.211, grey);
-    for (const row of [-2, -1, 0, 1, 2]) {
-      const inset = row * 0.307;
-      block(
-        0,
-        h * 0.318 + iris * inset,
-        0.237,
-        1.79 * iris * Math.sqrt(1 - inset * inset),
-        0.094,
-        0.116,
-        sash,
-      );
-    }
-    for (const sign of [-1, 1]) {
-      const run = w * 0.337,
-        rise = h * 0.111;
-      face(
-        new THREE.BoxGeometry(Math.hypot(run, rise), 0.147, w * 0.096).rotateZ(
-          -sign * Math.atan2(rise, run),
-        ),
-        sign * run * 0.5,
-        h * 0.338,
-        -w * 0.023,
-        grey,
-      );
-    }
-    for (let i = -14; i <= 14; i++)
-      block(i * w * 0.023, h * 0.274, 0.492, w * 0.011, 0.241, 0.294, trim);
-    for (const i of [-6, -5, -4, -3, 3, 4, 5, 6]) {
-      const x = (w * i) / 7;
-      block(x, h * 0.285, -w * 0.041, w * 0.069, h * 0.071, w * 0.081, trim);
-      block(x, h * 0.286, 0, w * 0.046, h * 0.049, 0.18, ink);
-      block(x, h * 0.286, 0.118, 0.11, h * 0.049, 0.082, sash);
-      for (const y of [0.276, 0.292]) block(x, h * y, 0.119, w * 0.046, 0.09, 0.081, sash);
-      block(x, h * 0.26, 0.164, w * 0.062, 0.232, 0.32, grey);
-      face(
-        new THREE.ConeGeometry(1, 0.92, 4).rotateY(Math.PI / 4).scale(w * 0.066, 1, w * 0.075),
-        x,
-        h * 0.331,
-        -w * 0.039,
-        0x484248,
-      );
-    }
-  } else {
+  }
+  for (const sign of [-1, 1]) {
+    const run = w * 0.337,
+      rise = h * 0.111;
     face(
-      new THREE.CylinderGeometry(w * 0.164, w * 0.342, h * 0.104, 4).rotateY(Math.PI / 4),
-      0,
-      h * 0.323,
-      -w * 0.145,
-      lm.accentColorHex,
+      new THREE.BoxGeometry(Math.hypot(run, rise), 0.147, w * 0.096).rotateZ(
+        -sign * Math.atan2(rise, run),
+      ),
+      sign * run * 0.5,
+      h * 0.338,
+      -w * 0.023,
+      grey,
     );
-    block(0, h * 0.378, -w * 0.143, w * 0.262, h * 0.008, w * 0.273, trim);
-    face(new THREE.ConeGeometry(0.522, h * 0.056, 6), 0, h * 0.407, -w * 0.143, slate);
+  }
+  for (let i = -14; i <= 14; i++)
+    block(i * w * 0.023, h * 0.274, 0.492, w * 0.011, 0.241, 0.294, trim);
+  for (const i of [-6, -5, -4, -3, 3, 4, 5, 6]) {
+    const x = (w * i) / 7;
+    block(x, h * 0.285, -w * 0.041, w * 0.069, h * 0.071, w * 0.081, trim);
+    block(x, h * 0.286, 0, w * 0.046, h * 0.049, 0.18, ink);
+    block(x, h * 0.286, 0.118, 0.11, h * 0.049, 0.082, sash);
+    for (const y of [0.276, 0.292]) block(x, h * y, 0.119, w * 0.046, 0.09, 0.081, sash);
+    block(x, h * 0.26, 0.164, w * 0.062, 0.232, 0.32, grey);
+    face(
+      new THREE.ConeGeometry(1, 0.92, 4).rotateY(Math.PI / 4).scale(w * 0.066, 1, w * 0.075),
+      x,
+      h * 0.331,
+      -w * 0.039,
+      0x484248,
+    );
   }
   for (const i of bays) {
     const x = (i * w) / 7;
@@ -293,20 +282,12 @@ function elevation(lm: LandmarkDef, wall: MeshBatch, side: number, finish: HallF
       panel(x, y + height * 0.144, -0.017, width, 0.138, grey);
       block(x, y + height * 0.543, 0.09, width * 1.353, 0.337, 0.758, trim);
       block(x, y + height * 0.607, 0.107, width * 1.464, 0.166, 0.833, grey);
-      if (floor === 0.186 || !brick)
-        block(x, y - height * 0.519, 0.091, width * 1.286, 0.238, 0.567, trim);
+      if (floor === 0.186) block(x, y - height * 0.519, 0.091, width * 1.286, 0.238, 0.567, trim);
     }
     const edge = x + Math.sign(x) * w * 0.069;
     // Finish on the upper belt course instead of leaving a cut
     // end where a long pilaster would meet the collider below.
     panel(edge, h * 0.186, 0, w * 0.019, h * 0.102, trim);
-    if (!brick) {
-      block(edge, h * 0.193, 0.094, w * 0.041, h * 0.123, 0.615, trim);
-      block(edge, h * 0.246, 0.162, w * 0.063, 0.679, 0.937, grey);
-      block(x, h * 0.283, -w * 0.033, w * 0.074, h * 0.061, w * 0.095, slate);
-      block(x, h * 0.281, w * 0.016, w * 0.045, h * 0.038, 0.21, ink);
-      block(x, h * 0.312, -w * 0.018, w * 0.086, 0.28, w * 0.091, trim);
-    }
   }
 }
 
@@ -319,9 +300,13 @@ export function civicHall(
   const w = lm.halfWidthX,
     l = lm.halfLengthZ,
     h = lm.heightM;
-  const brick = lm.kind === 'independence_hall';
-  const roof = brick ? 0x484248 : lm.accentColorHex;
-  const trim = brick ? 0xf0e5ca : limestone;
+  if (lm.kind === 'city_hall') {
+    municipalTower(wall, glow, lm);
+    cityPavilions(lm, wall, finish);
+    return addClockHands(glow, h);
+  }
+  const roof = 0x484248;
+  const trim = 0xf0e5ca;
   const body = wall.vertexCount;
   wall.box(
     lm.primaryColorHex,
@@ -341,35 +326,15 @@ export function civicHall(
     roof,
   );
   for (let i = 0; i < 4; i++) elevation(lm, wall, i, finish);
-  if (brick) {
-    for (const i of [-1, 1])
-      for (const j of [-1, 1]) {
-        const x = i * (w - 2.51),
-          z = j * (l - 5.84);
-        wall.box(lm.primaryColorHex, [2.63, 6.83, 3.42], [x, h * 0.347, z]);
-        wall.box(trim, [2.88, 0.376, 3.67], [x, h * 0.347 + 3.07, z]);
-        for (const s of [-1, 1])
-          wall.box(0x8f5333, [0.836, 1.214, 0.872], [x, h * 0.347 + 3.92, z + s]);
-      }
-  } else
-    for (const i of [-1, 1])
-      for (const j of [-1, 1]) {
-        const x = i * w * 0.861,
-          z = j * l * 0.861;
-        wall.box(trim, [w * 0.26, h * 0.051, l * 0.26], [x, h * 0.259, z]);
-        wall.box(0xa09990, [w * 0.284, h * 0.012, l * 0.284], [x, h * 0.286, z]);
-        wall.add(
-          new THREE.CylinderGeometry(w * 0.081, w * 0.218, h * 0.097, 4)
-            .rotateY(Math.PI / 4)
-            .translate(x, h * 0.34, z),
-          roof,
-        );
-        wall.box(trim, [w * 0.142, h * 0.009, l * 0.142], [x, h * 0.39, z]);
-        wall.add(
-          new THREE.ConeGeometry(w * 0.019, h * 0.054, 6).translate(x, h * 0.421, z),
-          0x3a5052,
-        );
-      }
+  for (const i of [-1, 1])
+    for (const j of [-1, 1]) {
+      const x = i * (w - 2.51),
+        z = j * (l - 5.84);
+      wall.box(lm.primaryColorHex, [2.63, 6.83, 3.42], [x, h * 0.347, z]);
+      wall.box(trim, [2.88, 0.376, 3.67], [x, h * 0.347 + 3.07, z]);
+      for (const s of [-1, 1])
+        wall.box(0x8f5333, [0.836, 1.214, 0.872], [x, h * 0.347 + 3.92, z + s]);
+    }
   clockTower(wall, glow, h, roof);
   return addClockHands(glow, h);
 }

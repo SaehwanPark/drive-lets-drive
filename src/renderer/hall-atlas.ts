@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
-import { texture, vec3 } from 'three/tsl';
+import { attribute, texture, vec3 } from 'three/tsl';
 import type { LandmarkDef } from '../shared/city-pack';
 import { SeededRng } from '../shared/math';
 import type { Disposable } from './mesh-batch';
 import type { Night } from './shop-glass';
-import { bays, floors, hallProfile, sconces } from './hall-profile';
+import { bays, cityFloors, floors, hallProfile, pavilionProfile, sconces } from './hall-profile';
 import { createCanvas } from './textures';
 
 type Ink = CanvasRenderingContext2D;
@@ -39,6 +39,21 @@ export function coatHall(lm: LandmarkDef, geo: THREE.BufferGeometry, finish: Hal
       color.setXYZ(i, 1, 1, 1);
     }
   }
+  // The stone catches upward light from the square. Leave the recessed
+  // glass, metalwork, downward faces and the brick hall out of the wash.
+  const lift = new Float32Array(pos.count);
+  if (lm.kind === 'city_hall') {
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i) / lm.heightM;
+      const across = Math.abs(pos.getX(i) * n.getZ(i) - pos.getZ(i) * n.getX(i));
+      const light =
+        y > 0.34
+          ? 0.061 + 0.077 * Math.max(0, Math.cos(across * 0.93))
+          : 0.094 * Math.max(0, Math.cos(across * 2.05)) * Math.max(0, 1 - y * 2);
+      lift[i] = light * color.getY(i) * Math.max(0, 1 - Math.abs(n.getY(i))) * Math.min(1, y * 18);
+    }
+  }
+  geo.setAttribute('stoneWash', new THREE.BufferAttribute(lift, 1));
   geo.setAttribute('uv', uv);
   return geo;
 }
@@ -186,16 +201,20 @@ function elevation(c: Ink, lm: LandmarkDef, side: boolean) {
   c.translate(half, y);
   c.scale(scale, -scale);
   masonry(c, rng, w, top, brick);
-  for (const i of bays) {
-    const x = (w * i) / 7;
-    for (const floor of floors) {
+  const centres = brick
+    ? bays.map((i) => (w * i) / 7)
+    : pavilionProfile(w, h).lights.flatMap((x) => [-x, x]);
+  for (const [i, x] of centres.entries()) {
+    for (const floor of brick ? floors : cityFloors) {
       const lamp = rng.next() > 0.46 ? rng.range(0.215, 0.76) : 0;
       sash(c, x, h * floor, paneWidth, paneHeight, lamp, brick);
     }
-    if (Math.abs(i) % 2 === 0) wash(c, x, 0.37, w * 0.063, brick ? 4.619 : 8.2, 0.286);
+    if (brick ? Math.abs(bays[i]!) % 2 === 0 : i % 4 < 2)
+      wash(c, x, 0.37, w * 0.063, brick ? 4.619 : 8.2, 0.286);
   }
-  for (let i = -3; i < 3; i++)
-    sash(c, w * (i + 0.5) * 0.078, h * 0.216, w * 0.063, h * 0.087, 0.26, brick);
+  if (brick)
+    for (let i = -3; i < 3; i++)
+      sash(c, w * (i + 0.5) * 0.078, h * 0.216, w * 0.063, h * 0.087, 0.26, brick);
   arch(c, radius, spring, brick);
   c.restore();
 }
@@ -218,7 +237,10 @@ export function hallMaterial(
   map.anisotropy = 4;
   const material = new MeshStandardNodeMaterial({ map, vertexColors: true, roughness: 0.752 });
   if (night)
-    material.emissiveNode = vec3(0.782, 0.379, 0.136).mul(texture(map).a.oneMinus()).mul(night);
+    material.emissiveNode = vec3(0.782, 0.379, 0.136)
+      .mul(texture(map).a.oneMinus())
+      .add(vec3(1, 0.871, 0.606).mul(attribute('stoneWash', 'float')))
+      .mul(night);
   resources.push(map, material);
   return material;
 }
