@@ -1899,7 +1899,7 @@
     {
       "path": "src/data/generated/haruna-shoulders.json",
       "name": "Haruna · longitudinal elevation strip",
-      "purpose": "Elevation strip at 4 m spacing along the Haruna route, resampled from nine DEM5A tiles",
+      "purpose": "Elevation strip at 4 m spacing along the Haruna route and 16 m relief of the summit basin, resampled from fifteen DEM5A tiles",
       "sourceUrl": "https://maps.gsi.go.jp/development/ichiran.html#dem",
       "author": "出典：国土地理院「地理院タイル（標高タイル（基盤地図情報数値標高モデル））」を加工して作成 https://maps.gsi.go.jp/help/use.html",
       "license": "PDL-1.0 (GSI)",

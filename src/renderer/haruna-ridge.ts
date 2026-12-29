@@ -8,6 +8,7 @@ import type { relief } from './circuit-relief';
 import type { foliageMaps } from './circuit-leaves';
 import type { Disposable } from './mesh-batch';
 import { RoadLayer, weather } from './haruna-mesh';
+import { azaleas, rain } from './haruna-garden';
 import { transform } from './haruna-bank';
 import { clusters, peaks, footpath, roadside } from './haruna-planting';
 
@@ -77,6 +78,14 @@ export function installRidge(
   const mineral = weather(false);
   const stone = new THREE.MeshLambertMaterial({ ...base, map: mineral });
   const lit = new THREE.MeshLambertMaterial(base);
+  const facade = new THREE.MeshStandardMaterial({
+    ...base,
+    map: mineral,
+    bumpMap: mineral,
+    bumpScale: 0.016,
+    roughness: 0.76,
+  });
+  resources.push(facade);
   const leaves = new THREE.MeshLambertMaterial({ ...base, map: maps.birch, alphaTest: 0.29 });
   const lantern = new THREE.MeshBasicMaterial(base);
   if (!surveyed) {
@@ -89,6 +98,8 @@ export function installRidge(
   resources.push(mineral, stone, lit, leaves, lantern);
   for (const [name, cells] of groups) {
     const geo = parts[name].clone();
+    const inn = surveyed && name.startsWith('Inn');
+    if (inn) rain(geo);
     const canopy = name.startsWith('Spray'),
       window = name.startsWith('Room');
     if (canopy) {
@@ -99,13 +110,14 @@ export function installRidge(
     for (const batch of cells.values()) {
       const mesh = new THREE.InstancedMesh(
         geo,
-        canopy ? leaves : window ? lantern : lit,
+        canopy ? leaves : window ? lantern : inn ? facade : lit,
         batch.length,
       );
       mesh.name = 'Haruna landscape ' + name;
       mesh.castShadow = !window;
       mesh.receiveShadow = !window;
       for (const [i, instance] of batch.entries()) {
+        if (inn) azaleas(instance.matrix, stands, field);
         mesh.setMatrixAt(i, instance.matrix);
         mesh.setColorAt(i, instance.tint);
       }

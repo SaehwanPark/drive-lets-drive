@@ -25,6 +25,7 @@ export const faces: readonly (readonly [number, number, -1 | 1])[] = [
   [2808, 2833, 1],
   [2934, 2977, 1],
   [3010, 3054, 1],
+  [3140, 3162, 1],
 ];
 export const openingEnd = 2223;
 export const meadowEnd = 465,
