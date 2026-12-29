@@ -26,6 +26,7 @@
 | 사면도 031-011~014, 위·앞·옆·뒤 | 앞 코너가 둥근 평면, 앞축 위로 내려오는 보닛, 뒤로 완만히 낮아지는 지붕, 뒤축 위의 좁아지는 쿼터 창과 넓은 C필러. 긴 문과 아래쪽 수평 몰딩, 손잡이와 주유구를 차체에 묻는다. |
 | [SiR·II 왼쪽 앞 사선](https://www.honda.co.jp/factbook/auto/CIVIC/19910910/cv91-003.html), [디자인 설명](https://www.honda.co.jp/factbook/auto/CIVIC/19910910/cv91-022.html) | 상단 그릴 없이 얇은 등과 코가 이어진다. 범퍼 아래는 깊은 흡기구와 양쪽 작은 개구부. 둥글게 뚫린 은색 휠과 네 체결점, 검은 고무 어깨를 구분한다. |
 | [SiR·II 왼쪽 뒤 위](https://www.honda.co.jp/factbook/auto/CIVIC/19910910/cv91-021.html), [분할 개방 측면과 실내 평면](https://www.honda.co.jp/factbook/auto/CIVIC/19910910/cv91-024.html) | 짧은 스포일러 밑 검은 유리 가장자리와 와이퍼, 아래로 젖혀지는 게이트 양쪽에 걸친 등과 가운데 오목한 번호판, 오른쪽 단일 배기구. 개폐 구조는 닫힌 상태로 표현한다. |
+| [JDM Expo 실매물 오른쪽 뒤 사선](https://jdm-expo.com/29757/honda-civic-sir-sale.jpg) · [차량 소개](https://jdm-expo.com/vehicle-inventory/779-honda-civic-sir-sale.html) | 내측의 투명등과 외측 주황등, 그 아래 한 줄로 감긴 적색 확산판과 수직 게이트 경계를 관찰했다. 연식·변형 여부가 분명하지 않은 휠과 외장 옵션은 기준에서 제외했다. |
 | [SiR·II 정면 실내와 3스포크 휠](https://www.honda.co.jp/factbook/auto/CIVIC/19910910/cv91-025.html), [VTi 좌석 사선](https://www.honda.co.jp/factbook/auto/CIVIC/19910910/cv91-023.html) | 얕은 곡선의 긴 계기판 후드와 흰 원 세 개, 수평 송풍구, 내장 버튼과 오디오, 두툼한 휠 중앙부와 좌석 옆 지지대. 사진 속 자동 변속 레버와 다른 트림의 옵션은 제외한다. |
 | [1.6L 엔진 설명](https://www.honda.co.jp/factbook/auto/CIVIC/19910910/cv91-013.html) | 저속과 고속에서 흡배기 밸브 작동이 달라진다. 소리의 강약·흡기 결은 해석이다. 실제 전환 회전수나 실차 녹음으로 간주하지 않는다. |
 
