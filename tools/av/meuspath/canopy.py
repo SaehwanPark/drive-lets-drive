@@ -99,7 +99,16 @@ def side(parent, trim, panel, m, s, k):
     a, b = table[0][0], table[-1][0]
     zs = sorted({*run(a, b, 61), *(row[0] for row in table)})
     sliver('Upper' + name, zs, lambda z, table=table: (curve(table, z)[1], 1))
-    sliver('Bottom' + name, zs, lambda z, table=table: (0, curve(table, z)[0]))
+    if name == 'Quarter':
+      sliver('Bottom' + name, zs, lambda z, table=table: (0, curve(table, z)[0]))
+    else:
+      skin(
+        'DoorShoe' + k,
+        [[flank(s, z, t) for t in run(0, curve(table, z)[0], 6)] for z in zs],
+        m['gasket'],
+        panel,
+        s < 0,
+      )
 
     def span(z, table=table):
       return run(*curve(table, z), 13)
@@ -119,7 +128,10 @@ def side(parent, trim, panel, m, s, k):
     )
     skin(
       'Seal' + name + k,
-      [[flank(s, z, t, u) for u in (1.2, -41)] for z, t in path],
+      [
+        [flank(s, z, t, u) for u in (1.2, -41)]
+        for z, t in (path[len(zs) - 1 :] if name == 'Door' else path)
+      ],
       m['seal'],
       trim,
       s < 0,
@@ -131,7 +143,13 @@ def side(parent, trim, panel, m, s, k):
       m['gasket'],
       glass,
     )
-    seam('EdgeTrim' + name + k, [flank(s, z, t, -34) for z, t in path], 10.5, m['trim'], trim)
+    seam(
+      'EdgeTrim' + name + k,
+      [flank(s, z, t, -34) for z, t in (path[len(zs) - 1 :] if name == 'Door' else path)],
+      10.5,
+      m['trim'],
+      trim,
+    )
     if name == 'Quarter':
       # A large black ceramic frit behind which the quarter light is bonded.
       for j in (0, 1):
