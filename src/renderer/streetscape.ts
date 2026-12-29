@@ -46,7 +46,9 @@ export function buildStreetscape(
   const bark = barkMap();
   disposables.push(bark);
   for (const trained of [false, true]) {
-    const group = neutral.filter((t) => (t.district === 'center_city') === trained);
+    const group = neutral.filter(
+      (t) => (t.district === 'center_city' || t.district === 'old_city') === trained,
+    );
     if (!group.length) continue;
     layer(
       group,
@@ -58,7 +60,7 @@ export function buildStreetscape(
   }
   const crowns = new Map<ReturnType<typeof canopyForm>, Placement[]>();
   for (const tree of details.trees) {
-    const form = canopyForm(tree.district, tree.seed);
+    const form = canopyForm(tree.district, tree.seed, tree.center[0], tree.center[2]);
     const group = crowns.get(form);
     if (group) group.push(tree);
     else crowns.set(form, [tree]);

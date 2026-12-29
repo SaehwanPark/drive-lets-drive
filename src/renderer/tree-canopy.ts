@@ -10,14 +10,23 @@ const forms = {
   spreading: { spread: 1.942, rise: 1.783, height: 1.974, radius: 1.383 },
   column: { spread: 0.838, rise: 3.33, height: 2.91, radius: 0.817 },
 };
-type Form = keyof typeof forms | 'plane' | 'locust';
+type Form = keyof typeof forms | 'plane' | 'locust' | 'mature';
 const avenues: Record<DistrictTag, readonly Form[]> = {
   center_city: ['plane', 'locust', 'plane', 'vase', 'locust', 'plane', 'locust'],
   parkway: ['spreading', 'vase', 'oval', 'spreading', 'column', 'vase', 'spreading'],
-  old_city: ['column', 'oval', 'vase', 'column', 'oval'],
+  old_city: ['locust', 'plane', 'vase', 'locust', 'oval', 'plane', 'plane', 'locust'],
   highway: ['spreading', 'oval', 'vase'],
 };
-export function canopyForm(district: DistrictTag, seed: number) {
+export function canopyForm(district: DistrictTag, seed: number, x = 0, z = 0) {
+  // Reserve the longest branches for the open side of Third Street
+  // and the square. The same trunk and ground contact stay in place.
+  if (
+    district === 'old_city' &&
+    z > 0 &&
+    z < 420 &&
+    (x > 846 || (x > 610 && x < 614 && z > 215 && z < 338))
+  )
+    return 'mature';
   const choices = avenues[district];
   return choices[seed % choices.length]!;
 }
@@ -25,7 +34,7 @@ export function canopyForm(district: DistrictTag, seed: number) {
 // Branches emerge above the traffic envelope. Attach the heel of
 // every spray to a real fork and retain that volume at all distances.
 export function crown(form: Form) {
-  if (form === 'plane' || form === 'locust') return avenueTree(form);
+  if (form === 'mature' || form === 'plane' || form === 'locust') return avenueTree(form);
   const { spread, rise, height, radius } = forms[form];
   const rng = new SeededRng(Math.round(169 * rise));
   const leaves = new Crown();

@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.139.0] - 2026-12-28
+
+- Rebuild Independence Hall and Old City’s stepped shop fronts, lay herringbone walks, and let tyres roll on setts without ducking the engine throughout the block (#415, PR #426).
+
 ## [1.138.0] - 2026-12-28
 
 - Drive beneath the Chinatown gate on Arch Street and return to City Hall along Market Street. Paired brick arches, wraparound glazing, storefront clocks and branching trees now frame the approach.

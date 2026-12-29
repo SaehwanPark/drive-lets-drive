@@ -5,7 +5,8 @@ import type { LandmarkDef } from '../shared/city-pack';
 import { SeededRng } from '../shared/math';
 import type { Disposable } from './mesh-batch';
 import type { Night } from './shop-glass';
-import { bays, cityFloors, floors, hallProfile, pavilionProfile, sconces } from './hall-profile';
+import { cityFloors, hallProfile, pavilionProfile, sconces } from './hall-profile';
+import { stateHousePlan } from './state-house-plan';
 import { createCanvas } from './textures';
 
 type Ink = CanvasRenderingContext2D;
@@ -201,20 +202,41 @@ function elevation(c: Ink, lm: LandmarkDef, side: boolean) {
   c.translate(half, y);
   c.scale(scale, -scale);
   masonry(c, rng, w, top, brick);
-  const centres = brick
-    ? bays.map((i) => (w * i) / 7)
-    : pavilionProfile(w, h).lights.flatMap((x) => [-x, x]);
-  for (const [i, x] of centres.entries()) {
-    for (const floor of brick ? floors : cityFloors) {
-      const lamp = rng.next() > 0.46 ? rng.range(0.215, 0.76) : 0;
-      sash(c, x, h * floor, paneWidth, paneHeight, lamp, brick);
+  const lamp = () => (rng.next() > 0.46 ? rng.range(0.215, 0.76) : 0);
+  if (brick) {
+    const plan = stateHousePlan(lm, side);
+    for (const p of plan.windows) {
+      if (Math.abs(p.x) > 0.01) sash(c, p.x, p.lower, p.width, p.height, lamp(), true);
+      if (!side || Math.abs(p.x) > 0.01) sash(c, p.x, p.upper, p.width, p.height, lamp(), true);
+      if (Math.abs(p.x) > 3.12) wash(c, p.x, 0.35, 1.696, 3.255, 0.219);
     }
-    if (brick ? Math.abs(bays[i]!) % 2 === 0 : i % 4 < 2)
-      wash(c, x, 0.37, w * 0.063, brick ? 4.619 : 8.2, 0.286);
+    for (const x of plan.arcades) {
+      const radius = plan.arch * 0.379;
+      c.fillStyle = '#291f22';
+      c.beginPath();
+      c.moveTo(x - radius, 0);
+      c.lineTo(x + radius, 0);
+      c.arc(x, 4.27, radius, 0, Math.PI);
+      c.closePath();
+      c.fill();
+      c.fillStyle = '#56453d';
+      c.fillRect(x - radius * 0.83, 0.52, 1.66 * radius, 3.583);
+      c.fillStyle = '#19181a';
+      for (let k = -4; k <= 4; k++) c.fillRect(x + (radius * k) / 5, 0, 0.053, 1.322);
+      c.fillRect(x - radius, 1.195, 2 * radius, 0.089);
+    }
+    for (const x of plan.main) {
+      if (x === 0) continue;
+      c.fillStyle = '#d0bba6';
+      c.fillRect(x - 0.783, 5.691, 1.566, 0.866);
+    }
+  } else {
+    const centres = pavilionProfile(w, h).lights.flatMap((x) => [-x, x]);
+    for (const [i, x] of centres.entries()) {
+      for (const floor of cityFloors) sash(c, x, h * floor, paneWidth, paneHeight, lamp(), false);
+      if (i % 4 < 2) wash(c, x, 0.37, w * 0.063, 8.2, 0.286);
+    }
   }
-  if (brick)
-    for (let i = -3; i < 3; i++)
-      sash(c, w * (i + 0.5) * 0.078, h * 0.216, w * 0.063, h * 0.087, 0.26, brick);
   arch(c, radius, spring, brick);
   c.restore();
 }

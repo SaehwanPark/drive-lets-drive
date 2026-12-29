@@ -1,3 +1,4 @@
+import { bankFront } from './old-addresses';
 import { oppositeWalls, reflectedWalls } from './opposite-wall';
 import { masonryStride } from './urban-masonry';
 import * as THREE from 'three';
@@ -89,7 +90,7 @@ function wallGeometry(blocks: readonly BlockDesign[], retail: boolean) {
           Number(brick || historic),
           Number(curtain),
           roomKey,
-          b.frame + (b.east === 'terminal' ? 4 : 0),
+          b.frame + (b.east === 'terminal' ? 4 : b.old?.kind === 'bank' && dz < 0 ? 8 : 0),
         );
       }
       indices.push(n, n + 1, n + 2, n, n + 2, n + 3);
@@ -136,13 +137,18 @@ function facadeShader() {
   const windows = max(style.y, ground);
   // Group adjacent bays into narrow sashes, paired casements and wide transoms.
   // A single extra flag in the frame slot keeps the existing interleaved buffers.
-  const terminal = step(3.5, style.w);
-  const profile = style.w.sub(terminal.mul(4));
+  const third = step(7.5, style.w);
+  const terminal = step(3.5, style.w).sub(third);
+  const bank = third
+    .mul(step(bankFront.start, units.x))
+    .mul(step(bankFront.stop, units.x).oneMinus());
+  const profile = style.w.sub(terminal.mul(4)).sub(third.mul(8));
   const landing = floor(units.y);
   const heads = terminal
     .mul(step(0.5, landing))
     .mul(step(11.5, landing).oneMinus())
-    .mul(step(0.5, landing.sub(2).abs()));
+    .mul(step(0.5, landing.sub(2).abs()))
+    .add(bank.mul(step(bankFront.floors - 0.5, landing)));
   const group = floor(units.x.div(float(2).add(profile)));
   const pattern = fract(
     group
@@ -244,11 +250,10 @@ function facadeShader() {
     .mul(type.z)
     .mul(0.26);
   const face = smoothstep(0.011, 0.052, fract(division)).mul(0.29).add(0.71);
-  const stone = wall
-    .mul(patina)
+  const stone = mix(wall.mul(patina), vec3(0.507, 0.446, 0.367), bank)
     .mul(face)
     .mul(ashlar.oneMinus())
-    .mul(mortar.mul(0.41).add(1).add(cornice))
+    .mul(mortar.mul(bank.oneMinus()).mul(0.41).add(1).add(cornice))
     .mul(mix(0.719, 1, smoothstep(0, 6, positionWorld.y)));
   const sill = smoothstep(0.08, 0.14, coord.y)
     .mul(smoothstep(0.14, 0.2, coord.y).oneMinus())

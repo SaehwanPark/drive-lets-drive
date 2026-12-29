@@ -115,3 +115,28 @@ export function squareInlay(hall: LandmarkDef, resources: Disposable[]) {
   const amount = smoothstep(0, 0.016, edge.x.min(edge.y));
   return mix(vec3(1), texture(map, local).rgb.mul(2.11), amount.mul(0.887));
 }
+
+// Flush planting strips in the open ground flanking the Hall. Use the same
+// paving as the surrounding square for the two door axes and diagonal paths.
+// Third Street has no plots east of the sidewalk in the compressed map.
+export function squareGreens(hall: LandmarkDef) {
+  const dx = positionWorld.x.sub(hall.x).abs().sub(hall.halfWidthX);
+  const dz = positionWorld.z.sub(hall.z);
+  const wing = dx.sub(27.3).abs().mul(-1).add(22.4);
+  const garden = dz.add(28).abs().mul(-1).add(54.2);
+  const walk = dz.add(64).sub(dx.mul(0.698)).abs().sub(2.46);
+  const door = dz.abs().sub(4.7);
+  const forecourt = wing.min(garden).min(walk).min(door);
+  const depth = positionWorld.x.sub(850.8);
+  const along = positionWorld.z;
+  const park = depth.min(depth.mul(-1).add(145)).min(along.add(35)).min(along.mul(-1).add(459));
+  const avenue = depth.mul(0.091).sin().mul(3.1).add(along);
+  const paths = avenue.div(105).add(0.5).fract().sub(0.5).abs().mul(105).sub(3.6);
+  const outer = depth.sub(25).sub(along.mul(0.032).sin().mul(5)).abs().sub(2.66);
+  const edge = forecourt.max(park.min(paths).min(outer));
+  const grass = smoothstep(0, 0.122, edge);
+  const gutter = smoothstep(0.033, 0.14, edge.add(0.391).abs());
+  const shadow = smoothstep(0.04, 0.73, edge.abs());
+  const border = gutter.mul(0.42).add(0.58).mul(shadow.mul(0.43).add(0.57));
+  return { grass, border };
+}

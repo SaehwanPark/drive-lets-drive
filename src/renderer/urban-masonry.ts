@@ -141,7 +141,7 @@ export function roofline(b: BlockDesign, roofs: MeshBatch) {
           edge,
         );
     }
-  } else if (b.district === 'old_city' && h < 39) {
+  } else if (b.old || (b.district === 'old_city' && h < 39)) {
     const width = w / Math.max(1, Math.round(w / 10.4));
     for (let x = -w / 2 + width / 2; x < w / 2; x += width) {
       const rise = rng.range(0.42, 1.42);

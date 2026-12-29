@@ -1,3 +1,4 @@
+import { oldModules, thirdStreet } from './third-street';
 import { centerModules, hangClocks } from './terminal-clock';
 import * as THREE from 'three';
 import { market } from '../shared/venue-media.json';
@@ -15,7 +16,7 @@ const faceColour = [0xfff5d8, 0xffddad, 0xc2efef, 0xffe6bc];
 
 // The collision face of every shop remains on the glass plane. All cantilevers
 // clear the existing awnings and start above pedestrian and vehicle headroom.
-export function frontages(blocks: readonly BlockDesign[], center = false) {
+export function frontages(blocks: readonly BlockDesign[], center = false, old = false) {
   const jobs = new Map<Part, Placement[]>();
   for (const b of blocks) {
     if (
@@ -25,6 +26,7 @@ export function frontages(blocks: readonly BlockDesign[], center = false) {
       continue;
     const historic = b.district === 'old_city';
     for (let side = 0; side < 4; side++) {
+      if (old && b.old?.faces.includes(side)) continue;
       const yaw = (b.yawRad ?? 0) + (side * Math.PI) / 2;
       const d = side % 2 ? b.halfWidthX : b.halfLengthZ;
       const cx = Math.cos(yaw),
@@ -69,6 +71,7 @@ export function frontages(blocks: readonly BlockDesign[], center = false) {
 function install(
   kit: Kit,
   district: Awaited<ReturnType<typeof centerModules>> | undefined,
+  historic: Awaited<ReturnType<typeof oldModules>> | undefined,
   blocks: readonly BlockDesign[],
   group: THREE.Group,
   range: StreetRange,
@@ -76,8 +79,11 @@ function install(
   owned: Disposable[],
 ) {
   const lights: { color: THREE.Color }[] = [];
-  const update = district && hangClocks(district.pieces, blocks, { group, range, nearby, owned });
-  for (const [key, placements] of frontages(blocks, !!district)) {
+  const job = { group, range, nearby, owned };
+  const update = district && hangClocks(district.pieces, blocks, job);
+  const lamps =
+    historic && thirdStreet(blocks).install('Third Street', historic.pieces, ['Wick'], job);
+  for (const [key, placements] of frontages(blocks, !!district, !!historic)) {
     const light = key === 'Face' || key === 'Bulb';
     const options = { vertexColors: true, side: THREE.DoubleSide };
     const mat = light
@@ -97,26 +103,30 @@ function install(
   }
   return (night: number, hour: number) => {
     update?.(night, hour);
+    lamps?.(night);
     for (let i = 0; i < lights.length; i++) lights[i]!.color.setScalar(0.72 + night * 1.65);
   };
 }
 
 export type Market = Awaited<ReturnType<typeof marketRow>>;
 export async function marketRow() {
-  const [file, district] = await Promise.all([
+  const [file, district, historic] = await Promise.all([
     modules(market, pieces).catch(() => undefined),
     centerModules().catch(() => undefined),
+    oldModules().catch(() => undefined),
   ]);
   if (!file) {
     district?.dispose();
+    historic?.dispose();
     throw Error('Missing market shop modules');
   }
   return {
     dispose() {
       file.dispose();
       district?.dispose();
+      historic?.dispose();
     },
     bag: file.pieces.Travel,
-    install: install.bind(undefined, file.pieces, district),
+    install: install.bind(undefined, file.pieces, district, historic),
   };
 }

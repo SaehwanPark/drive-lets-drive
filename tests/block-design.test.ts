@@ -53,9 +53,10 @@ it('keeps every trunk on its collider with the canopy above the street', () => {
   expect(trunks.map((t) => [t.centerX, t.centerZ])).toEqual(
     trees.map((t) => [t.center[0], t.center[2]]),
   );
-  const forms = new Set(trees.map((t) => canopyForm(t.district, t.seed)));
+  const forms = new Set(trees.map((t) => canopyForm(t.district, t.seed, t.center[0], t.center[2])));
   const smallest = Math.min(...trees.map((t) => t.size[1]));
   expect(forms.size).toBeGreaterThan(2);
+  expect(forms.has('mature')).toBe(true);
   for (const form of forms) {
     const geo = crown(form);
     geo.computeBoundingBox();

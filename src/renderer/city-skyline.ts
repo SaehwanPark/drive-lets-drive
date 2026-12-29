@@ -84,6 +84,29 @@ function viaduct(batch: MeshBatch, river: WaterZoneDef, edge: number) {
   }
 }
 
+// Old City's last frontage is a long way behind the eastern kerb.
+// Set the masonry and stepped fire walls beyond the playable boundary.
+function warehouseRow(batch: MeshBatch, edge: number) {
+  const rng = new SeededRng(8704);
+  const clay = [0x8c594c, 0x995c49, 0x856759, 0x845049];
+  for (let z = -208; z < 584;) {
+    const depth = rng.range(11.5, 17.4);
+    const width = rng.range(12.7, 32.7);
+    const x = edge + 11 + rng.range(0, 5) + depth / 2;
+    const height = 3.89 * (3 + Math.floor(rng.range(0, 4)));
+    const wall = clay[Math.floor(rng.next() * clay.length)]!;
+    const mid = z + width / 2;
+    batch.box(wall, [depth, height, width], [x, height / 2, mid]);
+    batch.box(0x472f30, [depth + 0.5, 0.76, width], [x, height - 0.4, mid]);
+    batch.box(0xb9a682, [depth + 0.86, 0.24, width], [x, height + 0.1, mid]);
+    for (let j = 1; j <= 3; j++) {
+      batch.box(wall, [depth * (1 - j * 0.247), j * 0.72, 0.65], [x, height + j * 0.36, z + 0.4]);
+    }
+    batch.box(wall, [1.16, 3.45, 1.06], [x + 2, height + 1.29, z + width - 2]);
+    z += width + rng.range(0.82, 4.65);
+  }
+}
+
 export function skylineGeometry(edge: number, river: WaterZoneDef) {
   const roofs = new MeshBatch();
   const rng = new SeededRng(14792);
@@ -118,6 +141,7 @@ export function skylineGeometry(edge: number, river: WaterZoneDef) {
       }
     }
   }
+  warehouseRow(roofs, edge);
   const firstSteel = roofs.vertexCount;
   viaduct(roofs, river, edge);
   const g = roofs.build();

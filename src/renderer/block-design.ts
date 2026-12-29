@@ -1,3 +1,4 @@
+import { oldAddress, type OldAddress, bankFront } from './old-addresses';
 import { marketProfile, type EastFront } from './market-profile';
 import { SeededRng } from '../shared/math';
 import {
@@ -13,6 +14,7 @@ export const plinth = { depth: 2.8, height: 0.018 };
 export interface BlockDesign extends BuildingBlockDef {
   readonly district: DistrictTag;
   readonly east?: EastFront;
+  readonly old?: OldAddress;
   readonly seed: number;
   readonly brick: boolean;
   readonly curtain: boolean;
@@ -82,7 +84,7 @@ export function designBlocks(graph: RoadGraph): BlockDesign[] {
         frame,
       };
     }
-    const special = marketProfile(b);
+    const special = marketProfile(b) ?? oldAddress(b);
     if (special) return { ...b, district, seed, ...special };
     tint.setHex(b.colorHex);
     const brick = tint.r > tint.b * 1.42;
@@ -107,15 +109,15 @@ export function elevation(b: BlockDesign, i: number, retail: boolean) {
   // Retain the brick / stone family and variation from the city pack.
   const tint = new Color(b.colorHex);
   const { brick, curtain } = b;
-  if (!b.frontage && !b.east)
+  if (!b.frontage && !b.east && !b.old)
     tint.lerp(
       new Color(brick ? 0xc98862 : curtain ? 0x435d78 : 0xbfb6a1),
       brick ? 0.14 : curtain ? 0.35 : 0.38 + (i % 4) * 0.067,
     );
-  const historic = !b.east && b.district === 'old_city' && b.heightM < 43;
+  const historic = b.old ? b.brick : !b.east && b.district === 'old_city' && b.heightM < 43;
   const lightStone =
     b.district === 'parkway' || b.frontage === 'arcade' || b.frontage === 'granite';
-  if (historic) tint.lerp(new Color(0xa04a33), 0.47);
+  if (historic && !b.old) tint.lerp(new Color(0xa04a33), 0.47);
   if (b.district === 'parkway') tint.lerp(new Color(0xc9bca5), 0.63);
   const bottom = retail ? shopHeight : 0;
   const floors = storeys(b, bottom);
@@ -123,6 +125,9 @@ export function elevation(b: BlockDesign, i: number, retail: boolean) {
 }
 export function storeys(b: BlockDesign, bottom: number) {
   if (b.east === 'terminal') return 12;
+  if (b.old?.kind === 'bank') return bankFront.floors + Number(!bottom);
+  if (b.old?.kind === 'press') return b.heightM >= 19 ? 4 : 3;
+  if (b.old) return b.heightM >= 17 ? 3 : 2;
   const pitch = b.frontage === 'arcade' ? 4.39 : b.brick ? 3.39 : 3.89;
   return Math.max(2, Math.round((b.heightM - bottom) / pitch));
 }
@@ -169,24 +174,29 @@ export function shopBays(b: BlockDesign, side: number, signCount: number) {
   const step = length / columns;
   const rng = new SeededRng(b.seed + side * 89);
   const shops: Shop[] = [];
-  const compact = b.district === 'old_city';
+  const compact = !!b.old || b.district === 'old_city';
   const shade = compact ? 0.72 : b.district === 'parkway' ? 0.38 : 0.54;
   const min = Math.max(2, Math.ceil(4.9 / step));
   for (let start = 0; start < columns;) {
     const remaining = columns - start;
     const slots = min + Math.floor(rng.next() * (compact ? 2 : 3));
-    const count = remaining - slots < min ? remaining : slots;
+    let count = remaining - slots < min ? remaining : slots;
+    if (b.old?.kind === 'bank' && b.old.faces.includes(side)) {
+      if (start < bankFront.start) count = 4;
+      else if (start === bankFront.start) count = bankFront.stop - bankFront.start;
+    }
     const prev = shops.at(-1);
     const repeat = prev && shops.at(-2)?.awning === prev.awning;
-    const awning = repeat ? !prev.awning : rng.next() < shade;
+    const bank = b.old?.kind === 'bank' && b.old.faces.includes(side) && start === bankFront.start;
+    const awning = !bank && (repeat ? !prev.awning : rng.next() < shade);
     const sign = Math.floor(rng.next() * signCount);
     const door = count <= 2 ? 0 : (Math.floor(rng.next() * 3) - 1) * (count - 1) * 0.5 * step;
     shops.push({
-      profile: profileFor(b, side, shops.length, awning, prev),
+      profile: bank ? 'arcade' : profileFor(b, side, shops.length, awning, prev),
       width: count * step,
       offset: (start + count / 2) * step - half,
       sign: sign === prev?.sign ? (sign + 1) % signCount : sign,
-      door,
+      door: bank ? 0 : door,
       awning,
     });
     start += count;
