@@ -9,6 +9,7 @@ from .running import running
 from .tail import rear
 from .tunnel import floor
 from .wheel import corner
+from .wing import main as wing
 
 
 def assemble(spec, root, body, waist, m, variant):
@@ -51,3 +52,4 @@ def assemble(spec, root, body, waist, m, variant):
   enclosure(sight, waist, m)
   floor(waist, m)
   rear(waist, m)
+  wing(waist, m)

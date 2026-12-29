@@ -97,6 +97,7 @@ def enclosure(front, rear, m):
     seam('CrashPad' + k, lining[0], 8, m['fabric'], roof)
     side(s, k, roof, rear, m)
     sill(s, k, roof, rear, m)
+    instruments(s, k, roof, m)
   print_on(
     'TopStrip',
     'VOLT MOTORSPORT',
@@ -107,6 +108,7 @@ def enclosure(front, rear, m):
     0.082,
     0.183,
   )
+  sign(roof, m)
   aerial(roof, m)
 
 
@@ -230,3 +232,110 @@ def aerial(root, m):
       m['gloss'],
       root,
     )
+
+
+def sign(roof, m):
+  from math import cos
+
+  def station(x, z):
+    a, t = abs(x) / 360, (z + 333) / 732
+    for _ in range(4):
+      a = abs(x) / (366 + 7 * sin(t * pi) - 16 * t)
+      t = (z + 333 - 208 * a**2.45) / (732 + 32 * a * a - 208 * a**2.45)
+    u, y, v = crown(-1 if x < 0 else 1, a, t)
+    return u, y + 0.88, v
+
+  # Offset the open sectors to clear the two antenna glands.
+  for j, (start, stop, pigment) in enumerate(
+    [(-1.272, 1.021, 'stripe'), (1.455, 4.80, 'stripe'), (4.84, 4.946, 'coat')]
+  ):
+    skin(
+      'Arc' + str(j),
+      [[station(r * cos(t), 66 + r * sin(t)) for r in (150, 165)] for t in run(start, stop, 65)],
+      m[pigment],
+      roof,
+      both=True,
+    )
+  for j, (a, b, c, d) in enumerate(
+    [
+      ((-50, 189), (22, 189), (-116, 52), (-38, 52)),
+      ((-116, 52), (-91, 101), (83, 52), (108, 101)),
+      ((27, 65), (93, 65), (-51, -55), (-36, -55)),
+    ]
+  ):
+    skin(
+      'Bolt' + str(j),
+      [
+        [station(*outer(outer(a, c, t), outer(b, d, t), u)) for u in run(0, 1, 5)]
+        for t in run(0, 1, 22)
+      ],
+      m['stripe'],
+      roof,
+      both=True,
+    )
+
+
+def instruments(s, k, roof, m):
+  from math import cos
+
+  from meuspath.form import curve
+
+  from .stations import trace
+
+  rows = []
+  for z in run(-954, -654, 27):
+    x, r, h = curve(
+      [
+        (-954, 258, 18, 0),
+        (-890, 268, 48, 33),
+        (-796, 283, 59, 69),
+        (-725, 298, 68, 51),
+        (-654, 309, 69, 1),
+      ],
+      z,
+    )
+    rows.append([trace(s, x + r * cos(a), z, -7 + h * sin(a) ** 1.53) for a in run(0, pi, 25)])
+  skin('Blister' + k, rows, m['carbon'], roof, both=True)
+  # A small service cutout beside each shoulder. Black base liner,
+  # rolled upper ledge, insulated loop and corner locks.
+  loops = []
+  for scale, rise in [(1.15, 1.8), (1.045, 14), (1, 16), (0.919, 9), (0.896, 3), (0.17, 2.6)]:
+    ring = []
+    for a in run(0, 2 * pi, 42)[:-1]:
+      z = -739 + scale * 120 * sin(a)
+      x = 497 + sin(a) * 22 + scale * (40 + 11 * sin(a)) * cos(a)
+      ring.append(trace(s, x, z, rise + (5 + sin(a) * 6) * max(0, min(1, (scale - 0.901) * 9))))
+    loops.append(ring)
+  skin('LipMould' + k, loops[:3], m['ink'], roof, wrap=True, both=True)
+  skin('Insulation' + k, loops[2:5], m['carbon'], roof, wrap=True, both=True)
+  skin('Well' + k, loops[4:], m['void'], roof, wrap=True, both=True)
+  seam(
+    'Lead' + k,
+    [
+      trace(s, 497 + 22 * cos(t) + 10 * sin(t), -726 + 39 * sin(t), 9 + 25 * cos(t) ** 2)
+      for t in run(-pi / 2, pi / 2, 17)
+    ],
+    5,
+    m['pull'],
+    roof,
+  )
+  lathe(
+    'ServiceCap' + k,
+    [(0, 0.004), (0.021, 0.014), (0.026, 0.014), (0.027, 0.001)],
+    m['mg'],
+    roof,
+    1,
+    xyz(trace(s, 496, -716)),
+    steps=12,
+  )
+  for j in range(3):
+    for p in range(3 - j):
+      lathe(
+        'Ports' + k + str(j) + str(p),
+        [(-0.003, 0.009), (0.004, 0.008), (0.004, 0.001)],
+        m['graphite'],
+        roof,
+        1,
+        xyz(trace(s, 440 + j * 47, -934 - p * 59 - 21 * j)),
+        steps=14,
+      )

@@ -84,7 +84,7 @@ def skin_end(s, k, root, m):
         (u, bottom, z - 11),
         (u, bottom, z - 61),
         (u, bottom + 3, z - 156),
-        (u, bottom - 32, z - 270),
+        (u, bottom - 32, z - 270 + 68 * ease(622, 758, x)),
       ]
     )
   skin('Roll' + k, bank, m['carbon'], root, both=True)
