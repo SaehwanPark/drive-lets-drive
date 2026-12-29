@@ -207,13 +207,16 @@ export function shoulder(layout: WorldLayout, scene: THREE.Scene, owned: Disposa
     for (const sign of [-1, 1]) {
       if (box) {
         put(sign * (half + 0.18), 0, 0.27, 2 * m.halfLengthZ, 0x242b31);
-        for (let i = 0; i < 2 * m.halfLengthZ; i += 1.2)
+        // Repeated 1.2 m additions drift across the modulo boundary halfway down the box.
+        const count = Math.ceil((2 * m.halfLengthZ) / 1.2);
+        const step = (2 * m.halfLengthZ) / count;
+        for (let i = 0; i < count; i++)
           put(
             sign * (half + 0.54),
-            i - m.halfLengthZ + 0.6,
+            (i + 0.5) * step - m.halfLengthZ,
             0.44,
-            1.16,
-            i % 2.4 < 1.19 ? 0xfff7dd : 0x243e4a,
+            step - 0.04,
+            i % 2 === 0 ? 0xfff7dd : 0x243e4a,
           );
       } else {
         put(sign * (half + 0.65), 0, 1.1, 1.24, 0x2d393d);
