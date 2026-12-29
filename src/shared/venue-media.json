@@ -44,6 +44,11 @@
     "bytes": 274952,
     "sha256": "2c77c5f27661a9cbfe0d679ec8a861eb0904b8d814b83c904fc1362a782e455f"
   },
+  "muellenbach": {
+    "path": "av/venues/muellenbach.glb",
+    "bytes": 570332,
+    "sha256": "a64341dd84e5e9576ef34f7089df46cbe7c04717a34d352a5050275d98d8e875"
+  },
   "old": {
     "path": "av/venues/old.glb",
     "bytes": 125396,

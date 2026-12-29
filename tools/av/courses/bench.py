@@ -31,7 +31,7 @@ def build(module, source):
 
 if __name__ == '__main__':
   name = sys.argv[sys.argv.index('--') + 1]
-  if name not in ('yard', 'pitlane', 'foxhole'):
+  if name not in ('yard', 'pitlane', 'foxhole', 'muellenbach'):
     raise ValueError(name)
   module = importlib.import_module(name)
   source = ROOT / ('assets/source/courses/' + name + '.blend')
