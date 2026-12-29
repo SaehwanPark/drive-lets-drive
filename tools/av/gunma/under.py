@@ -181,7 +181,7 @@ def mechanical(parent, m):
   block('OverTunnel', (0, 0.345, -0.094), (0.38, 0.082, 1.83), m['iron'], p, 0.023)
   block('FloorLuggage', (0, 0.408, 1.655), (1.304, 0.095, 0.741), m['treadcut'], p, 0.041)
   block('Guard', (0, 0.168, -1.734), (1.016, 0.026, 0.428), m['rubber'], p, 0.009)
-  block('FrontBottom', (0, 0.183, -1.907), (1.493, 0.023, 0.277), m['seal'], p, 0.008)
+  block('FrontBottom', (0, 0.183, -1.907), (1.201, 0.023, 0.277), m['seal'], p, 0.008)
   closed(
     'SixSpeed',
     [

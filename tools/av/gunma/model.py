@@ -4,12 +4,16 @@ from kit import material, mount
 from profiles import glaze
 
 from .bay import bay
+from .bench import bench
 from .bonnet import skin
+from .card import floor, liner
+from .chairs import chairs
 from .corner import wheels
 from .eyes import pair
 from .face import nose
 from .glass import panes, pillars, sideglass
 from .notch import lid
+from .reflect import centre, door_mirror
 from .side import doors
 from .tails import high, lamp
 from .under import mechanical
@@ -21,6 +25,12 @@ def assemble(spec, root, body, coach, m, variant):
   root['build'] = 'gunma-2019'
   m.update(
     plenum=material('RedOxide', 0x9F2521, 0.413, 0.174),
+    silver=material('Silvering', 0x92ABBD, 0.117, 0.864),
+    grain=material('Nappa', 0x292831, 0.601, 0.093),
+    inlay=material('CentreSuede', 0x242637, 0.864),
+    race=material('Shoulder', 0x952738, 0.545, 0.083),
+    stitch=material('Thread', 0xBE4542, 0.554, 0.101),
+    belt=material('Webbing', 0xBE2734, 0.785),
     patina=material('Patina', 0x676058, 0.335, 0.637),
     iron=material('Parkerised', 0x53534F, 0.474, 0.641),
     barrel=material('Charcoal', 0x252733, 0.36, 0.631),
@@ -64,8 +74,14 @@ def assemble(spec, root, body, coach, m, variant):
   wheels(spec, root, m)
   panes(sight, trim, m)
   origin = (x, y + spec['ride'], z)
+  centre(cabin, trim, m, origin)
+  chairs(trim, m)
+  bench(trim, m)
+  floor(trim, m)
   for s, key in ((-1, 'L'), (1, 'R')):
     lamp(coach, m, s, key)
     frame = doors(coach, cabin, origin, m, s, key)
+    door_mirror(frame, m, s, key)
+    liner(frame, trim, m, s, key)
     pillars(sight, trim, m, s, key)
     sideglass(frame, sight, m, s, key)
