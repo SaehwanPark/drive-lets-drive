@@ -39,6 +39,11 @@
     "bytes": 394520,
     "sha256": "9d40343c43e7ecef750fd0af63640956fb6ae0e81b8be06dc9cb7ff6d478a197"
   },
+  "foxhole": {
+    "path": "av/venues/foxhole.glb",
+    "bytes": 274952,
+    "sha256": "2c77c5f27661a9cbfe0d679ec8a861eb0904b8d814b83c904fc1362a782e455f"
+  },
   "old": {
     "path": "av/venues/old.glb",
     "bytes": 125396,
