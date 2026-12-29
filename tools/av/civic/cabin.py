@@ -6,13 +6,13 @@ from kit import block, lathe, material, mount, rail, sheet
 
 from .forms import ellipse, grid, mix, span
 from .roof import HEADER, HINGE, capping, post, ridge, screen
-from .sides import SIDES, A, B, belt
+from .sides import COWL, SIDES, A, B, belt
 
 
 def lining(floor, m):
   grid(
     'Headliner',
-    lambda x, z: capping(x, z, -0.031),
+    lambda x, z: capping(x, z, -0.020),
     span(-1, 1, 42),
     span(HEADER, HINGE, 44),
     m['fabric'],
@@ -21,7 +21,7 @@ def lining(floor, m):
   )
   grid(
     'HeaderLining',
-    lambda x, t: (screen(x, t)[0], screen(x, t)[1] - 0.022, screen(x, t)[2] + 0.013),
+    lambda x, t: (screen(x, t)[0], screen(x, t)[1] - 0.014, screen(x, t)[2] + 0.012),
     span(-1, 1, 38),
     span(0.987, 1, 6),
     m['trim'],
@@ -30,7 +30,7 @@ def lining(floor, m):
   )
   grid(
     'HeaderReturn',
-    lambda x, t: tuple(mix(a, b, t) for a, b in zip(capping(x, HEADER, -0.031), screen(x, 0.998))),
+    lambda x, t: tuple(mix(a, b, t) for a, b in zip(capping(x, HEADER, -0.020), screen(x, 0.998))),
     span(-1, 1, 38),
     [0, 1],
     m['seal'],
@@ -40,12 +40,12 @@ def lining(floor, m):
   for h, tag in SIDES:
     block(
       'Visor' + tag,
-      (0.345 * h, 1.326, -0.051),
-      (0.411, 0.021, 0.145),
+      (0.345 * h, 1.344, 0.062),
+      (0.380, 0.015, 0.132),
       m['fabric'],
       floor,
-      0.009,
-      angles=(-0.236, 0, 0),
+      0.006,
+      angles=(-0.095, 0, 0),
     )
     rail(
       'CeilingRail' + tag,
@@ -56,7 +56,7 @@ def lining(floor, m):
     )
     grid(
       'PillarLining' + tag,
-      lambda u, t, h=h: post(ridge(t) + u * 0.077, t, h, -0.030),
+      lambda u, t, h=h: post(ridge(t) + u * mix(A - COWL, 0.055, t), t, h, -0.030 + 0.025 * u**3),
       span(0, 1, 8),
       span(0, 1, 32),
       m['trim'],
@@ -93,6 +93,14 @@ def lining(floor, m):
     return (x * (1 - v * 0.046), y - 0.003 + v * 0.047, z + 0.22 * v)
 
   grid('CowlTray', deck, span(-1, 1, 46), span(0, 1, 8), m['seal'], floor, (0, 1, 0))
+
+  # Fold the demister shelf down behind the fascia. Without the return
+  # the gap at its back edge exposes the road through the dashboard.
+  def turn(u, v):
+    x, y, z = deck(u, 1)
+    return x, y - 0.091 * v, z + 0.038 * v
+
+  grid('CowlTurn', turn, span(-1, 1, 46), [0, 1], m['seal'], floor, (0, 0.4, 1))
   block('Carpet', (0, 0.241, -0.031), (1.529, 0.046, 1.758), m['liner'], floor, 0.014)
   block('CrossMember', (0, 0.495, -0.792), (1.522, 0.514, 0.201), m['liner'], floor, 0.052)
   block('Tunnel', (0, 0.313, -0.066), (0.189, 0.20, 1.30), m['seal'], floor, 0.069)

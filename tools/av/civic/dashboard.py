@@ -66,13 +66,22 @@ def fascia(cabin, m):
         steps=6,
       )
   for h in [-1, 1]:
-    block(
-      'EndPanel' + str(h),
-      (0.352 + h * 0.693, -0.393, -0.721),
-      (0.073, 0.219, 0.341),
+    grid(
+      'BrowEnd' + str(h),
+      lambda u, t: (u, top(u) - 0.017 - t * 0.064, roll(u, 1)[2] - 0.016 + t * 0.033),
+      span(-0.390, -0.326, 8) if h < 0 else span(0.977, 1.077, 8),
+      [0, 0.5, 1],
       m['leather'],
       cabin,
-      0.034,
+      (0, 0.3, 1),
+    )
+    block(
+      'EndPanel' + str(h),
+      (0.352 + h * 0.699, -0.387, -0.716),
+      (0.085, 0.219, 0.339),
+      m['leather'],
+      cabin,
+      0.018,
     )
     block(
       'KneeCap' + str(h),

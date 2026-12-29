@@ -7,9 +7,11 @@ from kit import mesh, mount, rail
 from .forms import bead, ellipse, grid, mix, pad, profile, span, stamping
 from .sides import COWL, NOSE, SIDES, TAIL, A, B, belt, upper
 
-HEADER, HINGE = -0.099, 1.445
+# Keep the leading bow above the Chestnut signal sight line at the fixed
+# driver eye. The crown, axle positions and both ends of the car stay put.
+HEADER, HINGE = -0.013, 1.445
 crown = profile(
-  (HEADER, 1.341), (0.100, 1.398), (0.444, 1.423), (0.842, 1.417), (1.238, 1.392), (HINGE, 1.360)
+  (HEADER, 1.376), (0.143, 1.403), (0.444, 1.423), (0.842, 1.417), (1.238, 1.392), (HINGE, 1.360)
 )
 half = profile((HEADER, 0.636), (0.205, 0.675), (0.72, 0.682), (1.15, 0.665), (HINGE, 0.622))
 
@@ -98,6 +100,16 @@ def window(name, fn, normal, mat, parent, m, outer, aperture, seal, corner, n, r
     normal,
     n,
   )
+  if name.startswith('DoorGlass'):
+    stamping(
+      name + 'Return',
+      fn,
+      [(outer, 0, -0.005), (aperture, corner, -0.006), (seal, corner, -reveal)],
+      m['seal'],
+      parent,
+      tuple(-value for value in normal),
+      n,
+    )
   pad(name, fn, seal, corner, -reveal, mat, parent, normal, n)
   bead(name + 'Bead', fn, aperture, corner, -0.001, 0.004, m['seal'], parent, n)
 

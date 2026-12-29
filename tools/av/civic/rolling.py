@@ -1,4 +1,4 @@
-"""Four-stud cast wheels and 640 mm tyres, with separate unsprung parts."""
+"""Pressed steel wheels with full covers and 640 mm tyres, with separate unsprung parts."""
 
 from math import cos, sin, tau
 
@@ -94,7 +94,7 @@ def decorations(key, h, roll, m):
   mesh('Emboss' + key, vertices, faces, m['sidewall'], roll, closed=True)
 
 
-def casting(key, h, roll, m):
+def steel(key, h, roll, m):
   def ring(title, section, mat, n=80):
     lathe(title + key, [(h * x, r) for x, r in section], m[mat], roll, steps=n)
 
@@ -113,92 +113,133 @@ def casting(key, h, roll, m):
       (0.064, 0.158),
       (-0.066, 0.157),
     ],
-    'cast',
+    'drum',
   )
+  # The rolled flange tucks under the tyre bead, behind the silver cover.
   ring(
-    'Bead',
-    [
-      (0.087, 0.183),
-      (0.094, 0.187),
-      (0.098, 0.186),
-      (0.098, 0.182),
-      (0.095, 0.180),
-      (0.092, 0.179),
-    ],
-    'polish',
+    'Heel',
+    [(0.092, 0.186), (0.096, 0.186), (0.0985, 0.190), (0.098, 0.193), (0.093, 0.198)],
+    'contact',
     96,
   )
-  dome = profile((0.069, 0.095), (0.100, 0.092), (0.151, 0.087), (0.171, 0.081))
-  for i in range(5):
-    phase = i * tau / 5
+  ring(
+    'RolledLip',
+    [(0.080, 0.171), (0.097, 0.180), (0.098, 0.184), (0.096, 0.186), (0.091, 0.186)],
+    'drum',
+    96,
+  )
+  ring('HubPlate', [(0.046, 0.018), (0.046, 0.062), (0.051, 0.062), (0.052, 0.018)], 'drum')
+  # A separate stamped web between hub and barrel. The dark perforations
+  # behind the decorative slots are an estimate, not a factory hole count.
+  dish = profile((0.061, 0.050), (0.079, 0.065), (0.104, 0.071), (0.141, 0.062), (0.160, 0.036))
+  for i in range(14):
 
-    def sector(u, v, depth, phase=phase):
-      radius = 0.068 + v * 0.103
-      angle = phase + (u * 0.5 + 0.162 * (1 - v)) * tau / 5
-      return wheel_point(h * (dome(radius) + depth), radius, angle)
+    def web(u, v, depth, i=i):
+      r = 0.061 + 0.099 * v
+      return wheel_point(h * (dish(r) + depth), r, (i + 0.5 * u) * tau / 14)
 
-    # An open, swept port through the casting. The caliper behind the
-    # aperture stays on the stationary steering knuckle as the wheel spins.
-    rect = (-1, 1, 0, 1)
-    port = (-0.70, 0.61, 0.135, 0.858)
-    name = 'Port' + key + str(i)
+    hole = (-0.56, 0.56, 0.49, 0.80)
     stamping(
-      name,
+      'SteelWeb' + key + str(i),
+      web,
+      [
+        ((-1, 1, 0, 1), 0, 0),
+        (inset(hole, -0.044), 2.2, 0),
+        (hole, 2.2, -0.002),
+        (inset(hole, 0.013), 2.2, -0.005),
+      ],
+      m['drum'],
+      roll,
+      (h, 0, 0),
+      n=6,
+    )
+
+
+def full_cover(key, h, roll, m):
+  # Five swept vents on a thin moulded face, curved out towards the rim.
+  # The web and hub can be seen through the openings and the four wells.
+  cap = mount('WheelCover' + key, parent=roll)
+  dome = profile(
+    (0.019, 0.091), (0.074, 0.093), (0.102, 0.096), (0.152, 0.089), (0.171, 0.096), (0.180, 0.099)
+  )
+  rect = (-1, 1, 0, 1)
+  for i in range(5):
+
+    def sector(u, v, depth, i=i):
+      radius = 0.074 + v * 0.106
+      angle = (i + u * 0.5 + 0.585 * (1 - v)) * tau / 5
+      ridge = 0.006 * sin(tau * 0.5 * v) ** 1.15 * cos(tau * (0.5 * u + 0.13))
+      return wheel_point(h * (dome(radius) + ridge + depth), radius, angle)
+
+    vent = (-0.846, 0.659, 0.396, 0.883)
+    stamping(
+      'Swirl' + key + str(i),
       sector,
       [
         (rect, 0, 0),
-        (inset(port, -0.067), 2.42, -0.0006),
-        (inset(port, -0.016), 2.42, -0.002),
-        (port, 2.42, -0.005),
-        (inset(port, 0.026), 2.42, -0.013),
-        (inset(port, 0.030), 2.42, -0.027),
+        (inset(vent, -0.066), 2.11, -0.001),
+        (inset(vent, -0.014), 2.11, -0.002),
+        (vent, 2.11, -0.004),
+        (inset(vent, 0.013), 2.11, -0.008),
       ],
-      m['cast'],
-      roll,
+      m['cover'],
+      cap,
       (h, 0, 0),
-      n=12,
+      n=16,
     )
-  ring(
-    'Centre',
+  lathe(
+    'CoverEdge' + key,
     [
-      (0.042, 0.017),
-      (0.044, 0.067),
-      (0.061, 0.071),
-      (0.090, 0.072),
-      (0.095, 0.069),
-      (0.089, 0.063),
-      (0.086, 0.059),
-      (0.086, 0.018),
+      (h * x, r)
+      for x, r in [
+        (0.095, 0.179),
+        (0.099, 0.1796),
+        (0.100, 0.181),
+        (0.099, 0.182),
+        (0.097, 0.183),
+        (0.095, 0.183),
+      ]
     ],
-    'cast',
+    m['cover'],
+    cap,
+    steps=108,
   )
-  ring(
-    'Cup',
-    [
-      (0.081, 0.031),
-      (0.089, 0.035),
-      (0.095, 0.034),
-      (0.096, 0.031),
-      (0.095, 0.028),
-      (0.084, 0.026),
-    ],
-    'polish',
-  )
-  ellipse('DustCap' + key, (h * 0.091, 0, 0), (0.006, 0.031, 0.031), m['cast'], roll)
+  ellipse('Centre' + key, (h * 0.089, 0, 0), (0.003, 0.021, 0.021), m['cover'], cap)
   for i in range(4):
-    a = tau * (i + 0.5) / 4
+    a = tau * i / 4
     name = key + str(i)
+
+    def socket(u, v, depth, a=a):
+      radius = 0.019 + v * 0.055
+      return wheel_point(h * (dome(radius) + depth), radius, a + u * tau / 8)
+
+    pocket = (-0.421, 0.421, 0.255, 0.858)
+    stamping(
+      'LugWell' + name,
+      socket,
+      [
+        (rect, 0, 0),
+        (inset(pocket, -0.056), 2.0, -0.0008),
+        (pocket, 2.0, -0.003),
+        (inset(pocket, 0.016), 2.0, -0.009),
+        (inset(pocket, 0.032), 2.0, -0.016),
+      ],
+      m['cover'],
+      cap,
+      (h, 0, 0),
+      n=11,
+    )
     x, y, z = wheel_point(0, 0.050, a)
     lathe(
       'Seat' + name,
       [
-        (h * 0.085, 0.0125),
-        (h * 0.088, 0.013),
-        (h * 0.090, 0.011),
-        (h * 0.089, 0.007),
-        (h * 0.085, 0.006),
+        (h * 0.052, 0.016),
+        (h * 0.076, 0.017),
+        (h * 0.077, 0.013),
+        (h * 0.079, 0.010),
+        (h * 0.054, 0.008),
       ],
-      m['dark'],
+      m['drum'],
       roll,
       center=(x, y, z),
       steps=24,
@@ -206,11 +247,11 @@ def casting(key, h, roll, m):
     lathe(
       'Nut' + name,
       [
-        (h * 0.086, 0.009),
-        (h * 0.096, 0.0095),
-        (h * 0.098, 0.0082),
-        (h * 0.098, 0.0035),
-        (h * 0.086, 0.003),
+        (h * 0.074, 0.009),
+        (h * 0.085, 0.0095),
+        (h * 0.087, 0.0082),
+        (h * 0.087, 0.0035),
+        (h * 0.074, 0.003),
       ],
       m['polish'],
       roll,
@@ -218,7 +259,7 @@ def casting(key, h, roll, m):
       steps=6,
     )
     ellipse(
-      'Stud' + name, (h * 0.096, y, z), (0.0025, 0.005, 0.005), m['zinc'], roll, steps=12, rings=6
+      'Stud' + name, (h * 0.085, y, z), (0.0025, 0.005, 0.005), m['zinc'], roll, steps=12, rings=6
     )
   rail(
     'Valve' + key,
@@ -296,12 +337,17 @@ def braking(key, h, roll, pivot, m):
 
 def axles(spec, root, m):
   m.update(
-    cast=material('Cast silver', 0xC5C5C1, 0.319, 0.63),
+    cover=material('Silver wheel trim', 0xADAFB1, 0.378, 0.285),
+    drum=material('Pressed steel', 0x303138, 0.56, 0.54),
     polish=material('Diamond edge', 0xCBCFD4, 0.174, 0.82),
     iron=material('Oxide', 0x666565, 0.56, 0.53),
     contact=material('Tread blocks', 0x262527, 0.849, 0.01),
     sidewall=material('Letter rubber', 0x242428, 0.622, 0.02),
   )
+  # Retain the Ground surface map contract on both swept rotor faces.
+  disc = m['disc'].node_tree.nodes['Principled BSDF'].inputs
+  disc['Base Color'].default_value = (0.080, 0.083, 0.088, 1)
+  disc['Metallic'].default_value = 0.59
   for wheel in spec['wheels']:
     key = wheel['label']
     h = 1 if key[1] == 'R' else -1
@@ -309,5 +355,6 @@ def axles(spec, root, m):
     roll = mount('Spin_' + key, parent=pivot)
     casing(key, roll, m)
     decorations(key, h, roll, m)
-    casting(key, h, roll, m)
+    steel(key, h, roll, m)
+    full_cover(key, h, roll, m)
     braking(key, h, roll, pivot, m)

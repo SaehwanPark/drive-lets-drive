@@ -2,7 +2,7 @@
 
 from math import pi, sin
 
-from kit import lathe, local, mount, rail
+from kit import lathe, local, material, mount, rail
 from mathutils import Matrix, Vector
 
 from .forms import bead, ellipse, grid, mix, pad, profile, scallop, span
@@ -221,8 +221,16 @@ def front_lamps(m, parent):
 
 def bumper(m, parent):
   p = mount('RearBumper', parent=parent)
-  fn = lambda u, y, d=0: cover(u, y, d, 1)
-  grid('Overrider', fn, span(-1, 1, 98), span(SILL, SHUT, 47), m['coat'], p, (0, 0, 1))
+  # The factory pipe sits in a shallow relief in the turned-under valance.
+  # Fade the notch out before the lower moulding, keeping the bumper tip.
+  outlet = 0.408
+
+  def fn(u, y, d=0):
+    x, high, z = cover(u, y, d, 1)
+    arc = max(0, 1 - ((x - outlet) / 0.062) ** 2)
+    return x, high + 0.049 * arc**1.4 * max(0, 1 - (y - SILL) / 0.113), z
+
+  grid('Overrider', fn, span(-1, 1, 176), span(SILL, SHUT, 47), m['coat'], p, (0, 0, 1))
   for name, y, radius, mat in [
     ('BumperBead', 0.364, 0.004, 'dark'),
     ('LowerRub', 0.307, 0.008, 'seal'),
@@ -230,34 +238,32 @@ def bumper(m, parent):
   ]:
     rub(name, y, radius, m[mat], p, True)
   return_under('ApronUnder', fn, SILL, m, p, 1)
-  ellipse('Backbox', (0.337, 0.164, 1.874), (0.235, 0.071, 0.161), m['zinc'], p)
+  casing = material('Heat shield steel', 0x494643, 0.697, 0.42)
+  tube = material('Exhaust steel', 0x77736B, 0.463, 0.66)
+  ellipse('Backbox', (0.445, 0.198, 1.787), (0.155, 0.046, 0.141), casing, p)
   lathe(
     'Tailpipe',
     [
-      (-0.097, 0.034),
-      (0.072, 0.035),
-      (0.075, 0.034),
-      (0.076, 0.032),
-      (0.074, 0.030),
-      (-0.097, 0.029),
+      (-0.066, 0.025),
+      (0.035, 0.025),
+      (0.050, 0.027),
+      (0.054, 0.027),
+      (0.056, 0.026),
+      (0.056, 0.024),
+      (0.054, 0.023),
+      (-0.066, 0.023),
     ],
-    m['foil'],
+    tube,
     p,
     axis=2,
-    center=(0.457, 0.143, 2.042),
+    center=(outlet, 0.190, 1.950),
     steps=48,
   )
-  ellipse('Baffle', (0.457, 0.143, 2.086), (0.032, 0.032, 0.003), m['liner'], p)
-  for h, tag in SIDES:
-    rail(
-      'Tow' + tag,
-      [
-        (h * 0.153, 0.200, 1.856),
-        (h * 0.153, 0.139, 1.855),
-        (h * 0.153, 0.129, 1.913),
-        (h * 0.153, 0.196, 1.948),
-      ],
-      0.008,
-      m['zinc'],
-      p,
-    )
+  ellipse('Baffle', (outlet, 0.190, 1.996), (0.024, 0.024, 0.001), m['liner'], p)
+  rail(
+    'Tow',
+    [(-0.031, 0.200, 1.866), (-0.023, 0.158, 1.897), (0.023, 0.158, 1.897), (0.031, 0.200, 1.866)],
+    0.007,
+    casing,
+    p,
+  )

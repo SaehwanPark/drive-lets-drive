@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { Box3, Vector3 } from 'three';
+import { Box3, PerspectiveCamera, Raycaster, Vector2, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { expect, it } from 'vitest';
@@ -49,6 +49,25 @@ it('moves the Civic hand onto the lever once and keeps both grips on the rim in 
   pose(false);
   expect(driver.visible).toBe(false);
   expect(wheel.rotation.z).toBe(0);
+});
+
+it('clears all three Chestnut lenses at the original eye and closes the dash below the glass', async () => {
+  const cabin = (await car()).getObjectByName('Cabin')!;
+  const camera = new PerspectiveCamera(64, 1.6, 0.026, 70);
+  camera.position.copy(cabin.getWorldPosition(new Vector3()));
+  camera.rotation.x = -0.123;
+  camera.updateMatrixWorld();
+  cabin.updateWorldMatrix(true, true);
+  const ray = new Raycaster();
+  function hits(x: number, y: number) {
+    ray.setFromCamera(new Vector2(x / 720 - 1, 1 - y / 450), camera);
+    return ray.intersectObject(cabin, true);
+  }
+  // Broad northbound at z=233.43 in 1440 × 900. Include the red lens rim.
+  for (const y of [56, 70, 104, 137]) {
+    for (const x of [883, 894, 905]) expect(hits(x, y)).toHaveLength(0);
+  }
+  expect(hits(1090, 596).length).toBeGreaterThan(0);
 });
 
 it('swings the recessed handle and the mirror with the Civic passenger door, then closes it', async () => {
