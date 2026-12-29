@@ -70,6 +70,7 @@ class Mixer {
     entries?: Readonly<NpcRenderBuffer>,
     private readonly course?: Track,
     street?: VehicleId,
+    training = false,
   ) {
     const circuit = this.scene !== 'city';
     this.ringBraking =
@@ -115,6 +116,7 @@ class Mixer {
       spec,
       street,
       circuit ? course : undefined,
+      training,
     );
     this.ceiling.threshold.value = -2;
     this.ceiling.knee.value = 1;
@@ -316,6 +318,7 @@ export class ProceduralAudioEngine {
     private readonly entries?: Readonly<NpcRenderBuffer>,
     private readonly course?: Track,
     private readonly street?: VehicleId,
+    private readonly training = false,
   ) {}
   unlock() {
     const existing = this.mixer;
@@ -326,6 +329,7 @@ export class ProceduralAudioEngine {
       this.entries,
       this.course,
       this.street,
+      this.training,
     ));
     if (mixer.ctx.state === 'suspended') void mixer.ctx.resume().catch(() => {});
     if (!existing || (mixer.needsGesture && navigator.userActivation.isActive))

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { yard } from '../shared/venue-media.json';
 import type { WorldLayout, LaneMarkerDef } from '../shared/world-layout';
+import { loadSchool } from './skills-centre';
 import { modules } from './venue-kit';
 import type { Disposable } from './mesh-batch';
 
@@ -23,15 +24,21 @@ export function brakeBox(layout: WorldLayout) {
 }
 
 export function yardMarkers(layout: WorldLayout) {
+  const stops = layout.laneMarkers.filter((m) => m.trainingMark === 'stop');
   const stop = brakeBox(layout);
   return layout.laneMarkers.filter((p) => {
     if (p.trainingMark === 'edge' || p === stop) return false;
-    if (!stop || p.trainingMark !== 'guide') return true;
-    // No dashed line through the paint, including the start of the slalom.
-    return (
-      Math.abs(p.x - stop.x) > stop.halfWidthX + p.halfWidthX ||
-      Math.abs(p.z - stop.z) > stop.halfLengthZ + p.halfLengthZ
-    );
+    if (p.trainingMark !== 'guide') return true;
+    return stops.every((box) => {
+      const dx = p.x - box.x,
+        dz = p.z - box.z,
+        c = Math.cos(box.yawRad),
+        s = Math.sin(box.yawRad);
+      return (
+        Math.abs(dx * c - dz * s) > box.halfWidthX + p.halfWidthX ||
+        Math.abs(dx * s + dz * c) > box.halfLengthZ + p.halfLengthZ
+      );
+    });
   });
 }
 
@@ -105,12 +112,26 @@ function place(
 }
 
 export async function loadRange() {
-  const file = await modules(yard, names);
+  const [file, school] = await Promise.all([
+    modules(yard, names).catch(() => undefined),
+    loadSchool().catch(() => undefined),
+  ]);
   return {
-    dispose: file.dispose,
+    school,
+    lookout: !!file,
+    dispose() {
+      file?.dispose();
+      school?.dispose();
+    },
     install: (layout: WorldLayout, scene: THREE.Scene, owned: Disposable[]) => {
       const stop = brakeBox(layout);
-      if (stop) return place(file.pieces, stop, layout.halfExtentM, scene, owned);
+      const yardLight = stop && file && place(file.pieces, stop, layout.halfExtentM, scene, owned);
+      const building = school?.install(layout, scene, owned);
+      if (!yardLight && !building) return;
+      return (night: number) => {
+        yardLight?.(night);
+        building?.(night);
+      };
     },
   };
 }

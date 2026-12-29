@@ -5,6 +5,8 @@ import { SeededRng } from '../shared/math';
 import type { WorldLayout } from '../shared/world-layout';
 import { createCanvas } from './textures';
 import { streetLeaves } from './circuit-leaves';
+import { exerciseMarks } from './skills-marks';
+import { occupied } from './skills-centre';
 import { brakeBox } from './braking-range';
 import { brakeApron } from './braking-apron';
 import { trunk } from './street-fixtures';
@@ -165,6 +167,7 @@ export function shoulder(layout: WorldLayout, scene: THREE.Scene, owned: Disposa
   const brake = brakeBox(layout);
   if (brake) brakeApron(brake, scene, owned);
   const b = new MeshBatch();
+  exerciseMarks(b);
   // Join the painted edges at their intersection, even on the inside of the slalom.
   const spine = layout.laneMarkers.filter((m) => m.trainingMark === 'guide');
   const finish = layout.laneMarkers.at(-1)!;
@@ -266,7 +269,7 @@ function windbreak(edge: number, scene: THREE.Scene, owned: Disposable[]) {
 
       color.setHex([0x699240, 0x636832, 0x354d2a, 0x9a952c, 0x786024][Math.floor(rng.next() * 5)]!);
       // The entry forecourt crosses this row, directly ahead of the braking lane.
-      if (side === 0 && Math.abs(x - 210) < 42) continue;
+      if ((side === 0 && Math.abs(x - 210) < 42) || occupied(side, x, 5)) continue;
       posts.setMatrixAt(count, at.matrix);
       shade.setMatrixAt(count, at.matrix);
       shade.setColorAt(count++, color);
