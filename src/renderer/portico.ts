@@ -1,3 +1,4 @@
+import { eastStair, museumSide, galleryRoof } from './museum';
 import * as THREE from 'three';
 import type { LandmarkDef } from '../shared/city-pack';
 import { MeshBatch, type Point } from './mesh-batch';
@@ -8,19 +9,28 @@ import { stationFront, stationRoof } from './station-front';
 type Panel = keyof typeof panels;
 type Marks = Map<number, Panel | 'groove'>;
 export type Face = ReturnType<typeof elevation>;
-const bronze = 0x60442f;
-const patina = 0x29414a;
-const brass = 0xc79349;
 
 // Local x reads left to right from the street. Positive z faces the driver.
-function elevation(lm: LandmarkDef, side: number, wall: MeshBatch, glow: MeshBatch, marks: Marks) {
+function elevation(
+  lm: LandmarkDef,
+  side: number,
+  wall: MeshBatch,
+  glow: MeshBatch,
+  marks: Marks,
+  across = 0,
+  back = 0,
+) {
   const angle = (side * Math.PI) / 2;
   const c = Math.round(Math.cos(angle)),
     s = Math.round(Math.sin(angle));
   const span = side % 2 ? lm.halfLengthZ : lm.halfWidthX;
   const depth = side % 2 ? lm.halfWidthX : lm.halfLengthZ;
   function pos(x: number, y: number, z: number): Point {
-    return [c * x + s * (depth + z), y, c * (depth + z) - s * x];
+    return [
+      c * (x + across) + s * (depth + z - back),
+      y,
+      c * (depth + z - back) - s * (x + across),
+    ];
   }
   function box(
     ink: number,
@@ -114,56 +124,7 @@ function column(f: Face, x: number, top: number) {
   box(0xffcd85, 1.56 * radius, 0.082, 0.087, x, base + 0.233, z + 1.31 * radius, f.glow);
 }
 
-function gable(f: Face, span: number, base: number) {
-  const { wall, pos, box, edge, stone, recess } = f;
-  const apex = base + span * 0.16;
-  const slant = Math.atan2(apex - base, span);
-  const length = Math.hypot(span, apex - base);
-  wall.quad(
-    recess,
-    pos(-span, base, -0.462),
-    pos(span, base, -0.462),
-    pos(0.071, apex, -0.462),
-    pos(-0.071, apex, -0.462),
-  );
-  box(stone, span * 2, 0.21, 0.82, 0, base, -0.31);
-  for (const k of [-1, 1]) {
-    for (const [y, d, h, ink] of [
-      [0, 1.42, 0.394, edge],
-      [0.257, 1.712, 0.18, 0x934532],
-    ] as const) {
-      wall.add(
-        new THREE.BoxGeometry(length + 0.58, h, d)
-          .rotateZ(-k * slant)
-          .rotateY(f.angle)
-          .translate(...pos((k * span) / 2, (base + apex) / 2 + y, -0.32)),
-        ink,
-      );
-    }
-    for (let j = 1; j <= 9; j++) {
-      const h = (apex - base) * (1 - j / 11) * 0.65;
-      box(
-        j % 3 ? brass : 0x427275,
-        span * 0.055,
-        h,
-        0.135,
-        (k * j * span) / 11,
-        base + h / 2 + 0.128,
-        -0.352,
-      );
-    }
-  }
-  wall.add(
-    new THREE.CylinderGeometry(0.748, 0.748, 0.27, 16)
-      .rotateX(Math.PI / 2)
-      .rotateY(f.angle)
-      .translate(...pos(0, base + (apex - base) * 0.431, -0.28)),
-    brass,
-  );
-}
-
-// The four lights are centred on the warm pools in the forecourt tile.
-// The canopy and fittings stay above the collision face of all cars.
+// The texture spans the paving below each entrance.
 function apron(f: Face, width: number) {
   const { wall, pos } = f;
   const half = width * 0.75;
@@ -177,88 +138,6 @@ function apron(f: Face, width: number) {
     pos(-half, 0.009, 0),
   );
 }
-function canopy(f: Face, width: number) {
-  apron(f, width);
-  const { box, base } = f;
-  box(0x45392a, width + 0.61, 0.35, 2.68, 0, base + 0.027, 1.069);
-  box(0xffc577, width, 0.077, 0.109, 0, base - 0.124, 2.415, f.glow);
-  for (const k of [-1, 1]) {
-    box(patina, 0.147, 0.148, 2.171, k * width * 0.455, base - 0.194, 1.02);
-    box(brass, 0.131, 0.206, 0.19, k * width * 0.455, base + 0.013, 2.45);
-  }
-  for (const i of [-3, -1, 1, 3]) {
-    const x = (width * i) / 8;
-    box(bronze, 0.413, 0.202, 0.413, x, 3.23, 1.586);
-    box(patina, 0.725, 0.096, 0.725, x, 3.112, 1.586);
-    box(0xffdca6, 0.579, 0.156, 0.579, x, 2.989, 1.586, f.glow);
-    box(brass, 0.643, 0.041, 0.643, x, 2.898, 1.586);
-  }
-}
-
-function museumFront(f: Face) {
-  const { box, art, span, stone, edge, recess, base } = f;
-  const major = span < 30;
-  const bays = major ? 5 : 7;
-  const step = 5.97;
-  const width = bays * step;
-  const top = 20.516;
-  const count = 2 * Math.round(span / 5.64);
-  const bay = (span * 2) / count;
-  // Flush stone, glazing and thresholds from ground level to the first cornice.
-  for (let j = 0; j < count; j++) {
-    const x = -span + (j + 0.5) * bay;
-    const entry = Math.abs(x) < bay * (major ? 1.9 : 0.96);
-    art(entry ? 'entry' : 'ashlar', entry ? 0xffffff : stone, bay, base, x, base / 2, 0);
-  }
-  for (const [y, h, d, ink] of [
-    [base - 0.393, 0.188, 0.189, recess],
-    [base - 0.186, 0.326, 0.52, edge],
-    [top + 0.16, 0.389, 1.42, stone],
-    [top + 0.414, 0.148, 1.28, recess],
-    [top + 1.135, 1.338, 1.11, stone],
-    [top + 1.85, 0.16, 1.31, recess],
-    [top + 2.067, 0.32, 1.61, edge],
-  ] as const)
-    box(ink, span * 2 + 0.21, h, d, 0, y, -0.144);
-  canopy(f, bay * (major ? 4 : 2));
-  for (let i = 0; i <= bays; i++) {
-    const x = step * i - width / 2;
-    column(f, x, top);
-    if (i === bays) continue;
-    const y = (top + base) * 0.5;
-    box(recess, step, top - base, 0.285, x + step / 2, y, -4.17);
-    art('lattice', 0xffffff, step - 0.381, top - base - 1.521, x + step / 2, y, -3.98);
-    if (major && (i === 0 || i === bays - 1)) {
-      const u = x + step / 2;
-      box(bronze, 4.07, 0.175, 0.19, u, top - 1.017, -0.015);
-      art('banner', 0xffffff, 3.746, 11.265, u, top - 6.708, 0.008);
-      box(0x772721, 3.73, 11.24, 0.08, u, top - 6.708, -0.038);
-    }
-  }
-  const wing = span - width / 2 - 1.84;
-  const n = Math.round(wing / 5.924);
-  for (const k of [-1, 1]) {
-    const mid = k * (span - wing / 2);
-    box(stone, wing + 0.09, top - base, 4.45, mid, (base + top) / 2, -2.234);
-    for (let j = 0; j < n; j++) {
-      const at = k * (span - ((j + 0.5) * wing) / n);
-      const inset = (wing / n) * 0.647;
-      const windowHeight = top - base - 3.904;
-      const y = (base + top) / 2 + 0.17;
-      art('lattice', 0xffffff, inset, windowHeight, at, y, 0.063);
-      for (const side of [-1, 1]) {
-        box(edge, inset + 0.928, 0.413, 0.681, at, y + side * (windowHeight / 2 + 0.15), 0.078);
-        box(recess, 0.312, windowHeight, 0.438, at + side * (inset / 2 + 0.042), y, 0.072);
-      }
-    }
-  }
-  box(patina, width + 3.96, 1.718, 0.357, 0, top + 1.057, 0.354);
-  art('museum', 0xffffff, 22.681, 1.67, 0, top + 1.04, 0.545);
-  for (let j = -Math.floor(span) + 1; j < span - 1; j += 1.204)
-    box(stone, 0.521, 0.296, 0.324, j, top + 2.309, 0.214);
-  gable(f, width / 2 + 3.158, top + 2.517);
-}
-
 export function portico(lm: LandmarkDef, glow: MeshBatch) {
   const wall = new MeshBatch();
   const marks: Marks = new Map();
@@ -266,7 +145,11 @@ export function portico(lm: LandmarkDef, glow: MeshBatch) {
   for (let i = 0; i < 4; i++) {
     const f = elevation(lm, i, wall, glow, marks);
     if (!station) {
-      museumFront(f);
+      apron(f, i === 0 ? 26.91 : 11.46);
+      if (i === 0) {
+        eastStair(f, (axis, setback) => elevation(lm, 0, wall, glow, marks, axis, setback), column);
+        galleryRoof(f);
+      } else museumSide(f, i === 2);
       continue;
     }
     stationFront(f);
@@ -274,21 +157,6 @@ export function portico(lm: LandmarkDef, glow: MeshBatch) {
     if (f.span > 30) for (const x of stationPlan.columns) column(f, x, stationPlan.underside);
   }
   if (station) stationRoof(lm, wall);
-  else {
-    const { halfWidthX: w, halfLengthZ: l } = lm;
-    const stone = 0xd1a477;
-    wall.box(0x392d26, [2 * w - 0.33, 0.46, 2 * l - 0.33], [0, 3.194, 0]);
-    wall.box(0x493937, [2 * w - 8.287, 22.38 - 3.3, 2 * l - 8.287], [0, (22.38 + 3.3) / 2, 0]);
-    wall.box(stone, [2 * w - 0.05, 2.286, 2 * l - 0.05], [0, 21.593, 0]);
-    wall.box(stone, [2 * w - 2.684, 1.05, 2 * l - 2.684], [0, 23.002, 0]);
-    wall.add(
-      new THREE.ConeGeometry(1, 4.221, 4)
-        .rotateY(Math.PI / 4)
-        .scale(w * 1.361, 1, l * 1.347)
-        .translate(0, 25.316, 0),
-      0x864c39,
-    );
-  }
   const g = wall.build();
   const p = g.getAttribute('position');
   const uv = new THREE.Float32BufferAttribute(new Float32Array(p.count * 2), 2);

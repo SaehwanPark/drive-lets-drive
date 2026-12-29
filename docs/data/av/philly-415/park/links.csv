@@ -1,0 +1,52 @@
+run,commit,step,edge,district,district_change,entry_tick,entry_x,entry_z,views,nearest_match_views,first_tick,last_tick,min_kmh,max_kmh,min_grounded,collisions,cameras,stages
+day,6d1af246ba7764fc15ec38e93616ddbb02656b64,0,ns_4_5_0_r,center_city,0,1,2.4,286.5,1203,1203,6,2411,0.09,48.0,4,0,chase,midday
+day,6d1af246ba7764fc15ec38e93616ddbb02656b64,1,ns_4_4_0_r,center_city,0,2413,1.489,210.23,679,677,2413,3769,19.73,48.01,4,0,chase,midday
+day,6d1af246ba7764fc15ec38e93616ddbb02656b64,2,ch_loop_4,center_city,0,3771,1.648,76.674,399,367,3771,4567,19.2,47.54,4,0,chase,midday
+day,6d1af246ba7764fc15ec38e93616ddbb02656b64,3,ch_loop_5,center_city,0,4569,50.968,52.16,382,374,4569,5331,20.05,47.77,4,0,chase,midday
+day,6d1af246ba7764fc15ec38e93616ddbb02656b64,4,ch_loop_6,center_city,0,5333,71.646,0.716,379,372,5333,6089,20.03,47.77,4,0,chase,midday
+day,6d1af246ba7764fc15ec38e93616ddbb02656b64,5,ch_loop_7,center_city,0,6091,52.221,-50.911,382,373,6091,6853,20.05,47.78,4,0,chase,midday
+day,6d1af246ba7764fc15ec38e93616ddbb02656b64,6,ch_loop_0,center_city,0,6855,0.748,-71.648,338,331,6855,7529,19.8,47.77,4,0,chase,midday
+day,6d1af246ba7764fc15ec38e93616ddbb02656b64,7,parkway_0_0_f,parkway,1,7531,-48.233,-55.227,1168,1137,7531,9893,19.26,48.01,4,0,chase cockpit hood,midday
+day,6d1af246ba7764fc15ec38e93616ddbb02656b64,8,logan_tie_ne_0_f,parkway,0,9895,-217.695,-210.62,582,572,9895,11059,20.1,48.01,4,0,chase cockpit hood,midday
+day,6d1af246ba7764fc15ec38e93616ddbb02656b64,9,logan_0,parkway,0,11061,-274.408,-314.984,348,346,11061,11757,19.83,47.99,4,0,chase cockpit,midday
+day,6d1af246ba7764fc15ec38e93616ddbb02656b64,10,logan_1,parkway,0,11759,-316.424,-357.249,371,339,11759,12505,19.2,46.92,4,0,chase cockpit hood,midday
+day,6d1af246ba7764fc15ec38e93616ddbb02656b64,11,logan_tie_sw_0_f,parkway,0,12509,-361.676,-322.251,1267,1244,12509,15047,0.19,48.01,4,0,chase cockpit,evening_rush midday
+day,6d1af246ba7764fc15ec38e93616ddbb02656b64,12,parkway_2_0_f,parkway,0,15049,-419.111,-420.127,1998,1995,15049,19053,0.25,48.01,4,0,chase cockpit hood,evening_rush late_night midday morning_rush
+day,6d1af246ba7764fc15ec38e93616ddbb02656b64,13,kelly_0_0_f,parkway,0,19055,-615.598,-617.845,449,417,19055,19955,19.02,47.99,4,0,chase cockpit hood,midday
+day,6d1af246ba7764fc15ec38e93616ddbb02656b64,14,kelly_1_0_f,parkway,0,19957,-577.07,-672.38,431,409,19957,20819,19.56,48.01,4,0,chase cockpit,midday
+day,6d1af246ba7764fc15ec38e93616ddbb02656b64,15,kelly_2_0_f,parkway,0,20821,-620.679,-727.578,467,435,20821,21753,19.15,48.0,4,0,chase cockpit hood,midday
+day,6d1af246ba7764fc15ec38e93616ddbb02656b64,16,kelly_3_0_f,parkway,0,21755,-577.206,-782.484,383,361,21755,22519,0.42,47.99,4,0,chase cockpit,midday
+night,779de29833dd7949792628505c42e6da8af1393e,0,ns_4_5_0_r,center_city,0,1,2.4,286.5,1203,1203,6,2413,0.09,48.0,4,0,chase,late_night midday
+night,779de29833dd7949792628505c42e6da8af1393e,1,ns_4_4_0_r,center_city,0,2415,1.489,210.112,678,677,2415,3769,19.74,48.01,4,0,chase,late_night
+night,779de29833dd7949792628505c42e6da8af1393e,2,ch_loop_4,center_city,0,3771,1.647,76.699,399,367,3771,4567,19.2,47.55,4,0,chase,late_night
+night,779de29833dd7949792628505c42e6da8af1393e,3,ch_loop_5,center_city,0,4569,50.959,52.17,382,374,4569,5331,20.05,47.77,4,0,chase,late_night
+night,779de29833dd7949792628505c42e6da8af1393e,4,ch_loop_6,center_city,0,5333,71.646,0.722,379,372,5333,6089,20.03,47.77,4,0,chase,late_night
+night,779de29833dd7949792628505c42e6da8af1393e,5,ch_loop_7,center_city,0,6091,52.222,-50.909,382,373,6091,6853,20.05,47.78,4,0,chase,late_night
+night,779de29833dd7949792628505c42e6da8af1393e,6,ch_loop_0,center_city,0,6855,0.749,-71.648,325,318,6855,7529,19.79,47.78,4,0,chase cockpit hood,late_night
+night,779de29833dd7949792628505c42e6da8af1393e,7,parkway_0_0_f,parkway,1,7531,-48.233,-55.226,1158,1129,7531,9885,19.26,48.01,4,0,chase cockpit hood,late_night
+night,779de29833dd7949792628505c42e6da8af1393e,8,logan_tie_ne_0_f,parkway,0,9887,-217.653,-210.563,583,573,9887,11051,20.1,48.01,4,0,chase cockpit hood,late_night
+night,779de29833dd7949792628505c42e6da8af1393e,9,logan_0,parkway,0,11053,-274.354,-314.914,350,348,11053,11751,19.81,47.99,4,0,chase cockpit,late_night
+night,779de29833dd7949792628505c42e6da8af1393e,10,logan_1,parkway,0,11753,-316.47,-357.268,375,343,11753,12501,19.2,46.92,4,0,chase,late_night
+night,779de29833dd7949792628505c42e6da8af1393e,11,logan_tie_sw_0_f,parkway,0,12503,-361.7,-322.249,1265,1241,12503,15047,0.19,48.01,4,0,chase cockpit hood,late_night morning_rush
+night,779de29833dd7949792628505c42e6da8af1393e,12,parkway_2_0_f,parkway,0,15049,-419.085,-420.091,1991,1988,15049,19127,0.2,48.01,4,0,chase cockpit hood,evening_rush late_night midday morning_rush
+night,779de29833dd7949792628505c42e6da8af1393e,13,kelly_0_0_f,parkway,0,19129,-615.599,-617.845,447,417,19129,20029,19.02,47.99,4,0,chase cockpit,late_night
+night,779de29833dd7949792628505c42e6da8af1393e,14,kelly_1_0_f,parkway,0,20031,-577.071,-672.373,431,408,20031,20895,19.53,48.01,4,0,chase cockpit hood,late_night
+night,779de29833dd7949792628505c42e6da8af1393e,15,kelly_2_0_f,parkway,0,20897,-620.72,-727.656,463,433,20897,21827,19.15,48.0,4,0,chase cockpit,late_night
+night,779de29833dd7949792628505c42e6da8af1393e,16,kelly_3_0_f,parkway,0,21829,-577.206,-782.481,462,438,21829,22753,0.69,47.99,4,0,chase cockpit hood,late_night
+listen,779de29833dd7949792628505c42e6da8af1393e,0,ns_4_5_0_r,center_city,0,1,2.4,286.5,1203,1203,6,2413,0.09,48.0,4,0,chase,evening_rush late_night midday
+listen,779de29833dd7949792628505c42e6da8af1393e,1,ns_4_4_0_r,center_city,0,2415,1.489,210.11,678,677,2415,3769,19.74,48.01,4,0,chase,late_night
+listen,779de29833dd7949792628505c42e6da8af1393e,2,ch_loop_4,center_city,0,3771,1.647,76.698,399,367,3771,4567,19.2,47.55,4,0,chase,late_night
+listen,779de29833dd7949792628505c42e6da8af1393e,3,ch_loop_5,center_city,0,4569,50.959,52.169,382,374,4569,5331,20.05,47.77,4,0,chase,late_night
+listen,779de29833dd7949792628505c42e6da8af1393e,4,ch_loop_6,center_city,0,5333,71.646,0.722,379,372,5333,6089,20.03,47.77,4,0,chase,late_night
+listen,779de29833dd7949792628505c42e6da8af1393e,5,ch_loop_7,center_city,0,6091,52.222,-50.909,382,373,6091,6853,20.05,47.78,4,0,chase,late_night
+listen,779de29833dd7949792628505c42e6da8af1393e,6,ch_loop_0,center_city,0,6855,0.749,-71.648,325,318,6855,7529,19.79,47.78,4,0,chase cockpit hood,late_night
+listen,779de29833dd7949792628505c42e6da8af1393e,7,parkway_0_0_f,parkway,1,7531,-48.233,-55.227,1141,1111,7531,9885,19.26,48.01,4,0,chase cockpit hood,late_night
+listen,779de29833dd7949792628505c42e6da8af1393e,8,logan_tie_ne_0_f,parkway,0,9887,-217.653,-210.563,579,569,9887,11051,20.1,48.01,4,0,chase cockpit hood,late_night
+listen,779de29833dd7949792628505c42e6da8af1393e,9,logan_0,parkway,0,11053,-274.354,-314.914,349,347,11053,11751,19.81,47.99,4,0,chase cockpit,late_night
+listen,779de29833dd7949792628505c42e6da8af1393e,10,logan_1,parkway,0,11753,-316.47,-357.268,375,343,11753,12501,19.2,46.92,4,0,chase,late_night
+listen,779de29833dd7949792628505c42e6da8af1393e,11,logan_tie_sw_0_f,parkway,0,12503,-361.7,-322.249,1265,1241,12503,15047,0.19,48.01,4,0,chase cockpit hood,late_night morning_rush
+listen,779de29833dd7949792628505c42e6da8af1393e,12,parkway_2_0_f,parkway,0,15049,-419.084,-420.09,2004,2001,15049,19167,0.25,48.01,4,0,chase cockpit hood,evening_rush late_night midday morning_rush
+listen,779de29833dd7949792628505c42e6da8af1393e,13,kelly_0_0_f,parkway,0,19169,-615.585,-617.825,448,417,19169,20069,19.01,47.99,4,0,chase cockpit,late_night
+listen,779de29833dd7949792628505c42e6da8af1393e,14,kelly_1_0_f,parkway,0,20071,-577.072,-672.364,429,405,20071,20935,19.53,48.01,4,0,chase cockpit hood,late_night
+listen,779de29833dd7949792628505c42e6da8af1393e,15,kelly_2_0_f,parkway,0,20937,-620.719,-727.651,465,434,20937,21867,19.15,48.0,4,0,chase cockpit,late_night
+listen,779de29833dd7949792628505c42e6da8af1393e,16,kelly_3_0_f,parkway,0,21869,-577.207,-782.477,382,358,21869,22629,1.06,47.99,4,0,chase cockpit hood,late_night

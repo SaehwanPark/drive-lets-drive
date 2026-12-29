@@ -1,3 +1,5 @@
+import { loganWater } from './logan-water';
+import { parkFittings } from './park-fittings';
 import { riverBeds } from './river-beds';
 import { vineGuide } from './vine-guide';
 import { marketBridge } from './market-bridge';
@@ -11,6 +13,7 @@ import { riverPlane } from './quay';
 import { waitingPlaces } from './boarding';
 import type { PassengerDoor } from './passenger-door';
 import { WaitingPassenger } from './waiting-passenger';
+import { streetDepth } from './street-depth';
 import { lawn } from './civic-ground';
 import { shopApron } from './plaza';
 import { buildSkyline } from './city-skyline';
@@ -69,6 +72,7 @@ export class CityOverlays {
   private readonly troubleBeaconMesh: THREE.InstancedMesh;
 
   private readonly passenger?: WaitingPassenger;
+  private readonly parkway?: (night: number, time: number) => void;
   private readonly sconce?: (night: number, hour: number) => void;
   private readonly curb = new CurbMarker(this.group);
   private readonly facades: ReturnType<typeof buildFacades>;
@@ -179,6 +183,7 @@ export class CityOverlays {
       }
       pMesh.instanceMatrix.needsUpdate = true;
       if (pMesh.instanceColor) pMesh.instanceColor.needsUpdate = true;
+      if (layout.street) streetDepth(pMesh, 'lawn');
       pMesh.receiveShadow = true;
       this.group.add(pMesh);
       this.disposables.push(pGeom, pMat, pMesh);
@@ -209,15 +214,23 @@ export class CityOverlays {
 
     if (layout?.landmarks?.length) {
       this.nearby.push(buildShopfronts(blocks, this.group, this.disposables, night, this.range));
+      const job = {
+        group: this.group,
+        range: this.range,
+        nearby: this.nearby,
+        owned: this.disposables,
+      };
+      const { parts, square } = parkFittings(layout);
+      const fittings =
+        market?.park && parts.install('Parkway', market.park, ['Flames', 'Beads'], job);
+      const water = square && useNodes ? loganWater(square.x, square.z, job) : undefined;
+      this.parkway = (level, time) => {
+        fittings?.(level);
+        water?.(level, time);
+      };
       if (market) {
         const row = market.install(blocks, this.group, this.range, this.nearby, this.disposables);
         if (market.bridge && bridge) {
-          const job = {
-            group: this.group,
-            range: this.range,
-            nearby: this.nearby,
-            owned: this.disposables,
-          };
           riverBeds(job);
           const bulbs = bridge.fittings.install(
             'Schuylkill',
@@ -240,6 +253,7 @@ export class CityOverlays {
         this.disposables,
         useNodes,
         this.range,
+        market?.park,
       );
       this.nearby.push(...this.streetLights.layers);
     }
@@ -356,6 +370,7 @@ export class CityOverlays {
     const blinkOn = Math.floor(simTimeSec * 4.8) % 2 === 0;
     this.streetLights?.update(nightGlowFactor, poles);
     this.sconce?.(nightGlowFactor, clockHour);
+    this.parkway?.(nightGlowFactor, simTimeSec);
     this.facades.update(nightGlowFactor, sky);
     this.builtLandmarks?.update(nightGlowFactor, clockHour);
 

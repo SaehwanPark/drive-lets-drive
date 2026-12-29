@@ -1,3 +1,4 @@
+import { parkGrass } from './park-walks';
 import * as THREE from 'three';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import {
@@ -147,7 +148,7 @@ export function forecourt(layout: WorldLayout, stone: THREE.Texture, resources: 
     mat.colorNode = mix(
       stone.mul(bank.tint),
       lawnColor(resources).mul(field.r).mul(border),
-      grass.max(bank.grass),
+      grass.max(bank.grass).max(parkGrass()),
     );
   } else mat.colorNode = surface;
   mat.roughnessNode = paving.g.mul(0.35).add(0.716).sub(band.mul(0.268)).sub(banding.mul(0.325));
