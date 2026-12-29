@@ -1,0 +1,278 @@
+{
+  "noon": {
+    "rev": "3265127b46a5264f63d200b967950badd7c8cafe",
+    "car": "gc8",
+    "stage": "midday",
+    "way": "forward",
+    "speed": 150.4,
+    "tick": 1664,
+    "location": 146,
+    "travel": 409.9,
+    "quality": "quality",
+    "views": [
+      "chase",
+      "hood",
+      "cockpit"
+    ],
+    "accepted": 1529,
+    "collision": 0,
+    "fault": null,
+    "ground": 4,
+    "parts": 1,
+    "gaps": [],
+    "heard": 18.816,
+    "coast": [
+      10.709,
+      12.179
+    ],
+    "brake": [
+      14.379,
+      15.88
+    ],
+    "shifts": [
+      {
+        "time": 3.36,
+        "tick": 258,
+        "gear": [
+          1,
+          2
+        ],
+        "mode": "chase",
+        "hand": 0,
+        "at": 258,
+        "earlier": 0.037,
+        "later": 0.342,
+        "rpm": [
+          6797,
+          4663
+        ]
+      },
+      {
+        "time": 5.811,
+        "tick": 490,
+        "gear": [
+          2,
+          3
+        ],
+        "mode": "chase",
+        "hand": 0,
+        "at": 492,
+        "earlier": 0.035,
+        "later": 0.335,
+        "rpm": [
+          6958,
+          5047
+        ]
+      },
+      {
+        "time": 10.56,
+        "tick": 915,
+        "gear": [
+          3,
+          4
+        ],
+        "mode": "cockpit",
+        "hand": 0,
+        "at": 920,
+        "earlier": 0.037,
+        "later": 0.365,
+        "rpm": [
+          6994,
+          5278
+        ]
+      }
+    ],
+    "cockpit": 80,
+    "lit": null,
+    "recover": [
+      1664,
+      1671,
+      1,
+      1760,
+      4.2,
+      4
+    ],
+    "rows": [
+      [
+        "launch",
+        402,
+        23,
+        "chase",
+        84.1
+      ],
+      [
+        "drive",
+        600,
+        38,
+        "chase",
+        109.8
+      ],
+      [
+        "hands",
+        884,
+        65,
+        "cockpit",
+        138.1
+      ],
+      [
+        "wheel",
+        1166,
+        96,
+        "cockpit",
+        145.6
+      ],
+      [
+        "braking",
+        1352,
+        116,
+        "chase",
+        121.6
+      ],
+      [
+        "exit",
+        1466,
+        126,
+        "chase",
+        122.6
+      ]
+    ]
+  },
+  "night": {
+    "rev": "3265127b46a5264f63d200b967950badd7c8cafe",
+    "car": "gc8",
+    "stage": "late_night",
+    "way": "forward",
+    "speed": 150.4,
+    "tick": 1672,
+    "location": 147,
+    "travel": 413.2,
+    "quality": "quality",
+    "views": [
+      "chase",
+      "hood",
+      "cockpit"
+    ],
+    "accepted": 1526,
+    "collision": 0,
+    "fault": null,
+    "ground": 4,
+    "parts": 1,
+    "gaps": [],
+    "heard": 19.5413,
+    "coast": [
+      11.331,
+      12.709
+    ],
+    "brake": [
+      14.771,
+      16.189
+    ],
+    "shifts": [
+      {
+        "time": 3.899,
+        "tick": 258,
+        "gear": [
+          1,
+          2
+        ],
+        "mode": "cockpit",
+        "hand": 0,
+        "at": 260,
+        "earlier": 0.037,
+        "later": 0.379,
+        "rpm": [
+          6860,
+          4686
+        ]
+      },
+      {
+        "time": 6.499,
+        "tick": 490,
+        "gear": [
+          2,
+          3
+        ],
+        "mode": "cockpit",
+        "hand": 0,
+        "at": 494,
+        "earlier": 0.035,
+        "later": 0.335,
+        "rpm": [
+          6977,
+          5057
+        ]
+      },
+      {
+        "time": 11.2,
+        "tick": 915,
+        "gear": [
+          3,
+          4
+        ],
+        "mode": "chase",
+        "hand": 0,
+        "at": 920,
+        "earlier": 0.037,
+        "later": 0.365,
+        "rpm": [
+          6994,
+          5278
+        ]
+      }
+    ],
+    "cockpit": 166,
+    "lit": null,
+    "recover": [
+      1672,
+      1680,
+      1,
+      1770,
+      4.4,
+      4
+    ],
+    "rows": [
+      [
+        "first",
+        404,
+        23,
+        "cockpit",
+        84.5
+      ],
+      [
+        "eyes",
+        590,
+        37,
+        "cockpit",
+        108.7
+      ],
+      [
+        "glass",
+        884,
+        65,
+        "chase",
+        138.1
+      ],
+      [
+        "stop",
+        1172,
+        96,
+        "chase",
+        146
+      ],
+      [
+        "lift",
+        1378,
+        118,
+        "cockpit",
+        117.1
+      ],
+      [
+        "view",
+        1456,
+        125,
+        "cockpit",
+        123.1
+      ]
+    ]
+  }
+}

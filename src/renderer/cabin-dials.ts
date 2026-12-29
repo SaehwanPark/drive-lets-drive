@@ -228,9 +228,10 @@ export class CabinDials {
           );
         }
       };
-      window(1, 3, -60, -24.6, 39.6, 16.4);
+      // Authored instruments may put the tachometer to the left of the speedometer.
+      window(1, 3, speed.userData.windowX ?? -60, speed.userData.windowY ?? -24.6, 39.6, 16.4);
       window(4, 1, 0, -1, 14, 23);
-      window(5, 5, 60, -24.6, 43.7, 16);
+      window(5, 5, rpm.userData.windowX ?? 60, rpm.userData.windowY ?? -24.6, 43.7, 16);
     } else if (this.movements) {
       delete this.movements;
       this.printedFace();

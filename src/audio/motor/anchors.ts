@@ -114,12 +114,12 @@ const layouts = {
   },
   gc8: {
     block: -1.26,
-    end: 2.17,
-    side: -0.445,
+    end: 2.153,
+    side: -0.446,
     eye: 0.335,
     cockpit: 0.16,
     hood: -0.815,
-    chase: 6.710331,
+    chase: 4.525,
   },
   r32: {
     block: -1.08,

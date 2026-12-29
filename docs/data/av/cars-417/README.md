@@ -7,3 +7,4 @@
 | 순서 | 차량과 주행 | 근거 | 변경 | 남은 차이 |
 | --- | --- | --- | --- | --- |
 | 1 | [`ae86` · Thunder Apex 86](ae86/README.md) | [실차](ae86/reference.md) · [원본 기록](ae86/evidence.csv) | [#437](https://github.com/SaehwanPark/drive-lets-drive/pull/437) · 1.150.0 | 심야 뒷유리 아래의 대비, 긴 고회전과 잠김음 |
+| 2 | [`gc8` · Impulse WR-6](gc8/README.md) | [실차](gc8/reference.md) · [원본 기록](gc8/evidence.csv) | [#438](https://github.com/SaehwanPark/drive-lets-drive/pull/438) · 1.151.0 | 심야 뒷좌석과 보조계, 고회전과 바퀴 잠김음 |

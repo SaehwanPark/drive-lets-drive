@@ -6,6 +6,9 @@ const tau = Math.PI * 2;
 // feeding the turbine. The unboosted charge is not pitch shifted.
 export class Boxer {
   private readonly line;
+  private readonly pulses;
+  private readonly silencer;
+  private recirculation = 0;
   private readonly box;
   private readonly valve;
   private readonly bell;
@@ -32,6 +35,8 @@ export class Boxer {
   exhaust = 0;
   constructor(protected readonly rate: number) {
     this.line = new Float32Array(Math.round(rate * 0.00153));
+    this.pulses = new Float32Array(this.line.length);
+    this.silencer = new Resonance(rate, 109, 0.0091);
     this.bell = new Resonance(rate, 181, 0.0047);
     this.pit = new Resonance(rate, 361, 0.0034);
     this.box = new Resonance(rate, 651, 0.0026);
@@ -87,6 +92,12 @@ export class Boxer {
     const wake = this.line[this.pos]!;
     this.surge += dt * 549 * (Number(hot) - this.surge);
     this.line[this.pos] = head * (1 - this.surge);
+    // Send the second bank through the crossover before exciting the
+    // tail volume. Keep the firing clock at the engine end of the pipe.
+    const beat = fire ? (1 + 0.106 * gas) * (cylinder % 2 < 1 ? 1 : 0.893) : 0;
+    const arriving = (hot ? beat : 0) + this.pulses[this.pos]!;
+    this.pulses[this.pos] = hot ? 0 : 0.73 * beat;
+    const low = this.silencer.ring(arriving);
     if (++this.pos === this.line.length) this.pos = 0;
     const merged = head * this.surge + 0.72 * wake;
     const impulse = fire ? (hot ? 1 : 0.62) * (1 + 0.137 * gas) : 0;
@@ -96,14 +107,25 @@ export class Boxer {
       0.159 * Math.sin(theta * 3 - 0.42) +
       0.131 * Math.sin(theta + 0.2);
     const extra = this.coupling(theta, impulse, this.charge, gas, this.speed);
-    const bore = merged + 0.33 * head + pipe + alternating + 0.52 * extra;
+    const bore =
+      merged +
+      0.26 * head +
+      pipe +
+      alternating +
+      0.46 * extra +
+      (0.238 - 0.117 * this.intake) * low;
     this.ring += dt * 7060 * ((0.383 + 0.529 * this.foot + 0.233 * this.charge) * bore - this.ring);
     this.exhaustDc += dt * 105 * (this.ring - this.exhaustDc);
     this.exhaust = 0.236 * Math.tanh(this.ring - this.exhaustDc);
     const t = this.speed / 8000;
     this.rev += dt * (630 + 1307 * this.charge + 448 * t + 246 * this.slow);
     this.rev -= Math.floor(this.rev);
-    const rush = hiss * (0.044 + 0.051 * t + 0.056 * this.charge + 0.43 * this.lift);
+    // An enclosed return path keeps the throttle-lift rush at the nose.
+    // Time constants are listening estimates for the standard plumbing.
+    this.recirculation += dt * 6800 * (hiss - this.recirculation);
+    const rush =
+      hiss * (0.044 + 0.051 * t + 0.056 * this.charge) +
+      this.lift * (0.125 * hiss + 0.422 * this.recirculation);
     const knock = this.valve.ring(fire ? 0.614 + 0.17 * gas : 0) * (0.037 + 0.05 * t);
     const resonator = this.box.ring(fire ? 1 : 0);
     const block =
