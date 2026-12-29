@@ -125,9 +125,9 @@ export class RendererController {
     this.renderer = renderer;
     this.built = built;
     this.cityOverlays = cityOverlays;
-    if (road) {
-      this.marks = new GuideMarks(built.scene);
-      this.headlights = dippedBeam(hasCut(road.track));
+    if (road) this.marks = new GuideMarks(built.scene);
+    if (road || built.training) {
+      this.headlights = dippedBeam(road && hasCut(road.track));
       built.scene.add(this.headlights, this.headlights.target);
     }
     this.lights = cityOverlays ? new VehicleLights(cityOverlays.group, built.quayBeam) : null;
@@ -242,7 +242,9 @@ export class RendererController {
           : undefined;
     const river =
       layout.training || layout.street?.spans.length
-        ? await import('./river-kit').then((m) => m.loadRiver()).catch(() => undefined)
+        ? await import('./river-kit')
+            .then((m) => m.loadRiver(layout.training))
+            .catch(() => undefined)
         : undefined;
     let renderer: ActiveRenderer | undefined;
     let built;

@@ -87,6 +87,8 @@ export function drivingBindings(
         { action: t('시간대 변경', 'Time of day'), keyboard: 'L' },
       );
   }
+  if (mode.kind === 'practice')
+    view.push({ action: t('시간대 변경', 'Time of day'), keyboard: 'L' });
   const mouse =
     settings.scheme === 'mouse_steer'
       ? t(

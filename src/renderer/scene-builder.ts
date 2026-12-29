@@ -189,9 +189,7 @@ export function buildWhiteboxScene(
       course && useNodes
         ? course.yardPaint(disposables)
         : new THREE.MeshBasicMaterial({ color: 0xffffff });
-    const paint = course
-      ? layout.laneMarkers.filter((m) => m.trainingMark !== 'edge')
-      : layout.laneMarkers;
+    const paint = course ? course.yardMarkers(layout) : layout.laneMarkers;
     const markerMesh = new THREE.InstancedMesh(markerGeom, markerMat, paint.length);
     for (let i = 0; i < paint.length; i += 1) {
       const m = paint[i];

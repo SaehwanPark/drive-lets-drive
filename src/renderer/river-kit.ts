@@ -5,6 +5,7 @@ import { river } from '../shared/venue-media.json';
 import type { WorldLayout } from '../shared/world-layout';
 import type { Span } from '../shared/river-span';
 import { yardPaint, yardSurface, shoulder } from './training-yard';
+import { loadRange, yardMarkers } from './braking-range';
 import { modules } from './venue-kit';
 import { MeshBatch, type Disposable } from './mesh-batch';
 import { crossing } from './city-skyline';
@@ -95,7 +96,7 @@ function bridge(deck: Span, places: Instances, backup?: MeshBatch) {
   }
 }
 
-function yards(places: Instances, edge: number) {
+function yards(places: Instances, edge: number, hasLookout: boolean) {
   const rng = new SeededRng(75211);
   for (let i = 0; i < 4; i++) {
     const angle = (i * Math.PI) / 2,
@@ -105,10 +106,12 @@ function yards(places: Instances, edge: number) {
       places.add(name, c * x - s * d, 0, -s * x - c * d, angle, 1, size, 1);
     for (let j = -31; j <= 31; j++) site('Fence', j * 12, edge + 0.32);
     for (let j = -5; j <= 5; j++) {
-      site('Tower', j * 71 + 24, edge + 4.1, rng.range(0.96, 1.36));
+      const mast = rng.range(0.96, 1.36);
+      if (!hasLookout || i !== 0 || (j !== 2 && j !== 3))
+        site('Tower', j * 71 + 24, edge + 4.1, mast);
       const h = rng.range(0.9, 1.57);
       const k = rng.range(394, 421);
-      if ((i + j) % 3 !== 1) {
+      if ((i + j) % 3 !== 1 && !(hasLookout && i === 0 && j === 3)) {
         site('Hall', j * 70 - 16, k, h);
         site('Hall', j * 70 + 16, k, h);
       }
@@ -120,13 +123,15 @@ function yards(places: Instances, edge: number) {
 
 function install(
   kit: Kit | undefined,
+  range: Awaited<ReturnType<typeof loadRange>> | undefined,
   layout: WorldLayout,
   scene: THREE.Scene,
   owned: Disposable[],
 ) {
   const places = new Instances();
+  const lights = range?.install(layout, scene, owned);
   if (layout.training) {
-    if (kit) yards(places, layout.halfExtentM);
+    if (kit) yards(places, layout.halfExtentM, !!lights);
   } else {
     const backup = kit ? undefined : new MeshBatch();
     for (const span of layout.street?.spans ?? []) bridge(span, places, backup);
@@ -159,7 +164,7 @@ function install(
         }
     }
   }
-  if (!kit) return;
+  if (!kit) return lights;
   const { lenses, iron } = places.install(kit, scene, owned);
   const cast = layout.street?.spans.length
     ? poolLight(layout.street.spans, scene, owned)
@@ -168,18 +173,26 @@ function install(
     lenses.color.setScalar(0.62 + night * 4.55);
     iron.emissive.setHex(0x254659).multiplyScalar(0.236 * night);
     cast?.(night);
+    lights?.(night);
   };
 }
 export type RiverKit = Awaited<ReturnType<typeof loadRiver>>;
-export async function loadRiver() {
-  const file = await modules(river, pieces).catch(() => undefined);
+export async function loadRiver(training = false) {
+  const [file, range] = await Promise.all([
+    modules(river, pieces).catch(() => undefined),
+    training ? loadRange().catch(() => undefined) : undefined,
+  ]);
   return {
     yardPaint,
+    yardMarkers,
     yardSurface,
     shoulder,
-    dispose: () => file?.dispose(),
+    dispose() {
+      file?.dispose();
+      range?.dispose();
+    },
     cone: file?.pieces.Cone,
-    install: install.bind(undefined, file?.pieces),
+    install: install.bind(undefined, file?.pieces, range),
   };
 }
 

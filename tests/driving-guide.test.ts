@@ -31,6 +31,14 @@ it('only offers the mountain controls that can be used in this run', () => {
   ).toBeUndefined();
 });
 
+it('shows lighting control in practice and keeps it out of the license tests', () => {
+  expect(bindings({ kind: 'practice' }).find((b) => b.keyboard === 'L')?.action).toBe(
+    'Time of day',
+  );
+  for (const kind of ['skills', 'road'] as const)
+    expect(bindings({ kind }).some((b) => b.keyboard === 'L')).toBe(false);
+});
+
 it('distinguishes the same shortcuts in other sessions and warns before disqualification', () => {
   const circuit = bindings({ kind: 'circuit', recovery: 'recover', ghost: true });
   expect(circuit.find((b) => b.keyboard === 'G')?.pad).toBe('X');
