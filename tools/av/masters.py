@@ -15,4 +15,5 @@ SOURCES = {
   'awd_hatch': 'wolfsburg',
   'awd_rally': 'gunma',
   'rr_targa': 'targa',
+  'rr_classic': 'weissach',
 }

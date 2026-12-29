@@ -68,13 +68,13 @@ const layouts = {
     chase: 4.632917625593378,
   },
   rr_classic: {
-    block: 1.55,
-    end: 2.13,
-    side: 0.536,
+    block: 1.463,
+    end: 2.015,
+    side: 0.603,
     eye: -0.338,
     cockpit: 0.065,
     hood: -0.8,
-    chase: 7.559721837649431,
+    chase: 4.6129176255933775,
   },
   gt2: {
     block: 1.57,

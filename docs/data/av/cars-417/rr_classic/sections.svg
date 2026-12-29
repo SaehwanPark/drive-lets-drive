@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="752" viewBox="0 0 1160 752" role="img" aria-labelledby="name desc">
+<title id="name">911 Heritage, 1992 Swiss Carrera RS 3.6. Reference sheet for the existing game chassis.</title>
+<desc id="desc">Front, rear, side, two diagonal construction views and driver instruments. The roof and glazing follow both side views. The raised intake, fog blanks and asymmetric tailpipe distinguish this car from the Targa.</desc>
+<defs>
+  <linearGradient id="ochre" x1="0" y1="0" x2="0" y2="1">
+    <stop stop-color="#ffe5a8"/><stop offset=".35" stop-color="#ffbb38"/><stop offset=".59" stop-color="#ef950c"/><stop offset=".62" stop-color="#d77907"/><stop offset=".78" stop-color="#ffb635"/><stop offset="1" stop-color="#a54912"/>
+  </linearGradient>
+  <linearGradient id="shade" x2="1" y2=".55"><stop stop-color="#2c4753"/><stop offset=".38" stop-color="#678797"/><stop offset=".45" stop-color="#324f5d"/><stop offset="1" stop-color="#152936"/></linearGradient>
+  <g id="cup">
+    <circle r="61.71" fill="#222832" stroke="#0a161b" stroke-width="2"/>
+    <circle r="56" fill="none" stroke="#505457"/>
+    <circle r="46.5" fill="#c1c9ca" stroke="#efede5" stroke-width="2.6"/>
+    <circle r="39.5" fill="#35404b"/>
+    <circle r="30" fill="#867f77" stroke="#454545"/>
+    <circle r="27" fill="none" stroke="#212633" stroke-width="2.8" stroke-dasharray="1 4"/>
+    <g transform="rotate(4)"><path d="M-19-3Q-11-19-11-40H11Q11-21 19-3" fill="#bfc5c9"/><path d="M-16-8Q-11-22-10-39L8-39" fill="none" stroke="#edf2f3" stroke-width="2"/></g><g transform="rotate(76)"><path d="M-19-3Q-11-19-11-40H11Q11-21 19-3" fill="#bfc5c9"/><path d="M-16-8Q-11-22-10-39L8-39" fill="none" stroke="#edf2f3" stroke-width="2"/></g><g transform="rotate(148)"><path d="M-19-3Q-11-19-11-40H11Q11-21 19-3" fill="#bfc5c9"/><path d="M-16-8Q-11-22-10-39L8-39" fill="none" stroke="#edf2f3" stroke-width="2"/></g><g transform="rotate(220)"><path d="M-19-3Q-11-19-11-40H11Q11-21 19-3" fill="#bfc5c9"/><path d="M-16-8Q-11-22-10-39L8-39" fill="none" stroke="#edf2f3" stroke-width="2"/></g><g transform="rotate(292)"><path d="M-19-3Q-11-19-11-40H11Q11-21 19-3" fill="#bfc5c9"/><path d="M-16-8Q-11-22-10-39L8-39" fill="none" stroke="#edf2f3" stroke-width="2"/></g>
+    <circle cx="8" cy="-11" r="3.6" fill="#17202a" transform="rotate(4)"/><circle cx="8" cy="-11" r="3.6" fill="#17202a" transform="rotate(76)"/><circle cx="8" cy="-11" r="3.6" fill="#17202a" transform="rotate(148)"/><circle cx="8" cy="-11" r="3.6" fill="#17202a" transform="rotate(220)"/><circle cx="8" cy="-11" r="3.6" fill="#17202a" transform="rotate(292)"/><circle r="7" fill="#878e90" stroke="#edf1f4"/>
+  </g>
+  <g id="frame">
+    <path d="M-87-31Q-79-72-62-95C-48-101 48-101 62-95Q79-72 87-31Z" stroke="#8c5119" stroke-width="2" fill="url(#ochre)"/>
+    <path d="M-81-42Q-67-90-59-92Q0-98 59-92Q67-90 81-42Z" stroke="#192634" stroke-width="2" fill="url(#shade)"/>
+    <rect x="-119" y="0" width="37" height="73" rx="7" fill="#202833"/><rect x="82" y="0" width="37" height="73" rx="7" fill="#202833"/>
+    <path d="M-96-30q-32-19-35-4t30 7l7 9M96-30q32-19 35-4t-30 7l-7 9" fill="#ef970e" stroke="#955b1e"/>
+  </g>
+  <g id="nose">
+    <use href="#frame"/>
+    <path d="M-118 52Q-128-11-110-40Q-97-54-75-40Q0-35 75-40Q97-54 110-40Q128-11 118 52Z" fill="url(#ochre)" stroke="#88431c" stroke-width="1.7"/>
+    <path d="M-76-40L-61 1H61L76-40M-119 0H119" stroke="#68390f" stroke-width="1.8" fill="none"/>
+    <ellipse cx="-95" cy="-24" rx="17" ry="18" fill="#fffbdf" stroke="#a29b86" stroke-width="3.8"/><ellipse cx="95" cy="-24" rx="17" ry="18" fill="#fffbdf" stroke="#a29b86" stroke-width="3.8"/>
+    <path d="M-83 39H83M-83 46H83" fill="none" stroke-linecap="round" stroke="#131e23" stroke-width="4"/>
+    <rect x="-118" y="10" width="49" height="15" rx="4" fill="#938f83" stroke="#f1d9a1"/><rect x="69" y="10" width="49" height="15" rx="4" fill="#938f83" stroke="#f1d9a1"/>
+    <path d="M-118 17H-101M101 17H118" stroke="#ce4816" stroke-width="14"/>
+    <rect x="-40" y="16" width="80" height="19" rx="2" fill="#d8800b"/>
+  </g>
+  <g id="stern">
+    <use href="#frame"/>
+    <path d="M-115 47Q-130-3-107-20L-70-51Q0-55 70-51L107-20Q130-3 115 47Z" fill="url(#ochre)" stroke="#8b480e" stroke-width="1.75"/>
+    <path d="M-56-46Q0-50 56-46L58-34Q0-36-58-34Z" fill="#19242b"/>
+    <path d="M-118 3H118" stroke="#9a1614" stroke-width="15"/>
+    <path d="M-104 3H-81M81 3H104" stroke="#eb4e18" stroke-width="10"/>
+    <rect x="-49" y="14" width="98" height="22" fill="#e1e6ed" rx="3"/><ellipse cx="79" cy="42" rx="8" ry="6.8" fill="#121922" stroke="#978269" stroke-width="2"/>
+  </g>
+  <g id="dial">
+    <circle r="32" fill="#161d24" stroke="#586267" stroke-width="2.7"/>
+    <circle r="26" fill="none" stroke="#ede9d6" stroke-width="2.6" stroke-dasharray="1.1 4.0" stroke-dashoffset="-.4"/>
+    <path d="M1 0L-17 18" stroke="#eb5a30" stroke-width="3.5"/>
+  </g>
+  <pattern id="paper" width="18.7" height="18.7" patternUnits="userSpaceOnUse"><path d="M0 0V18.7H18.7" stroke="#d7dde0" stroke-width=".9" fill="none"/></pattern>
+</defs>
+<rect width="1160" height="752" fill="#faf9f5"/>
+<g fill="#1c303d" font-family="Helvetica Neue,Helvetica,Arial,sans-serif">
+<text x="34" y="43" font-weight="bold" font-size="27">911 Heritage</text><text x="219" y="43" font-size="20">1992 Carrera RS 3.6  /  Swiss LHD  /  Basic</text>
+<text x="1114" y="42" text-anchor="end" letter-spacing="1.5" font-size="14">11   /   16      •      RR     01</text>
+<rect x="29" y="62" width="848" height="268" fill="url(#paper)"/>
+<g stroke="#919b9f" fill="none"><path d="M29 330H876M46 300V365M854 300V365M207 220V365M682 220V365M46 354H854"/><path d="M207 213V85M682 213V85" stroke-dasharray="3 7"/></g>
+<path d="M50 301L48 270 80 246 93 218 311 182 425 101Q460 80 575 94L756 187 830 232 824 288Q738 307 682 310L207 315Z" fill="#23313a"/>
+<path d="M45.9 269Q47 248 85 245L92 212Q96 195 124 192Q210 180 327 174L423 99Q438 87 502 88.6Q559 88 579 96Q614 104 779 185L797 192Q821 204 831 224L833 235Q851 235 854 248L851 270Q846 283 752 296L751 266A69 69 0 0 0 613 266L612 303L277 303L276 268A69 69 0 0 0 138 268L137 302L67 302Q49 300 45.9 269Z" stroke="#8d4e19" stroke-width="2.3" fill="url(#ochre)"/>
+<path d="M334 175L427 103Q497 92 567 103C621 113 687 152 701 166Q706 172 686 175Z" fill="url(#shade)" stroke="#172630" stroke-width="4.5"/>
+<path d="M432 105L410 175M572 105L554 176" stroke="#151f2b" stroke-width="8"/>
+<path d="M334 175Q314 179 317 221L320 279Q319 287 326 287L506 284Q521 283 532 249L554 176 572 103 M332 291H522Q567 291 582 262L604 244M543 290V302M136 232H86M752 239H841" stroke="#733d10" stroke-width="1.6" fill="none"/>
+<path d="M95 202L84 230" fill="none" stroke="#272c2e" stroke-width="8"/>
+<path d="M96 203L85 229" fill="none" stroke="#ffffda" stroke-width="5"/>
+<path d="M48 254H100Q111 254 109 271H47" fill="#b74719"/><path d="M99 255H107V269H99" fill="#9b948d"/>
+<path d="M787 223L812 218Q827 220 831 234L782 234Z" fill="#a6291b"/>
+<path d="M347 196L363 175q-23-23-8-27c28-3 34 22 11 28L355 196Z" fill="url(#ochre)" stroke="#89571e" stroke-width="1.6"/>
+<path d="M515 198L546 196" stroke="#242b30" stroke-width="6.8" stroke-linecap="round"/>
+<path d="M581 100L733 170" stroke="#314655" stroke-width="5"/>
+<path d="M744 170L800 174L805 194" fill="none" stroke="#216973" stroke-dasharray="5 3" stroke-width="2.8"/>
+<path d="M280 206h11v7h-11Z" fill="#ea6e22" stroke="#a24d14"/>
+<use href="#cup" x="207" y="268.29"/><use href="#cup" x="682" y="268.29"/>
+<g font-size="16" text-anchor="middle"><text x="124" y="379">860</text><text x="444" y="379">2,540 mm wheelbase</text><text x="776" y="379">920</text></g>
+<g font-size="15">
+<text x="62" y="94" font-weight="bold">B27   /   B11   /   S20</text>
+<text x="62" y="116">100 mm grid</text><text x="681" y="97" font-weight="bold">S29   /   S30</text><text x="681" y="118">Moving intake</text>
+<path d="M773 127V160" stroke="#176976" stroke-width="1.5"/>
+<text x="912" y="92" font-weight="bold" font-size="16">Production body</text>
+<text x="912" y="120">4,275 × 1,652 × 1,270</text>
+<text x="912" y="143">2,272 mm wheelbase</text>
+<text x="912" y="166">M64/03   ·   G50/10</text>
+<text x="912" y="207" font-weight="bold" font-size="16">Game body</text>
+<text x="912" y="235">4,320 × 1,820 × 1,291</text>
+<text x="912" y="258">660 × 210 tyres</text><text x="912" y="281">6 forward ratios</text>
+<text x="912" y="326" font-weight="bold" font-size="16">Driver eye</text>
+<text x="912" y="353">−338  /  1,129  /  +65</text>
+</g>
+<path d="M32 400H1128" stroke="#acb9bb"/>
+<g font-size="15" font-weight="bold">
+<text x="42" y="432">B3  /  Fog blanks</text>
+<text x="327" y="432">B19  /  Right outlet</text>
+<text x="639" y="432">B128  /  Tachometer and road speed</text>
+</g>
+<use href="#nose" x="165" y="549"/><use href="#stern" x="448" y="549"/>
+<g transform="translate(850 534)">
+<path d="M-236 41Q-230-62-142-63Q0-97 142-63Q230-62 236 41Z" fill="#1e2731"/>
+<use href="#dial" transform="translate(-168 0) scale(.99)"/><use href="#dial" transform="translate(-93 0) scale(1.3)"/>
+<use href="#dial" transform="scale(1.51)"/><use href="#dial" transform="translate(93 0) scale(1.3)"/><use href="#dial" transform="translate(168 0) scale(.99)"/>
+<path d="M-157 56Q-141-145 0-140Q141-145 157 56" transform="translate(0 67)" stroke="#10161b" stroke-width="15" fill="none"/>
+<path d="M-156 32L-74 34H74L156 32M-149 108L-68 99H68L149 108" stroke="#111a1f" stroke-width="16"/>
+<rect x="-91" y="31" width="182" height="73" rx="13" fill="#363d40" stroke="#121a1d" stroke-width="2"/>
+<text y="74" text-anchor="middle" font-size="19" fill="#868f92">HERITAGE</text>
+<path d="M169 0L188-14M169 0L148 -2" stroke="#bd5032" stroke-width="3"/>
+<text x="-157" y="144" fill="#35505c" font-size="14">B127  /  Four spokes, heater, hand crank</text>
+</g>
+<g transform="translate(71 690) scale(.46)">
+<path d="M46-95L237-100 299-45 309 20 106 50Z" fill="url(#ochre)" stroke="#653719" stroke-width="4"/>
+<path d="M64-90L231-93 247-54 99-39Z" fill="url(#shade)"/>
+<use href="#cup" transform="translate(261 6) scale(.55 .82)"/>
+<use href="#nose" transform="skewY(4) scale(.85 1)"/>
+<use href="#cup" transform="translate(132 25) scale(.51 .83)"/>
+</g>
+<g transform="translate(359 690) scale(.46)">
+<path d="M-50-95L62-100 219-88 277-37 316-24 326 17 91 42Z" fill="url(#ochre)" stroke="#724426" stroke-width="4"/>
+<path d="M58-90L211-79 260-42 79-40Z" fill="url(#shade)"/>
+<use href="#cup" transform="translate(275 5) scale(.55 .8)"/>
+<use href="#stern" transform="skewY(3) scale(.87 1)"/>
+<use href="#cup" transform="translate(137 24) scale(.55 .83)"/>
+</g>
+<text x="239" y="698" font-size="15">B1</text><text x="526" y="698" font-size="15">B14</text>
+<text x="849" y="721" text-anchor="middle" fill="#576770" font-size="14">B and S mark photo indices  /  Positions are estimates</text>
+</g>
+</svg>

@@ -19,10 +19,8 @@ export class Installation {
     private readonly spec: MotorSpec,
     private readonly listener?: ListeningPosition,
   ) {
-    const boot = spec.id === 'ff_exec';
-    const open = spec.id === 'rr_targa';
-    this.block = new Partition(ctx, output, boot, open);
-    this.tail = new Partition(ctx, output, boot, open);
+    this.block = new Partition(ctx, output, spec.id);
+    this.tail = new Partition(ctx, output, spec.id);
     this.anchors = new EngineAnchors(spec);
     this.source = new StrokeEngine(ctx, this.block.input, spec, this.tail.input);
     void this.source.prepare();
@@ -62,6 +60,10 @@ export class Installation {
       // Measured VA block and offset pairs are now 6.270 and 2.590 m
       // ahead of the chase lens. Preserve their free-field balance.
       this.pan(5.285, 3.158, false, now, bend);
+    } else if (view === 'chase' && this.spec.id === 'rr_classic') {
+      // 3.150 m to the alloy case and 2.598 m to the one slash-cut
+      // outlet on the right. Include its 603 mm lateral offset in the loss.
+      this.pan(3.871, 2.868, false, now, bend);
     } else if (view === 'chase' && this.spec.id === 'rr_targa') {
       // 3.170 m to the two head centres and 2.555 m to the mean lip.
       // Keep the open cabin partition and match chase pressure at the new eye.
