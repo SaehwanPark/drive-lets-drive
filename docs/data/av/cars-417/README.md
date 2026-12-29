@@ -17,3 +17,4 @@
 | 9 | [`awd_rally` · Fairmount Turbo](awd_rally/README.md) | [실차](awd_rally/reference.md) · [원본 기록](awd_rally/evidence.csv) | [#445](https://github.com/SaehwanPark/drive-lets-drive/pull/445) · 1.158.0 | 심야 뒤 유리와 배기구, 고회전 지속음. 주간은 산란 수정 전 |
 | 10 | [`rr_targa` · Rittenhouse S (RR)](rr_targa/README.md) | [실차](rr_targa/reference.md) · [원본 기록](rr_targa/evidence.csv) | [#447](https://github.com/SaehwanPark/drive-lets-drive/pull/447) · 1.159.0 | 고정식 개방부, 밤에 어두운 뒤 수납부와 배기구, 강한 제동음 |
 | 11 | [`rr_classic` · 911 Heritage (RR)](rr_classic/README.md) | [실차](rr_classic/reference.md) · [원본 기록](rr_classic/evidence.csv) | [#448](https://github.com/SaehwanPark/drive-lets-drive/pull/448) · 1.160.0 | 심야 흡기구, 고회전 팬과 제동음 |
+| 12 | [`gt2` · Flat Six GT2-R](gt2/README.md) | [실차](gt2/reference.md) · [원본 기록](gt2/evidence.csv) | [#449](https://github.com/SaehwanPark/drive-lets-drive/pull/449) · 1.161.0 | 야간 배기구, 림에 가린 아날로그 눈금, 제동 시 엔진음 |
