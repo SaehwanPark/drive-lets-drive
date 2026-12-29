@@ -1,3 +1,4 @@
+import { crossings, noiseScreens } from '../shared/circuit/north-sectors';
 import { edge } from '../shared/circuit/ribbon';
 import type { Track } from '../shared/circuit/track';
 import { shoulderAt } from '../shared/circuit/fox-valley';
@@ -27,6 +28,23 @@ export class ValleySide {
           gain: 0.21 + 0.79 * clamp01((height + 4) / 14),
         };
       });
+    // Shorter, harder returns when passing under the two spans and in
+    // the narrow gaps between the real sound screens either side of Adenau.
+    const wall = (i: number, r: number, gain: number) => {
+      const p = points[i];
+      if (!p) return;
+      this.faces.push({ x: p.x + p.rx * r, z: p.z + p.rz * r, rx: p.rx, rz: p.rz, side, gain });
+    };
+    for (const [i, , half] of crossings) {
+      for (const j of [-1, 0, 1]) wall(i + j, side * 11.8, half > 4 ? 0.91 : 0.69);
+    }
+    for (const [a, b, s] of noiseScreens) {
+      if (s !== side) continue;
+      for (let i = a; i < b; i += 3) {
+        const p = points[i];
+        if (p) wall(i, edge(p, 4 * s) + s * 0.74, 0.75);
+      }
+    }
   }
   follow(v: Pick<VehicleSnapshot, 'position' | 'rotation' | 'freelookYaw'>, back: boolean) {
     const yaw = yawFromQuat(v.rotation) + (back ? Math.PI : v.freelookYaw);

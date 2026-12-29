@@ -190,6 +190,8 @@ export async function eifel(track?: Track): Promise<Venue> {
   let next: Venue | undefined;
   if (track?.id === 'north')
     next = await import('./foxhole').then((m) => m.foxhole(track)).catch(() => undefined);
+  if (track?.id === 'north')
+    next = await import('./nordschleife').then((m) => m.northCourse(track, next)).catch(() => next);
   if (track?.id === 'south')
     next = await import('./muellenbach').then((m) => m.muellenbach(track)).catch(() => undefined);
   const trees = hills(file.pieces, next?.rail);

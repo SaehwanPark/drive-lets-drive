@@ -1,3 +1,4 @@
+import { watchPosts } from '../shared/circuit/north-sectors';
 import type { Venue } from './venue-kit';
 import type { CircuitReflection } from './circuit-reflection';
 import type { ChaseClearance } from './chase-clearance';
@@ -26,6 +27,7 @@ export function trackSide(
     points = track.points;
   const start = points[0]!;
   venue?.install(track, scene, resources, skyline);
+  let clearanceOnly = false;
   function box(
     p: Station,
     color: number,
@@ -36,14 +38,15 @@ export function trackSide(
     y: number,
     l: number,
   ) {
-    skyline?.building(p, x, h, s, w, y, l);
-    const geo = new THREE.BoxGeometry(w, y, l);
     // Include the bridge abutments, pit buildings and stand cores, using
     // the same station transform as their visible geometry.
     if (clearance && y >= 1.7 && h - y / 2 < 3.6 && h + y / 2 > 1.5 && w * l > 1.5) {
       const [cx, cy, cz] = offset(p, x, h, s);
       clearance.add(cx, cz, w / 2, l / 2, cy + y / 2, Math.atan2(-p.rz, p.rx));
     }
+    if (clearanceOnly) return;
+    skyline?.building(p, x, h, s, w, y, l);
+    const geo = new THREE.BoxGeometry(w, y, l);
     geo.rotateY(Math.atan2(-p.rz, p.rx));
     batch.add(geo.translate(...offset(p, x, h, s)), color);
   }
@@ -68,7 +71,9 @@ export function trackSide(
     for (let i = -2; i <= 2; i++) box(start, 0x4bf99e, i * 0.82, 5.9, -0.24, 0.49, 0.48, 0.1);
   }
   if (track.id === 'north') {
-    // T13 timing stand. The GP access and old pit bypass remain fenced off.
+    // Retain the historical camera volumes even with the modern T13 and
+    // corner kit. A failed download also keeps the original visible boxes.
+    clearanceOnly = !!venue?.northFacilities;
     for (let j = -3; j < 7; j++) {
       const p = points[(points.length + j * 2) % points.length]!;
       box(p, steel, -17, -2, 0, 10, 10, 6.6);
@@ -78,7 +83,7 @@ export function trackSide(
       box(p, white, -16, 9.7, 0, 9, 0.28, 6.51);
       box(p, red, -11.5, 9.7, 0, 0.15, 0.42, 6.51);
     }
-    for (const i of [705, 1279, 1548, 2377, 3742, 4419, 4629, 5583, 6252]) {
+    for (const i of watchPosts) {
       const p = points[i]!;
       const r = p.right + p.runoff + 2.75;
       box(p, white, r, -1, 0, 3.2, 7, 4.6);
@@ -93,6 +98,7 @@ export function trackSide(
       box(p, steel, r, 5.6, 0, 0.09, 3, 0.09);
       box(p, 0xffb933, r, 6.4, 0.79, 0.05, 0.85, 1.6);
     }
+    clearanceOnly = false;
     for (const i of [583, 2493, 5579]) {
       const p = points[i]!;
       for (const side of [-1, 1]) {

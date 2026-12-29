@@ -1,4 +1,5 @@
 import { Matrix4, Vector3, type Quaternion } from 'three';
+import { roadDrawings } from './north-marks';
 import { concreteMix } from './karussell';
 import { slabFrequency } from '../shared/circuit/slabs';
 import { grating } from './gp-grating';
@@ -139,7 +140,14 @@ export function trackFinish(track: Track, resources: Disposable[], pave?: typeof
     .mul(gap.mul(0.78).add(spall.mul(0.41)).oneMinus())
     .mul(rake.r.mul(0.162).add(0.919));
   const patch = track.id === 'gp' ? repairs(resources, stone.r) : undefined;
-  const base = mix(patch ? road.mul(patch.shade) : road, slab, concrete).mul(rubberShade);
+  const bed = track.id === 'north' ? mix(pitchTone, slab, smoothstep(-4.41, -4.16, lateral)) : slab;
+  let base = mix(patch ? road.mul(patch.shade) : road, bed, concrete).mul(rubberShade);
+  if (track.id === 'north') {
+    const marks = roadDrawings(resources);
+    const chalk = marks.r.add(marks.g).mul(0.64).mul(polish.mul(0.58).oneMinus()).mul(aggregate);
+    const hue = mix(vec3(0.65, 0.61, 0.53), vec3(0.73, 0.48, 0.092), marks.g.mul(2).min(1));
+    base = mix(base, hue, chalk).mul(marks.b.mul(0.6).oneMinus());
+  }
   const aa = fwidth(beyond).mul(0.63).clamp(0.001, 0.15);
   const fade = smoothstep(aa.negate(), aa, beyond);
   // Paint always lies inside the legal width. Distress the pigment without
