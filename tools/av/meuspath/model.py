@@ -3,9 +3,11 @@
 from kit import material, mount
 
 from .bonnet import hood
+from .canopy import glasshouse
 from .magnesium import corners
 from .optics import optics
 from .quarters import quarters
+from .sight import rearview, wipers
 from .snout import cooling
 
 
@@ -17,6 +19,8 @@ def assemble(spec, root, body, waist, m, variant):
   m['coat'].name = 'GuidePaint'
   m.update(
     coat=material('Paint', 0xFFBB23, 0.189, 0.49),
+    glass=material('LightPanes', 0x203441, 0.125, 0.367),
+    silver=material('Silvering', 0x97A6AA, 0.137, 0.823),
     rim=material('GraphiteMg', 0x4B505B, 0.275, 0.66),
     forged=material('TurnedSeat', 0x858686, 0.24, 0.71),
     fast=material('Blued', 0x23242C, 0.248, 0.75),
@@ -33,11 +37,22 @@ def assemble(spec, root, body, waist, m, variant):
     acid=material('Coil', 0x71AE12, 0.337, 0.404),
   )
   corners(spec, root, m)
-  quarters(waist, m)
-  optics(waist, m)
-  hood(waist, m)
-  cooling(waist, m)
   eye = spec['cameras']['Eye']
-  cabin = mount('Cabin', eye, body)
-  mount('DriverEye', parent=cabin)
-  mount('InnerTrim', (-eye[0], -eye[1] - spec['ride'], -eye[2]), cabin)
+  cabin = mount('Cabin', parent=mount('DriverEye', eye, body))
+  origin = (eye[0], eye[1] + spec['ride'], eye[2])
+  offset = tuple(-c for c in origin)
+  trim = mount('InnerTrim', offset, cabin)
+  sight = mount('DriverSurround', offset, cabin)
+  doors = {}
+  rearview(cabin, m, origin, 0, 'Centre')
+  for s, k in ((-1, 'L'), (1, 'R')):
+    pin = (s * 0.789, 0.548, -0.740)
+    hinge = mount('DoorHinge' + k, tuple(a - b for a, b in zip(pin, origin)), cabin)
+    doors[k] = mount('Panel' + k, tuple(-c for c in pin), hinge)
+    rearview(hinge, m, pin, s, k)
+  quarters(sight, m, doors)
+  optics(waist, m)
+  hood(sight, m)
+  cooling(waist, m)
+  glasshouse(sight, trim, doors, m)
+  wipers(sight, m)

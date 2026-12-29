@@ -190,9 +190,7 @@ def shoulder(parent, m, s, k, zs, bottom):
   skin('Quarter' + k, rows, m['coat'], parent, s < 0)
 
 
-def strip(parent, m, s, k):
-  hinge = mount('DoorHinge' + k, xyz((s * 789, 548, -740)), parent)
-  panel = mount('Panel' + k, xyz((-s * 789, -548, 740)), hinge)
+def strip(parent, panel, m, s, k):
 
   def face(t, u):
     z = front(t) + (rear(t) - front(t)) * u
@@ -368,12 +366,12 @@ def side_intake(parent, m, s, k):
     )
 
 
-def quarters(waist, m):
+def quarters(surround, m, doors):
   for s, k in ((-1, 'L'), (1, 'R')):
-    group = mount('Flank' + k, parent=waist)
+    group = mount('Flank' + k, parent=surround)
     shoulder(group, m, s, 'Tip' + k, run(-1950, -1618, 32), lambda _: 164)
     shoulder(group, m, s, 'Front' + k, [-1210 - 408 * cos(a) for a in run(0, pi, 74)], lower)
-    strip(group, m, s, k)
+    strip(group, doors[k], m, s, k)
     side_intake(group, m, s, k)
     shoulder(
       group,
