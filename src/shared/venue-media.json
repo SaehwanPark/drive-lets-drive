@@ -54,6 +54,11 @@
     "bytes": 172332,
     "sha256": "1fa9f748171640975f274dcffe4f0443647c33b9933c9734c1cd28f353f8035f"
   },
+  "grandprix": {
+    "path": "av/venues/grandprix.glb",
+    "bytes": 96244,
+    "sha256": "152d44c309549a0c7dc5029ed983cb9ca71e37cc6108967e821fd14a896dd80a"
+  },
   "old": {
     "path": "av/venues/old.glb",
     "bytes": 125396,
