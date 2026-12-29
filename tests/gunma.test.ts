@@ -50,6 +50,17 @@ it('fits both arms of each split spoke to the 680 mm rolling envelope', () => {
   expect(bounds('RaisedWing').min.y).toBeGreaterThan(position('DriverEye').y - 0.08);
 });
 
+it('uses one physical scatter emitter per three-piece brake and a separate centre stop', () => {
+  for (const side of ['L', 'R']) {
+    const pieces = p('Brake_' + side).children;
+    expect(pieces).toHaveLength(3);
+    const outer = pieces.filter((n) => /^(Brake_|OuterStop)/.test(n.name));
+    expect(outer.map((n) => n.name)).toEqual(['OuterStop' + side]);
+    for (const n of pieces) expect(n).toHaveProperty('material.name', 'Stop');
+  }
+  expect(p('HighStop')).toHaveProperty('material.name', 'Stop');
+});
+
 it('anchors the turbo four and averages its stepped pairs at the actual lips', () => {
   const spec = streetEngines.awd_rally,
     origin = new EngineAnchors(spec);

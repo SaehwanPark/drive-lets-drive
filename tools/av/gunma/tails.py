@@ -49,7 +49,9 @@ def lamp(p, m, s, key):
       return x - at[0], y - at[1], z - at[2]
 
     sheet(
-      'Rear' + name + key,
+      # Bind just the upper emitter in each three-piece VA stop to the
+      # existing scatter contract. The parent carries the lamp datum.
+      ('OuterStop' if name == 'RedUpper' else 'Rear' + name) + key,
       [[cell(u, v) for u in samples(0, 1, 37)] for v in samples(0, 1, 7)],
       m[matter],
       p if node is None else node,
