@@ -2686,6 +2686,33 @@
       "lazy": true
     },
     {
+      "path": "assets/source/philadelphia/center.blend",
+      "purpose": "East Market terminal window heads, balustrades and clock, bank canopy and Arch Street blade signs source",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/philadelphia",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/venues/center.glb",
+      "purpose": "East Market terminal window heads, balustrades and clock, bank canopy and Arch Street blade signs",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/philadelphia",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/market-east.ts",
+      "purpose": "Philadelphia Market Street paired arcade and strip-window street fronts",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/src/renderer",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
       "path": "src/renderer/karussell.ts",
       "purpose": "Original scored concrete, aggregate flecks, spalls and patch marks across the bank.",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",

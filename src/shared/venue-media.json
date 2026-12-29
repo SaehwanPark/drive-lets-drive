@@ -14,6 +14,11 @@
     "bytes": 130800,
     "sha256": "9539bd3339cfb351b0d9b89b88cbe8352249f83647399446dd44ecc13beae8ad"
   },
+  "center": {
+    "path": "av/venues/center.glb",
+    "bytes": 204632,
+    "sha256": "5e3c213251019a15cb3fc76e0402f262d83dd47d0ca9aab1d629abb76ef4d911"
+  },
   "river": {
     "path": "av/venues/river.glb",
     "bytes": 399584,
