@@ -26,11 +26,12 @@ export class ElectricPosition {
     private readonly listener?: ListeningPosition,
     private readonly model: 'idr' | 'one' | 'evo' = 'idr',
   ) {
-    this.front = new Partition(ctx, output);
-    this.rear = new Partition(ctx, output);
+    const walls = model === 'one' ? model : undefined;
+    this.front = new Partition(ctx, output, walls);
+    this.rear = new Partition(ctx, output, walls);
     this.anchors = new EngineAnchors(model);
     if (model !== 'idr') {
-      this.bay = new Partition(ctx, output);
+      this.bay = new Partition(ctx, output, walls);
       const Hybrid = model === 'evo' ? Sprint : RacePlus;
       this.turbine = new Hybrid(ctx, this.front.input, this.bay.input, this.rear.input, noise);
     } else this.motor = new TwinMotor(ctx, this.front.input, this.rear.input, noise);
@@ -57,18 +58,19 @@ export class ElectricPosition {
     const cabin = view === 'cockpit';
     if (this.bay && this.turbine && h) {
       const sprint = this.model === 'evo';
+      const hood = view === 'hood';
       this.front.move(
         p.x,
         p.z,
-        cabin ? (sprint ? 2.01 : 1.76) : view === 'hood' ? 0.98 : 8.7,
+        cabin ? (sprint ? 2.01 : 1.68) : hood ? 0.98 : sprint ? 8.7 : 6.79,
         cabin,
         false,
         now,
       );
       this.bay.move(
-        p.x * 0.32 + p.endX * 0.68,
-        p.z * 0.32 + p.endZ * 0.68,
-        cabin ? (sprint ? 1.29 : 1.04) : view === 'hood' ? 2.24 : 6.95,
+        p.bayX,
+        p.bayZ,
+        cabin ? (sprint ? 1.29 : 1.16) : hood ? 2.24 : sprint ? 6.95 : 4.87,
         cabin,
         false,
         now,
@@ -76,12 +78,12 @@ export class ElectricPosition {
       this.rear.move(
         p.endX,
         p.endZ,
-        cabin ? (sprint ? 13.27 : 15.7) : view === 'hood' ? 3.12 : 5.49,
+        cabin ? (sprint ? 13.27 : 9.64) : hood ? 3.12 : sprint ? 5.49 : 3.61,
         cabin,
         true,
         now,
       );
-      this.turbine.update(h, e, v.engineRpm, v.track!.boost, Math.abs(v.speedMs), 1, now);
+      this.turbine.update(h, e, v.engineRpm, v.track!.boost, Math.abs(v.speedMs), 1, now, v.gear);
       return;
     }
     this.front.move(p.x, p.z, cabin ? 1.65 : view === 'hood' ? 0.78 : 6.83, cabin, false, now);
@@ -130,17 +132,17 @@ export class ElectricPosition {
     const ratio = clamp(1 + closing / 343, 0.82, 1.23);
     this.motor?.update(e, Math.abs(speed), ratio, now);
     if (h && this.turbine && this.bay) {
-      this.bay.move(
-        p.x * 0.32 + p.endX * 0.68,
-        p.z * 0.32 + p.endZ * 0.68,
-        level,
-        false,
-        false,
+      this.bay.move(p.bayX, p.bayZ, level, false, false, now, true, cabin);
+      this.turbine.update(
+        h,
+        e,
+        unit.engineRpm,
+        unit.track!.boost,
+        Math.abs(speed),
+        ratio,
         now,
-        true,
-        cabin,
+        unit.gear,
       );
-      this.turbine.update(h, e, unit.engineRpm, unit.track!.boost, Math.abs(speed), ratio, now);
     }
   }
 

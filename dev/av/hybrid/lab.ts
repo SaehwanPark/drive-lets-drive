@@ -47,6 +47,7 @@ export async function study(trace: number[][], key: Type) {
         crankKW: r[22]!,
         generatorKW: r[24]!,
         compressorKW: r[25]!,
+        ventRad: r[27]!,
       },
       { motorRpm: r[8]!, regenKW: r[10]! },
       r[20]!,
@@ -54,6 +55,7 @@ export async function study(trace: number[][], key: Type) {
       r[3]! / 3.6,
       1,
       (i - 1) / 120,
+      r[7]!,
     );
   }
   const snd = await ctx.startRendering();

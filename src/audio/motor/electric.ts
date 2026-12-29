@@ -7,11 +7,19 @@ export type Shaft = Readonly<
 
 // Angular orders, not cylinder samples. The low mesh tone comes through
 // the housing. The inverter carries a fixed clock with rotating sidebands.
-export function rotor(ctx: BaseAudioContext, out: AudioNode, spectrum: number[]) {
+export function rotor(
+  ctx: BaseAudioContext,
+  out: AudioNode,
+  spectrum: number[],
+  inPhase?: Float32Array<ArrayBuffer>,
+) {
   const source = ctx.createOscillator();
   const gain = ctx.createGain();
   source.setPeriodicWave(
-    ctx.createPeriodicWave(new Float32Array(spectrum.length), Float32Array.from(spectrum)),
+    ctx.createPeriodicWave(
+      inPhase ?? new Float32Array(spectrum.length),
+      Float32Array.from(spectrum),
+    ),
   );
   source.connect(gain).connect(out);
   gain.gain.value = 0;

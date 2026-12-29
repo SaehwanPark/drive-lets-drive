@@ -3,7 +3,10 @@ import { clamp01 } from '../../shared/math';
 import { rotor, air } from './electric';
 
 export type Flow = Readonly<
-  Pick<HybridTelemetry, 'frontKW' | 'crankKW' | 'generatorKW' | 'compressorKW' | 'engineKW'>
+  Pick<
+    HybridTelemetry,
+    'frontKW' | 'crankKW' | 'generatorKW' | 'compressorKW' | 'engineKW' | 'ventRad'
+  >
 >;
 export type Axle = Readonly<Pick<ElectricTelemetry, 'motorRpm' | 'regenKW'>>;
 
@@ -35,10 +38,19 @@ export class Recovery {
     const shaft = (Math.abs(e.motorRpm) / 60) * ratio;
     const powered = Math.sqrt(clamp01(h.frontKW / 240));
     const roll = clamp01((speed - 0.16) / 2.4);
-    const brake = clamp01(e.regenKW / 200);
+    const brake = Math.sqrt(clamp01(e.regenKW / 240));
+    const vents = clamp01(h.ventRad / 0.49);
+    const stream = vents * clamp01(speed / 76) ** 2;
     const pump = clamp01(h.compressorKW / 32),
       harvest = clamp01(h.generatorKW / 90);
-    const spool = clamp01(boost * 0.88 + 0.12 * harvest + 0.28 * pump);
+    // No turbine tachometer in the snapshot. Estimate the split shaft
+    // from compressor draw and recovery within the 100,000 rpm limit.
+    const spool = clamp01(boost * 0.91 + 0.09 * harvest + 0.32 * pump);
+    const turbo = (100000 / 60) * (0.186 + 0.814 * spool);
+    if (t < this.pressureTime || t - this.pressureTime > 0.29) {
+      this.cut = 0;
+      this.pressure = spool;
+    }
     this.cut = Math.min(
       1,
       this.cut * Math.exp(-Math.max(0, t - this.pressureTime) / 0.12) +
@@ -48,14 +60,18 @@ export class Recovery {
     this.pressureTime = t;
     this.shaft.hz.setTargetAtTime(shaft, t, 0.012);
     this.charge.hz.setTargetAtTime(shaft, t, 0.012);
-    this.shaft.level.setTargetAtTime(roll * (0.006 + 0.042 * powered + 0.024 * brake), t, 0.019);
-    this.charge.level.setTargetAtTime(roll * (0.003 * powered + 0.025 * brake), t, 0.021);
-    this.casing.hz.setTargetAtTime(194 * ratio + 1.29 * shaft, t, 0.03);
-    this.casing.level.setTargetAtTime(roll * (0.048 + 0.13 * brake + 0.033 * powered), t, 0.022);
-    this.spool.hz.setTargetAtTime((640 + 1220 * spool) * ratio, t, 0.071);
-    this.spool.level.setTargetAtTime(0.095 * spool + 0.049 * harvest + 0.091 * pump, t, 0.047);
-    this.relief.hz.setTargetAtTime((1290 + 1090 * spool) * ratio, t, 0.055);
-    this.relief.level.setTargetAtTime(0.041 * spool + 0.21 * this.cut, t, 0.021);
+    this.shaft.level.setTargetAtTime(roll * (0.005 + 0.034 * powered + 0.021 * brake), t, 0.019);
+    this.charge.level.setTargetAtTime(roll * (0.005 * powered + 0.029 * brake), t, 0.021);
+    this.casing.hz.setTargetAtTime((194 + 125 * stream) * ratio + 1.47 * shaft, t, 0.03);
+    this.casing.level.setTargetAtTime(
+      roll * (0.037 + 0.105 * brake + 0.041 * powered + 0.096 * stream),
+      t,
+      0.022,
+    );
+    this.spool.hz.setTargetAtTime(turbo * ratio, t, pump > 0 ? 0.026 : 0.083);
+    this.spool.level.setTargetAtTime(0.109 * spool + 0.074 * harvest + 0.138 * pump, t, 0.047);
+    this.relief.hz.setTargetAtTime((732 + 1.14 * turbo) * ratio, t, 0.055);
+    this.relief.level.setTargetAtTime(0.033 * spool + 0.153 * this.cut, t, 0.021);
   }
   private pressureTime = 0;
   dispose() {
