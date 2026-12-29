@@ -1,5 +1,6 @@
 """Top-mount air passage, twin pairs of extractor wells, wiper trough."""
 
+from itertools import pairwise
 from math import pi, sin
 
 from kit import block, mount, rail, sheet
@@ -238,9 +239,9 @@ def hood(waist, m):
   cs = [0, 0.368, 0.508, 0.614, 0.651, 0.746, 0.803, 0.826, 0.912, 1]
   ts = [0, 0.096, 0.237, 0.344, 0.54, 0.574, 0.72, 0.913, 0.974, 1]
   for s, k in SIDES:
-    for i, (a, b) in enumerate(zip(cs, cs[1:])):
+    for i, (a, b) in enumerate(pairwise(cs)):
       rows = []
-      for j, (p, q) in enumerate(zip(ts, ts[1:])):
+      for j, (p, q) in enumerate(pairwise(ts)):
         if (i in (2, 4) and 0.344 <= p < 0.574) or (i == 0 and 0.54 <= p < 0.913):
           if rows:
             sheet(f'Wing{k}{i}_{j}', rows, m['coat'], node, flip=s > 0)

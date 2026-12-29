@@ -104,7 +104,7 @@ def stations(a, b):
         z = center + d * (r + extra)
         if a < z < b:
           cuts.append(z)
-  return sorted(set(round(c, 6) for c in cuts))
+  return sorted({round(c, 6) for c in cuts})
 
 
 def panel(s, key, a, b, m, parent):
@@ -161,7 +161,7 @@ def arches(side, key, m, parent):
     liner = []
     for a in steps(-pi / 2, pi / 2, 52):
 
-      def lip(off, inset):
+      def lip(off, inset, axle=axle, r=r, a=a):
         z = axle + (r + off) * sin(a)
         y = 0.314 + (r + off) * cos(a)
         y = max(y, sill(z)) if abs(z) > 1.636 or z > 1.61 else y
