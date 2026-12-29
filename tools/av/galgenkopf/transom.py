@@ -4,8 +4,8 @@ Parameter u walks from the midline over the lamps (0 to 1), around the
 corner to the diffuser (1 to 2), and back to the midline (2 to 3).
 """
 
-from flugplatz.form import billet, pair
-from kit import mesh
+from flugplatz.form import billet, pair, print_on
+from kit import lathe, material, mesh
 from meuspath.form import curve, ease, outer, run, seam, skin, xyz
 
 from .section import END, centre, shoulders, steps
@@ -259,4 +259,56 @@ def transom(par, m):
     cooler(s, k, par, m)
     sill(s, k, par, m)
   billet('PlateBox', (0, 492, 2222), (545, 152, 69), m['under'], par, 15)
-  billet('Registration', (0, 492, 2259), (520, 113, 6), m['disc'], par, 2.5)
+  # The circuit hides the interchangeable street plate. A fixed, fictitious
+  # event tag sits inside the narrow frame on this road-legal hybrid.
+  face = material('PressedTag', 0xE8E8DF, 0.48, 0.12, 0x10110D)
+  ink = material('PressedInk', 0x101315, 0.61)
+  billet('Registration', (0, 492, 2259), (520, 113, 6), face, par, 2.5)
+  edge = [
+    (-249, -51),
+    (248, -51),
+    (254, -45),
+    (254, 45),
+    (248, 51),
+    (-248, 51),
+    (-254, 45),
+    (-254, -45),
+    (-249, -51),
+  ]
+  seam('PressedEdge', [(x, 492 + y, 2262.2) for x, y in edge], 2.7, ink, par)
+  billet('Band', (-229, 492, 2262.4), (43, 99, 1.1), m['line'], par)
+  print_on('TagClass', 'A', lambda u, v: (-229 + u, 472 + v, 2264), 24, face, par, w=0.17)
+  print_on(
+    'TagLeft',
+    'AP',
+    lambda u, v: (-141 + 0.887 * u, 492 + v, 2263.6),
+    71,
+    ink,
+    par,
+    w=0.175,
+    spacing=0.93,
+  )
+  print_on(
+    'TagRight',
+    'ONE 24',
+    lambda u, v: (94 + 0.788 * u, 492 + v, 2263.6),
+    71,
+    ink,
+    par,
+    w=0.185,
+    spacing=0.874,
+  )
+  for i, (x, y, r, t) in enumerate(
+    [(-65, 515, 14, 'accent'), (-65, 476, 16, 'core'), (-180, 535, 5, 'mg'), (186, 535, 5, 'mg')]
+  ):
+    lathe(
+      'TagFastener' + str(i),
+      [(d * 0.001, a * r * 0.001) for d, a in [(0, 0.75), (0, 1), (1.6, 0.9), (2, 0.01)]],
+      m[t],
+      par,
+      axis=2,
+      center=xyz((x, y, 2262.4)),
+      steps=20,
+    )
+  for s, k in pair():
+    billet('NumberLight' + k, (s * 152, 566, 2261), (75, 7, 12), m['frost'], par, 2.4)
