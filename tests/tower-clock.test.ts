@@ -61,3 +61,38 @@ it('reads the HUD time on both hands on all eight faces and reuses their lit bat
     halls.dispose();
   }
 });
+
+it('sets the civic clock into the north tower and keeps each hand clear of its own dial', () => {
+  const city = PHILLY_WORLD_LAYOUT.landmarks!.find((l) => l.kind === 'city_hall')!;
+  const halls = buildLandmarks([city], undefined);
+  try {
+    halls.update(0, TIME_STAGE_META.midday.clockStartHour);
+    const clock = halls.group.getObjectByName('city_hall clock');
+    if (!(clock instanceof Mesh)) throw Error('City Hall needs a clock');
+    const positions: unknown = clock.geometry.getAttribute('position');
+    if (!(positions instanceof BufferAttribute)) throw Error('Missing clock positions');
+    const { position, scale } = clock;
+    expect(position.z).toBeLessThan(0);
+    expect(position.y + city.heightM * 0.705 * scale.y).toBeCloseTo(city.heightM * 0.615, 1);
+    const extent = (yaw: number, i: number) =>
+      (positions.getX(i) * scale.x + position.x) * Math.sin(yaw) +
+      (positions.getZ(i) * scale.z + position.z) * Math.cos(yaw);
+    const hands = positions.count - 48;
+    for (let side = 0; side < 4; side++) {
+      const yaw = (side * Math.PI) / 2;
+      let face = -Infinity;
+      // Ignore the small central cap, which sits on top of the hands.
+      for (let i = 0; i < hands; i++) {
+        if (Math.abs(positions.getY(i) - city.heightM * 0.705) > 1)
+          face = Math.max(face, extent(yaw, i));
+      }
+      for (let j = 0; j < 12; j++) {
+        const depth = extent(yaw, hands + 12 * side + j) - face;
+        expect(depth).toBeGreaterThan(0);
+        expect(depth).toBeLessThan(0.16);
+      }
+    }
+  } finally {
+    halls.dispose();
+  }
+});

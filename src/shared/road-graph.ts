@@ -115,6 +115,8 @@ export interface CurbAnchor {
 
 export interface BuildingBlockDef {
   readonly id: string;
+  /** Optional architectural finish. The underlying footprint is the collision contract. */
+  readonly frontage?: 'brownstone' | 'granite' | 'arcade' | 'bronze';
   readonly centerX: number;
   readonly centerZ: number;
   readonly halfWidthX: number;

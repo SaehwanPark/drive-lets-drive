@@ -18,6 +18,46 @@ export interface BlockDesign extends BuildingBlockDef {
   readonly frame: number;
 }
 
+// Shared by the visible elevation, the reflection model and the projecting stonework.
+export const frontagePalette = {
+  brownstone: {
+    field: 0x8e5548,
+    edge: 0xb88568,
+    trim: 0xe1c6a2,
+    shadow: 0x4e3736,
+    spacing: 2.91,
+    stride: 3,
+    frame: 0,
+  },
+  granite: {
+    field: 0xa6a7a3,
+    edge: 0xb8b6aa,
+    trim: 0xe1d9c4,
+    shadow: 0x465160,
+    spacing: 3.23,
+    stride: 2,
+    frame: 1,
+  },
+  arcade: {
+    field: 0xb4a18a,
+    edge: 0xd0bda0,
+    trim: 0xf1e0be,
+    shadow: 0x655247,
+    spacing: 3.86,
+    stride: 3,
+    frame: 1,
+  },
+  bronze: {
+    field: 0x565c60,
+    edge: 0x785b43,
+    trim: 0xc9a67e,
+    shadow: 0x302e33,
+    spacing: 2.78,
+    stride: 4,
+    frame: 2,
+  },
+} as const;
+
 // Keep shop edges on the ground-floor window grid. Assign districts at build
 // time, since the city pack labels road segments but not individual buildings.
 export function designBlocks(graph: RoadGraph): BlockDesign[] {
@@ -25,10 +65,24 @@ export function designBlocks(graph: RoadGraph): BlockDesign[] {
   return graph.buildings.map((b, i) => {
     const near = findNearestEdge(graph, b.centerX, b.centerZ);
     const district = graph.edges[near.edgeIndex]?.district ?? 'center_city';
+    const seed = 391 * (i + 1);
+    if (b.frontage) {
+      const { field, edge, spacing, frame } = frontagePalette[b.frontage];
+      return {
+        ...b,
+        district,
+        seed,
+        colorHex: field,
+        trimColorHex: edge,
+        brick: b.frontage === 'brownstone',
+        curtain: b.frontage === 'bronze',
+        spacing,
+        frame,
+      };
+    }
     tint.setHex(b.colorHex);
     const brick = tint.r > tint.b * 1.42;
     const curtain = !brick && b.heightM > 42 && i % 3 === 0;
-    const seed = 391 * (i + 1);
     const rng = new SeededRng(seed);
     const base = curtain ? 2.42 : district === 'old_city' ? 2.66 : brick ? 2.85 : 3.48;
     const frame = district === 'old_city' ? 0 : district === 'parkway' ? 1 : 2;
@@ -49,17 +103,23 @@ export function elevation(b: BlockDesign, i: number, retail: boolean) {
   // Retain the brick / stone family and variation from the city pack.
   const tint = new Color(b.colorHex);
   const { brick, curtain } = b;
-  tint.lerp(
-    new Color(brick ? 0xc98862 : curtain ? 0x435d78 : 0xbfb6a1),
-    brick ? 0.14 : curtain ? 0.35 : 0.38 + (i % 4) * 0.067,
-  );
+  if (!b.frontage)
+    tint.lerp(
+      new Color(brick ? 0xc98862 : curtain ? 0x435d78 : 0xbfb6a1),
+      brick ? 0.14 : curtain ? 0.35 : 0.38 + (i % 4) * 0.067,
+    );
   const historic = b.district === 'old_city' && b.heightM < 43;
-  const lightStone = b.district === 'parkway';
+  const lightStone =
+    b.district === 'parkway' || b.frontage === 'arcade' || b.frontage === 'granite';
   if (historic) tint.lerp(new Color(0xa04a33), 0.47);
-  if (lightStone) tint.lerp(new Color(0xc9bca5), 0.63);
+  if (b.district === 'parkway') tint.lerp(new Color(0xc9bca5), 0.63);
   const bottom = retail ? shopHeight : 0;
-  const floors = Math.max(2, Math.round((b.heightM - bottom) / (brick ? 3.39 : 3.89)));
+  const floors = storeys(b, bottom);
   return { tint, historic, lightStone, bottom, floors };
+}
+export function storeys(b: BlockDesign, bottom: number) {
+  const pitch = b.frontage === 'arcade' ? 4.39 : b.brick ? 3.39 : 3.89;
+  return Math.max(2, Math.round((b.heightM - bottom) / pitch));
 }
 export function windowCount(b: BlockDesign, length: number) {
   return Math.max(1, Math.round(length / b.spacing));

@@ -4,6 +4,7 @@ import type { Night } from './shop-glass';
 import { boathouses } from './boathouses';
 import { friendshipGate } from './friendship-gate';
 import { coatHall, hallMaterial, type HallFinish } from './hall-atlas';
+import { clockFrame } from './municipal-tower';
 import { civicHall } from './civic-hall';
 import * as THREE from 'three';
 import type { LandmarkDef } from '../shared/city-pack';
@@ -49,6 +50,11 @@ export function buildLandmarks(landmarks: readonly LandmarkDef[], night: Night) 
     }
     solid.castShadow = solid.receiveShadow = true;
     const light = new THREE.Mesh(glow.build(), row ? lanterns : lamps);
+    if (lm.kind === 'city_hall') {
+      const frame = clockFrame(lm);
+      light.position.set(0, frame.y, frame.z);
+      light.scale.setScalar(frame.scale);
+    }
     if (setTime) {
       const positions = light.geometry.getAttribute('position');
       if (!(positions instanceof THREE.BufferAttribute)) throw Error('Clock needs a packed batch');

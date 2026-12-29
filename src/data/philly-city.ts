@@ -226,8 +226,21 @@ function parseCityPackJson(raw: unknown): CityPackJson {
   };
 }
 
+// Design only the four street corners at Broad and Chestnut. Generated
+// envelopes, road data and the identities used by saved rides stay intact.
+const frontages = new Map<string, NonNullable<BuildingBlockDef['frontage']>>([
+  ['b_3_5_1_0', 'brownstone'],
+  ['b_4_5_0_0', 'granite'],
+  ['b_3_4_1_1', 'arcade'],
+  ['b_4_4_0_1', 'bronze'],
+]);
+
 function buildCityPackFromJson(json: CityPackJson): CityDataPack {
-  const graph: RoadGraph = buildRoadGraph(json.roadGraphDef);
+  const buildingsWithArt = json.roadGraphDef.buildings.map((b) => {
+    const frontage = frontages.get(b.id);
+    return frontage ? { ...b, frontage } : b;
+  });
+  const graph: RoadGraph = buildRoadGraph({ ...json.roadGraphDef, buildings: buildingsWithArt });
   const halfExtentM = json.roadGraphDef.halfExtentM;
   const chunkSizeM = json.chunkSizeM;
   const surfacePads: SurfacePadDef[] = [];

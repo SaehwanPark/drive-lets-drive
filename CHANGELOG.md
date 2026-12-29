@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.134.0] - 2026-12-28
+
+- Driving north on Broad Street, look past the stone arcade and bronze windows at Chestnut Street to see City Hall’s stepped roofs and clock tower. The dressed kerbs and crossing thresholds stay visible beyond the pools of shop light.
+
 ## [1.133.0] - 2026-12-28
 
 - Around the Route 33 hairpin, two wooded gullies now break up the opposite ridge. Repaired asphalt meets a sloping concrete lip along the drain, with dark mineral stains at the foot of the retaining wall.
