@@ -241,4 +241,4 @@ def wheelhouse(parent, m, k, s, axle):
   ]
   sheet('WheelArch' + label, liner, m['liner'], parent, flip=s > 0)
   wall = [row[-1] for row in liner]
-  sheet('Tub' + label, [[p, (s * 0.49, 0.14, p[2])] for p in wall], m['tub'], parent, flip=s > 0)
+  sheet('Tub' + label, [[p, (s * 0.49, 0.163, p[2])] for p in wall], m['tub'], parent, flip=s > 0)

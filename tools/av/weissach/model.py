@@ -9,6 +9,7 @@ from .cup import corners
 from .deck import tailgate
 from .h4 import lamp
 from .hardware import filler, handles, repeater, wipers
+from .m64 import under
 from .mounts import damper
 from .press import carrier, sides
 from .quarter import front_window, haunch
@@ -16,11 +17,14 @@ from .roof import shell
 from .rubies import lenses
 from .sill import ledge
 from .teardrops import inside, outside
+from .valance import cover as bumper
 
 
 def assemble(spec, root, body, coach, m, variant):
   root['build'] = 'weissach-1992'
   m.update(
+    chrome=material('HotLip', 0x6B5948, 0.342, 0.683),
+    burnt=material('Stainless', 0x423831, 0.446, 0.694),
     ruby=glaze('GarnetSkin', 0x68091F, 0.741, 0.206, 0.192),
     rose=glaze('RoseTint', 0x5F0314, 0.761, 0.166, 0.208),
     cherry=material('RearMarker', 0x9C0917, 0.284, 0.322),
@@ -69,6 +73,8 @@ def assemble(spec, root, body, coach, m, variant):
   cover(coach, m)
   tailgate(coach, m, spec['height'])
   lenses(coach, m)
+  bumper(coach, m)
+  under(coach, m)
   for k, s in [('L', -1), ('R', 1)]:
     leaf = carrier(cabin, origin, s, k)
     lamp(coach, m, k, s)
