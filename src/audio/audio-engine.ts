@@ -17,7 +17,7 @@ import { clamp01 } from '../shared/math';
 import type { NpcRenderBuffer } from '../shared/phase2-types';
 import type { SimEvent, VehicleSnapshot, MountainSpec, VehicleId } from '../shared/types';
 import { CUE_VOICES, Cues, type Target } from './cues';
-import { DRIVE_VOICES, DriveSound } from './drive-sound';
+import { DRIVE_VOICES, DriveSound, rollingBrake } from './drive-sound';
 import { motorSpec } from './motor/spec';
 import { StreetSound } from './streets';
 import type { CitySpace } from './city-acoustics';
@@ -195,9 +195,10 @@ class Mixer {
     if (!this.live || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
     this.pass?.update(v, now, view ?? 'chase', back, cars);
-    this.engine.update(v, now, this.effects?.hasTyre, view, back, this.pass);
+    const brakeRub = !!this.pit && rollingBrake(v);
+    this.engine.update(v, now, this.effects?.hasTyre, view, back, this.pass, brakeRub);
     const bend = this.pass?.rolling ?? 0;
-    const warning = v.tireCue !== 'quiet' && (v.tireCue !== 'scrub' || bend < 0.5);
+    const warning = !brakeRub && v.tireCue !== 'quiet' && (v.tireCue !== 'scrub' || bend < 0.5);
     const duck =
       (mix.guidance > 0 && now < this.cues.quietUntil) ||
       (mix.drive > 0 && (this.engine.contact.priority || (warning && v.maxGripUtilization > 0.81)));
@@ -209,7 +210,7 @@ class Mixer {
     this.pit?.update(v, now, view ?? 'chase', back);
     this.avenue?.update(v, now, space, cars, back, view === 'cockpit');
     this.street.update(v, now, cars, view, back, this.pass?.weights);
-    this.effects?.update(v, now, cars, this.pass?.weights, back, bend);
+    this.effects?.update(v, now, cars, this.pass?.weights, back, bend, brakeRub);
     this.cues.hazard(v.hazardLightsOn, v.simTimeSec, now);
   }
 

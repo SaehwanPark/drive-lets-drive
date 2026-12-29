@@ -107,6 +107,7 @@ export class CircuitEffects {
     weights?: Float32Array,
     back = false,
     bend = 0,
+    brakeRub = false,
   ) {
     this.listen?.(v, now, back);
     if (this.tyre) {
@@ -115,9 +116,13 @@ export class CircuitEffects {
       const lock = v.tireCue === 'lock';
       const amount =
         v.tireCue === 'scrub'
-          ? (1 - bend) * 0.135 * scrubIntensity(grip)
+          ? (1 - bend) * (brakeRub ? 0.034 : 0.135) * scrubIntensity(grip)
           : (lock ? 0.19 : 0.35) * Math.sqrt(pressure) * skidIntensity(Math.max(1.06, grip));
-      this.tyre.level.setTargetAtTime(v.groundedWheels ? amount : 0, now, lock ? 0.012 : 0.026);
+      this.tyre.level.setTargetAtTime(
+        v.groundedWheels ? amount : 0,
+        now,
+        brakeRub ? 0.082 : lock ? 0.012 : 0.026,
+      );
       const pitch = lock ? -0.08 : v.tireCue === 'slide' ? 0.25 * pressure : 0.14 * pressure;
       this.tyre.rate.setTargetAtTime(
         clamp(0.59 + v.speedMs * 0.0048 + pitch, 0.63, 1.18),

@@ -7,7 +7,8 @@ import { woodland } from './circuit-grove';
 import { offset } from './circuit-location';
 import type { CircuitReflection } from './circuit-reflection';
 import { RoadLayer } from './haruna-mesh';
-import { MeshBatch, type Disposable } from './mesh-batch';
+import { shoulder, raked } from './gp-shoulder';
+import type { Disposable } from './mesh-batch';
 
 const parts = [
   'Turret',
@@ -88,7 +89,6 @@ function straight(
 }
 
 function arena(track: Track, structure: Layer, light: Layer, skyline?: CircuitReflection) {
-  const toe = new MeshBatch();
   for (let j = 0; j < arcCount; j++) {
     const p = arenaAxis(track, j);
     const place = fit(p);
@@ -98,31 +98,9 @@ function arena(track: Track, structure: Layer, light: Layer, skyline?: CircuitRe
     if (access(j)) structure.add('Shroud', place);
     light.add('Downlight', place, 0xffffff, j % 3 ? 0.36 : 0.19);
     skyline?.building(p, 53.47, 12.5, 0, 19.2, 13.5, 5.7);
-    // A maintenance path and stone shoulder outside the collision wall.
-    // Pull the apron in at the up-track end as it approaches the fence.
-    const a = arenaAxis(track, j - 0.5),
-      b = arenaAxis(track, j + 0.5);
-    const width = (k: number) => Math.max(34.5, 41.8 - k * 1.62);
-    const strip = (color: number, r: number, h: number, s: number, k: number) => {
-      const start = r || width(j),
-        end = r || width(j + 1);
-      toe.quad(color, offset(a, start, h), offset(b, end, h), offset(b, s, k), offset(a, s, k));
-    };
-    strip(j % 4 === 1 ? 0xa9967a : 0xb09f84, 0, -0.48, 42.39, 1.48);
-    strip(0x938d7e, 42.39, 1.48, 42.51, 1.56);
-    strip(0x535456, 42.51, 1.56, 44.53, 1.62);
-    strip(0xc4c3b8, 42.67, 1.58, 42.78, 1.58);
-    const front = (q: Station, r: number) => offset(q, r, -0.48);
-    toe.quad(
-      0x776f5e,
-      front(a, width(j)),
-      front(b, width(j + 1)),
-      offset(b, width(j + 1), -5),
-      offset(a, width(j), -5),
-    );
   }
   for (const j of [-0.5, arcCount - 0.5]) structure.add('Cheek', fit(arenaAxis(track, j)));
-  return toe.build();
+  return shoulder(track);
 }
 
 export function installPits(
@@ -141,7 +119,9 @@ export function installPits(
   const metal = new THREE.MeshStandardMaterial({ ...surface, metalness: 0.18, roughness: 0.57 });
   const lite = new THREE.MeshStandardMaterial({ ...surface, metalness: 0.54, roughness: 0.145 });
   const lamp = new THREE.MeshBasicMaterial(surface);
-  const aggregate = new THREE.MeshLambertMaterial(surface);
+  const gravel = raked();
+  resources.push(gravel);
+  const aggregate = new THREE.MeshLambertMaterial({ ...surface, map: gravel });
   for (const [name, geo, mat] of [
     ['framing', structure.build(kit), metal],
     ['pit glass', glass.build(kit), lite],
