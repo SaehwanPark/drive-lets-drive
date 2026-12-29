@@ -10,9 +10,12 @@ from .cap import bumper
 from .deck import intakes, wing
 from .flank import exterior
 from .hoop import glass, hoop
+from .mirrors import centre, outside
+from .panels import liner
 from .pdls import clear_strip, lamp
 from .ribbon import bands
 from .screen import receiver
+from .seating import cushion, footwell, rear, upright
 from .ten import corners
 
 
@@ -69,7 +72,14 @@ def assemble(spec, root, body, coach, m, variant):
   sight = mount('DriverSurround', [-v for v in origin], cabin)
   front(sight, m)
   receiver(sight, trim, m)
+  centre(cabin, trim, m, origin)
+  footwell(trim, m)
+  rear(trim, m)
   for s, k in [(-1, 'L'), (1, 'R')]:
     lamp(sight, m, s, k)
     clear_strip(coach, m, s, k)
-    exterior(cabin, origin, coach, m, s, k)
+    door = exterior(cabin, origin, coach, m, s, k)
+    outside(door, m, s, k)
+    liner(door, m, s, k)
+    cushion(trim, m, s, k)
+    upright(trim, m, s, k)
