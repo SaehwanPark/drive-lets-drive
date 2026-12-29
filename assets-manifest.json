@@ -2704,6 +2704,24 @@
       "lazy": true
     },
     {
+      "path": "assets/source/philadelphia/park.blend",
+      "purpose": "Parkway banners, Logan bronze spout, museum finial and lights, Boathouse Row arch and point lamps source",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/philadelphia",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/venues/park.glb",
+      "purpose": "Parkway banners, Logan bronze spout, museum finial and lights, Boathouse Row arch and point lamps",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/philadelphia",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "assets/source/philadelphia/old.blend",
       "purpose": "Third Street granite archivolts, shutters, lamps and open iron stair landings source",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/philadelphia",

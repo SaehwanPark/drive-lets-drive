@@ -24,6 +24,11 @@
     "bytes": 361936,
     "sha256": "a6d97b3569b89dc894b7ac18d99012f7d117c026f6e6cab509030dd3de2fe2e3"
   },
+  "park": {
+    "path": "av/venues/park.glb",
+    "bytes": 340148,
+    "sha256": "e0fe4b9aadbea3a00bd777184115a1054ba27a3eacaafda263cf8914149a74fd"
+  },
   "old": {
     "path": "av/venues/old.glb",
     "bytes": 125396,
