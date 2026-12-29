@@ -14,8 +14,8 @@ import type { BuildingBlockDef } from '../shared/road-graph';
 import { sidewalk } from '../shared/street-border';
 import { plinth } from './block-design';
 import type { Disposable } from './mesh-batch';
-import { squareInlay } from './liberty-square';
-import { groundMap } from './civic-ground';
+import { squareGreens, squareInlay } from './liberty-square';
+import { groundMap, lawnColor } from './civic-ground';
 
 const size = 1024;
 const reach = 24;
@@ -139,7 +139,11 @@ export function forecourt(layout: WorldLayout, stone: THREE.Texture, resources: 
     .mul(step.mul(0.461).add(0.539));
   const mat = new MeshStandardNodeMaterial();
   const hall = layout.landmarks?.find((lm) => lm.kind === 'independence_hall');
-  mat.colorNode = hall ? surface.mul(squareInlay(hall, resources)) : surface;
+  if (hall) {
+    const { grass, border } = squareGreens(hall);
+    const stone = surface.mul(squareInlay(hall, resources)).mul(border);
+    mat.colorNode = mix(stone, lawnColor(resources).mul(field.r).mul(border), grass);
+  } else mat.colorNode = surface;
   mat.roughnessNode = paving.g.mul(0.35).add(0.716).sub(band.mul(0.268)).sub(banding.mul(0.325));
   mat.metalnessNode = banding.mul(0.44).add(0.042);
   mat.normalNode = transformNormalToView(

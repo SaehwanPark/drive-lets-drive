@@ -100,13 +100,17 @@ export function groundMap(finish: Finish) {
   return map;
 }
 
-export function lawn(resources: Disposable[]) {
+export function lawnColor(resources: Disposable[]) {
   const map = groundMap('lawn');
   resources.push(map);
   const fine = texture(map, positionWorld.xz.mul(0.118)).rgb;
   const broad = texture(map, positionWorld.zx.mul(0.038)).rgb;
+  return fine.mul(broad.mul(2.04).add(0.746));
+}
+
+export function lawn(resources: Disposable[]) {
   const grass = new MeshStandardNodeMaterial({ roughness: 0.97 });
-  grass.colorNode = fine.mul(broad.mul(2.04).add(0.746));
+  grass.colorNode = lawnColor(resources);
   return grass;
 }
 // A 4.48 by 3.84 m running-bond patch. Wear, mortar and stone height go

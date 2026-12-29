@@ -19,3 +19,7 @@
 [독립 광장 경관 기록 84쪽](https://irma.nps.gov/DataStore/FileSource/Get/2302285?filename=INDE_Independence+Square_CLI+Park+Report_2023rev.pdf#page=84)에 갈매기 무늬로 깐 벽돌 보도와 화강암 연석이 있다. [시 조사서 36쪽](https://phila.gov/media/20190213125332/Historic-District-Old-City.pdf#page=36)은 이 일대에 화강암 포장 구간이 남은 사실을 기록한다. 게임 5번가와 3번가의 돌바닥은 기존 노면 태그에 따른다. 이 두 길의 실제 전 구간에 지금도 같은 포장이 있다고 단정하지 않는다.
 
 마켓가에서 5번가로 진입하고 월넛가에서 다시 도심으로, 3번가에서 올드 시티로 들어간다. 한낮 FH-C07의 도로·원경 분리와 심야 FH-R의 차 밑 그늘을 주된 비교 대상으로 두고, 구역이 바뀌는 지점의 차선·연석·창빛과 돌바닥과 타이어의 소리를 직접 확인한다.
+
+### 광장 옆 녹지와 3번가 바깥
+
+첫 낮 주행 중 [독립 광장의 식생 기록 79쪽](https://irma.nps.gov/DataStore/FileSource/Get/2302285?filename=INDE_Independence+Square_CLI+Park+Report_2023rev.pdf#page=79)과 [광장 설명](https://www.nps.gov/places/000/independence-square.htm)을 다시 보았다. 체스트넛가 쪽 수목, 남쪽 숲과 잔디, 석판 산책로를 참고했다. 게임 안의 측면 마당 양쪽에 열린 잔디 단면과 포장을 교차시키고, 기존 가로수에서 넓게 퍼지는 수관을 그렸다. 3번가 동쪽의 빈 지도 끝은 기존 게임의 열린 통로다. 여기에 만든 평평한 녹지와 산책길, 게임 경계 밖으로 물린 벽돌 창고들은 실재 부지에 관한 주장이 아니다. 세부 배치와 나무의 수형도 창작이다.
