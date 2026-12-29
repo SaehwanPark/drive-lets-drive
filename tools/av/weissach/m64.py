@@ -110,7 +110,25 @@ def shroud(c, m):
   )
   for k, s in [('L', -1), ('R', 1)]:
     block('RearGuard' + k, (s * 0.551, 0.419, 1.727), (0.253, 0.376, 0.131), m['port'], c, 0.029)
-    block('FrameRail' + k, (s * 0.46, 0.329, 0.084), (0.068, 0.237, 2.351), m['seal'], c, 0.029)
+    # Duck below the carpet between the suspension turrets.
+    closed(
+      'FrameRail' + k,
+      [
+        [(s * (0.451 + 0.032 * u), 0.206 + 0.5 * h * (1 + v), z) for u, v in oval(24, 0.375)]
+        for z, h in [
+          (-1.092, 0.232),
+          (-0.942, 0.217),
+          (-0.855, 0.091),
+          (-0.789, 0.02),
+          (0.521, 0.02),
+          (0.679, 0.081),
+          (0.802, 0.102),
+          (1.26, 0.231),
+        ]
+      ],
+      m['seal'],
+      c,
+    )
 
 
 def pipes(c, m):

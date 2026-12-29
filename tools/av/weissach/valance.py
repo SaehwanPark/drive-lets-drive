@@ -65,10 +65,10 @@ def wrap(q, v):
     x = mix(x, width(y, z), t)
   # Blend the tangent at the end of the corner lens into the wheel return.
   # The cover is pressed continuously here, unlike the dark joint above.
-  if a > via-.116:
-    r=(a-via+.116)/.116
-    b=smooth((r-.03)/1.28)
-    x=mix(x,width(y,z)+(rise+.003)*(1-smooth((a-via)/(last-via))),b)
+  if a > via - 0.116:
+    r = (a - via + 0.116) / 0.116
+    b = smooth((r - 0.03) / 1.28)
+    x = mix(x, width(y, z) + (rise + 0.003) * (1 - smooth((a - via) / (last - via))), b)
   return s * x, y, z
 
 

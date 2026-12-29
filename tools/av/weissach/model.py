@@ -4,9 +4,11 @@ from kit import material
 from profiles import glaze
 
 from .boot import inner, lid
+from .cards import card
 from .chin import cover
 from .cup import corners
 from .deck import tailgate
+from .felt import belt, visor, well
 from .h4 import lamp
 from .hardware import filler, handles, repeater, wipers
 from .m64 import under
@@ -15,6 +17,7 @@ from .press import carrier, sides
 from .quarter import front_window, haunch
 from .roof import shell
 from .rubies import lenses
+from .shells import bucket
 from .sill import ledge
 from .teardrops import inside, outside
 from .valance import cover as bumper
@@ -39,6 +42,15 @@ def assemble(spec, root, body, coach, m, variant):
     clear=glaze('CrownGlass', 0xA3BCCC, 0.16, 0.117, 0.178),
     flute=glaze('Flint', 0xB6AB95, 0.409, 0.159, 0.422),
     warm=glaze('Filament', 0xFFD89C, 0.34, 0.285, 0.22),
+    skin=material('Nappa', 0x1D1D23, 0.385, 0.047),
+    thread=material('FrenchSeam', 0x37343A, 0.711),
+    slate=material('DarkSilver', 0x625F65, 0.539),
+    stone=material('GreyLeather', 0x9C9995, 0.585),
+    chalk=material('PearlLeather', 0xDACFC3, 0.533),
+    ash=material('FlannelGrey', 0x434850, 0.452),
+    stitch=material('GreySeam', 0x9A958F, 0.652),
+    web=material('Harness', 0xC50922, 0.65),
+    pile=material('CharcoalPile', 0x292832, 0.934),
     brass=material('BackSilver', 0x807A71, 0.233, 0.768),
     optic=material('RibWall', 0x393737, 0.287, 0.653),
     tea=glaze('ProtectiveBlank', 0x686257, 0.437, 0.156, 0.24),
@@ -75,9 +87,14 @@ def assemble(spec, root, body, coach, m, variant):
   lenses(coach, m)
   bumper(coach, m)
   under(coach, m)
+  well(trim, m)
   for k, s in [('L', -1), ('R', 1)]:
+    bucket(trim, m, k, s)
+    visor(trim, m, s, k, spec['height'])
+    belt(trim, m, s, k)
     leaf = carrier(cabin, origin, s, k)
     lamp(coach, m, k, s)
+    card(leaf, m, k, s)
     sides(coach, leaf, m, k, s)
     front_window(leaf, m, k, s)
     handles(leaf, m, k, s)
