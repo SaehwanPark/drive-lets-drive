@@ -3,7 +3,25 @@
 from kit import material, mount
 from profiles import glaze
 
-from . import alloy, canopy, deck, flanks, floor, mirrors, optics, prow
+from . import (
+  alloy,
+  canopy,
+  cards,
+  column,
+  console,
+  dash,
+  deck,
+  flanks,
+  floor,
+  hands,
+  lounge,
+  meters,
+  mirrors,
+  occupant,
+  optics,
+  prow,
+  stack,
+)
 
 
 def assemble(spec, root, body, waist, m, variant):
@@ -12,6 +30,7 @@ def assemble(spec, root, body, waist, m, variant):
   lacquer['Base Color'].default_value = tuple((x / 255) ** 2.2 for x in (30, 41, 59)) + (1,)
   lacquer['Metallic'].default_value = 0.44
   m.update(
+    stopRed=material('LatchRed', 0xA72432, 0.316),
     soot=material('DrySoot', 0x0E1012, 0.93),
     graphite=material('NickelSteel', 0x5C6263, 0.38, 0.63),
     rotor=material('Gunmetal', 0x383937, 0.58, 0.51),
@@ -35,7 +54,7 @@ def assemble(spec, root, body, waist, m, variant):
   cabin = mount('Cabin', parent=mount('DriverEye', eye, body))
   offset = tuple(-a for a in ref)
   trim = mount('InnerTrim', offset, cabin)
-  mount('Room', offset, cabin)
+  room = mount('Room', offset, cabin)
   leaves = {}
   for idx, s in [('L', -1), ('R', 1)]:
     pin = (s * 0.873, 0.673, -0.945)
@@ -49,3 +68,14 @@ def assemble(spec, root, body, waist, m, variant):
   floor.build(waist, m)
   canopy.build(waist, trim, leaves, m)
   mirrors.build(cabin, ref, leaves, trim, m)
+  lounge.build(room, m)
+  lounge.rear(room, m)
+  cards.build(room, leaves, m)
+  console.build(room, m)
+  panel = mount('InstrumentPanel', parent=room)
+  stack.build(panel, m)
+  dash.build(panel, m)
+  meters.build(cabin, ref, m)
+  column.build(cabin, spec, m)
+  driver = occupant.build(cabin, ref, m)
+  hands.build(driver, ref, spec, m)
