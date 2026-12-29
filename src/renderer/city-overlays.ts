@@ -1,3 +1,4 @@
+import { riverBeds } from './river-beds';
 import { vineGuide } from './vine-guide';
 import { marketBridge } from './market-bridge';
 import { pierLights } from './bridge-lamps';
@@ -217,6 +218,7 @@ export class CityOverlays {
             nearby: this.nearby,
             owned: this.disposables,
           };
+          riverBeds(job);
           const bulbs = bridge.fittings.install(
             'Schuylkill',
             market.bridge,
