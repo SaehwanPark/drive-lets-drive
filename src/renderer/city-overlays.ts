@@ -1,3 +1,4 @@
+import { vineGuide } from './vine-guide';
 import { marketBridge } from './market-bridge';
 import { pierLights } from './bridge-lamps';
 import { northPlaza } from './north-plaza';
@@ -193,6 +194,9 @@ export class CityOverlays {
       night,
       bridge,
     );
+
+    if (layout?.street)
+      vineGuide(graph, layout.street.borders.rails, this.group, this.range, this.disposables);
 
     // 0b. Iconic Landmarks
     if (layout?.landmarks && layout.landmarks.length > 0) {
