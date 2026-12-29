@@ -6,6 +6,8 @@ from .canopy import enclosure
 from .haunch import wings
 from .nose import nose
 from .running import running
+from .tail import rear
+from .tunnel import floor
 from .wheel import corner
 
 
@@ -47,3 +49,5 @@ def assemble(spec, root, body, waist, m, variant):
   running(waist, m)
   nose(sight, m)
   enclosure(sight, waist, m)
+  floor(waist, m)
+  rear(waist, m)

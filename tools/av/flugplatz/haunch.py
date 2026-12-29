@@ -79,6 +79,14 @@ def wings(front, rear, m):
             (8, 80, 25),
           ]
         ]
+        rim = rail(s, t)
+        skin(
+          'Gusset' + tag + str(j),
+          [rim, [(x, y - 9, z) for x, _, z in rim]],
+          m['sock'],
+          par,
+          both=True,
+        )
         seam('Lip' + tag + str(j), arch_end, 3, m['graphite'], par)
         skin(
           'Bulkhead' + tag + str(j),

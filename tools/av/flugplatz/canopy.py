@@ -56,7 +56,7 @@ def tail_window(s, t, p):
 
 
 def windshield_bar(s, x, y):
-  u = abs(x) / 385
+  u = abs(x) / 388
   a, h, z = windshield(s, u, 0.911 + y / 508)
   return a, h + 2.9, z - 3.4
 
@@ -99,9 +99,9 @@ def enclosure(front, rear, m):
     sill(s, k, roof, rear, m)
   print_on(
     'TopStrip',
-    'VOLT E-SPORT',
+    'VOLT MOTORSPORT',
     lambda x, y: windshield_bar(1 if x < 0 else -1, x, y),
-    44,
+    38,
     m['stripe'],
     roof,
     0.082,
@@ -169,7 +169,7 @@ def side(s, k, roof, rear, m):
     x, h, z = wall(s, 0.085 + v / 382, 0.722 - s * u / 985)
     return x + s * 5, h, z
 
-  print_on('Number' + k, 'VX 14', patch, 32, m['stripe'], roof, 0.085, 0.166)
+  print_on('Number' + k, 'VX 06', patch, 32, m['stripe'], roof, 0.085, 0.166)
 
 
 def sill(s, k, roof, rear, m):
