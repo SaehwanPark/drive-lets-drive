@@ -126,9 +126,14 @@ def cross(s, u, z):
   return (s * x, y, z)
 
 
-def carrier(parent, s, k):
-  pivot = (s * 0.789, 0.526, -0.704)
-  hinge = mount('DoorHinge' + k, pivot, parent)
+def axis(s):
+  return (s * 0.789, 0.526, -0.704)
+
+
+def carrier(cabin, origin, s, k):
+  pivot = axis(s)
+  pin = tuple(a - b for a, b in zip(pivot, origin, strict=True))
+  hinge = mount('DoorHinge' + k, pin, cabin)
   return mount('Shell' + k, [-a for a in pivot], hinge)
 
 
@@ -141,7 +146,18 @@ def sides(parent, leaf, m, k, s):
   cuts = [(lock(u, False), lock(u, True)) for u in tiers]
   left = [cross(s, u, a) for u, (a, _) in zip(tiers, cuts)]
   right = [cross(s, u, b) for u, (_, b) in zip(tiers, cuts)]
-  panel = [[cross(s, u, mix(a, b, t)) for u, (a, b) in zip(tiers, cuts)] for t in samples(0, 1, 54)]
+
+  # Form the finger well in the sheet itself. Resolve its rolling lip locally.
+  def press(u, z):
+    x, y, _ = cross(s, u, z)
+    r = sqrt(((z - 0.407) / 0.064) ** 2 + ((y - 0.696) / 0.054) ** 2)
+    return x - s * 0.018 * (1 - smooth((r - 0.12) / 0.88)), y, z
+
+  strips = samples(0, 0.809, 40)[:-1] + samples(0.809, 0.972, 39)[:-1] + samples(0.972, 1, 6)
+  web = samples(0.396, 0.58, 24)[1:-1]
+  stamps = sorted([*tiers, *web])
+  faces = [(u, lock(u, False), lock(u, True)) for u in stamps]
+  panel = [[press(u, mix(a, b, t)) for u, a, b in faces] for t in strips]
   sheet('DoorSkin' + k, panel, m['coat'], leaf, flip=s < 0)
   for name, run in [('HingeCut', left), ('LatchCut', right), ('LowerGap', [r[0] for r in panel])]:
     rail(name + k, run, 0.00268, m['seal'], parent, steps=8)

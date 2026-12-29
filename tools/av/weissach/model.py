@@ -7,14 +7,23 @@ from .boot import inner, lid
 from .chin import cover
 from .cup import corners
 from .h4 import lamp
+from .hardware import filler, handles, repeater, wipers
 from .mounts import damper
 from .press import carrier, sides
+from .quarter import front_window, haunch
+from .roof import shell
 from .sill import ledge
+from .teardrops import inside, outside
 
 
 def assemble(spec, root, body, coach, m, variant):
   root['build'] = 'weissach-1992'
   m.update(
+    silver=material('Silvering', 0x859DA8, 0.097, 0.832),
+    pane=glaze('Windscreen', 0x58819B, 0.111, 0.084, 0.296),
+    window=glaze('LightGlass', 0x235374, 0.327, 0.094, 0.49),
+    back=glaze('HeatedGlass', 0x234662, 0.349, 0.104, 0.473),
+    copper=material('HeaterTrace', 0x6E4738, 0.471, 0.301),
     clear=glaze('CrownGlass', 0xA3BCCC, 0.16, 0.117, 0.178),
     flute=glaze('Flint', 0xB6AB95, 0.409, 0.159, 0.422),
     warm=glaze('Filament', 0xFFD89C, 0.34, 0.285, 0.22),
@@ -43,13 +52,22 @@ def assemble(spec, root, body, coach, m, variant):
   brushed['Metallic'].default_value = 0.648
   brushed['Roughness'].default_value = 0.362
   corners(spec, root, m)
-  _, sight, _, _ = inner(body, spec)
+  cabin, sight, trim, origin = inner(body, spec)
+  shell(sight, trim, m, spec['height'])
+  inside(cabin, trim, m, origin, spec['height'])
   lid(sight, m)
+  filler(sight, m)
+  wipers(sight, m, spec['height'])
   cover(coach, m)
   for k, s in [('L', -1), ('R', 1)]:
-    leaf = carrier(coach, s, k)
+    leaf = carrier(cabin, origin, s, k)
     lamp(coach, m, k, s)
     sides(coach, leaf, m, k, s)
+    front_window(leaf, m, k, s)
+    handles(leaf, m, k, s)
+    outside(leaf, m, k, s)
+    repeater(coach, m, k, s)
+    haunch(coach, trim, m, k, s)
     ledge(coach, m, s, k)
     damper(coach, m, 'F' + k, s, -1.30)
     damper(coach, m, 'R' + k, s, 1.24)
