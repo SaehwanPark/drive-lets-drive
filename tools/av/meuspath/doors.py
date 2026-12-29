@@ -64,14 +64,14 @@ def card(panel, m, s, k):
   # The loop bows away from its pocket and tucks back beneath both ends.
   molded(
     'Cove' + k,
-    [[p(y, z, g) for y, z in boxpath(643, -311, 39, 126, 21, 42)] for g in (11, 23)],
+    [[p(y, z, g) for y, z in boxpath(643, -157, 39, 126, 21, 42)] for g in (11, 23)],
     m['gloss'],
     group,
   )
   rows = []
   for t in run(0, 1, 29):
     y = 651 - 15 * sin(t * pi) + 7 * t
-    z = -399 + t * 170
+    z = -244 + t * 170
     rows.append([p(y + v, z, 23 + 43 * sin(t * pi) + u) for u, v in boxpath(0, 0, 2, 13, 1.43, 2)])
   molded('Release' + k, rows, m['pull'], group)
   seam('LoopEdge' + k, [row[2] for row in rows], 1, m['pull'], group)

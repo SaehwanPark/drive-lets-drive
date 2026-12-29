@@ -7,9 +7,11 @@ from .bonnet import hood
 from .bucket import bucket
 from .canopy import glasshouse
 from .cell import cage, carpet, visors
+from .dashboard import dashboard
 from .deck import lid
 from .doors import card, jamb
 from .exhaust import exhaust
+from .instruments import instruments
 from .magnesium import corners
 from .optics import optics
 from .quarters import quarters
@@ -70,6 +72,8 @@ def assemble(spec, root, body, waist, m, variant):
   carpet(trim, m)
   cage(trim, m)
   visors(trim, m)
+  instruments(cabin, m)
+  dashboard(trim, m)
   for s, k in ((-1, 'L'), (1, 'R')):
     card(doors[k], m, s, k)
     jamb(trim, m, s, k)
