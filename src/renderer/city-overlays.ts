@@ -187,6 +187,7 @@ export class CityOverlays {
       !!layout?.landmarks?.length && useNodes,
       this.range,
       plaza,
+      night,
     );
 
     // 0b. Iconic Landmarks

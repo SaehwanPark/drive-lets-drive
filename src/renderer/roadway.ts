@@ -1,3 +1,5 @@
+import { cornerPaving, installPaving } from './corner-paving';
+import type { Night } from './shop-glass';
 import type { PlazaLight } from './plaza-light';
 import { paving } from './surface-light';
 import { StreetRange, streetRanges } from './street-range';
@@ -81,6 +83,7 @@ export function buildRoadway(
   useNodes = false,
   range = new StreetRange(useNodes),
   plaza?: PlazaLight,
+  night?: Night,
 ) {
   const street = layout?.street;
   const { paint, props } = street?.borders ?? streetBorder(graph);
@@ -127,8 +130,10 @@ export function buildRoadway(
   if (concrete) disposables.push(concrete);
   const stone = range.surface(streetRanges.paving, { roughness: 0.84, map: concrete });
   plaza?.shade(stone);
+  const corners = street && layout ? cornerPaving(graph, layout.curbs, props) : undefined;
+  if (corners) installPaving(corners.batch, group, disposables, range, noise, night);
   const paving = new NearbyInstances(
-    street && layout ? [...props, ...driveways(graph, layout, through)] : props,
+    corners && layout ? [...corners.props, ...driveways(graph, layout, through)] : props,
     new THREE.BoxGeometry(),
     stone,
     streetRanges.paving,
