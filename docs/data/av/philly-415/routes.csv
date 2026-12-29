@@ -1,0 +1,73 @@
+route,order,edge,road,x,z,next_x,next_z,start_m,end_m,district,change
+center,0,ns_4_5_0_r,Broad St,0,315,0,210,0.000,105.000,center_city,0
+center,1,ns_4_4_0_r,Broad St,0,210,0,72,105.000,243.000,center_city,0
+center,2,ch_loop_4,City Hall Apron,0,72,52,52,243.000,298.714,center_city,0
+center,3,ch_loop_5,City Hall Apron,52,52,72,0,298.714,354.427,center_city,0
+center,4,ch_loop_6,City Hall Apron,72,0,52,-52,354.427,410.141,center_city,0
+center,5,ch_loop_7,City Hall Apron,52,-52,0,-72,410.141,465.854,center_city,0
+center,6,ns_4_3_0_r,Broad St,0,-72,0,-210,465.854,603.854,center_city,0
+center,7,ew_4_3_0_f,Arch St,0,-210,110,-210,603.854,713.854,center_city,0
+center,8,ew_4_3_1_f,Arch St,110,-210,220,-210,713.854,823.854,center_city,0
+center,9,ew_5_3_0_f,Arch St,220,-210,320,-210,823.854,923.854,center_city,0
+center,10,ew_5_3_1_f,Arch St,320,-210,420,-210,923.854,1023.854,center_city,0
+center,11,ns_6_3_0_f,8th St,420,-210,420,-105,1023.854,1128.854,center_city,0
+center,12,ns_6_3_1_f,8th St,420,-105,420,0,1128.854,1233.854,center_city,0
+center,13,ew_5_4_1_r,Market St,420,0,320,0,1233.854,1333.854,center_city,0
+center,14,ew_5_4_0_r,Market St,320,0,220,0,1333.854,1433.854,center_city,0
+center,15,ew_4_4_0_r,Market St,220,0,72,0,1433.854,1581.854,center_city,0
+old,0,ns_4_5_0_r,Broad St,0,315,0,210,0.000,105.000,center_city,0
+old,1,ns_4_4_0_r,Broad St,0,210,0,72,105.000,243.000,center_city,0
+old,2,ch_loop_4,City Hall Apron,0,72,52,52,243.000,298.714,center_city,0
+old,3,ch_loop_5,City Hall Apron,52,52,72,0,298.714,354.427,center_city,0
+old,4,ew_4_4_0_f,Market St,72,0,220,0,354.427,502.427,center_city,0
+old,5,ew_5_4_0_f,Market St,220,0,320,0,502.427,602.427,center_city,0
+old,6,ew_5_4_1_f,Market St,320,0,420,0,602.427,702.427,center_city,0
+old,7,ew_6_4_0_f,Market St,420,0,520,0,702.427,802.427,center_city,0
+old,8,ew_6_4_1_f,Market St,520,0,620,0,802.427,902.427,center_city,0
+old,9,ns_7_4_0_f,5th St,620,0,620,105,902.427,1007.427,old_city,1
+old,10,ns_7_4_1_f,5th St,620,105,620,210,1007.427,1112.427,old_city,0
+old,11,ns_7_5_0_f,5th St,620,210,620,315,1112.427,1217.427,old_city,0
+old,12,ns_7_5_1_f,5th St,620,315,620,420,1217.427,1322.427,old_city,0
+old,13,ew_7_6_0_f,Walnut St,620,420,730,420,1322.427,1432.427,center_city,1
+old,14,ew_7_6_1_f,Walnut St,730,420,840,420,1432.427,1542.427,center_city,0
+old,15,ns_8_5_1_r,3rd St (Old City),840,420,840,315,1542.427,1647.427,old_city,1
+old,16,ns_8_5_0_r,3rd St (Old City),840,315,840,210,1647.427,1752.427,old_city,0
+old,17,ns_8_4_1_r,3rd St (Old City),840,210,840,105,1752.427,1857.427,old_city,0
+old,18,ns_8_4_0_r,3rd St (Old City),840,105,840,0,1857.427,1962.427,old_city,0
+river,0,ns_4_5_0_r,Broad St,0,315,0,210,0.000,105.000,center_city,0
+river,1,ns_4_4_0_r,Broad St,0,210,0,72,105.000,243.000,center_city,0
+river,2,ch_loop_4,City Hall Apron,0,72,52,52,243.000,298.714,center_city,0
+river,3,ch_loop_5,City Hall Apron,52,52,72,0,298.714,354.427,center_city,0
+river,4,ch_loop_6,City Hall Apron,72,0,52,-52,354.427,410.141,center_city,0
+river,5,ch_loop_7,City Hall Apron,52,-52,0,-72,410.141,465.854,center_city,0
+river,6,ch_loop_0,City Hall Apron,0,-72,-52,-52,465.854,521.568,center_city,0
+river,7,ch_loop_1,City Hall Apron,-52,-52,-72,0,521.568,577.281,center_city,0
+river,8,ew_3_4_0_r,Market St,-72,0,-220,0,577.281,725.281,center_city,0
+river,9,ew_2_4_1_r,Market St,-220,0,-320,0,725.281,825.281,center_city,0
+river,10,ew_2_4_0_r,Market St,-320,0,-420,0,825.281,925.281,center_city,0
+river,11,ew_1_4_1_r,Market St,-420,0,-520,0,925.281,1025.281,center_city,0
+river,12,ew_1_4_0_r,Market St,-520,0,-620,0,1025.281,1125.281,center_city,0
+river,13,ew_0_4_1_r,Market St,-620,0,-740,0,1125.281,1245.281,highway,1
+river,14,ew_0_4_0_r,Market St,-740,0,-860,0,1245.281,1365.281,highway,0
+river,15,ns_0_3_1_r,30th St,-860,0,-860,-105,1365.281,1470.281,highway,0
+river,16,ns_0_3_0_r,30th St,-860,-105,-860,-210,1470.281,1575.281,highway,0
+river,17,i676_ramp_w_0_f,I-676 30th St Ramp,-860,-210,-740,-420,1575.281,1817.149,highway,0
+river,18,ew_0_2_1_f,I-676 Vine St Expy,-740,-420,-620,-420,1817.149,1937.149,highway,0
+river,19,ew_1_2_0_f,I-676 Vine St Expy,-620,-420,-520,-420,1937.149,2037.149,highway,0
+park,0,ns_4_5_0_r,Broad St,0,315,0,210,0.000,105.000,center_city,0
+park,1,ns_4_4_0_r,Broad St,0,210,0,72,105.000,243.000,center_city,0
+park,2,ch_loop_4,City Hall Apron,0,72,52,52,243.000,298.714,center_city,0
+park,3,ch_loop_5,City Hall Apron,52,52,72,0,298.714,354.427,center_city,0
+park,4,ch_loop_6,City Hall Apron,72,0,52,-52,354.427,410.141,center_city,0
+park,5,ch_loop_7,City Hall Apron,52,-52,0,-72,410.141,465.854,center_city,0
+park,6,ch_loop_0,City Hall Apron,0,-72,-52,-52,465.854,521.568,center_city,0
+park,7,parkway_0_0_f,Benjamin Franklin Pkwy,-52,-52,-220,-210,521.568,752.193,parkway,1
+park,8,logan_tie_ne_0_f,Benjamin Franklin Pkwy,-220,-210,-275,-315,752.193,870.726,parkway,0
+park,9,logan_0,Logan Circle,-275,-315,-320,-360,870.726,934.365,parkway,0
+park,10,logan_1,Logan Circle,-320,-360,-365,-315,934.365,998.005,parkway,0
+park,11,logan_tie_sw_0_f,Benjamin Franklin Pkwy,-365,-315,-420,-420,998.005,1116.538,parkway,0
+park,12,parkway_2_0_f,Benjamin Franklin Pkwy,-420,-420,-620,-620,1116.538,1399.380,parkway,0
+park,13,kelly_0_0_f,Kelly Drive,-620,-620,-575,-675,1399.380,1470.444,parkway,0
+park,14,kelly_1_0_f,Kelly Drive,-575,-675,-625,-730,1470.444,1544.774,parkway,0
+park,15,kelly_2_0_f,Kelly Drive,-625,-730,-575,-785,1544.774,1619.104,parkway,0
+park,16,kelly_3_0_f,Kelly Drive,-575,-785,-620,-840,1619.104,1690.168,parkway,0
