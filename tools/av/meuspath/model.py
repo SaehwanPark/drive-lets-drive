@@ -4,6 +4,7 @@ from kit import material, mount
 
 from .airfoil import aero
 from .bonnet import hood
+from .bucket import bucket
 from .canopy import glasshouse
 from .cell import cage, carpet, visors
 from .deck import lid
@@ -72,3 +73,4 @@ def assemble(spec, root, body, waist, m, variant):
   for s, k in ((-1, 'L'), (1, 'R')):
     card(doors[k], m, s, k)
     jamb(trim, m, s, k)
+    bucket(trim, m, s, k)
