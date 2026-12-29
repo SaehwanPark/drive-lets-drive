@@ -11,4 +11,5 @@ SOURCES = {
   'nsx': 'tochigi',
   'ff_exec': 'saitama',
   'fr_coupe': 'silvia',
+  'fr_grand': 'motomachi',
 }
