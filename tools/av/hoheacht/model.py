@@ -1,0 +1,38 @@
+"""992.1, 15 April 2026. Coordinates are millimetres from the ground datum."""
+
+from kit import material, mount
+
+from .splitrim import wheel
+
+
+def assemble(spec, root, body, waist, m, variant):
+  if spec['id'] != 'gt3' or variant != 'hoheacht':
+    raise ValueError('Hohe Acht shell needs the GT3 legend contract')
+  root['build'] = 'hoheacht-2026'
+  m['coat'].name = 'UnusedGuide'
+  m.update(
+    coat=material('Paint', 0x36D9BC, 0.19, 0.475),
+    resin=material('RoofTwill', 0x44464B, 0.43, 0.41),
+    cf=material('CarbonEdge', 0x1D242C, 0.314, 0.38),
+    lip=material('AeroLip', 0x34343B, 0.349, 0.321),
+    floor=material('Diffuser', 0x1F2126, 0.774, 0.102),
+    lining=material('WheelWell', 0x17191E, 0.952),
+    deep=material('Hollow', 0x080A0D, 0.824),
+    alloy=material('SatinMagnesium', 0x646B73, 0.298, 0.729),
+    cnc=material('MachineCut', 0xACADB0, 0.218, 0.799),
+    gun=material('BlackOxide', 0x2A3037, 0.237, 0.745),
+    carbon=material('SiliconCarbide', 0x686566, 0.62, 0.315),
+    pad=material('YellowCaliper', 0xF5BD0F, 0.298, 0.132),
+    bell=material('Hat', 0x494649, 0.447, 0.62),
+    line=material('WearBand', 0x414045, 0.72, 0.031),
+    rubber=material('Cup2R', 0x232328, 0.814),
+    spring=material('CoilGreen', 0x438E25, 0.39, 0.209),
+    inox=material('Stainless', 0x8C867E, 0.346, 0.703),
+  )
+  for w in spec['wheels']:
+    wheel(w, root, m)
+  eye = spec['cameras']['Eye']
+  cabin = mount('Cabin', parent=mount('DriverEye', eye, body))
+  offset = (-eye[0], -eye[1] - spec['ride'], -eye[2])
+  mount('InnerTrim', offset, cabin)
+  mount('DriverSurround', offset, cabin)

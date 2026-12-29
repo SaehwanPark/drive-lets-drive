@@ -17,4 +17,5 @@ SOURCES = {
   'rr_targa': 'targa',
   'rr_classic': 'weissach',
   'gt2': 'meuspath',
+  'gt3': 'hoheacht',
 }
