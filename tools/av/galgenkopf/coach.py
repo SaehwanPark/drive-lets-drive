@@ -120,7 +120,7 @@ def exterior(front, rear, m):
     )
     skin(
       'Roof' + k,
-      [[crown(s, z, t) for t in run(0, 1, 22)] for z in sorted({*run(-326, 969, 48), 35})],
+      [[crown(s, z, t) for t in run(0, 1, 22)] for z in sorted({*run(-326, 418, 34), 35})],
       m['coat'],
       rear,
       flip=s > 0,

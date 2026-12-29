@@ -7,9 +7,11 @@ from kit import material, mount
 from .bonnet import bonnet
 from .canopy import glazing
 from .coach import exterior
+from .cover import cover
 from .headlamp import bonnet_lamps
 from .optical import mirrors
 from .side import channels
+from .snorkel import spine
 from .splitter import nose
 from .vent import vent
 from .wheel import corner
@@ -58,5 +60,7 @@ def assemble(spec, root, body, waist, m, variant):
   nose(front, m)
   channels(waist, m)
   glazing(front, waist, m)
+  cover(waist, m)
+  spine(waist, m)
   mirrors(offset, cabin, front, m)
   m['coat'].use_backface_culling = True
