@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1030" viewBox="0 0 1000 1030" role="img" aria-labelledby="title desc">
+<title id="title">2003 CL9 · Center City Sedan · side, ends and sightline</title>
+<desc id="desc">Drawn from measured proportions. Front and rear on fixed game axes. Millimetres. Quarter views and regional equipment identified in the source sheet.</desc>
+<defs>
+<linearGradient id="paint" x2="0" y2="1">
+ <stop stop-color="#8293a7"/><stop offset=".25" stop-color="#273955"/><stop offset=".46" stop-color="#4b5d77"/><stop offset=".52" stop-color="#1e293b"/><stop offset=".62" stop-color="#101d33"/><stop offset=".77" stop-color="#42546e"/><stop offset=".94" stop-color="#15263d"/><stop offset="1" stop-color="#364459"/>
+</linearGradient>
+<linearGradient id="lens" x2=".4" y2="1"><stop stop-color="#778597"/><stop offset=".64" stop-color="#182737"/><stop offset="1" stop-color="#0b141e"/></linearGradient>
+<g id="rim" stroke="#253243">
+ <circle r="64.6" fill="#141b24"/><circle r="43.7" fill="#9aa8b8"/><circle r="39.5" fill="#242c36"/><circle r="30" fill="#69747e"/><circle r="27" fill="#505a6b"/>
+ <g id="spoke" fill="#dce3e9"><path d="M-13 -8 Q-6 -14 -6 -41 L6 -41 Q4 -19 13 -7 L10 3 -11 3Z"/><circle cy="-11" r="2.9" fill="#465365"/></g>
+ <use href="#spoke" transform="rotate(72)"/><use href="#spoke" transform="rotate(144)"/><use href="#spoke" transform="rotate(216)"/><use href="#spoke" transform="rotate(288)"/><circle r="8" fill="#acbecb"/>
+</g>
+<g id="sideglass"><path d="M325 221 Q410 149 484 140 Q634 119 717 168 Q765 198 755 201 L333 224Z" fill="url(#lens)" stroke="#eee" stroke-width="4"/>
+<path d="M553 137 L544 213 M704 163 L706 201" stroke="#101a29" stroke-width="12"/>
+<path d="M710 166 L711 203" stroke="#a1aebc" stroke-width="1.2"/></g>
+<g id="end">
+ <path d="M-174 3V-102 L174 -102 V3 Q160 10 134 4V-56 H-134V4Q-168 10 -174 3" fill="#16202a"/>
+ <path d="M-175 -46 Q-192 -96 -169 -147 Q-148 -166 -127 -252 Q-118 -286 0 -286 Q118 -286 127 -252 Q148 -166 169 -147 Q192 -96 175 -46 Q0 -35 -175 -46Z" fill="url(#paint)" stroke="#132337" stroke-width="2"/>
+ <path d="M-147 -183 Q-128 -261 -113 -267 Q0 -282 113 -267 Q128 -261 147 -183Z" fill="url(#lens)"/>
+ <path d="M-149 -177Q-215 -176 -192 -198L-169 -197L-145 -182 M149 -177Q215 -176 192 -198L169 -197L145 -182" fill="#334762"/>
+</g>
+</defs>
+<rect width="1000" height="1030" fill="#f6f4ec"/>
+<g font-family="Helvetica, Arial" fill="#172737">
+<text x="47" y="47" font-size="26" font-weight="bold" letter-spacing="1">CENTER CITY SEDAN</text>
+<text x="952" y="47" text-anchor="end" font-size="17">2003  /  CL9  /  K24A3  /  6MT      •     05 / 16</text>
+<path d="M48 64H952 M48 405H952 M48 813H952" fill="none" stroke="#9da9b0"/>
+<text x="48" y="92" font-size="15">01    GAME BODY     /     A1  ·  K8  ·  K16     /     mm</text>
+<g transform="translate(0,0)" stroke="#12253e" stroke-linejoin="round">
+ <path d="M49 352L48 310L61 285Q69 251 100 245Q155 230 279 211Q404 131 472 125Q646 106 744 148L842 186L936 195Q930 238 948 251L952 314Q938 350 831 353A70 75 0 0 0 693 358L297 362A71 77 0 0 0 156 365Q65 360 49 352Z" fill="url(#paint)" stroke-width="2"/>
+ <path d="M73 271Q130 253 310 245L925 210 M332 220Q295 232 334 342L650 338Q759 227 757 197 M544 136Q526 273 538 342" fill="none" stroke="#182236" stroke-width="2"/>
+ <use href="#sideglass"/>
+ <path d="M468 234L520 231 M668 220L718 218" stroke-linecap="round" stroke="#e6f0f5" stroke-width="6"/>
+ <path d="M336 228 Q344 186 385 210 L391 220Z" fill="#162131"/>
+ <path d="M67 275L83 254L160 248L151 263Z" fill="#dfe4ed"/>
+ <path d="M937 222L903 224L870 249L937 244Z" fill="#b32940"/>
+ <rect x="798" y="221" width="38" height="31" rx="7" fill="none"/>
+ <use href="#rim" transform="translate(226.6,340.4)"/><use href="#rim" transform="translate(762.4,340.4)"/>
+</g>
+<path d="M48 353V455 M226.6 340V455 M762.4 340V455 M952 315V455 M48 426H952" stroke="#67808d" stroke-dasharray="4 3"/>
+<g text-anchor="middle" font-size="17"><text x="134" y="449">940</text><text x="494" y="449">2820</text><text x="856" y="449">1000</text></g>
+<path d="M547 153V116H707" fill="none" stroke="#c27332"/><circle cx="547" cy="153" r="5" fill="#b7652b"/>
+<text x="717" y="121" font-size="15">EYE   −374 / 1326 / +245</text>
+<text x="48" y="495" font-size="15">02    SHIELD    /    K3  ·  K60</text>
+<text x="547" y="495" font-size="15">03    TWIN OUTLETS    /    K2  ·  K61</text>
+<g transform="translate(247 813)"><use href="#end"/>
+<path d="M-71 -150 H71 L57 -126 L0 -114 L-57 -126Z" fill="#131b28" stroke="#cad4db" stroke-width="5"/>
+<path d="M-164 -150H-83L-75 -122L-152 -132Z M164 -150H83L75 -122L152 -132Z" fill="#c7d5e1"/>
+<path d="M-76 -89H76L70 -61H-70ZM-145 -89H-99V-61H-145ZM145 -89H99V-61H145Z" fill="#101925"/>
+<g fill="#eef5ff"><ellipse cx="120" cy="-75" rx="12" ry="7"/><ellipse cx="-120" cy="-75" rx="12" ry="7"/><rect x="-49" y="-108" width="98" height="22"/></g>
+</g>
+<g transform="translate(747 813)"><use href="#end"/>
+<path d="M-128 -205 L-120 -114 H120 L128 -205" stroke="#1a273c" stroke-width="3" fill="none"/>
+<path d="M-151 -168H-64L-75 -144H-166Z M151 -168H64L75 -144H166Z" fill="#a81a31"/>
+<g fill="#f1eae4"><rect x="-58" y="-166" width="116" height="22"/><circle cx="-85" cy="-156" r="9"/><circle cx="85" cy="-156" r="9"/></g>
+<path d="M-110 -72H-70 M110 -72H70 M-22 -203H22" stroke="#bb2430" stroke-width="5"/>
+<g stroke="#b9c4ce" stroke-width="3" fill="#131d2d"><circle cx="-112" cy="-51" r="8"/><circle cx="112" cy="-51" r="8"/></g>
+</g>
+<text x="47" y="852" font-size="15">04    LHD    /    K68  ·  K69  ·  K82</text>
+<g transform="translate(46 865)">
+<path fill="#293849" d="M0 126V45Q33 26 70 33Q115 -2 178 33H332L354 34H642V116H394L383 135H271L255 106H200V126Z"/>
+<path fill="#0f1926" d="M47 89Q70 -17 207 50L226 91Z"/>
+<path d="M80 70A18 18 0 1 1 110 70 M115 71A28 28 0 1 1 163 71 M165 50H184 M165 61H184" stroke="#fff" fill="none" stroke-width="3"/>
+<path d="M65 74L194 74L134 112Z" fill="#192430"/>
+<circle cx="131" cy="74" r="61" fill="none" stroke="#10151e" stroke-width="12"/>
+<rect x="263" y="41" width="114" height="15" fill="#0e151d"/><rect x="283" y="61" width="74" height="40" fill="#7ba3b6"/>
+<path d="M275 108L320 117L367 108" fill="none" stroke="#adb9c1" stroke-width="6"/>
+<text x="686" y="48" font-size="16">186 mm rim radius</text>
+<text x="686" y="79" font-size="16">344 mm eye drop</text>
+<text x="686" y="110" font-size="16">Dark wood · black hide</text>
+</g>
+</g>
+</svg>
