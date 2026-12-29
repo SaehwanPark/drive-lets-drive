@@ -16,7 +16,7 @@ import { buried } from '../src/renderer/haruna-spur';
 import { transform } from '../src/renderer/haruna-bank';
 import { edge } from '../src/shared/circuit/ribbon';
 import { bendLengths } from '../src/renderer/haruna-paving';
-import { bend, roadside, grove, coppice } from '../src/shared/haruna-media.json';
+import { bend, roadside, grove, coppice, wayside } from '../src/shared/haruna-media.json';
 
 const down = parseTrack(JSON.parse(readFileSync('public/circuits/haruna.json', 'utf8')), 'haruna');
 const up = reverseRoute(down);
@@ -71,7 +71,7 @@ it('keeps wear, paint and the glass on their downhill stations when reversed', (
   }
 });
 it('registers the GT-32 trees, shared roadside and both fallback kits together', () => {
-  for (const asset of [roadside, coppice, grove, bend]) {
+  for (const asset of [roadside, coppice, grove, bend, wayside]) {
     const bytes = readFileSync('public/' + asset.path);
     expect(bytes.length).toBe(asset.bytes);
     expect(createHash('sha256').update(bytes).digest('hex')).toBe(asset.sha256);

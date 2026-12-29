@@ -14,6 +14,11 @@
     "bytes": 270148,
     "sha256": "ab48557cb7a49a5c2cdb299be9319b4d55668679a2f1079b14d5b23ede85ea00"
   },
+  "wayside": {
+    "path": "av/haruna/wayside.glb",
+    "bytes": 691348,
+    "sha256": "1ec2ad081508f08526409577de791158cb211606aab3462e9705428562535900"
+  },
   "grove": {
     "path": "av/haruna/grove.glb",
     "bytes": 3299344,
