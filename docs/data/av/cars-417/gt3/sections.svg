@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 1320 884" width="1320" height="884">
+<title>Flat Six GT3-R. GT3 RS with Manthey kit, 15 April 2026. Chassis registration and assembly.</title>
+<defs>
+ <linearGradient id="mint" x2="0" y2="1">
+  <stop stop-color="#aeffe8"/><stop offset=".25" stop-color="#36d9bc"/>
+  <stop offset=".56" stop-color="#2da58f"/><stop offset=".61" stop-color="#197164"/><stop offset="1" stop-color="#43c4ac"/>
+ </linearGradient>
+ <linearGradient id="window" x2=".6" y2="1">
+  <stop stop-color="#5c8394"/><stop offset="1" stop-color="#172330"/>
+ </linearGradient>
+ <pattern id="twill" width="5" height="5" patternUnits="userSpaceOnUse">
+  <path fill="#1c242b" d="M0 0h5v5H0z"/><path stroke="#354047" stroke-width="1.3" d="M0 1l1-1M0 5l5-5M4 5l1-1"/>
+ </pattern>
+ <path id="fork" d="M-6-5 Q-3-13-5-18 L-13-39 H-10 L0-20 10-39H13L5-18 Q3-13 6-5Z" fill="#444f55" stroke="#c5ced0" stroke-width=".8"/>
+ <path id="lamp" d="M93 2c13-8 26 3 26 20s-15 27-28 18c-11-9-10-30 2-38z" fill="url(#window)" stroke="#243e43" stroke-width="3"/>
+ <g id="nose">
+  <path d="M0 102H151l-3-62Q145 4 113-4L82-9Q58-68 0-64" fill="url(#mint)"/>
+  <path d="M0-57Q58-59 79-10L0-11Z" fill="url(#window)"/>
+  <path d="M0-49Q64-48 73-13L67-13Q51-40 0-42Z" fill="#617d88"/>
+  <path d="M0-10H76L51 44H0" fill="url(#twill)"/>
+  <path d="M14-9L63-7 52 25 12 24Z" fill="#121b21"/><path d="M14-9L63-7 56 6 21 4Z" fill="url(#mint)"/>
+  <path d="M14-9L23 8 28 24H13Z" fill="#485960"/>
+  <path fill="#192124" d="M0 62L89 60 120 51 136 104H0"/><path fill="#0e1417" d="M0 68H78L87 95H0"/>
+  <path d="M24 64L27 101" stroke="#939ca4" stroke-width="1.8"/>
+  <path d="M87 56L116 54" stroke="#f2f4f7" stroke-width="3"/>
+  <path d="M0 103H135L155 94V105H0 M130 72Q145 70 150 58V66Q145 74 130 76M134 87Q145 87 151 76V82Q146 89 134 91" fill="#272d34"/>
+  <use href="#lamp"/><circle cx="102" cy="16" r="7" fill="#cddce0"/><circle cx="102" cy="30" r="5" fill="#75878a"/>
+  <path d="M91 8h4m13-1h4M91 29h4m14-1h4" stroke="white" stroke-width="2.5"/>
+  <path d="M88-2L106-14 120-16Q141-14 135-1H112L99 1" fill="#212d34"/>
+ </g>
+ <g id="stern">
+  <path d="M0 96H150L148 28Q144 4 103-2L87-13Q62-66 0-63" fill="url(#mint)"/>
+  <path d="M0-61H31C59-60 72-43 79-6H0Z" fill="url(#twill)"/>
+  <path d="M0-75V-6" stroke="#475359" stroke-width="5"/>
+  <path d="M0-9L86-11 99-4H0Z" fill="#43c5a6"/>
+  <path d="M0 8H134V27L82 24 71 20H0Z" fill="#211f29"/>
+  <path d="M0 12H130L128 15H0ZM84 19H124L120 22H89Z" fill="#ec4953"/>
+  <path d="M0 42H127L136 83 147 87 149 96H0Z" fill="#20272d"/>
+  <path fill="#0b1114" d="M0 44H60V72H0M135 32H149V85H142Z"/>
+  <path d="M96 64H124" stroke="#b7324a" stroke-width="5"/>
+  <path fill="#11171a" d="M0 76H105L126 101H0Z"/>
+  <path d="M29 78V106M65 82L69 106M99 79L110 104" stroke="#667077" stroke-width="3"/>
+  <circle cx="10.3" cy="85" r="8.4" fill="#050809" stroke="#adb1af" stroke-width="1.7"/>
+  <path d="M51-6V-76" stroke="#121b22" stroke-width="5"/>
+  <path d="M0-66H143L146-57H0" fill="url(#mint)"/>
+  <path d="M1-86H143V-70H1Z" fill="url(#twill)"/>
+  <path d="M141-90L145-97 150-45 146-35 139-58Z" fill="#263039"/>
+ </g>
+</defs>
+<style>
+ text{font:16px Helvetica,Arial,sans-serif;fill:#24373c} .num{font:14px Menlo,monospace;fill:#3c6367}
+ .h{font-size:24px;font-weight:bold;letter-spacing:1px} .tag{font-size:13px;letter-spacing:1.8px;font-weight:bold;fill:#247069}
+ .dim{stroke:#587579;stroke-width:1;fill:none} .flow{stroke:#ce5c34;stroke-width:1.6;fill:none;stroke-dasharray:5 4}
+ .s{fill:#657c80;font-size:14px}
+</style>
+<rect width="1320" height="884" fill="#f1f3ef"/>
+<path stroke="#c7d1d0" d="M32 74H1288M837 84V843M32 431H817M32 647H817M856 335H1288M856 592H1288M32 842H1288"/>
+<text class="h" x="36" y="43">FLAT SIX GT3-R</text>
+<text x="302" y="42">992.1  ·  911 GT3 RS  /  Manthey Kit</text>
+<text class="tag" x="920" y="42">15 APR 2026    /    MR    /    13 / 16</text>
+<g transform="translate(60 66)">
+ <text x="-25" y="38" class="tag">01    SIDE   /   B7, B15, R1</text>
+ <path d="M-7 282H736" stroke="#adbbbd"/>
+ <path d="M12 255L6 216Q10 200 48 192C101 118 173 155 221 135C298 83 347 68 403 74Q461 75 575 113L674 130Q712 137 713 174L710 225 720 250 621 252Q632 158 557 160Q482 161 487 250L239 250Q243 160 170 159Q98 162 102 255Z" fill="url(#mint)" stroke="#276659" stroke-width="2"/>
+ <path d="M225 138Q329 59 440 91L549 127L477 132Z" fill="url(#window)" stroke="#182729" stroke-width="4"/>
+ <path d="M432 86L425 134H440L447 90Z" fill="#161e25"/>
+ <path d="M223 139Q231 169 237 186L267 241H373Q447 241 448 137M406 155L434 154" class="dim"/>
+ <path d="M84 157L46 194L63 188 98 156Z" fill="#c2cfd1" stroke="#303b41" stroke-width="3"/>
+ <path d="M123 159L157 141H190L162 156Z" fill="#19242b"/>
+ <path d="M143 151L154 146 160 154M158 149L173 144 175 153" stroke="#798e91" stroke-width="3"/>
+ <path d="M218 172L250 172 238 248H216Z" fill="#242e33"/>
+ <path d="M487 146Q522 139 512 154L479 192Q467 202 474 176Z" fill="#16262e"/>
+ <path d="M0 254L95 245 88 189 107 189 105 259 12 263 0 260 M230 247H490L485 257H224 M612 244L714 222 724 250 610 256" fill="url(#twill)"/>
+ <path d="M25 222Q63 242 88 212M34 238Q60 245 85 229" fill="none" stroke="#2b3239" stroke-width="5"/>
+ <path d="M365 80L426 72 476 78 462 86 404 79M461 82L507 67 635 58 564 114Z" fill="#1a272f"/>
+ <path d="M596 125Q606 53 645 50L667 54 667 63 638 63Q623 67 608 133Z" fill="#263137"/>
+ <path d="M625 52L631 47 718 44 720 56 712 87 627 84Z" fill="url(#twill)"/>
+ <path d="M653 72L714 63 718 54 719 73 705 94 642 84Z" fill="#283239"/>
+ <path d="M645 139L715 137 712 147H672Z" fill="#19212d"/>
+ <path d="M656 142L711 141" stroke="#da3044" stroke-width="3"/>
+ <path d="M267 127Q282 108 317 119L313 134 287 138 266 132" fill="#29343b"/>
+ <g transform="translate(169.5 226)">
+  <circle r="56" fill="#212328"/><circle r="42" fill="#191f23" stroke="#9caaad" stroke-width="2"/>
+  <circle r="32" fill="#7f878c" stroke="#b7c1c4"/><circle r="25" fill="none" stroke="#47494b" stroke-width="3" stroke-dasharray=".7 3"/>
+  <path d="M0 0" fill="none"/><rect x="20" y="-17" width="12" height="34" rx="4" fill="#e9c758"/>
+  <use href="#fork" transform="rotate(0)"/>
+<use href="#fork" transform="rotate(72)"/>
+<use href="#fork" transform="rotate(144)"/>
+<use href="#fork" transform="rotate(216)"/>
+<use href="#fork" transform="rotate(288)"/>
+
+  <circle r="9" fill="#232731" stroke="#a2a7a8"/><circle r="5" fill="#5d666a"/>
+</g>
+ <g transform="translate(556.4 226)">
+  <circle r="56" fill="#212328"/><circle r="44" fill="#191f23" stroke="#9caaad" stroke-width="2"/>
+  <circle r="32" fill="#7f878c" stroke="#b7c1c4"/><circle r="25" fill="none" stroke="#47494b" stroke-width="3" stroke-dasharray=".7 3"/>
+  <path d="M0 0" fill="none"/><rect x="-32" y="-17" width="12" height="34" rx="4" fill="#e9c758"/>
+  <use href="#fork" transform="rotate(0)"/>
+<use href="#fork" transform="rotate(72)"/>
+<use href="#fork" transform="rotate(144)"/>
+<use href="#fork" transform="rotate(216)"/>
+<use href="#fork" transform="rotate(288)"/>
+  <circle r="32" stroke="#898f8f" fill="url(#twill)"/>
+  <circle r="9" fill="#232731" stroke="#a2a7a8"/><circle r="5" fill="#5d666a"/>
+</g>
+ <path class="dim" d="M0 269V342M720 264V342M169.5 285V314M556.4 285V314M0 306H720M0 337H720M739 74V282M732 74H746M732 282H746"/>
+ <g class="num" text-anchor="middle">
+  <text class="num" x="82" y="301">1076</text><text class="num" x="362" y="301">2457</text>
+  <text class="num" x="640" y="301">1039</text><text class="num" x="360" y="332">4572 mm</text>
+  <text class="num" transform="translate(755 176) rotate(-90)">1322 roof</text>
+ </g>
+ <path d="M248 76L229 53H110" class="dim"/><text x="110" y="72" class="s">275 / 35 R20</text>
+ <path d="M436 80L481 29H613" class="dim"/><text x="483" y="22" class="s">335 / 30 R21 + disc</text>
+</g>
+<text class="tag" x="871" y="104">02    NOSE   /   B2, B3, K7</text>
+<g transform="translate(1070 188)"><use href="#nose"/>
+<use href="#nose" transform="scale(-1 1)"/></g>
+<text class="num" x="882" y="318">1900 body    2027 mirrors    mm</text>
+<text class="tag" x="871" y="363">03    TAIL   /   B12, R4, K18</text>
+<g transform="translate(1070 469)"><use href="#stern"/>
+<use href="#stern" transform="scale(-1 1)"/></g>
+<text class="tag" x="35" y="453">04    TOP   /   B3, B11, B33–35, K14, K19</text>
+<g transform="translate(250 538) scale(.742)">
+<defs><g id="plan">
+<path d="M-181 0 Q-181-58-144-86L-47-99 7-97 28-86H294Q357-120 464-96Q530-88 539-71V0Z" fill="#66d2b9" stroke="#2b6963" stroke-width="2"/>
+<path d="M-180 0Q-176-76-112-93L-51-105-166-93Q-192-75-192 0 M-118 0L-96-55 24-60 14 0" fill="#202930"/>
+<path d="M-69-14L-71-46-20-56-19-23Z" fill="#60747a"/>
+<path d="M1 0L40-83 110-90 228-90 345-80 393-59 402 0" fill="url(#window)"/>
+<path d="M109 0L126-65 260-65 272 0Z" fill="url(#twill)"/>
+<path d="M269 0L266-56 392-51 422 0Z" fill="url(#twill)"/>
+<path d="M251 0L442-2 421-6 273-3" fill="#49565c"/>
+<path d="M200 -9l57 -4" stroke="#758891" stroke-width="4"/>
+<path d="M200 -24l57 -4" stroke="#758891" stroke-width="4"/>
+<path d="M200 -39l57 -4" stroke="#758891" stroke-width="4"/>
+<path d="M80-63Q178-85 299-69M303-62L349-76" stroke="#20282b" stroke-width="6" fill="none"/>
+<path d="M448 0V-101L527-104V0" fill="#213536"/>
+<path d="M467 0L469-100H442L449 0" fill="#36b097"/>
+<path d="M356-33L499-34M424-98L539-101" stroke="#13272b" stroke-width="6"/>
+<path class="flow" d="M-54-31Q77-38 183-71T335-101"/>
+</g></defs>
+<use href="#plan"/>
+<use href="#plan" transform="scale(1 -1)"/>
+<circle cx="208" cy="-36" r="5" fill="#f97844"/>
+</g>
+<text class="s" x="52" y="631">Front radiator</text>
+<text class="num" x="303" y="631">eye −348 / 1071 / +147</text>
+<text class="s" x="567" y="631">Twin flap</text>
+<text class="tag" x="35" y="667">05    DRIVING POSITION   /   B46, B59–66, B71</text>
+<g transform="translate(347 754) scale(1 .88)">
+ <path d="M-282 53V-32L-193-60H119Q155-58 175-41H414V53Z" fill="#2e3943"/>
+ <path d="M-188-40H123L152-10V21H-188Z" fill="#12181e"/>
+ <rect x="173" y="-25" width="159" height="51" rx="5" fill="#10171c"/>
+ <path d="M160 41H386M-270 0H-214M-270 9H-214M-270 18H-214" stroke="#687d81" stroke-width="4"/>
+ <circle cx="-124" cy="-8" r="25" fill="#121d23" stroke="#60727d" stroke-width="2"/>
+<circle cx="-62" cy="-8" r="25" fill="#121d23" stroke="#60727d" stroke-width="2"/>
+<circle cx="0" cy="-8" r="33" fill="#121d23" stroke="#e7e5de" stroke-width="2"/>
+<circle cx="62" cy="-8" r="25" fill="#121d23" stroke="#60727d" stroke-width="2"/>
+<circle cx="124" cy="-8" r="25" fill="#121d23" stroke="#60727d" stroke-width="2"/>
+ <circle cy="-8" r="26" stroke="#c9d9db" stroke-width="4" fill="none" stroke-dasharray=".8 2.1"/>
+ <path d="M0-8L8-33" stroke="#f4c040" stroke-width="2"/>
+ <circle cx="248" cy="-49" r="24" stroke="#55606a" stroke-width="5" fill="#111923"/>
+ <path d="M248-49L245-65" stroke="#fffcf3"/>
+ <path d="M-70-15V34H-51V-20ZM70-15V34H51V-20Z" fill="#899a9c"/>
+ <path d="M-87 8H87L76 33H22L6 81H-6L-22 33H-76Z" fill="#1c2329" stroke="#4a5a5b" stroke-width="3"/>
+ <circle cy="8" r="79" fill="none" stroke="#1a2326" stroke-width="15"/>
+ <path d="M0-79V-62" stroke="#f4c745" stroke-width="5"/>
+ <circle cy="23" r="27" fill="#303639" stroke="#747777" stroke-width="3"/>
+ <circle cx="-52" cy="33" r="10" fill="#161c23" stroke="#cf756b" stroke-width="2"/>
+<circle cx="-29" cy="54" r="10" fill="#161c23" stroke="#95cbff" stroke-width="2"/>
+<circle cx="52" cy="33" r="10" fill="#161c23" stroke="#ccc" stroke-width="2"/>
+<circle cx="29" cy="54" r="10" fill="#161c23" stroke="#ffd379" stroke-width="2"/>
+ <path d="M226 55V25L215 13V-1H240V12L233 25V55" transform="translate(56 17)" fill="#21282d" stroke="#7a888d" stroke-width="2"/>
+</g>
+<text x="866" y="619" class="tag">06    AIR BRAKE   /   B34, B38</text>
+<g transform="translate(880 770)">
+ <path d="M-7 44Q90 18 159 34L340 26V44" fill="#26846f"/>
+ <path d="M60 30Q73-40 124-60Q185-86 242-73L240-62Q125-77 93 34" fill="#35404a"/>
+ <path d="M141-40Q154-55 234-52L298-62 253-40Z" fill="#209580" stroke="#125553" stroke-width="3"/>
+ <circle cx="234" cy="-74" r="6" fill="#303b3b" stroke="#aeafb2" stroke-width="2"/>
+ <g id="blade"><path d="M234-74L263-81 374-94 359-83 247-69Z" fill="url(#twill)"/></g>
+ <use href="#blade" transform="rotate(-29.794 234-74)" opacity=".5"/>
+ <path d="M307-122Q333-115 343-89" fill="none" stroke="#de653a" stroke-width="2"/>
+ <text x="-8" y="-104" class="num">−0.52 rad</text>
+ <text x="-8" y="-83" class="s">brake &gt; 55 km/h</text>
+</g>
+<text x="35" y="867" class="s">Observed shapes and estimated fit. The guide fixes the axles, roof, driving eye and existing brake travel. Detail views use independent scales.</text>
+</svg>
