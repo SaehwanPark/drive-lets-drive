@@ -168,26 +168,42 @@ def stamp(s, j, p, m):
       'ArchReturn' + j + str(i),
       [
         lip,
-        [(x - 7 * s, y + 3, z) for x, y, z in lip],
-        [(x - 25 * s, y + 11, z) for x, y, z in lip],
+        [(x - 5 * s, y - 2, z) for x, y, z in lip],
+        [(x - 14 * s, y - 1, z) for x, y, z in lip],
       ],
-      m['floor'],
+      m['lining'],
       p,
-      flip=s > 0,
+      flip=s < 0,
     )
     coords = [
-      (center - r - 12, 140),
+      (center - r - 12, 119),
       (center - r - 12, 356),
       *[(center + (r + 11) * cos(a), 360 + (r + 11) * sin(a)) for a in run(3.04, 0.097, 39)],
       (center + r + 12, 356),
-      (center + r + 12, 141),
+      (center + r + 12, 119),
     ]
     sections = []
     for z, y in coords:
-      far = abs(z - center)
-      outermost = (886 if front else 914) - max(0, (far - 271) * (0.56 if front else 0.35))
-      sections.append([(s * xx, y, z) for xx in (525 if front else 422, outermost)])
+      # Follow the full steering envelope back to the damper wall. Roll
+      # the leading vertical edge into the nose screen and rocker. Leave
+      # the exit of the brake duct recessed behind its freestanding vane.
+      apron = 371 if front else 449
+      x = edge(z)[0]
+      outside = x - 38
+      if z < center and y < 546:
+        outside = 912 if front else x - 28
+      elif z > center and y < 546:
+        outside = 824 if front else 845
+      sections.append([(s * xx, y, z) for xx in (apron, 653, outside)])
     skin('ArcLiner' + j + str(i), sections, m['lining'], p, flip=s < 0)
+    # Return the narrow rolled lip all the way to the liner, without a
+    # slit to the sky when sighting across the shoulder of the tyre.
+    rim = []
+    for x, y, z in lip:
+      d = z - center
+      height = 360 + ((r + 11) ** 2 - d * d) ** 0.5
+      rim.append([(x - s * 14, y - 1, z), (x - s * 46, height - 2, z), (x - s * 57, height + 2, z)])
+    skin('ArchFold' + j + str(i), rim, m['lining'], p, flip=s > 0)
 
 
 def pressings(p, m):

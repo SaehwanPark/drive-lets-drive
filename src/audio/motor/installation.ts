@@ -5,6 +5,7 @@ import type { VehicleSnapshot } from '../../shared/types';
 import type { NpcRenderBuffer } from '../../shared/phase2-types';
 import { EngineAnchors, type ListeningPosition } from './anchors';
 import { StrokeEngine } from './engine';
+import { MagneticPaddle } from './magnetic-paddle';
 import { Partition } from './partition';
 
 export class Installation {
@@ -12,6 +13,7 @@ export class Installation {
   private readonly block;
   private readonly tail;
   private readonly anchors;
+  private readonly paddle;
   private audible = false;
   constructor(
     ctx: BaseAudioContext,
@@ -19,6 +21,7 @@ export class Installation {
     private readonly spec: MotorSpec,
     private readonly listener?: ListeningPosition,
   ) {
+    if (spec.id === 'gt3' && !listener) this.paddle = new MagneticPaddle(ctx, output);
     this.block = new Partition(ctx, output, spec.id);
     this.tail = new Partition(ctx, output, spec.id);
     this.anchors = new EngineAnchors(spec);
@@ -27,6 +30,7 @@ export class Installation {
   }
   local(v: Readonly<VehicleSnapshot>, now: number, view: DriveView, back: boolean, bend = 0) {
     const cabin = view === 'cockpit';
+    this.paddle?.update(v, cabin, now);
     this.anchors.locate(view, this.spec, back ? Math.PI : v.freelookYaw, 0, 0, 0, bend, v.speedKmh);
     // Match the close AE86 reference view. Cancel the extra free-field
     // gain of the shorter path while keeping its wider left outlet pan.
@@ -64,6 +68,10 @@ export class Installation {
       // Preserve pressure at the standard chase distance. The two exits
       // at ±582 mm feed the same transverse box and have a common image.
       this.pan(4.307, 3.188, false, now, bend);
+    } else if (view === 'chase' && this.spec.id === 'gt3') {
+      // 3.287 m to the flat six and 2.617 m to the two close tips.
+      // Retain pressure after correcting the 2.232 m lens offset.
+      this.pan(4.335, 3.17, false, now, bend);
     } else if (view === 'chase' && this.spec.id === 'rr_classic') {
       // 3.150 m to the alloy case and 2.598 m to the one slash-cut
       // outlet on the right. Include its 603 mm lateral offset in the loss.
@@ -132,6 +140,7 @@ export class Installation {
     this.source.update(other, now, clamp(1 + closing / 343, 0.82, 1.23));
   }
   dispose() {
+    this.paddle?.dispose();
     this.source.dispose();
     this.block.dispose();
     this.tail.dispose();

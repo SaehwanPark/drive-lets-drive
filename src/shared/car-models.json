@@ -56,8 +56,8 @@
   },
   "gt3": {
     "path": "av/cars/gt3.glb",
-    "bytes": 3501680,
-    "sha256": "fbc13ad2736d11d83886fcf4060e78f3182c02f168a930aaec6dd39ea16d1437"
+    "bytes": 12720360,
+    "sha256": "a7d3296e11fcd30bdf2e551aefab8fabbcb7f33bdb8a832093dc75dfda09e325"
   },
   "idr": {
     "path": "av/cars/idr.glb",

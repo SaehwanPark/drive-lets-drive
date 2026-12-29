@@ -5,7 +5,7 @@ import { motorSpec } from '../src/audio/motor/spec';
 import { PressureRipples } from '../src/audio/motor/pressure-ripples';
 import { mountainPreset } from '../src/shared/mountain-cars';
 import gt2 from '../assets/source/cars/gt2/meuspath/contract.json';
-import gt3 from '../assets/source/cars/gt3/contract.json';
+import gt3 from '../assets/source/cars/gt3/hoheacht/contract.json';
 
 it.each(['gt2', 'gt3'] as const)('uses the rear installation of %s in both seats', (id) => {
   const p = mountainPreset(id);
