@@ -1,3 +1,4 @@
+import { access, arcCount, arenaAxis } from '../shared/circuit/gp-arena';
 import { clamp, clamp01, yawFromQuat } from '../shared/math';
 import type { Track } from '../shared/circuit/track';
 import type { VehicleSnapshot } from '../shared/types';
@@ -14,6 +15,14 @@ export function seating(track: Track) {
   for (let j = south ? -16 : -20; j < (south ? 34 : 47); j += 3) {
     const p = points[(points.length + j * 2) % points.length]!;
     centers.push({ x: p.x + row * p.rx, z: p.z + row * p.rz });
+  }
+  if (!south) {
+    // Voices follow the actual gaps in the two banks at Turn 1.
+    for (let j = 0; j < arcCount; j++) {
+      if (access(j)) continue;
+      const p = arenaAxis(track, j);
+      centers.push({ x: p.x + 51 * p.rx, z: p.z + 51 * p.rz });
+    }
   }
   return centers;
 }

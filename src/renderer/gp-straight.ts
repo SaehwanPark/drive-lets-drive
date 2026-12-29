@@ -2,25 +2,15 @@ import * as THREE from 'three';
 import { SeededRng } from '../shared/math';
 import { edge } from '../shared/circuit/ribbon';
 import type { Track, Station } from '../shared/circuit/track';
+import { access, arcCount, arenaAxis } from '../shared/circuit/gp-arena';
+import { clearSeats, installPits, pitModules } from './gp-pitlane';
 import { gp } from '../shared/venue-media.json';
 import { modules, type Venue } from './venue-kit';
 import { RoadLayer } from './haruna-mesh';
 import { offset } from './circuit-location';
 import type { Disposable } from './mesh-batch';
 
-const parts = [
-  'Shed',
-  'Pavilion',
-  'Screen',
-  'Fence',
-  'Tower',
-  'Fan0',
-  'Fan1',
-  'Fan2',
-  'Coat0',
-  'Coat1',
-  'Coat2',
-] as const;
+const parts = ['Fence', 'Fan0', 'Fan1', 'Fan2', 'Coat0', 'Coat1', 'Coat2'] as const;
 type Module = (typeof parts)[number];
 type Kit = Record<Module, THREE.BufferGeometry>;
 const fabric = [
@@ -38,20 +28,27 @@ function sections(track: Track, kit: Kit) {
   const { points } = track;
   for (let j = -20; j < 47; j++) {
     const p = points[(points.length + 2 * j) % points.length]!;
-    const fit = (x: number, h: number, z: number) => offset(p, x, h, z);
-    roof.add('Pavilion', fit);
-    roof.add('Shed', fit);
-    const color = [0x156587, 0xd63221, 0xf3e7d9, 0x17566c, 0xe8b232, 0xc53d23, 0x1d3e56][
-      Math.floor((j + 20) / 5) % 7
-    ]!;
-    roof.add('Screen', fit, color, 1.32);
-    if (j === 6) roof.add('Tower', fit);
     for (const sign of [-1, 1]) {
       const wall = edge(p, sign * 4);
       if (j === 0) continue;
       roof.add('Fence', (x, h, z) => offset(p, wall + sign * x, h, z));
     }
     if (j % 6 !== 0) seats(p, j, rng, groups);
+  }
+  for (let j = 0; j < arcCount; j++) {
+    if (access(j)) continue;
+    for (let col = 0; col < 9; col++) {
+      const p = arenaAxis(track, j + (col - 4) / 9),
+        turn = Math.atan2(-p.rz, p.rx);
+      for (const [r, h] of [
+        [46, 2.7],
+        [52, 10.52],
+      ] as const)
+        for (let row = 0; row < 12; row++) {
+          if (rng.next() > 0.43 + 0.2 * Math.cos(j * 0.47 + row * 0.19)) continue;
+          person(offset(p, r + 0.43 + 0.8 * row, h + 0.422 * row), turn, rng, groups);
+        }
+    }
   }
   return { roof: roof.build(kit), groups };
 }
@@ -70,20 +67,28 @@ function seats(
         0.53 + 0.26 * Math.sin(0.61 * j - 0.13 * row) + 0.125 * Math.cos(col * 1.8 - j);
       if (!seated || rng.next() > 0.58) seated = rng.next() < density;
       if (!seated) continue;
-      const scale = rng.range(0.87, 1.07);
-      const hue = fabric[Math.floor(rng.next() * fabric.length)]!;
-      const center = offset(p, 21.98 + row, 3.402 + 0.59 * row, col * 0.64 - 2.88);
-      const matrix = new THREE.Matrix4()
-        .makeRotationY(turn + rng.range(-0.23, 0.34))
-        .scale(new THREE.Vector3(scale, scale, scale))
-        .setPosition(...center);
-      const action = rng.next();
-      groups[action < 0.51 ? 0 : action < 0.79 ? 1 : 2]!.push({
-        matrix,
-        color: new THREE.Color(hue).multiplyScalar(rng.range(0.74, 1.18)),
-      });
+      person(offset(p, 21.98 + row, 3.402 + 0.59 * row, col * 0.64 - 2.88), turn, rng, groups);
     }
   }
+}
+
+function person(
+  center: ReturnType<typeof offset>,
+  turn: number,
+  rng: SeededRng,
+  groups: Parameters<typeof seats>[3],
+) {
+  const scale = rng.range(0.87, 1.07);
+  const hue = fabric[Math.floor(rng.next() * fabric.length)]!;
+  const matrix = new THREE.Matrix4()
+    .makeRotationY(turn + rng.range(-0.23, 0.34))
+    .scale(new THREE.Vector3(scale, scale, scale))
+    .setPosition(...center);
+  const action = rng.next();
+  groups[action < 0.51 ? 0 : action < 0.79 ? 1 : 2]!.push({
+    matrix,
+    color: new THREE.Color(hue).multiplyScalar(rng.range(0.74, 1.18)),
+  });
 }
 
 function precinct(track: Track, kit: Kit, scene: THREE.Scene, owned: Disposable[]) {
@@ -114,8 +119,21 @@ function precinct(track: Track, kit: Kit, scene: THREE.Scene, owned: Disposable[
 
 export async function grandPrix(): Promise<Venue> {
   const file = await modules(gp, parts);
-  return {
-    dispose: file.dispose,
-    install: (track, scene, resources) => precinct(track, file.pieces, scene, resources),
-  };
+  try {
+    const addition = await pitModules();
+    return {
+      dispose: () => {
+        addition.dispose();
+        file.dispose();
+      },
+      landscape: clearSeats,
+      install: (track, scene, resources, skyline) => {
+        precinct(track, file.pieces, scene, resources);
+        installPits(track, addition.pieces, scene, resources, skyline);
+      },
+    };
+  } catch (error) {
+    file.dispose();
+    throw error;
+  }
 }

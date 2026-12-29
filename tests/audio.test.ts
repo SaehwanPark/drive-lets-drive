@@ -3,7 +3,7 @@ import { NearbyTraffic } from '../src/audio/nearby-traffic';
 import { createNpcRenderBuffer } from '../src/shared/phase2-types';
 import { VOICE_LIMIT } from '../src/audio/audio-engine';
 import { brakingIntensity } from '../src/audio/contact-sound';
-import { skidIntensity, scrubIntensity } from '../src/audio/drive-sound';
+import { rollingBrake, skidIntensity, scrubIntensity } from '../src/audio/drive-sound';
 
 it('excites the brake resonance only when acceleration opposes travel', () => {
   expect(brakingIntensity(-8, -0.6)).toBe(0);
@@ -11,6 +11,20 @@ it('excites the brake resonance only when acceleration opposes travel', () => {
   expect(brakingIntensity(8, -0.6)).toBeCloseTo(0.6);
   expect(brakingIntensity(8, 0.6)).toBe(0);
   expect(brakingIntensity(0, -0.6)).toBe(0);
+});
+
+it('keeps straight braking audible without pumping between grip samples', () => {
+  const wheels = [
+    { grounded: true, slipAngleRad: 0.019 },
+    { grounded: false, slipAngleRad: -0.07 },
+  ];
+  for (const tireCue of ['scrub', 'quiet'] as const)
+    expect(rollingBrake({ tireCue, brakingLightsOn: true, wheels })).toBe(true);
+  for (const tireCue of ['spin', 'slide', 'lock'] as const)
+    expect(rollingBrake({ tireCue, brakingLightsOn: true, wheels })).toBe(false);
+  expect(rollingBrake({ tireCue: 'scrub', brakingLightsOn: false, wheels })).toBe(false);
+  wheels[1]!.grounded = true;
+  expect(rollingBrake({ tireCue: 'scrub', brakingLightsOn: true, wheels })).toBe(false);
 });
 
 it('keeps a voice on the same car across overtakes and packed buffer changes', () => {

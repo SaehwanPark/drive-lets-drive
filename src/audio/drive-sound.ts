@@ -86,6 +86,19 @@ function roadBand(ctx: BaseAudioContext, source: AudioNode, out: AudioNode, q: n
   return { level: gain.gain, frequency: filter.frequency };
 }
 
+// Under steady deceleration each loaded wheel can cross the scrub threshold
+// several times a second. Leave the continuous brake resonance in charge.
+// A lateral scrub or a sliding, spinning or locked tyre still takes priority.
+export function rollingBrake(
+  v: Pick<VehicleSnapshot, 'brakingLightsOn' | 'tireCue'> & {
+    wheels: readonly { grounded: boolean; slipAngleRad: number }[];
+  },
+) {
+  if (!v.brakingLightsOn || (v.tireCue !== 'scrub' && v.tireCue !== 'quiet')) return false;
+  for (const w of v.wheels) if (w.grounded && Math.abs(w.slipAngleRad) >= 0.03) return false;
+  return true;
+}
+
 export function scrubIntensity(grip: number) {
   return clamp01((grip - 0.75) / 0.2) * (1 - 0.84 * clamp01((grip - 0.95) / 0.23));
 }
@@ -180,6 +193,7 @@ export class DriveSound {
     view: DriveView = 'chase',
     back = false,
     pass?: PassSound,
+    brakeRub = false,
   ) {
     // The city keeps its mixer across garage changes. Only the powertrain
     // is replaced on a different street model, never on a parts change.
@@ -220,11 +234,12 @@ export class DriveSound {
       v.tireCue === 'scrub'
         ? (1 - bend) *
             (sampledTyre ? 0.36 : 0.64) *
+            (brakeRub ? 0.21 : 1) *
             speed *
             scrubIntensity(Math.min(0.95, Math.max(0.77, grip)))
         : 0,
       now,
-      0.027,
+      brakeRub ? 0.088 : 0.027,
     );
     // A stopped contact patch rasps over the road. On brake release let
     // that broad band die quickly, even if the car is still sliding.

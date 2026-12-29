@@ -5,6 +5,7 @@ import type { relief } from './circuit-relief';
 import type { grove } from './circuit-grove';
 import type { foliageMaps } from './circuit-leaves';
 import type { Track } from '../shared/circuit/track';
+import type { CircuitReflection } from './circuit-reflection';
 import type { Disposable } from './mesh-batch';
 
 export interface Venue {
@@ -16,7 +17,12 @@ export interface Venue {
     resources: Disposable[],
     maps: ReturnType<typeof foliageMaps>,
   ): void;
-  install(track: Track, scene: THREE.Scene, resources: Disposable[]): void;
+  install(
+    track: Track,
+    scene: THREE.Scene,
+    resources: Disposable[],
+    skyline?: CircuitReflection,
+  ): void;
   dispose(): void;
 }
 
