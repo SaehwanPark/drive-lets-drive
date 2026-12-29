@@ -47,7 +47,7 @@ def measure(folder, *, front_bump=False):
   # The driver's helmet surrounds the eye and disappears in the
   # driver's view. Measure that view against the actual visible trim,
   # hands and steering wheel. Preserve the full exterior collision test.
-  torso = objects.get('Hip') if spec['id'] in ('ae86', 'gc8', 'evo6', 'nsx', 'ff_exec', 'fr_coupe', 'fr_grand', 'awd_hatch') else None
+  torso = objects.get('Hip') if spec['id'] in ('ae86', 'gc8', 'evo6', 'nsx', 'ff_exec', 'fr_coupe', 'fr_grand', 'awd_hatch', 'awd_rally') else None
   hidden = set()
   if torso and torso.parent and torso.parent == objects.get('Pilot'):
     hidden.update(torso.children_recursive)
@@ -87,7 +87,7 @@ def measure(folder, *, front_bump=False):
   if spec['id'] in ('gt2', 'gt3'):
     points, _, _ = poly([o for o in components if o.name.startswith('Roof')])
     extra['crown'] = max(p.z for p in points) + spec['ride']
-  if spec['id'] in ('ae86', 'gc8', 'evo6', 'nsx', 'ff_exec', 'fr_coupe', 'fr_grand', 'awd_hatch', 'gt2', 'gt3', 'one', 'evo'):
+  if spec['id'] in ('ae86', 'gc8', 'evo6', 'nsx', 'ff_exec', 'fr_coupe', 'fr_grand', 'awd_hatch', 'awd_rally', 'gt2', 'gt3', 'one', 'evo'):
     # Exclude mirrors and their stalks from the published body width.
     points, _, _ = poly([o for o in components if not o.name.startswith(('Mirror', 'Arm'))])
     extra['width'] = max(p.x for p in points) - min(p.x for p in points)
