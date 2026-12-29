@@ -7,6 +7,9 @@
   background: url('/circuits/cars.webp') center 0 / 100% auto no-repeat;
   pointer-events: none;
 }
+.ct-showroom[data-car='ff_compact'] {
+  background-image: url('/av/cars/civic.webp');
+}
 .ct-showroom.ct-sport-car {
   background-image: url('/circuits/sports.webp');
 }

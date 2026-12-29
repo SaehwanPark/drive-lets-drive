@@ -2961,8 +2961,35 @@
       "lazy": true
     },
     {
+      "path": "public/av/cars/civic.webp",
+      "purpose": "Civic Hatch selection plate rendered from the assembled EG6 road model",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/circuit/studio.ts",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "assets/source/cars/ff_compact/eg6/contract.json",
+      "purpose": "Current Civic Hatch guide including the near chase anchor and original running gear",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/av/cars/guide.ts",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural data)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "assets/source/cars/ff_compact/eg6/ff_compact.blend",
+      "purpose": "Civic Hatch three-door study, folding gate, four-stud running gear, cabin and left-seat driver",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/civic",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
       "path": "assets/source/cars/ff_compact/ff_compact.blend",
-      "purpose": "Original Civic Hatch coachwork, driver compartment and independent wheel assemblies",
+      "purpose": "Archived first Civic Hatch coachwork, driver compartment and independent wheel assemblies",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
@@ -2971,7 +2998,7 @@
     },
     {
       "path": "assets/source/cars/ff_compact/contract.json",
-      "purpose": "Civic Hatch axle, ride height and camera guides in metres",
+      "purpose": "Archived Civic Hatch axle, ride height and camera guides in metres",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural data)",
@@ -2981,7 +3008,7 @@
     {
       "path": "public/av/cars/ff_compact.glb",
       "purpose": "Civic Hatch body, running gear, cockpit and lighting for the driving and selection views",
-      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/cars/ff_compact",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/cars/ff_compact/eg6",
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": true,

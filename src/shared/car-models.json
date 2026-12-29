@@ -26,8 +26,8 @@
   },
   "ff_compact": {
     "path": "av/cars/ff_compact.glb",
-    "bytes": 3373288,
-    "sha256": "f398029eb467828da1bbdb57f4af77b47d63d4cb8974273ed5e7a3fca2c9a7ba"
+    "bytes": 5571728,
+    "sha256": "de4ef9b03abd8cb9073b796ef9a8d272ebfec296cebadaf0c2e17306dccd9710"
   },
   "ff_exec": {
     "path": "av/cars/ff_exec.glb",

@@ -32,6 +32,10 @@
 
 <a id="civic-dash"></a>
 
-### Civic 실내 마감 재생성
+### Civic Hatch 원본과 차고 이미지
 
-[1.115.1의 송풍구와 계기 덮개](av-audit-fixes.md#civic)는 원본 [ff_compact.blend](../assets/source/cars/ff_compact/ff_compact.blend)를 읽은 뒤 [출력용 실내 형상](../tools/av/ff_compact/dashboard.py)을 적용한다. Blender 5.3.1에서 원본 파일의 SHA-256은 `9ed843ebbc326d3d44732c344cef4da61c9b17166fb32f1268e33f38c3a1bdaa`다. 재생성할 때는 `python3 tools/av/cars.py ff_compact`로 정규화본을 먼저 갱신한 뒤 `pnpm run assets:pack --only=public/av/cars/ff_compact.glb`로 이 차만 패킹한다. 기준 해시는 [차량 목록](../src/shared/car-models.json)의 ff_compact 항목에 있다.
+1.135.0부터 [1991년 9월 SiR 시트와 차이표](data/av/civic-414/reference.md), [현재 원본과 가이드](../assets/source/cars/ff_compact/eg6), [개별 제작 코드](../tools/av/civic)를 쓴다. `python3 tools/av/cars.py ff_compact`는 현재 원본을 두 번 열어 정규화 결과가 같은지 확인한다. `pnpm run assets:pack --only=public/av/cars/ff_compact.glb`로 이 차만 패킹한다. 새 원본을 별도로 제작할 때는 새 작업 디렉터리를 `DRIVE_VIEWS_DIR`로 지정해 `python3 tools/av/cars.py ff_compact eg`를 실행한다. 원본 변경 시 [차량 목록](../src/shared/car-models.json)의 해시와 [게임 스튜디오](../dev/circuit/studio.ts)의 `plates(['ff_compact'], 'tail')`이 반환하는 행의 해시를 비교한 뒤 [선택 카드](../public/av/cars/civic.webp)를 갱신한다. 스튜디오는 문서 기준 URL을 게임 루트로 둔다.
+
+#### 1.115.1 당시의 실내 마감
+
+[1.115.1의 송풍구와 계기 덮개](av-audit-fixes.md#civic)는 원본 [ff_compact.blend](../assets/source/cars/ff_compact/ff_compact.blend)를 읽은 뒤 [출력용 실내 형상](../tools/av/ff_compact/dashboard.py)을 적용한다. Blender 5.3.1에서 원본 파일의 SHA-256은 `9ed843ebbc326d3d44732c344cef4da61c9b17166fb32f1268e33f38c3a1bdaa`다. 당시 원본과 가이드는 이력과 함께 보존한다.
