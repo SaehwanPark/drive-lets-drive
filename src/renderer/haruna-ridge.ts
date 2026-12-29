@@ -75,14 +75,14 @@ export function installRidge(
   const sites = footpath(track, field, place);
   if (!surveyed) roadside(track, field, stands, place, sites);
   const base = { side: THREE.DoubleSide, vertexColors: true };
-  const mineral = weather(false);
+  const mineral = weather(false, surveyed ? 0.31 : 1);
   const stone = new THREE.MeshLambertMaterial({ ...base, map: mineral });
   const lit = new THREE.MeshLambertMaterial(base);
   const facade = new THREE.MeshStandardMaterial({
     ...base,
     map: mineral,
     bumpMap: mineral,
-    bumpScale: 0.016,
+    bumpScale: 0.008,
     roughness: 0.76,
   });
   resources.push(facade);
