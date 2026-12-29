@@ -19,7 +19,8 @@ import { plantRavine, ravineHeight } from './haruna-ravine';
 import type { Canopy } from './haruna-canopy';
 import type { WaysideKit } from './haruna-wayside';
 import { embankments } from './haruna-embankment';
-import { clearPath, treebelt } from './haruna-treebelt';
+import { summitWood, apron } from './haruna-summit';
+import { treebelt } from './haruna-treebelt';
 import { onsen } from './haruna-onsen';
 
 export function installPass(
@@ -34,7 +35,8 @@ export function installPass(
   resources: Disposable[],
 ) {
   // Retain the background outside the bend and its deterministic plantings.
-  clearPath(stands, field);
+  summitWood(stands, field);
+  const basin = apron(track, field, stands);
   const east = eastSlope(rim, stands, ravineHeight);
   meadow(field, stands);
   const terrace = larch(stands, east.ground);
@@ -63,7 +65,7 @@ export function installPass(
   const earth = canopy?.surface(ground) ?? new T.MeshStandardMaterial(ground);
   attach(scene, resources, 'survey', hill.surface, earth);
   const hardware = fitSteel(parts, path, track, hill, scene, resources, canopy);
-  embankments(track, field, hill, path, scene, resources, soil, hardware.grit);
+  const bank = embankments(track, field, hill, path, scene, resources, soil, hardware.grit);
   const windows = onsen(track, path, scene, resources, hardware.grit);
   const coping = buildWalls(
     track,
@@ -75,7 +77,7 @@ export function installPass(
     soil,
     canopy,
   );
-  undergrowth(track, hill, scene, resources, coping, hardware.power, canopy);
+  undergrowth(track, hill, scene, resources, coping, hardware.power, canopy, bank.growth);
   layVerge(track, hill, soil, scene, resources, hardware.power, canopy);
   outcrops(track, hill, scene, resources, hardware.grit, canopy);
   return {
@@ -86,7 +88,7 @@ export function installPass(
       hardware.poles,
       scene,
       resources,
-      treebelt(track, field, hill),
+      treebelt(track, field, hill).concat(basin, bank.shrubs),
       canopy,
     ),
     land: [east.geo],

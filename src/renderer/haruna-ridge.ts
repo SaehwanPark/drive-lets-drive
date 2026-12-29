@@ -70,7 +70,7 @@ export function installRidge(
   surveyed = false,
 ) {
   const { groups, place } = clusters();
-  peaks(track, place);
+  if (!surveyed) peaks(track, place);
   const sites = footpath(track, field, place);
   if (!surveyed) roadside(track, field, stands, place, sites);
   const base = { side: THREE.DoubleSide, vertexColors: true };

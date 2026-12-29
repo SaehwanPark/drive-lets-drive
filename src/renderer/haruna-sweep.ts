@@ -1,7 +1,7 @@
 import * as T from 'three';
 import type { Point } from './mesh-batch';
 
-export type Knot = readonly [Point, number, number, number];
+export type Knot = readonly [Point, number, number, number, (number | undefined)?];
 
 // Keep metre UVs along the seam, even when the strip climbs or follows a
 // radius. Quads may have independent end colours but share the same edge.
@@ -14,8 +14,8 @@ export class StripMesh {
 
   face(tint: number, ...corners: Knot[]) {
     const first = this.p.length / 3;
-    this.color.setHex(tint);
-    for (const [p, u, v, value] of corners) {
+    for (const [p, u, v, value, pigment] of corners) {
+      this.color.setHex(pigment ?? tint);
       this.p.push(...p);
       this.uv.push(u, v);
       this.c.push(this.color.r * value, this.color.g * value, this.color.b * value);

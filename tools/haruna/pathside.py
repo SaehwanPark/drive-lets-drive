@@ -1,9 +1,9 @@
 # /// script
 # dependencies = ["pillow"]
 # ///
-"""Extract only the continuous 4 m strip around the established road.
+"""Extract the continuous 4 m road strip and the 16 m summit backdrop.
 
-Pass a directory with the nine source height tiles in sources.csv. PNGs
+Pass a directory with the fifteen source height tiles in sources.csv. PNGs
 are numeric signed centimetres at pixel centres. No imagery is decoded
 into the game. Both shoulders of each station use the same datum.
 """
@@ -76,7 +76,36 @@ def strip():
   return {'step': spacing, 'rows': rows}
 
 
+def skyline():
+  # Lower-frequency terrain only around the summit. Project relative to
+  # the start so that data outside the basin stays out of the runtime.
+  spacing = 16
+  x0, z0 = points[0][1], points[0][3]
+  dx, dz = points[1][1] - x0, points[1][3] - z0
+  length = math.hypot(dx, dz)
+  tx, tz = dx / length, dz / length
+  rows = []
+  for z in range(-336, 3313, spacing):
+    last = None
+    for x in range(-2640, 496, spacing):
+      along = (x - x0) * tx + (z - z0) * tz
+      cross = (z - z0) * tx - (x - x0) * tz
+      if not (-794 < along < 1694 and -843 < cross < 625):
+        continue
+      try:
+        y = height(x, z)
+      except ValueError:  # No data over a few pixels at the lake.
+        continue
+      if last is None or x != last + spacing:
+        row = [x, z]
+        rows.append(row)
+      row.append(y)
+      last = x
+  return {'step': spacing, 'rows': rows, 'frame': [x0, z0, tx, tz]}
+
+
 out = root / 'src/data/generated/haruna-shoulders.json'
 result = strip()
+result['skyline'] = skyline()
 out.write_text(json.dumps(result, separators=(',', ':')) + '\n')
 print(len(result['rows']), sum(len(row) - 2 for row in result['rows']))

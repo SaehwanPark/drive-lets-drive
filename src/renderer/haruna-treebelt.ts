@@ -8,23 +8,12 @@ import {
 } from '../shared/haruna-districts';
 import { cutFirst } from '../shared/haruna-section';
 import { SeededRng, smoothstep } from '../shared/math';
-import type { grove } from './circuit-grove';
 import type { relief } from './circuit-relief';
 import type { Hillside } from './haruna-earth';
 import type { Tree } from './haruna-coppice';
 import { transform } from './haruna-bank';
 
 type Field = ReturnType<typeof relief>;
-
-// Keep the coarse treeline. The foreground is replanted on the actual
-// triangles. The existing two local stands are installed separately.
-export function clearPath(stands: ReturnType<typeof grove>, field: Field) {
-  for (const row of Object.values(stands)) {
-    const kept = row.filter(({ center: [x, , z] }) => field.closest(x, z).d >= 21);
-    row.length = 0;
-    for (const tree of kept) row.push(tree);
-  }
-}
 
 function breakInTrees(i: number, side: number) {
   if (i < meadowEnd) {

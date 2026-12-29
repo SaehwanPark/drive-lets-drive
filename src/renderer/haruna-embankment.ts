@@ -3,6 +3,8 @@ import type { Track } from '../shared/circuit/track';
 import { meadowEnd, faces, villageStart, openingEnd } from '../shared/haruna-districts';
 import { cutFirst } from '../shared/haruna-section';
 import { SeededRng, lerp, smoothstep } from '../shared/math';
+import type { Tree } from './haruna-coppice';
+import type { Furrow } from './haruna-undergrowth';
 import type { Disposable } from './mesh-batch';
 import { transform } from './haruna-bank';
 import type { Hillside } from './haruna-earth';
@@ -38,12 +40,12 @@ function profile(track: Track, field: Field, hill: Hillside, i: number, side: nu
   const lane = track.points[i]!.s;
   const wet = 0.822 + 0.084 * Math.cos(i * 0.62 + side * 1.72) + 0.072 * Math.sin(i * 1.07);
   const knots: Knot[] = [];
-  function add(r: number, h: number, light: number, sink = 0) {
+  function add(r: number, h: number, light: number, sink = 0, pigment?: number) {
     const p: [number, number, number] = [...at(r, h)];
     const y = hill.ground(p[0], p[2]) - sink;
     p[1] = lerp(y, p[1], transition);
     if (!knots.length) p[1] = at(0, -0.007)[1];
-    knots.push([p, lane / 3.55, (r * 0.69 + p[1] * 0.6) / 3.55, wet * light]);
+    knots.push([p, lane / 3.55, (r * 0.69 + p[1] * 0.6) / 3.55, wet * light, pigment]);
   }
   // Gravel shelf, damp foot and a battered back with the same lean as
   // the ashlar facing. The last strip disappears into the actual triangle.
@@ -58,7 +60,19 @@ function profile(track: Track, field: Field, hill: Hillside, i: number, side: nu
     const f = (meadow ? 0.084 : 0.167) * Math.sin(i * 0.93 + side * 0.71 + t * 4.34);
     const amount = top > 0 ? t : smoothstep(0, 1, t);
     const height = lerp(top - 0.055, target - 0.37, amount) + f * Math.sin(t * Math.PI);
-    add(r, height, 0.907 - 0.27 * t, 0.2 * t);
+    const stream =
+      Math.cos(i * 0.119 + side * 2.4 + t * 3.31) + Math.sin(i * 0.399 + side * 0.43 - t * 2.51);
+    const moss = smoothstep(0.14, 0.9, t + stream * 0.25);
+    const pigment = meadow
+      ? 0xa08a50
+      : i >= villageStart
+        ? 0x746a57
+        : moss > 0.74
+          ? 0x666d3c
+          : moss > 0.31
+            ? 0x75663a
+            : 0x705639;
+    add(r, height, 0.82 + 0.13 * stream + 0.19 * moss, 0.2 * t, pigment);
   }
   return { top, foot, knots };
 }
@@ -102,6 +116,9 @@ export function embankments(
   soil: T.Texture,
   grit: T.Texture,
 ) {
+  const growth: Furrow[] = [];
+  const shrubs: Tree[] = [];
+  const seed = new SeededRng(519321);
   const shared = { vertexColors: true, side: T.DoubleSide, roughness: 0.93 };
   const masonry = new T.MeshStandardMaterial({
     ...shared,
@@ -142,17 +159,28 @@ export function embankments(
             earth.face(0x353633, l, u, v, r);
             continue;
           }
-          const color = k === 1 ? 0x766552 : k > 5 && !meadow ? 0x545735 : tint;
+          const color = k === 1 ? 0x766552 : tint;
           if (side < 0) earth.face(color, l, u, v, r);
           else earth.face(color, l, r, v, u);
-          if (k < 4 || i >= villageStart) continue;
+          if (k < 4 || (i >= villageStart && !(side > 0 && i >= 3140 && i < 3162))) continue;
           const wave =
             Math.cos(i * 0.084 + side * 3.4 + k * 0.51) + Math.sin(i * 0.24 + side * 0.71);
+          // Keep roots on the dressed face. The safety lattice can be more than a metre below it.
+          if (!meadow && k === 4 && a.top + b.top === 0) {
+            const n = Math.max(1, Math.floor(5 + wave * 2.6));
+            for (let j = 0; j < n; j++) {
+              const p = at(seed.range(-0.39, 0.22), -0.037, ((j + seed.next()) * 3) / n);
+              growth.push([
+                seed.next() > 0.81 ? 'straw' : 'sedge',
+                p,
+                seed.range(0.29, 0.78),
+                seed.range(0.71, 1.04),
+              ]);
+            }
+          }
           const count = meadow
             ? Math.max(1, Math.floor(4.1 + wave * 1.9))
-            : k < 6 && wave > 0.06
-              ? 1
-              : 0;
+            : Math.max(1, Math.floor((k < 6 ? 2.7 : 3.1) + wave * 1.47));
           for (let m = 0; m < count; m++) {
             const t = rng.next(),
               f = rng.next(),
@@ -163,8 +191,38 @@ export function embankments(
                   ? l[0][j] * (1 - t) + u[0][j] * (t - f) + v[0][j] * f
                   : l[0][j] * (1 - f) + r[0][j] * (f - t) + v[0][j] * t;
             }
-            if (hill.ground(p[0], p[2]) > p[1] + 0.11) continue;
-            const h = rng.range(0.36, 0.87) * (meadow ? 1.21 : 0.75);
+            const root = hill.ground(p[0], p[2]);
+            if (!meadow) {
+              p[1] = Math.max(root, p[1]);
+              const gap = field.closest(p[0], p[2]).d;
+              if (gap < 0.73) continue;
+              const [x, y, z] = p;
+              const band =
+                wave * 0.41 + Math.cos(x * 1.61 + z * 0.71) + Math.sin(x * 1.27 - z * 1.32);
+              const value = 0.92 + 0.114 * band;
+              if (gap > 2.64 && k >= 5 && seed.next() < 0.163 + wave * 0.105) {
+                const wide = seed.range(0.64, 1.35);
+                shrubs.push({
+                  x,
+                  y: y - 0.042,
+                  z,
+                  wide,
+                  tall: seed.range(0.46, 1.04),
+                  deep: wide * seed.range(0.68, 1.03),
+                  yaw: seed.range(0, 6.28),
+                  form: 14 + Math.floor(seed.next() * 3),
+                  warm: band * 0.38,
+                  light: value,
+                  gold: smoothstep(0.87, 2.17, band) * 0.27,
+                });
+              } else if (band > -0.81) {
+                const kind = band > 0.5 ? 'bamboo' : seed.next() > 0.33 ? 'fern' : 'straw';
+                growth.push([kind, p, Math.min(gap * 0.57, seed.range(0.64, 1.46)), value]);
+              }
+              continue;
+            }
+            if (root > p[1] + 0.11) continue;
+            const h = rng.range(0.36, 0.87) * 1.21;
             const w = rng.range(0.76, 1.33),
               angle = rng.range(0, 6.28);
             const dx = w * Math.cos(angle),
@@ -175,7 +233,7 @@ export function embankments(
               kit[type],
               stems,
               (x, y, z) => [p[0] + dx * x - dz * z, p[1] + h * y - 0.035, p[2] + dz * x + dx * z],
-              meadow ? 0xfff4d4 : 0xa9ca97,
+              0xfff4d4,
               rng.range(0.73, 1.14),
             );
           }
@@ -186,4 +244,5 @@ export function embankments(
     }
   }
   tufts.finish();
+  return { growth, shrubs };
 }

@@ -218,3 +218,13 @@ it('seats both Ikaho flights above the return and joins the top landing to the r
   const porch = gallery(-3.184, 0, 0);
   expect(Math.hypot(...high.map((p, j) => p - porch[j]!))).toBeLessThan(1e-7);
 });
+
+it('opens the flat basin across the road and keeps the surveyed flank of Haruna Fuji', () => {
+  const p = down.points[0]!;
+  const at = (s: number, r: number) =>
+    shoulders(p.x + p.rz * s + p.rx * r, p.z - p.rx * s + p.rz * r, p.y, 64);
+  expect(Math.abs(at(600, -150) - at(600, 150))).toBeLessThan(5);
+  expect(at(600, 400) - at(600, 0)).toBeGreaterThan(56);
+  expect(at(-80, -672) - p.y).toBeGreaterThan(230);
+  expect(shoulders(-1952, 1456, p.y, 0)).toBe(p.y);
+});
