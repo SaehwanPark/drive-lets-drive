@@ -42,7 +42,7 @@ def shell(frame, m, dies, name, key, s):
     wrap(
       'Faceplate',
       [(0.899, 0.024), (0.885, 0.049), (0.752, 0.064), (0.4, 0.071), (0.013, 0.08)],
-      'titanium',
+      'black',
     )
     wrap(
       'SingleLens',

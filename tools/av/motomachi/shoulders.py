@@ -256,7 +256,8 @@ def swage(key, s, frame, door, m):
     ('Rocker', rock, frame),
     ('Flow', c, frame),
     ('ScoopLip', front, frame),
-    ('DoorReturn', back, door),
+    ('RearRockerReturn', back[: len(rock)], frame),
+    ('DoorReturn', back[len(rock) :], door),
   ]:
     sheet(part + key, surface, m['coat'], base, flip=(s > 0) ^ (part == 'ScoopLip'))
   sheet('SideDuct' + key, inner, m['gasket'], frame, flip=s > 0)

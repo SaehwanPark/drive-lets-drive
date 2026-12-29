@@ -1,7 +1,7 @@
 """Curved quarter lights with a fixed bridge behind the frameless doors."""
 
 from kit import rail, sheet
-from profiles import closed, samples, stations
+from profiles import closed, oval, samples, stations
 
 from .crown import COWL, END, belt, cap, side, surface
 from .shoulders import HIGH, point
@@ -105,6 +105,27 @@ def wing(key, s, frame, trim, door, m):
       for z in samples(COWL, -0.062, 40)
     ],
     m['piping'],
+    trim,
+  )
+  closed(
+    'APlug' + key,
+    [
+      [(s * (x + w * u), y + 0.021 * v, z) for u, v in oval(26, 0.397)]
+      for z, x, y, w in [
+        (-0.759, 0.803, 0.875, 0.033),
+        (-0.681, 0.787, 0.908, 0.039),
+        (-0.597, 0.771, 0.93, 0.036),
+        (-0.556, 0.776, 0.944, 0.021),
+      ]
+    ],
+    m['temper'],
+    trim,
+  )
+  rail(
+    'TrimOverlap' + key,
+    [side(s, z, 0.976, 0.021) for z in samples(COWL, -0.506, 23)],
+    0.024,
+    m['dash'],
     trim,
   )
   rail('PillarCap' + key, [side(s, z, 1) for z in samples(COWL, END, 116)], 0.005, m['coat'], frame)

@@ -41,6 +41,9 @@
 .ct-showroom[data-car='fr_coupe'] {
   background-image: url('/av/cars/fr_coupe.webp');
 }
+.ct-showroom[data-car='fr_grand'] {
+  background-image: url('/av/cars/fr_grand.webp');
+}
 
 .car-browse,
 .car-step,

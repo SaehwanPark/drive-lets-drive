@@ -4,12 +4,18 @@ from kit import material, mount
 from profiles import glaze
 
 from . import (
+  bolsters,
   cast,
+  controls,
+  dash,
   ducts,
   greenhouse,
   hardware,
   mirrors,
   optical,
+  pilot,
+  salon,
+  scales,
   shoulders,
   spoiler,
   tooling,
@@ -46,6 +52,7 @@ def finish(m):
     sweep=material('NeedleRed', 0xF77342, 0.33, 0, 0xE4411B),
     wind=glaze('ClearGreen', 0x364B51, 0.348, 0.08, 0.341),
     film=glaze('HeatGlass', 0x27424C, 0.443, 0.094, 0.365),
+    watch=glaze('GaugeGlass', 0x374148, 0.052, 0.327, 0.048),
     crystal=glaze('Polycarbonate', 0xB7CAD0, 0.189, 0.072, 0.354),
     cherry=material('RubyBed', 0x750514, 0.251, 0.345),
     honey=material('AmberBed', 0x9A4109, 0.302, 0.358),
@@ -62,7 +69,7 @@ def assemble(spec, root, body, waist, m, variant):
   eye = (view[0], view[1] + spec['ride'], view[2])
   cabin = mount('Cabin', parent=mount('DriverEye', view, body))
   shift = tuple(-i for i in eye)
-  mount('Room', shift, cabin)
+  room = mount('Room', shift, cabin)
   trim = mount('InnerTrim', shift, cabin)
   doors = {}
   for key, s in [('L', -1), ('R', 1)]:
@@ -79,3 +86,9 @@ def assemble(spec, root, body, waist, m, variant):
   transaxial.build(waist, m)
   hardware.build(waist, doors, m)
   mirrors.build(cabin, doors, trim, eye, m)
+  salon.build(room, trim, doors, m)
+  bolsters.build(room, m)
+  scales.build(cabin, eye, m)
+  dash.build(room, m)
+  controls.build(cabin, room, spec, m)
+  pilot.build(cabin, eye, spec, m)
