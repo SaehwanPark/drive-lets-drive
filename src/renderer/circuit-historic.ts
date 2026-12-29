@@ -1,3 +1,4 @@
+import { covered, gridBay } from '../shared/circuit/south-fields';
 import { overpasses } from './circuit-overpass';
 import { grandstand } from './circuit-stands';
 import { SeededRng } from '../shared/math';
@@ -23,6 +24,7 @@ export function historicPaddock(
   box: Box,
   batch: MeshBatch,
   replaced?: (i: number) => boolean,
+  clearance?: (hidden: boolean) => void,
 ) {
   const { points } = track;
   const seated = grandstand(batch, true);
@@ -41,8 +43,11 @@ export function historicPaddock(
   box(start, timber, 0, 7.35, 0, 30, 0.28, 0.38);
   box(start, timber, 0, 6.3, 0, 30, 0.2, 0.38);
   box(start, cream, 0, 6.9, 0, 16.2, 2.1, 0.55);
-  for (let j = -16; j < 34; j++) {
+  for (let j = gridBay.start; j < gridBay.end; j++) {
     const p = points[(points.length + j * 2) % points.length]!;
+    // The historic camera clearance comes from the original footprints,
+    // including the pits without a garage underneath race control.
+    clearance?.(true);
     box(p, timber, -21, -3, 0, 9, 13, 6.51);
     box(p, pine, -16.4, 1.55, 0, 0.25, 3.6, 6.23);
     box(p, cream, -16.15, 3.14, 0, 0.28, 0.71, 6.35);
@@ -56,13 +61,14 @@ export function historicPaddock(
     for (let k = 0; k < 6; k++) {
       const d = -2.66 + k * 1.07;
       const tint = k % 2 ? cream : canvas;
-      batch.quad(
-        tint,
-        offset(p, -18.33, 4.01, d - 0.538),
-        offset(p, -14.38, 3.41, d - 0.538),
-        offset(p, -14.38, 3.41, d + 0.538),
-        offset(p, -18.33, 4.01, d + 0.538),
-      );
+      if (!clearance)
+        batch.quad(
+          tint,
+          offset(p, -18.33, 4.01, d - 0.538),
+          offset(p, -14.38, 3.41, d - 0.538),
+          offset(p, -14.38, 3.41, d + 0.538),
+          offset(p, -18.33, 4.01, d + 0.538),
+        );
       box(p, tint, -14.41, 3.28, d, 0.08, 0.27, 1.068);
       box(p, tint, -14.42, 3.136, d, 0.08, 0.078, 0.73);
       box(p, 0x372c21, -16.22, 2.08, d, 0.23, 1.52, 0.958);
@@ -83,6 +89,7 @@ export function historicPaddock(
       box(p, cream, -17, 7.1, 1, 0.1, 8, 0.1);
       box(p, j % 2 ? pine : red, -17, 10.35, 2.16, 0.04, 1.23, 2.32);
     }
+    clearance?.(false);
     // Open bleachers, stepped aisles and trestles opposite the garages.
     box(p, 0x564534, 20, -3, 0, 9, 8.77, 6.52);
     const aisle = j % 6 === 0;
@@ -111,7 +118,7 @@ export function historicPaddock(
     box(p, cream, 24, 5.55, 0, 0.38, 0.16, 6.56);
     for (const d of [-3.1, -1.05, 1.05]) box(p, timber, 15.15, 1.61, d, 0.14, 2.31, 0.15);
     for (const y of [1.55, 2.25, 2.72]) box(p, 0xbba686, 15.08, y, 0, 0.15, 0.109, 6.52);
-    if (j % 4 === 0) {
+    if (j % 4 === 0 && !(clearance && covered(j))) {
       box(p, cream, 23.69, 7.17, 1.65, 0.084, 4.66, 0.084);
       const tint = j % 8 ? red : pine;
       for (let f = 0; f < 5; f++) {

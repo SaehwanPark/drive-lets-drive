@@ -121,7 +121,16 @@ export function trackFinish(track: Track, resources: Disposable[], pave?: typeof
     const extension = smoothstep(-0.088, 0.1, strip).mul(curve);
     const seam = smoothstep(0.008, 0.082, strip.abs()).oneMinus().mul(curve);
     const tar = vec3(0.071, 0.066, 0.059).mul(stone.r.mul(0.23).add(0.91));
-    coat = mix(pitchTone, tar, extension.mul(0.84)).mul(seam.mul(0.34).oneMinus());
+    // Patch line climbing Rassrück. The short scars peter out before
+    // Scharfer Kopf. These change albedo only, never grip or wheel contact.
+    const rise = smoothstep(4490, 4591, s).mul(smoothstep(5510, 5672, s).oneMinus());
+    const cut = lateral.add(fleck.mul(0.086)).sub(0.27).abs();
+    const repairLine = smoothstep(0.017, 0.068, cut).oneMinus().mul(rise);
+    const elbow = smoothstep(5518, 5522, s).mul(smoothstep(5594, 5603, s).oneMinus());
+    const edgePatch = smoothstep(2.15, 2.41, lateral.add(fleck.mul(0.187))).mul(elbow);
+    coat = mix(pitchTone, tar, extension.mul(0.84).add(edgePatch.mul(0.46)))
+      .mul(seam.mul(0.34).oneMinus())
+      .mul(repairLine.mul(0.47).oneMinus());
   }
   const road = coat.mul(deposit.mul(0.39).add(0.805)).mul(aggregate).mul(patching.oneMinus());
   // Expansion joints, aggregate chips and trowel marks cross the bank. Use

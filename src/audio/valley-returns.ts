@@ -1,3 +1,4 @@
+import { passages, gridBay, covered } from '../shared/circuit/south-fields';
 import { crossings, noiseScreens } from '../shared/circuit/north-sectors';
 import { edge } from '../shared/circuit/ribbon';
 import type { Track } from '../shared/circuit/track';
@@ -13,9 +14,9 @@ export class ValleySide {
   level = 0;
   pan = 0;
   range = 20;
-  constructor({ points }: Track, side: number) {
+  constructor({ points, id }: Track, side: number) {
     this.faces = points
-      .filter((p, i) => p.s >= 3830 && p.s < 4935 && i % 4 === 0)
+      .filter((p, i) => id !== 'south' && p.s >= 3830 && p.s < 4935 && i % 4 === 0)
       .map((p) => {
         const { height, needles } = shoulderAt(p.s, side);
         const r = edge(p, 4 * side) + side * (10.3 - 0.29 * height + 3.1 * needles);
@@ -35,6 +36,21 @@ export class ValleySide {
       if (!p) return;
       this.faces.push({ x: p.x + p.rx * r, z: p.z + p.rz * r, rx: p.rx, rz: p.rz, side, gain });
     };
+    if (id === 'south') {
+      // Stone returns arrive from the abutment faces. The last span is
+      // a narrower footbridge. Keep the open forest free of artificial walls.
+      for (const i of passages)
+        for (const j of [-1, 0, 1]) wall(i + j, side * 7.12, i === 1961 ? 0.51 : 0.84);
+      for (let j = gridBay.start; j < gridBay.end; j += 2) {
+        if (side > 0 && !covered(j)) continue;
+        wall(
+          (2 * j + points.length) % points.length,
+          side > 0 ? gridBay.right : gridBay.left,
+          side > 0 ? 0.52 : 0.68,
+        );
+      }
+      return;
+    }
     for (const [i, , half] of crossings) {
       for (const j of [-1, 0, 1]) wall(i + j, side * 11.8, half > 4 ? 0.91 : 0.69);
     }
