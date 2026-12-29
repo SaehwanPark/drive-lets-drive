@@ -3,13 +3,18 @@
 from kit import material, mount
 from profiles import glaze
 
+from .binnacle import gauges
 from .cadiz import corners
 from .canopy import glazing, skylights
 from .chin import nose
+from .facia import media, pad
 from .liftback import hatch
+from .multifunction import helm
+from .pedalbox import console, pedals
 from .pressing import press
 from .reflection import mirror_door, overhead
 from .running import chassis
+from .seating import back_seat, surround, trim_colors
 
 
 def assemble(spec, root, body, coach, m, variant):
@@ -35,6 +40,7 @@ def assemble(spec, root, body, coach, m, variant):
   trim = mount('InnerTrim', (-x, -y - spec['ride'], -z), cabin)
   green = tuple((k / 255) ** 2.2 for k in (16, 185, 129)) + (1,)
   m['coat'].node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value = green
+  trim_colors(m)
   corners(spec, root, m)
   nose(coach, m)
   hatch(coach, m)
@@ -42,7 +48,15 @@ def assemble(spec, root, body, coach, m, variant):
   origin = (x, y + spec['ride'], z)
   skylights(coach, cabin, trim, origin, m)
   overhead(cabin, trim, origin, m)
+  back_seat(trim, m)
+  gauges(cabin, origin, m)
+  pad(trim, m)
+  media(trim, m)
+  pedals(trim, m)
+  console(trim, m)
+  helm(cabin, m, spec)
   for s, key in ((-1, 'L'), (1, 'R')):
     frame, hinge = press(s, key, cabin, coach, origin, m)
     glazing(s, key, frame, coach, trim, m)
     mirror_door(frame, hinge, s, key, origin, coach, m)
+    surround(trim, s, key, frame, m)

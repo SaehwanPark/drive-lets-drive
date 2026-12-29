@@ -143,7 +143,7 @@ def mirror_door(frame, hinge, side, key, origin, coach, m):
 def overhead(cabin, trim, origin, m):
   glass(cabin, 'Centre', origin, (-0.018, 1.341, -0.206), origin, m, 0)
   block(
-    'RainSensor', (0, 1.361, -0.254), (0.115, 0.022, 0.099), m['gasket'], trim, 0.011, (-0.37, 0, 0)
+    'RainSensor', (0, 1.361, -0.254), (0.115, 0.022, 0.099), m['gasket'], trim, 0.009, (-0.37, 0, 0)
   )
   rail(
     'ArmCentre', [(0, 1.36, -0.268), (0, 1.342, -0.268), (0, 1.34, -0.221)], 0.012, m['seal'], trim
