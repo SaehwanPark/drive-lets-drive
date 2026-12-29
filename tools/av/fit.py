@@ -43,9 +43,9 @@ def measure(folder, *, front_bump=False):
   inside = set(trim.children_recursive)
   components = [o for o in body.children_recursive if o not in inside]
   verts, faces, names = poly(components)
-  # The rear trim turns inboard of the wheel tubs on both road 911s.
+  # Include rear trim where it wraps around the wheel tubs.
   # Check cabin clearance while retaining the exterior-only dimensions.
-  if spec['id'] in ('rr_targa', 'rr_classic'):
+  if spec['id'] in ('rr_targa', 'rr_classic', 'gt2'):
     cabin_verts, cabin_faces, names = poly(body.children_recursive)
     shell = bvh(cabin_verts, cabin_faces)
   else:
@@ -53,7 +53,7 @@ def measure(folder, *, front_bump=False):
   # The driver's helmet surrounds the eye and disappears in the
   # driver's view. Measure that view against the actual visible trim,
   # hands and steering wheel. Preserve the full exterior collision test.
-  torso = objects.get('Hip') if spec['id'] in ('ae86', 'gc8', 'evo6', 'nsx', 'ff_exec', 'fr_coupe', 'fr_grand', 'awd_hatch', 'awd_rally', 'rr_targa', 'rr_classic') else None
+  torso = objects.get('Hip') if spec['id'] in ('ae86', 'gc8', 'evo6', 'nsx', 'ff_exec', 'fr_coupe', 'fr_grand', 'awd_hatch', 'awd_rally', 'rr_targa', 'rr_classic', 'gt2') else None
   hidden = set()
   if torso and torso.parent and torso.parent == objects.get('Pilot'):
     hidden.update(torso.children_recursive)
