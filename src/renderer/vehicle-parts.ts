@@ -3,7 +3,8 @@ import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { nightOptics, type MountainLight } from './haruna-optics';
 import { passengerDoor, type PassengerDoor } from './passenger-door';
 import { meuspathDriver } from './meuspath-driver';
-import { finishCarbon, finishGt2Carbon } from './gt2-carbon';
+import { hoheachtTrim } from './hoheacht-trim';
+import { finishGt2Carbon } from './gt2-carbon';
 import { rearViews } from './skycrest-mirrors';
 import { weissachDriver, weissachSpoiler } from './weissach-driver';
 import { targaDriver, targaSpoiler } from './targa-driver';
@@ -254,7 +255,7 @@ export function parts(
       if (expected === 'gt2' && coupe.userData.build === 'meuspath-2021')
         releaseTwill ??= finishGt2Carbon(coupe);
       if (expected === 'gt3' && coupe.userData.build === 'hoheacht-2026')
-        releaseTwill ??= finishCarbon(coupe, 'RoofTwill');
+        releaseTwill ??= hoheachtTrim(coupe);
       for (const [mesh, source] of borrowed) mesh.material = materials.get(source.name)!;
       for (const part of vehicle.bodyTiltGroup.children) hide(part);
       body.add(plate);

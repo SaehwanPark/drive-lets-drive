@@ -98,7 +98,13 @@ def hoop(s, j, p, door, m):
         )
         groups[3].append([rake(s, b, z, -3), rake(s, b, z, -24), rake(s, a, z, -27)])
       for h, (rows, color) in enumerate(zip(groups, ('coat', 'gloss', 'gasket', 'liner'))):
-        skin(lip + str(i) + str(h) + str(int(upper)), rows, m[color], p, flip=(s < 0) != upper)
+        skin(
+          lip + str(i) + str(h) + str(int(upper)),
+          rows,
+          m[color],
+          door if i == 1 and not upper else p,
+          flip=(s < 0) != upper,
+        )
       if upper:
         trail.extend(r[-1] for r in groups[0])
   seam('RainEdge' + j, trail[:59] + trail[60:], 3.22, m['gasket'], p)

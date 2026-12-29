@@ -5,6 +5,7 @@ from math import sqrt
 from kit import mount
 from meuspath.form import curve, molded, run, seam, skin, xyz
 
+from .cell import lining
 from .panels import sideskin
 from .surface import edge, panel, sides
 
@@ -139,6 +140,7 @@ def doorskin(s, k, fixed, door, m):
   skin(
     'DoorHem' + k, [path, [(x - s * 21, y, z) for x, y, z in path]], m['floor'], door, flip=s < 0
   )
+  lining(s, k, path, door, m)
   handle(s, k, door, m)
 
 
@@ -147,6 +149,7 @@ def handle(s, k, door, m):
     x, y, z = panel(s, u, z)
     return x + s * d, y + d * 0.16, z
 
+  mount('PullPoint' + k, xyz(plunger(0.258, 284.5, 17)), door)
   grip = []
   for z in run(196, 373, 24):
     t = (z - 284.5) / 88.5

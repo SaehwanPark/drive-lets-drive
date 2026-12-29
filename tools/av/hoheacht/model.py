@@ -3,7 +3,9 @@
 from kit import material, mount
 
 from .bridge import tail
+from .bucket import bucket, cage
 from .canopy import superstructure
+from .cell import interior
 from .chin import nose
 from .deck import deck
 from .diffuser import underbody
@@ -50,7 +52,9 @@ def assemble(spec, root, body, waist, m, variant):
   eye = spec['cameras']['Eye']
   cabin = mount('Cabin', parent=mount('DriverEye', eye, body))
   offset = (-eye[0], -eye[1] - spec['ride'], -eye[2])
-  mount('InnerTrim', offset, cabin)
+  trim = mount('InnerTrim', offset, cabin)
+  interior(trim, m)
+  cage(trim, m)
   sight = mount('DriverSurround', offset, cabin)
   doors = hinges(cabin, offset)
   apertures = pressings(sight, m)
@@ -67,3 +71,4 @@ def assemble(spec, root, body, waist, m, variant):
   mirrors(offset, cabin, doors, sight, m)
   for s, k in sides():
     doorskin(s, k, sight, doors[k], m)
+    bucket(s, k, trim, m)
