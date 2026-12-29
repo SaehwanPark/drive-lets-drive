@@ -1,3 +1,4 @@
+import { avenueTree } from './avenue-trees';
 import { Crown, polar } from './foliage';
 import { SeededRng } from '../shared/math';
 import type { DistrictTag } from '../shared/road-graph';
@@ -9,9 +10,9 @@ const forms = {
   spreading: { spread: 1.942, rise: 1.783, height: 1.974, radius: 1.383 },
   column: { spread: 0.838, rise: 3.33, height: 2.91, radius: 0.817 },
 };
-type Form = keyof typeof forms;
+type Form = keyof typeof forms | 'plane' | 'locust';
 const avenues: Record<DistrictTag, readonly Form[]> = {
-  center_city: ['oval', 'vase', 'column', 'oval', 'vase'],
+  center_city: ['plane', 'locust', 'plane', 'vase', 'locust', 'plane', 'locust'],
   parkway: ['spreading', 'vase', 'oval', 'spreading', 'column', 'vase', 'spreading'],
   old_city: ['column', 'oval', 'vase', 'column', 'oval'],
   highway: ['spreading', 'oval', 'vase'],
@@ -24,6 +25,7 @@ export function canopyForm(district: DistrictTag, seed: number) {
 // Branches emerge above the traffic envelope. Attach the heel of
 // every spray to a real fork and retain that volume at all distances.
 export function crown(form: Form) {
+  if (form === 'plane' || form === 'locust') return avenueTree(form);
   const { spread, rise, height, radius } = forms[form];
   const rng = new SeededRng(Math.round(169 * rise));
   const leaves = new Crown();

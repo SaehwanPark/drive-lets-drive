@@ -111,7 +111,37 @@ export function roofline(b: BlockDesign, roofs: MeshBatch) {
   const main = b.colorHex,
     edge = b.trimColorHex;
   const slate = 0x4d5455;
-  if (b.district === 'old_city' && h < 39) {
+  // Distinct service floors in the two long views past City Hall.
+  // Both stay inset from the original walls, away from the roof edge.
+  if (b.id === 'b_3_4_0_0' || b.id === 'b_4_3_0_0') {
+    box(-w * 0.119, 0.38, d * 0.09, w * 0.598, 3.81, d * 0.648, slate);
+    box(-w * 0.119, 4.19, d * 0.09, w * 0.603, 0.45, d * 0.655, edge);
+    box(w * 0.2, 0.38, -d * 0.17, w * 0.281, 13.53, d * 0.282, main);
+    box(w * 0.2, 13.91, -d * 0.17, w * 0.299, 0.47, d * 0.299, edge);
+    for (let i = 0; i < 5; i++)
+      box(w * 0.339, 0.38, d * (i * 0.056 - 0.282), 0.64, 15.1, 0.55, edge);
+    piece(
+      new THREE.CylinderGeometry(0.125, 0.37, 12, 8).translate(w * 0.156, 20, -d * 0.23),
+      slate,
+    );
+  } else if (b.id === 'b_3_3_0_1' || b.id === 'b_3_3_1_0') {
+    box(0, 0.38, 0, w * 0.956, 0.87, d * 0.96, edge);
+    for (let i = 0; i < 3; i++) {
+      const z = d * (i * 0.246 - 0.301);
+      const height = i === 0 ? 6.17 : 3.55;
+      box(-w * 0.05, 1.25, z, w * 0.558, height, d * 0.17, slate);
+      box(-w * 0.05, 1.25 + height, z, w * 0.573, 0.27, d * 0.186, main);
+      for (const j of [-1, 0, 1])
+        piece(
+          new THREE.CylinderGeometry(1.52, 1.73, 0.86, 12).translate(
+            w * (j * 0.168 - 0.05),
+            1.95 + height,
+            z,
+          ),
+          edge,
+        );
+    }
+  } else if (b.district === 'old_city' && h < 39) {
     const width = w / Math.max(1, Math.round(w / 10.4));
     for (let x = -w / 2 + width / 2; x < w / 2; x += width) {
       const rise = rng.range(0.42, 1.42);
