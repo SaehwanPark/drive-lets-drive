@@ -14,6 +14,8 @@ export class CrossChamber {
   private readonly crossover;
   private readonly trumpet;
   private readonly valve;
+  private readonly port;
+  private readonly induction;
   private readonly delay;
   private readonly breath;
   private readonly rates = [1, 0.984, 1.027, 0.97, 1.013, 0.986];
@@ -29,6 +31,9 @@ export class CrossChamber {
   private flap = 0;
   private lift = 0;
   private flutter = 0;
+  private mist = 0;
+  private inletAir = 0;
+  private cycle = 0;
   private turbulence = 0;
   private noise = 0;
   private exhaustMean = 0;
@@ -39,6 +44,8 @@ export class CrossChamber {
   exhaust = 0;
   constructor(rate: number) {
     this.dt = 1 / rate;
+    this.port = new Resonance(rate, 941, 0.00118);
+    this.induction = new Resonance(rate, 1732, 0.00082);
     this.branch = new Resonance(rate, 178, 0.0074);
     this.centre = new Resonance(rate, 312, 0.0045);
     this.can = new Resonance(rate, 118, 0.0097);
@@ -83,10 +90,16 @@ export class CrossChamber {
     const bank = index % 2 ? -1 : 1;
     if (fire) {
       this.flutter = (0.013 - 0.009 * Math.min(v, 1)) * random;
-      this.pulse = this.rates[index]! * (1 + 0.118 * random + 0.089 * this.turbulence);
+      this.cycle += (random - this.cycle) * 0.23;
+      this.pulse = this.rates[index]! * (1 + 0.154 * random + 0.18 * this.cycle);
     }
 
     const theta = tau * this.lobe;
+    // Slowly correlated variation at the common outlet and high
+    // velocity noise during each intake stroke break up a steady note.
+    this.mist += (this.turbulence - this.mist) * h * 431;
+    this.inletAir += (hiss - this.inletAir) * h * 6170;
+    const rush = (this.turbulence - this.mist) * (0.58 + 0.38 * v);
     const split = Math.sin(theta * 0.5 + 0.617);
     const order = Math.sin(theta);
     const first = this.pulse * (0.281 + 0.719 * this.load);
@@ -100,12 +113,15 @@ export class CrossChamber {
       this.can.ring(joined) + 0.56 * this.centre.ring(joined) + 0.41 * this.wall.ring(joined);
     const tip =
       first *
-      (0.58 * order +
-        0.235 * Math.sin(theta * 2 - 0.67) +
-        0.106 * Math.sin(theta * 3 + 0.85) +
-        0.195 * split);
-    const soot = (0.36 + 0.21 * order) * this.turbulence * this.air;
-    const pressure = Math.tanh(1.13 * (0.402 * caseTone + 0.154 * secondary + tip + soot));
+      (0.469 * order +
+        0.148 * Math.sin(theta * 2 - 0.67) +
+        0.076 * Math.sin(theta * 3 + 0.85) +
+        0.22 * split);
+    const rasp = this.port.ring((0.028 + 0.068 * this.load) * rush * (0.74 + 0.37 * order));
+    const soot = (0.29 + 0.75 * this.air) * rush * (0.89 + 0.43 * order + 0.16 * split);
+    const pressure = Math.tanh(
+      1.09 * (0.426 * caseTone + 0.193 * secondary + tip + soot + 0.46 * rasp),
+    );
     this.exhaustMean += h * 153 * (pressure - this.exhaustMean);
     this.exhaust = 0.242 * (pressure - this.exhaustMean);
 
@@ -121,8 +137,15 @@ export class CrossChamber {
       (0.346 - 0.206 * this.flap) * sides +
       (0.129 + 0.243 * this.flap) * common +
       (0.068 + 0.39 * this.lift) * lift;
-    const breath = this.air * (horn + (0.162 + 0.34 * v + 0.25 * this.lift) * hiss);
-    const cast = first * (0.217 * order + 0.141 * split + 0.092 * Math.sin(2 * theta + 0.14));
+    const jet = this.induction.ring(
+      (0.017 + 0.055 * this.lift) * this.inletAir * (1 - 0.45 * order),
+    );
+    const breath =
+      this.air *
+      (0.91 * horn +
+        (0.16 + 0.58 * v + 0.37 * this.lift) * (hiss - 0.37 * this.inletAir) +
+        0.68 * jet);
+    const cast = first * (0.179 * order + 0.157 * split + 0.071 * Math.sin(2 * theta + 0.14));
     const slot = this.at % this.breath.length;
     this.at = (this.at + 1) % (this.breath.length * this.delay.length);
     const reflection = this.breath[slot]!;

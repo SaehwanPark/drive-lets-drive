@@ -32,7 +32,7 @@ def pane(name, root, origin, ref, center, out, w, h, m, flat=False):
     for j in range(count):
       a = start + j
       b = start + (j + 1) % count
-      faces.append((0, a, b) if k == 0 else (a - count, b - count, b, a))
+      faces.append((0, a, b) if k == 0 else (a - count, a, b, b - count))
   mesh('Mirror' + name, verts, faces, m['silver'], root, smooth=True)
   rail('MirrorRing' + name, loop(1.015, -0.001) + loop(1.015, -0.001)[:1], 0.0044, m['seal'], root)
   shell = [
@@ -104,17 +104,22 @@ def build(cabin, ref, trim, doors, m):
       0.007,
       (0, 0.141 * s, -0.27 * s),
     )
-  pane('Centre', cabin, ref, ref, (0.058, 1.067, -0.522), (0.009, -0.138, 1), 0.108, 0.027, m, True)
+  pane('Centre', cabin, ref, ref, (0.058, 1.033, -0.498), (0.009, -0.032, 1), 0.108, 0.027, m, True)
   rail(
     'MirrorSupport',
-    [(0.046, 1.093, -0.404), (0.043, 1.063, -0.472), (0.051, 1.067, -0.536)],
+    [
+      (0.046, 1.084, -0.424),
+      (0.046, 1.078, -0.466),
+      (0.049, 1.057, -0.525),
+      (0.058, 1.043, -0.537),
+    ],
     0.009,
     m['dark'],
     trim,
   )
   block(
     'MirrorFoot',
-    (0.046, 1.092, -0.4),
+    (0.046, 1.085, -0.424),
     (0.049, 0.017, 0.053),
     m['seal'],
     trim,

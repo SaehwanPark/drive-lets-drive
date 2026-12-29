@@ -66,8 +66,8 @@
   },
   "nsx": {
     "path": "av/cars/nsx.glb",
-    "bytes": 9898480,
-    "sha256": "e3e818a9ccc2aca4163ccd76f8cf87d1f183669d762e5150ab6b6e17804ea18d"
+    "bytes": 9899400,
+    "sha256": "af50baf8a0ef937d14a9abea32fa290a495e2b7e6ae5c972b5e0a5833787921b"
   },
   "one": {
     "path": "av/cars/one.glb",

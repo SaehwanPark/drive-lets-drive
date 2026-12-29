@@ -284,7 +284,7 @@ def arm(root, m, k, s, spec, ref):
 def build(cabin, ref, spec, m):
   m.update(
     jacket=material('Midnight', 0x262835, 0.766),
-    nappa=material('DrivingHide', 0x464342, 0.46),
+    nappa=material('DrivingHide', 0x464342, 0.46, 0, 0x171513),
     denim=material('Webbing', 0x474552, 0.73),
     dove=material('Glacier', 0xD6D4C7, 0.255, 0.186),
     visor=material('VisorFilm', 0x151723, 0.147, 0.638),

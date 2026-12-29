@@ -169,7 +169,7 @@ def column(base, m):
 
 
 def build(cabin, spec, m):
-  m['grained'] = material('StitchedHide', 0x282528, 0.404, 0.019)
+  m['grained'] = material('StitchedHide', 0x282528, 0.404, 0.019, 0x0E0D0B)
   base = mount('Column', (0, -spec['drop'], -REACH), cabin)
   base.rotation_euler.x = RAKE
   column(base, m)

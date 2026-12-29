@@ -115,7 +115,7 @@ def arch(waist, m):
 def lights(waist, m):
   node = mount('TailLenses', parent=waist)
   m['oxblood'] = material('Oxblood', 0x45121A, 0.394, 0.72)
-  m['wine'] = glaze('SmokedRed', 0x471321, 0.788, 0.356, 0.832)
+  m['wine'] = glaze('SmokedRed', 0x531423, 0.648, 0.384, 0.862)
   m['mulberry'] = glaze('AmberTint', 0x391624, 0.836, 0.347, 0.67)
   for lab, s in [('L', -1), ('R', 1)]:
 

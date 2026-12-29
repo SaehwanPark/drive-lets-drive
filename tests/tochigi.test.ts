@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { Box3, Vector3 } from 'three';
+import { Box3, type Mesh, Raycaster, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { expect, it } from 'vitest';
@@ -49,6 +49,30 @@ it('uses the NA1 eye, paired cassette hinges and two symmetrically rolled tips',
   expect(audio.endX).toBe(0);
   move(false, 0.38);
   expect(p('Head_L').y).toBeCloseTo(rise[0]!, 6);
+});
+
+it('presents the reflective face of all three mirrors to the eye with the stalk behind the glass', () => {
+  const eye = p('DriverEye');
+  for (const label of ['MirrorL', 'MirrorR', 'MirrorCentre']) {
+    const pane = node(label) as Mesh;
+    const geometry = pane.geometry;
+    const positions = geometry.getAttribute('position');
+    const normals = geometry.getAttribute('normal');
+    pane.updateWorldMatrix(true, false);
+    let facing = 1;
+    for (let i = 0; i < positions.count; i++) {
+      const vertex = new Vector3().fromBufferAttribute(positions, i).applyMatrix4(pane.matrixWorld);
+      const normal = new Vector3()
+        .fromBufferAttribute(normals, i)
+        .transformDirection(pane.matrixWorld);
+      facing = Math.min(facing, normal.dot(eye.clone().sub(vertex).normalize()));
+    }
+    expect(facing).toBeGreaterThan(0.55);
+  }
+  const mirror = node('MirrorCentre');
+  const centre = new Box3().setFromObject(mirror).getCenter(new Vector3());
+  const sight = new Raycaster(eye, centre.sub(eye).normalize());
+  expect(sight.intersectObjects([mirror, node('MirrorSupport')])[0]?.object).toBe(mirror);
 });
 
 function gap(s: string) {
