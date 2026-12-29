@@ -4,6 +4,8 @@ import { edge } from '../shared/circuit/ribbon';
 import type { Track, Station } from '../shared/circuit/track';
 import { access, arcCount, arenaAxis } from '../shared/circuit/gp-arena';
 import { clearSeats, installPits, pitModules } from './gp-pitlane';
+import { gpCourse } from './gp-course';
+import { gpBays } from '../shared/circuit/gp-terrace';
 import { gp } from '../shared/venue-media.json';
 import { modules, type Venue } from './venue-kit';
 import { RoadLayer } from './haruna-mesh';
@@ -48,6 +50,18 @@ function sections(track: Track, kit: Kit) {
           if (rng.next() > 0.43 + 0.2 * Math.cos(j * 0.47 + row * 0.19)) continue;
           person(offset(p, r + 0.43 + 0.8 * row, h + 0.422 * row), turn, rng, groups);
         }
+    }
+  }
+  for (const bay of gpBays(track)) {
+    const cols = Math.max(8, Math.floor(bay.width / 0.634));
+    for (let row = 0; row < 14; row++) {
+      if (bay.box && row >= 8) continue;
+      const density = 0.442 + 0.19 * Math.cos(0.09 * bay.index + 0.23 * row);
+      for (let c = 0; c < cols; c++) {
+        const z = ((c + 0.5) / cols - 0.5) * 6.4;
+        if ((bay.aisle && Math.abs(z) < 1.08) || rng.next() > density) continue;
+        person(bay.at(2.03 + row * 0.82, 2.125 + row * 0.415, z), bay.turn, rng, groups);
+      }
     }
   }
   return { roof: roof.build(kit), groups };
@@ -119,20 +133,29 @@ function precinct(track: Track, kit: Kit, scene: THREE.Scene, owned: Disposable[
 
 export async function grandPrix(): Promise<Venue> {
   const file = await modules(gp, parts);
+  let pit: Awaited<ReturnType<typeof pitModules>> | undefined;
   try {
-    const addition = await pitModules();
+    const addition = (pit = await pitModules());
+    const course = await gpCourse();
     return {
       dispose: () => {
+        course.dispose();
         addition.dispose();
         file.dispose();
       },
-      landscape: clearSeats,
+      light: (night) => course.light?.(night),
+      landscape: (...args) => {
+        clearSeats(...args);
+        course.landscape?.(...args);
+      },
       install: (track, scene, resources, skyline) => {
         precinct(track, file.pieces, scene, resources);
         installPits(track, addition.pieces, scene, resources, skyline);
+        course.install(track, scene, resources, skyline);
       },
     };
   } catch (error) {
+    pit?.dispose();
     file.dispose();
     throw error;
   }

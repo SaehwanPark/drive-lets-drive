@@ -1,3 +1,4 @@
+import { gpBays } from '../shared/circuit/gp-terrace';
 import { fieldCrowd, ropeOffset } from '../shared/circuit/south-fields';
 import { access, arcCount, arenaAxis } from '../shared/circuit/gp-arena';
 import { clamp, clamp01, yawFromQuat } from '../shared/math';
@@ -24,6 +25,12 @@ export function seating(track: Track) {
       centers.push({ x: p.x + ropeOffset * p.rx, z: p.z + ropeOffset * p.rz });
     }
   } else {
+    for (const bay of gpBays(track)) {
+      for (const z of bay.aisle ? [-2.04, 2.04] : [0]) {
+        const [x, , outside] = bay.at(6.83, 0, z);
+        centers.push({ x, z: outside });
+      }
+    }
     // Voices follow the actual gaps in the two banks at Turn 1.
     for (let j = 0; j < arcCount; j++) {
       if (access(j)) continue;

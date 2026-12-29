@@ -1,0 +1,3 @@
+run,commit,course,car,mode,stage,start_index,start_delta_m,ticks,end_m,peak_km_h,max_lateral_m,min_grounded,hits,lap,valid,best_s,sector_1_s,sector_2_s,sector_3_s,resumed_tick,recovery_pose,gas_km_h,recovered_fault
+day,699cdfa10bc659c8bfae2e871550ac328bda56fc,gp,r32,Sport,midday,1565,-115.809,25605,5148.885,182.112,1.009,4,0,2,1,207.07886218934743,69.45118271434545,68.68378468257772,68.94389479242426,25890,1,2.4975905904673423,recovery
+night,6122c4ced08663ef62447d9544086a6b324b7ad2,gp,r32,Sport,late_night,1565,-115.809,25605,5149.233,182.112,1.009,4,0,2,1,207.07057205726647,69.45027935748152,68.67412682210497,68.94616587767999,25879,1,2.7916477206175427,recovery
