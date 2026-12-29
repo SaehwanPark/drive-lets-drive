@@ -127,7 +127,7 @@ def sideskin(s, y, z):
 
 def stamp(s, j, p, m):
   intake(s, j, p, m)
-  band('RearFender' + j, s, 887, 2064, 58, m['coat'], p, width=20)
+  band('RearFender' + j, s, 887, 1832, 49, m['coat'], p, width=20)
   for i, coords in enumerate(((-1740, -1637),)):
     first, last = coords
     rows = []

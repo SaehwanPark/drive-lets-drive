@@ -2,18 +2,22 @@
 
 from kit import material, mount
 
+from .bridge import tail
 from .canopy import superstructure
 from .chin import nose
 from .deck import deck
+from .diffuser import underbody
 from .extractor import extractors
 from .flap import flaps
 from .matrix import headlights
 from .mirrors import mirrors
+from .outlets import outlets
 from .panels import pressings
 from .skin import doorskin, hinges
 from .splitrim import wheel
 from .surface import sides
 from .suspension import suspension
+from .valance import fascia
 
 
 def assemble(spec, root, body, waist, m, variant):
@@ -55,6 +59,10 @@ def assemble(spec, root, body, waist, m, variant):
   nose(waist, m)
   deck(waist, m)
   flaps(waist, m)
+  tail(waist, m)
+  fascia(waist, m)
+  outlets(waist, m)
+  underbody(waist, m)
   superstructure(sight, waist, doors, m)
   mirrors(offset, cabin, doors, sight, m)
   for s, k in sides():
