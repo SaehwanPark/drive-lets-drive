@@ -41,13 +41,13 @@ const layouts = {
     chase: 4.8914285714285715,
   },
   awd_hatch: {
-    block: -1.22,
-    end: 2.14,
+    block: -1.336,
+    end: 2.132815,
     side: 0,
     eye: -0.37,
     cockpit: 0.154,
     hood: -0.82,
-    chase: 6.902441258807933,
+    chase: 4.655229792986932,
   },
   awd_rally: {
     block: -1.29,

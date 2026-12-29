@@ -79,7 +79,7 @@ def screen(s, u, v, fore=True):
   )
 
 
-def skylights(coach, cabin, trim, origin, m):
+def skylights(coach, trim, m):
   p = mount('Turret', parent=coach)
   stations_z = sorted(set(samples(START, END, 34) + [0.242, 0.543, 1.08, 1.385]))
   sheet(

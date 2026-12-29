@@ -484,10 +484,10 @@ def lights(s, key, p, m):
   panel('OuterLens', -0.016, 'prism')
 
 
-def nose(coach, m):
+def nose(coach, sight, m):
   p = mount('LeadingEdge', parent=coach)
   for s, key in ((1, 'R'), (-1, 'L')):
-    stamp(s, key, p, m)
+    stamp(s, key, sight, m)
     lower(s, key, p, m)
     lights(s, key, p, m)
   # No marque lettering. The centre boss carries a slotted turbine motif.

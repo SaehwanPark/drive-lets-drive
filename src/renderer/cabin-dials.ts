@@ -149,7 +149,7 @@ function dialAtlas(layout: CabinLayout, maxThousands: number) {
   return map;
 }
 
-function setPointer(pivot: T.Object3D, fraction: number) {
+export function setPointer(pivot: T.Object3D, fraction: number) {
   // A shorter printed scale can have a stop before the end of the HUD range.
   const { start, sweep, limitFraction = 1, midFraction } = pivot.userData;
   const reading = T.MathUtils.clamp(fraction, 0, limitFraction);

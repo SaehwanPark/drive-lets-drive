@@ -1,7 +1,7 @@
 import { SR20 } from './sr20';
 import { JZ } from './jz';
 import { Collector } from './collector';
-import { Spool } from './spool';
+import { EA888 } from './ea888';
 import { HatchFour, AirSix } from './tailpipe';
 import { PressureRipples } from './pressure-ripples';
 import { Plenum } from './plenum';
@@ -52,7 +52,7 @@ class PulseProcessor extends AudioWorkletProcessor {
     else if (id === 'nsx') this.pair = new CrossChamber(sampleRate);
     else if (id === 'ff_compact') this.pair = new HatchFour(sampleRate);
     else if (id === 'ff_exec') this.pair = new Collector(sampleRate);
-    else if (id === 'awd_hatch') this.pair = new Spool(sampleRate);
+    else if (id === 'awd_hatch') this.pair = new EA888(sampleRate);
     else if (id === 'rr_classic') this.pair = new AirSix(sampleRate);
     else if (id === 'awd_rally' || id === 'rr_targa')
       this.pair = new Opposing(sampleRate, { cylinders: id === 'rr_targa' ? 6 : 4 });

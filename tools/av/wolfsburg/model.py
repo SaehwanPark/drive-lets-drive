@@ -7,6 +7,7 @@ from .binnacle import gauges
 from .cadiz import corners
 from .canopy import glazing, skylights
 from .chin import nose
+from .crew import crew
 from .facia import media, pad
 from .liftback import hatch
 from .multifunction import helm
@@ -35,18 +36,20 @@ def assemble(spec, root, body, coach, m, variant):
   )
   eye = spec['cameras']['Eye']
   x, y, z = eye
-  cabin = mount('Cabin', eye, body)
-  mount('DriverEye', parent=cabin)
+  # Cockpit.useModel places Cabin at the camera. Keep its local transform
+  # at identity so the eye offset is applied exactly once in either view.
+  cabin = mount('Cabin', parent=mount('DriverEye', eye, body))
+  sight = mount('DriverSurround', (-x, -y - spec['ride'], -z), cabin)
   trim = mount('InnerTrim', (-x, -y - spec['ride'], -z), cabin)
   green = tuple((k / 255) ** 2.2 for k in (16, 185, 129)) + (1,)
   m['coat'].node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value = green
   trim_colors(m)
   corners(spec, root, m)
-  nose(coach, m)
+  nose(coach, sight, m)
   hatch(coach, m)
   chassis(coach, m)
   origin = (x, y + spec['ride'], z)
-  skylights(coach, cabin, trim, origin, m)
+  skylights(sight, trim, m)
   overhead(cabin, trim, origin, m)
   back_seat(trim, m)
   gauges(cabin, origin, m)
@@ -55,8 +58,9 @@ def assemble(spec, root, body, coach, m, variant):
   pedals(trim, m)
   console(trim, m)
   helm(cabin, m, spec)
+  crew(cabin, origin, m, spec)
   for s, key in ((-1, 'L'), (1, 'R')):
     frame, hinge = press(s, key, cabin, coach, origin, m)
-    glazing(s, key, frame, coach, trim, m)
+    glazing(s, key, frame, sight, trim, m)
     mirror_door(frame, hinge, s, key, origin, coach, m)
     surround(trim, s, key, frame, m)

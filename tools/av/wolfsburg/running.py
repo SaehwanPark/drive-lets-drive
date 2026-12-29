@@ -10,7 +10,22 @@ def tunnel(p, m):
   block('Subfloor', (0, 0.189, -0.03), (1.359, 0.09, 1.782), m['liner'], p, 0.034)
   block('ToeBoard', (0, 0.568, -0.811), (1.32, 0.657, 0.104), m['liner'], p, 0.038, (-0.184, 0, 0))
   block('FrontUndertray', (0, 0.179, -1.432), (0.928, 0.057, 1.251), m['gasket'], p, 0.016)
-  block('UnderLip', (0, 0.199, -1.913), (1.555, 0.057, 0.392), m['ebony'], p, 0.018)
+  # The ends sweep back inside the two short outer intakes.
+  closed(
+    'UnderLip',
+    [
+      [(w * u, 0.195 + 0.022 * v, z) for u, v in oval(32, 0.293)]
+      for z, w in (
+        (-2.071, 0.292),
+        (-2.018, 0.513),
+        (-1.967, 0.652),
+        (-1.856, 0.764),
+        (-1.75, 0.751),
+      )
+    ],
+    m['ebony'],
+    p,
+  )
   block('SpareWell', (0, 0.335, 1.485), (1.257, 0.172, 1.229), m['seal'], p, 0.043)
   block('PanelReturn', (0, 0.375, 1.963), (1.5, 0.142, 0.177), m['liner'], p, 0.037)
   for sign, k in [(-1, 'L'), (1, 'R')]:
