@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.138.0] - 2026-12-28
+
+- Drive beneath the Chinatown gate on Arch Street and return to City Hall along Market Street. Paired brick arches, wraparound glazing, storefront clocks and branching trees now frame the approach.
+
 ## [1.137.0] - 2026-12-28
 
 - Drive both ways across Haruna’s open grassland, forest cuts and tight switchbacks to the inns above Ikaho. New cable barriers and stone stairs follow the terrain. The GT-32 tyres respond to the same repairs you see on the road.
