@@ -12,6 +12,8 @@ export class Collector {
   private readonly pipe;
   private readonly left;
   private readonly right;
+  private readonly diffuser;
+  private readonly cast;
   private readonly delay;
   private readonly first;
   private pos = 0;
@@ -21,6 +23,7 @@ export class Collector {
   private noise = 120237;
   private fast = 0;
   private wash = 0;
+  private slow = 0;
   private charge = 0;
   private variation = 0;
   private phase = 0;
@@ -28,7 +31,7 @@ export class Collector {
   private throat = 0;
   private pulse = 0;
   private previous = 0;
-  private readonly trim = [0.986, 1.022, 0.956, 1.036];
+  private readonly trim = [0.945, 1.064, 0.914, 1.077];
   engine = 0;
   exhaust = 0;
   constructor(rate: number) {
@@ -40,6 +43,8 @@ export class Collector {
     this.pipe = new Resonance(rate, 232, 0.00423);
     this.left = new Resonance(rate, 147, 0.0046);
     this.right = new Resonance(rate, 171, 0.00391);
+    this.diffuser = new Resonance(rate, 588, 0.0023);
+    this.cast = new Resonance(rate, 1038, 0.00141);
     this.delay = new Float32Array(Math.round(0.00752 * rate));
     this.first = Math.round(0.00639 * rate);
   }
@@ -55,14 +60,17 @@ export class Collector {
     this.fast += (random - this.fast) * dt * 13300;
     this.wash += (this.fast - this.wash) * dt * 3030;
     const edge = this.fast - this.wash;
+    // Turbulence modulates the outlet edges without exciting the entire bass band.
+    this.slow += dt * 1600 * (this.wash - this.slow);
+    const rush = this.wash - this.slow;
     const before = this.phase;
-    this.phase += ((this.rpm * dt) / 30) * (1 + this.variation * (0.009 - 0.006 * pull));
+    this.phase += ((this.rpm * dt) / 30) * (1 + this.variation * (0.024 - 0.017 * pull));
     const beat = this.phase >= 1;
     if (beat) {
       this.phase--;
       this.firing = (this.firing + 1) & 3;
       this.variation = 0.55 * this.variation + 0.45 * random;
-      this.charge = (0.246 + 0.754 * this.opening) * this.trim[this.firing]! * (1 + 0.109 * random);
+      this.charge = (0.246 + 0.754 * this.opening) * this.trim[this.firing]! * (1 + 0.248 * random);
     }
     const angle = this.phase * Math.PI * 2;
     const filling = this.opening * (0.565 + 0.306 * Math.sin(angle - 0.81));
@@ -72,21 +80,25 @@ export class Collector {
     // of the rev range. Keep the long-stroke pulse below the valve noise.
     const high = Math.max(0, Math.min(1, (this.rpm - 4020) / 1490));
     const surge = inhale ? this.charge : 0;
-    const air = this.plenum.ring(surge + 0.069 * this.wash * filling);
-    const returnWave = this.runner.ring(0.82 * surge + 0.083 * edge * filling);
+    const air = this.plenum.ring(surge + 0.134 * this.wash * filling);
+    const returnWave = this.runner.ring(0.82 * surge + 0.179 * edge * filling);
     const tick = this.valves.ring((seat ? 0.126 + 0.284 * this.charge : 0) + 0.014 * edge);
     const spark = beat ? this.charge : 0;
     const casing = this.mount.ring(spark - 0.26 * surge);
     const force = this.charge * Math.sin(angle - 0.387);
+    // Inlet turbulence is gated by the passing valve, with a separate
+    // short burst at the closing edge. Keep it off the long tail path.
+    const flutter = this.cast.ring((0.054 + 0.179 * filling) * edge + (seat ? 0.14 * random : 0));
     this.throat +=
       dt *
       9650 *
-      (0.47 * air +
-        (0.283 + 0.34 * high) * returnWave +
-        0.29 * tick +
+      (0.459 * air +
+        (0.348 + 0.322 * high) * returnWave +
+        0.474 * tick +
+        0.287 * flutter +
         0.18 * casing +
-        0.405 * force +
-        0.309 * filling * edge +
+        0.268 * force +
+        0.664 * filling * edge +
         0.153 * this.wash -
         this.throat);
     this.engine = 0.224 * Math.tanh(this.throat);
@@ -97,22 +109,24 @@ export class Collector {
     // Both silencers radiate into the one rear bus, centred between
     // the tips. Let the pipe decay after a throttle cut.
     this.delay[this.pos] =
-      spark + (beat ? 0.346 * lift : 0) + 0.043 * this.wash * (lift + filling) - 0.125 * (a + b);
+      spark + (beat ? 0.346 * lift : 0) + 0.093 * rush * (lift + filling) - 0.125 * (a + b);
     this.pos = (this.pos + 1) % n;
     const lower = this.left.ring(a);
     const upper = this.right.ring(b);
     const line = this.pipe.ring(0.63 * a + 0.37 * b);
+    const shell = this.diffuser.ring(0.59 * a - 0.183 * b + 0.04 * lift * this.wash);
     this.pulse +=
       dt *
-      5840 *
-      ((0.201 + 0.47 * this.opening) * this.wash +
+      8420 *
+      ((0.197 + 0.724 * this.opening) * rush +
         0.409 * lower +
         0.361 * upper +
-        0.358 * line +
-        0.559 * force +
-        0.079 * Math.sin(angle * 2) * this.charge -
+        0.347 * line +
+        0.45 * shell +
+        0.338 * force +
+        0.106 * Math.sin(angle * 2) * this.charge -
         this.pulse);
-    this.previous += dt * 3260 * (this.pulse - this.previous);
+    this.previous += dt * 4570 * (this.pulse - this.previous);
     this.exhaust = 0.226 * Math.tanh(this.previous);
   }
 }

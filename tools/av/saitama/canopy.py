@@ -2,8 +2,8 @@
 
 from math import pi, sin
 
-from kit import mount, rail, sheet
-from profiles import blend, mix, samples, smooth, stations
+from kit import block, material, mount, rail, sheet
+from profiles import blend, closed, mix, oval, samples, smooth, stations
 
 from .deck import crown
 from .flanks import belt
@@ -102,7 +102,7 @@ def roof(shell, trim, m):
 
   sheet(
     'TintBand',
-    [[blue(u, t) for u in samples(-0.965, 0.965, 54)] for t in samples(0.838, 0.95, 10)],
+    [[blue(u, t) for u in samples(-0.998, 0.998, 54)] for t in samples(0.858, 0.996, 10)],
     m['sash'],
     trim,
   )
@@ -261,6 +261,22 @@ def quarter(idx, s, parent, leaf, m):
       )
 
   panel('Sail', leaf, -0.971, -0.816, 'gloss')
+  # Corner garnish carries the mirror stalk into the door at the foot of the pillar.
+  closed(
+    'SailGarnish' + idx,
+    [
+      [(s * (x + a * w), y, z + b * h) for a, b in oval(32, 0.526)]
+      for x, y, z, w, h in [
+        (0.796, 0.939, -0.856, 0.049, 0.103),
+        (0.787, 0.977, -0.85, 0.044, 0.089),
+        (0.777, 1.016, -0.836, 0.033, 0.061),
+        (0.765, 1.053, -0.823, 0.019, 0.032),
+        (0.751, 1.066, -0.822, 0.014, 0.012),
+      ]
+    ],
+    m['grain'],
+    leaf,
+  )
   panel('DriverWindow', leaf, -0.816, 0.203, 'sash', 0.005)
   panel('BPillarFront', leaf, 0.203, 0.264, 'gloss')
   panel('BPillarRear', parent, 0.264, 0.308, 'gloss')
@@ -273,6 +289,7 @@ def quarter(idx, s, parent, leaf, m):
 def build(waist, trim, leaves, m):
   shell = mount('Canopy', parent=waist)
   roof(shell, trim, m)
+  furnishing(trim, m)
   for idx, s in [('L', -1), ('R', 1)]:
     post(idx, s, screen, -0.971, -0.125, 'A', shell, trim, m)
     post(idx, s, top, -0.125, 0.785, 'Cant', shell, trim, m)
@@ -285,3 +302,107 @@ def build(waist, trim, leaves, m):
         x, y, z = blend(belt(s, z0), edge, t)
         rows.append([belt(s, z), (x + s * 0.025 * sin(pi * t), y + 0.009 * sin(pi * t), z)])
       sheet(k + 'Gusset' + idx, rows, m['coat'], shell, flip=(s < 0) == (z1 > z0))
+
+
+def furnishing(trim, m):
+  # Rolled sunshade edge, folded visors and the binding on the
+  # A-pillar carry through to the inner surface of the screen.
+  lining = material('Heather', 0x868378, 0.856)
+  skin = material('Sand', 0xA29D90, 0.695)
+
+  def lip(u, t):
+    x, y, z = screen(u, t)
+    return x, y - 0.004, z + 0.011
+
+  closed(
+    'ScreenReveal',
+    [
+      [lip(u, 0.94), lip(u, 0.986), top(u, 0.048, 0.018), top(u, 0.011, 0.024), lip(u, 0.956)]
+      for u in samples(-1, 1, 48)
+    ],
+    m['gasket'],
+    trim,
+  )
+  rail(
+    'HeadliningEdge', [top(u, 0.018, 0.026) for u in samples(-0.99, 0.99, 50)], 0.0041, lining, trim
+  )
+  for tag, s in [('L', -1), ('R', 1)]:
+    rows = []
+    for t in samples(0, 1, 37):
+      x, y, z = screen(s * 0.962, t)
+      side = glassline(s, mix(-0.971, -0.125, t), 1, 0.035)
+      a, b, c = side
+      # Local Z offset makes the upper end continuous with the header.
+      rows.append(
+        [
+          (x, y, z),
+          (x - s * 0.004, y - 0.012, z + 0.009),
+          (x - s * 0.008, y - 0.02, z + 0.018),
+          (x - s * 0.011, y - 0.023, z + 0.041),
+          (a - s * 0.014, b - 0.034, c + 0.017),
+          (a, b - 0.022, c + 0.021),
+          (a + s * 0.012, b - 0.017, c),
+          (a + s * 0.007, b - 0.002, c - 0.007),
+        ]
+      )
+    closed('APostBinding' + tag, rows, lining, trim)
+    rail('PillarSeal' + tag, [row[1] for row in rows], 0.0054, m['gasket'], trim)
+    rail('PillarHem' + tag, [row[5] for row in rows], 0.0041, m['grain'], trim)
+
+    def patch(u, v, r=0, s=s):
+      return top(s * mix(0.224, 0.885, u), mix(0.057, 0.206, v), 0.044 + r)
+
+    edge = oval(52, 0.292)
+    visor = []
+    for d, r in [
+      (-0.023, 0.944),
+      (-0.021, 0.987),
+      (-0.015, 1),
+      (-0.008, 0.998),
+      (-0.003, 0.991),
+      (0, 0.948),
+    ]:
+      visor.append([patch(0.5 + r * u * 0.5, 0.5 + r * v * 0.5, d) for u, v in edge])
+    closed('SunVisor' + tag, visor, skin, trim)
+    rail('SunSeam' + tag, [*visor[-1], visor[-1][0]], 0.00147, lining, trim, steps=7)
+    rail(
+      'VisorPin' + tag,
+      [patch(t, 0.025, -0.014) for t in samples(0.095, 0.926, 22)],
+      0.006,
+      lining,
+      trim,
+    )
+    for j, t in enumerate([0.082, 0.926]):
+      block(
+        f'PostClip{tag}{j}',
+        patch(t, -0.009, -0.006),
+        (0.029, 0.019, 0.035),
+        m['pearl'],
+        trim,
+        0.008,
+        (-0.13, 0, 0),
+      )
+    flap = [
+      [patch(0.517 + u * 0.18, 0.513 + v * 0.231, r) for u, v in oval(32, 0.298)]
+      for r in (-0.005, 0.0053)
+    ]
+    closed('VisorSlide' + tag, flap, lining, trim)
+    rail('VanityRim' + tag, [*flap[1], flap[1][0]], 0.00229, m['pearl'], trim)
+    rail(
+      'InsetCatch' + tag,
+      [patch(t, 0.313, 0.0065) for t in samples(0.483, 0.561, 6)],
+      0.0031,
+      m['grain'],
+      trim,
+    )
+  block('MapLight', (0, 1.433, -0.072), (0.211, 0.045, 0.104), lining, trim, 0.019, (-0.174, 0, 0))
+  for s in [-1, 1]:
+    block(
+      'Dome' + str(s),
+      (s * 0.047, 1.411, -0.073),
+      (0.081, 0.011, 0.069),
+      m['pearl'],
+      trim,
+      0.004,
+      (-0.174, 0, 0),
+    )
