@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { stationHeight, stationPlan } from './station-plan';
 import type { WaterZoneDef } from '../shared/city-pack';
 import type { WorldLayout } from '../shared/world-layout';
 import { landmarkParts } from '../shared/landmark-parts';
@@ -75,6 +76,21 @@ export function reflectionProfile(layout: WorldLayout, w: WaterZoneDef) {
       b.heightM,
     );
   for (const l of layout.landmarks ?? []) {
+    if (l.kind === 'station_30th') {
+      section(l.x + l.halfWidthX, l.z, l.halfLengthZ, (u) => {
+        const central = Math.abs(u) < stationPlan.pitch * 2.5;
+        const divider = central && stationPlan.columns.some((x) => Math.abs(x - u) < 1.03);
+        const lamps = central
+          ? divider
+            ? 24
+            : 189
+          : (Math.abs(u) - stationPlan.portal) % 5.676 < 2.187
+            ? 49
+            : 120;
+        return [0, stationHeight(u, l.heightM), 0, lamps];
+      });
+      continue;
+    }
     if (l.kind !== 'boathouse_row') {
       facade(l.x - Math.sign(l.x - w.x) * l.halfWidthX, l.z, l.halfLengthZ, l.heightM);
       continue;
