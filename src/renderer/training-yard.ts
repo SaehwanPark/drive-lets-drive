@@ -5,6 +5,8 @@ import { SeededRng } from '../shared/math';
 import type { WorldLayout } from '../shared/world-layout';
 import { createCanvas } from './textures';
 import { streetLeaves } from './circuit-leaves';
+import { brakeBox } from './braking-range';
+import { brakeApron } from './braking-apron';
 import { trunk } from './street-fixtures';
 import { crown } from './tree-canopy';
 import { MeshBatch, type Disposable } from './mesh-batch';
@@ -160,6 +162,8 @@ export function yardPaint(owned: Disposable[]) {
 
 export function shoulder(layout: WorldLayout, scene: THREE.Scene, owned: Disposable[]) {
   windbreak(layout.halfExtentM, scene, owned);
+  const brake = brakeBox(layout);
+  if (brake) brakeApron(brake, scene, owned);
   const b = new MeshBatch();
   // Join the painted edges at their intersection, even on the inside of the slalom.
   const spine = layout.laneMarkers.filter((m) => m.trainingMark === 'guide');
@@ -203,13 +207,16 @@ export function shoulder(layout: WorldLayout, scene: THREE.Scene, owned: Disposa
     for (const sign of [-1, 1]) {
       if (box) {
         put(sign * (half + 0.18), 0, 0.27, 2 * m.halfLengthZ, 0x242b31);
-        for (let i = 0; i < 2 * m.halfLengthZ; i += 1.2)
+        // Repeated 1.2 m additions drift across the modulo boundary halfway down the box.
+        const count = Math.ceil((2 * m.halfLengthZ) / 1.2);
+        const step = (2 * m.halfLengthZ) / count;
+        for (let i = 0; i < count; i++)
           put(
             sign * (half + 0.54),
-            i - m.halfLengthZ + 0.6,
+            (i + 0.5) * step - m.halfLengthZ,
             0.44,
-            1.16,
-            i % 2.4 < 1.19 ? 0xfff7dd : 0x243e4a,
+            step - 0.04,
+            i % 2 === 0 ? 0xfff7dd : 0x243e4a,
           );
       } else {
         put(sign * (half + 0.65), 0, 1.1, 1.24, 0x2d393d);
@@ -256,9 +263,12 @@ function windbreak(edge: number, scene: THREE.Scene, owned: Disposable[]) {
       at.rotation.y = rng.range(0, 6);
       at.scale.set(2.26, height, 2.26);
       at.updateMatrix();
+
+      color.setHex([0x699240, 0x636832, 0x354d2a, 0x9a952c, 0x786024][Math.floor(rng.next() * 5)]!);
+      // The entry forecourt crosses this row, directly ahead of the braking lane.
+      if (side === 0 && Math.abs(x - 210) < 42) continue;
       posts.setMatrixAt(count, at.matrix);
       shade.setMatrixAt(count, at.matrix);
-      color.setHex([0x699240, 0x636832, 0x354d2a, 0x9a952c, 0x786024][Math.floor(rng.next() * 5)]!);
       shade.setColorAt(count++, color);
     }
   }

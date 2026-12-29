@@ -29,6 +29,11 @@
     "bytes": 340148,
     "sha256": "e0fe4b9aadbea3a00bd777184115a1054ba27a3eacaafda263cf8914149a74fd"
   },
+  "yard": {
+    "path": "av/venues/yard.glb",
+    "bytes": 137372,
+    "sha256": "81767b0a3189c68cda9a0679a23689c771c5498bd1e932fb4c4bd0955f7c3f80"
+  },
   "old": {
     "path": "av/venues/old.glb",
     "bytes": 125396,

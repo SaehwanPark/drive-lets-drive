@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.142.0] - 2026-12-29
+
+- Rebuilt the practice braking approach with measured pavement marks, recessed reflectors, training bays and a lookout. Use L to change light during practice. Kept exam lighting, scoring, resets and cone contacts intact.
+
 ## [1.141.0] - 2026-12-28
 
 - Finish the fourth Philadelphia drive through Logan Circle and Kelly Drive. Shape a recessed museum stair, lit boathouse arches and a directional spray, and draw asphalt and markings above the park lawns.

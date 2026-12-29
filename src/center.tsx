@@ -7,6 +7,7 @@ import { CENTER_SEED, sections, skillsLayout, type PracticeSurface } from './dat
 import { RendererController } from './renderer';
 import { runCenter } from './center-session';
 import { CenterHud } from './hud/CenterHud';
+import { nextTimeOfDay } from './shared/time-cycle';
 import type { DriverSettings } from './shared/driver-settings';
 import {
   DRIVING_MODE_ORDER,
@@ -128,6 +129,9 @@ export async function openCenter(
       return false;
     },
     controls: {
+      onCycleTimeOfDay: () => {
+        if (practice) renderer.circuitTime = nextTimeOfDay(renderer.circuitTime);
+      },
       onToggleTuningPanel: () => tuning?.toggle(),
       onDrivingModeKey: (i) => {
         if (practice) sim.setDrivingMode(DRIVING_MODE_ORDER[i]!);
