@@ -7,9 +7,13 @@ from .apron import chin
 from .boot import front
 from .boxer import exhaust, pan
 from .cap import bumper
+from .console import pcm, trunk
+from .dash import dash
 from .deck import intakes, wing
+from .five import chronograph, cluster
 from .flank import exterior
 from .hoop import glass, hoop
+from .manual import pedals, stick
 from .mirrors import centre, outside
 from .panels import liner
 from .pdls import clear_strip, lamp
@@ -39,6 +43,7 @@ def assemble(spec, root, body, coach, m, variant):
     puncture=material('VentLeather', 0x875335, 0.741, 0.018),
     welt=material('Stitch', 0xD6A277, 0.543, 0.04),
     hide=material('GripHide', 0x21222A, 0.524, 0.059),
+    navy=material('Info', 0x212F47, 0.341, 0.09, 0x0E182C),
     white=material('Mark', 0xD6DFEF, 0.464, 0.036, 0xCCDDEB),
     orange=material('Pointer', 0xFA6F30, 0.263, 0.094, 0xFC6533),
     redTick=material('RedIndex', 0xC43622, 0.444, 0.043, 0xDF4322),
@@ -75,6 +80,13 @@ def assemble(spec, root, body, coach, m, variant):
   centre(cabin, trim, m, origin)
   footwell(trim, m)
   rear(trim, m)
+  cluster(cabin, m)
+  dash(trim, m)
+  trunk(trim, m)
+  pcm(trim, m)
+  stick(trim, m)
+  pedals(trim, m)
+  chronograph(trim, m)
   for s, k in [(-1, 'L'), (1, 'R')]:
     lamp(sight, m, s, k)
     clear_strip(coach, m, s, k)
