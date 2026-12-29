@@ -9,4 +9,5 @@ SOURCES = {
   'gc8': 'impreza',
   'evo6': 'lancer',
   'nsx': 'tochigi',
+  'ff_exec': 'saitama',
 }
