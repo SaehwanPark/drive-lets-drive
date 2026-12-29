@@ -15,3 +15,4 @@
 | 7 | [`fr_grand` · Parkway GT](fr_grand/README.md) | [실차](fr_grand/reference.md) · [원본 기록](fr_grand/evidence.csv) | [#443](https://github.com/SaehwanPark/drive-lets-drive/pull/443) · 1.156.0 | 야간 반사판과 긴 고회전음 |
 | 8 | [`awd_hatch` · Schuylkill AWD](awd_hatch/README.md) | [실차](awd_hatch/reference.md) · [원본 기록](awd_hatch/evidence.csv) | [#444](https://github.com/SaehwanPark/drive-lets-drive/pull/444) · 1.157.0 | 야간 뒷유리와 팁, 고회전 음색 |
 | 9 | [`awd_rally` · Fairmount Turbo](awd_rally/README.md) | [실차](awd_rally/reference.md) · [원본 기록](awd_rally/evidence.csv) | [#445](https://github.com/SaehwanPark/drive-lets-drive/pull/445) · 1.158.0 | 심야 뒤 유리와 배기구, 고회전 지속음. 주간은 산란 수정 전 |
+| 10 | [`rr_targa` · Rittenhouse S (RR)](rr_targa/README.md) | [실차](rr_targa/reference.md) · [원본 기록](rr_targa/evidence.csv) | [#447](https://github.com/SaehwanPark/drive-lets-drive/pull/447) · 1.159.0 | 고정식 개방부, 밤에 어두운 뒤 수납부와 배기구, 강한 제동음 |
