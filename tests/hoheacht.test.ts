@@ -199,3 +199,27 @@ it('keeps both sleeves on the cuffs across the full 11.4 steering ratio', () => 
   }
   drive(false);
 });
+
+it('holds the 992 cue when the PDK crossed 8840 between observed frames', () => {
+  drive(false);
+  const frame = (tick: number, gear: number, engineRpm: number) => {
+    const state = { ...base, simTimeSec: tick / 120, gear, engineRpm };
+    drive.observeShift(state);
+    drive(true, state);
+    return part('ShiftBlueR').visible;
+  };
+  // The third shift on the first drive and the second after dark.
+  expect(frame(981, 3, 8831)).toBe(false);
+  expect(frame(987, 4, 7974)).toBe(true);
+  expect(frame(993, 4, 7357)).toBe(true);
+  expect(frame(999, 4, 7164)).toBe(false);
+  expect(frame(450, 2, 8798)).toBe(false);
+  expect(frame(456, 3, 7982)).toBe(true);
+  expect(frame(540, 2, 6342)).toBe(false);
+  expect(frame(546, 3, 5660)).toBe(false);
+  expect(frame(561, 3, 8837)).toBe(false);
+  expect(frame(567, 2, 8713)).toBe(false);
+  expect(frame(580, 2, 8830)).toBe(false);
+  expect(frame(759, 3, 7011)).toBe(false);
+  drive(false);
+});

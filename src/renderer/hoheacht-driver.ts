@@ -19,6 +19,7 @@ export function shiftAssist(cabin: Object3D) {
   const blue = [bar('ShiftBlueL'), bar('ShiftBlueR')];
   let stamp = -Infinity,
     lastGear = 0,
+    lastRpm = 0,
     flash = -Infinity;
   return (v?: Readonly<Pick<Frame, 'simTimeSec' | 'gear' | 'engineRpm'>>) => {
     const now = v?.simTimeSec ?? 0;
@@ -26,18 +27,19 @@ export function shiftAssist(cabin: Object3D) {
     const gear = v?.gear ?? 0;
     const top = gearRatios.length;
     if (now < stamp || now - stamp > 0.29 || gear <= 0) {
-      lastGear = 0;
+      lastGear = lastRpm = 0;
       flash = -Infinity;
     }
     const eligible = gear > 0 && gear < top;
-    if (
-      (eligible || (gear === top && lastGear === top - 1)) &&
-      rpm >= upshiftRpm &&
-      now - flash >= 0.2
-    )
-      flash = now;
+    // A shift can land several simulation ticks after the last image.
+    // Keep the cue for adjacent shifts in the final quarter division, even
+    // if the new ratio has already pulled the tach below the threshold.
+    const up = lastGear > 0 && gear === lastGear + 1 && gear <= top;
+    const crossed = up && lastRpm >= upshiftRpm - 250 && rpm < lastRpm;
+    if ((crossed || ((eligible || up) && rpm >= upshiftRpm)) && now - flash >= 0.2) flash = now;
     stamp = now;
     lastGear = gear;
+    lastRpm = rpm;
     const lit = now - flash < 0.09;
     const length = MathUtils.clamp((rpm - 5100) / (upshiftRpm - 5100), 0, 1);
     for (const b of blue) b.visible = lit;
