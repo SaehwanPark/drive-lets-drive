@@ -1,0 +1,434 @@
+{
+  "width": 1.8799999952316284,
+  "source": "c24c787b7bee137b3510be7194ae5a37d89e53d72dc68a3696e77b5ff3923ccc",
+  "size": [
+    4.400000095367432,
+    2.222913980484009,
+    1.521608934230595
+  ],
+  "nearest": 0.145352303981781,
+  "eyeSurface": "FeltRoof",
+  "seat": -0.3569999933242798,
+  "cases": [
+    {
+      "wheel": "FL",
+      "turn": -35,
+      "travel": -0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": -35,
+      "travel": 0,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": -35,
+      "travel": 0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": -26.25,
+      "travel": -0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": -26.25,
+      "travel": 0,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": -26.25,
+      "travel": 0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": -17.5,
+      "travel": -0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": -17.5,
+      "travel": 0,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": -17.5,
+      "travel": 0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": -8.75,
+      "travel": -0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": -8.75,
+      "travel": 0,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": -8.75,
+      "travel": 0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": 0,
+      "travel": -0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": 0,
+      "travel": 0,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": 0,
+      "travel": 0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": 8.75,
+      "travel": -0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": 8.75,
+      "travel": 0,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": 8.75,
+      "travel": 0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": 17.5,
+      "travel": -0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": 17.5,
+      "travel": 0,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": 17.5,
+      "travel": 0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": 26.25,
+      "travel": -0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": 26.25,
+      "travel": 0,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": 26.25,
+      "travel": 0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": 35,
+      "travel": -0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": 35,
+      "travel": 0,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FL",
+      "turn": 35,
+      "travel": 0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": -35,
+      "travel": -0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": -35,
+      "travel": 0,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": -35,
+      "travel": 0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": -26.25,
+      "travel": -0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": -26.25,
+      "travel": 0,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": -26.25,
+      "travel": 0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": -17.5,
+      "travel": -0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": -17.5,
+      "travel": 0,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": -17.5,
+      "travel": 0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": -8.75,
+      "travel": -0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": -8.75,
+      "travel": 0,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": -8.75,
+      "travel": 0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": 0,
+      "travel": -0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": 0,
+      "travel": 0,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": 0,
+      "travel": 0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": 8.75,
+      "travel": -0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": 8.75,
+      "travel": 0,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": 8.75,
+      "travel": 0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": 17.5,
+      "travel": -0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": 17.5,
+      "travel": 0,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": 17.5,
+      "travel": 0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": 26.25,
+      "travel": -0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": 26.25,
+      "travel": 0,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": 26.25,
+      "travel": 0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": 35,
+      "travel": -0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": 35,
+      "travel": 0,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "FR",
+      "turn": 35,
+      "travel": 0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "RL",
+      "turn": 0,
+      "travel": -0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "RL",
+      "turn": 0,
+      "travel": 0,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "RL",
+      "turn": 0,
+      "travel": 0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "RR",
+      "turn": 0,
+      "travel": -0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "RR",
+      "turn": 0,
+      "travel": 0,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    },
+    {
+      "wheel": "RR",
+      "turn": 0,
+      "travel": 0.04,
+      "touch": -1.4476985610301085e-08,
+      "conflicts": []
+    }
+  ]
+}

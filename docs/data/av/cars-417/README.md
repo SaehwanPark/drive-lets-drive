@@ -14,3 +14,4 @@
 | 6 | [`fr_coupe` · Broad St Coupe](fr_coupe/README.md) | [실차](fr_coupe/reference.md) · [원본 기록](fr_coupe/evidence.csv) | [#442](https://github.com/SaehwanPark/drive-lets-drive/pull/442) · 1.155.0 | 심야 뒤 유리와 장갑, 고회전 주기와 제동 마찰음 |
 | 7 | [`fr_grand` · Parkway GT](fr_grand/README.md) | [실차](fr_grand/reference.md) · [원본 기록](fr_grand/evidence.csv) | [#443](https://github.com/SaehwanPark/drive-lets-drive/pull/443) · 1.156.0 | 야간 반사판과 긴 고회전음 |
 | 8 | [`awd_hatch` · Schuylkill AWD](awd_hatch/README.md) | [실차](awd_hatch/reference.md) · [원본 기록](awd_hatch/evidence.csv) | [#444](https://github.com/SaehwanPark/drive-lets-drive/pull/444) · 1.157.0 | 야간 뒷유리와 팁, 고회전 음색 |
+| 9 | [`awd_rally` · Fairmount Turbo](awd_rally/README.md) | [실차](awd_rally/reference.md) · [원본 기록](awd_rally/evidence.csv) | [#445](https://github.com/SaehwanPark/drive-lets-drive/pull/445) · 1.158.0 | 심야 뒤 유리와 배기구, 고회전 지속음. 주간은 산란 수정 전 |
