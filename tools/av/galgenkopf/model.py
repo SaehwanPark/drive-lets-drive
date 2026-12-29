@@ -13,6 +13,7 @@ from .drive import hybrid
 from .headlamp import bonnet_lamps
 from .links import corners
 from .optical import mirrors
+from .seat import seats
 from .shield import pack
 from .side import channels
 from .snorkel import spine
@@ -58,7 +59,7 @@ def assemble(spec, root, body, waist, m, variant):
   eye = spec['cameras']['Eye']
   cabin = mount('Cabin', parent=mount('DriverEye', eye, body))
   offset = (-eye[0], -eye[1] - spec['ride'], -eye[2])
-  mount('InnerTrim', offset, cabin)
+  trim = mount('InnerTrim', offset, cabin)
   front = mount('DriverSurround', offset, cabin)
   exterior(front, waist, m)
   bonnet(front, m)
@@ -76,5 +77,6 @@ def assemble(spec, root, body, waist, m, variant):
   corners(waist, m)
   hybrid(waist, m)
   pack(waist, m)
+  seats(trim, m)
   mirrors(offset, cabin, front, m)
   m['coat'].use_backface_culling = True
