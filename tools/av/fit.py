@@ -43,7 +43,13 @@ def measure(folder, *, front_bump=False):
   inside = set(trim.children_recursive)
   components = [o for o in body.children_recursive if o not in inside]
   verts, faces, names = poly(components)
-  shell = bvh(verts, faces)
+  # The open 991's rear trim turns inboard of the wheel tubs. Include its
+  # interior in the travel check while retaining exterior-only dimensions.
+  if spec['id'] == 'rr_targa':
+    cabin_verts, cabin_faces, names = poly(body.children_recursive)
+    shell = bvh(cabin_verts, cabin_faces)
+  else:
+    shell = bvh(verts, faces)
   # The driver's helmet surrounds the eye and disappears in the
   # driver's view. Measure that view against the actual visible trim,
   # hands and steering wheel. Preserve the full exterior collision test.

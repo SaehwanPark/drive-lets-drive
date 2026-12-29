@@ -10,6 +10,7 @@ from .cap import bumper
 from .console import pcm, trunk
 from .dash import dash
 from .deck import intakes, wing
+from .driver import person
 from .five import chronograph, cluster
 from .flank import exterior
 from .hoop import glass, hoop
@@ -20,6 +21,7 @@ from .pdls import clear_strip, lamp
 from .ribbon import bands
 from .screen import receiver
 from .seating import cushion, footwell, rear, upright
+from .sport import handwheel
 from .ten import corners
 
 
@@ -32,6 +34,7 @@ def assemble(spec, root, body, coach, m, variant):
     jacket=material('DarkAluminium', 0x414043, 0.412, 0.549),
     rot=m['disc'],
     hat=material('Oxide', 0x625A53, 0.442, 0.455),
+    glove=material('DrivingSuede', 0x53463C, 0.687, 0.024),
     sleeve=material('BrushedEnd', 0x83807A, 0.334, 0.757),
     wall=material('Sidewall', 0x2D3037, 0.702, 0.019),
     groove=material('Groove', 0x131519, 0.936),
@@ -81,12 +84,14 @@ def assemble(spec, root, body, coach, m, variant):
   footwell(trim, m)
   rear(trim, m)
   cluster(cabin, m)
+  handwheel(cabin, spec, m)
   dash(trim, m)
   trunk(trim, m)
   pcm(trim, m)
   stick(trim, m)
   pedals(trim, m)
   chronograph(trim, m)
+  person(cabin, origin, spec, m)
   for s, k in [(-1, 'L'), (1, 'R')]:
     lamp(sight, m, s, k)
     clear_strip(coach, m, s, k)

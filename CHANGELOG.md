@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.159.0] - 2026-12-29
+
+- Rebuilt Rittenhouse S around a US 2015 open Targa, with a rising rear spoiler, a five-dial cockpit and a naturally aspirated rear flat-six voice. Existing RR physics and six forward ratios remain in place.
+
 ## [1.158.0] - 2026-12-29
 
 - Rebuilt Fairmount Turbo as a four-door 2019 VA with a high wing, pierced discs, an illuminated dual-scale cluster, a lift-collar six-speed and uneven-length turbo boxer pulses. Retained its handling and input settings.

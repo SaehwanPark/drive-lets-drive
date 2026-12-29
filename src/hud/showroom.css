@@ -50,6 +50,9 @@
 .ct-showroom[data-car='awd_rally'] {
   background-image: url('/av/cars/awd_rally.webp');
 }
+.ct-showroom[data-car='rr_targa'] {
+  background-image: url('/av/cars/rr_targa.webp');
+}
 
 .car-browse,
 .car-step,

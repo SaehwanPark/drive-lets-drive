@@ -121,7 +121,7 @@ def centre(cabin, trim, m, origin):
 def outside(door, m, s, k):
   # B120 and B129 show a black wing-shaped foot below a deep painted shell.
   pivot = (0.813 * s, 0.534, -0.727)
-  centre = (s * 0.895, 0.915, -0.414)
+  centre = (s * 0.884, 0.915, -0.414)
   normal = (0.317, 0.091, 0.944) if s < 0 else (-0.484, 0.043, 0.874)
   mirror(m, door, door.parent, centre, normal, (0.084, 0.051), pivot, k, s)
   closed(
