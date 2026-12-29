@@ -14,7 +14,7 @@ type Form = keyof typeof forms | 'plane' | 'locust';
 const avenues: Record<DistrictTag, readonly Form[]> = {
   center_city: ['plane', 'locust', 'plane', 'vase', 'locust', 'plane', 'locust'],
   parkway: ['spreading', 'vase', 'oval', 'spreading', 'column', 'vase', 'spreading'],
-  old_city: ['column', 'oval', 'vase', 'column', 'oval'],
+  old_city: ['locust', 'plane', 'vase', 'locust', 'oval', 'plane', 'plane', 'locust'],
   highway: ['spreading', 'oval', 'vase'],
 };
 export function canopyForm(district: DistrictTag, seed: number) {

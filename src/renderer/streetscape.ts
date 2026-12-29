@@ -46,7 +46,9 @@ export function buildStreetscape(
   const bark = barkMap();
   disposables.push(bark);
   for (const trained of [false, true]) {
-    const group = neutral.filter((t) => (t.district === 'center_city') === trained);
+    const group = neutral.filter(
+      (t) => (t.district === 'center_city' || t.district === 'old_city') === trained,
+    );
     if (!group.length) continue;
     layer(
       group,

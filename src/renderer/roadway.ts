@@ -1,3 +1,4 @@
+import { oldPaving, splitWalks } from './old-paving';
 import { cornerPaving, installPaving } from './corner-paving';
 import type { Night } from './shop-glass';
 import type { PlazaLight } from './plaza-light';
@@ -132,12 +133,11 @@ export function buildRoadway(
   plaza?.shade(stone);
   const corners = street && layout ? cornerPaving(graph, layout.curbs, props) : undefined;
   if (corners) installPaving(corners.batch, group, disposables, range, noise, night);
-  const paving = new NearbyInstances(
-    corners && layout ? [...corners.props, ...driveways(graph, layout, through)] : props,
-    new THREE.BoxGeometry(),
-    stone,
-    streetRanges.paving,
-  );
+  const walks =
+    corners && layout ? [...corners.props, ...driveways(graph, layout, through)] : props;
+  const { brick, other } = splitWalks(graph, walks);
+  if (brick.length) nearby.push(oldPaving(brick, range, disposables));
+  const paving = new NearbyInstances(other, new THREE.BoxGeometry(), stone, streetRanges.paving);
   nearby.push(paving);
   for (const entry of nearby) {
     entry.mesh.receiveShadow = true;
