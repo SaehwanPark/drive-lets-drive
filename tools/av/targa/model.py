@@ -5,9 +5,13 @@ from profiles import glaze
 
 from .apron import chin
 from .boot import front
+from .boxer import exhaust, pan
+from .cap import bumper
+from .deck import intakes, wing
 from .flank import exterior
 from .hoop import glass, hoop
 from .pdls import clear_strip, lamp
+from .ribbon import bands
 from .screen import receiver
 from .ten import corners
 
@@ -21,6 +25,7 @@ def assemble(spec, root, body, coach, m, variant):
     jacket=material('DarkAluminium', 0x414043, 0.412, 0.549),
     rot=m['disc'],
     hat=material('Oxide', 0x625A53, 0.442, 0.455),
+    sleeve=material('BrushedEnd', 0x83807A, 0.334, 0.757),
     wall=material('Sidewall', 0x2D3037, 0.702, 0.019),
     groove=material('Groove', 0x131519, 0.936),
     alloy=material('BarSatin', 0xB3B6BC, 0.329, 0.644),
@@ -50,6 +55,12 @@ def assemble(spec, root, body, coach, m, variant):
   hoop(coach, m)
   glass(coach, m)
   chin(coach, m)
+  bumper(coach, m)
+  bands(coach, m)
+  exhaust(coach, m)
+  pan(coach, m)
+  intakes(coach, m)
+  wing(coach, m)
   corners(spec, root, m)
   eye = spec['cameras']['Eye']
   origin = (eye[0], eye[1] + spec['ride'], eye[2])
