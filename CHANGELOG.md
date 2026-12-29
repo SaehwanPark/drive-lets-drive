@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.154.0] - 2026-12-29
+
+- Rebuilt the Center City Sedan around a 2003 CL9 Executive with a six-speed cabin, working front passenger door, twin rear outlets and long-stroke four-cylinder sound.
+
 ## [1.153.0] - 2026-12-29
 
 - Rebuilt the Nexis NA-1 from the September 1990 Japanese five-speed. The low glasshouse, separate projector pods, sculpted doors and six-gauge cockpit appear on the driving model used for the selection portrait. Matched the driver’s hands to the wheel and lever and separated the transverse V6 intake and exhaust. Existing controls, physics, save data and camera mounts are unchanged.

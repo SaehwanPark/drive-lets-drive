@@ -3,6 +3,7 @@ import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { nightOptics, type MountainLight } from './haruna-optics';
 import { passengerDoor, type PassengerDoor } from './passenger-door';
 import { rearViews } from './skycrest-mirrors';
+import { saitamaDriver } from './saitama-driver';
 import { tochigiDriver } from './tochigi-driver';
 import { lancerDriver } from './lancer-driver';
 import { imprezaDriver } from './impreza-driver';
@@ -41,6 +42,7 @@ export function parts(
   const skycrest = expected === 'r32' && coupe.userData.build === 'skycrest-1989';
   const civic = expected === 'ff_compact' && coupe.userData.build === 'civic-1991';
   const trueno = expected === 'ae86' && coupe.userData.build === 'trueno-1983';
+  const cl9 = expected === 'ff_exec' && coupe.userData.build === 'saitama-2003';
   const na1 = expected === 'nsx' && coupe.userData.build === 'tochigi-1990';
   const lancer = expected === 'evo6' && coupe.userData.build === 'lancer-1999';
   const impreza = expected === 'gc8' && coupe.userData.build === 'impreza-1999';
@@ -148,7 +150,7 @@ export function parts(
   const cabin = root.getObjectByName('Cabin');
   const parent = cabin?.parent;
   const trim = cabin?.getObjectByName('InnerTrim');
-  if (trim) trim.visible = civic || trueno || impreza || lancer || na1;
+  if (trim) trim.visible = civic || trueno || impreza || lancer || na1 || cl9;
   const wheel = cabin?.getObjectByName('Handwheel');
   const loadPointer = expected === 'fr_coupe' ? cabin?.getObjectByName('LoadPointer') : undefined;
   if (cabin && (!parent || !wheel)) throw Error('Missing driver assembly');
@@ -157,6 +159,7 @@ export function parts(
   const apex = trueno && cabin && wheel ? truenoDriver(cabin, wheel) : undefined;
   const cp = lancer && cabin && wheel ? lancerDriver(cabin, wheel) : undefined;
   const na = na1 && cabin && wheel ? tochigiDriver(cabin, wheel) : undefined;
+  const cl = cl9 && cabin && wheel ? saitamaDriver(cabin, wheel) : undefined;
   const wr = impreza && cabin && wheel ? imprezaDriver(cabin, wheel) : undefined;
   let door: PassengerDoor | undefined;
   let installed: Cockpit | undefined;
@@ -171,9 +174,10 @@ export function parts(
       installed.useStock();
       parent.add(cabin);
     }
-    if (trim) trim.visible = civic || trueno || impreza || lancer || na1 || !!inside;
+    if (trim) trim.visible = civic || trueno || impreza || lancer || na1 || cl9 || !!inside;
     if (inside) {
-      if (skycrest || civic || trueno || impreza || lancer || na1) mirrors ??= rearViews(cabin);
+      if (skycrest || civic || trueno || impreza || lancer || na1 || cl9)
+        mirrors ??= rearViews(cabin);
       inside.useModel(cabin, wheel);
     }
     installed = inside;
@@ -197,6 +201,7 @@ export function parts(
     wr?.(!!inside, state);
     cp?.(!!inside, state);
     na?.(!!inside, state);
+    cl?.(!!inside, state);
     for (let i = 0; i < 4; i++) {
       const w = wheels[i]!;
       w.spin.rotation.x = w.base.rotation.x;
@@ -210,7 +215,8 @@ export function parts(
       apex?.observeShift ??
       wr?.observeShift ??
       cp?.observeShift ??
-      na?.observeShift,
+      na?.observeShift ??
+      cl?.observeShift,
     get door() {
       return door;
     },

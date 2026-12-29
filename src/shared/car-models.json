@@ -31,8 +31,8 @@
   },
   "ff_exec": {
     "path": "av/cars/ff_exec.glb",
-    "bytes": 3579036,
-    "sha256": "df587bdce8b3d5d3cf546ec530063d57f420a9800c655dea355ad648f33a8778"
+    "bytes": 12076816,
+    "sha256": "649bde9200c5d87b7cf703cb16e396e5ceb1249a804dc71ca6e2a86eb372a685"
   },
   "fr_coupe": {
     "path": "av/cars/fr_coupe.glb",

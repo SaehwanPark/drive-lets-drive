@@ -35,6 +35,9 @@
 .ct-showroom.ct-sport-car[data-car='nsx'] {
   background-image: url('/av/cars/nsx.webp');
 }
+.ct-showroom[data-car='ff_exec'] {
+  background-image: url('/av/cars/ff_exec.webp');
+}
 
 .car-browse,
 .car-step,
