@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 930" role="img" aria-labelledby="t d">
+ <title id="t">GF-GC8 · sedan, 1999 IX</title>
+ <desc id="d">Estimates from the Japanese equipment guide pages 16 to 23, anchored to a 2520 millimetre wheelbase. The blue finish and symmetric ends belong to the game.</desc>
+ <defs>
+  <linearGradient id="glaze" x2="0" y2="1"><stop stop-color="#304b67"/><stop offset="1" stop-color="#182d44"/></linearGradient>
+  <linearGradient id="paint" x2="0" y2="1"><stop stop-color="#4480c0"/><stop offset=".58" stop-color="#3264ac"/><stop offset=".63" stop-color="#265492"/><stop offset=".96" stop-color="#0e346b"/><stop offset="1" stop-color="#5b82ae"/></linearGradient>
+  <path id="petal" d="M-4 -10 L-8 -35 Q-6 -43 8 -39 L4 -10" fill="#d5ae61" stroke="#976333" stroke-width="1"/>
+  <g id="wheel">
+   <circle r="61.14" fill="#182532"/><circle r="43" fill="#9e723f" stroke="#e1b768" stroke-width="3"/><circle r="37" fill="#3f4144"/>
+   <circle r="29.4" fill="#838884"/><use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+   <circle r="14" fill="#c2984e"/><circle r="6.2" fill="#172835"/>
+  </g>
+  <g id="arch" fill="none" stroke="#d1dce8" stroke-width="1.4"><path d="M-70 20 V0 A70 70 0 0 1 70 0 V20"/></g>
+  <g id="face">
+   <path fill="#142436" d="M-163 2 V61 H-128 V2 M128 2 V61 H163 V2"/>
+   <path fill="url(#paint)" stroke="#0c2e57" stroke-width="2" d="M-155 24 L-169 -4 V-95 Q-166 -121 -145 -134 L-114 -198 Q-108 -210 -95 -213 Q0 -227 95 -213 Q108 -210 114 -198 L145 -134 Q166 -121 169 -95 V-4 L155 24Z"/>
+   <path fill="url(#glaze)" d="M-136 -133 L-105 -203 Q0 -215 105 -203 L136 -133Z"/>
+  </g>
+  <g id="light"><path fill="#e7e5ce" d="M70 -77 L157 -88 Q164 -85 161 -59 L60 -54Z"/>
+   <path d="M121 -82 L119 -58 M153 -85 L150 -59" stroke="#90a3a7" stroke-width="2"/>
+   <rect x="76" y="-34" width="37" height="39" rx="9" fill="#3366a2" stroke="#132c46" stroke-width="2"/><path fill="#182839" d="M118 -34 H155 L153 -21 H118 M118 -14 H149 L134 0 H118Z"/>
+  </g>
+ </defs>
+ <rect width="1000" height="930" fill="#f1f5f5"/>
+ <g font-family="Helvetica Neue,Arial,sans-serif" fill="#112d43">
+  <text x="55" y="49" font-size="25" font-weight="bold">IMPULSE WR-6  /  GF-GC8</text>
+  <text x="945" y="48" font-size="17" text-anchor="end">1999.09    ·    Japan    ·    4 doors    ·    5 MT</text>
+  <path d="M55 71 H945 M35 420 H966 M45 836 H955" stroke="#a0b2bb" fill="none"/>
+  <path fill="url(#paint)" stroke="#1a395a" stroke-width="2" d="M65 379 L70 368 L64 328 L73 315 L75 278 Q82 252 115 250 L343 234 C420 184 460 152 499 145 C563 135 635 139 670 149 Q692 154 810 224 L901 232 Q925 235 927 277 L927 303 L934 312 L927 364 L906 383 L822 384 L820 353 A69.5 69.5 0 0 0 681.5 353 L681 385 L317 385 L317 357 A70 70 0 0 0 177 357 L174 385 L66 388Z"/>
+  <path fill="#224e87" stroke="#142e55" stroke-width="2" d="M837 228 Q828 194 911 169 L909 181 Q887 200 880 231Z M222 242 L222 228 Q263 221 320 236Z"/>
+  <path fill="url(#glaze)" stroke="#0a1b28" stroke-width="3" d="M359 232 C462 157 477 151 556 151 L578 151 L570 231Z M590 152 Q627 151 652 158 Q670 162 764 223 L585 230Z"/>
+  <path fill="none" stroke="#17314c" stroke-width="2" d="M357 231 L357 364 L596 364 L582 233 M596 364 H676 Q690 292 752 288 L759 278 Q771 266 764 224 M565 238 L817 228"/>
+  <path fill="none" stroke="#9bc3dc" stroke-width="2" d="M318 302 L869 290 M322 381 Q390 370 447 380 H678"/>
+  <rect x="526" y="254" width="29" height="10" rx="4" fill="#1a4476"/><rect x="728" y="251" width="29" height="10" rx="4" fill="#1a4476"/>
+  <path d="M76 281 Q115 278 138 279 L127 308 H71" fill="#e2e1c9"/><path d="M927 267 Q877 268 878 292 H927" fill="#bd3834"/>
+  <circle cx="531" cy="172" r="4" fill="#ffbe55"/>
+  <use href="#wheel" transform="translate(247 358.86)"/><use href="#wheel" transform="translate(751 358.86)"/>
+  <use href="#arch" transform="translate(247 359)"/><use href="#arch" transform="translate(751 359)"/>
+  <path d="M64 393 V457 M247 338 V457 M751 338 V457 M934 393 V457 M64 449 H934 M46 139 H517 M49 139 V420" fill="none" stroke="#5c7b8f" stroke-dasharray="5 4"/>
+  <path d="M70 418 V466 M940 418 V466" stroke="#b24f38" stroke-width="2"/>
+  <g font-size="16" text-anchor="middle"><text x="155" y="476">915</text><text x="498" y="476">2,520 mm</text><text x="843" y="476">915</text>
+   <text x="29" y="280" transform="rotate(-90 29 280)">1,405</text>
+   <text x="506" y="108" fill="#a1432e">Estimated real ends at 885 / 945 mm · game anchors in blue</text></g>
+  <g transform="translate(262 775)"><use href="#face"/><use href="#light"/><use href="#light" transform="scale(-1 1)"/>
+   <path fill="#132434" d="M-60 -76 H60 L48 -54 H-48Z M-65 -34 H65 L70 8 H-70Z M-40 -131 Q0 -135 40 -131 V-118 H-40Z M-120 -113 H-106 V-105 H-120Z M-99 -113 H-85 V-105 H-99Z M120 -113 H106 V-105 H120Z M99 -113 H85 V-105 H99Z"/>
+   <path d="M-160 -18 H-116 M-69 -18 H69 M116 -18 H160 M-164 14 H164" stroke="#3061a3" stroke-width="4"/><rect x="-31" y="-29" width="62" height="27" fill="#d6dccf"/>
+  </g>
+  <g transform="translate(734 775)"><use href="#face"/>
+   <path fill="url(#paint)" stroke="#152e50" stroke-width="2" fill-rule="evenodd" d="M-148 -187 Q0 -194 148 -187 L140 -118 H-140Z M-135 -178 L-122 -131 H122 L135 -178Z"/>
+   <rect x="-32" y="-126" width="64" height="5" rx="2" fill="#c52632"/>
+   <path d="M-166 -97 H-93 L-86 -62 H-166 M166 -97 H93 L86 -62 H166" fill="#992b31"/>
+   <path d="M-166 -75 H-90 L-86 -62 H-166 M166 -75 H90 L86 -62 H166" fill="#d0c6b8"/>
+   <rect x="-35" y="-29" width="70" height="35" fill="#ccd4d4"/><circle cx="-88" cy="19" r="9.3" stroke="#879092" stroke-width="3" fill="#101e31"/>
+  </g>
+  <g font-size="17" text-anchor="middle"><text x="262" y="867">1,470 · covered fog recess · four vents</text><text x="734" y="867">1,460 · centre LED · single Ø93 mm</text></g>
+  <text x="500" y="907" text-anchor="middle" font-size="15">205/50 R16   /   16 × 7 JJ   /   right eye 335, 1240, 160    ·    panels &amp; glass estimated from GS1, GJ3, GJ12, GB2–8</text>
+ </g>
+</svg>
