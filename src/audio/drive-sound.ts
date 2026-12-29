@@ -16,6 +16,15 @@ import { SURFACES } from '../shared/surfaces';
 import { firingHz, streetEngines } from '../shared/street-engines';
 import type { MountainSpec, VehicleId, VehicleSnapshot } from '../shared/types';
 
+const roadResonanceHz = {
+  asphalt: 96,
+  cobblestone: 61,
+  concrete: 78,
+  grass: 463,
+  kerb: 145,
+  trolley_rail: 261,
+} as const;
+
 const tau = 2 * Math.PI;
 const sampleRate = 24000;
 const cylinders = [32, 88, 156, 224] as const;
@@ -235,11 +244,12 @@ export class DriveSound {
     const rumble = surface.rumbleGain * clamp01(v.speedMs / 18) * speed;
     // Bias the existing road voice towards the wheels actually touching the verge.
     const tag = v.dominantSurface;
-    const kerb = tag === 'kerb',
+    const setts = tag === 'cobblestone',
+      kerb = tag === 'kerb',
       concrete = tag === 'concrete',
       grass = tag === 'grass';
     let side = 0;
-    if (kerb || grass || concrete || tag === 'cobblestone') {
+    if (kerb || grass || concrete || setts) {
       for (let i = 0; i < 4; i++) {
         const wheel = v.wheels[i]!;
         if (wheel.grounded && wheel.surface === tag) side += i % 2 ? 1 : -1;
@@ -258,14 +268,14 @@ export class DriveSound {
           ? 0.62
           : 0.7 + 0.46 * Math.max(0, Math.cos((this.phase * tau) / 2.25)) ** 4
         : 1;
-    const base = kerb ? 145 : grass ? 463 : concrete ? 78 : tag === 'trolley_rail' ? 261 : 96;
+    const base = roadResonanceHz[tag];
     this.rumble.frequency.setTargetAtTime(
       base + v.speedMs * (grass ? 10 : concrete ? 2.2 : 4),
       now,
       0.037,
     );
     this.rumble.level.setTargetAtTime(
-      (grass ? 0.34 : 0.55) * rumble * pulse * (tag === 'asphalt' ? 1 - bend : 1),
+      (grass ? 0.34 : setts ? 0.165 : 0.55) * rumble * pulse * (tag === 'asphalt' ? 1 - bend : 1),
       now,
       kerb || concrete ? 0.009 : 0.034,
     );

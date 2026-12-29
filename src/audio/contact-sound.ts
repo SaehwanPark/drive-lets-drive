@@ -1,4 +1,5 @@
 import { clamp01 } from '../shared/math';
+import { SURFACES } from '../shared/surfaces';
 import type { CollisionEvent, VehicleSnapshot } from '../shared/types';
 
 // The gearbox can change direction before the car stops rolling.
@@ -29,6 +30,8 @@ function resonance(
 export class ContactSound {
   readonly tyres;
   private readonly stones;
+  private readonly course;
+  private readonly depth;
   private readonly pan;
   private readonly metal;
   private readonly ring;
@@ -44,6 +47,17 @@ export class ContactSound {
     gravel.connect(out);
     this.pan = gravel.pan;
     this.stones = resonance(ctx, source, gravel, 1.17, 470);
+    // A tyre travelling over the setts crosses more rows each second
+    // than a camera can reliably sample. Modulate the existing noise
+    // gain on the audio clock. No pitched signal goes to the output.
+    const rows = ctx.createOscillator(),
+      depth = ctx.createGain();
+    depth.gain.value = 0;
+    rows.frequency.value = 0;
+    rows.connect(depth).connect(this.stones.level);
+    rows.start();
+    this.depth = depth.gain;
+    this.course = rows.frequency;
     this.metal = resonance(ctx, source, out, 2.1, 1700);
     this.ring = resonance(ctx, source, out, 0.72, 940);
     this.brake = resonance(ctx, source, out, 5.9, 320);
@@ -83,7 +97,8 @@ export class ContactSound {
       0.015,
     );
     this.metal.level.setTargetAtTime(drag * (0.34 + 0.37 * clamp01(friction / 145)), now, 0.012);
-    let stones = 0,
+    let kerbs = 0,
+      stones = 0,
       side = 0,
       load = 0,
       difference = 0;
@@ -95,29 +110,43 @@ export class ContactSound {
       load += slip;
       difference += sign * slip;
       if (w.surface !== 'kerb' && w.surface !== 'cobblestone') continue;
-      const height = 0.72 + 0.28 * Math.sin(w.spinAngleRad * (w.surface === 'kerb' ? 1.35 : 5));
-      const hit = height * pressure * (w.surface === 'kerb' ? 0.43 : 1);
-      stones += hit;
+      const kerb = w.surface === 'kerb';
+      const hit = kerb
+        ? (0.72 + 0.28 * Math.sin(w.spinAngleRad * 1.35)) * pressure * 0.43
+        : pressure * 0.25;
+      if (kerb) kerbs += hit;
+      else stones += hit;
       side += sign * hit;
     }
     const ear = back ? -1 : 1;
     this.tyres.pan.setTargetAtTime((0.45 * ear * difference) / Math.max(0.4, load), now, 0.021);
-    this.pan.setTargetAtTime((0.79 * ear * side) / Math.max(0.1, stones), now, 0.009);
-    this.stones.hz.setTargetAtTime(270 + v.speedMs * 13, now, 0.014);
-    this.stones.level.setTargetAtTime(0.56 * play * clamp01(stones), now, stones ? 0.005 : 0.013);
+    this.pan.setTargetAtTime((0.79 * ear * side) / Math.max(0.1, stones + kerbs), now, 0.009);
+    const roll = 0.115 * play * stones;
+    const thump = 0.56 * play * clamp01(kerbs);
+    this.course.setTargetAtTime(v.speedMs * SURFACES.cobblestone.bumpSpatialFreq, now, 0.031);
+    this.depth.setTargetAtTime(0.84 * roll, now, 0.009);
+    this.stones.hz.setTargetAtTime(
+      kerbs || !stones ? 270 + v.speedMs * 13 : 205 + v.speedMs * 6,
+      now,
+      0.014,
+    );
+    this.stones.level.setTargetAtTime(thump + roll, now, kerbs ? 0.005 : stones ? 0.009 : 0.013);
     const decel =
       v.groundedWheels && v.brakingLightsOn
         ? play * brakingIntensity(v.forwardSpeedMs, v.weightTransfer.longG)
         : 0;
     this.brake.hz.setTargetAtTime(143 + Math.min(625, 13 * v.speedMs), now, 0.019);
     this.brake.level.setTargetAtTime((0.53 - 0.42 * bend) * decel, now, 0.023);
-    this.priority = now - this.struck < 0.18 || drag > 0.12 || play * stones > 0.16 || decel > 0.58;
+    // Continuous paving should not suppress the engine for a whole block.
+    this.priority = now - this.struck < 0.18 || drag > 0.12 || play * kerbs > 0.16 || decel > 0.58;
   }
   silence(now: number) {
     for (const { level } of [this.stones, this.ring, this.brake, this.metal]) {
       level.cancelScheduledValues(now);
       level.setTargetAtTime(0, now, 0.004);
     }
+    this.depth.cancelScheduledValues(now);
+    this.depth.setTargetAtTime(0, now, 0.004);
     this.priority = false;
     this.last = this.struck = -1;
     this.rub = 0;
