@@ -38,6 +38,9 @@
 .ct-showroom[data-car='ff_exec'] {
   background-image: url('/av/cars/ff_exec.webp');
 }
+.ct-showroom[data-car='fr_coupe'] {
+  background-image: url('/av/cars/fr_coupe.webp');
+}
 
 .car-browse,
 .car-step,

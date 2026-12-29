@@ -3,7 +3,23 @@
 from kit import material, mount
 from profiles import glaze
 
-from . import alloy, finish, greenhouse, lamps, mirrors, press, running, stamp
+from . import (
+  alloy,
+  bolsters,
+  cards,
+  dials,
+  driver,
+  finish,
+  greenhouse,
+  lamps,
+  mirrors,
+  panel,
+  press,
+  running,
+  stamp,
+  steering,
+  tunnel,
+)
 
 
 def coatings(m):
@@ -11,6 +27,7 @@ def coatings(m):
   shade['Base Color'].default_value = tuple((v / 255) ** 2.2 for v in (239, 68, 68)) + (1,)
   shade['Metallic'].default_value = 0.395
   m.update(
+    lcd=material('ClimateDisplay', 0x77856D, 0.31, 0.015, 0x373F30),
     ash=material('Plating', 0x8C9298, 0.342, 0.574),
     shine=material('ColdCast', 0xCCD0D4, 0.211, 0.646),
     channel=material('BrushedPocket', 0xA7B0B5, 0.275, 0.618),
@@ -43,6 +60,7 @@ def assemble(spec, root, body, waist, m, variant):
   cabin = mount('Cabin', parent=mount('DriverEye', eye, body))
   offset = tuple(-v for v in ref)
   trim = mount('InnerTrim', offset, cabin)
+  room = mount('Room', offset, cabin)
   doors = {}
   for a, s in [('L', -1), ('R', 1)]:
     pin = (s * 0.857, 0.666, -0.782)
@@ -56,3 +74,10 @@ def assemble(spec, root, body, waist, m, variant):
   running.build(waist, m)
   greenhouse.build(waist, trim, doors, m)
   mirrors.build(cabin, doors, trim, ref, m)
+  bolsters.build(room, m)
+  cards.build(room, doors, m)
+  tunnel.build(room, m)
+  panel.build(room, m)
+  dials.build(room, cabin, ref, m)
+  steering.build(cabin, spec, m)
+  driver.build(cabin, ref, spec, m)

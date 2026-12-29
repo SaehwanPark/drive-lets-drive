@@ -46,6 +46,10 @@ export class Installation {
       // 6.175 m to the engine, 2.642 m to the tip plane. Retain
       // the chase balance after moving both sources into the near field.
       this.pan(5.12, 3.19, false, now, bend);
+    } else if (view === 'chase' && this.spec.id === 'fr_coupe') {
+      // 5.994 m behind the block and 2.533 m behind the twin tips.
+      // Compensate the shorter paths, retaining the leftward pan.
+      this.pan(5.17, 3.13, false, now, bend);
     } else if (view === 'chase' && this.spec.id === 'nsx') {
       // The rear camera moves 2.25 m closer. Match the original
       // pressure after distance loss for the block and both tips.

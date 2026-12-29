@@ -92,6 +92,8 @@ def panel(back, t, y, offset=0, cut=True):
   lip = (
     (0.005 * exp(-(((d - 0.007) / 0.011) ** 2)) - depth * smooth((0.006 - d) / 0.034)) if cut else 0
   )
+  # Die relief ends inside the fascia, before its joint with the wing.
+  lip *= smooth((1 - p) / 0.024)
   return (x, y + up, sign * min(2.25, abs(end) + chord * u + lip + offset))
 
 
@@ -152,6 +154,20 @@ def closeout(body, back, m):
     )
   ys = sorted({round(v, 6) for v in ys})
   sheet('Bumper' + q, [[panel(back, t, y) for t in xs] for y in ys], m['coat'], body, flip=not back)
+  for a, s in [('L', -1), ('R', 1)]:
+    # A turned-under flange catches the tiny difference in tessellation
+    # between the bumper die and the side pressing on the shared edge.
+    seam = [panel(back, s, y) for y in ys]
+    sheet(
+      'Return' + q + a,
+      [
+        [(x - s * 0.001, h, z), (x - s * 0.006, h, z + (-0.022 if back else 0.022))]
+        for x, h, z in seam
+      ],
+      m['coat'],
+      body,
+      flip=(s > 0) != back,
+    )
   toes = [panel(back, t, ys[0]) for t in xs]
   sheet(
     q + 'Valance',

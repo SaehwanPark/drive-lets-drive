@@ -60,6 +60,12 @@
 
 `DRIVE_VIEWS_DIR`에 새 경로를 정해 `python3 tools/av/cars.py ff_exec saitama`로 제작한다. 현재 원본 재출력은 `python3 tools/av/cars.py ff_exec` → `pnpm run assets:pack --only=public/av/cars/ff_exec.glb` 순이다. [게임 스튜디오](../dev/circuit/studio.ts)의 `plates(['ff_exec'], 'turn')` 결과에서 [모델 목록](../src/shared/car-models.json)의 해시와 일치하는 행을 쓴다.
 
+### Broad St Coupe · 1.155.0
+
+[실차 시트](data/av/cars-417/fr_coupe/reference.md) · [현재 원본과 가이드](../assets/source/cars/fr_coupe/silvia) · [제작 코드](../tools/av/silvia) · [선택 카드](../public/av/cars/fr_coupe.webp)
+
+`DRIVE_VIEWS_DIR`에 새 경로를 정해 `python3 tools/av/cars.py fr_coupe silvia`로 제작한다. 현재 원본 재출력은 `python3 tools/av/cars.py fr_coupe` → `pnpm run assets:pack --only=public/av/cars/fr_coupe.glb` 순이다. [게임 스튜디오](../dev/circuit/studio.ts)의 `plates(['fr_coupe'], 'turn')` 결과에서 [모델 목록](../src/shared/car-models.json)의 해시와 일치하는 행을 쓴다. 계기 오른쪽 창은 게임 회전수, 중앙 창은 기어, 왼쪽은 게임 속도다. A필러는 부하를 %로 표시한다.
+
 <a id="civic-dash"></a>
 
 ### Civic Hatch 원본과 차고 이미지

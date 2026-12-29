@@ -23,13 +23,13 @@ const layouts = {
     chase: 4.904571428571428,
   },
   fr_coupe: {
-    block: -1.09,
-    end: 2.216,
-    side: -0.571,
+    block: -1.246,
+    end: 2.215,
+    side: -0.4855,
     eye: -0.351,
     cockpit: 0.265,
     hood: -0.89,
-    chase: 6.992940465371065,
+    chase: 4.747714285714286,
   },
   fr_grand: {
     block: -1.07,

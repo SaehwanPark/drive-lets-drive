@@ -36,8 +36,8 @@
   },
   "fr_coupe": {
     "path": "av/cars/fr_coupe.glb",
-    "bytes": 3540724,
-    "sha256": "1b91ad5379b70bc212fc9823fbadbca04f320dde15b683dba41db45d76789431"
+    "bytes": 8260040,
+    "sha256": "00c8ccfb90e4191b664b474cf4b9f8b3c318f76cf6c58ade073c44464cebb280"
   },
   "fr_grand": {
     "path": "av/cars/fr_grand.glb",

@@ -101,8 +101,9 @@ def front(body, m):
       body,
       steps=5,
     )
-  block('Strut', (0, 0.266, -2.192), (0.013, 0.135, 0.043), m['ash'], body, 0.004)
-  block('NumberPlinth', (0, 0.388, -2.2458), (0.398, 0.081, 0.008), m['ash'], body, 0.003)
+  block('Strut', (0, 0.273, -2.167), (0.013, 0.166, 0.053), m['dark'], body, 0.004)
+  block('PlateMount', (0, 0.391, -2.231), (0.371, 0.068, 0.032), m['seal'], body, 0.009)
+  block('NumberPlinth', (0, 0.388, -2.2458), (0.398, 0.081, 0.008), m['oxide'], body, 0.003)
   for a, s in [('L', -1), ('R', 1)]:
     liner(body, m, s, a, 0.685, 0.287, 0.137, 0.077, 0.635)
     fog(body, s, a, m)
