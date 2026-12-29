@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 650" width="1010" height="650" aria-labelledby="doc" role="img">
+<title id="doc">Fairmount Turbo. A new four-door body for the fixed AWD axles. Dimensions in millimetres.</title>
+<defs>
+  <pattern id="mill" width="35" height="35" x="0" y="0" patternUnits="userSpaceOnUse"><path d="M35 0H0V35" fill="none" stroke="#bad0dc" stroke-width="1"/></pattern>
+  <path id="vee" d="M-1 -8Q-5 -15 -6 -22L-13 -42H-9L-2 -24L1 -30L3 -43H5L2 -25L0 -17L3 -10Z" stroke="#293a52" stroke-width="1" fill="#788297"/>
+  <g id="wheel">
+    <circle r="59.5" fill="#1f2939"/><circle r="47" fill="#121c2c" stroke="#45546a" stroke-width="3"/>
+    <circle r="30" stroke="#717c83" stroke-width="12" fill="none"/>
+    <path d="M22 -20H30L34 -4L32 12H21Z" fill="#c4df18"/>
+    <use href="#vee" transform="rotate(0)"/><use href="#vee" transform="rotate(36)"/><use href="#vee" transform="rotate(72)"/><use href="#vee" transform="rotate(108)"/><use href="#vee" transform="rotate(144)"/><use href="#vee" transform="rotate(180)"/><use href="#vee" transform="rotate(216)"/><use href="#vee" transform="rotate(252)"/><use href="#vee" transform="rotate(288)"/><use href="#vee" transform="rotate(324)"/>
+    <circle r="10" fill="#414e62" stroke="#222e40"/><circle r="4" fill="#c1cdd9"/>
+  </g>
+</defs>
+<rect width="1010" height="650" fill="#ecf3f6"/><rect width="1010" height="433" fill="url(#mill)"/>
+<g fill="#152742" font-family="Helvetica,Arial,sans-serif">
+  <text x="43" y="41" font-size="21" font-weight="bold" letter-spacing="1">09    FAIRMOUNT TURBO     /    AWD     6MT</text>
+  <text x="967" text-anchor="end" y="41" font-size="15">VA   ·   US 2019   ·   02    /    B12   B141</text>
+  <path d="M45 350H968" stroke="#1d314c"/>
+  <path d="M70 316L72 273Q63 258 82 236L104 219Q124 211 162 206L183 202L209 192L249 190L274 196L297 193L392 116Q428 85 492 84Q561 82 606 103Q659 128 730 182L799 183L817 191L825 235Q844 241 840 286L823 319L750 325L747 282Q741 226 682 225Q632 223 618 276L617 325L287 325L285 281Q277 225 221 225Q167 225 155 275L155 321L84 320Z" fill="#579bc6" stroke="#1d3452" stroke-width="2"/>
+  <path d="M301 197L404 123Q433 101 486 100L478 196Z M494 196L503 101Q604 100 699 177L692 193Z" fill="#1f354d" stroke="#315477" stroke-width="3"/>
+  <path d="M654 155L648 195M481 198L474 309M697 195Q690 231 655 245L610 311H310L297 201 M288 200L821 199" fill="none" stroke="#1c3b60" stroke-width="2"/>
+  <path d="M292 252L302 294L291 310L281 252Z" fill="#253447"/>
+  <path d="M832 239L786 224L771 207L813 208L822 214Z" fill="#a91e38"/>
+  <path d="M75 235L133 230L111 248L72 253Z" fill="#eef9ff" stroke="#193358" stroke-width="3"/>
+  <path d="M744 183L766 175L730 146L741 131Q773 119 837 122L801 175L802 183Z" fill="#448fbe" stroke="#1e3a53" stroke-width="2"/>
+  <path d="M280 327L617 327M277 249H300M429 223H456M612 221H639" stroke="#153451" stroke-width="5"/>
+  <use href="#wheel" transform="translate(220.5 290.5)"/>
+  <use href="#wheel" transform="translate(682.5 290.5) scale(-1 1)"/>
+  <g stroke="#355771" stroke-dasharray="4 4"><path d="M70 325V409M220.5 291V409M682.5 291V409M840 287V409M494 84H939V350" fill="none"/></g>
+  <g font-size="15" text-anchor="middle">
+    <path d="M70 367H840M70 406H840" stroke="#56768b"/>
+    <text x="145" y="388">860</text><text x="452" y="388">2640   /   R340</text><text x="761" y="388">900</text><text x="455" y="425">4400</text>
+    <text x="943" y="218" transform="rotate(-90 943 218)">1521.6</text>
+    <text x="868" y="144">AIRFOIL</text>
+    <text x="226" y="165">SCOOP</text>
+  </g>
+  <path d="M482 113L384 186" stroke="#e47a29" stroke-dasharray="4 3"/>
+  <circle cx="479" cy="113" r="4.3" fill="#ffba41"/>
+  <rect y="440" width="1010" height="210" fill="#14273b"/>
+  <g transform="translate(194 501)" stroke-width="3" stroke-linejoin="round">
+    <path d="M-151 39L-134 -8L-72 -22L-56 -43Q0 -50 56 -43L72 -22L134 -8L151 39L156 80H-156Z" stroke="#83c7ee" fill="#286892"/>
+    <path d="M-53 -27L-45 -39H45L53 -27Z M-77 8L-57 -2H57L77 8L57 33H-57Z M-91 72L-82 41H82L91 72Z" fill="#14273b" stroke="#14273b"/>
+    <path d="M-82 9L-135 -4L-129 15L-97 18M82 9L135 -4L129 15L97 18" stroke="#d8efff" fill="none"/>
+    <path d="M-141 63L-142 30L-98 36L-112 63ZM141 63L142 30L98 36L112 63Z" fill="#122337"/>
+  </g>
+  <g transform="translate(530 495)" stroke="#76bdfa" stroke-width="5" fill="#30618e">
+    <path d="M-140 2Q0 -25 140 2L140 33L102 59L78 56L123 27L123 12Q0 -6 -123 12L-123 27L-78 56L-102 59L-140 33Z"/>
+    <path d="M-94 59H94" fill="none" stroke-width="3"/>
+    <circle cx="-111" cy="77" r="8" fill="#101826" stroke="#98afc9" stroke-width="2"/><circle cx="-91" cy="77" r="8" fill="#101826" stroke="#98afc9" stroke-width="2"/><circle cx="91" cy="77" r="8" fill="#101826" stroke="#98afc9" stroke-width="2"/><circle cx="111" cy="77" r="8" fill="#101826" stroke="#98afc9" stroke-width="2"/>
+  </g>
+  <g transform="translate(851 527)" fill="#0f1927" stroke="#7b93b3">
+    <circle cx="-69" r="55"/><circle cx="69" r="55"/><rect x="-17" y="-40" width="34" height="65"/>
+    <path d="M-105 8A38 38 0 1 1 -41 25 M32 8A38 38 0 1 1 97 25" fill="none" stroke="#fcfaf5" stroke-width="3"/>
+    <path d="M-69 0L-87 -32M69 0L83 -31" stroke="#ec4756" stroke-width="4"/>
+    <text y="6" text-anchor="middle" stroke="none" fill="#ffeba9" font-size="20">3</text>
+  </g>
+  <g font-size="14" fill="#d3effe" text-anchor="middle">
+    <text x="194" y="621">B10   /   C-LAMP + LOWER MOUTH</text>
+    <text x="530" y="621">B4    /   TWO FEET + FOUR LIPS</text>
+    <text x="851" y="621">B58   /   8K + 180 MPH</text>
+  </g>
+</g></svg>
