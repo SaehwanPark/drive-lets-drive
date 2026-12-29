@@ -89,7 +89,7 @@ if (!check) {
             '-ke',
             // Preserve paint colours and the rotor UVs. The game binds the
             // grain and roughness maps after decoding the vehicle.
-            ...(/^public\/av\/(haruna\/|venues\/|cars\/(?:r32|ae86|gc8|evo6|nsx|ff_exec)\.glb$)/.test(asset.path)
+            ...(/^public\/av\/(haruna\/|venues\/|cars\/(?:r32|ae86|gc8|evo6|nsx|ff_exec|fr_coupe)\.glb$)/.test(asset.path)
               ? ['-kv']
               : []),
             '-noq',
