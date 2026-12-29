@@ -5,6 +5,8 @@ import { river } from '../shared/venue-media.json';
 import type { WorldLayout } from '../shared/world-layout';
 import type { Span } from '../shared/river-span';
 import { yardPaint, yardSurface, shoulder } from './training-yard';
+import { occupied } from './skills-centre';
+import { padMaterial } from './skills-surfaces';
 import { loadRange, yardMarkers } from './braking-range';
 import { modules } from './venue-kit';
 import { MeshBatch, type Disposable } from './mesh-batch';
@@ -96,7 +98,7 @@ function bridge(deck: Span, places: Instances, backup?: MeshBatch) {
   }
 }
 
-function yards(places: Instances, edge: number, hasLookout: boolean) {
+function yards(places: Instances, edge: number, hasLookout: boolean, hasSchool: boolean) {
   const rng = new SeededRng(75211);
   for (let i = 0; i < 4; i++) {
     const angle = (i * Math.PI) / 2,
@@ -107,13 +109,16 @@ function yards(places: Instances, edge: number, hasLookout: boolean) {
     for (let j = -31; j <= 31; j++) site('Fence', j * 12, edge + 0.32);
     for (let j = -5; j <= 5; j++) {
       const mast = rng.range(0.96, 1.36);
-      if (!hasLookout || i !== 0 || (j !== 2 && j !== 3))
+      if (
+        (!hasLookout || i !== 0 || (j !== 2 && j !== 3)) &&
+        !(hasSchool && occupied(i, j * 71 + 24, 2))
+      )
         site('Tower', j * 71 + 24, edge + 4.1, mast);
       const h = rng.range(0.9, 1.57);
       const k = rng.range(394, 421);
       if ((i + j) % 3 !== 1 && !(hasLookout && i === 0 && j === 3)) {
-        site('Hall', j * 70 - 16, k, h);
-        site('Hall', j * 70 + 16, k, h);
+        for (const x of [j * 70 - 16, j * 70 + 16])
+          if (!hasSchool || !occupied(i, x, 17)) site('Hall', x, k, h);
       }
     }
     for (let j = -1; j <= 1; j++)
@@ -131,7 +136,7 @@ function install(
   const places = new Instances();
   const lights = range?.install(layout, scene, owned);
   if (layout.training) {
-    if (kit) yards(places, layout.halfExtentM, !!lights);
+    if (kit) yards(places, layout.halfExtentM, !!range?.lookout, !!range?.school);
   } else {
     const backup = kit ? undefined : new MeshBatch();
     for (const span of layout.street?.spans ?? []) bridge(span, places, backup);
@@ -183,6 +188,7 @@ export async function loadRiver(training = false) {
     training ? loadRange().catch(() => undefined) : undefined,
   ]);
   return {
+    padMaterial,
     yardPaint,
     yardMarkers,
     yardSurface,

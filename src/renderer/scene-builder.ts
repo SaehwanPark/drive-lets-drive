@@ -86,8 +86,18 @@ export function buildWhiteboxScene(
   const floorGeom = new THREE.PlaneGeometry(layout.halfExtentM * 2, layout.halfExtentM * 2);
   floorGeom.rotateX(-Math.PI * 0.5);
   const course = layout.training && river;
+  const special =
+    course && (layout.baseSurface === 'cobblestone' || layout.baseSurface === 'trolley_rail')
+      ? course.padMaterial(
+          layout.baseSurface,
+          layout.halfExtentM * 2,
+          layout.halfExtentM * 2,
+          disposables,
+        )
+      : undefined;
   const floorMat =
-    course && useNodes && layout.baseSurface === 'asphalt'
+    special ??
+    (course && useNodes && layout.baseSurface === 'asphalt'
       ? course.yardSurface(layout, disposables)
       : useNodes && layout.landmarks?.length && layout.street && layout.baseSurface === 'asphalt'
         ? forecourt(layout, asphaltTex, disposables)
@@ -96,7 +106,7 @@ export function buildWhiteboxScene(
             color: 0xffffff,
             roughness: 0.9,
             metalness: 0.04,
-          });
+          }));
   if (layout.landmarks?.length) {
     floorMat.color.setRGB(0.957, 0.954, 0.944);
     asphaltTex.repeat.set(rep * 1.68, rep * 1.68);
@@ -140,7 +150,7 @@ export function buildWhiteboxScene(
     metalness: 0.42,
   });
   disposables.push(cobbleTex, railTex, cobbleMat, railMat);
-  if (layout.baseSurface !== 'asphalt') {
+  if (!special && layout.baseSurface !== 'asphalt') {
     const map = layout.baseSurface === 'cobblestone' ? cobbleTex : railTex;
     map.repeat.copy(asphaltTex.repeat);
     floorMat.map = map;
@@ -156,9 +166,14 @@ export function buildWhiteboxScene(
     if (surface === 'trolley_rail' && layout.street) continue;
     const pads = layout.surfacePads.filter((pad) => pad.surface === surface);
     if (!pads.length) continue;
+    const size = pads[0]!;
+    const custom = course
+      ? course.padMaterial(surface, size.halfWidthX * 2, size.halfLengthZ * 2, disposables)
+      : undefined;
+    if (custom) disposables.push(custom);
     const mesh = new THREE.InstancedMesh(
       padGeom,
-      surface === 'cobblestone' ? cobbleMat : railMat,
+      custom ?? (surface === 'cobblestone' ? cobbleMat : railMat),
       pads.length,
     );
     if (layout.street) streetDepth(mesh, 'setts');
@@ -183,7 +198,12 @@ export function buildWhiteboxScene(
       signGeom.rotateX(-Math.PI * 0.5);
       const signMat = new THREE.MeshBasicMaterial({ map: labelTex, transparent: true });
       const signMesh = new THREE.Mesh(signGeom, signMat);
-      signMesh.position.set(pad.centerX, 0.02, pad.centerZ + pad.halfLengthZ - 4);
+      if (course) {
+        // Stencil on the left return lane, parallel to the driver's view.
+        signMesh.scale.set(0.48, 1, 0.49);
+        signMesh.rotation.y = Math.PI / 2;
+        signMesh.position.set(pad.centerX + pad.halfWidthX - 1.6, 0.02, pad.centerZ + 13.8);
+      } else signMesh.position.set(pad.centerX, 0.02, pad.centerZ + pad.halfLengthZ - 4);
       scene.add(signMesh);
       disposables.push(labelTex, signGeom, signMat);
     }
