@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.153.0] - 2026-12-29
+
+- Rebuilt the Nexis NA-1 from the September 1990 Japanese five-speed. The low glasshouse, separate projector pods, sculpted doors and six-gauge cockpit appear on the driving model used for the selection portrait. Matched the driver’s hands to the wheel and lever and separated the transverse V6 intake and exhaust. Existing controls, physics, save data and camera mounts are unchanged.
+
 ## [1.152.0] - 2026-12-29
 
 - Rebuilt the Lance Evo VI as a 1999 GSR sedan with twin rear planes, separate cooling ducts, blue sports seats and a right-hand five-speed cockpit. Placed the twin-scroll release at the intake and matched the low exhaust resonance to the recessed outlet.

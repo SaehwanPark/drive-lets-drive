@@ -25,7 +25,7 @@ it.each(['r32', 'nsx'] as const)(
     a.locate('chase', spec, Math.PI, 3, -4, Math.PI / 2);
     expect(a.x).toBeCloseTo(-3 - a.block);
     expect(a.endX).toBeCloseTo(-3 - a.outlet);
-    expect(a.z).toBeCloseTo(10.905);
+    expect(a.z).toBeCloseTo(front ? 10.905 : 8.656724);
   },
 );
 

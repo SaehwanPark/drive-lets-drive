@@ -8,4 +8,5 @@ SOURCES = {
   'ae86': 'trueno',
   'gc8': 'impreza',
   'evo6': 'lancer',
+  'nsx': 'tochigi',
 }

@@ -42,6 +42,10 @@ export class Installation {
       // Keep the previous pressure at the closer lens with a 2.432 m
       // longitudinal gap to the single outlet on the left.
       this.pan(5.02, 3.09, false, now, bend);
+    } else if (view === 'chase' && this.spec.id === 'nsx') {
+      // The rear camera moves 2.25 m closer. Match the original
+      // pressure after distance loss for the block and both tips.
+      this.pan(4.49, 3.04, false, now, bend);
     } else
       this.pan(
         cabin ? 1.64 + bend * 0.34 : view === 'hood' ? 1.4 + bend * 0.16 : 6.82 - bend * 0.76,
