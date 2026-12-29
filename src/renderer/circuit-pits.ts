@@ -183,8 +183,8 @@ export function trackSide(
       }
     }
   }
-  fenceHardware(track, batch, box);
-  catchFence(track, scene, resources, batches);
+  fenceHardware(track, batch, box, venue?.wire);
+  catchFence(track, scene, resources, batches, venue?.wire);
   signage(track, scene, resources, box);
   const geo = batch.build(),
     mat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide });

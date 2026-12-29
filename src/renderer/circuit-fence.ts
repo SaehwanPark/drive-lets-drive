@@ -1,3 +1,4 @@
+import type { Venue } from './venue-kit';
 import type { MeshBatch, Point } from './mesh-batch';
 import type { historicPaddock } from './circuit-historic';
 import { edge } from '../shared/circuit/ribbon';
@@ -14,6 +15,7 @@ export function catchFence(
   scene: THREE.Scene,
   resources: Disposable[],
   batches: CircuitBatches,
+  wire?: Venue['wire'],
 ) {
   if (track.id === 'south') return;
   const canvas = document.createElement('canvas');
@@ -54,7 +56,7 @@ export function catchFence(
       b = p[(i + 1) % p.length]!;
     const h = pitStraight(track, i) ? 5.3 : 2.87;
     for (const side of [-1, 1]) {
-      if (!fitsFence(track, i, side)) continue;
+      if (wire?.(i, side) === false || !fitsFence(track, i, side)) continue;
       const r = edge(a, side * 4),
         t = edge(b, side * 4);
       const k = pos.length / 3,
@@ -84,12 +86,13 @@ export function fenceHardware(
   track: Track,
   batch: MeshBatch,
   box: Parameters<typeof historicPaddock>[1],
+  wire?: Venue['wire'],
 ) {
   const points = track.points;
   for (const [i, a] of points.entries()) {
     const b = points[(i + 1) % points.length]!;
     for (const side of [-1, 1]) {
-      if (!fitsFence(track, i, side)) continue;
+      if (wire?.(i, side) === false || !fitsFence(track, i, side)) continue;
       const w = edge(a, side * 4),
         u = edge(b, side * 4);
       if (track.id === 'south') {

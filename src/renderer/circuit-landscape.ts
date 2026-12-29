@@ -50,7 +50,7 @@ export function landscape(
   bend?: Bend,
   venue?: Venue,
 ) {
-  const field = relief(track, bend?.landform, bend?.surveyed ? 4 : 8);
+  const field = relief(track, bend?.landform ?? venue?.contour, bend?.surveyed ? 4 : 8);
   const stands = grove(track, field);
   const maps = foliageMaps();
   resources.push(...Object.values(maps));
@@ -85,10 +85,16 @@ export function landscape(
       bend?.surveyed,
     );
   }
-  skyline?.canopy(stands);
+  const shade = venue?.crowns ? { ...stands } : stands;
+  if (venue?.crowns)
+    for (const kind of woodland) {
+      const more = venue.crowns[kind];
+      if (more?.length) shade[kind] = stands[kind].concat(more);
+    }
+  skyline?.canopy(shade);
   if (works?.crowns) skyline?.canopy(works.crowns);
   const side = cuttings(track, field, bend?.surveyed);
-  const valley = hillside(field.geometry, stands, resources, nodes);
+  const valley = hillside(field.geometry, shade, resources, nodes);
   for (const source of [field.geometry, side, ...(works?.land ?? [])]) {
     const ground = nodes ? terrainPlanes(source, corner) : source;
     batches.surfaces.surface(scene, ground, valley, resources);

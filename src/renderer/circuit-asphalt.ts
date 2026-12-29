@@ -103,7 +103,15 @@ export function trackFinish(track: Track, resources: Disposable[], pave?: typeof
   const deposit = rake.g.mul(0.62).add(rake.r.mul(0.38));
   const asphalt = historic ? vec3(0.152, 0.137, 0.114) : vec3(0.099, 0.098, 0.098);
   const repair = damage.r.mul(smoothstep(0.26, 0.75, weather.a)).mul(historic ? 0.68 : 0.43);
-  const road = asphalt.mul(deposit.mul(0.39).add(0.805)).mul(aggregate).mul(repair.oneMinus());
+  // A darker lift of asphalt around the Fuchsröhre compression. Preserve
+  // the racing line, the banked slabs elsewhere and the original tyre tags.
+  const fresh =
+    track.id === 'north'
+      ? smoothstep(3875, 3890, s).mul(smoothstep(4870, 4892, s).oneMinus())
+      : undefined;
+  const pitchTone = fresh ? mix(asphalt, vec3(0.064, 0.066, 0.069), fresh) : asphalt;
+  const patching = fresh ? repair.mul(fresh.mul(-0.71).add(1)) : repair;
+  const road = pitchTone.mul(deposit.mul(0.39).add(0.805)).mul(aggregate).mul(patching.oneMinus());
   // Expansion joints, aggregate chips and trowel marks cross the bank. Use
   // the sound pulse spacing in metres, closing exactly on the timing line.
   const joint = fract(s.mul(slabFrequency(track.length)).add(stone.g.mul(0.014)))
@@ -181,7 +189,16 @@ export function trackFinish(track: Track, resources: Disposable[], pave?: typeof
   const edgeShade = smoothstep(0, 1.17, foot);
   const cutGrass = turf.mul(mowing).mul(mix(vec3(0.28, 0.382, 0.654), vec3(1), edgeShade));
   const verge = mix(cutGrass.mul(clippings.add(0.89)), blockColor, apron);
-  const color = mix(paved, patch ? grating(verge, beyond, kerb, fleck) : verge, fade);
+  let edgeColour = patch ? grating(verge, beyond, kerb, fleck) : verge;
+  if (fresh) {
+    // Slim drainage slot in the bedding, fading to its average at distance.
+    const slot = beyond.sub(0.154).abs();
+    const profile = smoothstep(float(0.022).sub(aa), aa.add(0.022), slot).oneMinus();
+    const lip = smoothstep(float(0.102).sub(aa), aa.add(0.102), slot).oneMinus();
+    const bedding = vec3(0.23, 0.212, 0.182).mul(aggregate).mul(profile.mul(-0.89).add(1));
+    edgeColour = mix(edgeColour, bedding, fresh.mul(kerb.oneMinus()).mul(lip));
+  }
+  const color = mix(paved, edgeColour, fade);
   const roughness = mix(
     paving(
       float(0.83)
