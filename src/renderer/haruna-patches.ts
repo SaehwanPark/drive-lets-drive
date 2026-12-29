@@ -1,5 +1,7 @@
 import * as T from 'three';
-import { descentLayout, repairLayout } from '../shared/haruna-repairs';
+import { descentLayout, repairLayout, routeLayout } from '../shared/haruna-repairs';
+import { SeededRng } from '../shared/math';
+import type { Track } from '../shared/circuit/track';
 
 // Unique metres down the pass. R = open aggregate / tar joints, G = newer
 // repairs, B = braking scuffs. This drawing is never reused on the next bend.
@@ -154,4 +156,104 @@ function surfaceMap(c: HTMLCanvasElement) {
   map.flipY = false;
   map.anisotropy = 8;
   return map;
+}
+
+// Sixteen strips share the same world origin on both runs. Duplicate
+// the two metres at each end so a cut through a repair stays continuous.
+export function passAtlas(track: Track) {
+  const { patches, start, end, at, meadow } = routeLayout(track);
+  const cols = 16,
+    span = (end - start) / cols;
+  const canvas = document.createElement('canvas');
+  canvas.width = 4096;
+  canvas.height = 4096;
+  const c = canvas.getContext('2d')!;
+  c.fillStyle = '#000';
+  c.fillRect(0, 0, 4096, 4096);
+  const random = new SeededRng(84178);
+  const curves = [
+    693, 801, 932, 955, 1069, 1157, 1205, 1433, 1459, 1615, 1677, 2236, 2269, 2310, 2343, 2433,
+    2469, 2543, 2618, 2790, 2856, 2987, 3067, 3132,
+  ];
+  for (let j = 0; j < cols; j++) {
+    const low = start + j * span;
+    c.save();
+    c.beginPath();
+    c.rect(j * 256, 0, 256, 4096);
+    c.clip();
+    c.globalCompositeOperation = 'lighter';
+    const ratio = canvas.height / (span + 4);
+    c.setTransform(32, 0, 0, ratio, j * 256 + 128, (2 - low) * ratio);
+    for (const { x, y, length, half, green } of patches) {
+      if (y > low + span + 2 || y + length < low - 2) continue;
+      c.beginPath();
+      for (const side of [-1, 1]) {
+        for (let k = 0; k <= 41; k++) {
+          const t = side === 1 ? k / 41 : 1 - k / 41;
+          c.lineTo(
+            x + side * (half + 0.035 * Math.sin(t * 37 + y) + 0.017 * Math.sin(117 * t)),
+            y + t * length,
+          );
+        }
+      }
+      c.closePath();
+      c.fillStyle = 'rgb(0,' + green + ',0)';
+      c.fill();
+      c.lineWidth = 0.034;
+      c.strokeStyle = '#931000';
+      c.stroke();
+    }
+    for (let k = 0; k < (j < 2 ? 116 : 232); k++) {
+      let y = low + random.range(0, span - 12);
+      let x = random.range(-3.32, 3.32);
+      const n = Math.floor(random.range(6, 48));
+      c.beginPath();
+      c.moveTo(x, y);
+      for (let l = 0; l < n; l++) {
+        x += random.range(-0.122, 0.122);
+        y += random.range(-0.051, 0.324);
+        c.lineTo(x, y);
+      }
+      c.strokeStyle = '#930000';
+      c.lineWidth = random.range(0.011, 0.031);
+      c.stroke();
+    }
+    // Braking arcs follow the approach to each actual tangent reversal.
+    for (const centre of curves) {
+      const s = at(centre);
+      if (s < low - 73 || s > low + span + 73) continue;
+      const rng = new SeededRng(centre);
+      const i = track.direction === 'reverse' ? track.points.length - 1 - centre : centre;
+      const a = track.points[i - 6]!,
+        b = track.points[i + 6]!;
+      const sign = Math.sign(
+        (a.rx * b.rz - a.rz * b.rx) * (track.direction === 'reverse' ? -1 : 1),
+      );
+      for (const direction of [-1, 1])
+        for (let n = 0; n < 11; n++) {
+          const y = s + direction * rng.range(18, 65),
+            d = -direction * rng.range(8, 21);
+          const axis = direction * rng.range(1.08, 1.81);
+          const grade = c.createLinearGradient(0, y, 0, y + d);
+          grade.addColorStop(0, '#000');
+          grade.addColorStop(0.55, '#00004b');
+          grade.addColorStop(1, '#000');
+          c.lineWidth = rng.range(0.064, 0.155);
+          c.strokeStyle = grade;
+          for (const tire of [-0.738, 0.738]) {
+            c.beginPath();
+            c.moveTo(axis + tire, y);
+            c.quadraticCurveTo(
+              axis + tire + 0.21 * sign,
+              y + 0.61 * d,
+              axis + tire - 0.46 * sign,
+              y + d,
+            );
+            c.stroke();
+          }
+        }
+    }
+    c.restore();
+  }
+  return { map: surfaceMap(canvas), cols, span, start, meadow };
 }

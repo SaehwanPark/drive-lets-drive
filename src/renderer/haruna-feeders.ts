@@ -1,4 +1,5 @@
 import type { Track } from '../shared/circuit/track';
+import { bankSide, meadowEnd, villageStart } from '../shared/haruna-districts';
 import { lerp } from '../shared/math';
 import { edge } from '../shared/circuit/ribbon';
 import type { Hillside } from './haruna-earth';
@@ -39,13 +40,30 @@ export const poleSites = [
   [2220, 1.85],
 ] as const;
 
-export function linePoles({ points }: Track, hill: Hillside) {
-  return poleSites.map(([i, r]) => {
+export function linePoles({ points }: Track, hill: Hillside, full = false) {
+  const sites: [number, number][] = [];
+  function feed(first: number, end: number) {
+    let i = first;
+    while (i < end) {
+      if (i <= end - 5) sites.push([i, bankSide(i) > 0 ? 1.88 : 1.64 + 0.22 * Math.cos(i * 0.37)]);
+      let j = i + 13;
+      const a = points[i]!;
+      while (j > i + 5 && j < end && points[j]!.rx * a.rx + points[j]!.rz * a.rz < 0.86) j--;
+      i = j;
+    }
+  }
+  if (full) feed(meadowEnd + 6, poleSites[0][0]);
+  for (const [i, d] of poleSites) sites.push([i, d]);
+  if (full) feed(2228, villageStart + 4);
+  return sites.map(([i, r]) => {
     const p = points[i]!;
-    const [x, , z] = offset(p, edge(p, 4) + r, 0);
-    const y = hill.ground(x, z);
+    const [x, base, z] = offset(p, edge(p, 4) + r, 0);
+    const local = i >= poleSites[0][0] && i <= poleSites[poleSites.length - 1]![0];
+    const y = local
+      ? hill.ground(x, z)
+      : Math.max(hill.ground(x, z), base + (bankSide(i) > 0 ? 1.16 : -0.061));
     const at: Placement = (u, v, w) => [x + p.rx * u - p.rz * w, y + v, z + p.rz * u + p.rx * w];
-    return { x, z, y, at };
+    return { x, z, y, at, local };
   });
 }
 

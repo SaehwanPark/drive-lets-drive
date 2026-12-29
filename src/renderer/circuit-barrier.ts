@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { beyondBend } from './haruna-opening';
 import { cutSegment } from '../shared/haruna-section';
 import { SeededRng } from '../shared/math';
 import type { Track } from '../shared/circuit/track';
@@ -131,6 +130,9 @@ export function barriers(
   bend = false,
   surveyed = false,
 ) {
+  // The downhill landscape also serves reverse runs. The whole route
+  // has its own geometry only when the surveyed kit decoded completely.
+  if (surveyed && track.id === 'haruna') return;
   const pos: number[] = [],
     uv: number[] = [],
     colour: number[] = [],
@@ -140,7 +142,7 @@ export function barriers(
   const tint = new THREE.Color();
   for (const strip of walls) {
     for (const [k, i] of strip.segments.entries()) {
-      if ((bend && cutSegment(track, i)) || (surveyed && beyondBend(track, i))) continue;
+      if (bend && cutSegment(track, i)) continue;
       const a = track.points[i]!,
         b = track.points[(i + 1) % track.points.length]!;
       const face = !historic && (a.kerb || pitStraight(track, i));

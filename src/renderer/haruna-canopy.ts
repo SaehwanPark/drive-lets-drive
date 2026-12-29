@@ -70,7 +70,14 @@ export class Canopy {
 
   readonly map = emptySky();
   readonly night = uniform(0);
-  readonly field = texture3D(this.map, positionWorld.xzy.sub(vec3(corner)).div(vec3(extent)));
+  // A clamp at the volume boundary would carry one tree's attenuation
+  // over the rest of the route. Fade just inside the surveyed edges.
+  readonly field = (() => {
+    const uvw = positionWorld.xzy.sub(vec3(corner)).div(vec3(extent));
+    const room = uvw.min(uvw.oneMinus());
+    const reach = smoothstep(0, 0.027, room.x.min(room.y).min(room.z));
+    return mix(vec4(1), texture3D(this.map, uvw), reach);
+  })();
   readonly sky = this.field.r;
   readonly sun = mix(this.field.g, 1, smoothstep(0, 0.19, this.night));
   readonly air = this.field.b;

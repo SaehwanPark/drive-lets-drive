@@ -89,6 +89,8 @@ export function grove(track: Track, field: ReturnType<typeof relief>) {
   for (let i = 0; i < v.count; i++) {
     const x = v.getX(i),
       z = v.getZ(i);
+    // The 4 m land survey leaves the spacing of the 8 m back rows intact.
+    if (field.spacing === 4 && (x % 8 !== 0 || z % 8 !== 0)) continue;
     if (preserveView(track, x, z)) continue;
     const d = field.closest(x, z).d;
     if (d < 22) continue;

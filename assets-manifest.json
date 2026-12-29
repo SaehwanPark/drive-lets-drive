@@ -1897,6 +1897,17 @@
       "lazy": true
     },
     {
+      "path": "src/data/generated/haruna-shoulders.json",
+      "name": "Haruna · longitudinal elevation strip",
+      "purpose": "Elevation strip at 4 m spacing along the Haruna route and 16 m relief of the summit basin, resampled from fifteen DEM5A tiles",
+      "sourceUrl": "https://maps.gsi.go.jp/development/ichiran.html#dem",
+      "author": "出典：国土地理院「地理院タイル（標高タイル（基盤地図情報数値標高モデル））」を加工して作成 https://maps.gsi.go.jp/help/use.html",
+      "license": "PDL-1.0 (GSI)",
+      "licenseUrl": "https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "tools/haruna/samples.json",
       "name": "Haruna · road and elevation samples",
       "purpose": "Gunma 33 · two-lane road profile for downhill and uphill runs",
@@ -2227,6 +2238,24 @@
     {
       "path": "public/av/haruna/roadside.glb",
       "purpose": "Station-fitted components for the eastern hairpin on Gunma 33",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/haruna33",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "assets/source/haruna33/wayside.blend",
+      "purpose": "White cable posts, highland vegetation, battered walls, stone steps, lamps and a hill hotel",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/haruna33",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/haruna/wayside.glb",
+      "purpose": "Gunma 33 highland, forest cuts and Ikaho approach components",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/haruna33",
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",

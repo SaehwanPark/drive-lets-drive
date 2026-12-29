@@ -27,6 +27,7 @@ import { retaining, signClearance } from './haruna-contours';
 import { hasDrain, inset } from './haruna-drain';
 import { herb, plants, type Herb } from './haruna-herbs';
 
+export type Furrow = readonly [Herb, Point, number, number];
 type Clump = { matrix: T.Matrix4; tint: T.Color };
 
 export function undergrowth(
@@ -37,6 +38,7 @@ export function undergrowth(
   coping: Point[],
   power: Node<'float'>,
   canopy?: Canopy,
+  growth: Furrow[] = [],
 ) {
   const rng = new SeededRng(188901);
   const clump = new T.Object3D();
@@ -132,6 +134,7 @@ export function undergrowth(
     const cover = canopy ? groundCover(hill, index, gap, p) : 1;
     place(kind, p, rng.range(0.29, 0.72) * cover, rng.range(0.53, 0.91));
   }
+  for (const clump of growth) place(...clump);
   const mat = blades(power, 5.2, canopy);
   resources.push(mat);
   for (const [j, { kind, cells, seed }] of patch.entries()) {

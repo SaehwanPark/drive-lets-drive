@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { it, expect } from 'vitest';
 import { parseTrack, reverseRoute } from '../src/shared/circuit/track';
 import { bendLengths } from '../src/shared/haruna-section';
-import { descentLayout, repairLayout } from '../src/shared/haruna-repairs';
+import { descentLayout, repairLayout, routeLayout } from '../src/shared/haruna-repairs';
 import { PatchCrossings } from '../src/audio/pass/patch';
 import { mountainPreset } from '../src/shared/mountain-cars';
 import { EngineAnchors } from '../src/audio/motor/anchors';
@@ -11,13 +11,15 @@ import { RB26 } from '../src/audio/motor/rb26';
 const track = parseTrack(JSON.parse(readFileSync('public/circuits/haruna.json', 'utf8')), 'haruna');
 const { first, span } = bendLengths(track);
 
-it.each(['hairpin', 'opening'])(
+it.each(['hairpin', 'opening', 'meadow', 'last turns'])(
   'hears only the tyre at the %s repair edge on either approach and skips recovery jumps',
   (zone) => {
     const target =
       zone === 'hairpin'
         ? repairLayout(span, () => {}).patches.find((r) => r.y > 210 && r.y < 220)!
-        : descentLayout().patches[3]!;
+        : zone === 'opening'
+          ? descentLayout().patches[3]!
+          : routeLayout(track).patches[zone === 'meadow' ? 1 : 31]!;
     const metre = first + target.y + (zone === 'opening' ? span : 0);
     const hint = track.points.findIndex((r) => r.s > metre) - 1;
     const a = track.points[hint]!,

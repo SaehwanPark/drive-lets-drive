@@ -3,9 +3,7 @@ import type { Track } from '../../shared/circuit/track';
 import type { DriveView } from '../../shared/drive-view';
 import type { NpcRenderBuffer } from '../../shared/phase2-types';
 import type { VehicleSnapshot } from '../../shared/types';
-import { openingEnd } from '../../shared/haruna-districts';
-import { smoothstep } from '../../shared/math';
-import { cutLast, bendExposure } from '../../shared/haruna-section';
+import { bendExposure } from '../../shared/haruna-section';
 import { Scatter } from './scatter';
 import { corridor } from './corridor';
 import { PassTerrain } from './terrain';
@@ -21,15 +19,11 @@ export function passLevel(
   return 1 + Math.max(0, Math.min(1, v.engineLoad)) * (other ? 0.14 : 0.108);
 }
 
-// Carry tyre load, tread and reflections across the old joint. Do not
-// alter the original engine, gearbox or chase camera exposure when the
-// old approach ends. The fractional station is shared by both directions.
-export function roadLevel(station: number, bend: number) {
-  return Math.max(
-    bend,
-    smoothstep(cutLast - 15, cutLast - 10, station) *
-      smoothstep(openingEnd, openingEnd - 7, station),
-  );
+// The pass itself is already gated by hasCut in the engine. Keep
+// the close GT-32 engine treatment local while the four tyre contacts
+// remain continuous over the whole downhill and uphill survey.
+export function roadLevel(id: string | undefined) {
+  return id === 'r32' ? 1 : 0;
 }
 
 // Separate buses keep drive and traffic independent, including their delayed paths.
@@ -65,7 +59,7 @@ export class PassSound {
     const p = this.terrain;
     p.sample(v, view, back);
     this.amount = v.mountain?.id === 'r32' ? this.exposure(p.s) : 0;
-    this.rolling = v.mountain?.id === 'r32' ? roadLevel(p.station, this.amount) : 0;
+    this.rolling = roadLevel(v.mountain?.id);
     this.engine.update(p, now, this.amount);
     this.traffic.update(p, now);
     this.engine.input.gain.setTargetAtTime(passLevel(v, false), now, 0.037);

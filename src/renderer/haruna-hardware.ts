@@ -29,6 +29,8 @@ import { attach, RoadLayer } from './haruna-mesh';
 import { StripMesh } from './haruna-sweep';
 import { inset, hasDrain, seatDrain } from './haruna-drain';
 import { terminals } from './haruna-terminal';
+import { repeat, type WaysideKit } from './haruna-wayside';
+import { routeLine } from './haruna-line';
 import { weatherBeam } from './haruna-galvanized';
 import { mineral } from './haruna-mineral';
 import { linePoles, stringLines, type Placement } from './haruna-feeders';
@@ -58,6 +60,7 @@ export const supported = (i: number, side: number) =>
 
 export function fitSteel(
   kit: RoadKit,
+  path: WaysideKit,
   track: Track,
   hill: Hillside,
   scene: T.Scene,
@@ -70,8 +73,7 @@ export function fitSteel(
     grate = new RoadLayer<Part>();
   const film = new RoadLayer<Part>(),
     stone = new RoadLayer<Part>();
-  const poles = linePoles(track, hill);
-  for (const { at } of poles) stone.add('Pole', at);
+  const poles = linePoles(track, hill, true);
 
   const lamp = (i: number, side: number): Placement => {
     const p = track.points[i]!;
@@ -148,6 +150,12 @@ export function fitSteel(
   const { anchor, ferrule } = terminals(track);
   attach(scene, resources, 'end anchor', anchor, cast.clone());
   attach(scene, resources, 'end ferrule', ferrule, zinc.clone());
+  const poleGroup = repeat(scene, resources);
+  for (const { at, local } of poles) {
+    if (local) stone.add('Pole', at);
+    else poleGroup.place('power', kit.Pole, cast, at);
+  }
+  poleGroup.finish();
   const lines = new T.MeshLambertMaterial(base);
   const retro = new MeshStandardNodeMaterial({ ...base, roughness: 0.33 });
   const fixtures = new MeshStandardNodeMaterial({
@@ -169,6 +177,7 @@ export function fitSteel(
   canopy?.shade(coating);
   canopy?.shade(fixtures);
   fixtures.outputNode = coating.outputNode;
+  routeLine(track, kit, path, scene, resources, coating, fixtures, retro, lines);
   attach(scene, resources, 'rolled steel', steel.build(kit), coating);
   attach(scene, resources, 'fixtures', post.build(kit), fixtures);
   attach(scene, resources, 'drain foundation', bedding.geometry(), cast.clone());

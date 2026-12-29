@@ -90,7 +90,7 @@ export function attach(
 }
 
 // Vertical seepage collects near seams. Fine scratches follow traffic.
-export function weather(enamel: boolean) {
+export function weather(enamel: boolean, staining = 1) {
   const rng = new SeededRng(enamel ? 811 : 812);
   const canvas = document.createElement('canvas');
   const w = (canvas.width = 1024),
@@ -119,6 +119,8 @@ export function weather(enamel: boolean) {
       g.fillRect(rng.next() * w, rng.next() * h, 56 * rng.next() ** 4, 0.5 + rng.next());
     }
   } else {
+    // Sheltered plaster sees much less runoff than a bare retaining wall.
+    g.globalAlpha = staining;
     for (let k = 0; k < 65; k++) {
       const u = rng.next() * w,
         t = rng.range(3, 79),

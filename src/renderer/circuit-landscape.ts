@@ -50,7 +50,7 @@ export function landscape(
   bend?: Bend,
   venue?: Venue,
 ) {
-  const field = relief(track, bend?.landform);
+  const field = relief(track, bend?.landform, bend?.surveyed ? 4 : 8);
   const stands = grove(track, field);
   const maps = foliageMaps();
   resources.push(...Object.values(maps));

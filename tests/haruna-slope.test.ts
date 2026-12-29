@@ -6,6 +6,10 @@ import { relief } from '../src/renderer/circuit-relief';
 import { transform } from '../src/renderer/haruna-bank';
 import { fitHillside } from '../src/renderer/haruna-earth';
 import { buried, rim } from '../src/renderer/haruna-spur';
+import { shoulders } from '../src/renderer/haruna-shoulders';
+import { courses } from '../src/renderer/haruna-garden';
+import { clusters, footpath } from '../src/renderer/haruna-planting';
+import { stairs } from '../src/renderer/haruna-onsen';
 import { ravineHeight } from '../src/renderer/haruna-ravine';
 import { seatDrain } from '../src/renderer/haruna-drain';
 import { StripMesh } from '../src/renderer/haruna-sweep';
@@ -16,7 +20,7 @@ import { openingEnd, beyondBend } from '../src/renderer/haruna-opening';
 import { groundCover } from '../src/renderer/haruna-coppice';
 
 const down = parseTrack(JSON.parse(readFileSync('public/circuits/haruna.json', 'utf8')), 'haruna');
-const field = relief(down, buried);
+const field = relief(down, shoulders, 4);
 const east = eastSlope(
   rim,
   {
@@ -166,4 +170,81 @@ it('joins the inner drain at the apex without crossing the edge stripe or coveri
   const seam = ends(1982, 3);
   expect(seam.size).toBeGreaterThan(0);
   expect(seam).toEqual(ends(1983, 0));
+});
+
+it('keeps the whole swept route clear and recovers the measured crossfalls in all eight sectors', () => {
+  for (let i = 0; i < down.points.length - 1; i++)
+    for (const side of [-1, 1]) {
+      const at = transform(down, i, side);
+      for (let j = 0; j < 12; j++)
+        for (const r of [0, -0.6, -2, -4]) {
+          const [x, y, z] = at(r, 0, j / 4);
+          if (!(hill.ground(x, z) < y)) throw Error('Shoulder crosses route at ' + i);
+        }
+    }
+  const sections = readFileSync('docs/data/av/haruna-415/route/heights.csv', 'utf8')
+    .trim()
+    .split('\n')
+    .slice(1);
+  expect(sections).toHaveLength(34);
+  for (const row of sections) {
+    const cells = row.split(',').map(Number);
+    const i = cells[0]!;
+    const p = down.points[i]!;
+    for (const side of [-1, 1]) {
+      const x = p.x + 16 * side * p.rx,
+        z = p.z + 16 * side * p.rz;
+      const target = cells[side < 0 ? 4 : 8]!;
+      const y = hill.ground(x, z) - p.y;
+      // At 2251 the left sample is less than five metres from the lower
+      // leg's shoulder. Retain the return's clearance inside the saddle.
+      const close = field.closest(x, z).d < 5;
+      expect(Math.abs(y - target), 'station ' + i + ' / ' + side).toBeLessThan(close ? 1.5 : 0.65);
+    }
+  }
+});
+
+it('seats both Ikaho flights above the return and joins the top landing to the recessed gallery', () => {
+  const { step, gallery } = stairs(down);
+  for (let i = 0; i < 20; i++) {
+    const width = i % 10 === 9 ? 1.46 : 0.362;
+    const start = i * 0.362 + (i > 9 ? 1.098 : 0);
+    for (const dz of [-4.89, -0.63, 0.63, 4.89])
+      for (const end of [start, start + width]) {
+        const [x, y, z] = step(end, 0.17 * (i + 1), dz);
+        expect(field.closest(x, z).d).toBeGreaterThan(1.3);
+        expect(hill.ground(x, z)).toBeLessThan(y);
+      }
+  }
+  const high = step(9.436, 3.4, 0);
+  const porch = gallery(-3.184, 0, 0);
+  expect(Math.hypot(...high.map((p, j) => p - porch[j]!))).toBeLessThan(1e-7);
+});
+
+it('opens the flat basin across the road and keeps the surveyed flank of Haruna Fuji', () => {
+  const p = down.points[0]!;
+  const at = (s: number, r: number) =>
+    shoulders(p.x + p.rz * s + p.rx * r, p.z - p.rx * s + p.rz * r, p.y, 64);
+  expect(Math.abs(at(600, -150) - at(600, 150))).toBeLessThan(5);
+  expect(at(600, 400) - at(600, 0)).toBeGreaterThan(56);
+  expect(at(-80, -672) - p.y).toBeGreaterThan(230);
+  expect(shoulders(-1952, 1456, p.y, 0)).toBe(p.y);
+});
+
+it('supports both granite beds of all fourteen inns and leaves the road free', () => {
+  const { place, groups } = clusters();
+  footpath(down, field, place);
+  let beds = 0;
+  for (const [name, cells] of groups)
+    if (name.startsWith('Inn')) {
+      for (const batch of cells.values())
+        for (const { matrix } of batch)
+          for (const side of [-1, 1]) {
+            const { count, drop, clearance } = courses(matrix, field, side);
+            expect(clearance).toBeGreaterThan(2.25);
+            expect(count * 0.43 * matrix.elements[5]! - drop).toBeGreaterThan(0.38);
+            beds++;
+          }
+    }
+  expect(beds).toBe(28);
 });
