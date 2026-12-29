@@ -20,6 +20,7 @@ import type { Canopy } from './haruna-canopy';
 import type { WaysideKit } from './haruna-wayside';
 import { embankments } from './haruna-embankment';
 import { clearPath, treebelt } from './haruna-treebelt';
+import { onsen } from './haruna-onsen';
 
 export function installPass(
   parts: RoadKit,
@@ -63,6 +64,7 @@ export function installPass(
   attach(scene, resources, 'survey', hill.surface, earth);
   const hardware = fitSteel(parts, path, track, hill, scene, resources, canopy);
   embankments(track, field, hill, path, scene, resources, soil, hardware.grit);
+  const windows = onsen(track, path, scene, resources, hardware.grit);
   const coping = buildWalls(
     track,
     hill,
@@ -92,6 +94,7 @@ export function installPass(
     light(night: number) {
       if (canopy) canopy.night.value = night;
       hardware.light(night);
+      windows(night);
       rooms.color.setScalar(0.026 + night * 0.92);
     },
   };

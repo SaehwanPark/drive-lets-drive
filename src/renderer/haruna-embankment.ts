@@ -3,7 +3,7 @@ import type { Track } from '../shared/circuit/track';
 import { meadowEnd, faces, villageStart, openingEnd } from '../shared/haruna-districts';
 import { cutFirst } from '../shared/haruna-section';
 import { SeededRng, lerp, smoothstep } from '../shared/math';
-import type { Point, Disposable } from './mesh-batch';
+import type { Disposable } from './mesh-batch';
 import { transform } from './haruna-bank';
 import type { Hillside } from './haruna-earth';
 import type { relief } from './circuit-relief';
@@ -39,7 +39,7 @@ function profile(track: Track, field: Field, hill: Hillside, i: number, side: nu
   const wet = 0.822 + 0.084 * Math.cos(i * 0.62 + side * 1.72) + 0.072 * Math.sin(i * 1.07);
   const knots: Knot[] = [];
   function add(r: number, h: number, light: number, sink = 0) {
-    const p = at(r, h);
+    const p: [number, number, number] = [...at(r, h)];
     const y = hill.ground(p[0], p[2]) - sink;
     p[1] = lerp(y, p[1], transition);
     if (!knots.length) p[1] = at(0, -0.007)[1];
@@ -156,7 +156,7 @@ export function embankments(
           for (let m = 0; m < count; m++) {
             const t = rng.next(),
               f = rng.next(),
-              p: Point = [0, 0, 0];
+              p: [number, number, number] = [0, 0, 0];
             for (const j of [0, 1, 2] as const) {
               p[j] =
                 t > f

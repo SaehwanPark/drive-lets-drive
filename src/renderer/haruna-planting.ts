@@ -49,6 +49,50 @@ export function peaks({ points }: Track, place: Place) {
 export function footpath({ points }: Track, field: ReturnType<typeof relief>, place: Place) {
   const rng = new SeededRng(415);
   const sites: Point[] = [];
+  if (field.spacing === 4) {
+    // Keep the first roofs at the exit of the wooded return. Leave the
+    // rising side of 3170 clear for the stair and its recessed gallery.
+    const row = [
+      [3128, 1, 3.76, 0.91, 0.94, 0.67, 0],
+      [3136, 1, 4.79, 0.85, 0.78, 3.99, 1],
+      [3144, -1, 4.81, 0.96, 1.08, 0.26, 1],
+      [3151, -1, 3.35, 0.84, 0.94, -0.29, 0],
+      [3159, -1, 6.21, 0.95, 0.88, 0.13, 1],
+      [3166, -1, 4.17, 1.08, 1.15, 0.68, 0],
+      [3174, -1, 4.06, 0.91, 0.96, 1.34, 1],
+      [3182, -1, 5.4, 1.14, 0.86, 1.16, 0],
+      [3183, 1, 3.91, 0.92, 1.27, 2.85, 1],
+      [3191, 1, 5.64, 1.07, 1.06, 4.36, 0],
+      [3198, 1, 5.47, 0.83, 0.87, 4.76, 1],
+      [3208, -1, 3.64, 0.89, 0.86, -0.55, 0],
+      [3216, -1, 4.15, 0.87, 1.07, 0.86, 1],
+      [3224, 1, 4.72, 1.14, 0.96, 2.76, 0],
+    ] as const;
+    for (const [i, side, r, width, height, elevation, power] of row) {
+      const p = points[i]!;
+      const yaw = Math.atan2(-side * p.rz, side * p.rx);
+      const pos = offset(p, side * (4 + r), elevation);
+      const size: Point = [width, height, width];
+      place(
+        power ? 'Inn1' : 'Inn0',
+        pos,
+        yaw,
+        size,
+        i % 3 === 2 ? 0xdfb997 : 0xfffae9,
+        0.73 + 0.174 * Math.sin(i * 1.4),
+      );
+      place(
+        power ? 'Room1' : 'Room0',
+        pos,
+        yaw,
+        size,
+        i % 3 === 1 ? 0xffd9bf : 0xfddb93,
+        0.39 + 0.28 * Math.sin(i * 0.348),
+      );
+      sites.push(pos);
+    }
+    return sites;
+  }
   for (let i = villageStart + 2; i < points.length - 2; i += rng.next() > 0.75 ? 6 : 4) {
     const p = points[i]!;
     const side = i % 7 < 3 ? 1 : -1;

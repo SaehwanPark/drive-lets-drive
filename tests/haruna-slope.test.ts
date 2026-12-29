@@ -7,6 +7,7 @@ import { transform } from '../src/renderer/haruna-bank';
 import { fitHillside } from '../src/renderer/haruna-earth';
 import { buried, rim } from '../src/renderer/haruna-spur';
 import { shoulders } from '../src/renderer/haruna-shoulders';
+import { stairs } from '../src/renderer/haruna-onsen';
 import { ravineHeight } from '../src/renderer/haruna-ravine';
 import { seatDrain } from '../src/renderer/haruna-drain';
 import { StripMesh } from '../src/renderer/haruna-sweep';
@@ -199,4 +200,21 @@ it('keeps the whole swept route clear and recovers the measured crossfalls in al
       expect(Math.abs(y - target), 'station ' + i + ' / ' + side).toBeLessThan(close ? 1.5 : 0.65);
     }
   }
+});
+
+it('seats both Ikaho flights above the return and joins the top landing to the recessed gallery', () => {
+  const { step, gallery } = stairs(down);
+  for (let i = 0; i < 20; i++) {
+    const width = i % 10 === 9 ? 1.46 : 0.362;
+    const start = i * 0.362 + (i > 9 ? 1.098 : 0);
+    for (const dz of [-4.89, -0.63, 0.63, 4.89])
+      for (const end of [start, start + width]) {
+        const [x, y, z] = step(end, 0.17 * (i + 1), dz);
+        expect(field.closest(x, z).d).toBeGreaterThan(1.3);
+        expect(hill.ground(x, z)).toBeLessThan(y);
+      }
+  }
+  const high = step(9.436, 3.4, 0);
+  const porch = gallery(-3.184, 0, 0);
+  expect(Math.hypot(...high.map((p, j) => p - porch[j]!))).toBeLessThan(1e-7);
 });
