@@ -19,4 +19,5 @@ SOURCES = {
   'gt2': 'meuspath',
   'gt3': 'hoheacht',
   'idr': 'flugplatz',
+  'one': 'galgenkopf',
 }
