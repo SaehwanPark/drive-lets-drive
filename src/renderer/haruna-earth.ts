@@ -11,8 +11,7 @@ import {
   containsOpening,
 } from './haruna-contours';
 
-const coarse = 8,
-  scale = 2;
+const scale = 2;
 const key = (x: number, z: number) => x * 65536 + z;
 export function soilCoordinates(x: number, y: number, z: number): [number, number] {
   return [(x + z * 0.27) / 4.86, (z - x * 0.27 + y * 0.29) / 4.86];
@@ -20,12 +19,13 @@ export function soilCoordinates(x: number, y: number, z: number): [number, numbe
 type Ground = (x: number, z: number) => number;
 export type Hillside = ReturnType<typeof fitHillside>;
 
-// Refine only complete 8 m cells, after the legacy stand has consumed its
+// Refine only complete cells, after the legacy stand has consumed its
 // seed. The perimeter vertices lie on the original faces and diagonals.
 export function fitHillside(track: Track, field: ReturnType<typeof relief>, east: Ground) {
   const survey = surveyBend(track);
   const opening = surveyOpening(track);
   const grid = field.geometry;
+  const coarse = field.spacing;
   const vertices = grid.getAttribute('position');
   const keep: number[] = [],
     faces: number[] = [],
@@ -97,11 +97,13 @@ export function fitHillside(track: Track, field: ReturnType<typeof relief>, east
       c = source.getX(j + 2);
     const x = Math.min(vertices.getX(a), vertices.getX(b), vertices.getX(c));
     const z = Math.min(vertices.getZ(a), vertices.getZ(b), vertices.getZ(c));
-    if (containsBend(x + 4, z + 4) || containsOpening(x + 4, z + 4)) {
+    const cx = x + coarse / 2,
+      cz = z + coarse / 2;
+    if (containsBend(cx, cz) || containsOpening(cx, cz)) {
       const k = key(x, z);
       if (cells.has(k)) continue;
-      const bend = containsBend(x + 4, z + 4) ? survey(x + 4, z + 4) : undefined;
-      const next = opening(x + 4, z + 4);
+      const bend = containsBend(cx, cz) ? survey(cx, cz) : undefined;
+      const next = opening(cx, cz);
       if (
         (bend && bend.gap < 76 && (bend.outskirts > 5 || bend.gap < 14)) ||
         (next && next.gap < 66 && (next.outskirts > 4 || next.gap < 14))

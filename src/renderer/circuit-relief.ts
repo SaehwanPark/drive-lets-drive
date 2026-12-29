@@ -4,7 +4,6 @@ import type { Station, Track } from '../shared/circuit/track';
 import { edge } from '../shared/circuit/ribbon';
 
 const step = 32,
-  fine = 8,
   stride = 65536;
 const key = (x: number, z: number) => x * stride + z;
 type Sample = { y: number; d: number; next: number };
@@ -117,8 +116,12 @@ function reliefColor(c: THREE.Color, x: number, z: number, d: number, y: number)
 }
 
 // Refine only the ribbon around the track. Coarse triangles touching it
-// share every boundary vertex, including the three intermediate samples.
-export function relief(track: Track, contour?: (x: number, z: number, y: number) => number) {
+// share every boundary vertex, including every intermediate sample.
+export function relief(
+  track: Track,
+  contour?: (x: number, z: number, y: number, clearance: number) => number,
+  fine: 4 | 8 = 8,
+) {
   const land = uplands(track),
     closest = corridor(track);
   const geometry = new THREE.BufferGeometry();
@@ -154,7 +157,7 @@ export function relief(track: Track, contour?: (x: number, z: number, y: number)
       }
       y += wave * clamp01((d - 10) / 12) * clamp01((60 - d) / 14);
     }
-    if (contour) y = contour(x, z, y);
+    if (contour) y = contour(x, z, y, d);
     reliefColor(c, x, z, d, y);
     colors.push(c.r, c.g, c.b);
     position.push(x, y, z);
@@ -220,5 +223,5 @@ export function relief(track: Track, contour?: (x: number, z: number, y: number)
       ? elevation(a, b) * (1 - u - v) + u * right + v * left
       : elevation(a + fine, b + fine) * (u + v - 1) + (1 - u) * left + (1 - v) * right;
   }
-  return { geometry, closest, ground };
+  return { geometry, closest, ground, spacing: fine };
 }

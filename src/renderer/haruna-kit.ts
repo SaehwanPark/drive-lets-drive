@@ -8,6 +8,7 @@ import { installPass } from './haruna-pass';
 import { forestParts } from './haruna-forest';
 import { passSurface } from './haruna-paving';
 import { Canopy } from './haruna-canopy';
+import { shoulders } from './haruna-shoulders';
 
 const components = [
   'Rail',
@@ -68,7 +69,7 @@ export async function loadBend(gt32 = false) {
     pave: bend.surveyed
       ? (surface: Parameters<typeof passSurface>[0]) => passSurface(surface, canopy)
       : undefined,
-    landform,
+    landform: bend.surveyed ? shoulders : landform,
     installBend: bend.install,
     landscape: land && { pieces: land.pieces, installRidge },
     dispose() {

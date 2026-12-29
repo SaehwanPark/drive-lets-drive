@@ -6,6 +6,7 @@ import { relief } from '../src/renderer/circuit-relief';
 import { transform } from '../src/renderer/haruna-bank';
 import { fitHillside } from '../src/renderer/haruna-earth';
 import { buried, rim } from '../src/renderer/haruna-spur';
+import { shoulders } from '../src/renderer/haruna-shoulders';
 import { ravineHeight } from '../src/renderer/haruna-ravine';
 import { seatDrain } from '../src/renderer/haruna-drain';
 import { StripMesh } from '../src/renderer/haruna-sweep';
@@ -16,7 +17,7 @@ import { openingEnd, beyondBend } from '../src/renderer/haruna-opening';
 import { groundCover } from '../src/renderer/haruna-coppice';
 
 const down = parseTrack(JSON.parse(readFileSync('public/circuits/haruna.json', 'utf8')), 'haruna');
-const field = relief(down, buried);
+const field = relief(down, shoulders, 4);
 const east = eastSlope(
   rim,
   {
@@ -166,4 +167,36 @@ it('joins the inner drain at the apex without crossing the edge stripe or coveri
   const seam = ends(1982, 3);
   expect(seam.size).toBeGreaterThan(0);
   expect(seam).toEqual(ends(1983, 0));
+});
+
+it('keeps the whole swept route clear and recovers the measured crossfalls in all eight sectors', () => {
+  for (let i = 0; i < down.points.length - 1; i++)
+    for (const side of [-1, 1]) {
+      const at = transform(down, i, side);
+      for (let j = 0; j < 12; j++)
+        for (const r of [0, -0.6, -2, -4]) {
+          const [x, y, z] = at(r, 0, j / 4);
+          if (!(hill.ground(x, z) < y)) throw Error('Shoulder crosses route at ' + i);
+        }
+    }
+  const sections = readFileSync('docs/data/av/haruna-415/route/heights.csv', 'utf8')
+    .trim()
+    .split('\n')
+    .slice(1);
+  expect(sections).toHaveLength(34);
+  for (const row of sections) {
+    const cells = row.split(',').map(Number);
+    const i = cells[0]!;
+    const p = down.points[i]!;
+    for (const side of [-1, 1]) {
+      const x = p.x + 16 * side * p.rx,
+        z = p.z + 16 * side * p.rz;
+      const target = cells[side < 0 ? 4 : 8]!;
+      const y = hill.ground(x, z) - p.y;
+      // At 2251 the left sample is less than five metres from the lower
+      // leg's shoulder. Retain the return's clearance inside the saddle.
+      const close = field.closest(x, z).d < 5;
+      expect(Math.abs(y - target), 'station ' + i + ' / ' + side).toBeLessThan(close ? 1.5 : 0.65);
+    }
+  }
 });
