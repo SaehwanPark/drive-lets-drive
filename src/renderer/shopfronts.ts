@@ -1,6 +1,7 @@
 import { type StreetRange, streetRanges } from './street-range';
 import { upperStoreys, roofline } from './urban-masonry';
 import * as THREE from 'three';
+import { marketEast, marketRoof } from './market-east';
 import { stoneFront } from './stone-fronts';
 import { oppositeWalls } from './opposite-wall';
 import { frontagePalette, shopBays, type BlockDesign } from './block-design';
@@ -29,6 +30,7 @@ export function shopRow(
     b.centerZ - sz * offset + cx * (d + depth),
   ];
   if (b.frontage) stoneFront(b, 2 * w, yaw, at, trim, details?.carving);
+  else if (b.east) marketEast(b, side, yaw, at, trim);
   else upperStoreys(b, 2 * w, yaw, at, trim);
   const cornice = b.frontage
     ? frontagePalette[b.frontage].edge
@@ -36,7 +38,7 @@ export function shopRow(
       ? 0xe1cab0
       : 0xb3b5ae;
   const street =
-    b.frontage && details
+    (b.frontage || b.east) && details
       ? {
           stone: cornice,
           spans: oppositeWalls(details.blocks, b, cx, -sz, w, d),
@@ -94,8 +96,9 @@ export function buildShopfronts(
     gallery = new DisplayWindows();
   for (const b of blocks) {
     for (let side = 0; side < 4; side++)
-      shopRow(b, side, trim, labels, b.frontage ? gallery : glass, details);
-    roofline(b, roofs);
+      shopRow(b, side, trim, labels, b.frontage || b.east ? gallery : glass, details);
+    if (b.east === 'bank' || b.east === 'terminal') marketRoof(b, roofs);
+    else roofline(b, roofs);
   }
   if (carving.vertexCount) {
     const relief = new THREE.Mesh(

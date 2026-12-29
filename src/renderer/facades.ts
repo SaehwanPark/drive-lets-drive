@@ -85,7 +85,12 @@ function wallGeometry(blocks: readonly BlockDesign[], retail: boolean) {
           Number(lightStone),
           Number(b.district === 'highway'),
         );
-        styles.push(Number(brick || historic), Number(curtain), roomKey, b.frame);
+        styles.push(
+          Number(brick || historic),
+          Number(curtain),
+          roomKey,
+          b.frame + (b.east === 'terminal' ? 4 : 0),
+        );
       }
       indices.push(n, n + 1, n + 2, n, n + 2, n + 3);
     }
@@ -130,10 +135,18 @@ function facadeShader() {
   const ground = step(1, units.y).oneMinus();
   const windows = max(style.y, ground);
   // Group adjacent bays into narrow sashes, paired casements and wide transoms.
-  const group = floor(units.x.div(float(2).add(style.w)));
+  // A single extra flag in the frame slot keeps the existing interleaved buffers.
+  const terminal = step(3.5, style.w);
+  const profile = style.w.sub(terminal.mul(4));
+  const landing = floor(units.y);
+  const heads = terminal
+    .mul(step(0.5, landing))
+    .mul(step(11.5, landing).oneMinus())
+    .mul(step(0.5, landing.sub(2).abs()));
+  const group = floor(units.x.div(float(2).add(profile)));
   const pattern = fract(
     group
-      .add(style.w)
+      .add(profile)
       .mul(1 / 3)
       .add(0.12),
   );
@@ -143,9 +156,14 @@ function facadeShader() {
   const wide = step(0.65, pattern).mul(windows.oneMinus());
   const width = mix(float(0.287).add(wide.mul(0.061)).sub(narrow.mul(0.039)), 0.459, windows);
   const height = mix(float(0.316).add(narrow.mul(0.044)), 0.394, windows);
-  const point = coord.sub(vec2(0.5, 0.501)).div(vec2(width, height));
+  const point = coord
+    .sub(vec2(0.5, 0.501))
+    .div(mix(vec2(width, height), vec2(0.299, 0.338), heads));
   const arch = point.x.pow2().mul(0.314).mul(type.y);
-  const edge = max(point.x.abs(), max(point.y.add(arch), point.y.negate()));
+  const straight = max(point.x.abs(), max(point.y.add(arch), point.y.negate()));
+  // The half-round is centred on the same spring line as the Blender reveal.
+  const curved = vec2(point.x, coord.y.sub(0.55).max(0).div(0.228)).length();
+  const edge = mix(straight, max(point.y.negate(), curved), heads);
   const aa = fwidth(units).length().mul(0.89).clamp(0.008, 0.34);
   const fade = smoothstep(265, 500, distance).oneMinus();
   const frame = smoothstep(float(1.136).sub(aa), float(1.136).add(aa), edge).oneMinus().mul(fade);
