@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.157.0] - 2026-12-29
+
+- Rebuilt Schuylkill AWD around the 2016 US six-speed hatch with a moving selector, dual-scale needles and a separate turbo four synthesis.
+
 ## [1.156.0] - 2026-12-29
 
 - Rebuilt Parkway GT around the 1993 Japanese Supra RZ. The fixed roof, paired projector covers, four round rear lamps per side, moving front spoiler, tilted six-speed lever and sequential twin-turbo six now share the driving model’s measured anchors. Preserved the existing FR tune and camera controls.

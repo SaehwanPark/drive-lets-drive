@@ -13,3 +13,4 @@
 | 5 | [`ff_exec` · Center City Sedan](ff_exec/README.md) | [실차](ff_exec/reference.md) · [원본 기록](ff_exec/evidence.csv) | [#441](https://github.com/SaehwanPark/drive-lets-drive/pull/441) · 1.154.0 | 야간 장갑과 실내 분리, 가속음의 일정한 주기 |
 | 6 | [`fr_coupe` · Broad St Coupe](fr_coupe/README.md) | [실차](fr_coupe/reference.md) · [원본 기록](fr_coupe/evidence.csv) | [#442](https://github.com/SaehwanPark/drive-lets-drive/pull/442) · 1.155.0 | 심야 뒤 유리와 장갑, 고회전 주기와 제동 마찰음 |
 | 7 | [`fr_grand` · Parkway GT](fr_grand/README.md) | [실차](fr_grand/reference.md) · [원본 기록](fr_grand/evidence.csv) | [#443](https://github.com/SaehwanPark/drive-lets-drive/pull/443) · 1.156.0 | 야간 반사판과 긴 고회전음 |
+| 8 | [`awd_hatch` · Schuylkill AWD](awd_hatch/README.md) | [실차](awd_hatch/reference.md) · [원본 기록](awd_hatch/evidence.csv) | [#444](https://github.com/SaehwanPark/drive-lets-drive/pull/444) · 1.157.0 | 야간 뒷유리와 팁, 고회전 음색 |

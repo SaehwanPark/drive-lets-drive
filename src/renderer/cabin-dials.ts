@@ -149,10 +149,19 @@ function dialAtlas(layout: CabinLayout, maxThousands: number) {
   return map;
 }
 
-function setPointer(pivot: T.Object3D, fraction: number) {
+export function setPointer(pivot: T.Object3D, fraction: number) {
   // A shorter printed scale can have a stop before the end of the HUD range.
-  const { start, sweep, limitFraction = 1 } = pivot.userData;
-  pivot.rotation.z = start - sweep * T.MathUtils.clamp(fraction, 0, limitFraction);
+  const { start, sweep, limitFraction = 1, midFraction } = pivot.userData;
+  const reading = T.MathUtils.clamp(fraction, 0, limitFraction);
+  // Some faces change graduation at twelve o'clock (80 into 200 mph on
+  // the US Mk7). The digital readout and the input remain in km/h.
+  const angle =
+    midFraction > 0 && midFraction < limitFraction
+      ? reading <= midFraction
+        ? 0.5 * (reading / midFraction)
+        : 0.5 + 0.5 * ((reading - midFraction) / (limitFraction - midFraction))
+      : reading;
+  pivot.rotation.z = start - sweep * angle;
 }
 
 export class CabinDials {

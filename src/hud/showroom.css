@@ -44,6 +44,9 @@
 .ct-showroom[data-car='fr_grand'] {
   background-image: url('/av/cars/fr_grand.webp');
 }
+.ct-showroom[data-car='awd_hatch'] {
+  background-image: url('/av/cars/awd_hatch.webp');
+}
 
 .car-browse,
 .car-step,

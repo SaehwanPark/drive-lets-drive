@@ -12,4 +12,5 @@ SOURCES = {
   'ff_exec': 'saitama',
   'fr_coupe': 'silvia',
   'fr_grand': 'motomachi',
+  'awd_hatch': 'wolfsburg',
 }

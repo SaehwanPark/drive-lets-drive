@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="594" viewBox="0 0 1000 594" role="img" aria-labelledby="caption">
+<title id="caption">Mk7 USA manual body planning in metres, with lighting, wheels, and dash studies</title>
+<defs>
+ <pattern width="33.2" height="33.2" patternUnits="userSpaceOnUse" id="paper" x="23.6" y="16"><path d="M0 33.2V0H33.2" fill="none" stroke="#214049"/></pattern>
+ <path id="paddle" d="M-11 -38 Q-10 -43 7 -41 L12 -38 L6 -9 L-6 -9Z" fill="#bbcfcc" stroke="#477278"/>
+ <g id="petal"><use href="#paddle"/><path stroke="#0d2024" stroke-width="3.4" d="M-1 -36 V-12"/><circle cx="0" cy="-10" r="3.5" fill="#172529"/></g>
+ <g id="cadiz">
+  <circle r="55" fill="#06151c" stroke="#497079"/><circle r="41" fill="#192c32" stroke="#adbdbe" stroke-width="3"/><circle r="28" fill="#395053" stroke="#889a9b"/>
+  <use href="#petal" transform="rotate(18)"/><use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(162)"/><use href="#petal" transform="rotate(234)"/><use href="#petal" transform="rotate(306)"/>
+  <circle r="6" fill="#7c8d8d" stroke="#bee0dd"/>
+ </g>
+</defs>
+<rect width="1000" height="594" fill="#0c2128"/>
+<g font-family="Helvetica Neue,Arial,sans-serif" fill="#deeeed">
+<text x="41" y="47" font-size="25" font-weight="bold">08   /   SCHUYLKILL AWD</text>
+<text font-size="15" x="430" y="45" fill="#9cd6c0">2016   ·   US    /    5G11S6    /    6 MT    /    18"    /    LHD</text>
+<rect y="72" width="1000" height="277" fill="url(#paper)"/>
+<g stroke="#70d9ba" stroke-width="1.7">
+<path fill="#12504d" d="M61 300L61 256Q62 244 74 236L83 223Q110 203 276 188Q353 126 410 112 Q432 93 640 106 L708 113 L702 123 L753 195 L768 209 L773 252 L782 264 L779 297 L756 314 L700 316 Q704 229 638 227 Q566 228 571 319 L263 319 Q268 233 201 227 Q135 225 134 317 L64 317Z"/>
+<path d="M284 193Q368 124 426 119L453 118L445 192Z M466 118 L604 119 Q631 118 638 130L653 176L645 190L464 192Z" fill="#172c39"/>
+<path d="M604 119 L588 191 M300 194L298 304 H560 M455 116L447 206V303 M647 190L564 288L560 304 M73 221L650 207 M275 305L349 292H555M684 204L705 231L675 229L656 205Z M690 123L739 190L750 192" fill="none"/>
+<path d="M78 224L126 222L116 244H70 Z M761 197L727 202L700 236H767" fill="#496670"/>
+</g>
+<path fill="none" stroke="#83dbc3" stroke-width="6" d="M400 202h28 M560 201h29"/>
+<use href="#cadiz" x="199.56" y="293.22"/><use href="#cadiz" x="634.48" y="293.22"/>
+<path d="M60 350H785 M199.56 293V377 M634.48 293V377 M60 368H785M60 360V377M785 360V377M803 101V348M796 101H811M796 348H811" fill="none" stroke="#f9bc81"/>
+<g text-anchor="middle" font-size="15" fill="#f9bc81">
+<text x="130" y="392">840</text><text x="417" y="392">2620 mm  ·  fixed</text><text x="711" y="392">900</text>
+<text x="859" y="230">1487</text>
+</g>
+<g font-size="15" fill="#abccc8">
+<text x="41" y="106">B07   +   B15</text><text x="41" y="130">US   /   ORD   /   CD</text>
+<text x="41" y="154">± perspective</text>
+<text x="831" y="103">Wheel centre</text><text x="831" y="128">x  ± 800 mm</text><text x="831" y="307">Eye   1308</text><text x="831" y="332">Rim  179</text>
+</g>
+<path d="M35 414H964" stroke="#4f7379"/>
+<g transform="translate(48 452)">
+ <path d="M0 12Q8 -4 73 1L186 50L173 64L27 59Z" fill="#304e52" stroke="#80b7bc"/>
+ <path d="M22 14L36 47H79L82 14 M98 24L106 49H141L143 40" fill="none" stroke="#e3fffd" stroke-width="6"/>
+ <path d="M5 17L22 49L30 50L16 20Z" fill="#faad5d"/>
+</g>
+<g transform="translate(337 483) scale(.86)"><use href="#cadiz"/></g>
+<g fill="#122e34" stroke="#92b9ba" stroke-width="2"><circle cx="504" cy="485" r="38"/><circle cx="655" cy="485" r="38"/><rect x="550" y="454" width="58" height="59"/><circle cx="504" cy="505" r="11"/><circle cx="655" cy="505" r="11"/>
+<path stroke="#56adfb" stroke-width="4" d="M504 485l-29 5M655 485l-20 23"/>
+<path stroke="#e2856e" stroke-width="4" d="M535 473Q544 491 529 510"/>
+<path d="M786 455V482H899M822 455V509M860 455V509M899 455V509"/></g>
+<g font-size="16"><text x="780" y="448">R</text><text x="817" y="448">1</text><text x="855" y="448">3</text><text x="895" y="448">5</text><text x="817" y="529">2</text><text x="855" y="529">4</text><text x="895" y="529">6</text>
+<text x="49" y="564">B19    Dual U</text><text x="285" y="564">B33    Cadiz</text><text x="464" y="564">B49    rpm  /  mph + km/h</text><text x="765" y="564">MT 140    Press for R</text>
+</g></g></svg>
