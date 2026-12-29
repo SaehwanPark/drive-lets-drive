@@ -2740,6 +2740,24 @@
       "lazy": true
     },
     {
+      "path": "assets/source/courses/pitlane.blend",
+      "purpose": "GP control drums, pit offices, cantilever canopy and staggered Arena terraces source",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/courses",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/venues/pitlane.glb",
+      "purpose": "GP control drums, pit offices, cantilever canopy and staggered Arena terraces",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/courses",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "assets/source/philadelphia/old.blend",
       "purpose": "Third Street granite archivolts, shutters, lamps and open iron stair landings source",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/philadelphia",

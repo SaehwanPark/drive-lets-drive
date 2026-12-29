@@ -122,6 +122,7 @@ export function inventory(root, stage, check) {
     banks: info('av/venues/banks.glb'),
     park: info('av/venues/park.glb'),
     yard: info('av/venues/yard.glb'),
+    pitlane: info('av/venues/pitlane.glb'),
     old: info('av/venues/old.glb'),
     river: info('av/venues/river.glb'),
   });

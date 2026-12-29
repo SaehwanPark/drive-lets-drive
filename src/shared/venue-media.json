@@ -34,6 +34,11 @@
     "bytes": 137372,
     "sha256": "81767b0a3189c68cda9a0679a23689c771c5498bd1e932fb4c4bd0955f7c3f80"
   },
+  "pitlane": {
+    "path": "av/venues/pitlane.glb",
+    "bytes": 394520,
+    "sha256": "9d40343c43e7ecef750fd0af63640956fb6ae0e81b8be06dc9cb7ff6d478a197"
+  },
   "old": {
     "path": "av/venues/old.glb",
     "bytes": 125396,
