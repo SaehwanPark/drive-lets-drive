@@ -1,7 +1,9 @@
 import { type StreetRange, streetRanges } from './street-range';
 import { upperStoreys, roofline } from './urban-masonry';
 import * as THREE from 'three';
-import { shopBays, type BlockDesign } from './block-design';
+import { stoneFront } from './stone-fronts';
+import { oppositeWalls } from './opposite-wall';
+import { frontagePalette, shopBays, type BlockDesign } from './block-design';
 import { MeshBatch, type Disposable, type Point } from './mesh-batch';
 import { NearbyInstances, type Placement } from './nearby-instances';
 import { Awnings, frontage } from './shop-awning';
@@ -14,6 +16,7 @@ export function shopRow(
   trim: Placement[],
   labels: Awnings,
   glass: DisplayWindows,
+  details?: { blocks: readonly BlockDesign[]; carving: MeshBatch },
 ) {
   const yaw = (b.yawRad ?? 0) + (side * Math.PI) / 2;
   const w = side % 2 === 0 ? b.halfWidthX : b.halfLengthZ;
@@ -25,8 +28,20 @@ export function shopRow(
     y,
     b.centerZ - sz * offset + cx * (d + depth),
   ];
-  upperStoreys(b, 2 * w, yaw, at, trim);
-  const cornice = b.heightM < 25 ? 0xe1cab0 : 0xb3b5ae;
+  if (b.frontage) stoneFront(b, 2 * w, yaw, at, trim, details?.carving);
+  else upperStoreys(b, 2 * w, yaw, at, trim);
+  const cornice = b.frontage
+    ? frontagePalette[b.frontage].edge
+    : b.heightM < 25
+      ? 0xe1cab0
+      : 0xb3b5ae;
+  const street =
+    b.frontage && details
+      ? {
+          stone: cornice,
+          spans: oppositeWalls(details.blocks, b, cx, -sz, w, d),
+        }
+      : undefined;
   trim.push({ center: at(0, 4.43, 0.125), size: [2 * w + 0.7, 0.33, 0.53], color: cornice, yaw });
   trim.push({
     center: at(0, 4.219, 0.08),
@@ -38,7 +53,7 @@ export function shopRow(
     trim.push({ center: at(offset, height, depth), size, color, yaw });
   }
   for (const shop of shopBays(b, side, stores.length)) {
-    glass.add(at, shop);
+    glass.add(at, shop, street);
     labels.add(at, shop);
     const { offset, profile, sign } = shop;
     const { depth, top, bottom, width } = frontage(shop);
@@ -71,12 +86,25 @@ export function buildShopfronts(
   range: StreetRange,
 ) {
   const roofs = new MeshBatch();
+  const carving = new MeshBatch();
+  const details = { blocks, carving };
   const trim: Placement[] = [],
     labels = new Awnings(),
-    glass = new DisplayWindows();
+    glass = new DisplayWindows(),
+    gallery = new DisplayWindows();
   for (const b of blocks) {
-    for (let side = 0; side < 4; side++) shopRow(b, side, trim, labels, glass);
+    for (let side = 0; side < 4; side++)
+      shopRow(b, side, trim, labels, b.frontage ? gallery : glass, details);
     roofline(b, roofs);
+  }
+  if (carving.vertexCount) {
+    const relief = new THREE.Mesh(
+      carving.build(),
+      range.surface(streetRanges.trim, { vertexColors: true, roughness: 0.79 }),
+    );
+    relief.castShadow = relief.receiveShadow = true;
+    group.add(relief);
+    disposables.push(relief.geometry, relief.material);
   }
   const roof = new THREE.Mesh(
     roofs.build(),
@@ -85,6 +113,7 @@ export function buildShopfronts(
   group.add(roof);
   disposables.push(roof.geometry, roof.material);
   glass.build(group, disposables, night);
+  gallery.build(group, disposables, night);
   labels.build(group, disposables, night);
   const moulding = new THREE.BoxGeometry();
   // Every box faces local +Z, with its back against the wall or another piece.

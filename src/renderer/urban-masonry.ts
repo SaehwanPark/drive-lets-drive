@@ -1,12 +1,19 @@
 import * as THREE from 'three';
 import { SeededRng } from '../shared/math';
-import { shopHeight, windowCount, type BlockDesign } from './block-design';
+import {
+  frontagePalette,
+  shopHeight,
+  storeys,
+  windowCount,
+  type BlockDesign,
+} from './block-design';
 import type { Point, MeshBatch } from './mesh-batch';
 import type { Placement } from './nearby-instances';
 import type { Front } from './shop-glass';
 
 const stride = { old_city: 3, parkway: 3, center_city: 4, highway: 5 };
-export const masonryStride = (b: BlockDesign) => stride[b.district];
+export const masonryStride = (b: BlockDesign) =>
+  b.frontage ? frontagePalette[b.frontage].stride : stride[b.district];
 
 export function upperStoreys(
   b: BlockDesign,
@@ -35,7 +42,7 @@ export function upperStoreys(
   // actual projecting piers interrupt the repeated planar window grid.
   band(0, h - 0.35, 0.32, length + 0.62, 0.18, 0x484344);
   band(0, h - 0.118, 0.49, length + 0.92, 0.25, tint);
-  const floors = Math.max(2, Math.round((h - shopHeight) / (b.brick ? 3.39 : 3.89)));
+  const floors = storeys(b, shopHeight);
   const floor = (h - shopHeight) / floors;
   if (concrete || b.curtain) {
     for (let i = 1; i < floors; i += concrete ? 2 : 4) {

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { MeshStandardNodeMaterial } from 'three/webgpu';
+import { MeshStandardNodeMaterial, type Node } from 'three/webgpu';
 import {
   attribute,
   cameraPosition,
@@ -23,14 +23,54 @@ import {
 import { shopHeight, styles, type Shop } from './block-design';
 import type { buildFacades } from './facades';
 import type { Disposable, Point } from './mesh-batch';
+import { reflectedWalls, type oppositeWalls } from './opposite-wall';
 import { displays, stores } from './retail-atlas';
 
 export type Night = ReturnType<typeof buildFacades>['night'];
 export type Front = (offset: number, y: number, depth: number) => Point;
 
+type Street = { stone: number; spans: ReturnType<typeof oppositeWalls> };
+
+// Project the opposing wall onto the glass, including the road opening
+// between consecutive blocks. Filter the reflected bays at glancing angles.
+function streetImage(gaze: Node<'vec2'>, night: NonNullable<Night>) {
+  const n = normalWorldGeometry;
+  const u = positionWorld.x.mul(n.z).sub(positionWorld.z.mul(n.x));
+  let silhouette: Node<'float'> = float(0);
+  let frames: Node<'float'> = float(0);
+  let base: Node<'float'> = float(0);
+  for (const name of reflectedWalls) {
+    const span = attribute(name, 'vec4');
+    const hit = vec2(u, positionWorld.y).add(gaze.mul(span.z));
+    const a = fwidth(hit).max(0.24);
+    const face = smoothstep(a.x.negate(), a.x, min(hit.x.sub(span.x), span.y.sub(hit.x)))
+      .mul(smoothstep(a.y.negate(), a.y, span.w.sub(hit.y)))
+      .mul(smoothstep(-0.36, 0.28, hit.y))
+      .mul(step(0.5, span.z));
+    const front = hit.y.sub(shopHeight);
+    const bay = fract(vec2(hit.x.sub(span.x).div(3.46), front.div(3.84)))
+      .sub(0.5)
+      .abs();
+    const rib = max(bay.x, bay.y);
+    const visible = smoothstep(0.75, 3.04, a.length()).oneMinus();
+    frames = max(frames, face.mul(visible).mul(smoothstep(0.29, 0.406, rib)));
+    base = max(base, face.mul(smoothstep(0.1, 1.36, front.abs()).oneMinus()));
+    silhouette = max(silhouette, face);
+  }
+  const outside = mix(
+    vec3(0.106, 0.112, 0.115),
+    vec3(0.35, 0.477, 0.628),
+    smoothstep(-0.09, 0.12, gaze.y),
+  );
+  const stone = mix(vec3(0.051, 0.073, 0.095), vec3(0.214, 0.194, 0.163), frames);
+  return mix(outside, stone, silhouette)
+    .mul(night.mul(-0.934).add(1))
+    .add(vec3(0.138, 0.099, 0.063).mul(base).mul(night));
+}
+
 // Metres in the tangent plane. Trace through a row of physical-width
 // windows, not one stretched interior across the entire street.
-function displayGlass(map: THREE.Texture, night: NonNullable<Night>) {
+function displayGlass(map: THREE.Texture, night: NonNullable<Night>, street: boolean) {
   const material = new MeshStandardNodeMaterial();
   const bay = attribute('bay', 'vec4');
   const paint = attribute('color', 'vec3');
@@ -114,7 +154,9 @@ function displayGlass(map: THREE.Texture, night: NonNullable<Night>) {
   const grazing = forward.div(eye.length().max(0.2)).clamp(0, 1).oneMinus().pow2();
   const ground = smoothstep(-0.96, 0.12, gaze.y);
   const horizon = mix(vec3(0.236, 0.329, 0.44), vec3(0.075, 0.115, 0.158), ground);
-  const reflection = horizon.mul(grazing.mul(1.15).add(0.42)).mul(night.mul(-0.87).add(1));
+  const reflection = street
+    ? streetImage(gaze, night).mul(grazing.mul(1.19).add(0.5))
+    : horizon.mul(grazing.mul(1.15).add(0.42)).mul(night.mul(-0.87).add(1));
   const glass = cabinet
     .mul(0.318)
     .add(reflection)
@@ -130,7 +172,17 @@ function displayGlass(map: THREE.Texture, night: NonNullable<Night>) {
     vec3(0.62, 0.507, 0.36),
     smoothstep(0.051, 0.101, joints).oneMinus().mul(0.33),
   );
-  const stone = mix(paint, vec3(0.426, 0.368, 0.301), step(0, nearEdge).oneMinus());
+  const end = step(0, nearEdge).oneMinus();
+  let stone = mix(paint, vec3(0.426, 0.368, 0.301), end);
+  if (street) {
+    const bed = fract(y.div(0.493)).sub(0.5).abs();
+    const joints = smoothstep(0.428, 0.49, bed).mul(smoothstep(0.03, 0.15, aa).oneMinus());
+    const jamb = attribute('surround', 'vec3')
+      .mul(joints.mul(-0.46).add(1))
+      .mul(smoothstep(0.011, 0.157, nearEdge.abs()).mul(0.63).add(0.37));
+    const tile = mix(vec3(0.063, 0.061, 0.057), jamb, smoothstep(0.267, 0.302, y));
+    stone = mix(stone, tile, end.max(smoothstep(0.39, 0.46, y).oneMinus()));
+  }
   const surround = mix(stone, trim, reveal).mul(smoothstep(0.01, 0.29, y).mul(0.58).add(0.42));
   const edgework = mix(mix(surround, glass, pane), frame, brass.max(rail.mul(0.63)).mul(reveal));
   material.colorNode = mix(edgework, vec3(0.8, 0.52, 0.218), metal);
@@ -151,10 +203,14 @@ export class DisplayWindows {
   private readonly bays: number[] = [];
   private readonly indices: number[] = [];
 
-  add(at: Front, shop: Shop) {
+  private readonly spans: number[] = [];
+  private readonly stone: number[] = [];
+
+  add(at: Front, shop: Shop, street?: Street) {
     const i = this.positions.length / 3;
     const { offset, width, sign, profile, door } = shop;
     const tint = new THREE.Color(stores[sign]![1]);
+    const stone = street && new THREE.Color(street.stone);
     for (const [u, v] of [
       [0, 0],
       [1, 0],
@@ -165,12 +221,26 @@ export class DisplayWindows {
       this.uvs.push(u, v);
       this.colors.push(tint.r, tint.g, tint.b);
       this.bays.push(width, width / 2 + door, sign, styles.indexOf(profile));
+      if (street && stone) {
+        this.stone.push(stone.r, stone.g, stone.b);
+        for (const span of street.spans) this.spans.push(...span);
+      }
     }
     this.indices.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }
 
   build(group: THREE.Group, resources: Disposable[], night: Night) {
+    if (!this.positions.length) return;
     const geo = new THREE.BufferGeometry();
+    if (this.spans.length) {
+      geo.setAttribute('surround', new THREE.Float32BufferAttribute(this.stone, 3));
+      const spans = new THREE.InterleavedBuffer(
+        new Float32Array(this.spans),
+        4 * reflectedWalls.length,
+      );
+      for (const [i, name] of reflectedWalls.entries())
+        geo.setAttribute(name, new THREE.InterleavedBufferAttribute(spans, 4, i * 4));
+    }
     geo.setAttribute('position', new THREE.Float32BufferAttribute(this.positions, 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(this.uvs, 2));
     geo.setAttribute('color', new THREE.Float32BufferAttribute(this.colors, 3));
@@ -178,7 +248,7 @@ export class DisplayWindows {
     geo.setIndex(this.indices);
     geo.computeVertexNormals();
     const mat = night
-      ? displayGlass(this.map(resources), night)
+      ? displayGlass(this.map(resources), night, this.spans.length > 0)
       : new THREE.MeshStandardMaterial({ vertexColors: true });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.castShadow = mesh.receiveShadow = true;
