@@ -22,6 +22,7 @@ from .shield import pack
 from .side import channels
 from .snorkel import spine
 from .splitter import nose
+from .steering import steering
 from .tail import lamps
 from .transom import transom
 from .vent import vent
@@ -85,5 +86,6 @@ def assemble(spec, root, body, waist, m, variant):
   cockpit(trim, m)
   tunnel(trim, m)
   monitors(spec, cabin, fascia(trim, m), m)
+  steering(cabin, m)
   mirrors(offset, cabin, front, m)
   m['coat'].use_backface_culling = True
