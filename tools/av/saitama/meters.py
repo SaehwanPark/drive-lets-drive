@@ -51,7 +51,7 @@ def build(cabin, ref, m):
           str(j // 10 if rev else j * 2),
           u,
           v,
-          0.00724 if rev else 0.00591,
+          0.00724 if rev else 0.00524,
           aspect=0.68 if rev else 0.555,
           weight=0.126,
           tracking=0.216,
@@ -99,13 +99,13 @@ def build(cabin, ref, m):
 
   # The 260 km/h scale ends before the existing 280 km/h display range.
   # The seven-thousand virtual instrument reads on a printed 0–8 scale.
-  graduated('RoadSpeed', 0, 0.036, 0.0685, 193, 206, 13, 280 / 260, 36)
-  graduated('EngineSpeed', -0.119, 0.009, 0.0476, 226, 185, 8, 7 / 8, -37)
+  graduated('RoadSpeed', 0, 0.03, 0.0622, 193, 206, 13, 280 / 260, 36)
+  graduated('EngineSpeed', -0.109, 0.01, 0.0441, 226, 185, 8, 7 / 8, -37)
   block('GearWindow', (0, -0.001, -0.0032), (0.018, 0.027, 0.003), m['gasket'], dial, 0.0012)
   for i, (label, title, y, a) in enumerate(
-    [('Tank', 'E/F', 0.044, 68), ('Heat', 'C/H', -0.004, 95)]
+    [('Tank', 'E/F', 0.037, 68), ('Heat', 'C/H', -0.004, 95)]
   ):
-    x = 0.112
+    x = 0.105
     card = Ink(-0.0151)
     hand = Ink(-0.013)
     for j in range(13):

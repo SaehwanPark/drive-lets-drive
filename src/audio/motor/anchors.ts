@@ -15,12 +15,12 @@ const layouts = {
   },
   ff_exec: {
     block: -1.27,
-    end: 2.34,
+    end: 2.263,
     side: 0,
     eye: -0.374,
     cockpit: 0.245,
     hood: -1.02,
-    chase: 7.143170885834301,
+    chase: 4.904571428571428,
   },
   fr_coupe: {
     block: -1.09,

@@ -42,6 +42,10 @@ export class Installation {
       // Keep the previous pressure at the closer lens with a 2.432 m
       // longitudinal gap to the single outlet on the left.
       this.pan(5.02, 3.09, false, now, bend);
+    } else if (view === 'chase' && this.spec.id === 'ff_exec') {
+      // 6.175 m to the engine, 2.642 m to the tip plane. Retain
+      // the chase balance after moving both sources into the near field.
+      this.pan(5.12, 3.19, false, now, bend);
     } else if (view === 'chase' && this.spec.id === 'nsx') {
       // The rear camera moves 2.25 m closer. Match the original
       // pressure after distance loss for the block and both tips.
