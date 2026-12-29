@@ -2,6 +2,8 @@
 
 from kit import material, mount
 
+from .chin import nose
+from .extractor import extractors
 from .matrix import headlights
 from .panels import pressings
 from .skin import doorskin, hinges
@@ -45,5 +47,7 @@ def assemble(spec, root, body, waist, m, variant):
   doors = hinges(cabin, offset)
   apertures = pressings(sight, m)
   headlights(apertures, sight, m)
+  extractors(sight, m)
+  nose(waist, m)
   for s, k in sides():
     doorskin(s, k, sight, doors[k], m)

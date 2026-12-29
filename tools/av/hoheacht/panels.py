@@ -183,7 +183,7 @@ def stamp(s, j, p, m):
     for z, y in coords:
       far = abs(z - center)
       outermost = (886 if front else 914) - max(0, (far - 271) * (0.56 if front else 0.35))
-      sections.append([(s * xx, y, z) for xx in (354 if front else 422, outermost)])
+      sections.append([(s * xx, y, z) for xx in (525 if front else 422, outermost)])
     skin('ArcLiner' + j + str(i), sections, m['lining'], p, flip=s < 0)
 
 

@@ -59,7 +59,7 @@ def upright(s, j, front, p, m):
         p,
       )
   # The curved back of the liner hides the inside of the opposite well.
-  limit = 375 if front else 449
+  limit = 525 if front else 449
   rows = []
   for a in run(-1, 1, 42):
     w = 432 * a
