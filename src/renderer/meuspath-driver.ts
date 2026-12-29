@@ -5,8 +5,7 @@ import { cabinLayout } from './cabin-layout';
 import { elbow } from './elbow';
 
 const { clamp, smoothstep } = MathUtils;
-const { ratio } = cabinLayout(legendPreset('gt2'));
-type Frame = Pick<
+export type PdkFrame = Pick<
   VehicleSnapshot,
   | 'simTimeSec'
   | 'gear'
@@ -20,7 +19,7 @@ type Frame = Pick<
 // The dual-clutch selector stays in D through all seven ratios.
 // Follow only adjacent forward shifts. Duplicate reflection and cockpit
 // frames must not rewind the press, and seek/reset must release it.
-function transmission(node: (key: string) => Object3D) {
+function transmission(node: (key: string) => Object3D, pitch: number) {
   const selector = node('Selector'),
     led = node('Selected');
   const up = node('PaddleR'),
@@ -31,7 +30,7 @@ function transmission(node: (key: string) => Object3D) {
     previous = 0,
     pressed = -Infinity,
     sign = 0;
-  return (frame?: Readonly<Frame>) => {
+  return (frame?: Readonly<PdkFrame>) => {
     const gear = frame?.gear ?? 0,
       now = frame?.simTimeSec ?? -Infinity;
     const step = gear - previous;
@@ -44,7 +43,7 @@ function transmission(node: (key: string) => Object3D) {
     }
     previous = gear;
     stamp = now;
-    const offset = !frame ? -0.084 : gear < 0 ? -0.056 : gear === 0 ? -0.028 : 0;
+    const offset = pitch * (!frame ? -3 : gear < 0 ? -2 : gear === 0 ? -1 : 0);
     selector.position.z = drive + offset;
     led.position.z = mark + offset;
     const age = now - pressed;
@@ -56,9 +55,14 @@ function transmission(node: (key: string) => Object3D) {
 }
 
 export function meuspathDriver(cabin: Object3D, wheel: Object3D) {
+  return pdkDriver(cabin, wheel, 'gt2');
+}
+
+export function pdkDriver(cabin: Object3D, wheel: Object3D, model: 'gt2' | 'gt3') {
+  const { ratio } = cabinLayout(legendPreset(model));
   function node(name: string) {
     const part = cabin.getObjectByName(name);
-    if (!part) throw Error('Missing 991 GT2 control ' + name);
+    if (!part) throw Error('Missing ' + model + ' control ' + name);
     return part;
   }
   const pilot = node('Pilot'),
@@ -74,7 +78,7 @@ export function meuspathDriver(cabin: Object3D, wheel: Object3D) {
   const second = node('ChronoSecond'),
     minute = node('ChronoMinute'),
     hour = node('ChronoHour');
-  const observeShift = transmission(node);
+  const observeShift = transmission(node, model === 'gt3' ? 0.014 : 0.028);
   function arm(side: number, k: string) {
     const grip = node('Grip' + k),
       fingers = node('Fingers' + k);
@@ -107,7 +111,7 @@ export function meuspathDriver(cabin: Object3D, wheel: Object3D) {
   }
   const left = arm(-1, 'L'),
     right = arm(1, 'R');
-  function follow(inside: boolean, v?: Readonly<Frame>) {
+  function follow(inside: boolean, v?: Readonly<PdkFrame>) {
     const click = observeShift(v);
     pilot.visible = !!v;
     hip.visible = !inside;

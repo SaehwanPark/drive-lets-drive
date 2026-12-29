@@ -27,8 +27,11 @@ def vents(s, j, p, m):
   path = surround('LouvreCutout' + j, s, -1500, -1071, ((0.44, 0.465), slot), m['coat'], cheek)
   # Link the two blades to the rear edge of the slot. The airflow passes
   # over a recessed throat with visible ribs instead of a painted decal.
-  under = [(x - s * 11, y - 14, z) for x, y, z in path]
-  inner = [(s * 775 + 0.84 * (x - s * 775), y - 31, z + 3) for x, y, z in under]
+  under = [(x - s * 8, y - 7, z) for x, y, z in path]
+  inner = [
+    (s * 775 + 0.84 * (x - s * 775), y - 10 - 0.15 * max(0, 911 - abs(x)), z + 3)
+    for x, y, z in under
+  ]
   skin('LouvreReturn' + j, [path, under, inner], m['cf'], cheek, wrap=True, flip=s < 0)
   molded('LouvreFloor' + j, [inner, [(x, y - 2, z) for x, y, z in inner]], m['deep'], cheek)
   for k in range(2):

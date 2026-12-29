@@ -59,7 +59,8 @@ def upright(s, j, front, p, m):
         p,
       )
   # The curved back of the liner hides the inside of the opposite well.
-  limit = 525 if front else 449
+  # Set the front wall behind the dampers, inboard of the swept tyre at 35°.
+  limit = 371 if front else 449
   rows = []
   for a in run(-1, 1, 42):
     w = 432 * a

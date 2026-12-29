@@ -18,6 +18,7 @@ from .matrix import headlights
 from .mirrors import mirrors
 from .outlets import outlets
 from .panels import pressings
+from .pilot import driver
 from .skin import doorskin, hinges
 from .splitrim import wheel
 from .steering import steering
@@ -63,6 +64,7 @@ def assemble(spec, root, body, waist, m, variant):
   dash(trim, m)
   console(trim, m)
   steering(cabin, m)
+  driver(cabin, offset, m)
   sight = mount('DriverSurround', offset, cabin)
   doors = hinges(cabin, offset)
   apertures = pressings(sight, m)
