@@ -111,7 +111,18 @@ export function trackFinish(track: Track, resources: Disposable[], pave?: typeof
       : undefined;
   const pitchTone = fresh ? mix(asphalt, vec3(0.064, 0.066, 0.069), fresh) : asphalt;
   const patching = fresh ? repair.mul(fresh.mul(-0.71).add(1)) : repair;
-  const road = pitchTone.mul(deposit.mul(0.39).add(0.805)).mul(aggregate).mul(patching.oneMinus());
+  // The 1965 work opened up the inside of Müllenbach. The joint and
+  // chip size are estimates, always within the existing banked carriageway.
+  let coat = pitchTone;
+  if (historic) {
+    const curve = smoothstep(3939, 3980, s).mul(smoothstep(4020, 4060, s).oneMinus());
+    const strip = lateral.add(fleck.mul(0.122)).add(curve.mul(1.58)).sub(3.96);
+    const extension = smoothstep(-0.088, 0.1, strip).mul(curve);
+    const seam = smoothstep(0.008, 0.082, strip.abs()).oneMinus().mul(curve);
+    const tar = vec3(0.071, 0.066, 0.059).mul(stone.r.mul(0.23).add(0.91));
+    coat = mix(pitchTone, tar, extension.mul(0.84)).mul(seam.mul(0.34).oneMinus());
+  }
+  const road = coat.mul(deposit.mul(0.39).add(0.805)).mul(aggregate).mul(patching.oneMinus());
   // Expansion joints, aggregate chips and trowel marks cross the bank. Use
   // the sound pulse spacing in metres, closing exactly on the timing line.
   const joint = fract(s.mul(slabFrequency(track.length)).add(stone.g.mul(0.014)))

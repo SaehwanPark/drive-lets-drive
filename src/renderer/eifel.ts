@@ -41,7 +41,13 @@ export function verge(a: Station, b: Station, sign: number) {
     ];
   };
 }
-function raceway(track: Track, kit: Kit, scene: THREE.Scene, owned: Disposable[]) {
+function raceway(
+  track: Track,
+  kit: Kit,
+  scene: THREE.Scene,
+  owned: Disposable[],
+  replacement?: Venue['rail'],
+) {
   const north = track.id === 'north';
   const layer = new RoadLayer<Piece>();
   const rng = new SeededRng(6407);
@@ -50,7 +56,8 @@ function raceway(track: Track, kit: Kit, scene: THREE.Scene, owned: Disposable[]
     const q = track.points[i + 1]!;
     for (const sign of [-1, 1]) {
       const at = verge(p, q, sign);
-      layer.add(north ? 'Stay' : 'Cap', at, 0xffffff, rng.range(0.74, 1.13));
+      const finish = rng.range(0.74, 1.13);
+      if (!replacement?.(i)) layer.add(north ? 'Stay' : 'Cap', at, 0xffffff, finish);
       const wind = 0.57 + 0.35 * Math.sin(p.s * 0.27 + sign);
       if (rng.next() < wind) {
         const cut = (north ? 0.65 : 1.21) * wind;
@@ -76,7 +83,7 @@ function raceway(track: Track, kit: Kit, scene: THREE.Scene, owned: Disposable[]
 }
 
 type Site = NonNullable<Venue['landscape']>;
-function hills(kit: Kit): Site {
+function hills(kit: Kit, replacement?: Venue['rail']): Site {
   return (track, field, stands, scene, owned, maps) => {
     const north = track.id === 'north';
     const center = track.points[north ? 3757 : 1212]!;
@@ -109,7 +116,9 @@ function hills(kit: Kit): Site {
     }
     stands.spruce.push(...grove);
     const groups = new Map<Piece, THREE.Matrix4[]>();
+    let replaced = false;
     function plant(name: Piece, at: Point, scale: number, yaw: number) {
+      if (replaced) return;
       const instances = groups.get(name) ?? [];
       instances.push(
         new THREE.Matrix4()
@@ -121,6 +130,7 @@ function hills(kit: Kit): Site {
     }
     for (const [i, p] of track.points.entries()) {
       if (!segment(north, p.s)) continue;
+      replaced = replacement?.(i) ?? false;
       for (const sign of [-1, 1]) {
         const wall = edge(p, 4 * sign);
         const ground = (distance: number, radius: number) => {
@@ -177,30 +187,25 @@ function hills(kit: Kit): Site {
 
 export async function eifel(track?: Track): Promise<Venue> {
   const file = await modules(ring, parts);
-  const base: Venue = {
-    dispose: file.dispose,
-    landscape: hills(file.pieces),
-    install: (course, scene, owned) => raceway(course, file.pieces, scene, owned),
+  let next: Venue | undefined;
+  if (track?.id === 'north')
+    next = await import('./foxhole').then((m) => m.foxhole(track)).catch(() => undefined);
+  if (track?.id === 'south')
+    next = await import('./muellenbach').then((m) => m.muellenbach(track)).catch(() => undefined);
+  const trees = hills(file.pieces, next?.rail);
+  return {
+    ...next,
+    landscape: (...args) => {
+      trees(...args);
+      next?.landscape?.(...args);
+    },
+    install: (course, scene, owned, skyline) => {
+      raceway(course, file.pieces, scene, owned, next?.rail);
+      next?.install(course, scene, owned, skyline);
+    },
+    dispose: () => {
+      next?.dispose();
+      file.dispose();
+    },
   };
-  if (track?.id !== 'north') return base;
-  try {
-    const next = await import('./foxhole').then((m) => m.foxhole(track));
-    return {
-      ...next,
-      landscape: (...args) => {
-        base.landscape?.(...args);
-        next.landscape?.(...args);
-      },
-      install: (...args) => {
-        base.install(...args);
-        next.install(...args);
-      },
-      dispose: () => {
-        next.dispose();
-        base.dispose();
-      },
-    };
-  } catch {
-    return base;
-  }
 }

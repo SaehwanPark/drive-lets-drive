@@ -29,7 +29,7 @@ import { buildVehicleMeshes, type BuiltVehicleMeshes } from './vehicle-rig';
 
 export interface BuiltWhiteboxScene {
   readonly training: boolean;
-  readonly bridgeLights: ((night: number) => void) | undefined;
+  readonly siteLights: ((night: number) => void) | undefined;
   readonly quayBeam: QuayBeam | undefined;
   readonly skyline: CircuitReflection | undefined;
   readonly rear: ReturnType<typeof buildCircuitRoad>;
@@ -323,7 +323,7 @@ export function buildWhiteboxScene(
     trackSide(track, scene, disposables, batches!, skyline, clearance, venue);
   return {
     training: !!layout.training,
-    bridgeLights: river?.install(layout, scene, disposables),
+    siteLights: river?.install(layout, scene, disposables) ?? venue?.light,
     quayBeam,
     rear,
     skyline,

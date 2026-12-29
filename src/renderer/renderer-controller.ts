@@ -602,7 +602,7 @@ export class RendererController {
     const bend = this.reflection?.amount ?? 0;
     const darkness = bend * THREE.MathUtils.smoothstep(this.glow, 0.57, 1);
     updateSignalLights(veh, snapshot, this.glow);
-    this.built.bridgeLights?.(this.glow);
+    this.built.siteLights?.(this.glow);
     this.built.batches?.roadside?.(this.glow, this.interpPos, this.rivals[0]?.car.state.position);
 
     // Convert the palette and sun angles only on stage changes. Keep interpolating from the current light even
