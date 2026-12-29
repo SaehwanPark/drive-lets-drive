@@ -1,0 +1,2157 @@
+{
+  "cupone/frontWheel": {
+    "view": "frontWheel",
+    "eye": [
+      -2.6,
+      0.33,
+      -1.3
+    ],
+    "aim": [
+      -0.8,
+      0.33,
+      -1.3
+    ],
+    "fov": 23,
+    "only": [
+      "Steer_FL"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 44,
+    "source": "50ba1bb41d30f9d48e5b11f6ed95cbb7351911a67f97e726fbd2d85febad1845",
+    "sha": "07a3c1e972583fa11d5c86df4094ae0c2fef22ea853c9828f9d4e769de61e52d",
+    "browser": "159.0.8154.113"
+  },
+  "alloy/dish": {
+    "view": "dish",
+    "eye": [
+      -1.31,
+      0.421,
+      1.075
+    ],
+    "aim": [
+      -0.887,
+      0.387,
+      1.24
+    ],
+    "fov": 34,
+    "only": [
+      "Steer_RL"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 49,
+    "source": "71a0ae05a02fbc41f9cd672cebff70a5735cbd0ea3c5b8af10bd42e046fbc27f",
+    "sha": "b679006dbccbaa1faaeb2c5d2b732dca5c63b9d9f14342919d07b2f3b7649389",
+    "browser": "159.0.8154.113"
+  },
+  "stut/dish": {
+    "view": "dish",
+    "eye": [
+      -1.31,
+      0.421,
+      1.075
+    ],
+    "aim": [
+      -0.887,
+      0.387,
+      1.24
+    ],
+    "fov": 34,
+    "only": [
+      "Steer_RL"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 52,
+    "source": "2b684509574a65fe448f7086a0518b9792c8a477aa64b324fd5fd73a3e1a8904",
+    "sha": "e2f7bc3dbaa59029587820f80fc706c80c917d5122fe10a61cb01cd7db372742",
+    "browser": "159.0.8154.113"
+  },
+  "stut/frontWheel": {
+    "view": "frontWheel",
+    "eye": [
+      -2.6,
+      0.33,
+      -1.3
+    ],
+    "aim": [
+      -0.8,
+      0.33,
+      -1.3
+    ],
+    "fov": 23,
+    "only": [
+      "Steer_FL"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 52,
+    "source": "2b684509574a65fe448f7086a0518b9792c8a477aa64b324fd5fd73a3e1a8904",
+    "sha": "e6ba6a0fcfb51b0effd836dd600e8356b088ac2b3445e67ba92bbbf37034c1d1",
+    "browser": "159.0.8154.113"
+  },
+  "wings/profile": {
+    "view": "profile",
+    "eye": [
+      -7,
+      0.69,
+      0
+    ],
+    "aim": [
+      0,
+      0.69,
+      0
+    ],
+    "ortho": 2.37,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 256,
+    "source": "a337fd0080d056b217bde6cb22ccc763469d7d28e2d436023b1284c1f83f6589",
+    "sha": "2953d4b763e637be564a1c2569ba3afc523639efffbae5b7d5b7b16d3d5a32bd",
+    "browser": "159.0.8154.113"
+  },
+  "halogen/line": {
+    "view": "line",
+    "eye": [
+      -2.83,
+      0.684,
+      -2.619
+    ],
+    "aim": [
+      -0.76,
+      0.59,
+      -1.153
+    ],
+    "fov": 23.85,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 338,
+    "source": "b635d8d4ccdf7b6634e532a525af55c967fd2e7fad074553d7f150de7557d621",
+    "sha": "f9d817b27b8cb36df9d9c4b0552b32cc8b2141db0f950fbba7a80f13dbc57e4f",
+    "browser": "159.0.8154.113"
+  },
+  "chamfer/turn": {
+    "view": "turn",
+    "eye": [
+      -1.598,
+      0.728,
+      -2.783
+    ],
+    "aim": [
+      -0.661,
+      0.386,
+      -2.087
+    ],
+    "fov": 23,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 418,
+    "source": "b422bc6e72dce4fbc8a76b62f6fd7bbff9fd37db56d6b8ed5e0f96a3da63449b",
+    "sha": "2126fa7503681c282a49b9d46f4c7f74cf48cf521fc9985c226fb1fdcb2b7122",
+    "browser": "159.0.8154.113"
+  },
+  "reed/turn": {
+    "view": "turn",
+    "eye": [
+      -1.598,
+      0.728,
+      -2.783
+    ],
+    "aim": [
+      -0.661,
+      0.386,
+      -2.087
+    ],
+    "fov": 23,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 418,
+    "source": "99a5c46728319238ceb1a8ed0f489bdec4b21e0f8fb43fdcad6f01027f0467ac",
+    "sha": "6319807213582fe28cdcd7159929ef608fd438f1102b51942ffe8e60b7105a74",
+    "browser": "159.0.8154.113"
+  },
+  "reed/glass": {
+    "view": "glass",
+    "eye": [
+      -0.972,
+      0.974,
+      -2.946
+    ],
+    "aim": [
+      -0.705,
+      0.685,
+      -2.01
+    ],
+    "fov": 24.5,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 418,
+    "source": "99a5c46728319238ceb1a8ed0f489bdec4b21e0f8fb43fdcad6f01027f0467ac",
+    "sha": "7e93cfbdf31959c985e77a2bca5ed8be5e37c3b21268dca4092714b6df15c9d8",
+    "browser": "159.0.8154.113"
+  },
+  "canopy/arc": {
+    "view": "arc",
+    "eye": [
+      3.1,
+      1.31,
+      0.66
+    ],
+    "aim": [
+      0.38,
+      1.068,
+      0.2
+    ],
+    "fov": 27.6,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 534,
+    "source": "1a66d74296105706cb0360504bf63449cb734b63592c0d144a7f07c504f5235d",
+    "sha": "d1d001c5b115525766648fb57f29a82ec4de0f9b162e0787f58dc87f9a16602a",
+    "browser": "159.0.8154.113"
+  },
+  "canopy/eyes": {
+    "view": "eyes",
+    "eye": [
+      -0.33799999952316284,
+      1.1291360503263252,
+      0.06499999761581421
+    ],
+    "aim": [
+      -0.33799999952316284,
+      1.0055119844570508,
+      -0.9350000023841858
+    ],
+    "fov": 64,
+    "only": [],
+    "hide": [
+      "Hip"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 534,
+    "source": "1a66d74296105706cb0360504bf63449cb734b63592c0d144a7f07c504f5235d",
+    "sha": "54a1001987d80fc10572d5974e6cd5562aa414d290e78884e5be46d8269b0b0e",
+    "browser": "159.0.8154.113"
+  },
+  "eave/sail": {
+    "view": "sail",
+    "eye": [
+      -2.249,
+      1.043,
+      1.186
+    ],
+    "aim": [
+      -0.648,
+      0.979,
+      0.904
+    ],
+    "fov": 19.9,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 534,
+    "source": "8d8d8de6584a40f2d59ef2e52f6e084a0a58d3db280422e6e2c8d10ae9554ad8",
+    "sha": "f6cdda72f34b18ff293d0dc9825efea37265328512244c35e8106e1c34771fee",
+    "browser": "159.0.8154.113"
+  },
+  "pull/lift": {
+    "view": "lift",
+    "eye": [
+      -1.446,
+      0.873,
+      0.029
+    ],
+    "aim": [
+      -0.824,
+      0.684,
+      0.405
+    ],
+    "fov": 19.5,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 586,
+    "source": "733474fe7f15b5f2288fe734533079670a6a6386f72c5c277a219108c7304c05",
+    "sha": "18494bdb020265f58962bcb6d5482b75716e4e16c7b67e0469c1305f96909150",
+    "browser": "159.0.8154.113"
+  },
+  "pull/fill": {
+    "view": "fill",
+    "eye": [
+      -1.562,
+      1.302,
+      -1.433
+    ],
+    "aim": [
+      -0.818,
+      0.783,
+      -0.853
+    ],
+    "fov": 19,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 586,
+    "source": "733474fe7f15b5f2288fe734533079670a6a6386f72c5c277a219108c7304c05",
+    "sha": "87c1443e934ad99d62483568f7427a855c8896947fb25554006224e904a49202",
+    "browser": "159.0.8154.113"
+  },
+  "aero/wing": {
+    "view": "wing",
+    "eye": [
+      -0.751,
+      0.957,
+      0.133
+    ],
+    "aim": [
+      -0.885,
+      0.91,
+      -0.454
+    ],
+    "fov": 25.4,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 606,
+    "source": "963c7259dca3bd2c9b67f8e975dafbf9f29e73761c707239e5db49f255bca021",
+    "sha": "9f7edb178b072b416fb86fe711e7bb0fc34ec4c87ffbb2e00569675be52ce49d",
+    "browser": "159.0.8154.113"
+  },
+  "stem/wing": {
+    "view": "wing",
+    "eye": [
+      -0.751,
+      0.957,
+      0.133
+    ],
+    "aim": [
+      -0.885,
+      0.91,
+      -0.454
+    ],
+    "fov": 25.4,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 608,
+    "source": "b6468bdba6b847c91b04256bac6be01deeb4b254a9efa1a3be2a37f1f2c7d34b",
+    "sha": "cd15d9b1466ea303665c2ca991eee709a9110ced3c3874493d40b03f204affa5",
+    "browser": "159.0.8154.113"
+  },
+  "stem/wingside": {
+    "view": "wingside",
+    "eye": [
+      1.065,
+      1.041,
+      0.379
+    ],
+    "aim": [
+      0.887,
+      0.898,
+      -0.293
+    ],
+    "fov": 22,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 608,
+    "source": "b6468bdba6b847c91b04256bac6be01deeb4b254a9efa1a3be2a37f1f2c7d34b",
+    "sha": "42cbb5cab34a73697c449c54a2165f6e2598d3c4f51d854715af1e36ff990c89",
+    "browser": "159.0.8154.113"
+  },
+  "grille/deck": {
+    "view": "deck",
+    "eye": [
+      1.497,
+      2.269,
+      3.675
+    ],
+    "aim": [
+      0.164,
+      0.803,
+      1.673
+    ],
+    "fov": 21.4,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 673,
+    "source": "6c2b6350ca68de52825f1ad722207dd66cd9762e4da1f42b08496768c971d859",
+    "sha": "ec565cace595ebef1a60ebc42d1094a69f342e728715dac15dbd371de89c0aa6",
+    "browser": "159.0.8154.113"
+  },
+  "grille/fold": {
+    "view": "fold",
+    "deployed": true,
+    "eye": [
+      1.407,
+      1.017,
+      2.624
+    ],
+    "aim": [
+      0.307,
+      0.763,
+      1.715
+    ],
+    "fov": 20.5,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 673,
+    "source": "6c2b6350ca68de52825f1ad722207dd66cd9762e4da1f42b08496768c971d859",
+    "sha": "c8598a6d2773c347b70d02af48913f89130f365564ed25ea4c6eb581a8a18fd9",
+    "browser": "159.0.8154.113"
+  },
+  "grille/case": {
+    "view": "case",
+    "eye": [
+      1.214,
+      0.964,
+      -1.204
+    ],
+    "aim": [
+      0.82,
+      0.83,
+      -0.326
+    ],
+    "fov": 22.9,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 673,
+    "source": "6c2b6350ca68de52825f1ad722207dd66cd9762e4da1f42b08496768c971d859",
+    "sha": "d8e06110556db0f460d9c9d6d99f3c8be6f971c9cf17054209a2ca038d4b836e",
+    "browser": "159.0.8154.113"
+  },
+  "lightbar/fold": {
+    "view": "fold",
+    "deployed": true,
+    "eye": [
+      1.407,
+      1.017,
+      2.624
+    ],
+    "aim": [
+      0.307,
+      0.763,
+      1.715
+    ],
+    "fov": 20.5,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 779,
+    "source": "593a8d36d885795c036cbe0fec6ab11317914425f4a6cdfea82d7562d62f3075",
+    "sha": "08c7cbf53e0b4c059b22fb14c6e9f1957dbfaf464ac824d6c1bb163244f47bbc",
+    "browser": "159.0.8154.113"
+  },
+  "lightbar/course": {
+    "view": "course",
+    "eye": [
+      0.001,
+      0.68,
+      5.124
+    ],
+    "aim": [
+      0,
+      0.673,
+      1.419
+    ],
+    "fov": 19.57,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 779,
+    "source": "593a8d36d885795c036cbe0fec6ab11317914425f4a6cdfea82d7562d62f3075",
+    "sha": "b45b4ab4a7133aa4e6d101b25d0a4628bd2f15b47f97d71486de606844fe3b18",
+    "browser": "159.0.8154.113"
+  },
+  "reeds/insignia": {
+    "view": "insignia",
+    "eye": [
+      -0.225,
+      1.267,
+      3.366
+    ],
+    "aim": [
+      0,
+      0.641,
+      2.055
+    ],
+    "fov": 29.4,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 802,
+    "source": "f677addaf5af9625e6f2bdafc473b41041ad921b0e2244cc4166ec70d1307553",
+    "sha": "c3e89dcaee0d6ec1243df8bb2e28b075493b4e212dc81f823eafd0a2488965d1",
+    "browser": "159.0.8154.113"
+  },
+  "valance/end": {
+    "view": "end",
+    "eye": [
+      1.922,
+      0.581,
+      3.49
+    ],
+    "aim": [
+      0.604,
+      0.443,
+      1.985
+    ],
+    "fov": 19.48,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 829,
+    "source": "b4f001c1318a50a9b1e5c6ced0deb77b558d6bb092fb8819b3c4709df9e219cc",
+    "sha": "cd421ae7c4b904dfe76becdf16bf8137ad56c4fdc48956bf97d9f2bd6879654e",
+    "browser": "159.0.8154.113"
+  },
+  "under/slash": {
+    "view": "slash",
+    "eye": [
+      1.053,
+      0.299,
+      2.423
+    ],
+    "aim": [
+      0.608,
+      0.269,
+      1.987
+    ],
+    "fov": 22.6,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 891,
+    "source": "87ef612dfd62fbed0895572f89aaf0e23920b745f9616d7f161a2d614af01458",
+    "sha": "323a46642148003030a9e6993328de99daba7ca12e2638315dd889caefeb04ed",
+    "browser": "159.0.8154.113"
+  },
+  "under/low": {
+    "view": "low",
+    "eye": [
+      0.413,
+      0.104,
+      3.857
+    ],
+    "aim": [
+      0,
+      0.256,
+      1.43
+    ],
+    "fov": 32.8,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 891,
+    "source": "87ef612dfd62fbed0895572f89aaf0e23920b745f9616d7f161a2d614af01458",
+    "sha": "40adb493acf4daa6d84086227c1e68add9b74555292e86ecf28ab6b849d3fc1a",
+    "browser": "159.0.8154.113"
+  },
+  "lip/bottom": {
+    "view": "bottom",
+    "eye": [
+      0.757,
+      0.072,
+      3.627
+    ],
+    "aim": [
+      0.428,
+      0.282,
+      1.846
+    ],
+    "fov": 26.2,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 896,
+    "source": "70a6183912b17ff358c68030ea76654480b860ebd704ee6f658d4e08ab1d2a56",
+    "sha": "2906c93559a022f75ed83bc44ec42f122dff94c56ea8a081b2c5dc7425c86282",
+    "browser": "159.0.8154.113"
+  },
+  "lip/shell": {
+    "view": "shell",
+    "eye": [
+      -4.721,
+      1.158,
+      -4.72
+    ],
+    "aim": [
+      0,
+      0.609,
+      -0.188
+    ],
+    "fov": 26,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 896,
+    "source": "70a6183912b17ff358c68030ea76654480b860ebd704ee6f658d4e08ab1d2a56",
+    "sha": "0ee77882f32ad9f91ca46a6982b88ca571893e92ed27238aa1bacd89f31b1953",
+    "browser": "159.0.8154.113"
+  },
+  "lip/hip": {
+    "view": "hip",
+    "eye": [
+      -4.76,
+      1.05,
+      4.03
+    ],
+    "aim": [
+      0,
+      0.56,
+      0.186
+    ],
+    "fov": 26.8,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 896,
+    "source": "70a6183912b17ff358c68030ea76654480b860ebd704ee6f658d4e08ab1d2a56",
+    "sha": "c975f3fb34f826f7652c9ac025d24f3d735d8cb7a6f8cc80dc1cfb9b6638d080",
+    "browser": "159.0.8154.113"
+  },
+  "pad/backrest": {
+    "view": "backrest",
+    "eye": [
+      -0.09,
+      0.884,
+      0.864
+    ],
+    "aim": [
+      0.34,
+      0.858,
+      0.18
+    ],
+    "fov": 47,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1028,
+    "source": "711ecb67170c92bdcc145cf9e833dd87068f0a70ee43a27bb435d1b9b17e1b1a",
+    "sha": "db222d951640dfaa0b1e020ff3499af06c80d34e60af08fe80a17b9ce588e5f6",
+    "browser": "159.0.8154.113"
+  },
+  "pad/lap": {
+    "view": "lap",
+    "eye": [
+      -0.12,
+      0.93,
+      -0.384
+    ],
+    "aim": [
+      0.328,
+      0.442,
+      0.065
+    ],
+    "fov": 49,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1028,
+    "source": "711ecb67170c92bdcc145cf9e833dd87068f0a70ee43a27bb435d1b9b17e1b1a",
+    "sha": "7357a51d9f1bee923ea21fa5ef6ce4bb0902249e591f7be67c7e852ec1d8ad0d",
+    "browser": "159.0.8154.113"
+  },
+  "card/backrest": {
+    "view": "backrest",
+    "eye": [
+      -0.09,
+      0.884,
+      0.864
+    ],
+    "aim": [
+      0.34,
+      0.858,
+      0.18
+    ],
+    "fov": 47,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1058,
+    "source": "49face0b8268d6b4f71e7e500b57f3e3a5b8a6a5a702bf12f0fe33ba467aed68",
+    "sha": "997f3a0c346dfdd5b71505a50b8b8407f3fbe0ff5f1034bb1d5a5bd369b101d4",
+    "browser": "159.0.8154.113"
+  },
+  "card/lap": {
+    "view": "lap",
+    "eye": [
+      -0.12,
+      0.93,
+      -0.384
+    ],
+    "aim": [
+      0.328,
+      0.442,
+      0.065
+    ],
+    "fov": 49,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1058,
+    "source": "49face0b8268d6b4f71e7e500b57f3e3a5b8a6a5a702bf12f0fe33ba467aed68",
+    "sha": "004df53c0fbd374ca993a8d27a662c5cb879fe0e482ca15208b05dbaa0cf7d0a",
+    "browser": "159.0.8154.113"
+  },
+  "card/leftCard": {
+    "view": "leftCard",
+    "eye": [
+      -0.124,
+      0.817,
+      -0.131
+    ],
+    "aim": [
+      -0.717,
+      0.558,
+      -0.073
+    ],
+    "fov": 57,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1058,
+    "source": "49face0b8268d6b4f71e7e500b57f3e3a5b8a6a5a702bf12f0fe33ba467aed68",
+    "sha": "021a4db7d64d3531df3db3aecdf66f04336221a3c319a3999f8e26947a6c278e",
+    "browser": "159.0.8154.113"
+  },
+  "bins/tailMat": {
+    "view": "tailMat",
+    "eye": [
+      -0.089,
+      1.067,
+      0.351
+    ],
+    "aim": [
+      0,
+      0.592,
+      1.011
+    ],
+    "fov": 57,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1103,
+    "source": "8f5393de88aad9500b5f55613118ac0ce7f64d1256689020281387b9eea289fb",
+    "sha": "442da9cfb65bc46d8d27d47bc791ecd00e5fbb8557c171bf6a584c9971c9f0ea",
+    "browser": "159.0.8154.113"
+  },
+  "bins/crown": {
+    "view": "crown",
+    "eye": [
+      -0.016,
+      0.771,
+      0.287
+    ],
+    "aim": [
+      0,
+      1.19,
+      -0.125
+    ],
+    "fov": 53,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1103,
+    "source": "8f5393de88aad9500b5f55613118ac0ce7f64d1256689020281387b9eea289fb",
+    "sha": "281a1bc207f4e527e51a65ae1b40e100d8720b1f5229cea4ae0c6eab84246800",
+    "browser": "159.0.8154.113"
+  },
+  "welt/tailMat": {
+    "view": "tailMat",
+    "eye": [
+      -0.089,
+      1.067,
+      0.351
+    ],
+    "aim": [
+      0,
+      0.592,
+      1.011
+    ],
+    "fov": 57,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1102,
+    "source": "d945e23016869831cb657ccece683b6ff8554ad4090fa3b77e4901d3bbab9a7d",
+    "sha": "6ea6c7d477cab1887f103ace5e17bb0b3ca6da0a9fb5ba8974502e5282fd4146",
+    "browser": "159.0.8154.113"
+  },
+  "welt/crown": {
+    "view": "crown",
+    "eye": [
+      -0.016,
+      0.771,
+      0.287
+    ],
+    "aim": [
+      0,
+      1.19,
+      -0.125
+    ],
+    "fov": 53,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1102,
+    "source": "d945e23016869831cb657ccece683b6ff8554ad4090fa3b77e4901d3bbab9a7d",
+    "sha": "ff470bda05fabad714d4b55958645599249b39a94429fbbaf1a63d49d4764cdd",
+    "browser": "159.0.8154.113"
+  },
+  "chronos/close": {
+    "view": "close",
+    "eye": [
+      -0.361,
+      0.963,
+      -0.207
+    ],
+    "aim": [
+      -0.322,
+      0.825,
+      -0.491
+    ],
+    "fov": 38,
+    "only": [],
+    "hide": [
+      "Pilot",
+      "Column"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1175,
+    "source": "e72c72c3192948e764a517fc9dd86f62bc6cade443fe86aaf0d08e153a9a5eb2",
+    "sha": "6e2fff9f464550e968effe968c43fc18034b3d688d9f5157f0ba05f6c3e251bd",
+    "browser": "159.0.8154.113"
+  },
+  "spokes/rim": {
+    "view": "rim",
+    "eye": [
+      -0.338,
+      1.129136,
+      0.065
+    ],
+    "aim": [
+      -0.338,
+      0.825,
+      -0.408
+    ],
+    "fov": 34,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1204,
+    "source": "5bca4120bcae4dec7ca2511f81212c1396daeeab09c1c169f6c846762c67943a",
+    "sha": "6b6adf37a3246f8cf3952eaac280d0f886d5bb8e987e50b4c07ce72b798538ec",
+    "browser": "159.0.8154.113"
+  },
+  "fresh/rim": {
+    "view": "rim",
+    "eye": [
+      -0.338,
+      1.129136,
+      0.065
+    ],
+    "aim": [
+      -0.338,
+      0.825,
+      -0.408
+    ],
+    "fov": 34,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1317,
+    "source": "785de378b07d46ad6846b781bbf71d7ecf25839b9691a7a9bbbf91d5945dea30",
+    "sha": "39d1478c71643eb079e2c274f3d9005b6cc0144e4aac2a1afcd884c5f56cb62b",
+    "browser": "159.0.8154.113"
+  },
+  "fresh/eye": {
+    "view": "eye",
+    "eye": [
+      -0.33799999952316284,
+      1.1291360503263252,
+      0.06499999761581421
+    ],
+    "aim": [
+      -0.33799999952316284,
+      1.0055119844570508,
+      -0.9350000023841858
+    ],
+    "fov": 64,
+    "only": [],
+    "hide": [
+      "Hip"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1317,
+    "source": "785de378b07d46ad6846b781bbf71d7ecf25839b9691a7a9bbbf91d5945dea30",
+    "sha": "a4500323eeea96f82061d7ddade77e971ec2f4a8dfed1f1cafad134412eff3f0",
+    "browser": "159.0.8154.113"
+  },
+  "lipshade/rim": {
+    "view": "rim",
+    "eye": [
+      -0.338,
+      1.129136,
+      0.065
+    ],
+    "aim": [
+      -0.338,
+      0.825,
+      -0.408
+    ],
+    "fov": 34,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1318,
+    "source": "04626640324591e06748a3287066a6ed11a015e53a59ef048dca5489c6a5ab16",
+    "sha": "ff8af2c3fabbbe110daa57460a9de672ea28f6664b957404c9ab2994c1e06ef2",
+    "browser": "159.0.8154.113"
+  },
+  "lipshade/eye": {
+    "view": "eye",
+    "eye": [
+      -0.33799999952316284,
+      1.1291360503263252,
+      0.06499999761581421
+    ],
+    "aim": [
+      -0.33799999952316284,
+      1.0055119844570508,
+      -0.9350000023841858
+    ],
+    "fov": 64,
+    "only": [],
+    "hide": [
+      "Hip"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1318,
+    "source": "04626640324591e06748a3287066a6ed11a015e53a59ef048dca5489c6a5ab16",
+    "sha": "ef06dadaccb5e2477263d745a9fc9e5071f11aecd489ccd083936c55cdd28230",
+    "browser": "159.0.8154.113"
+  },
+  "g50/shift": {
+    "view": "shift",
+    "eye": [
+      -0.241,
+      0.857,
+      0.016
+    ],
+    "aim": [
+      0,
+      0.496,
+      -0.213
+    ],
+    "fov": 46,
+    "only": [],
+    "hide": [
+      "Pilot",
+      "Column"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1359,
+    "source": "d81ace8e4c5e29d6fd3a6ea77d60477c6428b93969dd59caf99a222ecd462ad9",
+    "sha": "db0d4a974b4abb610d8d74f6617b7c64a561295eb4cfb909d773f3798d0a86aa",
+    "browser": "159.0.8154.113"
+  },
+  "g50/ball": {
+    "view": "ball",
+    "eye": [
+      -0.047,
+      0.808,
+      -0.118
+    ],
+    "aim": [
+      -0.009,
+      0.554,
+      -0.177
+    ],
+    "fov": 27,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1390,
+    "source": "d81ace8e4c5e29d6fd3a6ea77d60477c6428b93969dd59caf99a222ecd462ad9",
+    "sha": "0f176660de289489eeb6bdf20c5986acc2bbfbec0f3e2d19a0b288d1fe5d1ad1",
+    "browser": "159.0.8154.113"
+  },
+  "club/mitten": {
+    "view": "mitten",
+    "eye": [
+      0.133,
+      0.927,
+      -0.024
+    ],
+    "aim": [
+      -0.139,
+      0.775,
+      -0.343
+    ],
+    "fov": 36,
+    "only": [],
+    "hide": [
+      "Hip"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1432,
+    "source": "b7d22e1c7de33ba33db00de6318a53f7a40d167d3cd52c4e8fd78bdc1245e482",
+    "sha": "65f6f3084ad1584575d530fb0121e8c565101242951468846685e1f532c7733e",
+    "browser": "159.0.8154.113"
+  },
+  "club/seated": {
+    "view": "seated",
+    "eye": [
+      -1.49,
+      1.083,
+      -0.031
+    ],
+    "aim": [
+      -0.245,
+      0.755,
+      -0.045
+    ],
+    "fov": 44,
+    "only": [],
+    "hide": [
+      "DoorHingeL"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1422,
+    "source": "b7d22e1c7de33ba33db00de6318a53f7a40d167d3cd52c4e8fd78bdc1245e482",
+    "sha": "c75a6b34acf1d9587660d944d3c82001e2c49da5e14b8418d1ba1b20eae4572b",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/studio": {
+    "view": "studio",
+    "eye": [
+      -4.125,
+      1.42,
+      5.211
+    ],
+    "aim": [
+      0,
+      0.58,
+      0.265
+    ],
+    "fov": 26.8,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1390,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "aad7ea1d7d7fa5233e9e20fad58b18975f6fb398c2a3f440c108c141f6e17c7c",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/arrival": {
+    "view": "arrival",
+    "eye": [
+      -4.693,
+      1.181,
+      -4.139
+    ],
+    "aim": [
+      0,
+      0.559,
+      -0.213
+    ],
+    "fov": 27.3,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1470,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "aba4dff016dd0de8f6c3fa283acc585435b1aefd3e2949d8e21d7a21e91c46ba",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/silver": {
+    "view": "silver",
+    "deployed": true,
+    "eye": [
+      4.034,
+      1.043,
+      4.522
+    ],
+    "aim": [
+      0,
+      0.59,
+      0.217
+    ],
+    "fov": 27.8,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1390,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "941fc4b2431a8b5c1fffa883461b3ff92909c31de5d2ab9d36ec37d0a0659bc8",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/shell": {
+    "view": "shell",
+    "eye": [
+      -4.721,
+      1.158,
+      -4.72
+    ],
+    "aim": [
+      0,
+      0.609,
+      -0.188
+    ],
+    "fov": 26,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1390,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "1e36053e275ff234ab820ad097571ccf67dd099b24ef2330d298073454f47be7",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/profile": {
+    "view": "profile",
+    "eye": [
+      -7,
+      0.69,
+      0
+    ],
+    "aim": [
+      0,
+      0.69,
+      0
+    ],
+    "ortho": 2.37,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1470,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "8ece5adf9abc6192383eb3fc9ba51060935681bb96f49f3d63d7924a70815a08",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/front": {
+    "view": "front",
+    "eye": [
+      0,
+      0.688,
+      -5.68
+    ],
+    "aim": [
+      0,
+      0.668,
+      -1.79
+    ],
+    "fov": 22.4,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1470,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "7c5ded8bd5fe459095d64539fb0a995e63e9df1f3b5ae6f0534abe21ec9bf7ce",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/rear": {
+    "view": "rear",
+    "eye": [
+      0,
+      0.521,
+      6.522
+    ],
+    "aim": [
+      0,
+      0.615,
+      1.728
+    ],
+    "fov": 19.5,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1470,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "e56a45efc927083aef4ed79d36eb803da8600bc433e02bee2b90c9c383ef9add",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/line": {
+    "view": "line",
+    "eye": [
+      -2.83,
+      0.684,
+      -2.619
+    ],
+    "aim": [
+      -0.76,
+      0.59,
+      -1.153
+    ],
+    "fov": 23.85,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1470,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "b07676dde36bf0731dca18060fe743f3a1244567f9d7d8ad5de5583a2482bbf9",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/frontWheel": {
+    "view": "frontWheel",
+    "eye": [
+      -2.6,
+      0.33,
+      -1.3
+    ],
+    "aim": [
+      -0.8,
+      0.33,
+      -1.3
+    ],
+    "fov": 23,
+    "only": [
+      "Steer_FL"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 52,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "f14d73e46e6bdb2784ee2ed1290e29de198635fe4317ff28e0cffa71b4d45353",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/rearWheel": {
+    "view": "rearWheel",
+    "eye": [
+      -2.6,
+      0.33,
+      1.24
+    ],
+    "aim": [
+      -0.8,
+      0.33,
+      1.24
+    ],
+    "fov": 23,
+    "only": [
+      "Steer_RL"
+    ],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 52,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "e812bc6e4a3d6922c9eb9ba57e26085b027d2c0c1d9cc431fca6c8cfe44601d5",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/glass": {
+    "view": "glass",
+    "eye": [
+      -0.972,
+      0.974,
+      -2.946
+    ],
+    "aim": [
+      -0.705,
+      0.685,
+      -2.01
+    ],
+    "fov": 24.5,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1470,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "ff9fa5cb24ee7b516107c1c733fc1185f06a1a39a973b1526fe5d5cbf48bedfc",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/up": {
+    "view": "up",
+    "deployed": true,
+    "eye": [
+      1.497,
+      2.269,
+      3.675
+    ],
+    "aim": [
+      0.164,
+      0.803,
+      1.673
+    ],
+    "fov": 21.4,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1470,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "7bfa44a1e01d04b29080b97334fdf72d61e456d8c771a1decaba066aa2227b76",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/deck": {
+    "view": "deck",
+    "eye": [
+      1.497,
+      2.269,
+      3.675
+    ],
+    "aim": [
+      0.164,
+      0.803,
+      1.673
+    ],
+    "fov": 21.4,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1470,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "e54a50c03bccdd3a55fb22f9d4ccf7d75861793d9612d3e221031e5e2d199545",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/rise": {
+    "view": "rise",
+    "deployed": true,
+    "eye": [
+      3.42,
+      0.411,
+      4.516
+    ],
+    "aim": [
+      0.229,
+      0.64,
+      0.382
+    ],
+    "fov": 31.3,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1470,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "7b9d5b73bdac2fd58a7d74e3161a9cb26830ee49bfc80d3a2cbb139a3eb3f113",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/slash": {
+    "view": "slash",
+    "eye": [
+      1.053,
+      0.299,
+      2.423
+    ],
+    "aim": [
+      0.608,
+      0.269,
+      1.987
+    ],
+    "fov": 22.6,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1470,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "b34f60910ac1b08f7ad67e53365a6ee87f9efac7298549d33902764bb5c94d87",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/low": {
+    "view": "low",
+    "eye": [
+      0.413,
+      0.104,
+      3.857
+    ],
+    "aim": [
+      0,
+      0.256,
+      1.43
+    ],
+    "fov": 32.8,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1470,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "bc5c93158381ae628e5e05364b09fa949777540a5fe02136150f2a5a9560bd07",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/bottom": {
+    "view": "bottom",
+    "eye": [
+      0.757,
+      0.072,
+      3.627
+    ],
+    "aim": [
+      0.428,
+      0.282,
+      1.846
+    ],
+    "fov": 26.2,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1470,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "0b372c875aa34f316d83c9f5051c23d758b15520707bf6c8e55d89a34b3440f1",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/aperture": {
+    "view": "aperture",
+    "eye": [
+      -1.811,
+      1.681,
+      2.836
+    ],
+    "aim": [
+      -0.337,
+      0.998,
+      0.934
+    ],
+    "fov": 34.6,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1470,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "6a6df38edf20fed1f5aed6e97e6f12eea199943b21552717da2355c4af6cf61d",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/wing": {
+    "view": "wing",
+    "eye": [
+      -0.751,
+      0.957,
+      0.133
+    ],
+    "aim": [
+      -0.885,
+      0.91,
+      -0.454
+    ],
+    "fov": 25.4,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1470,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "a79ea94d823565814ee051c374e2a07fa6b109c819865620d6883b2db8c1ae81",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/lift": {
+    "view": "lift",
+    "eye": [
+      -1.446,
+      0.873,
+      0.029
+    ],
+    "aim": [
+      -0.824,
+      0.684,
+      0.405
+    ],
+    "fov": 19.5,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1470,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "17cf4207fe681c7ada7f1da2e143d114e2e7fc89561549e5784a8f15e62eb457",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/seatIn": {
+    "view": "seatIn",
+    "eye": [
+      1.516,
+      1.133,
+      -0.44
+    ],
+    "aim": [
+      0.119,
+      0.698,
+      0.054
+    ],
+    "fov": 40,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 1.04,
+    "turn": 0,
+    "meshes": 1390,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "76b1f45c31bd4c555fb315e69c19304e64c5b8b32ccd7fe9cf14639b6449b5c6",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/buckets": {
+    "view": "buckets",
+    "eye": [
+      1.353,
+      1.197,
+      -0.525
+    ],
+    "aim": [
+      0.225,
+      0.751,
+      0.054
+    ],
+    "fov": 49.1,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 1.24,
+    "turn": 0,
+    "meshes": 1390,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "95a544aa950e840ece562c03393d91496909918d990438213d730ee2cda83605",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/hoodStorage": {
+    "view": "hoodStorage",
+    "eye": [
+      -0.123,
+      0.986,
+      -0.118
+    ],
+    "aim": [
+      0.325,
+      0.775,
+      0.136
+    ],
+    "fov": 73,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1390,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "c3f8a6d30bc7b58bc74bae5fee8a7ddc464814f11f61d3ab0eaa415dd665d0a5",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/leftCard": {
+    "view": "leftCard",
+    "eye": [
+      -0.124,
+      0.817,
+      -0.131
+    ],
+    "aim": [
+      -0.717,
+      0.558,
+      -0.073
+    ],
+    "fov": 57,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1390,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "bd74b8ddc934461ca5a33246bd7542f7328730f5af6ed632a78978053118bc28",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/peek": {
+    "view": "peek",
+    "eye": [
+      -0.014,
+      1.071,
+      -0.184
+    ],
+    "aim": [
+      0.333,
+      0.773,
+      0.143
+    ],
+    "fov": 66,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1390,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "0b89dea4cedf984403eb295465a7c96487df71f0622e96de50b18544fba810e1",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/tailMat": {
+    "view": "tailMat",
+    "eye": [
+      -0.089,
+      1.067,
+      0.351
+    ],
+    "aim": [
+      0,
+      0.592,
+      1.011
+    ],
+    "fov": 57,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1390,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "0a8119a197d7534491309de2846fd7cc66cba28a142ef2fdf94bfa8b7cb96132",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/crown": {
+    "view": "crown",
+    "eye": [
+      -0.016,
+      0.771,
+      0.287
+    ],
+    "aim": [
+      0,
+      1.19,
+      -0.125
+    ],
+    "fov": 53,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1390,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "cecbc2a32d3227a27c3930eba80fb81b43be0d1e0d524360c8e17dc6fca067d7",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/shift": {
+    "view": "shift",
+    "eye": [
+      -0.241,
+      0.857,
+      0.016
+    ],
+    "aim": [
+      0,
+      0.496,
+      -0.213
+    ],
+    "fov": 46,
+    "only": [],
+    "hide": [
+      "Pilot",
+      "Column"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1359,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "92a0dc42f4cd6cbadd763be22327fa1cad75a31bd2fdef8f5ca0a40f9a0a3556",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/ball": {
+    "view": "ball",
+    "eye": [
+      -0.047,
+      0.808,
+      -0.118
+    ],
+    "aim": [
+      -0.009,
+      0.554,
+      -0.177
+    ],
+    "fov": 27,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1390,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "d85079bc7d2a1c299638afaad027ccc29ab96ab9b9e3aad3e45fe28a6a572c1d",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/shoe": {
+    "view": "shoe",
+    "eye": [
+      -0.347,
+      0.452,
+      -0.315
+    ],
+    "aim": [
+      -0.344,
+      0.363,
+      -0.696
+    ],
+    "fov": 52,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1390,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "6dc0b75c35183e0d292fdda61008e594527b2a96e841ab6af28408be57d3d980",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/rim": {
+    "view": "rim",
+    "eye": [
+      -0.338,
+      1.129136,
+      0.065
+    ],
+    "aim": [
+      -0.338,
+      0.825,
+      -0.408
+    ],
+    "fov": 34,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1390,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "ad51234a50938b98b81dc35aff291011ec8d838af8fcb8b8e1e0442cb9b48593",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/close": {
+    "view": "close",
+    "eye": [
+      -0.361,
+      0.963,
+      -0.207
+    ],
+    "aim": [
+      -0.322,
+      0.825,
+      -0.491
+    ],
+    "fov": 38,
+    "only": [],
+    "hide": [
+      "Pilot",
+      "Column"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1359,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "8585072aee35b08fc9ce448d4cf6feb80de17c25801e002dceeb79dbe686de50",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/vent": {
+    "view": "vent",
+    "eye": [
+      -0.05,
+      0.879,
+      -0.095
+    ],
+    "aim": [
+      0.106,
+      0.724,
+      -0.451
+    ],
+    "fov": 44,
+    "only": [],
+    "hide": [
+      "Pilot"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1390,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "1b8afc7c7a333f64775fd547b50817a7a9173a3acaa02314c25b90f7556eac27",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/dashAll": {
+    "view": "dashAll",
+    "eye": [
+      -0.035,
+      1.113,
+      0.365
+    ],
+    "aim": [
+      0,
+      0.721,
+      -0.496
+    ],
+    "fov": 56,
+    "only": [],
+    "hide": [
+      "Pilot",
+      "InnerTrimShell"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1390,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "efb580fb423430cebf01ecfe9c5ca638913855f477c5319e1241c6d087a82504",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/sky": {
+    "view": "sky",
+    "eye": [
+      -0.106,
+      1.865,
+      -2.092
+    ],
+    "aim": [
+      -0.213,
+      0.688,
+      0.1
+    ],
+    "fov": 31,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1470,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "1289804006851a46b1e20a95b4a9ef3dce82c21e843b6307598ec06f61415e25",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/seated": {
+    "view": "seated",
+    "eye": [
+      -1.49,
+      1.083,
+      -0.031
+    ],
+    "aim": [
+      -0.245,
+      0.755,
+      -0.045
+    ],
+    "fov": 44,
+    "only": [],
+    "hide": [
+      "DoorHingeL"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1422,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "fc465a5970bca7874f28b2928912e4e15ea109eeb6779fc3e2f8e2504719ff0f",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/driveHands": {
+    "view": "driveHands",
+    "eye": [
+      -0.338,
+      1.129136,
+      0.065
+    ],
+    "aim": [
+      -0.338,
+      0.802,
+      -0.338
+    ],
+    "fov": 47,
+    "only": [],
+    "hide": [
+      "Hip"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1432,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "bb77ae91e6fca766229f156f9a60c4de7a13203a4e7998d95516b51cddea62f8",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/pass": {
+    "view": "pass",
+    "eye": [
+      0.453,
+      1.083,
+      -0.257
+    ],
+    "aim": [
+      -0.337,
+      0.928,
+      0.052
+    ],
+    "fov": 45,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1470,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "828e288b098d78f8c1431ea889fb15294bfa5f2060070f186a3c7f3011214f32",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/piloted": {
+    "view": "piloted",
+    "eye": [
+      1.392,
+      1.084,
+      -0.174
+    ],
+    "aim": [
+      -0.174,
+      0.733,
+      -0.063
+    ],
+    "fov": 34,
+    "only": [],
+    "hide": [],
+    "lights": false,
+    "door": 1.08,
+    "turn": 0,
+    "meshes": 1470,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "0e3f17f81895d5352cccebbaee6acb0b2867a06e8df165627aed9c5ab3a92413",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/mitten": {
+    "view": "mitten",
+    "eye": [
+      0.133,
+      0.927,
+      -0.024
+    ],
+    "aim": [
+      -0.139,
+      0.775,
+      -0.343
+    ],
+    "fov": 36,
+    "only": [],
+    "hide": [
+      "Hip"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1432,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "af249392a8fd4238c1651e410eeb4b4583adac21c3891a6de0e59267398362cf",
+    "browser": "159.0.8154.113"
+  },
+  "rs36/eye": {
+    "view": "eye",
+    "eye": [
+      -0.338,
+      1.129136050511628,
+      0.0649999976
+    ],
+    "aim": [
+      -0.338,
+      1.0055119846423535,
+      -0.9350000024
+    ],
+    "fov": 64,
+    "only": [],
+    "hide": [
+      "Hip"
+    ],
+    "lights": false,
+    "door": 0,
+    "turn": 0,
+    "meshes": 1432,
+    "source": "51bf7aa5ad0191f94cc8e719365f57be7f9127ea346d5eb8aaff1d113d129366",
+    "sha": "14e257a98471dcf76ef3c01a479810014930793b11b0bfd9c96d3650cb41fcff",
+    "browser": "159.0.8154.113"
+  }
+}
