@@ -1,0 +1,219 @@
+{
+  "rev": "0e38de92cdc8b7d2b7e1903b85a866436b699727",
+  "model": "a7d3296e11fcd30bdf2e551aefab8fabbcb7f33bdb8a832093dc75dfda09e325",
+  "runs": [
+    {
+      "run": "day",
+      "rev": "570182f2b2f6bd808116b5b8ca156f9458b1a7fa",
+      "angles": "7d714dd7a2e687b8c7e6255888b5bf547c6cfafa9df82b370f35ed64c93cb7c4",
+      "edges": [
+        {
+          "tick": 257,
+          "from": 1,
+          "to": 2,
+          "mode": "chase",
+          "last": [
+            255,
+            8783.608429168713
+          ],
+          "first": [
+            261,
+            7764.345158501258
+          ],
+          "recorded": false,
+          "replayed": true
+        },
+        {
+          "tick": 452,
+          "from": 2,
+          "to": 3,
+          "mode": "chase",
+          "last": [
+            447,
+            8753.392231163725
+          ],
+          "first": [
+            453,
+            8841.660006852882
+          ],
+          "recorded": true,
+          "replayed": true
+        },
+        {
+          "tick": 982,
+          "from": 3,
+          "to": 4,
+          "mode": "cockpit",
+          "last": [
+            981,
+            8830.590340413002
+          ],
+          "first": [
+            987,
+            7973.767644303064
+          ],
+          "recorded": false,
+          "replayed": true
+        },
+        {
+          "tick": 1142,
+          "from": 4,
+          "to": 3,
+          "mode": "chase",
+          "last": [
+            1137,
+            5740.301731855206
+          ],
+          "first": [
+            1143,
+            5642.169838701743
+          ],
+          "recorded": false,
+          "replayed": false
+        }
+      ]
+    },
+    {
+      "run": "night",
+      "rev": "570182f2b2f6bd808116b5b8ca156f9458b1a7fa",
+      "angles": "c6e7cbdee34905f8f93a1c5415e637dc01374f7d6ef50b4fcf3738463599cf75",
+      "edges": [
+        {
+          "tick": 257,
+          "from": 1,
+          "to": 2,
+          "mode": "cockpit",
+          "last": [
+            252,
+            8670.344005759154
+          ],
+          "first": [
+            258,
+            8861.944635889813
+          ],
+          "recorded": true,
+          "replayed": true
+        },
+        {
+          "tick": 452,
+          "from": 2,
+          "to": 3,
+          "mode": "cockpit",
+          "last": [
+            450,
+            8797.569204553982
+          ],
+          "first": [
+            456,
+            7982.44959396325
+          ],
+          "recorded": false,
+          "replayed": true
+        },
+        {
+          "tick": 983,
+          "from": 3,
+          "to": 4,
+          "mode": "chase",
+          "last": [
+            978,
+            8812.214242543421
+          ],
+          "first": [
+            984,
+            8842.53288258349
+          ],
+          "recorded": true,
+          "replayed": true
+        },
+        {
+          "tick": 1145,
+          "from": 4,
+          "to": 3,
+          "mode": "chase",
+          "last": [
+            1140,
+            5747.460925258205
+          ],
+          "first": [
+            1146,
+            5649.324886897334
+          ],
+          "recorded": false,
+          "replayed": false
+        }
+      ]
+    },
+    {
+      "run": "dark",
+      "rev": "0e38de92cdc8b7d2b7e1903b85a866436b699727",
+      "angles": "66d5611c38cc8ce60048af2e3398bb2a7d1561d4d003760179c2eaf0dbfbd149",
+      "edges": [
+        {
+          "tick": 257,
+          "from": 1,
+          "to": 2,
+          "mode": "cockpit",
+          "last": [
+            256,
+            8813.84444081331
+          ],
+          "first": [
+            262,
+            7499.622656638927
+          ],
+          "recorded": true,
+          "replayed": true
+        },
+        {
+          "tick": 452,
+          "from": 2,
+          "to": 3,
+          "mode": "cockpit",
+          "last": [
+            448,
+            8768.237914450081
+          ],
+          "first": [
+            454,
+            8510.317956081786
+          ],
+          "recorded": true,
+          "replayed": true
+        },
+        {
+          "tick": 990,
+          "from": 3,
+          "to": 4,
+          "mode": "chase",
+          "last": [
+            988,
+            8827.227473431547
+          ],
+          "first": [
+            994,
+            8145.281347518292
+          ],
+          "recorded": true,
+          "replayed": true
+        },
+        {
+          "tick": 1142,
+          "from": 4,
+          "to": 3,
+          "mode": "chase",
+          "last": [
+            1138,
+            5720.3735675808175
+          ],
+          "first": [
+            1144,
+            5840.363646425149
+          ],
+          "recorded": false,
+          "replayed": false
+        }
+      ]
+    }
+  ]
+}
