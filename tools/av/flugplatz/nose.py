@@ -245,7 +245,11 @@ def splitter(root, m):
       )
     skin('Lip' + k, base, m['carbon'], root, both=True)
     seam(
-      'Highlight' + k, [(x, y + 1, z + 2.6) for x, y, z in [b[3] for b in base]], 1.1, m['mg'], root
+      'Highlight' + k,
+      [(x - s * 1.5, y + 1, z + 2.6) for x, y, z in [b[3] for b in base]],
+      1.1,
+      m['mg'],
+      root,
     )
     skin('SplitterEdge' + k, [base[-1][:3], base[-1][6:3:-1]], m['graphite'], root, both=True)
     print_on(

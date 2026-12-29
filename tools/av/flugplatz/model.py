@@ -2,6 +2,7 @@
 
 from kit import material, mount
 
+from .canopy import enclosure
 from .haunch import wings
 from .nose import nose
 from .running import running
@@ -45,3 +46,4 @@ def assemble(spec, root, body, waist, m, variant):
   wings(sight, waist, m)
   running(waist, m)
   nose(sight, m)
+  enclosure(sight, waist, m)

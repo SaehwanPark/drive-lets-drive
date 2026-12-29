@@ -105,18 +105,26 @@ def running(body, m):
           center=(0, 0.36, 0),
           steps=20,
         )
+      billet('Web' + key, (s * 369, 296, 0), (184, 312, 370), m['hub'], axle, 25)
+      for i in range(4):
+        billet(
+          'Ear' + key + str(i), (s * 392, 296, -143 + 95 * i), (167, 337, 11), m['floor'], axle, 4
+        )
       billet('Carrier' + key, (s * 813, 355, 0), (52, 258, 51), m['hub'], axle, 11)
-      for u, y in [('Low', 221), ('High', 408)]:
+      for u, y in [('Low', 257 if f == 'F' else 221), ('High', 408)]:
+        # The front inner pivots converge to leave room inside the rim
+        # at both extremes of yaw and bump. The rear axle does not steer.
+        reach = (154 if u == 'High' else 137) if f == 'F' else (248 if u == 'High' else 271)
         for j, t in enumerate([-1, 1]):
-          p = (s * 425, y + 19, t * (248 if u == 'High' else 271))
-          q = (s * 812, y, t * 12)
+          p = (s * 425, y + 19, t * reach)
+          q = (s * 812, y, t * 7)
           tag = key + u + str(j)
           link(tag, axle, p, q, 13, m)
           billet('Bush' + tag, p, (84, 43, 51), m['hub'], axle, 11)
         billet('Ball' + key + u, (s * 817, y, 0), (46, 48, 48), m['mg'], axle, 16)
       seam(
         'Pushrod' + key,
-        [(s * 790, 228, 6), (s * 625, 327, 54), (s * 431, 434, 111)],
+        [(s * 794, 258 if f == 'F' else 228, 6), (s * 625, 327, 54), (s * 431, 434, 111)],
         13,
         m['hub'],
         axle,
