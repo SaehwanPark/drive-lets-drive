@@ -7,6 +7,8 @@ import { transform } from '../src/renderer/haruna-bank';
 import { fitHillside } from '../src/renderer/haruna-earth';
 import { buried, rim } from '../src/renderer/haruna-spur';
 import { shoulders } from '../src/renderer/haruna-shoulders';
+import { courses } from '../src/renderer/haruna-garden';
+import { clusters, footpath } from '../src/renderer/haruna-planting';
 import { stairs } from '../src/renderer/haruna-onsen';
 import { ravineHeight } from '../src/renderer/haruna-ravine';
 import { seatDrain } from '../src/renderer/haruna-drain';
@@ -227,4 +229,22 @@ it('opens the flat basin across the road and keeps the surveyed flank of Haruna 
   expect(at(600, 400) - at(600, 0)).toBeGreaterThan(56);
   expect(at(-80, -672) - p.y).toBeGreaterThan(230);
   expect(shoulders(-1952, 1456, p.y, 0)).toBe(p.y);
+});
+
+it('supports both granite beds of all fourteen inns and leaves the road free', () => {
+  const { place, groups } = clusters();
+  footpath(down, field, place);
+  let beds = 0;
+  for (const [name, cells] of groups)
+    if (name.startsWith('Inn')) {
+      for (const batch of cells.values())
+        for (const { matrix } of batch)
+          for (const side of [-1, 1]) {
+            const { count, drop, clearance } = courses(matrix, field, side);
+            expect(clearance).toBeGreaterThan(2.25);
+            expect(count * 0.43 * matrix.elements[5]! - drop).toBeGreaterThan(0.38);
+            beds++;
+          }
+    }
+  expect(beds).toBe(28);
 });
