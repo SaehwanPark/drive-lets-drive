@@ -1,12 +1,14 @@
 import elevations from '../data/generated/haruna-bend.json';
+import opening from '../data/generated/haruna-opening.json';
+import { openingEnd } from './haruna-opening';
 import type { Station, Track } from '../shared/circuit/track';
 import { cutFirst, cutLast } from '../shared/haruna-section';
 import { clamp01, smoothstep as ramp } from '../shared/math';
 
 // D15 resampled in tools/haruna/shoulders.py, relative to the same datum
 // as the centreline. The road and its two shoulders keep their own heights.
-export function elevation(x: number, z: number) {
-  const { west, north, step, centimetres: rows } = elevations;
+export function elevation(x: number, z: number, grid = elevations) {
+  const { west, north, step, centimetres: rows } = grid;
   const u = (x - west) / step,
     v = (z - north) / step;
   const i = Math.floor(u),
@@ -24,9 +26,9 @@ export function containsBend(x: number, z: number) {
 
 // A local projection for scenery only. Never query the gameplay locator or
 // its mutable last segment. The landscape always receives downhill stations.
-export function surveyBend({ points }: Track) {
+function project({ points }: Track, start: number, end: number, from: number, to: number) {
   const legs: { a: Station; dx: number; dz: number; dy: number; inverse: number; i: number }[] = [];
-  for (let i = cutFirst - 29; i < cutLast + 29; i++) {
+  for (let i = from; i < to; i++) {
     const a = points[i]!,
       b = points[i + 1]!;
     const dx = b.x - a.x,
@@ -45,7 +47,7 @@ export function surveyBend({ points }: Track) {
         v = z - a.z;
       const t = clamp01((u * dx + v * dz) * inverse);
       const d = (u - t * dx) ** 2 + (v - t * dz) ** 2;
-      if (i < cutFirst || i >= cutLast) {
+      if (i < start || i >= end) {
         other = Math.min(other, d);
       } else if (d < best) {
         best = d;
@@ -56,6 +58,16 @@ export function surveyBend({ points }: Track) {
     }
     const radius = Math.sqrt(best);
     const outskirts = Math.sqrt(other);
+    return { index, side, height, gap: radius - 4, outskirts };
+  };
+}
+
+export function surveyBend(track: Track) {
+  const cross = project(track, cutFirst, cutLast, cutFirst - 29, cutLast + 29);
+  return (x: number, z: number) => {
+    const section = cross(x, z);
+    const { index, gap, outskirts } = section;
+    const radius = gap + 4;
     // Keep the old cuts well beyond both end joints. Do not let a nearest-
     // arm switch cut a seam through the saddle between the two legs.
     const collar = ramp(0, 3, Math.min(index - cutFirst, cutLast - index)) * ramp(20, 8, radius);
@@ -63,7 +75,27 @@ export function surveyBend({ points }: Track) {
       ramp(74, 42, radius) *
       Math.max(collar, ramp(11, 27, outskirts)) *
       ramp(0, 12, Math.min(x - 408, 800 - x, z + 608, -312 - z));
-    return { index, side, height, gap: radius - 4, reach, outskirts };
+    return { ...section, reach };
+  };
+}
+
+export function containsOpening(x: number, z: number) {
+  return x >= 280 && x <= 616 && z >= -936 && z <= -472;
+}
+
+export function surveyOpening(track: Track) {
+  // Include the previous loop and the next two legs in the clearance
+  // query. The lower road doubles back almost parallel to this shoulder.
+  const cross = project(track, cutLast, openingEnd, cutFirst, openingEnd + 190);
+  return (x: number, z: number) => {
+    if (!containsOpening(x, z)) return;
+    const section = cross(x, z);
+    const { index, gap, outskirts } = section;
+    const joint = ramp(0, 2.4, index - cutLast) * ramp(0, 4, openingEnd - index);
+    const collar = joint * ramp(15, 6, gap);
+    const boundary = ramp(0, 11, Math.min(x - 280, 616 - x, z + 936, -472 - z));
+    const reach = boundary * ramp(60, 36, gap) * Math.max(collar, ramp(10, 16, outskirts));
+    return { ...section, reach };
   };
 }
 export type CrossSection = ReturnType<ReturnType<typeof surveyBend>>;
@@ -79,6 +111,18 @@ export function retaining(i: number, side: number) {
       rock * (1.77 + 0.29 * Math.cos(i * 0.48))
     );
   }
+  if (i >= cutLast) {
+    const gully = ramp(2074, 2081, i) * ramp(2101, 2094, i);
+    const spur = ramp(2126, 2131, i) * ramp(2148, 2141, i);
+    const bench = ramp(2156, 2161, i) * ramp(2177, 2171, i);
+    const inside = ramp(2191, 2199, i) * ramp(2221, 2215, i);
+    return (
+      gully * (1.04 + 0.26 * Math.sin(i * 0.41)) +
+      spur * (2.61 + 0.34 * Math.sin(i * 0.77)) +
+      bench * (1.94 + 0.36 * Math.sin(i * 0.41)) +
+      inside * (0.83 + 0.24 * Math.cos(i * 0.58))
+    );
+  }
   return (
     ramp(2008, 2022, i) *
     ramp(2069, 2062, i) *
@@ -86,7 +130,7 @@ export function retaining(i: number, side: number) {
   );
 }
 
-export function cutGrade(x: number, z: number, section: CrossSection) {
+export function cutGrade(x: number, z: number, section: CrossSection, extension = false) {
   const { index, side, height, gap } = section;
   const skirting = height - 0.074;
   // A half-metre cell can extend across the whole corner diagonal.
@@ -95,7 +139,7 @@ export function cutGrade(x: number, z: number, section: CrossSection) {
     0.17 * Math.sin(x * 1.27 + 0.62 * z) * Math.cos(z * 0.78) +
     0.095 * Math.sin(2.64 * x - 1.74 * z) +
     0.046 * Math.sin(x * 6.13 + z * 4.82);
-  const target = elevation(x, z) + rock * ramp(1.3, 4, gap);
+  const target = elevation(x, z, extension ? opening : elevations) + rock * ramp(1.3, 4, gap);
   const wall = retaining(index, side);
   // Thin ledges break out above the wall, then sink into the surveyed
   // crossfall. Erosion cuts through the bank behind the low inside curb.
