@@ -166,6 +166,7 @@ export function setPointer(pivot: T.Object3D, fraction: number) {
 
 export class CabinDials {
   private readonly rpmLimit: number;
+  private lcd?: { mount: T.Object3D; wheel: T.Object3D; column: T.Object3D };
   private movements?: { speed: T.Object3D; rpm: T.Object3D };
   private readonly corner = new T.Vector3();
   private readonly inverse = new T.Quaternion();
@@ -222,8 +223,18 @@ export class CabinDials {
   bind(cabin?: T.Object3D) {
     const speed = cabin?.getObjectByName('RoadSpeed');
     const rpm = cabin?.getObjectByName('EngineSpeed');
-    if (speed && rpm) {
-      this.movements = { speed, rpm };
+    const mount = cabin?.getObjectByName('DialMount');
+    const wheel = mount?.parent,
+      column = wheel?.parent;
+    const moving = mount?.userData.movingLCD === true;
+    if (moving || (speed && rpm)) {
+      if (moving && mount && wheel && column && column.parent === cabin) {
+        this.lcd = { mount, wheel, column };
+        delete this.movements;
+      } else if (speed && rpm) {
+        delete this.lcd;
+        this.movements = { speed, rpm };
+      } else throw Error('Disconnected yoke display');
       const mm = 0.001 / (unit * this.mesh.scale.x);
       const window = (first: number, count: number, x: number, y: number, w: number, h: number) => {
         for (let i = 0; i < count; i++) {
@@ -237,12 +248,20 @@ export class CabinDials {
           );
         }
       };
-      // Authored instruments may put the tachometer to the left of the speedometer.
-      window(1, 3, speed.userData.windowX ?? -60, speed.userData.windowY ?? -24.6, 39.6, 16.4);
-      window(4, 1, 0, -1, 14, 23);
-      window(5, 5, rpm.userData.windowX ?? 60, rpm.userData.windowY ?? -24.6, 43.7, 16);
-    } else if (this.movements) {
+      if (this.lcd) {
+        window(1, 3, -7, 14, 53, 29);
+        window(4, 1, 43, 14, 21, 29);
+        window(5, 5, -5, -19, 58.5, 20);
+      } else if (speed && rpm) {
+        // Authored instruments may put the tachometer to the left of the speedometer.
+        window(1, 3, speed.userData.windowX ?? -60, speed.userData.windowY ?? -24.6, 39.6, 16.4);
+        window(4, 1, 0, -1, 14, 23);
+        window(5, 5, rpm.userData.windowX ?? 60, rpm.userData.windowY ?? -24.6, 43.7, 16);
+      }
+    } else if (this.movements || this.lcd) {
       delete this.movements;
+      delete this.lcd;
+      this.mesh.rotation.set(-0.19, 0, 0);
       this.printedFace();
     } else return;
     this.speed = -1;
@@ -252,10 +271,18 @@ export class CabinDials {
   // Test the actual digit area, including an offset centre tachometer.
   // Camera and dashboard share the driver's eye coordinate system.
   legible(camera: T.PerspectiveCamera, look: T.Quaternion) {
+    // Give the fixed HUD the numbers if the screen has rolled too far.
+    if (this.lcd && Math.cos(this.lcd.wheel.rotation.z) < 0.8525) return false;
     const shift = centerTach(this.layout) ? rpmX - width / 2 : 0;
     this.inverse.copy(look).invert();
     for (let i = 0; i < 4; i++) {
-      if (this.movements)
+      if (this.lcd)
+        this.corner.set(
+          (i & 1 ? 0.06 : -0.06) / this.mesh.scale.x,
+          (i & 2 ? 0.031 : -0.031) / this.mesh.scale.y,
+          0,
+        );
+      else if (this.movements)
         this.corner.set(
           (i & 1 ? 0.082 : -0.082) / this.mesh.scale.x,
           (i & 2 ? 0.011 : -0.034) / this.mesh.scale.y,
@@ -274,8 +301,8 @@ export class CabinDials {
     return true;
   }
   numbers(on: boolean) {
-    const start = this.movements ? 18 : 0;
-    this.mesh.visible = on || !this.movements;
+    const start = this.movements || this.lcd ? 18 : 0;
+    this.mesh.visible = on || !start;
     this.geometry.setDrawRange(start, (on ? 72 : 18) - start);
   }
   private point(index: number, x: number, y: number, z: number) {
@@ -323,6 +350,16 @@ export class CabinDials {
     }
   }
   update(v: Readonly<VehicleSnapshot>, glow: number) {
+    if (this.lcd) {
+      // Stay in the eye frame, even with an unchanged reading or a paused
+      // simulation. The mesh still belongs to Cockpit across vehicle swaps.
+      const { column, wheel, mount } = this.lcd;
+      this.mesh.quaternion.copy(column.quaternion).multiply(wheel.quaternion);
+      this.mesh.position
+        .copy(mount.position)
+        .applyQuaternion(this.mesh.quaternion)
+        .add(column.position);
+    }
     const speed = displayedSpeed(v.speedKmh);
     const rpm = displayedRpm(v);
     const gear = displayedGear(v.gear, this.layout.electric);
@@ -338,7 +375,7 @@ export class CabinDials {
     if (this.movements) {
       setPointer(this.movements.speed, speed / this.layout.scale);
       setPointer(this.movements.rpm, rpm / this.rpmLimit);
-    } else {
+    } else if (!this.lcd) {
       this.needle(40, speedX, speed / this.layout.scale);
       this.needle(44, centerTach(this.layout) ? width / 2 : rpmX, rpm / this.rpmLimit);
       this.position.needsUpdate = true;

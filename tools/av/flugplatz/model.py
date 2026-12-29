@@ -3,6 +3,8 @@
 from kit import material, mount
 
 from .canopy import enclosure
+from .cell import survival
+from .cutoff import dashboard
 from .haunch import wings
 from .nose import nose
 from .running import running
@@ -10,6 +12,7 @@ from .tail import rear
 from .tunnel import floor
 from .wheel import corner
 from .wing import main as wing
+from .yoke import wheel
 
 
 def assemble(spec, root, body, waist, m, variant):
@@ -44,7 +47,7 @@ def assemble(spec, root, body, waist, m, variant):
   eye = spec['cameras']['Eye']
   cabin = mount('Cabin', parent=mount('DriverEye', eye, body))
   offset = (-eye[0], -eye[1] - spec['ride'], -eye[2])
-  mount('InnerTrim', offset, cabin)
+  trim = mount('InnerTrim', offset, cabin)
   sight = mount('DriverSurround', offset, cabin)
   wings(sight, waist, m)
   running(waist, m)
@@ -53,3 +56,6 @@ def assemble(spec, root, body, waist, m, variant):
   floor(waist, m)
   rear(waist, m)
   wing(waist, m)
+  survival(trim, m)
+  dashboard(trim, m)
+  wheel(cabin, m)
