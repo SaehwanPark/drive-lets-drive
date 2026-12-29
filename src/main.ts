@@ -85,6 +85,7 @@ async function bootstrap(): Promise<void> {
     graph: PHILLY_GRAPH,
     masts: PHILLY_WORLD_LAYOUT.street!.signals,
     spans: PHILLY_WORLD_LAYOUT.street!.spans,
+    fountain: PHILLY_WORLD_LAYOUT.parkZones?.find((p) => p.id === 'park_logan'),
   };
   const audio = ProceduralAudioEngine.city(savedProgression.activeVehicleId);
   audio.setMuted(settings.current.muted);

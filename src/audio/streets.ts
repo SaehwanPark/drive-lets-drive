@@ -1,3 +1,4 @@
+import { clamp01, yawFromQuat } from '../shared/math';
 import type { VehicleSnapshot } from '../shared/types';
 import type { NpcRenderBuffer } from '../shared/phase2-types';
 import { StreetPosition, type CitySpace } from './city-acoustics';
@@ -80,6 +81,25 @@ function texture(ctx: BaseAudioContext, source: AudioNode, out: AudioNode, hz: n
   return { level: gain.gain, hz: cut.frequency, pan: pan.pan };
 }
 
+// The higher spray loses more energy through closed glass than the
+// low wash at the grating. Use the listener's direction, including a glance.
+export function sprayField(
+  source: CitySpace['fountain'],
+  x: number,
+  z: number,
+  yaw: number,
+  back: boolean,
+) {
+  if (!source) return { gain: 0, pan: 0 };
+  const u = source.x - x,
+    w = source.z - z,
+    d = Math.hypot(u, w);
+  const pan = (u * Math.cos(yaw) - w * Math.sin(yaw)) / Math.max(d, 6);
+  const fall = clamp01((71 - d) / 37);
+  const gain = fall * fall * (3 - 2 * fall) * Math.min(1.63, 46 / (13 + d));
+  return { gain, pan: (back ? -0.86 : 0.86) * pan };
+}
+
 export class StreetSound {
   readonly position = new StreetPosition();
   readonly noise;
@@ -87,6 +107,8 @@ export class StreetSound {
   readonly traffic;
   private readonly relay;
   private readonly wake;
+  private readonly foam;
+  private readonly spray;
   private active = false;
   constructor(ctx: BaseAudioContext, motor: AudioNode, others: AudioNode) {
     this.engine = new WindowReturn(ctx, motor, 0.22);
@@ -97,6 +119,8 @@ export class StreetSound {
     this.noise.channelCountMode = 'explicit';
     this.relay = texture(ctx, this.noise, others, 1462, 1.12);
     this.wake = texture(ctx, this.noise, this.traffic.inlet, 920, 0.59);
+    this.foam = texture(ctx, this.noise, others, 629, 0.52);
+    this.spray = texture(ctx, this.noise, others, 3389, 0.87);
   }
   update(
     v: Readonly<VehicleSnapshot>,
@@ -104,6 +128,7 @@ export class StreetSound {
     space?: CitySpace,
     cars?: Readonly<NpcRenderBuffer>,
     back = false,
+    cabin = false,
   ) {
     if (!space) {
       if (this.active) this.silence(t);
@@ -114,6 +139,23 @@ export class StreetSound {
     p.follow(space, v, cars, back);
     this.engine.update(p, t);
     this.traffic.update(p, t);
+    const { gain, pan } = sprayField(
+      space.fountain,
+      v.position.x,
+      v.position.z,
+      yawFromQuat(v.rotation) + v.freelookYaw,
+      back,
+    );
+    const sec = v.simTimeSec;
+    const pulse = 0.87 + Math.sin(sec * 2.343) * 0.084 + Math.cos(sec * 5.384) * 0.086;
+    this.foam.level.setTargetAtTime(gain * (cabin ? 0.084 : 0.149) * pulse, t, 0.127);
+    this.spray.level.setTargetAtTime(gain * (cabin ? 0.011 : 0.051) * (2 - pulse), t, 0.087);
+    if (gain) {
+      this.foam.pan.setTargetAtTime(pan * 0.84, t, 0.072);
+      this.spray.pan.setTargetAtTime(pan, t, 0.065);
+      this.foam.hz.setTargetAtTime(526 + 189 * pulse, t, 0.109);
+      this.spray.hz.setTargetAtTime((cabin ? 1746 : 3138) + 483 * Math.cos(sec * 4.73), t, 0.121);
+    }
     this.wake.level.setTargetAtTime(p.pass * 0.247, t, 0.048);
     if (p.pass) {
       this.wake.pan.setTargetAtTime(0.93 * p.pan, t, 0.031);
@@ -133,6 +175,8 @@ export class StreetSound {
     this.relay.level.cancelScheduledValues(t);
     this.relay.level.setTargetAtTime(0, t, 0.004);
     this.wake.level.setTargetAtTime(0, t, 0.011);
+    this.foam.level.setTargetAtTime(0, t, 0.011);
+    this.spray.level.setTargetAtTime(0, t, 0.011);
   }
   dispose() {
     this.engine.dispose();

@@ -8,6 +8,7 @@ export type CitySpace = {
   readonly graph: RoadGraph;
   readonly masts: readonly SignalMast[];
   readonly spans?: readonly Span[];
+  readonly fountain?: { readonly x: number; readonly z: number } | undefined;
 };
 
 // Reflect once from the closest point of the actual facade on each side.

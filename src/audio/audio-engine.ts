@@ -207,7 +207,7 @@ class Mixer {
     }
     this.induction.update(this.model ?? v.mountain?.id ?? v.presetId);
     this.pit?.update(v, now, view ?? 'chase', back);
-    this.avenue?.update(v, now, space, cars, back);
+    this.avenue?.update(v, now, space, cars, back, view === 'cockpit');
     this.street.update(v, now, cars, view, back, this.pass?.weights);
     this.effects?.update(v, now, cars, this.pass?.weights, back, bend);
     this.cues.hazard(v.hazardLightsOn, v.simTimeSec, now);

@@ -1,5 +1,6 @@
 import { it, expect } from 'vitest';
 import { createNpcRenderBuffer } from '../src/shared/phase2-types';
+import { sprayField } from '../src/audio/streets';
 import { StreetPosition } from '../src/audio/city-acoustics';
 import { PHILLY_GRAPH as graph, PHILLY_WORLD_LAYOUT as layout } from '../src/data/philly-city';
 
@@ -127,4 +128,20 @@ it('matches both acoustic portals to opposing quay walls and leaves the diagonal
     expect(p.rib).toBeCloseTo(1);
     expect(read(east + 2, z)).toBe(0);
   }
+});
+
+it('places the fountain beside the Logan one-way, centres on a glance and fades before other districts', () => {
+  const f = layout.parkZones!.find((p) => p.id === 'park_logan')!;
+  const x = f.x + 22.5,
+    z = f.z - 22.5,
+    yaw = Math.PI / 4;
+  const forward = sprayField(f, x, z, yaw, false);
+  expect(forward.pan).toBeCloseTo(-0.86);
+  expect(forward.gain).toBeGreaterThan(1);
+  expect(sprayField(f, x, z, yaw, true).pan).toBeCloseTo(0.86);
+  expect(sprayField(f, x, z, yaw + Math.PI / 2, false).pan).toBeCloseTo(0);
+  expect(sprayField(f, f.x, f.z, yaw, false).gain).toBeLessThan(1.66);
+  expect(sprayField(f, f.x, f.z - 60, yaw, false).gain).toBeLessThan(0.18);
+  expect(sprayField(f, -220, -210, yaw, false).gain).toBe(0);
+  expect(sprayField(undefined, x, z, yaw, false).gain).toBe(0);
 });
