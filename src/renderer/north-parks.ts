@@ -141,8 +141,9 @@ export function facilities(
 const outfits = [0xffe8dd, 0xd88263, 0x96aebf, 0xbecbb7, 0xdebc5d, 0x838e9e];
 const pose = ['Reader', 'Watcher', 'Photographer'] as const;
 export function spectatorBanks(track: Track, casting: Layer, earth: MeshBatch) {
-  const rng = new SeededRng(8419);
-  for (const [j, { i, p, side, camp }] of Array.from(visitors(track)).entries()) {
+  const rng = new SeededRng(8419),
+    tufts = new SeededRng(69148);
+  for (const [j, { i, p, side, camp, first, last }] of Array.from(visitors(track)).entries()) {
     const ends = [i - 2, i + 1].map(
       (k) => (x: number, h: number) =>
         between(foot(track.points[k]!, side, x, h), foot(track.points[k + 1]!, side, x, h), 0.5),
@@ -158,18 +159,34 @@ export function spectatorBanks(track: Track, casting: Layer, earth: MeshBatch) {
     };
     const height = camp ? 2.76 : 1.97;
     const length = camp ? 20 : 12;
-    surface(1.21, -2.49, 6.86, height, 0x717c42);
+    surface(1.21, -2.49, 4.87, height - 1.32, 0x626d3c);
+    surface(4.87, height - 1.32, 6.86, height, 0x778447);
     surface(6.86, height, 10.84, height + 0.24, 0x9b9265);
     surface(10.84, height + 0.24, length, height + 0.95, 0x828a51);
     surface(length, height + 0.95, length + 5, -5, 0x758348);
+    // Feather the exposed ends down into the grass beyond the path.
     for (const t of [0, 1]) {
-      earth.quad(
-        0x6d7546,
-        pos(6.86, height, t),
-        pos(length, height + 0.95, t),
-        pos(length, -4, t),
-        pos(6.86, -4, t),
-      );
+      if (t === 0 ? !first : !last) continue;
+      const rim = [
+        [1.21, -2.49],
+        [4.87, height - 1.32],
+        [6.86, height],
+        [10.84, height + 0.24],
+        [length, height + 0.95],
+        [length + 5, -5],
+      ] as const;
+      const tail = t === 0 ? -0.74 : 1.74;
+      for (let n = 1; n < rim.length; n++) {
+        const [a, h] = rim[n - 1]!,
+          [b, y] = rim[n]!;
+        earth.quad(
+          n === 3 ? 0x9b9265 : 0x778447,
+          pos(a, h, t),
+          pos(b, y, t),
+          pos(b, -3.63, tail),
+          pos(a, -3.63, tail),
+        );
+      }
     }
     for (const level of [0.53, 1.07])
       surface(7.15, height + level, 7.15, height + level + 0.069, 0xc9ccc3);
@@ -177,18 +194,43 @@ export function spectatorBanks(track: Track, casting: Layer, earth: MeshBatch) {
       const [x, y, z] = pos(7.15, height, t);
       earth.box(0x7e8787, [0.08, 1.3, 0.08], [x, y + 0.55, z]);
     }
+    // Clusters at the footpath fringe break the straight turf silhouette.
+    for (let n = 0; n < 47; n++) {
+      const t = tufts.next();
+      const base = tufts.range(4.97, 6.83);
+      if (Math.cos(t * 22 + j * 0.84) + Math.cos(base * 3.15) < -0.46) continue;
+      for (let k = 0; k < 6; k++) {
+        const d = base + tufts.range(-0.09, 0.09),
+          a = t + tufts.range(-0.014, 0.014);
+        const h = height - ((6.86 - d) * 1.32) / 1.99 - 0.075;
+        const reach = tufts.range(0.14, 0.48);
+        const lean = d + tufts.range(-0.22, 0.11),
+          hi = a + tufts.range(-0.012, 0.012);
+        earth.quad(
+          k % 3 === 0 ? 0x526139 : k % 3 === 1 ? 0x808451 : 0x9e9f59,
+          pos(d, h, a),
+          pos(d, h, a + 0.007),
+          pos(lean, h + reach, hi + 0.001),
+          pos(lean, h + reach, hi),
+        );
+      }
+    }
     const yaw = Math.atan2(p.rx * side, p.rz * side);
-    for (let k = 0; k < 9; k++) {
-      if (rng.next() < (camp ? 0.12 : 0.32)) continue;
-      const d = rng.range(7.76, 8.66);
-      const at = pos(d, height + (d - 6.86) * 0.06 - 0.03, (k + rng.range(0.24, 0.79)) / 9);
-      const a = yaw + rng.range(-0.63, 0.28);
-      casting.add(
-        pose[(k + 2 * j) % 3]!,
-        fixed(at, Math.cos(a), -Math.sin(a), rng.range(0.89, 1.08)),
-        outfits[(j + 3 * k) % outfits.length]!,
-        rng.range(0.81, 1.21),
-      );
+    for (let row = 0; row < (camp ? 2 : 1); row++) {
+      for (let k = 0; k < 9; k++) {
+        const group = Math.sin(3.7 * j + Math.floor(k / 3) * 2.15 + 0.7 * row);
+        if (rng.next() < (row ? 0.66 : camp ? 0.2 : 0.37) + 0.25 * group) continue;
+        const d = rng.range(7.76, 8.58) + row * 1.68;
+        const at = pos(d, height + (d - 6.86) * 0.06 - 0.03, (k + rng.range(0.25, 0.73)) / 9);
+        const a = yaw + rng.range(-0.83, 0.37);
+        const cloth = outfits[Math.floor(rng.next() * outfits.length)]!;
+        casting.add(
+          pose[(k + 2 * j + row) % 3]!,
+          fixed(at, Math.cos(a), -Math.sin(a), rng.range(0.89, 1.08)),
+          cloth,
+          rng.range(0.79, 1.28),
+        );
+      }
     }
     if (camp && j % 3 !== 1) {
       const unit = j % 2 ? 'Gazebo' : 'Caravan';

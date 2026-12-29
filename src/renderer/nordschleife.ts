@@ -5,6 +5,7 @@ import type { Track } from '../shared/circuit/track';
 import { modules, type Venue } from './venue-kit';
 import { RoadLayer } from './haruna-mesh';
 import { MeshBatch } from './mesh-batch';
+import { grassTexture } from './circuit-verge';
 import { northGround } from './north-ground';
 import { parts, facilities, t13, spectatorBanks, type Works } from './north-parks';
 
@@ -43,9 +44,28 @@ export async function northCourse(track: Track, fox?: Venue): Promise<Venue> {
       const props = { side: THREE.DoubleSide, vertexColors: true } as const;
       const frame = new THREE.MeshStandardMaterial({ ...props, roughness: 0.82, metalness: 0.07 });
       const glass = new THREE.MeshStandardMaterial({ ...props, roughness: 0.17, metalness: 0.48 });
-      const solar = new THREE.MeshStandardMaterial({ ...props, roughness: 0.26, metalness: 0.34 });
+      // Dark antireflective cover. A smooth metallic surface turned all of the
+      // bank white when the roofs caught the midday sun along the grid.
+      const solar = new THREE.MeshPhysicalMaterial({
+        ...props,
+        roughness: 0.56,
+        metalness: 0,
+        ior: 1.39,
+        envMapIntensity: 0.33,
+        specularColor: 0x8caabc,
+        specularIntensity: 0.23,
+      });
       const lights = new THREE.MeshBasicMaterial(props);
-      const soil = new THREE.MeshLambertMaterial(props);
+      const grass = grassTexture();
+      const soil = new THREE.MeshLambertMaterial({ ...props, map: grass });
+      const bed = banks.build();
+      const pos = bed.getAttribute('position'),
+        uv = new THREE.BufferAttribute(new Float32Array(2 * pos.count), 2);
+      for (let i = 0; i < pos.count; i++) {
+        uv.setXY(i, pos.getX(i) / 10.2, (pos.getZ(i) + pos.getY(i) * 0.69) / 11.6);
+      }
+      bed.setAttribute('uv', uv);
+      resources.push(grass);
       lighting = (night) => {
         lights.color.setScalar(0.41 + night * 1.61);
         glass.emissive.setRGB(0.059 * night, 0.043 * night, 0.031 * night);
@@ -56,7 +76,7 @@ export async function northCourse(track: Track, fox?: Venue): Promise<Venue> {
         ['T13 collectors', layers.cells.build(file.pieces), solar],
         ['control rooms', layers.glass.build(file.pieces), glass],
         ['task lights', layers.lights.build(file.pieces), lights],
-        ['meadow', banks.build(), soil],
+        ['meadow', bed, soil],
       ] as const) {
         const mesh = new THREE.Mesh(geometry, material);
         mesh.name = 'Nordschleife ' + name;

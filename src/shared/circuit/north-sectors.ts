@@ -22,6 +22,8 @@ export function* visitors({ points }: Track) {
         side,
         x: p.x + p.rx * r,
         z: p.z + p.rz * r,
+        first: k === 0,
+        last: k === count - 1,
         camp: start === 4437 || start === 4481,
       };
     }

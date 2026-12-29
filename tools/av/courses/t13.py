@@ -166,14 +166,62 @@ def crossing(road):
     p.cuboid((side * 12.9, h - 0.23, 0), (3.44, 0.55, half * 2 + 0.22), dark)
     for sign in (-1, 1):
       z = half * sign
-      p.plate(
-        (x, -5, z),
-        (side * 20, -5, z + 5 * sign),
-        (side * 20, h + 1, z + 5 * sign),
-        (x, h + 1, z),
-        0x9B998C,
-        [0.28, 0.51, 0.9, 0.71],
-      )
+      # Grade the concrete wing into the wooded bank. Expansion joints and
+      # a low coping break the long flat faces seen through the windscreen.
+      for panel in range(7):
+        a = panel
+        b = panel + 1
+
+        def along(t, drop, lip=0, side=side, sign=sign, z=z, h=h):
+          return (side * (13 + t), h + 1 - 0.53 * t - drop, z + sign * (5 * t / 7 + lip))
+
+        p.plate(
+          along(a, 11),
+          along(b, 11),
+          along(b, 0),
+          along(a, 0),
+          0x97988F,
+          [0.39, 0.31, 0.82 + 0.02 * (panel % 4), 0.76 + 0.02 * (panel % 4)],
+        )
+        p.plate(
+          along(a, 0.02, 0.012),
+          along(a + 0.036, 0.02, 0.012),
+          along(a + 0.036, 7, 0.012),
+          along(a, 7, 0.012),
+          0x555954,
+        )
+        p.plate(
+          along(a, 0.13, 0.057),
+          along(b, 0.13, 0.057),
+          along(b, -0.16, 0.057),
+          along(a, -0.16, 0.057),
+          0xACACA1,
+        )
+        p.plate(
+          along(a, -0.16, 0.057),
+          along(b, -0.16, 0.057),
+          along(b, -0.16, -0.42),
+          along(a, -0.16, -0.42),
+          silver,
+        )
+        p.plate(
+          along(a, 0.23, 0.021),
+          along(b, 0.23, 0.021),
+          along(b, 0.13, 0.021),
+          along(a, 0.13, 0.021),
+          0x686963,
+        )
+        for seam in range(1, 6):
+          y = h + 1 - a * 0.53 - seam * 1.21
+          if y < 0.8:
+            continue
+          p.plate(
+            along(a, y, 0.014),
+            along(b, y - 0.53, 0.014),
+            along(b, y - 0.49, 0.014),
+            along(a, y + 0.04, 0.014),
+            0x737670,
+          )
       if side == 1:
         p.cuboid((0, h + 0.68, z), (29.4, 1.51, 0.49), pale)
         p.cuboid(
