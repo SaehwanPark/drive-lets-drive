@@ -5,7 +5,10 @@ import { AlwaysDepth, type BufferGeometry, type Mesh, type Material } from 'thre
 // can bury an entire lane at grazing angles. Finish the road in explicit
 // order and leave the resulting depth for buildings, kerbs and wheels.
 const order = {
-  ground: -27,
+  ground: -28,
+  // The square lawn pads at Logan and the museum cross diagonal roads.
+  // Lay the turf first so asphalt, even at the edge, always covers it.
+  lawn: -27,
   asphalt: -26,
   setts: -25,
   rails: -24,

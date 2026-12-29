@@ -35,6 +35,7 @@ it('puts the driving surface on the wheel contact plane and orders only its rast
     'rails',
     'setts',
     'asphalt',
+    'lawn',
     'ground',
   ] as const) {
     streetDepth(tile, layer);

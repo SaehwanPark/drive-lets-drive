@@ -13,6 +13,7 @@ import { riverPlane } from './quay';
 import { waitingPlaces } from './boarding';
 import type { PassengerDoor } from './passenger-door';
 import { WaitingPassenger } from './waiting-passenger';
+import { streetDepth } from './street-depth';
 import { lawn } from './civic-ground';
 import { shopApron } from './plaza';
 import { buildSkyline } from './city-skyline';
@@ -182,6 +183,7 @@ export class CityOverlays {
       }
       pMesh.instanceMatrix.needsUpdate = true;
       if (pMesh.instanceColor) pMesh.instanceColor.needsUpdate = true;
+      if (layout.street) streetDepth(pMesh, 'lawn');
       pMesh.receiveShadow = true;
       this.group.add(pMesh);
       this.disposables.push(pGeom, pMat, pMesh);
@@ -212,23 +214,22 @@ export class CityOverlays {
 
     if (layout?.landmarks?.length) {
       this.nearby.push(buildShopfronts(blocks, this.group, this.disposables, night, this.range));
+      const job = {
+        group: this.group,
+        range: this.range,
+        nearby: this.nearby,
+        owned: this.disposables,
+      };
+      const { parts, square } = parkFittings(layout);
+      const fittings =
+        market?.park && parts.install('Parkway', market.park, ['Flames', 'Beads'], job);
+      const water = square && useNodes ? loganWater(square.x, square.z, job) : undefined;
+      this.parkway = (level, time) => {
+        fittings?.(level);
+        water?.(level, time);
+      };
       if (market) {
         const row = market.install(blocks, this.group, this.range, this.nearby, this.disposables);
-        const job = {
-          group: this.group,
-          range: this.range,
-          nearby: this.nearby,
-          owned: this.disposables,
-        };
-        if (market.park) {
-          const { parts, square } = parkFittings(layout);
-          const fittings = parts.install('Parkway', market.park, ['Flames', 'Beads'], job);
-          const water = square && useNodes ? loganWater(square.x, square.z, job) : undefined;
-          this.parkway = (level, time) => {
-            fittings(level);
-            water?.(level, time);
-          };
-        }
         if (market.bridge && bridge) {
           riverBeds(job);
           const bulbs = bridge.fittings.install(

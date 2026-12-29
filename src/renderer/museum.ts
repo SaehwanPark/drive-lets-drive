@@ -14,12 +14,26 @@ function stair(f: Face) {
   for (let i = -8; i <= 8; i++)
     art('ashlar', limestone, 80 / 17, m.plinth, (i * 80) / 17, m.plinth / 2, 0);
   box(0x77695a, 79.912, m.plinth, 25, 0, m.plinth / 2, -12.525);
-  for (const step of museumStairs) {
+  for (const [index, step] of museumStairs.entries()) {
     const { top, begin, end, width, level } = step,
       depth = end - begin,
       z = -(end + begin) / 2;
     const h = top - m.plinth;
-    box(limestone, width, h, depth, 0, top - h / 2, z);
+    // At road height the risers hide most of the tread. A dark bed under
+    // the lip and a deeper stone at each landing keep the four flights legible.
+    box(depth > 1 ? 0x7c6b56 : 0xa89883, width, h, depth, 0, top - h / 2, z);
+    box(0x716454, width, 0.031, 0.036, 0, top - 0.062, -begin);
+    const joints = 13 - level;
+    for (let i = 1; i < joints; i++)
+      box(
+        0x74695a,
+        0.033,
+        0.129,
+        0.03,
+        ((i + 0.39 * (index % 2)) / joints - 0.5) * width,
+        top - 0.111,
+        -begin,
+      );
     box(0xe4d0b5, width + 0.019, 0.043, 0.074, 0, top - 0.022, -begin - 0.016);
     for (const side of [-1, 1]) {
       const w = m.wing - width / 2;
