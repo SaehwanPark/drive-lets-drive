@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.161.0] - 2026-12-29
+
+- Rebuilt Flat Six GT2-R around the 2021 991.2 record kit, including its fixed wing, NACA brake inlets, rear aero discs, metric gauges, PDK paddles and twin VTG flat-six sound. The seven existing ratios, tyre envelope and controls are unchanged.
+
 ## [1.160.0] - 2026-12-29
 
 - Rebuilt 911 Heritage around the 1992 Swiss-market 964 Carrera RS Basic, including the moving intake grille, the five black dials and an air-cooled six routed to the right outlet. The existing RR and six game ratios remain in place.

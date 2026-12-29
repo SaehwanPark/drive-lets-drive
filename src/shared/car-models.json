@@ -51,8 +51,8 @@
   },
   "gt2": {
     "path": "av/cars/gt2.glb",
-    "bytes": 3645792,
-    "sha256": "1dea6b7b5c77813c4af3b589b30515e36bcdeba87c11caa8b7f0dd96021d9c41"
+    "bytes": 18309196,
+    "sha256": "fba208f1d626d439e89a25c5bca82f756a88f209563f4f5dd4c49325139b9210"
   },
   "gt3": {
     "path": "av/cars/gt3.glb",

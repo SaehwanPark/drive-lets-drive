@@ -96,6 +96,12 @@
 
 `DRIVE_VIEWS_DIR`에 새 경로를 정해 `python3 tools/av/cars.py rr_classic weissach`로 제작한다. 현재 원본 재출력은 `python3 tools/av/cars.py rr_classic` → `pnpm run assets:pack --only=public/av/cars/rr_classic.glb` 순이다. [게임 스튜디오](../dev/circuit/studio.ts)의 `plates(['rr_classic'], 'nose')` 결과에서 [모델 목록](../src/shared/car-models.json)의 해시와 일치하는 행을 쓴다.
 
+### Flat Six GT2-R · 991.2 Manthey · 1.161.0
+
+[실차 시트](data/av/cars-417/gt2/reference.md) · [현재 원본과 가이드](../assets/source/cars/gt2/meuspath) · [제작 코드](../tools/av/meuspath) · [선택 카드](../public/av/cars/gt2.webp)
+
+`DRIVE_VIEWS_DIR`에 새 경로를 정해 `python3 tools/av/cars.py gt2 meuspath`로 제작한다. 현재 원본 재출력은 `python3 tools/av/cars.py gt2` → `pnpm run assets:pack --only=public/av/cars/gt2.glb` 순이다. [게임 스튜디오](../dev/circuit/studio.ts)의 `plates(['gt2'], 'tail')` 결과에서 [모델 목록](../src/shared/car-models.json)의 해시와 일치하는 행을 쓴다.
+
 <a id="civic-dash"></a>
 
 ### Civic Hatch 원본과 차고 이미지

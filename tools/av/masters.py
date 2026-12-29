@@ -16,4 +16,5 @@ SOURCES = {
   'awd_rally': 'gunma',
   'rr_targa': 'targa',
   'rr_classic': 'weissach',
+  'gt2': 'meuspath',
 }

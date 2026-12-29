@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { nightOptics, type MountainLight } from './haruna-optics';
 import { passengerDoor, type PassengerDoor } from './passenger-door';
+import { meuspathDriver } from './meuspath-driver';
+import { finishGt2Carbon } from './gt2-carbon';
 import { rearViews } from './skycrest-mirrors';
 import { weissachDriver, weissachSpoiler } from './weissach-driver';
 import { targaDriver, targaSpoiler } from './targa-driver';
@@ -45,6 +47,7 @@ const fitted: Partial<Record<CarId, Assembly>> = {
   fr_grand: ['motomachi-1993', motomachiDriver],
   awd_hatch: ['wolfsburg-2016', wolfsburgDriver],
   awd_rally: ['gunma-2019', gunmaDriver],
+  gt2: ['meuspath-2021', meuspathDriver],
   rr_classic: ['weissach-1992', weissachDriver],
   rr_targa: ['targa-2015', targaDriver],
 };
@@ -69,6 +72,7 @@ export function parts(
   const skycrest = expected === 'r32' && coupe.userData.build === 'skycrest-1989';
   const entry = fitted[expected];
   const makeDriver = entry && entry[0] === coupe.userData.build ? entry[1] : undefined;
+  let releaseTwill: (() => void) | undefined;
   const body = node('Body');
   const spoiler =
     makeDriver === weissachDriver
@@ -247,6 +251,8 @@ export function parts(
       ground.needsUpdate = true;
     },
     attach() {
+      if (expected === 'gt2' && coupe.userData.build === 'meuspath-2021')
+        releaseTwill ??= finishGt2Carbon(coupe);
       for (const [mesh, source] of borrowed) mesh.material = materials.get(source.name)!;
       for (const part of vehicle.bodyTiltGroup.children) hide(part);
       body.add(plate);
@@ -294,6 +300,7 @@ export function parts(
       display();
       mirrors?.dispose();
       film?.dispose();
+      releaseTwill?.();
       for (const [part, visible] of original) part.visible = visible;
       for (const [mesh, source] of borrowed) mesh.material = source;
       plate.removeFromParent();

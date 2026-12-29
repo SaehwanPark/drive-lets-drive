@@ -60,6 +60,10 @@ export class Installation {
       // Measured VA block and offset pairs are now 6.270 and 2.590 m
       // ahead of the chase lens. Preserve their free-field balance.
       this.pan(5.285, 3.158, false, now, bend);
+    } else if (view === 'chase' && this.spec.id === 'gt2') {
+      // Preserve pressure at the standard chase distance. The two exits
+      // at ±582 mm feed the same transverse box and have a common image.
+      this.pan(4.307, 3.188, false, now, bend);
     } else if (view === 'chase' && this.spec.id === 'rr_classic') {
       // 3.150 m to the alloy case and 2.598 m to the one slash-cut
       // outlet on the right. Include its 603 mm lateral offset in the loss.
