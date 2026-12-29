@@ -145,7 +145,7 @@ def lid(p, m):
     rail(
       'FasciaJoin' + key,
       [
-        skin(s, y, z, 0.001)
+        (s * min(0.937, half(y, z) + 0.001), y, z)
         for y, z in [
           (0.555, 1.636),
           (0.554, 1.712),

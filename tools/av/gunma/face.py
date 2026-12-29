@@ -92,6 +92,9 @@ def paint(p, m):
   for h, d in ((0.186, 0), (0.164, 0.001), (0.148, -0.008), (0.146, -0.021), (0.153, -0.114)):
     foot.append([face(u * half(0.186, START), h, d) for u in samples(-1, 1, 88)])
   sheet('Chin', foot, m['coat'], p)
+  sheet(
+    'TurnUnder', [foot[-1], [(0.769 * t, 0.17, -1.785) for t in samples(-1, 1, 88)]], m['seal'], p
+  )
   rail('Stub', [face(0.83 * u, 0.159, -0.026) for u in samples(-1, 1, 39)], 0.009, m['trim'], p)
 
 

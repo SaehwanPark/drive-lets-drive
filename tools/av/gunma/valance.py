@@ -30,7 +30,7 @@ def skirt(x, v):
   a = abs(x)
   h = mix(edge(a)[0], 0.321 - 0.03 * (a / 0.809) ** 7, v)
   # Roll around the same bumper datum at the sides.
-  return x, h, tail(x / 0.851, 0.301)[2] + 0.012 + 0.019 * (a / 0.809) ** 6 - 0.065 * (1 - v) ** 2
+  return x, h, tail(x / 0.851, 0.301)[2] + 0.0091 + 0.022 * (a / 0.809) ** 6 - 0.065 * (1 - v) ** 2
 
 
 def valance(p, m):
@@ -82,7 +82,7 @@ def valance(p, m):
     m['rubber'],
     p,
   )
-  block('RearVent', (0, 0.222, 2.178), (0.128, 0.081, 0.009), m['gasket'], p, 0.004, (-0.277, 0, 0))
+  block('RearVent', (0, 0.222, 2.178), (0.128, 0.081, 0.009), m['liner'], p, 0.004, (-0.277, 0, 0))
   for j in range(-1, 2):
     for k in range(-2, 3):
       pts = [

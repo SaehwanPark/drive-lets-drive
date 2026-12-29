@@ -3,6 +3,7 @@
 from kit import material, mount
 from profiles import glaze
 
+from .bay import bay
 from .bonnet import skin
 from .corner import wheels
 from .eyes import pair
@@ -11,6 +12,7 @@ from .glass import panes, pillars, sideglass
 from .notch import lid
 from .side import doors
 from .tails import high, lamp
+from .under import mechanical
 from .valance import valance
 from .wing import aero
 
@@ -18,6 +20,7 @@ from .wing import aero
 def assemble(spec, root, body, coach, m, variant):
   root['build'] = 'gunma-2019'
   m.update(
+    plenum=material('RedOxide', 0x9F2521, 0.413, 0.174),
     patina=material('Patina', 0x676058, 0.335, 0.637),
     iron=material('Parkerised', 0x53534F, 0.474, 0.641),
     barrel=material('Charcoal', 0x252733, 0.36, 0.631),
@@ -50,6 +53,8 @@ def assemble(spec, root, body, coach, m, variant):
   sight = mount('DriverSurround', (-x, -spec['ride'] - y, -z), cabin)
   trim = mount('InnerTrim', (-x, -spec['ride'] - y, -z), cabin)
   skin(sight, m)
+  bay(mount('EngineRoom', parent=coach), m)
+  mechanical(coach, m)
   nose(coach, m)
   lid(coach, m)
   high(trim, m)
