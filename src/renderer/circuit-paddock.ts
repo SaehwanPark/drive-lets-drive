@@ -15,6 +15,7 @@ export function paddock(
   scene: THREE.Scene,
   resources: Disposable[],
   batches: CircuitBatches,
+  detailed: boolean,
 ) {
   const pane = new MeshBatch(),
     rng = new SeededRng(14276);
@@ -109,7 +110,7 @@ export function paddock(
     box(p, silver, -29.1, 7.14, 0, 0.093, 0.076, 6.42);
     for (const d of [-2.94, 0, 2.94]) box(p, silver, -29.12, 6.55, d, 0.069, 1.19, 0.062);
     // Broadcast box and the control room beside the timing line.
-    if (j >= -6 && j < 0) {
+    if (!detailed && j >= -6 && j < 0) {
       box(p, 0x334153, -34.2, 12.43, 0, 8.6, 4.76, 6.52);
       box(p, chalk, -32.2, 11.13, 0, 8.68, 0.72, 6.53);
       box(p, chalk, -32.2, 14.65, 0, 10.52, 0.43, 6.53);
@@ -134,7 +135,7 @@ export function paddock(
         box(p, ember, -34.5, 19.21, 0, 0.36, 0.19, 0.36);
       }
     }
-    if (j % 2 === 0) {
+    if (!detailed && j % 2 === 0) {
       // Triangulated roof truss and a bank of stadium lights.
       for (let k = 0; k < 6; k++) {
         const x = 21 + 2 * k,

@@ -25,7 +25,7 @@ export function trackSide(
   const batch = new MeshBatch(),
     points = track.points;
   const start = points[0]!;
-  venue?.install(track, scene, resources);
+  venue?.install(track, scene, resources, skyline);
   function box(
     p: Station,
     color: number,
@@ -102,7 +102,7 @@ export function trackSide(
     }
   }
   if (track.id === 'gp') {
-    paddock(track, batch, box, scene, resources, batches);
+    paddock(track, batch, box, scene, resources, batches, !!venue);
     const spectators = grandstand(batch);
     // Garage bays and a cantilevered glazed hospitality deck, following the gradient.
     for (let j = -20; j < 47; j++) {
@@ -116,9 +116,13 @@ export function trackSide(
       for (let k = -3; k <= 3; k++) box(p, navy, -30.45, 8, k, 0.2, 4, 0.1);
       box(p, white, -34, 10.3, 0, 10, 0.55, 6.55);
       box(p, red, -28.95, 10.3, 0, 0.25, 0.35, 6.55);
-      if (j % 7 === 0) {
+      if (j % 7 === 0 && (!venue || (j > 25 && j < 40))) {
         box(p, steel, -32, 12.9, 0, 0.12, 5, 0.12);
         box(p, j % 2 ? red : white, -32, 14.6, 1.2, 0.1, 1.35, 2.4);
+      }
+      if (venue && (j === -17 || j === 43)) {
+        box(p, steel, -39.36, 8.32, 0, 6.4, 4.4, 11.7);
+        box(p, white, -37.3, 10.37, 0, 11.63, 0.4, 12.17);
       }
       // Opposite grandstand, alternating blocks of coloured seats and stair aisles.
       box(p, 0x778083, 26, 1.2, 0, 12, 3, 6.53);
@@ -164,6 +168,9 @@ export function trackSide(
       box(p, steel, 21.12, 3.37, 0, 0.07, 0.08, 6.58);
       if (j % 3 === 0) {
         box(p, steel, 21.12, 2.85, 0, 0.08, 1.24, 0.08);
+      }
+      if (venue) continue;
+      if (j % 3 === 0) {
         box(p, steel, 24, 16.11, 0, 0.094, 4, 0.094);
         box(p, j % 2 === 0 ? red : navy, 24, 17.34, 0.96, 0.12, 1.33, 1.97);
         box(p, white, 24, 17.54, 0.96, 0.13, 0.25, 1.95);
