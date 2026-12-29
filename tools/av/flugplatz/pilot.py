@@ -281,6 +281,7 @@ def casque(p, m):
       [[cap(y, t, 2.4) for t in run(0, tau, 68)[:-1]] for y in run(a, b, 6)],
       m[mat],
       head,
+      flip=True,
       wrap=True,
       both=True,
     )

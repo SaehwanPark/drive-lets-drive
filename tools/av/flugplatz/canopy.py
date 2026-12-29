@@ -254,6 +254,7 @@ def sign(roof, m):
       [[station(r * cos(t), 66 + r * sin(t)) for r in (150, 165)] for t in run(start, stop, 65)],
       m[pigment],
       roof,
+      flip=True,
       both=True,
     )
   for j, (a, b, c, d) in enumerate(

@@ -173,7 +173,7 @@ const idr = {
   eye: -0.048,
   cockpit: 0.057,
   hood: -1.2495,
-  chase: 7.781917789385112,
+  chase: 5.765214285714286,
 };
 function layout(spec?: ListeningPosition) {
   if (spec === 'idr') return idr;

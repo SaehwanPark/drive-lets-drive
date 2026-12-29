@@ -46,7 +46,7 @@ def nose(root, m):
   for s, k in pair():
     xs = sorted(set(run(0, 570, 22) + [abs(x) for x, _, _ in rail(s, -2300)] + run(450, 930, 34)))
     front = [face(s, x) for x in xs]
-    skin('BridgeSkin' + k, front, m['coat'], root, flip=s < 0, both=True)
+    skin('BridgeSkin' + k, front, m['coat'], root, flip=s > 0)
     seam('Joint' + k, [row[0] for row in front], 1.72, m['graphite'], root)
     under = []
     for row in front:
@@ -85,7 +85,7 @@ def nose(root, m):
           for j, (_, y, t) in enumerate(corners)
         ]
       )
-    skin('Skirt' + k, side, m['coat'], root, both=True)
+    skin('Skirt' + k, side, m['coat'], root, flip=s > 0)
     optic(s, k, root, m)
     flick(s, k, root, m)
     print_on(

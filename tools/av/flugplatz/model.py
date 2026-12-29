@@ -61,3 +61,6 @@ def assemble(spec, root, body, waist, m, variant):
   dashboard(trim, m)
   wheel(cabin, m)
   pilot(cabin, offset, m)
+  # Paint swaps to the live single-sided body shader. Keep the reference
+  # model equally strict so a missing front face is visible in the studio.
+  m['coat'].use_backface_culling = True

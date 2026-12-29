@@ -6,7 +6,7 @@ import { EngineAnchors, type ListeningPosition } from './anchors';
 import { Partition } from './partition';
 import { Sprint } from './sprint';
 import { RacePlus } from './one';
-import { Aperture } from './electric';
+import { TwinMotor } from './twin-motor';
 
 // The two electrical machines face different acoustic openings. Panning,
 // head shadow and Doppler all use the same camera-relative displacement.
@@ -33,7 +33,7 @@ export class ElectricPosition {
       this.bay = new Partition(ctx, output);
       const Hybrid = model === 'evo' ? Sprint : RacePlus;
       this.turbine = new Hybrid(ctx, this.front.input, this.bay.input, this.rear.input, noise);
-    } else this.motor = new Aperture(ctx, this.front.input, this.rear.input, noise);
+    } else this.motor = new TwinMotor(ctx, this.front.input, this.rear.input, noise);
   }
 
   get voices() {
@@ -84,8 +84,8 @@ export class ElectricPosition {
       this.turbine.update(h, e, v.engineRpm, v.track!.boost, Math.abs(v.speedMs), 1, now);
       return;
     }
-    this.front.move(p.x, p.z, cabin ? 1.34 : view === 'hood' ? 0.93 : 8.6, cabin, false, now);
-    this.rear.move(p.endX, p.endZ, cabin ? 1.11 : view === 'hood' ? 2.38 : 6.42, cabin, false, now);
+    this.front.move(p.x, p.z, cabin ? 1.34 : view === 'hood' ? 0.93 : 6.83, cabin, false, now);
+    this.rear.move(p.endX, p.endZ, cabin ? 1.11 : view === 'hood' ? 2.38 : 4.53, cabin, false, now);
     this.motor?.update(e, Math.abs(v.speedMs), 1, now);
   }
 
