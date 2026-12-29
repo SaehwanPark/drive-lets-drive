@@ -130,7 +130,16 @@ const layouts = {
     hood: -0.9125,
     chase: 6.905,
   },
-  nsx: { block: 0.91, end: 2.11, side: 0, eye: 0.344, cockpit: 0.025, hood: -0.855, chase: 6.905 },
+  // Acoustic centre of the two equal outlets at x = ±0.611 m.
+  nsx: {
+    block: 0.91,
+    end: 2.174,
+    side: 0,
+    eye: 0.344,
+    cockpit: 0.025,
+    hood: -0.855,
+    chase: 4.656724188937795,
+  },
 };
 export function hasInstallation(
   spec?: MotorSpec,

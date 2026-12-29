@@ -1,6 +1,6 @@
 """Long tail. A low bridge over a smoked band, with the centre stop lamp in the foil."""
 
-from kit import block, lathe, mount, rail, sheet
+from kit import block, lathe, material, mount, rail, sheet
 from profiles import blend, closed, glaze, mix, oval, samples, smooth
 
 from .canopy import TAIL, hatch
@@ -114,6 +114,7 @@ def arch(waist, m):
 
 def lights(waist, m):
   node = mount('TailLenses', parent=waist)
+  m['oxblood'] = material('Oxblood', 0x45121A, 0.394, 0.72)
   m['wine'] = glaze('SmokedRed', 0x471321, 0.788, 0.356, 0.832)
   m['mulberry'] = glaze('AmberTint', 0x391624, 0.836, 0.347, 0.67)
   for lab, s in [('L', -1), ('R', 1)]:
@@ -132,7 +133,7 @@ def lights(waist, m):
       ]
       return sheet(label + lab, grid, m[mat], p, flip=s < 0)
 
-    strip('PlateBack', 0, 1, BASE, TOP, 0, 'lacquer')
+    strip('PlateBack', 0, 1, BASE, TOP, 0, 'oxblood')
     strip('Reverse_', 0.177, 0.312, BASE + 0.018, TOP - 0.014, 0.004, 'reverse')
     strip('Brake_', 0.337, 0.777, BASE + 0.019, TOP - 0.016, 0.006, 'stop')
     strip('Signal_R', 0.797, 0.986, BASE + 0.015, TOP - 0.019, 0.004, 'signal')

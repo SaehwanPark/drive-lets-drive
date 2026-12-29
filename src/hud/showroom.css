@@ -32,6 +32,9 @@
 .ct-showroom.ct-sport-car[data-car='evo6'] {
   background-image: url('/av/cars/evo6.webp');
 }
+.ct-showroom.ct-sport-car[data-car='nsx'] {
+  background-image: url('/av/cars/nsx.webp');
+}
 
 .car-browse,
 .car-step,

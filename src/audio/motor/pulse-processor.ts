@@ -8,6 +8,7 @@ import { TwinScroll } from './twin-scroll';
 import { Opposing } from './opposing';
 import { Boxer } from './boxer';
 import { RB26 } from './rb26';
+import { CrossChamber } from './cross-chamber';
 import { Modes } from './six';
 import { Combustion } from './combustion';
 
@@ -47,6 +48,7 @@ class PulseProcessor extends AudioWorkletProcessor {
     if (mid === undefined) this.motor = new Combustion(sampleRate, cylinders);
     else if (id === 'fr_coupe' || id === 'fr_grand')
       this.pair = new Blowdown(sampleRate, { cylinders: id === 'fr_coupe' ? 4 : 6 });
+    else if (id === 'nsx') this.pair = new CrossChamber(sampleRate);
     else if (id === 'ff_compact') this.pair = new HatchFour(sampleRate);
     else if (id === 'ff_exec') this.pair = new Collector(sampleRate);
     else if (id === 'awd_hatch') this.pair = new Spool(sampleRate);

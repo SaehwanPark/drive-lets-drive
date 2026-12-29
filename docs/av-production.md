@@ -48,6 +48,12 @@
 
 `DRIVE_VIEWS_DIR`에 새 경로를 정해 `python3 tools/av/cars.py evo6 lancer`로 제작한다. 현재 원본 재출력은 `python3 tools/av/cars.py evo6` → `pnpm run assets:pack --only=public/av/cars/evo6.glb` 순이다. [게임 스튜디오](../dev/circuit/studio.ts)의 `plates(['evo6'], 'turn')` 결과에서 [모델 목록](../src/shared/car-models.json)의 해시와 일치하는 행을 쓴다.
 
+### Nexis NA-1 · 1.153.0
+
+[실차 시트](data/av/cars-417/nsx/reference.md) · [현재 원본과 가이드](../assets/source/cars/nsx/tochigi) · [제작 코드](../tools/av/tochigi) · [선택 카드](../public/av/cars/nsx.webp)
+
+`DRIVE_VIEWS_DIR`에 새 경로를 정해 `python3 tools/av/cars.py nsx tochigi`로 제작한다. 현재 원본 재출력은 `python3 tools/av/cars.py nsx` → `pnpm run assets:pack --only=public/av/cars/nsx.glb` 순이다. [게임 스튜디오](../dev/circuit/studio.ts)의 `plates(['nsx'], 'turn')` 결과에서 [모델 목록](../src/shared/car-models.json)의 해시와 일치하는 행을 쓴다. 전륜과 후륜의 단조 휠은 각각 15·16인치다. 좌우 램프 덮개와 제동등, 운전자와 변속봉은 주행 상태에서만 값을 읽는다. [관찰 기록](data/av/cars-417/nsx/README.md)에서 사진과 추정치를 구분한다.
+
 <a id="civic-dash"></a>
 
 ### Civic Hatch 원본과 차고 이미지

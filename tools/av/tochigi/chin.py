@@ -80,11 +80,17 @@ def marker(s, lab, node, m):
   rim('Side' + lab, s, 0.527, 0.959, 0.402, 0.489, 0.046, node, m)
 
   def surface(name, a, b, lo, hi, d, mat):
+    pivot = offset(bumper(s, (a + b) / 2, (lo + hi) / 2), d)
+    lamp = mount(name + 'Datum' + lab, pivot, node)
+
+    def local(u, y):
+      return tuple(p - q for p, q in zip(offset(bumper(s, u, y), d), pivot, strict=True))
+
     sheet(
       name + lab,
-      [[offset(bumper(s, u, y), d) for u in samples(a, b, 21)] for y in samples(lo, hi, 3)],
+      [[local(u, y) for u in samples(a, b, 21)] for y in samples(lo, hi, 3)],
       m[mat],
-      node,
+      lamp,
       flip=s > 0,
     )
 

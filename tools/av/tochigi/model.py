@@ -11,6 +11,7 @@ from . import (
   meters,
   mirrors,
   panel,
+  pilot,
   projectors,
   quarter,
   steering,
@@ -64,3 +65,4 @@ def assemble(spec, root, body, waist, m, variant):
   panel.build(room, m)
   meters.build(cabin, ref, m)
   steering.build(cabin, spec, m)
+  pilot.build(cabin, ref, spec, m)
