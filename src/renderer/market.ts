@@ -1,3 +1,4 @@
+import { centerModules, hangClocks } from './terminal-clock';
 import * as THREE from 'three';
 import { market } from '../shared/venue-media.json';
 import { modules } from './venue-kit';
@@ -14,10 +15,14 @@ const faceColour = [0xfff5d8, 0xffddad, 0xc2efef, 0xffe6bc];
 
 // The collision face of every shop remains on the glass plane. All cantilevers
 // clear the existing awnings and start above pedestrian and vehicle headroom.
-export function frontages(blocks: readonly BlockDesign[]) {
+export function frontages(blocks: readonly BlockDesign[], center = false) {
   const jobs = new Map<Part, Placement[]>();
   for (const b of blocks) {
-    if (b.heightM < 6.92) continue;
+    if (
+      b.heightM < 6.92 ||
+      (center && b.east && b.east !== 'ledger' && b.east !== 'exchange' && b.east !== 'theatre')
+    )
+      continue;
     const historic = b.district === 'old_city';
     for (let side = 0; side < 4; side++) {
       const yaw = (b.yawRad ?? 0) + (side * Math.PI) / 2;
@@ -63,6 +68,7 @@ export function frontages(blocks: readonly BlockDesign[]) {
 
 function install(
   kit: Kit,
+  district: Awaited<ReturnType<typeof centerModules>> | undefined,
   blocks: readonly BlockDesign[],
   group: THREE.Group,
   range: StreetRange,
@@ -70,7 +76,8 @@ function install(
   owned: Disposable[],
 ) {
   const lights: { color: THREE.Color }[] = [];
-  for (const [key, placements] of frontages(blocks)) {
+  const update = district && hangClocks(district.pieces, blocks, { group, range, nearby, owned });
+  for (const [key, placements] of frontages(blocks, !!district)) {
     const light = key === 'Face' || key === 'Bulb';
     const options = { vertexColors: true, side: THREE.DoubleSide };
     const mat = light
@@ -88,17 +95,28 @@ function install(
     owned.push(batch);
     group.add(batch.mesh);
   }
-  return (night: number) => {
+  return (night: number, hour: number) => {
+    update?.(night, hour);
     for (let i = 0; i < lights.length; i++) lights[i]!.color.setScalar(0.72 + night * 1.65);
   };
 }
 
 export type Market = Awaited<ReturnType<typeof marketRow>>;
 export async function marketRow() {
-  const file = await modules(market, pieces);
+  const [file, district] = await Promise.all([
+    modules(market, pieces).catch(() => undefined),
+    centerModules().catch(() => undefined),
+  ]);
+  if (!file) {
+    district?.dispose();
+    throw Error('Missing market shop modules');
+  }
   return {
-    dispose: file.dispose,
+    dispose() {
+      file.dispose();
+      district?.dispose();
+    },
     bag: file.pieces.Travel,
-    install: install.bind(undefined, file.pieces),
+    install: install.bind(undefined, file.pieces, district),
   };
 }
