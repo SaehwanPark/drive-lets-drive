@@ -3,6 +3,7 @@ import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { nightOptics, type MountainLight } from './haruna-optics';
 import { passengerDoor, type PassengerDoor } from './passenger-door';
 import { rearViews } from './skycrest-mirrors';
+import { motomachiDriver, motomachiSkirt } from './motomachi-driver';
 import { silviaDriver } from './silvia-driver';
 import { saitamaDriver } from './saitama-driver';
 import { tochigiDriver } from './tochigi-driver';
@@ -37,6 +38,7 @@ const fitted: Partial<Record<CarId, Assembly>> = {
   nsx: ['tochigi-1990', tochigiDriver],
   ff_exec: ['saitama-2003', saitamaDriver],
   fr_coupe: ['silvia-1999', silviaDriver],
+  fr_grand: ['motomachi-1993', motomachiDriver],
 };
 
 // The legacy vehicle owns the contact solver, signal materials and view
@@ -60,6 +62,7 @@ export function parts(
   const entry = fitted[expected];
   const makeDriver = entry && entry[0] === coupe.userData.build ? entry[1] : undefined;
   const body = node('Body');
+  const skirt = makeDriver === motomachiDriver ? motomachiSkirt(node('AirDam')) : undefined;
   const lift = lampLift(body, strict && (expected === 'nsx' || expected === 'ae86'));
   const flap = airBrake(body, strict && expected === 'gt3');
   const hasDRS = expected === 'idr' || expected === 'one' || expected === 'evo';
@@ -191,6 +194,7 @@ export function parts(
   }
   function animate(inside?: Cockpit, lights?: boolean, dt = 0, state?: Readonly<VehicleSnapshot>) {
     if (state) flap?.(state, dt);
+    skirt?.(state, dt);
     // Indicate normalized engine load on the pillar. No pressure estimate
     // is written to suspension or powertrain state.
     if (loadPointer && state)
@@ -212,7 +216,12 @@ export function parts(
   }
   return {
     id: expected,
-    observeShift: drive?.observeShift ?? driver?.observeShift,
+    observeShift: skirt
+      ? (v?: Readonly<VehicleSnapshot>) => {
+          if (!v) skirt();
+          return driver?.observeShift?.(v);
+        }
+      : (drive?.observeShift ?? driver?.observeShift),
     get door() {
       return door;
     },
@@ -263,6 +272,7 @@ export function parts(
       return !!optics;
     },
     dispose() {
+      skirt?.();
       door?.dispose();
       optics?.dispose();
       display();

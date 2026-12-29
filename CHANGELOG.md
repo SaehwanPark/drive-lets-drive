@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.156.0] - 2026-12-29
+
+- Rebuilt Parkway GT around the 1993 Japanese Supra RZ. The fixed roof, paired projector covers, four round rear lamps per side, moving front spoiler, tilted six-speed lever and sequential twin-turbo six now share the driving model’s measured anchors. Preserved the existing FR tune and camera controls.
+
 ## [1.155.0] - 2026-12-29
 
 - Rebuilt Broad St Coupe around the 1999 S15 spec-R Aero. The wraparound lights, three-leg wing, six-speed cabin, pillar load gauge and single-turbo straight four follow the same fitted body in the selector and on the road.
