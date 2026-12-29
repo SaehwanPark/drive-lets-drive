@@ -6,12 +6,15 @@ from .bonnet import hood
 from .magnesium import corners
 from .optics import optics
 from .quarters import quarters
+from .snout import cooling
 
 
 def assemble(spec, root, body, waist, m, variant):
   if variant != 'meuspath' or spec['id'] != 'gt2':
     raise ValueError('Meuspath master requires the GT2 track contract')
   root['build'] = 'meuspath-2021'
+  # The runtime replaces exactly 'Paint' with its active paint and reflection shader.
+  m['coat'].name = 'GuidePaint'
   m.update(
     coat=material('Paint', 0xFFBB23, 0.189, 0.49),
     rim=material('GraphiteMg', 0x4B505B, 0.275, 0.66),
@@ -33,6 +36,7 @@ def assemble(spec, root, body, waist, m, variant):
   quarters(waist, m)
   optics(waist, m)
   hood(waist, m)
+  cooling(waist, m)
   eye = spec['cameras']['Eye']
   cabin = mount('Cabin', eye, body)
   mount('DriverEye', parent=cabin)
