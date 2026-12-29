@@ -99,6 +99,19 @@ export function rollingBrake(
   return true;
 }
 
+// Short longitudinal load pulses as power returns can alternate between
+// quiet and scrub while every contact patch is still pointed ahead.
+export function rollingDrive(
+  v: Parameters<typeof rollingBrake>[0] &
+    Pick<VehicleSnapshot, 'engineLoad' | 'maxGripUtilization'>,
+) {
+  if (v.brakingLightsOn || v.engineLoad < 0.36 || v.maxGripUtilization > 1.06) return false;
+  if (v.tireCue !== 'scrub' && v.tireCue !== 'quiet') return false;
+  for (const wheel of v.wheels)
+    if (wheel.grounded && Math.abs(wheel.slipAngleRad) >= 0.016) return false;
+  return true;
+}
+
 export function scrubIntensity(grip: number) {
   return clamp01((grip - 0.75) / 0.2) * (1 - 0.84 * clamp01((grip - 0.95) / 0.23));
 }
@@ -194,7 +207,7 @@ export class DriveSound {
     view: DriveView = 'chase',
     back = false,
     pass?: PassSound,
-    brakeRub = false,
+    softRub = false,
   ) {
     // The city keeps its mixer across garage changes. Only the powertrain
     // is replaced on a different street model, never on a parts change.
@@ -235,12 +248,12 @@ export class DriveSound {
       v.tireCue === 'scrub'
         ? (1 - bend) *
             (sampledTyre ? 0.36 : 0.64) *
-            (brakeRub ? 0.21 : 1) *
+            (softRub ? 0.21 : 1) *
             speed *
             scrubIntensity(Math.min(0.95, Math.max(0.77, grip)))
         : 0,
       now,
-      brakeRub ? 0.088 : 0.027,
+      softRub ? 0.088 : 0.027,
     );
     // A stopped contact patch rasps over the road. On brake release let
     // that broad band die quickly, even if the car is still sliding.
