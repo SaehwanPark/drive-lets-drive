@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.147.0] - 2026-12-29
+
+- Follow the full GP lap past four banks of spectators, gravel slopes and marshal posts. GP tyre scrub now settles as power returns on nearly straight wheels.
+
 ## [1.146.0] - 2026-12-29
 
 - Complete the practice grounds with an observation wing, turn markings, aligned rail pairs, fieldstone courses and quieter rail joints. Show a completed 50 km/h launch during directed practice.
