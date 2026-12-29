@@ -175,11 +175,32 @@ function hills(kit: Kit): Site {
   };
 }
 
-export async function eifel(): Promise<Venue> {
+export async function eifel(track?: Track): Promise<Venue> {
   const file = await modules(ring, parts);
-  return {
+  const base: Venue = {
     dispose: file.dispose,
     landscape: hills(file.pieces),
-    install: (track, scene, owned) => raceway(track, file.pieces, scene, owned),
+    install: (course, scene, owned) => raceway(course, file.pieces, scene, owned),
   };
+  if (track?.id !== 'north') return base;
+  try {
+    const next = await import('./foxhole').then((m) => m.foxhole(track));
+    return {
+      ...next,
+      landscape: (...args) => {
+        base.landscape?.(...args);
+        next.landscape?.(...args);
+      },
+      install: (...args) => {
+        base.install(...args);
+        next.install(...args);
+      },
+      dispose: () => {
+        next.dispose();
+        base.dispose();
+      },
+    };
+  } catch {
+    return base;
+  }
 }

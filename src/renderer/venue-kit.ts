@@ -9,6 +9,11 @@ import type { CircuitReflection } from './circuit-reflection';
 import type { Disposable } from './mesh-batch';
 
 export interface Venue {
+  // Optional visual replacements take effect only after the whole kit decodes.
+  crowns?: Partial<ReturnType<typeof grove>>;
+  rail?(index: number): boolean;
+  wire?(index: number, sign: number): boolean;
+  contour?: NonNullable<Parameters<typeof relief>[1]>;
   landscape?(
     track: Track,
     field: ReturnType<typeof relief>,

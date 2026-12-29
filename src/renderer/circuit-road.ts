@@ -4,6 +4,7 @@ import type { Track } from '../shared/circuit/track';
 import { rubberLine } from './circuit-rubber';
 import { roadPlanes } from './circuit-planes';
 import { trackFinish } from './circuit-asphalt';
+import type { Venue } from './venue-kit';
 import type { Bend } from './haruna-kit';
 import { drawSimpleGrid, simpleGridUV } from './circuit-grid';
 import { layGrass } from './track-grass';
@@ -133,6 +134,7 @@ export function buildCircuitRoad(
   nodes: boolean,
   corner: 0 | 2,
   bend?: Bend,
+  venue?: Venue,
 ) {
   const tiles = circuitTiles(track);
   const geo = roadGeometry(track, tiles, nodes);
@@ -150,6 +152,7 @@ export function buildCircuitRoad(
     batches,
     !!bend,
     bend?.surveyed,
+    venue?.rail,
   );
   return finish?.rear;
 }

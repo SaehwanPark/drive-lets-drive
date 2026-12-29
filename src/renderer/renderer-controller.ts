@@ -238,7 +238,7 @@ export class RendererController {
       layout.circuit?.id === 'gp'
         ? await import('./gp-straight').then((m) => m.grandPrix()).catch(() => undefined)
         : layout.circuit?.id === 'north' || layout.circuit?.id === 'south'
-          ? await import('./eifel').then((m) => m.eifel()).catch(() => undefined)
+          ? await import('./eifel').then((m) => m.eifel(layout.circuit)).catch(() => undefined)
           : undefined;
     const river =
       layout.training || layout.street?.spans.length

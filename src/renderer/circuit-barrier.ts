@@ -129,6 +129,7 @@ export function barriers(
   batches: CircuitBatches,
   bend = false,
   surveyed = false,
+  replacement?: (i: number) => boolean,
 ) {
   // The downhill landscape also serves reverse runs. The whole route
   // has its own geometry only when the surveyed kit decoded completely.
@@ -142,7 +143,7 @@ export function barriers(
   const tint = new THREE.Color();
   for (const strip of walls) {
     for (const [k, i] of strip.segments.entries()) {
-      if (bend && cutSegment(track, i)) continue;
+      if (replacement?.(i) || (bend && cutSegment(track, i))) continue;
       const a = track.points[i]!,
         b = track.points[(i + 1) % track.points.length]!;
       const face = !historic && (a.kerb || pitStraight(track, i));

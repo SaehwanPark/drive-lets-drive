@@ -6,6 +6,7 @@ import { Ignition } from './ignition';
 import type { CarId } from '../shared/fleet';
 import type { Track } from '../shared/circuit/track';
 import { hasCut } from '../shared/haruna-section';
+import { ValleyReturns } from './valley-returns';
 import { PitReturns } from './gp-pits';
 import { PassSound } from './pass/sound';
 import type { DriveView } from '../shared/drive-view';
@@ -51,6 +52,7 @@ class Mixer {
   private readonly avenue?: StreetSound;
   private readonly pass?: PassSound;
   private readonly pit?: PitReturns;
+  private readonly valley?: ValleyReturns;
   readonly cues: Cues;
   readonly finish?: FinishSound;
   readonly spotter?: AlongsideSound;
@@ -81,6 +83,8 @@ class Mixer {
       );
     if (circuit && course?.id === 'gp')
       this.pit = new PitReturns(this.ctx, course, this.induction.input, this.traffic);
+    if (circuit && course?.id === 'north')
+      this.valley = new ValleyReturns(this.ctx, course, this.induction.input, this.drive);
     if (!circuit && street)
       this.avenue = new StreetSound(this.ctx, this.induction.input, this.traffic);
     this.street = new TrafficSound(
@@ -145,6 +149,7 @@ class Mixer {
       this.ducked = false;
       this.effects?.silence(now);
       this.pit?.silence(now);
+      this.valley?.silence(now);
       this.avenue?.silence(now);
     }
     this.live = live;
@@ -208,6 +213,7 @@ class Mixer {
     }
     this.induction.update(this.model ?? v.mountain?.id ?? v.presetId);
     this.pit?.update(v, now, view ?? 'chase', back);
+    this.valley?.update(v, now, view ?? 'chase', back);
     this.avenue?.update(v, now, space, cars, back, view === 'cockpit');
     this.street.update(v, now, cars, view, back, this.pass?.weights);
     this.effects?.update(v, now, cars, this.pass?.weights, back, bend, brakeRub);
@@ -257,6 +263,7 @@ class Mixer {
     this.cues.panel.dispose();
     this.pass?.dispose();
     this.pit?.dispose();
+    this.valley?.dispose();
     this.avenue?.dispose();
     this.induction.dispose();
     this.effects?.dispose();
