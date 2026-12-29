@@ -2686,6 +2686,24 @@
       "lazy": true
     },
     {
+      "path": "assets/source/philadelphia/banks.blend",
+      "purpose": "Market Street balusters, clustered globe standards, navigation lanterns, station capitals and transoms source",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/philadelphia",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/venues/banks.glb",
+      "purpose": "Market Street balusters, clustered globe standards, navigation lanterns, station capitals and transoms",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/philadelphia",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "assets/source/philadelphia/old.blend",
       "purpose": "Third Street granite archivolts, shutters, lamps and open iron stair landings source",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/philadelphia",

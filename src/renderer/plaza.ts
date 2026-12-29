@@ -14,6 +14,7 @@ import type { BuildingBlockDef } from '../shared/road-graph';
 import { sidewalk } from '../shared/street-border';
 import { plinth } from './block-design';
 import type { Disposable } from './mesh-batch';
+import { bankFinish } from './river-beds';
 import { squareGreens, squareInlay } from './liberty-square';
 import { groundMap, lawnColor } from './civic-ground';
 
@@ -142,7 +143,12 @@ export function forecourt(layout: WorldLayout, stone: THREE.Texture, resources: 
   if (hall) {
     const { grass, border } = squareGreens(hall);
     const stone = surface.mul(squareInlay(hall, resources)).mul(border);
-    mat.colorNode = mix(stone, lawnColor(resources).mul(field.r).mul(border), grass);
+    const bank = bankFinish();
+    mat.colorNode = mix(
+      stone.mul(bank.tint),
+      lawnColor(resources).mul(field.r).mul(border),
+      grass.max(bank.grass),
+    );
   } else mat.colorNode = surface;
   mat.roughnessNode = paving.g.mul(0.35).add(0.716).sub(band.mul(0.268)).sub(banding.mul(0.325));
   mat.metalnessNode = banding.mul(0.44).add(0.042);

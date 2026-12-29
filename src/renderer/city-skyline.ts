@@ -1,3 +1,4 @@
+import { lineWest } from './rail-yard';
 import * as THREE from 'three';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
 import {
@@ -162,6 +163,7 @@ export function buildSkyline(
   night: NonNullable<Night>,
   resources: Disposable[],
 ) {
+  lineWest(group, edge, night, resources);
   const geometry = skylineGeometry(edge, river);
   const mat = new MeshBasicNodeMaterial({ fog: false, transparent: true });
   const tone = attribute('color', 'vec3');

@@ -1,3 +1,4 @@
+import type { MarketBridge } from './market-bridge';
 import { oldPaving, splitWalks } from './old-paving';
 import { cornerPaving, installPaving } from './corner-paving';
 import type { Night } from './shop-glass';
@@ -85,6 +86,7 @@ export function buildRoadway(
   range = new StreetRange(useNodes),
   plaza?: PlazaLight,
   night?: Night,
+  bridge?: MarketBridge,
 ) {
   const street = layout?.street;
   const { paint, props } = street?.borders ?? streetBorder(graph);
@@ -135,7 +137,7 @@ export function buildRoadway(
   if (corners) installPaving(corners.batch, group, disposables, range, noise, night);
   const walks =
     corners && layout ? [...corners.props, ...driveways(graph, layout, through)] : props;
-  const { brick, other } = splitWalks(graph, walks);
+  const { brick, other } = splitWalks(graph, bridge ? bridge.substitute(walks) : walks);
   if (brick.length) nearby.push(oldPaving(brick, range, disposables));
   const paving = new NearbyInstances(other, new THREE.BoxGeometry(), stone, streetRanges.paving);
   nearby.push(paving);

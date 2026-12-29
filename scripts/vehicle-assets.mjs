@@ -119,6 +119,7 @@ export function inventory(root, stage, check) {
     ring: info('av/venues/ring.glb'),
     market: info('av/venues/market.glb'),
     center: info('av/venues/center.glb'),
+    banks: info('av/venues/banks.glb'),
     old: info('av/venues/old.glb'),
     river: info('av/venues/river.glb'),
   });

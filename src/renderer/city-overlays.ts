@@ -1,3 +1,7 @@
+import { riverBeds } from './river-beds';
+import { vineGuide } from './vine-guide';
+import { marketBridge } from './market-bridge';
+import { pierLights } from './bridge-lamps';
 import { northPlaza } from './north-plaza';
 import { PlazaLight } from './plaza-light';
 import type { Market } from './market';
@@ -110,6 +114,7 @@ export class CityOverlays {
       this.range,
     );
 
+    const bridge = market?.bridge && layout?.street ? marketBridge(graph, layout) : undefined;
     // 0. World Water (Schuylkill River), Parks, Road Deck (clean bridges & curves), & Potholes
     if (layout?.waterZones && layout.waterZones.length > 0) {
       this.waves = riverNormals();
@@ -125,7 +130,7 @@ export class CityOverlays {
         buildSkyline(this.group, layout.halfExtentM, river, horizon, night, this.disposables);
       const wMat =
         banks && night && surface
-          ? riverFinish(layout, river, this.waves, horizon, night, this.disposables)
+          ? riverFinish(layout, river, this.waves, horizon, night, this.disposables, bridge)
           : new THREE.MeshStandardMaterial({
               normalMap: this.waves,
               normalScale: new THREE.Vector2(0.21, 0.42),
@@ -188,7 +193,11 @@ export class CityOverlays {
       this.range,
       plaza,
       night,
+      bridge,
     );
+
+    if (layout?.street)
+      vineGuide(graph, layout.street.borders.rails, this.group, this.range, this.disposables);
 
     // 0b. Iconic Landmarks
     if (layout?.landmarks && layout.landmarks.length > 0) {
@@ -200,8 +209,30 @@ export class CityOverlays {
 
     if (layout?.landmarks?.length) {
       this.nearby.push(buildShopfronts(blocks, this.group, this.disposables, night, this.range));
-      if (market)
-        this.sconce = market.install(blocks, this.group, this.range, this.nearby, this.disposables);
+      if (market) {
+        const row = market.install(blocks, this.group, this.range, this.nearby, this.disposables);
+        if (market.bridge && bridge) {
+          const job = {
+            group: this.group,
+            range: this.range,
+            nearby: this.nearby,
+            owned: this.disposables,
+          };
+          riverBeds(job);
+          const bulbs = bridge.fittings.install(
+            'Schuylkill',
+            market.bridge,
+            ['Globes', 'Opal'],
+            job,
+          );
+          const cast = pierLights(bridge, job);
+          this.sconce = (level, hour) => {
+            row(level, hour);
+            bulbs(level);
+            cast(level);
+          };
+        } else this.sconce = row;
+      }
       this.streetLights = buildStreetscape(
         graph,
         layout,

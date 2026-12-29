@@ -1,3 +1,4 @@
+import type { MarketBridge } from './market-bridge';
 import { crossing } from './city-skyline';
 import { reflectionProfile, setbacks } from './river-profile';
 import * as THREE from 'three';
@@ -31,6 +32,7 @@ export function riverFinish(
   horizon: THREE.Color,
   night: NonNullable<Night>,
   resources: Disposable[],
+  market?: MarketBridge,
 ) {
   const profile = reflectionProfile(layout, w);
   resources.push(profile);
@@ -123,6 +125,22 @@ export function riverFinish(
         .oneMinus()
         .mul(smoothstep(0.018, 0.081, u).oneMinus());
       glow.addAssign(mask.mul(lamp).mul(2.39));
+    }
+    // Only reflect the lower lanterns in their own water cell. A ray
+    // that would hit the quay or the ramp first cannot see the glass.
+    for (const face of market?.quay ?? []) {
+      const delta = float(face.centerZ).sub(positionWorld.z);
+      const travel = delta.abs().div(dz.abs().max(0.0001));
+      const hit = positionWorld.x.add(dx.mul(travel)).sub(face.centerX);
+      const separation = (face.halfLengthZ * 2) / 3;
+      const closest = hit.abs().min(hit.abs().sub(separation).abs());
+      const y = positionWorld.y.add(angle.mul(travel));
+      const lamp = smoothstep(0.31, 1.027, closest)
+        .oneMinus()
+        .mul(smoothstep(0.36, 0.636, y.sub(face.heightM + 0.719).abs()).oneMinus())
+        .mul(step(0.0001, delta.mul(dz)))
+        .mul(step(travel, distance.add(0.47)));
+      glow.addAssign(lamp.mul(2.417));
     }
     // The arch is upstream of the last playable cell. Its actual span,
     // rise and deck height determine the broken highlight under the bridge.

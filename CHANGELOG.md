@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.140.0] - 2026-12-28
+
+- Give the Market Street crossing stone balusters and grouped lamps, face it with the 30th Street colonnade and a rail yard, and mark both choices on the Vine Street approach.
+
 ## [1.139.0] - 2026-12-28
 
 - Rebuild Independence Hall and Old City’s stepped shop fronts, lay herringbone walks, and let tyres roll on setts without ducking the engine throughout the block (#415, PR #426).
