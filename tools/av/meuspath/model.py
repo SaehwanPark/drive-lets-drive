@@ -4,11 +4,13 @@ from kit import material, mount
 
 from .bonnet import hood
 from .canopy import glasshouse
+from .exhaust import exhaust
 from .magnesium import corners
 from .optics import optics
 from .quarters import quarters
 from .sight import rearview, wipers
 from .snout import cooling
+from .tail import tail
 
 
 def assemble(spec, root, body, waist, m, variant):
@@ -56,3 +58,5 @@ def assemble(spec, root, body, waist, m, variant):
   cooling(waist, m)
   glasshouse(sight, trim, doors, m)
   wipers(sight, m)
+  tail(waist, m)
+  exhaust(waist, m)
