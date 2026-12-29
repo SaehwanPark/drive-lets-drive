@@ -106,11 +106,11 @@ const layouts = {
   evo6: {
     block: -1.15,
     end: 2.14,
-    side: -0.589,
+    side: -0.508,
     eye: 0.348,
     cockpit: 0.178,
     hood: -0.815,
-    chase: 6.823498166495261,
+    chase: 4.571699468399418,
   },
   gc8: {
     block: -1.26,
