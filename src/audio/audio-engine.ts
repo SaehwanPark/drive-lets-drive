@@ -205,8 +205,13 @@ class Mixer {
     if (!this.live || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
     this.pass?.update(v, now, view ?? 'chase', back, cars);
+    // On this prototype longitudinal scrub can alternate on consecutive
+    // updates under steady regeneration. Keep the falling motor order
+    // audible. Lateral slip, wheel lock and spin still take priority.
+    const recovering = this.model === 'idr' && (v.track?.electric?.regenKW ?? 0) > 0;
     const softRub =
-      this.ringBraking && (rollingBrake(v) || (this.course?.id === 'gp' && rollingDrive(v)));
+      ((this.ringBraking || recovering) && rollingBrake(v)) ||
+      (this.ringBraking && this.course?.id === 'gp' && rollingDrive(v));
     this.engine.update(v, now, this.effects?.hasTyre, view, back, this.pass, softRub);
     const bend = this.pass?.rolling ?? 0;
     const warning = !softRub && v.tireCue !== 'quiet' && (v.tireCue !== 'scrub' || bend < 0.5);

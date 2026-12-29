@@ -84,8 +84,8 @@ export class ElectricPosition {
       this.turbine.update(h, e, v.engineRpm, v.track!.boost, Math.abs(v.speedMs), 1, now);
       return;
     }
-    this.front.move(p.x, p.z, cabin ? 1.34 : view === 'hood' ? 0.93 : 6.83, cabin, false, now);
-    this.rear.move(p.endX, p.endZ, cabin ? 1.11 : view === 'hood' ? 2.38 : 4.53, cabin, false, now);
+    this.front.move(p.x, p.z, cabin ? 1.65 : view === 'hood' ? 0.78 : 6.83, cabin, false, now);
+    this.rear.move(p.endX, p.endZ, cabin ? 1.45 : view === 'hood' ? 2.08 : 4.53, cabin, false, now);
     this.motor?.update(e, Math.abs(v.speedMs), 1, now);
   }
 
