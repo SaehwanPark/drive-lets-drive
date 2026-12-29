@@ -2961,6 +2961,15 @@
       "lazy": true
     },
     {
+      "path": "public/av/cars/civic.webp",
+      "purpose": "Civic Hatch selection plate rendered from the assembled EG6 road model",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/circuit/studio.ts",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "assets/source/cars/ff_compact/eg6/contract.json",
       "purpose": "Current Civic Hatch guide including the near chase anchor and original running gear",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/av/cars/guide.ts",
