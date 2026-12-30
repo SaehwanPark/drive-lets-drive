@@ -1,0 +1,116 @@
+{
+  "base": "96e7fafb53a4f9d97ea7ff2dff123a8ceaa8cf35",
+  "unchanged": [
+    {
+      "id": "ff_compact",
+      "revision": {"physics":7,"version":2},
+      "presetSha256": "9e8adb7a808504c2d012460f60b8b257793f9fa1da403b85b4769f9af6762ff9"
+    },
+    {
+      "id": "ff_exec",
+      "revision": {"physics":3,"version":1},
+      "presetSha256": "5b6e6c7584b1c5f7e22105877ff716a42515e296aaec8e91d1bb44e5bf8f5248"
+    },
+    {
+      "id": "fr_coupe",
+      "revision": {"physics":3,"version":1},
+      "presetSha256": "c206c81b11138cacd8bdec2f96d9af3a342df426d745ea7c403728105105463a"
+    },
+    {
+      "id": "fr_grand",
+      "revision": {"physics":3,"version":1},
+      "presetSha256": "2ee13e1f412afca469c4be614ac8bcfd47a3000a1c8039b6105cdf273162c4eb"
+    },
+    {
+      "id": "awd_hatch",
+      "revision": {"physics":3,"version":1},
+      "presetSha256": "b730b659b8f9ddd45616f595aadcded163157c18084e77d6c718d28876911aa0"
+    },
+    {
+      "id": "awd_rally",
+      "revision": {"physics":3,"version":1},
+      "presetSha256": "ecdaf263e7f9bc1c5632e2f6084c0f3a8479e820d38af63aa6913f6c94c310f2"
+    },
+    {
+      "id": "rr_targa",
+      "revision": {"physics":3,"version":1},
+      "presetSha256": "44e71e0172b7f41bd09f59628b02333da0eeadb40dff0044bdb95174e749d501"
+    },
+    {
+      "id": "rr_classic",
+      "revision": {"physics":9,"version":2},
+      "presetSha256": "685e132f098db48b1407bd8a96f6a35429f33a010d961e60f0a894b1668152e6"
+    },
+    {
+      "id": "gc8",
+      "revision": {"physics":8,"version":2},
+      "presetSha256": "b301a9465acb32baf4899adfe41b374afc91fc6bf4b9c232d454d4e138687d42"
+    },
+    {
+      "id": "evo6",
+      "revision": {"physics":8,"version":3},
+      "presetSha256": "90288cae6eaf1a99d15f54deb801aa878975f18566a43a534624267e71fb2d75"
+    },
+    {
+      "id": "r32",
+      "revision": {"physics":8,"version":2},
+      "presetSha256": "e67cff205dbf45038318dd8ace38e3bf8e81f717251fae0370c660a0c4999b3c"
+    },
+    {
+      "id": "ae86",
+      "revision": {"physics":7,"version":2},
+      "presetSha256": "f4a21f03dc6701526f4d9938e419e74816387cd2788fac9e3fd78dbb071f1f25"
+    },
+    {
+      "id": "nsx",
+      "revision": {"physics":7,"version":2},
+      "presetSha256": "7cb63c40e14192d8b4e0b641b44efe2328e23a1f20a5f76eb6aa6104f3b29b5c"
+    },
+    {
+      "id": "gt2",
+      "revision": {"physics":4,"version":1},
+      "presetSha256": "7ba584ec6b14001d8a38b97e8ea7d0e5d0e8aebc34feffa72b7638644e02b54d"
+    },
+    {
+      "id": "gt3",
+      "revision": {"physics":4,"version":1},
+      "presetSha256": "0ca7eaef161f1836ee96955e2abfb4d6640240586d0fc87baa65e3e1c3f8a254"
+    },
+    {
+      "id": "idr",
+      "revision": {"physics":10,"version":2},
+      "presetSha256": "0e9389ad45ebaaf9b0bbd3fd2bcebf49727dcca620f516ffff6ffa1fcf1a40ab"
+    },
+    {
+      "id": "one",
+      "revision": {"physics":12,"version":3},
+      "presetSha256": "5547a53407bb70a9568999732469b4a2b6f5f76b91d8b169692e6836ba0f108b"
+    }
+  ],
+  "old": {
+    "revision": {"physics":4,"version":1},
+    "mass": 949,
+    "centerZM": 0.052,
+    "cgHeightM": 0.3726152318548387,
+    "tireHeightM": 0.181,
+    "inertia": {"x":2318.8913189866666,"y":2208.5032941833333,"z":380.01604159999994},
+    "gearRatios": [2.779,1.996,1.571,1.28,1.072,0.916,0.808],
+    "final": 3.85,
+    "hybrid": {
+      "cylinders": 4,
+      "engineKW": 529.5591,
+      "frontKW": 323.61945,
+      "crankKW": 0,
+      "crankNm": 0,
+      "frontTorqueNm": 218,
+      "frontRatio": 14.8,
+      "generatorKW": 50,
+      "temporaryBoost": true,
+      "electricCompressor": false,
+      "frontFlapRad": 0.105,
+      "reserveKWh": 1.9,
+      "gearTorque": [0.61,0.84,0.97,1,1,1,1],
+      "limiterKmh": 0
+    }
+  }
+}

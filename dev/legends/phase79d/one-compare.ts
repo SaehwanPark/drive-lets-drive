@@ -13,14 +13,21 @@ import { fleet } from '../../../src/shared/fleet';
 import { mountainPreset } from '../../../src/shared/mountain-cars';
 import { STOCK_ASSISTS } from '../../../src/shared/driver-settings';
 import { makeInput } from '../../headless/scenarios';
-import { instrumentOne } from './one-sample';
+import { instrumentHybrid } from './one-sample';
 import { writeFrames, type Trace } from './one-frames';
 import { car, course, digest, dir, git, hardware, hash, source } from './source';
 
-assert.equal(car, 'one');
-const base = 'd79e828cd28ca85a132ce4956e3486af2e306ca0';
-const held = '9697014dec73a8826abfdafa724417d9ab3d6dc8';
-const archive = 'docs/data/drive/79d-one/';
+assert(car === 'one' || car === 'evo');
+const evo = car === 'evo';
+const base = evo
+  ? '96e7fafb53a4f9d97ea7ff2dff123a8ceaa8cf35'
+  : 'd79e828cd28ca85a132ce4956e3486af2e306ca0';
+const held = evo
+  ? '2c4d1f3dfc2338262a1d142725c0bc438b951333'
+  : '9697014dec73a8826abfdafa724417d9ab3d6dc8';
+const archive = evo ? 'docs/data/drive/79d-evo-contact/' : 'docs/data/drive/79d-one/';
+const saved = evo ? 'docs/data/drive/79d-evo-lock/' : 'docs/data/drive/79d-one-launch/';
+const input = existsSync(dir + 'game.json') ? dir : saved;
 const archived = JSON.parse(readFileSync(archive + 'comparison.json', 'utf8'));
 assert.equal(archived.base, base);
 assert.equal(
@@ -37,13 +44,12 @@ const unchanged = fleet
   });
 assert.equal(unchanged.length, 17);
 assert.deepEqual(unchanged, archived.unchanged);
-const input = existsSync(dir + 'game.json') ? dir : 'docs/data/drive/79d-one-launch/';
 const game: Omit<Trace, 'frames' | 'motion'> & {
   course: string;
   source: string;
   inputSha256: string;
   motionSha256: string;
-  start: ReturnType<ReturnType<typeof instrumentOne>['stamp']> & {
+  start: ReturnType<ReturnType<typeof instrumentHybrid>['stamp']> & {
     installedKg: number;
     installedCenter: object;
     installedInertia: object;
@@ -105,7 +111,7 @@ async function replay(fill: boolean) {
     assert.deepEqual(recordRevision(car), game.start.revision);
     const v = sim.getSnapshot(),
       clock = new LapClock(track, game.start.index, undefined, new CleanRun());
-    const logger = instrumentOne(sim, clock);
+    const logger = instrumentHybrid(sim, clock);
     const start = logger.stamp();
     for (const key of ['tick', 's', 'speed', 'gear', 'energyKWh'] as const)
       assert.equal(start[key], game.start[key]);
@@ -142,11 +148,21 @@ async function replay(fill: boolean) {
 }
 const old = archived.current;
 const current = setup(p, recordRevision(car));
+if (evo) {
+  assert.deepEqual(old.revision, { physics: 14, version: 3 });
+  assert.deepEqual(current.revision, { physics: 15, version: 4 });
+  assert(Math.abs(current.cgHeightM - current.tireHeightM) < 1e-9);
+}
 assert.deepEqual({ ...current, revision: old.revision }, old);
 const full = await replay(true);
 const room = await replay(false);
 assert.equal(full.motionSha256, room.motionSha256);
-assert.equal(full.stats.frictionOnlyTicks, room.stats.bothRegenTicks);
+// A normal store can already be full before the service interval finishes.
+assert.equal(
+  full.stats.frictionOnlyTicks,
+  room.stats.bothRegenTicks + room.stats.frictionOnlyTicks,
+);
+assert.equal(full.stats.serviceNs, room.stats.serviceNs);
 assert.equal(full.stats.regenKWh, 0);
 assert.equal(full.stats.serviceKWh, room.stats.serviceKWh);
 assert.equal(full.stats.exhaustKWh, room.stats.exhaustKWh);

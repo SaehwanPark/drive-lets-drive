@@ -20,7 +20,9 @@ it.each(legends)('binds %s to its actual Haruna leg and fixed specification', (c
       ? ':legends:3:Sport:12:'
       : car === 'idr'
         ? ':legends:2:Sport:10:'
-        : ':legends:1:Sport:4:';
+        : car === 'evo'
+          ? ':legends:4:Sport:15:'
+          : ':legends:1:Sport:4:';
   expect(key).toContain(':forward:full:' + car + revision);
   expect(spec).toEqual(legendPreset(car));
   expect(carId(spec)).toBe(car);
@@ -34,7 +36,7 @@ it.each(legends)('binds %s to its actual Haruna leg and fixed specification', (c
     key.replace(revision, revision.replace(/Sport:\d+/, 'Sport:5')),
     key.replace(
       revision,
-      revision.replace(/legends:\d+/, car === 'one' ? 'legends:2' : 'legends:3'),
+      revision.replace(/legends:\d+/, car === 'one' || car === 'evo' ? 'legends:2' : 'legends:3'),
     ),
   ])
     expect(parseLap(other, 30, info)).toBeNull();

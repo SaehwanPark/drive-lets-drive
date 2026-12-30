@@ -1,3 +1,4 @@
+import { RadialSuspension } from './radial-suspension';
 import { TrackDynamics, aerodynamicLoads, bumpForce, trackBudget } from './track-dynamics';
 import { inRoad } from '../shared/street-border';
 import { DrivingPenalty } from './driving-penalty';
@@ -27,6 +28,7 @@ import {
 } from '../shared/math';
 import {
   DRIVING_MODES,
+  staticTireDeflection,
   wheelRadius,
   wheelHalfTrack,
   wheelMount,
@@ -183,6 +185,7 @@ function createZeroWheelSnapshot(index: WheelIndex): WheelSnapshot {
 export class VehiclePhysicsRig {
   private readonly masonry?: MasonryContact;
   private dynamics: TrackDynamics | undefined;
+  private radial: RadialSuspension | undefined;
   private readonly terrain?: CircuitTerrain;
   private readonly penalty?: DrivingPenalty;
   private readonly circuitGrip?: CircuitGrip;
@@ -539,10 +542,10 @@ export class VehiclePhysicsRig {
     this.scratchPrevLinVel.y = 0;
     this.scratchPrevLinVel.z = 0;
     // A recovery changes pose within the same run. Reset transients but
-    // preserve the ONE pack and accumulated transfers until a real restart.
-    const pack = station ? this.dynamics?.split?.electric : undefined;
+    // preserve the hybrid pack and accumulated transfers until a real restart.
+    const pack = station ? this.dynamics?.hybrid?.electric : undefined;
     this.resetWheelBuffers();
-    const restored = this.dynamics?.split?.electric;
+    const restored = this.dynamics?.hybrid?.electric;
     if (pack && restored) {
       restored.energyKWh = pack.energyKWh;
       restored.deliveredKWh = pack.deliveredKWh;
@@ -992,7 +995,7 @@ export class VehiclePhysicsRig {
       modeParams,
       processed.throttle,
       processed.brake,
-      race?.split ? race.split.gearboxSpeed(forwardSpeed) : forwardSpeed,
+      race?.hybrid ? race.hybrid.gearboxSpeed(forwardSpeed) : forwardSpeed,
       this.preset.wheelRadiusM,
       this.avgDrivenSlipRatio,
       rawInput.gearShiftRequest,
@@ -1007,7 +1010,7 @@ export class VehiclePhysicsRig {
       input.brake = processed.brake;
       input.lateral = this.snapshot.yawRateRadS * forwardSpeed;
       input.traction = this.drivetrainState.tcsFactor;
-      if (!race.motors && !race.split) race.drive(this.preset, driveOut, dt);
+      if (!race.motors && !race.hybrid) race.drive(this.preset, driveOut, dt);
     }
     if (this.preset.drivetrain.rearVectoring === 'yaw-demand' && !processed.brake)
       vectorRear(
@@ -1086,7 +1089,7 @@ export class VehiclePhysicsRig {
     // Divide out TCS as well as the pedal. A torque cut is not extra grip.
     const drivePedal = processed.throttle * this.drivetrainState.tcsFactor;
     const brakePedal = serviceBrakeInput(this.drivetrainState.gear, processed);
-    const contactDrive = race?.motors ?? race?.split;
+    const contactDrive = race?.motors ?? race?.hybrid;
     if (race && contactDrive) {
       // Price all motor requests with this tick's paths and loads before
       // any wheel is driven. Reuse these exact frames in the tire solve.
@@ -1104,7 +1107,9 @@ export class VehiclePhysicsRig {
           steeringGrip,
           stiffness,
         );
-        const surfaceGrip = this.surfaceGrip(this.wheelSurfaces[idx]);
+        const rotor = race.sprint && i >= 2 ? race.sprint.wheels[i as 2 | 3] : undefined;
+        const hand = rotor && processed.handbrake > 0.25 ? 0.52 + 0.48 * grip : 1;
+        const surfaceGrip = this.surfaceGrip(this.wheelSurfaces[idx]) * hand;
         const budget = trackBudget(
           this.preset,
           frame.tireNormalLoadN,
@@ -1112,14 +1117,45 @@ export class VehiclePhysicsRig {
           frame.slipAngleRad,
           i < 2,
         );
-        if (race.split) {
+        if (race.hybrid) {
           const load = frame.tireNormalLoadN;
           const peak = load * computeEffectiveMu(this.preset.tire, surfaceGrip, load, i < 2);
-          race.split.observe(idx, frame.vLong, budget, peak);
+          race.hybrid.observe(idx, frame.vLong, budget, peak);
+          if (rotor) {
+            rotor.lateralN = computeTireForces(
+              this.preset.tire,
+              surfaceGrip,
+              load,
+              frame.slipAngleRad,
+              0,
+              false,
+              this.scratchTireOut,
+              stiffness,
+            ).lateralForceN;
+            rotor.controlN = availableDriveForce(
+              budget,
+              peak,
+              processed.steerNorm,
+              frame.slipAngleRad * stiffness,
+              modeParams,
+            );
+            rotor.rollingN =
+              Math.abs(frame.vLong) > 0.1
+                ? this.preset.rollingResistanceN *
+                  0.25 *
+                  SURFACES[this.wheelSurfaces[idx]].rollingResistance
+                : 0;
+          }
         } else (i < 2 ? race.motors!.front : race.motors!.rear).observe(frame.vLong, budget);
       }
       race.input.brake = brakePedal;
       if (processed.handbrake > 0) race.input.throttle = 0;
+      if (race.sprint) {
+        race.sprint.steer = processed.steerAngleRad;
+        race.sprint.yaw = yawRate;
+        race.sprint.yawInertia = this.yawInertia;
+        race.sprint.hand = processed.handbrake;
+      }
       race.drive(this.preset, driveOut, dt);
       const total = race.axleFrontNm + race.axleRearNm;
       if (total) this.drivetrainState.frontShare = race.axleFrontNm / total;
@@ -1144,11 +1180,17 @@ export class VehiclePhysicsRig {
               ? driveOut.rearLeftTorqueNm
               : driveOut.rearRightTorqueNm;
 
+      const rotor = race?.sprint && i >= 2 ? race.sprint.wheels[i as 2 | 3] : undefined;
       wheelSnap.driveTorqueNm = wheelTorqueNm;
       if ((this.wheelGrounded[idx] ?? 0) === 0) {
         if (centerGrip) recordCenterGrip(centerGrip, i, 0, 0, 0, false);
         this.wheelDriveLoads[idx] = 0;
         if (axleFeedback) this.wheelSlipRatios[idx] = 0;
+        if (rotor) {
+          this.wheelAngularVels[idx] = wheelSnap.angularVelocity = rotor.omega;
+          wheelSnap.spinAngleRad = this.wheelSpinAngles[idx] =
+            this.wheelSpinAngles[idx]! + rotor.omega * dt;
+        }
         wheelSnap.grounded = false;
         wheelSnap.compression = 0;
         wheelSnap.suspensionLength = this.preset.suspension.restLengthM;
@@ -1241,7 +1283,11 @@ export class VehiclePhysicsRig {
         modeParams,
       );
       if (requested - driveForceN > peakAvailableN * 0.02) processed.tcsActive = true;
-      const { serviceBrakeN, handbrakeN, engineBrakeN } = wheelBrakeDemand(
+      const {
+        serviceBrakeN: baseService,
+        handbrakeN,
+        engineBrakeN,
+      } = wheelBrakeDemand(
         this.scratchBrakes,
         this.preset,
         driveOut,
@@ -1249,6 +1295,9 @@ export class VehiclePhysicsRig {
         processed.handbrake,
         isFront,
       );
+      const serviceBrakeN = race?.sprint
+        ? race.sprint.serviceDemand(idx, baseService)
+        : baseService;
       const totalBrakeMag = serviceBrakeN + handbrakeN + engineBrakeN;
 
       // Low-speed smooth brake clamp prevents reverse overshoot when stopping
@@ -1261,7 +1310,8 @@ export class VehiclePhysicsRig {
           : 0;
       const requestLongN = driveForceN + effectiveBrakeForce + rollingRes;
       let demandLongN = rollingDemand(requestLongN, peakAvailableN, grip);
-      if (race) {
+      if (rotor) demandLongN = rotor.roadN;
+      else if (race) {
         demandLongN = race.limit(
           i,
           this.preset,
@@ -1280,7 +1330,11 @@ export class VehiclePhysicsRig {
           serviceBrakeN,
           driveForceN,
         );
-      if (Math.abs(requestLongN - demandLongN) > peakAvailableN * 0.02) {
+      if (rotor) {
+        if (rotor.driveSlip > this.preset.tire.slipRatioPlateauStart && processed.throttle > 0)
+          processed.tcsActive = true;
+        if (race!.absMask & (1 << i)) processed.absActive = true;
+      } else if (Math.abs(requestLongN - demandLongN) > peakAvailableN * 0.02) {
         if (Math.abs(effectiveBrakeForce) > Math.abs(driveForceN)) processed.absActive = true;
         else processed.tcsActive = true;
       }
@@ -1289,25 +1343,28 @@ export class VehiclePhysicsRig {
       const absDemand = Math.abs(demandRatio);
       const plateauStart = this.preset.tire.slipRatioPlateauStart;
       // Below ~95% of peak available friction, slip stays in elastic grip range without false wheelspin.
-      const slipRatio =
-        absDemand <= 0.95
+      const slipRatio = rotor
+        ? rotor.driveSlip
+        : absDemand <= 0.95
           ? demandRatio * (plateauStart / 0.95)
           : sign(demandRatio) * clamp(plateauStart + (absDemand - 0.95) * 0.72, 0, 1.2);
       this.wheelSlipRatios[idx] = slipRatio;
 
       // Restore the handbrake slide progressively outside the skills speed range.
       const handbrakeMuMult = !isFront && processed.handbrake > 0.25 ? 0.52 + 0.48 * grip : 1;
-      const tireOut = computeTireForces(
-        this.preset.tire,
-        effSurfaceGrip * handbrakeMuMult,
-        tireNormalLoadN,
-        slipAngleRad,
-        slipRatio,
-        isFront,
-        this.scratchTireOut,
-        stiffness,
-        contactDemand ? Math.abs(demandLongN) : Infinity,
-      );
+      const tireOut = rotor
+        ? rotor.forces(this.scratchTireOut, tireNormalLoadN)
+        : computeTireForces(
+            this.preset.tire,
+            effSurfaceGrip * handbrakeMuMult,
+            tireNormalLoadN,
+            slipAngleRad,
+            slipRatio,
+            isFront,
+            this.scratchTireOut,
+            stiffness,
+            contactDemand ? Math.abs(demandLongN) : Infinity,
+          );
 
       // Blend final longitudinal force with physical zero-velocity damping when stopped on brakes
       const stopClamp = Math.min(
@@ -1321,6 +1378,7 @@ export class VehiclePhysicsRig {
 
       // Prevent jittery braking crawl at very low speed
       if (
+        !rotor &&
         this.drivetrainState.gear !== -1 &&
         processed.throttle < 0.02 &&
         (processed.brake > 0.1 || processed.handbrake > 0.1) &&
@@ -1337,20 +1395,20 @@ export class VehiclePhysicsRig {
         }
       }
 
-      if (race?.electric && (contactDrive || serviceBrakeN > 0)) {
+      if (!rotor && race?.electric && (contactDrive || serviceBrakeN > 0)) {
         const service = Math.min(
           serviceBrakeN,
           Math.max(0, -sign(vLong) * (finalLongN - rollingRes) - handbrakeN - engineBrakeN),
         );
         if (contactDrive) {
           const drive = clamp(sign(requested) * (finalLongN - rollingRes), 0, Math.abs(requested));
-          if (race.split) {
+          if (race.hybrid) {
             const overrun = clamp(
               -sign(vLong) * (finalLongN - rollingRes) - handbrakeN,
               0,
               engineBrakeN,
             );
-            race.split.contact(idx, sign(requested) * drive, service, overrun);
+            race.hybrid.contact(idx, sign(requested) * drive, service, overrun);
           } else {
             const axle = isFront ? race.motors!.front : race.motors!.rear;
             axle.contact(vLong, sign(requested) * drive, service);
@@ -1402,8 +1460,9 @@ export class VehiclePhysicsRig {
         driveForceN * slipRatio > 0
           ? sign(driveForceN) * 8 * Math.max(0, Math.abs(slipRatio) - plateauStart)
           : 0;
-      const wheelOmega =
-        !isFront && processed.handbrake > 0.5
+      const wheelOmega = rotor
+        ? rotor.omega
+        : !isFront && processed.handbrake > 0.5
           ? spinOmega * grip
           : spinOmega + extraSpin * (1 - grip);
       this.wheelAngularVels[idx] = wheelOmega;
@@ -1723,6 +1782,8 @@ export class VehiclePhysicsRig {
     speed: number,
   ): void {
     const susp = this.preset.suspension;
+    const radial = this.radial;
+    radial?.travelM.fill(0);
     const track = this.preset.track;
     const rayDirX = -this.scratchUp.x;
     const rayDirY = -this.scratchUp.y;
@@ -1807,15 +1868,19 @@ export class VehiclePhysicsRig {
       if (surfDef.bumpAmplitudeM > 0.003) bump *= smoothstep(0, 2, speed);
       bump += this.evaluatePotholeBump(cx, cy, cz);
 
-      const suspOut = computeSuspensionForce(susp, suspLen, prevLen, dt, bump, this.scratchSuspOut);
-
       this.wheelGrounded[idx] = 1;
       this.wheelPrevLengths[idx] = suspLen;
+      if (radial) {
+        radial.travelM[idx] = clamp(susp.restLengthM - suspLen + bump, 0, susp.maxTravelM);
+        continue;
+      }
+      const suspOut = computeSuspensionForce(susp, suspLen, prevLen, dt, bump, this.scratchSuspOut);
       this.wheelCompressions[idx] = suspOut.compression;
       this.wheelSpringForces[idx] =
         suspOut.springForceN +
         (track ? bumpForce(suspOut.compression, susp.maxTravelM, track.bumpStopRate) : 0);
     }
+    radial?.step(dt, this.wheelCompressions, this.wheelSpringForces);
   }
 
   private applyAxleLoad(pos: Readonly<Vec3>, arm: number, impulse: number) {
@@ -2353,7 +2418,9 @@ export class VehiclePhysicsRig {
       correction = this.rollingCorrection;
     const com = this.preset.comOffsetZM;
     const arbDelta = i === 0 ? frontArb : i === 1 ? -frontArb : i === 2 ? rearArb : -rearArb;
-    const staticSuspN = Math.max(0, (this.wheelSpringForces[idx] ?? 0) + arbDelta);
+    // The radial solver already balances the bar against both tire loads.
+    const staticSuspN =
+      this.radial?.supportN[idx] ?? Math.max(0, (this.wheelSpringForces[idx] ?? 0) + arbDelta);
     const tireNormalLoadN = tireLoadN(
       this.preset,
       i,
@@ -2442,6 +2509,14 @@ export class VehiclePhysicsRig {
 
   private updateWheelAnchorCoords(): void {
     const p = this.preset;
+    const kt = p.suspension.radialTireRateNm;
+    this.radial = kt
+      ? new RadialSuspension(
+          p.suspension,
+          kt,
+          (p.massKg * GRAVITY * 0.25) / p.suspension.springRateNm,
+        )
+      : undefined;
     // 0: FL, 1: FR, 2: RL, 3: RR (negative Z is forward)
     this.wheelLocalX[0] = -wheelHalfTrack(p, 0);
     this.wheelLocalZ[0] = -p.frontAxleZM;
@@ -2488,7 +2563,11 @@ export class VehiclePhysicsRig {
       this.preset.suspension.maxTravelM * 0.85,
       (this.preset.massKg * GRAVITY * 0.25) / Math.max(this.preset.suspension.springRateNm, 1),
     );
-    const eqLen = Math.max(0.05, this.preset.suspension.restLengthM - eqComp);
+    this.radial?.reset(eqComp);
+    const eqLen = Math.max(
+      0.05,
+      this.preset.suspension.restLengthM - eqComp - staticTireDeflection(this.preset),
+    );
     for (let i = 0; i < WHEEL_COUNT; i += 1) {
       this.wheelPrevLengths[i] = eqLen;
       this.wheelCurrLengths[i] = eqLen;

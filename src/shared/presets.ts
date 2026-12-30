@@ -33,6 +33,8 @@ export interface TireConfig {
 }
 
 export interface SuspensionConfig {
+  /** Optional vertical tire rate in series with the wheel spring (N/m). */
+  radialTireRateNm?: number;
   restLengthM: number;
   maxTravelM: number;
   springRateNm: number;
@@ -131,8 +133,20 @@ export interface HybridSpec {
     selectorSec: number;
     driveSlip: number;
   }>;
-  /** Legacy geared demand schedule. */
-  readonly gearTorque?: readonly [number, number, number, number, number, number, number];
+  /** Single front motor-generator. The dog change only interrupts the rear V4. */
+  readonly sprintAxle?: Readonly<{
+    maxRpm: number;
+    cutSec: number;
+    engageSec: number;
+    launchSec: number;
+    boostPedal: number;
+    rearLock: Readonly<{
+      wheelInertiaKgM2: number;
+      preloadNm: number;
+      power: number;
+      overrun: number;
+    }>;
+  }>;
   readonly cylinders: number;
   readonly engineKW: number;
   readonly crankKW: number;
@@ -213,6 +227,11 @@ export interface VehiclePreset {
 }
 
 // Static spring equilibrium used for both staging and CG placement.
+export function staticTireDeflection(p: Readonly<VehiclePreset>) {
+  const k = p.suspension.radialTireRateNm;
+  return k ? (p.massKg * 9.81 * 0.25) / k : 0;
+}
+
 export function equilibriumY(p: Readonly<VehiclePreset>) {
   const compression = Math.min(
     p.suspension.maxTravelM * 0.85,
@@ -220,7 +239,9 @@ export function equilibriumY(p: Readonly<VehiclePreset>) {
   );
   const mount =
     -p.halfHeightM + (p.track ? 0.28 + (p.track.frontDropM + p.track.rearDropM) * 0.5 : 0.08);
-  return p.wheelRadiusM + (p.suspension.restLengthM - compression) - mount;
+  return (
+    p.wheelRadiusM + (p.suspension.restLengthM - compression - staticTireDeflection(p)) - mount
+  );
 }
 
 // Equal suspension travel on staggered tyres needs the smaller wheel's
