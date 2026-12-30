@@ -3,14 +3,20 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
+import { verifySprint, verifySprintWheel } from './sprint-check';
 
-const launch = process.argv.includes('--launch');
-const dir = launch ? 'docs/data/drive/79d-one-launch/' : 'docs/data/drive/79d-one/';
+const evo = process.argv.includes('--evo');
+const launch = evo || process.argv.includes('--launch');
+const dir = evo
+  ? 'docs/data/drive/79d-evo/'
+  : launch
+    ? 'docs/data/drive/79d-one-launch/'
+    : 'docs/data/drive/79d-one/';
 const sha = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
 const digest = (a: number[]) => sha(new Uint8Array(new Float64Array(a).buffer));
 const read = (name: string) => readFileSync(dir + name);
 const sums = read('SHA256SUMS').toString().trim().split('\n');
-assert.equal(sums.length, launch ? 9 : 7);
+assert.equal(sums.length, evo ? 10 : launch ? 9 : 7);
 for (const line of sums) {
   const [expected, file] = line.split('  ');
   assert.equal(sha(read(file!)), expected);
@@ -25,6 +31,11 @@ interface Run {
   stats: {
     ticks: number;
     firstService: number;
+    ungrounded: number;
+    zeroLoadTicks?: number;
+    serviceNs: number;
+    regenNs: number;
+    frictionNs: number;
     serviceKWh: number;
     wheelKWh: number;
     regenKWh: number;
@@ -44,9 +55,14 @@ for (const [end, ...input] of game.controls) {
   while (tape.length < end! * 5) tape.push(...input);
 }
 assert.equal(digest(tape), game.inputSha256);
-const ratios = [12.803, 9.267, 7.058, 5.581, 4.562, 3.878, 3.435];
-const eta = 0.953,
-  radius = 0.348,
+const ratios = evo
+  ? [2.779, 1.996, 1.571, 1.28, 1.072, 0.916, 0.808].map((x) => x * 3.85)
+  : [12.803, 9.267, 7.058, 5.581, 4.562, 3.878, 3.435];
+const eta = evo ? 0.965 : 0.953,
+  radius = evo ? 0.355 : 0.348,
+  capacity = evo ? 6 : 8.4,
+  efficiency = evo ? 0.965 : 0.96,
+  recovery = evo ? 0.855 : 0.8,
   step = 1 / 432000;
 const close = (x: number, y: number) => assert(Math.abs(x - y) < 1e-9, String(x) + ' vs ' + y);
 
@@ -67,7 +83,11 @@ function verify(run: Run, added: number, flat = false) {
   const motion: number[] = [];
   const fields = new Map(game.columns.map((key, i) => [key, i]));
   const gas = fields.get('gas')!;
-  let pack = 8.4,
+  let pack = capacity,
+    serviceNs = 0,
+    regenNs = 0,
+    frictionNs = 0,
+    ungrounded = 0,
     supplied = 0,
     recovered = 0,
     wheel = 0,
@@ -85,7 +105,8 @@ function verify(run: Run, added: number, flat = false) {
     assert.deepEqual(row.slice(gas, gas + 5), inputs.slice(5 * i, 5 * i + 5));
     speeds.push(v('speed'));
     motion.push(...row.slice(0, game.mechanical));
-    assert(v('grounded') === 4 && !v('collisions') && !v('fault'));
+    assert((evo || v('grounded') === 4) && !v('collisions') && !v('fault'));
+    if (v('grounded') < 4) ungrounded++;
     const ratio = ratios[v('gear') - 1]!;
     close(v('rearNm'), (v('engineNm') + v('crankNm')) * ratio * eta);
     close(v('frontNm'), v('flNm') + v('frNm'));
@@ -112,7 +133,8 @@ function verify(run: Run, added: number, flat = false) {
       assert(force >= 0 && force * radius <= v(w + 'Nm') + 1e-9);
       if (speed < 0) assert(launch && tick === 2 && speed > -0.01 && n === 0);
       const tread = launch ? v(w + 'Tread') : speed;
-      if (launch) {
+      if (evo) verifySprintWheel(v, w);
+      else if (launch) {
         const load = v(w + 'Load'),
           mu =
             1.855 *
@@ -134,12 +156,13 @@ function verify(run: Run, added: number, flat = false) {
       const power = (force * Math.max(0, speed)) / 1000;
       const lost = (force * Math.max(0, tread - speed)) / 1000;
       assert(recoveredN >= 0 && recoveredN <= n + 1e-9);
-      if (recoveredN) assert(speed > 2 && recoveredN * speed * eta <= 120000 + 1e-6);
+      if (recoveredN) assert(speed > 2 && (evo || recoveredN * speed * eta <= 120000 + 1e-6));
       if (w[0] === 'f') {
-        assert(
-          force * radius <= 72.5 * 18 * eta + 1e-9 &&
-            (force * Math.abs(tread)) / eta <= 120000 + 1e-6,
-        );
+        if (!evo)
+          assert(
+            force * radius <= 72.5 * 18 * eta + 1e-9 &&
+              (force * Math.abs(tread)) / eta <= 120000 + 1e-6,
+          );
         front += power;
         frontSlip += lost;
       } else {
@@ -172,7 +195,8 @@ function verify(run: Run, added: number, flat = false) {
     close(frontInput, v('frontKW'));
     close(rearInput, v('engineKW') + v('crankKW'));
     close(frontInput + rearInput, v('outputKW'));
-    assert(v('engineKW') <= 422 + 1e-9 && v('crankKW') <= 120 + 1e-9 && back <= 240 + 1e-9);
+    if (!evo)
+      assert(v('engineKW') <= 422 + 1e-9 && v('crankKW') <= 120 + 1e-9 && back <= 240 + 1e-9);
     close(serviceN, v('serviceN'));
     close(v('flRegen') + v('frRegen'), v('regenN'));
     close(serviceN, v('frictionN') + v('regenN'));
@@ -185,19 +209,30 @@ function verify(run: Run, added: number, flat = false) {
     assert(exhaust <= 90 && !(exhaust && (v('auxKW') || back)) && !(back && v('outputKW')));
     if (tick === run.stats.firstService) pack += added;
     close(v('addedKWh'), tick >= run.stats.firstService ? added : 0);
-    pack -= (motor * step) / 0.96;
+    if (evo) verifySprint(v, pack);
+    pack -= (motor * step) / efficiency;
     assert(pack >= -1e-9);
-    pack += (back + exhaust) * step * 0.8;
-    assert(pack <= 8.4 + 1e-9);
+    pack += (back + exhaust) * step * recovery;
+    assert(pack <= capacity + 1e-9);
     supplied += motor * step;
     recovered += (back + exhaust) * step;
     close(pack, v('packKWh'));
     close(supplied, v('deliveredKWh'));
     close(recovered, v('recoveredKWh'));
-    close(supplied * (1 / 0.96 - 1) + recovered * 0.2, v('lossKWh'));
+    close(supplied * (1 / efficiency - 1) + recovered * (1 - recovery), v('lossKWh'));
+    serviceNs += serviceN / 120;
+    regenNs += (v('flRegen') + v('frRegen')) / 120;
+    frictionNs += (serviceN - v('regenN')) / 120;
     service += brake * step;
     regen += back * step;
     wheel += (front + rear) * step;
+  }
+  if (evo) {
+    assert.equal(ungrounded, run.stats.ungrounded);
+    assert.equal(zeroLoad, run.stats.zeroLoadTicks);
+    close(serviceNs, run.stats.serviceNs);
+    close(regenNs, run.stats.regenNs);
+    close(frictionNs, run.stats.frictionNs);
   }
   close(service, run.stats.serviceKWh);
   close(regen, run.stats.regenKWh);
@@ -205,6 +240,8 @@ function verify(run: Run, added: number, flat = false) {
   assert.equal(digest(motion), run.motionSha256);
   console.log(run.pack.file, {
     ticks: lines.length,
+    ungrounded,
+    serviceNs,
     zeroLoad,
     rejected,
     service,
@@ -229,14 +266,15 @@ if (launch) {
     close((i + (c.kmh - prior) / (speeds[i]! - prior)) / 120, c.elapsed);
     console.log(c.kmh, 'km/h', c.elapsed, 'seconds');
   }
-  assert.equal(straight.crossings[1]!.tick, speeds.length);
+  if (evo) assert.equal(speeds.length, 720);
+  else assert.equal(straight.crossings[1]!.tick, speeds.length);
 }
 const browser = verify(game, 0),
   normal = verify(room, 0),
   filled = verify(full, full.addedKWh);
 assert.deepEqual(normal.motion, filled.motion);
 close(filled.regen, 0);
-close(normal.regen * 0.8, storedKWh);
+close(normal.regen * recovery, storedKWh);
 close(normal.pack - filled.pack + full.addedKWh, storedKWh);
 let peak = 0,
   field = '',
