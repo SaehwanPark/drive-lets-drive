@@ -1,6 +1,9 @@
+import { MarketRooms, marketFace } from '../src/renderer/market-rooms';
+import { Awnings } from '../src/renderer/shop-awning';
+import { DisplayWindows } from '../src/renderer/shop-glass';
 import { it, expect } from 'vitest';
 import { PHILLY_GRAPH as graph } from '../src/data/philly-city';
-import { designBlocks } from '../src/renderer/block-design';
+import { designBlocks, plinth } from '../src/renderer/block-design';
 import { section, marketEast } from '../src/renderer/market-east';
 import { centerDetails, clockAngles } from '../src/renderer/terminal-clock';
 import { faceOf } from '../src/renderer/street-kit';
@@ -49,4 +52,41 @@ it('springs the terminal arches in pairs and keeps both clock faces on the same 
   expect(jobs.get('Fascia')).toEqual(jobs.get('Frost'));
   expect(clockAngles(15.25, true)).toBeCloseTo(Math.PI / 2);
   expect(clockAngles(15.25, false)).toBeCloseTo((Math.PI * 3.25) / 6);
+});
+
+it('confines both Market interiors to the existing walls and keeps the apron flat', () => {
+  const fronts: string[] = [];
+  for (const b of blocks)
+    for (const side of [0, 1, 2, 3]) {
+      if (!marketFace(b, side)) continue;
+      fronts.push(b.id + '/' + side);
+      const rooms = new MarketRooms();
+      rooms.add(b, side, faceOf(b, side).at, new Awnings(), new DisplayWindows());
+      for (const batch of [rooms.stone, rooms.metal, rooms.glow, rooms.glass]) {
+        const geometry = batch.build();
+        const vertices = geometry.getAttribute('position');
+        let front = -Infinity;
+        let back = Infinity;
+        for (let i = 0; i < vertices.count; i++) {
+          const outward = (vertices.getZ(i) - b.centerZ) * (side === 0 ? 1 : -1) - b.halfLengthZ;
+          if (Math.abs(vertices.getX(i) - b.centerX) > b.halfWidthX + 0.001)
+            throw Error(
+              'crosses side wall ' + [b.id, vertices.getX(i), vertices.getY(i), vertices.getZ(i)],
+            );
+          if (
+            outward > 0.001 &&
+            (outward > plinth.depth || vertices.getY(i) > plinth.height + 0.01)
+          )
+            throw Error('blocks apron');
+          front = Math.max(front, outward);
+          back = Math.min(back, outward);
+        }
+        if (batch === rooms.glass) {
+          expect(front).toBeCloseTo(-0.014, 3);
+          expect(back).toBeLessThan(-1);
+        }
+        geometry.dispose();
+      }
+    }
+  expect(fronts.sort()).toEqual(['b_4_3_1_1/0', 'b_4_4_1_0/2']);
 });
