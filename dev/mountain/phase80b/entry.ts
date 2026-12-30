@@ -114,18 +114,25 @@ async function measure(trial: Trial) {
 }
 export type Row = Awaited<ReturnType<typeof measure>>[number];
 const out = 'artifacts/phase80b/entry.json';
-mkdirSync('artifacts/phase80b', { recursive: true });
-assert(!existsSync(out), 'Preserve the earlier run');
-const traces = [];
-for (const trial of trials) {
-  const trace = await measure(trial);
-  traces.push({ trial, trace });
+const traces: { trial: Trial; trace: Row[] }[] = [];
+if (process.argv.includes('--saved')) {
+  traces.push(...JSON.parse(readFileSync(out, 'utf8')));
+  assert.deepEqual(
+    traces.map((t) => t.trial),
+    trials,
+  );
+} else {
+  mkdirSync('artifacts/phase80b', { recursive: true });
+  assert(!existsSync(out), 'Preserve the earlier run');
+  for (const trial of trials) traces.push({ trial, trace: await measure(trial) });
+  writeFileSync(out, JSON.stringify(traces), { flag: 'wx' });
 }
-writeFileSync(out, JSON.stringify(traces), { flag: 'wx' });
+const report = JSON.stringify(
+  traces.map(({ trial, trace }) => summarize(trial, trace)),
+  (_, v) => (typeof v === 'number' ? +v.toFixed(5) : v),
+  2,
+);
+// One sample per line keeps the checked-in observation tables readable.
 console.log(
-  JSON.stringify(
-    traces.map(({ trial, trace }) => summarize(trial, trace)),
-    (_, v) => (typeof v === 'number' ? +v.toFixed(5) : v),
-    2,
-  ),
+  report.replace(/\[\s*[-.\d]+(?:,\s*[-.\d]+)+\s*\]/g, (s) => JSON.stringify(JSON.parse(s))),
 );

@@ -35,14 +35,20 @@ export function summarize(trial: string, trace: Row[]) {
   const baseline = trace.find((r) => r.i === -1)!;
   const peak = (f: (r: Row) => number, data = rows) => Math.max(...data.map(f));
   const firstTurn = rows.find((r) => r.yaw < -0.05)?.i ?? null;
+  const peakSlipAt = rows.reduce((a, b) => (Math.abs(a.slip) >= Math.abs(b.slip) ? a : b)).i;
+  const rightward = held.filter((r) => r.yaw < -0.05);
+  const firstRolling = held.find((r) => Math.abs(r.rolling) > 1e-8)?.i ?? null;
+  const maxLoadAt = count
+    ? rows.slice(0, firstTurn ?? rows.length).reduce((a, b) => (a.balance >= b.balance ? a : b)).i
+    : null;
   const gates =
     trial === 'off'
-      ? [-40, -39, -1, 7, 40, 111]
+      ? [-40, -39, -15, -1, 7, peakSlipAt, firstRolling, 40, 111]
       : trial === '80b' || trial === 'load'
-        ? [count - 1, count, firstTurn, 40, 111]
+        ? [count - 1, count, maxLoadAt, firstTurn, peakSlipAt, 40, firstRolling, 111]
         : trial === 'reapply'
           ? [40, 60, 111]
-          : [3, 4, 8, 24];
+          : [3, 4, 6, 8, 24];
   return {
     trial,
     entryKmh: baseline.kmh,
@@ -60,6 +66,10 @@ export function summarize(trial: string, trace: Row[]) {
         }
       : null,
     firstTurn,
+    peakSlipAt,
+    firstRolling,
+    rightYawAndSlipTicks: rightward.filter((r) => r.slip < 0).length,
+    peakOffset: peak((r) => Math.abs(r.offset)),
     peakYaw: peak((r) => Math.abs(r.yaw)),
     peakSlip: peak((r) => Math.abs(r.slip)),
     above4Deg: longest(rows, (r) => Math.abs(r.slip) > 4),
