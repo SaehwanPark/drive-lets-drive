@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.9] - 2026-12-30
+
+- In the Philadelphia cockpit, ride requests and passenger details sit below the rear-view mirror. The pause button shows current request or trip details. An Escape-key menu cancellation remains unresolved.
+
 ## [1.183.8] - 2026-12-30
 
 - Logan Circle fountain droplets become more transparent at the crest, stretch along their flight and flatten as they land.

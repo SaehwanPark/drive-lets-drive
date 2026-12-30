@@ -29,8 +29,13 @@ export function DrivingControls({
   const p2 = snapshot.phase2;
   const inCity = p2 && p2.sceneId !== 'whitebox';
   const issue = p2?.progression?.saveIssue;
+  const cabin = p2?.sceneId === 'philly' && snapshot.view.mode === 'cockpit';
+  const compact = cabin && Math.abs(snapshot.speedKmh) >= 1 && !snapshot.panel;
   return (
-    <aside class="hud-top-right">
+    <aside
+      class="hud-top-right"
+      data-cabin-dispatch={cabin ? (compact ? 'moving' : 'full') : undefined}
+    >
       <div class="hud-tools hud-card hud-interactive">
         {inCity && (
           <div class="hud-wallet-bar">
@@ -214,7 +219,7 @@ export function DrivingControls({
           </div>
         </div>
       ) : (
-        inCity && <DispatchSidePanel p2={p2} actions={actions} />
+        inCity && <DispatchSidePanel p2={p2} actions={actions} compact={compact} />
       )}
     </aside>
   );
