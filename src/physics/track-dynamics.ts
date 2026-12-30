@@ -1,4 +1,5 @@
 import { HybridDrive } from './hybrid-drive';
+import { DualMotorDrive } from './dual-motor';
 import { ElectricDrive } from './electric-drive';
 import { clamp } from '../shared/math';
 import type { TrackSpec, VehiclePreset } from '../shared/presets';
@@ -25,6 +26,21 @@ export function bumpForce(compression: number, travel: number, rate: number) {
   return (rate * travel * excess * excess) / 0.22;
 }
 
+export function trackBudget(
+  p: VehiclePreset,
+  load: number,
+  surface: number,
+  slip: number,
+  front: boolean,
+) {
+  const mu = computeEffectiveMu(p.tire, surface, load, front);
+  const lateral = Math.min(
+    1,
+    (Math.abs(slip) * p.tire.lateralStiffness) / p.tire.slipAnglePlateauStartRad,
+  );
+  return mu * load * Math.cos(lateral * 1.48);
+}
+
 // Reserve lateral headroom before lockup. Each valve releases independently
 // and restores pressure over ~80 ms so a landing can't lock the light wheel.
 export class TrackDynamics implements TrackTelemetry {
@@ -39,12 +55,14 @@ export class TrackDynamics implements TrackTelemetry {
   angularLimits = 0;
   private readonly pressure = new Float64Array(4).fill(1);
   readonly electric?: ElectricDrive;
+  readonly motors?: DualMotorDrive;
   readonly hybrid?: HybridDrive;
   constructor(readonly spec: TrackSpec) {
     if (spec.electric) {
       this.electric = new ElectricDrive(spec.electric);
       this.cylinders = spec.hybrid?.cylinders ?? 0;
       if (spec.hybrid) this.hybrid = new HybridDrive(spec.hybrid, this.electric);
+      else if (spec.electric.axleMotors) this.motors = new DualMotorDrive(this.electric);
     }
   }
   // Keep floating inputs in the same numeric slots. Passing them as
@@ -55,6 +73,14 @@ export class TrackDynamics implements TrackTelemetry {
     if (this.hybrid) {
       this.hybrid.deliver(p, out, this.input, dt);
       this.boost = this.hybrid.boost;
+      this.axleFrontNm = 2 * out.frontLeftTorqueNm;
+      this.axleRearNm = 2 * out.rearLeftTorqueNm;
+      this.absMask = 0;
+      return;
+    }
+    if (this.motors) {
+      this.electric!.begin(speed, throttle, brake, lateral, rpm, dt);
+      this.motors.drive(p, out, brake > 0 ? 0 : throttle * this.input.traction, dt);
       this.axleFrontNm = 2 * out.frontLeftTorqueNm;
       this.axleRearNm = 2 * out.rearLeftTorqueNm;
       this.absMask = 0;
@@ -103,12 +129,7 @@ export class TrackDynamics implements TrackTelemetry {
     speed: number,
     dt: number,
   ) {
-    const mu = computeEffectiveMu(p.tire, surface, load, i < 2);
-    const lateral = Math.min(
-      1,
-      (Math.abs(slip) * p.tire.lateralStiffness) / p.tire.slipAnglePlateauStartRad,
-    );
-    const budget = mu * load * Math.cos(lateral * 1.48);
+    const budget = trackBudget(p, load, surface, slip, i < 2);
     let pressure = 1;
     if (speed > 3 && service > 0) {
       pressure = Math.min(1, this.pressure[i]! + dt * 12, (0.94 * budget) / service);

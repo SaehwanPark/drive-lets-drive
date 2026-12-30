@@ -4,6 +4,7 @@ import { carId } from '../shared/fleet';
 import type { GuideProfile } from '../shared/circuit/guide';
 import { STOCK_ASSISTS, isDriverAssists, type DriverAssists } from '../shared/driver-settings';
 import type { DrivingMode, VehiclePreset } from '../shared/presets';
+import legendLimits from './generated/legend-limits.json';
 import mountain from './generated/mountain-limits.json';
 import measured from './generated/guide-limits.json';
 import road from './generated/road-limits.json';
@@ -20,6 +21,16 @@ interface RoadProfile {
   assisted: number[][];
   setups: { turn: number; stop: number; launch: number; binding: string }[];
 }
+interface FixedProfile {
+  physics: number;
+  version: number;
+  trace: string;
+  binding: string;
+  lateral: number[];
+  braking: number[];
+  launch: number;
+}
+const legendProfiles: Readonly<Partial<Record<string, FixedProfile>>> = legendLimits;
 const roadProfiles: Readonly<Partial<Record<string, RoadProfile>>> = road;
 
 function decode(values: readonly number[]) {
@@ -56,6 +67,19 @@ export function guideProfile(
       (original ? revised : !('binding' in p) || p.binding !== guideBinding(spec, mode, assists, p))
     )
       throw Error('Mountain guide measurements out of date');
+    return { lateral: decode(p.lateral), braking: decode(p.braking), launch: p.launch / 36 / 6 };
+  }
+  if (spec.track && !original) {
+    const p = legendProfiles[car];
+    if (
+      !p ||
+      mode !== 'Sport' ||
+      p.physics !== revision.physics ||
+      p.version !== revision.version ||
+      !/^[a-f0-9]{64}$/.test(p.trace) ||
+      p.binding !== guideBinding(spec, mode, assists, p)
+    )
+      throw Error('Legend guide measurements out of date');
     return { lateral: decode(p.lateral), braking: decode(p.braking), launch: p.launch / 36 / 6 };
   }
   if (!spec.track && !original) {

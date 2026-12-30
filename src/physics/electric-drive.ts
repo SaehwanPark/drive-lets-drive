@@ -58,8 +58,8 @@ export class ElectricDrive implements ElectricTelemetry {
     this.motorKW = Math.min(requestKW, delivered / step);
     return requestKW > 0 ? Math.min(1, this.motorKW / requestKW) : 1;
   }
-  // Exhaust energy can charge the DC bus only up to the remaining room.
-  // It is accounted for once, independently of wheel regeneration.
+  // One transfer into the remaining room, from either the hybrid exhaust
+  // generator or the dual-motor brake blend. The caller sets its power limit.
   harvest(requestKW: number, dt: number) {
     const time = dt / 3600;
     const stored = Math.min(

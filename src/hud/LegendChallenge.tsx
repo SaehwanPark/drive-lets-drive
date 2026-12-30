@@ -101,7 +101,7 @@ export function FixedSetup({
           <div class="ct-reference-heading">
             <span>
               {t('고스트', 'Ghost')} <kbd>G</kbd>
-              {spec.mountain && t(' · AI 기록 없음', ' · No AI lap')}
+              {!reference && t(' · AI 기록 없음', ' · No AI lap')}
             </span>
             <b aria-live="polite">
               {choice === 'ai'

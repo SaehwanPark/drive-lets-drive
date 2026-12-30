@@ -193,7 +193,28 @@ export interface ElectricTelemetry {
   wingRad: number;
 }
 
+export interface AxleMotorTelemetry {
+  speedMs: number;
+  rpm: number;
+  limitNm: number;
+  availableNm: number;
+  driveN: number;
+  wheelKW: number;
+  serviceN: number;
+  serviceKW: number;
+  regenN: number;
+  regenKW: number;
+}
+
 export interface TrackTelemetry {
+  readonly motors?: {
+    readonly front: Readonly<AxleMotorTelemetry>;
+    readonly rear: Readonly<AxleMotorTelemetry>;
+    readonly requestedNm: number;
+    readonly wheelKWh: number;
+    readonly gearLossKWh: number;
+    readonly frictionKWh: number;
+  };
   readonly hybrid?: Readonly<HybridTelemetry>;
   readonly electric?: Readonly<ElectricTelemetry>;
   boost: number;

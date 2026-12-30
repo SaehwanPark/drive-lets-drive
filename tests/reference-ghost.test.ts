@@ -4,6 +4,7 @@ import { courses, parseSetup } from '../src/shared/circuit/setup';
 import { legends } from '../src/shared/circuit/legends';
 import { referenceFor, verifiedReference } from '../src/data/circuit-references';
 import { VEHICLE_PRESET_ORDER } from '../src/shared/presets';
+import archivedLegends from '../src/data/generated/legend-references.json';
 import archived from '../src/data/generated/road-references.json';
 import { encodeGhost } from '../src/shared/circuit/ghost';
 
@@ -21,7 +22,10 @@ it('replays all 39 verified laps and rejects swapped, damaged and mistimed ghost
     }[] = JSON.parse(readFileSync('docs/data/legends/' + legend + '/runs.json', 'utf8'));
     for (const { id } of courses) {
       const s = parseSetup({ group: 'legends', id, legend });
-      const ref = referenceFor(s, 1)!;
+      const live = referenceFor(s, 1);
+      const ref = archivedLegends[`${id}:1:4:legends:${legend}:1`];
+      if (legend === 'idr') expect(live).toBeUndefined();
+      else expect(live).toEqual(ref);
       names.add(ref.file);
       expect(referenceFor(s, 2)).toBeUndefined();
       expect(referenceFor({ ...s, group: 'road' }, 1)?.file).not.toBe(ref.file);
