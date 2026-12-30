@@ -20,4 +20,5 @@ SOURCES = {
   'gt3': 'hoheacht',
   'idr': 'flugplatz',
   'one': 'galgenkopf',
+  'evo': 'schwedenkreuz',
 }

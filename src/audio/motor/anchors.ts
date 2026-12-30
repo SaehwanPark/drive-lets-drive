@@ -148,14 +148,15 @@ export function hasInstallation(
   return !!spec && Object.hasOwn(layouts, spec.id);
 }
 export type ListeningPosition = MotorSpec | 'idr' | 'one' | 'evo';
+// Front rotor axis and midpoint of the two flared outlets in the rear deck.
 const evo = {
-  block: -1.44,
-  end: 2.19,
+  block: -1.525,
+  end: 1.6884375,
   side: 0,
   eye: 0.092,
   cockpit: 0.062,
   hood: -1.179,
-  chase: 7.322137772259969,
+  chase: 5.090428571428571,
 };
 // Midpoint of the two machines, middle pair of ignition coils and the
 // rolled lip of the large central exhaust on the Race Plus assembly.
@@ -189,6 +190,13 @@ export class EngineAnchors {
   readonly outlet;
   readonly outletX;
   private readonly blend;
+  private readonly fork;
+  get lipX() {
+    return (this.endZ - this.z) * this.fork;
+  }
+  get lipZ() {
+    return (this.x - this.endX) * this.fork;
+  }
   get bayX() {
     return this.x + this.blend * (this.endX - this.x);
   }
@@ -201,7 +209,13 @@ export class EngineAnchors {
   endZ = 0;
   constructor(spec: ListeningPosition) {
     const source = layout(spec);
-    this.blend = spec === 'one' ? (0.94 - one.block) / (one.end - one.block) : 0.68;
+    this.blend =
+      spec === 'evo'
+        ? (0.919 - evo.block) / (evo.end - evo.block)
+        : spec === 'one'
+          ? (0.94 - one.block) / (one.end - one.block)
+          : 0.68;
+    this.fork = spec === 'evo' ? 0.35012 / (source.end - source.block) : 0;
     this.block = source.block;
     this.outletX = source.side;
     this.outlet = source.end;

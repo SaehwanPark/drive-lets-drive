@@ -45,7 +45,7 @@ def measure(folder, *, front_bump=False):
   verts, faces, names = poly(components)
   # Include rear trim where it wraps around the wheel tubs.
   # Check cabin clearance while retaining the exterior-only dimensions.
-  if spec['id'] in ('rr_targa', 'rr_classic', 'gt2', 'gt3', 'idr', 'one'):
+  if spec['id'] in ('rr_targa', 'rr_classic', 'gt2', 'gt3', 'idr', 'one', 'evo'):
     cabin_verts, cabin_faces, names = poly(body.children_recursive)
     shell = bvh(cabin_verts, cabin_faces)
   else:
@@ -53,7 +53,7 @@ def measure(folder, *, front_bump=False):
   # The driver's helmet surrounds the eye and disappears in the
   # driver's view. Measure that view against the actual visible trim,
   # hands and steering wheel. Preserve the full exterior collision test.
-  torso = objects.get('Hip') if spec['id'] in ('ae86', 'gc8', 'evo6', 'nsx', 'ff_exec', 'fr_coupe', 'fr_grand', 'awd_hatch', 'awd_rally', 'rr_targa', 'rr_classic', 'gt2', 'gt3', 'idr', 'one') else None
+  torso = objects.get('Hip') if spec['id'] in ('ae86', 'gc8', 'evo6', 'nsx', 'ff_exec', 'fr_coupe', 'fr_grand', 'awd_hatch', 'awd_rally', 'rr_targa', 'rr_classic', 'gt2', 'gt3', 'idr', 'one', 'evo') else None
   hidden = set()
   if torso and torso.parent and torso.parent == objects.get('Pilot'):
     hidden.update(torso.children_recursive)
@@ -90,14 +90,14 @@ def measure(folder, *, front_bump=False):
     return max(values) - min(values)
 
   extra = {}
-  if spec['id'] in ('gt2', 'gt3', 'idr', 'one'):
+  if spec['id'] in ('gt2', 'gt3', 'idr', 'one', 'evo'):
     points, _, _ = poly([o for o in components if o.name.startswith('Roof')])
     extra['crown'] = max(p.z for p in points) + spec['ride']
   if spec['id'] in ('ae86', 'gc8', 'evo6', 'nsx', 'ff_exec', 'fr_coupe', 'fr_grand', 'awd_hatch', 'awd_rally', 'rr_targa', 'rr_classic', 'gt2', 'gt3', 'idr', 'one', 'evo'):
     # Exclude mirrors and their stalks from the published body width.
     points, _, _ = poly([o for o in components if not o.name.startswith(('Mirror', 'Arm'))])
     extra['width'] = max(p.x for p in points) - min(p.x for p in points)
-    if spec['id'] in ('gt2', 'gt3', 'idr', 'one'):
+    if spec['id'] in ('gt2', 'gt3', 'idr', 'one', 'evo'):
       values, _, _ = poly([o for o in components if not o.name.startswith(('Mirror', 'Arm'))])
       extra['bounds'] = [min(v.y for v in values), max(v.y for v in values), max(v.x for v in values)]
   return dict(
