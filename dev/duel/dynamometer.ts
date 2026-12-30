@@ -100,7 +100,7 @@ export function configurations(roadCar?: VehiclePreset['id']) {
   }
   if (!archived) return rows;
   for (const model of legends) {
-    const retired = archived[rows.length]!.preset;
+    const retired: VehiclePreset = archived[rows.length]!.preset;
     assert.equal(retired.track?.model, model);
     rows.push({
       preset: originalRevision(model, recordRevision(model)) ? legendPreset(model) : retired,
