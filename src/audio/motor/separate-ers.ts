@@ -71,9 +71,9 @@ export class FrontAndTurbine {
     const roll = clamp01((speed - 0.13) / 2.98);
     const hz = spindle * ratio;
     this.field.hz.setTargetAtTime(hz, t, 0.011);
-    this.field.level.setTargetAtTime(roll * (0.006 + 0.047 * assist), t, 0.015);
+    this.field.level.setTargetAtTime(roll * (0.006 + 0.064 * assist), t, 0.015);
     this.braking.hz.setTargetAtTime(hz, t, 0.013);
-    this.braking.level.setTargetAtTime(roll * 0.028 * brake, t, 0.012);
+    this.braking.level.setTargetAtTime(roll * 0.039 * brake, t, 0.012);
     this.screen.frequency.setTargetAtTime(4330 - 2510 * brake, t, 0.024);
     this.casing.hz.setTargetAtTime(198 * ratio + 1.48 * hz, t, 0.029);
     const flap = clamp01(h.ventRad / 0.105) * clamp01(speed / 82) ** 2;
@@ -85,7 +85,7 @@ export class FrontAndTurbine {
     this.impeller.hz.setTargetAtTime(intake * ratio, t, 0.049);
     this.impeller.level.setTargetAtTime(0.106 * boost + 0.191 * release, t, 0.022);
     this.recovery.hz.setTargetAtTime(turbine * ratio, t, harvest > 0 ? 0.069 : 0.124);
-    this.recovery.level.setTargetAtTime(0.168 * harvest, t, harvest > 0 ? 0.047 : 0.117);
+    this.recovery.level.setTargetAtTime(0.191 * harvest, t, harvest > 0 ? 0.047 : 0.117);
     this.rub.hz.setTargetAtTime((368 + 4.63 * speed) * ratio, t, 0.019);
     this.rub.level.setTargetAtTime(0.199 * roll * brake, t, 0.018);
   }
