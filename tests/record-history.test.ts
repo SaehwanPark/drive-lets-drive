@@ -5,7 +5,9 @@ import { archived, currentKey } from '../dev/drive/previous';
 import { recordHistory } from '../src/record-history';
 import { storedLap } from '../src/circuit-store';
 import { FIXED_DT } from '../src/shared/types';
-import { TrophyStore, versionedPrefix } from '../src/trophy-store';
+import { DriveTrophy } from '../src/drive-trophy';
+import { CleanRun } from '../src/shared/circuit/clean-run';
+import { TrophyStore, versionedPrefix, trophies } from '../src/trophy-store';
 import { trophy, trophyCount, trophySummary } from '../src/shared/trophies';
 import { decodeBackup, encodeBackup } from '../src/shared/save-backup';
 import { RivalStore } from '../src/mountain-rival-store';
@@ -203,4 +205,36 @@ it('lists only the requested direction and different version, including a pendin
     { seconds: 510, check: 'bound', route: 'up', hasReplay: false },
   ]);
   expect(port.setItem).not.toHaveBeenCalled();
+});
+
+it('opens the shipped collection without migrating unknown times and binds a new finish at capture', async () => {
+  const { port, data } = disk();
+  vi.stubGlobal('navigator', {
+    locks: { request: async (_key: string, save: () => unknown) => save() },
+  });
+  const place = { route: 'gp', car: 'ff_compact' } as const;
+  const summary = () => trophySummary(trophies.read().items, place, { physics: 3, version: 1 });
+  expect(summary()).toMatchObject({ count: 1, current: undefined });
+  expect(port.setItem).not.toHaveBeenCalled();
+  const run = new CleanRun();
+  const claim = new DriveTrophy(run, place);
+  run.begin(0);
+  run.finish(28800, 28800);
+  const saved = new Promise<void>((done) => {
+    const off = trophies.subscribe(() => {
+      off();
+      done();
+    });
+  });
+  claim.capture();
+  await saved;
+  expect(claim.receipt).toBe('repeat');
+  expect(port.setItem).toHaveBeenCalledTimes(1);
+  expect([...data.keys()].at(-1)).toBe(versionedPrefix + 'gp:ff_compact:3:1');
+  expect(summary()).toMatchObject({
+    count: 2,
+    current: { count: 1, bestSeconds: 240 },
+    previous: [{ count: 1 }],
+  });
+  for (const [key, value] of Object.entries(fixture.storage)) expect(data.get(key)).toBe(value);
 });

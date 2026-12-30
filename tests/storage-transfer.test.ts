@@ -118,9 +118,11 @@ it.each([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])(
       COURSE_MAP_KEY,
       MOUNTAIN_SELECTION_KEY,
       ...competitionKeys,
-      trophyPrefix + 'gp:ff_compact',
     ])
       expect(disk.read(k)).toBe(old[from(k)]);
+    // Unversioned trophies stay visible at their original addresses.
+    for (const item of t.read().items)
+      expect(disk.read(trophyPrefix + item.route + ':' + item.car)).toBeUndefined();
   },
 );
 

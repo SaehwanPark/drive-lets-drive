@@ -65,14 +65,20 @@ export class RivalStore {
 
   get previousLegs() {
     if (!this.last) return 0;
-    const live = this.pair(this.last);
-    return this.legs.filter((keys) => !same(keys, live)).length;
+    const series = this.last;
+    return this.legs.filter((keys, i) => !same(keys, this.pair(series, i))).length;
   }
 
-  private pair({ car, opponent }: RivalSeries, revision = recordRevision): Pair {
+  // The series anchor is the downhill course. Legs 3 and 4 run uphill.
+  private road(index: number): Track {
+    return index < 2 ? this.track : { ...this.track, direction: 'reverse' };
+  }
+
+  private pair({ car, opponent }: RivalSeries, index = 0, revision = recordRevision): Pair {
+    const track = this.road(index);
     return [
-      mountainKey(this.track, car, this.settings, revision(car)),
-      mountainKey(this.track, opponent, this.settings, revision(opponent)),
+      mountainKey(track, car, this.settings, revision(car)),
+      mountainKey(track, opponent, this.settings, revision(opponent)),
     ];
   }
 
@@ -88,14 +94,14 @@ export class RivalStore {
     );
   }
 
-  private validPair(value: unknown, series: RivalSeries): value is Pair {
+  private validPair(value: unknown, series: RivalSeries, index = 0): value is Pair {
     return (
       Array.isArray(value) &&
       value.length === 2 &&
       [series.car, series.opponent].every((car, i) => {
         const key = value[i];
         const spec = typeof key === 'string' && recordAddress(key);
-        return spec && key === mountainKey(this.track, car, this.settings, spec);
+        return spec && key === mountainKey(this.road(index), car, this.settings, spec);
       })
     );
   }
@@ -118,9 +124,14 @@ export class RivalStore {
           return;
       }
       if (key === legacy) {
-        const original = this.pair(series, originalSpec);
+        const original = this.pair(series, 0, originalSpec);
         if (check !== checksum([...original.map(recordBinding), time, series.results])) return;
-        return { series, legs: results.map(() => original), sequence: 0, raw };
+        return {
+          series,
+          legs: series.results.map((_, i) => this.pair(series, i, originalSpec)),
+          sequence: 0,
+          raw,
+        };
       }
       if (
         !Number.isSafeInteger(sequence) ||
@@ -129,7 +140,7 @@ export class RivalStore {
         this.address(pair) !== key ||
         !Array.isArray(legs) ||
         legs.length !== results.length ||
-        !legs.every((entry) => this.validPair(entry, series)) ||
+        !legs.every((entry, i) => this.validPair(entry, series, i)) ||
         check !== checksum([key, sequence, pair, time, series.results, legs])
       )
         return;
@@ -167,37 +178,36 @@ export class RivalStore {
   }
 
   save(series: RivalSeries) {
-    if (this.last !== series) this.legs = [];
+    if (this.last !== series) {
+      const prior = this.last;
+      if (prior?.result === null) {
+        if (
+          prior.car !== series.car ||
+          prior.opponent !== series.opponent ||
+          prior.time !== series.time ||
+          prior.results.some(
+            (r, i) =>
+              r.decision !== series.results[i]?.decision || r.winner !== series.results[i]?.winner,
+          )
+        ) {
+          this.temporary = true;
+          return;
+        }
+      } else this.legs = [];
+    }
     this.last = series;
     const { car, opponent, time, results } = series;
     const pair = this.pair(series);
     const legs = this.legs.slice();
-    while (legs.length < results.length) legs.push(pair);
+    while (legs.length < results.length) legs.push(this.pair(series, legs.length));
     this.legs = legs;
     try {
       if (this.read()?.raw !== this.saved?.raw) throw Error('Series changed in another tab');
-      const prior = this.saved?.series;
-      const versioned =
-        this.unverified ||
-        !!this.saved?.sequence ||
-        (prior && !same(this.pair(prior), this.pair(prior, originalSpec))) ||
-        !same(pair, this.pair(series, originalSpec)) ||
-        this.previousLegs > 0;
-      const key = versioned ? this.address(pair) : legacy;
-      const sequence = versioned ? (this.saved?.sequence ?? 0) + 1 : 0;
-      const check = checksum(
-        versioned
-          ? [key, sequence, pair, time, results, legs]
-          : [...pair.map(recordBinding), time, results],
-      );
-      const raw = JSON.stringify({
-        car,
-        opponent,
-        time,
-        results,
-        ...(versioned ? { sequence, pair, legs } : {}),
-        check,
-      });
+      const key = this.address(pair);
+      const sequence = (this.saved?.sequence ?? 0) + 1;
+      if (!Number.isSafeInteger(sequence)) throw Error('Invalid series sequence');
+      const check = checksum([key, sequence, pair, time, results, legs]);
+      const raw = JSON.stringify({ car, opponent, time, results, sequence, pair, legs, check });
       saveValue(localStorage, key, raw, (value) => !!this.parse(key, value));
       this.saved = { series, legs, sequence, raw };
       this.temporary = false;

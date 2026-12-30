@@ -62,13 +62,13 @@ function versionedKeys(storage: Port) {
   return groups;
 }
 
-function readSlot(storage: Port, primary: string, copy = false) {
+function readSlot(storage: Port, primary: string) {
   const id = primary.startsWith(trophyPrefix) ? primary.slice(trophyPrefix.length) : primary;
   const { raw, key, damaged } = findStored(
     storage,
     primary,
     (value) => !!parseTrophySlot(value, id),
-    copy,
+    false,
   );
   return {
     key,
@@ -85,7 +85,8 @@ function readPlace(
   const id = trophyId(place);
   const live = recordRevision(place.car);
   const original = originalRevision(place.car, live);
-  const legacy = readSlot(storage, trophyPrefix + id, original && !keys?.size);
+  // v1 never recorded P/V. Even the initial collection census is read-only.
+  const legacy = readSlot(storage, trophyPrefix + id);
   const slots = new Map<string, Trophy>();
   const owners = new Map<string, string>();
   let damaged = 0;
