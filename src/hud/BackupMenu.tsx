@@ -2,7 +2,7 @@ import { useText, type Message } from './messages';
 import { useRef, useState } from 'preact/hooks';
 import type { SaveIssue } from '../shared/phase2-types';
 import { VEHICLE_PRESETS } from '../shared/presets';
-import type { Trophy } from '../shared/trophies';
+import { trophyCount, type Trophy } from '../shared/trophies';
 import type { ProgressionState } from '../shared/progression';
 import { transferIssue } from '../migrate-storage';
 import {
@@ -114,6 +114,7 @@ export function BackupMenu({
   const [error, setError] = useState<Message | ''>('');
   const [message, setMessage] = useState<Message | ''>('');
   const changed = issue === 'changed';
+  const hasVersions = collection.items.some((item) => item.revision);
 
   function preview(next: Candidate | null) {
     setCandidate(next);
@@ -127,6 +128,10 @@ export function BackupMenu({
     try {
       const latest = actions.onBackupTrophies();
       refreshCollection(latest);
+      if (target === '1.82' && !hasVersions && latest.items.some((t) => t.revision)) {
+        setError('This file excludes versioned trophies. Save a current backup to keep them.');
+        return;
+      }
       const data = await encodeBackup(state.current, latest.items, target);
       const anchor = document.createElement('a');
       const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
@@ -206,6 +211,11 @@ export function BackupMenu({
                 'Back up license, earnings, garage, ratings and trophies. Restoring merges trophies and keeps settings.',
               )}
         </p>
+        {target === '1.82' && hasVersions && !candidate && (
+          <p role="status">
+            {t('This file excludes versioned trophies. Save a current backup to keep them.')}
+          </p>
+        )}
         {transferIssue && (
           <p class="transfer-notice">
             {t(
@@ -225,18 +235,26 @@ export function BackupMenu({
               }}
             >
               <option value="current">{t('Current version · progress and trophies')}</option>
-              <option value="1.82">{t('1.82.0 · progress and trophies')}</option>
+              <option value="1.82">
+                {hasVersions
+                  ? t('1.82.0 · progress and legacy trophies only')
+                  : t('1.82.0 · progress and trophies')}
+              </option>
               <option value="1.67">{t('1.67.1 · progress only, no trophies')}</option>
             </select>
           </label>
         )}
         <div class="backup-comparison">
-          <Summary title={t('This tab')} value={state.current} total={collection.items.length} />
+          <Summary
+            title={t('This tab')}
+            value={state.current}
+            total={trophyCount(collection.items)}
+          />
           {candidate && (
             <Summary
               title={t(candidate.source)}
               value={candidate.progress}
-              total={candidate.trophies?.length}
+              total={candidate.trophies && trophyCount(candidate.trophies)}
             />
           )}
         </div>

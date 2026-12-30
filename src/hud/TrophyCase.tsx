@@ -2,7 +2,15 @@ import { useState } from 'preact/hooks';
 import { moveInMenu } from '../input/gamepad-menu';
 import { carName, fleet } from '../shared/fleet';
 import { formatTime } from '../shared/circuit/timing';
-import { trophyId, trophyRoutes, type TrophyRoute, type TrophySelection } from '../shared/trophies';
+import { recordRevision } from '../shared/circuit/revisions';
+import {
+  trophyCount,
+  trophyId,
+  trophyRoutes,
+  trophySummary,
+  type TrophyRoute,
+  type TrophySelection,
+} from '../shared/trophies';
 import type { HudSnapshot } from '../shared/types';
 import { Showroom } from './CircuitCar';
 import { Cup } from './Cup';
@@ -40,13 +48,15 @@ export function TrophyCase({ collection, en, initial, close, prepare }: Props) {
     down: en ? 'Down' : '다운힐',
     up: en ? 'Up' : '업힐',
   };
-  const slots = new Map(collection.items.map((item) => [trophyId(item), item]));
-  const current = slots.get(trophyId(pick));
+  const slots = new Set(collection.items.map(trophyId));
+  const revision = recordRevision(car);
+  const summary = trophySummary(collection.items, pick, revision);
+  const { current, firstAt, count } = summary;
   const cars = oneCar ? [car] : fleet,
     routes = oneRoute ? [route] : trophyRoutes;
-  const shown = collection.items.filter(
-    (t) => (!oneCar || car === t.car) && (!oneRoute || route === t.route),
-  ).length;
+  const shown = trophyCount(
+    collection.items.filter((t) => (!oneCar || car === t.car) && (!oneRoute || route === t.route)),
+  );
   const earned = en ? 'Collected' : '획득',
     missing = en ? 'Not collected' : '미획득';
 
@@ -260,16 +270,19 @@ export function TrophyCase({ collection, en, initial, close, prepare }: Props) {
           <div class="tc-car">
             <Showroom model={car} />
           </div>
-          <div class="tc-state" data-owned={!!current}>
-            <Cup filled={!!current} />
-            {current ? earned : missing}
+          <div class="tc-state" data-owned={!!count}>
+            <Cup filled={!!count} />
+            {count ? earned : missing}
+            <span>
+              {en ? 'Current' : '현행'} P{revision.physics} / V{revision.version}
+            </span>
           </div>
-          {current ? (
+          {firstAt !== null ? (
             <dl>
               <div>
                 <dt>{en ? 'First earned' : '첫 획득'}</dt>
                 <dd>
-                  {new Date(current.firstAt).toLocaleDateString(en ? 'en-US' : 'ko-KR', {
+                  {new Date(firstAt).toLocaleDateString(en ? 'en-US' : 'ko-KR', {
                     year: 'numeric',
                     month: 'short',
                     day: 'numeric',
@@ -277,17 +290,17 @@ export function TrophyCase({ collection, en, initial, close, prepare }: Props) {
                 </dd>
               </div>
               <div>
-                <dt>{en ? 'First time' : '최초 기록'}</dt>
-                <dd>{formatTime(current.firstSeconds)}</dd>
+                <dt>{en ? 'First · current' : '현행 최초 기록'}</dt>
+                <dd>{current ? formatTime(current.firstSeconds) : '—'}</dd>
               </div>
               <div>
-                <dt>{en ? 'Best time' : '최고 기록'}</dt>
-                <dd>{formatTime(current.bestSeconds)}</dd>
+                <dt>{en ? 'Best · current' : '현행 최고 기록'}</dt>
+                <dd>{current ? formatTime(current.bestSeconds) : '—'}</dd>
               </div>
               <div>
-                <dt>{en ? 'Clean finishes' : '무충돌 완주'}</dt>
+                <dt>{en ? 'All clean finishes' : '통산 무충돌 완주'}</dt>
                 <dd>
-                  {current.count}
+                  {count}
                   {en ? '' : '회'}
                 </dd>
               </div>

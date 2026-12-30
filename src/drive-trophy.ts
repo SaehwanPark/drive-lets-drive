@@ -1,3 +1,4 @@
+import { recordRevision, type Revision } from './shared/circuit/revisions';
 import type { CleanRun } from './shared/circuit/clean-run';
 import { trophy, type TrophyPlace } from './shared/trophies';
 import { trophies, type Receipt } from './trophy-store';
@@ -13,10 +14,13 @@ export class DriveTrophy {
   private until = 0;
   earned = false;
   receipt: Receipt | 'saving' | null = null;
+  private readonly revision: Revision;
   constructor(
     readonly run: CleanRun | undefined,
     readonly place: TrophyPlace,
-  ) {}
+  ) {
+    this.revision = recordRevision(place.car);
+  }
   get cleanFinishes() {
     return (this.run?.clean ?? 0) - this.initialClean;
   }
@@ -50,7 +54,9 @@ export class DriveTrophy {
     if (run.lastFault) return;
     const bytes = crypto.getRandomValues(new Uint8Array(16));
     const id = Array.from(bytes, (n) => n.toString(16).padStart(2, '0')).join('');
-    const result = trophy(this.place, [[id, Date.now(), run.lastSeconds]]);
+    const result = trophy({ ...this.place, revision: this.revision }, [
+      [id, Date.now(), run.lastSeconds],
+    ]);
     this.receipt = 'saving';
     void trophies.save(result, (receipt) => {
       if (seq <= this.baseline) return;

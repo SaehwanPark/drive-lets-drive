@@ -261,6 +261,11 @@
   color: var(--muted);
   font-weight: 850;
 }
+.tc-state span {
+  margin-left: auto;
+  font-size: 0.84em;
+  color: var(--muted);
+}
 .tc-state[data-owned='true'] {
   color: var(--gold);
 }
