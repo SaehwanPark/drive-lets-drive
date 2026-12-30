@@ -5,6 +5,12 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.177.0] - 2026-12-30
+
+- The Volt ID-X now drives each axle with its own motor. Power follows the available grip, and friction brakes take over as regenerative braking reaches the session energy limit.
+- The Volt ID-X uses the positions of its battery packs and motors to estimate inertia. Its mass and center of gravity now apply from the first driving input.
+- Remeasured the Volt ID-X driving guide for P10/V2. Earlier results and ghosts remain separate. The menu flags missing AI laps, and class races use the same car until compatible times are available.
+
 ## [1.176.0] - 2026-12-30
 
 - The 911 Heritage uses the 1992 Carrera RS Basic's axle weights, five-speed gearing and rated torque and power. Lifting the throttle slows the rear wheels through the selected gear. The engine position and front and rear tire sizes now affect rotation and grip.
