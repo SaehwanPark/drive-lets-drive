@@ -1,6 +1,6 @@
 # 79D · ONE P12/V3 원자료
 
-[가속 차이와 HOLD 사유](../../../phase79d-one-launch.md) · [초안 #474](https://github.com/SaehwanPark/drive-lets-drive/pull/474) · [이전 P11/V2 원본](../79d-one/README.md) · [원본 9개 SHA-256](SHA256SUMS)
+[대표 기구 승인 범위와 남은 가속 차이](../../../phase79d-one-launch.md) · [초안 #474](https://github.com/SaehwanPark/drive-lets-drive/pull/474) · [이전 P11/V2 원본](../79d-one/README.md) · [원본 9개 SHA-256](SHA256SUMS)
 
 ## 계측별 실행 커밋
 
