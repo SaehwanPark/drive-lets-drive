@@ -325,6 +325,8 @@ it('seats debris at 1368 on the exposed triangles and keeps the gravel shelf cle
     [51.58, 1.19],
     [55.97, 2.15],
     [79.36, 1.74],
+    [137.42, 0.49],
+    [150.18, 1.85],
   ] as const) {
     const [x, y, z] = seat(s, r);
     const ray = new Raycaster(new Vector3(x, y + 2, z), new Vector3(0, -1, 0));

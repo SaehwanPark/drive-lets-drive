@@ -34,9 +34,13 @@ export function dressScarp({ seat, contact }: Scarp, kit: WaysideKit) {
     const relief = span * rng.range(0.38, 0.76);
     const lean = rng.range(-0.13, 0.13) * depth;
     if (span > 0.42) ledges.push({ s, r, span, depth });
+    // Keep the same plant clearings and random stream upstream.
+    const variant = rng.next() > 0.5 ? 'Talus1' : 'Talus0';
+    const light = rng.range(0.92, 1.39) - 0.31 * damp;
+    if (s >= (1395 - scarpStart) * 3) return;
     contact(s, r, span * 0.86, depth * 0.89);
     stone.add(
-      rng.next() > 0.5 ? 'Talus1' : 'Talus0',
+      variant,
       (u, v, w) => {
         const a = c * u - t * w;
         const [x, y, z] = seat(s + a * span, r - (t * u + c * w) * depth + lean * a);
@@ -44,7 +48,7 @@ export function dressScarp({ seat, contact }: Scarp, kit: WaysideKit) {
         return [x + h * n.x, y + h * n.y, z + h * n.z];
       },
       damp > 0.44 ? 0xced6b5 : 0xfff5e7,
-      rng.range(0.92, 1.39) - 0.31 * damp,
+      light,
     );
   }
 
@@ -138,5 +142,73 @@ export function dressScarp({ seat, contact }: Scarp, kit: WaysideKit) {
       }
     }
   }
-  return { growth, stone: stone.build(kit), litter: litter.geometry() };
+  return { growth, ledges: exitLedges(seat), stone: stone.build(kit), litter: litter.geometry() };
+}
+
+// Broken seams at the exit. Each rim is buried vertically at its own
+// triangle, including where the cut rolls onto the shallow toe.
+function exitLedges(seat: Scarp['seat']) {
+  const rock = new StripMesh();
+  const rng = new SeededRng(1396);
+  function flake(s: number, r: number, length: number, width: number, height: number, dip: number) {
+    const { wash, damp } = weathering(seat(s, r));
+    if (wash > 0.17) return;
+    const tint = rng.next() < 0.4 ? 0x928572 : 0x837e6e;
+    const point = (u: number, v: number, h: number, shade: number): Knot => {
+      const a = s + u * length,
+        b = r + v * width + dip * u;
+      const [x, y, z] = seat(a, b);
+      return [[x, y + h, z], a, b + y * 0.45, shade * (1 - 0.26 * damp)];
+    };
+    const crest = point(-0.14, 0.08, height, 1.16);
+    const sides = 5 + Math.floor(rng.next() * 4);
+    const rim = Array.from({ length: sides }, (_, i) => {
+      const angle = ((i + rng.range(-0.19, 0.19)) * 2 * Math.PI) / sides;
+      const u = Math.cos(angle) * rng.range(0.8, 1.15),
+        v = Math.sin(angle) * rng.range(0.68, 1.1);
+      const bevel = rng.range(0.42, 0.83);
+      return {
+        foot: point(u, v, -Math.min(0.1, height * 0.6), 0.64),
+        lip: point(
+          u * bevel,
+          v * bevel,
+          height * (rng.range(0.5, 0.8) - 0.18 * v),
+          rng.range(0.85, 1.18),
+        ),
+      };
+    });
+    for (const [i, a] of rim.entries()) {
+      const b = rim[(i + 1) % sides]!;
+      rock.face(tint, a.foot, b.foot, b.lip, a.lip);
+      rock.face(tint, a.lip, b.lip, crest);
+    }
+  }
+  // Leave soil exposed between the low, crumbling nose and the
+  // higher fracture. Only the toe traps the smallest fragments.
+  const low = (1398 - scarpStart) * 3;
+  flake(low - 0.74, 1.23, 0.78, 0.23, 0.32, 0.16);
+  flake(low + 0.41, 1.49, 0.48, 0.18, 0.24, 0.11);
+  flake(low - 0.32, 0.91, 0.41, 0.16, 0.22, 0.08);
+  const high = (1402 - scarpStart) * 3;
+  flake(high - 1.26, 2.24, 0.61, 0.23, 0.29, -0.21);
+  flake(high, 1.85, 0.92, 0.31, 0.43, -0.26);
+  flake(high + 1.32, 1.43, 0.56, 0.24, 0.33, -0.15);
+  flake(high + 0.45, 1.22, 0.37, 0.21, 0.19, -0.08);
+  for (const [base, count] of [
+    [low - 0.58, 8],
+    [high + 0.94, 15],
+  ] as const) {
+    for (let i = 0; i < count; i++) {
+      const size = rng.range(0.05, 0.23);
+      flake(
+        base + rng.range(-1.2, 1.6) * rng.next(),
+        rng.range(0.26, 0.65),
+        size,
+        size * 0.64,
+        size * 0.69,
+        rng.range(-0.06, 0.06),
+      );
+    }
+  }
+  return rock.geometry();
 }

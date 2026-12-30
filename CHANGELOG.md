@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.2] - 2026-12-30
+
+- On the left bank leaving Haruna station 1396, broken rock seams taper into the soil with loose chips gathered below them.
+
 ## [1.183.1] - 2026-12-30
 
 - On the Haruna descent near station 1368, stones and ferns follow the cut behind the left rail. Shallow grooves end at the gravel shelf. A few groups of trees on the right frame the view across the valley.

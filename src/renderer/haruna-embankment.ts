@@ -168,6 +168,7 @@ export function embankments(
       const cover = dressScarp(cut, kit);
       attach(scene, resources, 'valley cut', cut.geometry, bed);
       attach(scene, resources, 'valley scree', cover.stone, masonry);
+      attach(scene, resources, 'exit ledges', cover.ledges, masonry);
       attach(scene, resources, 'valley litter', cover.litter, bed);
       cutPlants.push(...cover.growth);
     }
