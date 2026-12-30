@@ -43,7 +43,18 @@ describe('single reduction electric prototype', () => {
         out,
       );
       Object.assign(d.input, { speed, throttle: 1, rpm: state.engineRpm });
+      const m = d.motors!;
+      m.resetContacts();
+      for (const axle of [m.front, m.rear]) {
+        axle.observe(speed, Infinity);
+        axle.observe(speed, Infinity);
+      }
       d.drive(p, out, dt);
+      for (let i = 0; i < 2; i++) {
+        m.front.contact(speed, out.frontLeftTorqueNm / p.wheelRadiusM, 0);
+        m.rear.contact(speed, out.rearLeftTorqueNm / p.wheelRadiusM, 0);
+      }
+      m.settle(p, dt);
       const omega = speed / p.wheelRadiusM;
       const kw =
         ((d.axleFrontNm + d.axleRearNm) * omega) / 1000 / p.drivetrain.drivetrainEfficiency;

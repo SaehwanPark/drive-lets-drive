@@ -13,7 +13,7 @@ export { equilibriumY };
 export function prepareChassis(source: VehiclePreset) {
   const p = cloneVehiclePreset(source);
   if (!p.massDistribution) return p;
-  const { frontFraction, cgHeightM, inertiaKgM2, powertrain } = p.massDistribution;
+  const { frontFraction, cgHeightM, inertiaKgM2, powertrain, components } = p.massDistribution;
   if (!(frontFraction > 0 && frontFraction < 1 && Number.isFinite(cgHeightM) && cgHeightM > 0))
     throw RangeError('Invalid mass distribution');
   if (
@@ -38,6 +38,30 @@ export function prepareChassis(source: VehiclePreset) {
       throw RangeError('Invalid principal inertia');
   }
   p.comOffsetZM = p.rearAxleZM - frontFraction * (p.frontAxleZM + p.rearAxleZM);
+  if (components) {
+    let mass = 0,
+      moment = 0;
+    for (const c of components) {
+      if (!(
+        c.fraction > 0 &&
+        c.lengthM > 0 &&
+        c.heightM > 0 &&
+        c.widthM > 0 &&
+        c.heightM <= 2 * p.halfHeightM &&
+        c.widthM <= 2 * p.halfWidthM &&
+        Math.abs(c.centerZM) + c.lengthM / 2 <= p.halfLengthM
+      ))
+        throw RangeError('Invalid mass component');
+      mass += c.fraction;
+      moment += c.centerZM * c.fraction;
+    }
+    if (
+      powertrain ||
+      inertiaKgM2 ||
+      !(mass > 0 && mass < 1 && Math.abs((p.comOffsetZM - moment) / (1 - mass)) < p.halfLengthM)
+    )
+      throw RangeError('Invalid residual chassis');
+  }
   p.comOffsetYM = cgHeightM - equilibriumY(p);
   return p;
 }
@@ -56,6 +80,30 @@ export function chassisInertia(p: Readonly<VehiclePreset>) {
     z: (m / 12) * (w * w + h * h) * 1.2,
   };
   const distribution = p.massDistribution;
+  if (distribution?.components) {
+    const cg = p.rearAxleZM - distribution.frontFraction * (p.frontAxleZM + p.rearAxleZM);
+    let shell = m,
+      moment = 0,
+      x = 0,
+      y = 0,
+      z = 0;
+    for (const c of distribution.components) {
+      const kg = m * c.fraction,
+        dz = c.centerZM - cg;
+      shell -= kg;
+      moment += kg * dz;
+      x += kg * ((c.heightM ** 2 + c.lengthM ** 2) / 12 + dz ** 2);
+      y += kg * ((c.widthM ** 2 + c.lengthM ** 2) / 12 + dz ** 2);
+      z += (kg * (c.widthM ** 2 + c.heightM ** 2)) / 12;
+    }
+    // Shift the residual shell by -moment / shell to preserve both axle loads.
+    const shift = (moment * moment) / shell;
+    return {
+      x: (shell / m) * box.x + x + shift,
+      y: (shell / m) * box.y + y + shift,
+      z: (shell / m) * box.z + z,
+    };
+  }
   if (!distribution?.powertrain) return box;
   // Split the same total mass into a shell and an engine/gearbox envelope.
   // Both centroids lie at CG height. Shift the residual shell oppositely to

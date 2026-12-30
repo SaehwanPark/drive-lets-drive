@@ -112,6 +112,8 @@ export interface DrivingModeParams {
 
 /** Circuit-only coefficients. Areas include their dimensionless coefficients. */
 export interface ElectricSpec {
+  /** Separate machines with the same reduction. Rear limits are the remaining totals. */
+  readonly axleMotors?: Readonly<{ frontTorqueNm: number; frontKW: number }>;
   readonly capacityKWh: number;
   readonly initialKWh: number;
   readonly chargeKW: number;
@@ -159,6 +161,14 @@ export interface MassDistribution {
   readonly inertiaKgM2?: readonly [pitch: number, yaw: number, roll: number];
   /** Part of the specified mass, at an estimated station along the chassis. */
   readonly powertrain?: Readonly<{ fraction: number; centerZM: number; transverse: boolean }>;
+  /** Distributed units within the given mass, with centroids on the CG plane. */
+  readonly components?: readonly Readonly<{
+    fraction: number;
+    centerZM: number;
+    widthM: number;
+    heightM: number;
+    lengthM: number;
+  }>[];
 }
 
 export interface VehiclePreset {

@@ -62,7 +62,7 @@ interface Configuration {
 }
 
 // The original P3/P4 report predates the fleet rename. Preserve the labels
-// and derive retired road setups from their own stock inputs.
+// and derive retired setups from their own stock inputs.
 // Live per-car measurements never read or update this archive.
 export const originalReport = 'docs/data/competition/duel-limits.json.gz';
 function originalInputs(): Configuration[] {
@@ -99,14 +99,17 @@ export function configurations(roadCar?: VehiclePreset['id']) {
             }
   }
   if (!archived) return rows;
-  for (const model of legends)
+  for (const model of legends) {
+    const retired: VehiclePreset = archived[rows.length]!.preset;
+    assert.equal(retired.track?.model, model);
     rows.push({
-      preset: legendPreset(model),
+      preset: originalRevision(model, recordRevision(model)) ? legendPreset(model) : retired,
       mode: 'Sport',
       parts: null,
       assists: STOCK_ASSISTS,
       physics: LEGEND_PHYSICS_VERSION,
     });
+  }
   for (const [i, { preset }] of rows.entries()) {
     const original = archived[i]!.preset;
     preset.name = original.name;

@@ -1,4 +1,4 @@
-import { TrackDynamics, aerodynamicLoads, bumpForce } from './track-dynamics';
+import { TrackDynamics, aerodynamicLoads, bumpForce, trackBudget } from './track-dynamics';
 import { inRoad } from '../shared/street-border';
 import { DrivingPenalty } from './driving-penalty';
 import { MasonryContact } from './masonry-contact';
@@ -138,6 +138,19 @@ function writeYaw(out: Quat, yawRad: number, previous?: Readonly<Quat>): void {
   out.y = flip ? -y : y;
   out.z = 0;
   out.w = flip ? -w : w;
+}
+
+function wheelFrame() {
+  return {
+    forward: { x: 0, y: 0, z: -1 },
+    right: { x: 1, y: 0, z: 0 },
+    vLong: 0,
+    vLat: 0,
+    slipAngleRad: 0,
+    wheelSteer: 0,
+    staticSuspN: 0,
+    tireNormalLoadN: 0,
+  };
 }
 
 function createZeroWheelSnapshot(index: WheelIndex): WheelSnapshot {
@@ -301,8 +314,7 @@ export class VehiclePhysicsRig {
   private yawInertia = 0;
   private readonly rollingCorrection = { yaw: 0, side: 0 };
   private readonly scratchTorqueImpulse = { x: 0, y: 0, z: 0 };
-  private readonly scratchWheelFwd = { x: 0, y: 0, z: -1 };
-  private readonly scratchWheelRight = { x: 1, y: 0, z: 0 };
+  private readonly wheelFrames = [wheelFrame(), wheelFrame(), wheelFrame(), wheelFrame()] as const;
   private readonly scratchComWorld = { x: 0, y: 0, z: 0 };
   private readonly scratchRotQuat = { x: 0, y: 0, z: 0, w: 1 };
   private readonly scratchIdentityQuat = { x: 0, y: 0, z: 0, w: 1 };
@@ -416,9 +428,11 @@ export class VehiclePhysicsRig {
     this.drivetrainState = createDrivetrainState(this.preset.drivetrain);
     this.updateWheelAnchorCoords();
     this.applyChassisMassAndCollider();
-    // Tyre and steering impulses run before the next world step. A new
-    // car must already have its own inertia. Circuit resets step at dt=0.
-    if (!this.terrain) this.chassisBody.recomputeMassPropertiesFromColliders();
+    // A circuit preset change, unlike grid staging, skips the dt=0 step.
+    // Install distributed mass before the first tire impulse. Preserve the
+    // original initialization order for earlier circuit revisions.
+    if (!this.terrain || this.preset.massDistribution?.components)
+      this.chassisBody.recomputeMassPropertiesFromColliders();
     if (resetPose) {
       this.reset('preset_change');
     } else {
@@ -983,7 +997,7 @@ export class VehiclePhysicsRig {
       input.brake = processed.brake;
       input.lateral = this.snapshot.yawRateRadS * forwardSpeed;
       input.traction = this.drivetrainState.tcsFactor;
-      race.drive(this.preset, driveOut, dt);
+      if (!race.motors) race.drive(this.preset, driveOut, dt);
     }
     if (this.preset.drivetrain.rearVectoring === 'yaw-demand' && !processed.brake)
       vectorRear(
@@ -1062,6 +1076,39 @@ export class VehiclePhysicsRig {
     // Divide out TCS as well as the pedal. A torque cut is not extra grip.
     const drivePedal = processed.throttle * this.drivetrainState.tcsFactor;
     const brakePedal = serviceBrakeInput(this.drivetrainState.gear, processed);
+    if (race?.motors) {
+      // Both machines need this tick's contact paths before either can draw
+      // torque. Reuse these exact frames and loads in the tire solve below.
+      const motors = race.motors;
+      motors.resetContacts();
+      for (let i = 0; i < WHEEL_COUNT; i++) {
+        const idx = i as WheelIndex;
+        if (!this.wheelGrounded[idx]) continue;
+        const frame = this.resolveWheelFrame(
+          idx,
+          linvel,
+          angvel,
+          wheelbase,
+          frontArb,
+          rearArb,
+          steeringGrip,
+          stiffness,
+        );
+        const budget = trackBudget(
+          this.preset,
+          frame.tireNormalLoadN,
+          this.surfaceGrip(this.wheelSurfaces[idx]),
+          frame.slipAngleRad,
+          i < 2,
+        );
+        (i < 2 ? motors.front : motors.rear).observe(frame.vLong, budget);
+      }
+      race.input.brake = brakePedal;
+      if (processed.handbrake > 0) race.input.throttle = 0;
+      race.drive(this.preset, driveOut, dt);
+      const total = race.axleFrontNm + race.axleRearNm;
+      if (total) this.drivetrainState.frontShare = race.axleFrontNm / total;
+    }
     const contactDemand = this.preset.tire.combinedDemand === 'contact';
     const axleFeedback = this.preset.drivetrain.tractionFeedback === 'axle';
     const centerGrip = this.drivetrainState.centerGrip;
@@ -1102,16 +1149,28 @@ export class VehiclePhysicsRig {
 
       groundedCount += 1;
       const isFront = i < 2;
-      const arbDelta = i === 0 ? frontArb : i === 1 ? -frontArb : i === 2 ? rearArb : -rearArb;
-      const staticSuspN = Math.max(0, (this.wheelSpringForces[idx] ?? 0) + arbDelta);
-      const tireNormalLoadN = tireLoadN(
-        this.preset,
-        i,
+      const contact = this.wheelContactPos[idx];
+      const {
         staticSuspN,
-        wheelbase,
-        this.weightState.longG * GRAVITY,
-        this.weightState.latG * GRAVITY,
-      );
+        tireNormalLoadN,
+        vLong,
+        vLat,
+        slipAngleRad,
+        wheelSteer,
+        forward,
+        right,
+      } = race?.motors
+        ? this.wheelFrames[idx]
+        : this.resolveWheelFrame(
+            idx,
+            linvel,
+            angvel,
+            wheelbase,
+            frontArb,
+            rearArb,
+            steeringGrip,
+            stiffness,
+          );
 
       const attach = this.wheelAttachWorld[idx];
       const contactNormal = this.wheelContactNormal[idx];
@@ -1121,66 +1180,7 @@ export class VehiclePhysicsRig {
       this.scratchImpulse.z = (contactNormal.z * 0.4 + this.scratchUp.z * 0.6) * staticSuspN * dt;
       this.chassisBody.applyImpulseAtPoint(this.scratchImpulse, attach, true);
 
-      // Step 3: Compute wheel contact velocity & tire slip forces
-      const contact = this.wheelContactPos[idx];
-      this.computePointVelocity(
-        linvel,
-        angvel,
-        this.scratchComWorld,
-        contact,
-        this.scratchPointVel,
-      );
-
-      // The cached chassis velocities predate the rolling impulses.
-      if (correction.yaw || correction.side) {
-        const side = correction.side + correction.yaw * (this.wheelLocalZ[idx]! - com);
-        const along = correction.yaw * this.wheelLocalX[idx]!;
-        this.scratchPointVel.x += side * this.scratchRight.x + along * this.scratchForward.x;
-        this.scratchPointVel.y += side * this.scratchRight.y + along * this.scratchForward.y;
-        this.scratchPointVel.z += side * this.scratchRight.z + along * this.scratchForward.z;
-      }
-
-      let wheelSteer = isFront ? processed.steerAngleRad : 0;
-      if (isFront && steeringGrip > 0) {
-        wheelSteer = rollingSteer(
-          wheelSteer,
-          dot3(this.scratchPointVel, this.scratchForward),
-          dot3(this.scratchPointVel, this.scratchRight),
-          this.preset.tire,
-          steeringGrip,
-          stiffness,
-        );
-      }
-      const cosD = Math.cos(wheelSteer);
-      const sinD = Math.sin(wheelSteer);
-      // Wheel forward rotates chassis forward (-Z) CCW toward left (-X) when wheelSteer > 0
-      this.scratchWheelFwd.x = this.scratchForward.x * cosD - this.scratchRight.x * sinD;
-      this.scratchWheelFwd.y = this.scratchForward.y * cosD - this.scratchRight.y * sinD;
-      this.scratchWheelFwd.z = this.scratchForward.z * cosD - this.scratchRight.z * sinD;
-      normalize3(this.scratchWheelFwd);
-
-      this.scratchWheelRight.x = this.scratchRight.x * cosD + this.scratchForward.x * sinD;
-      this.scratchWheelRight.y = this.scratchRight.y * cosD + this.scratchForward.y * sinD;
-      this.scratchWheelRight.z = this.scratchRight.z * cosD + this.scratchForward.z * sinD;
-      normalize3(this.scratchWheelRight);
-
-      if (this.terrain) {
-        const f = this.scratchWheelFwd,
-          r = this.scratchWheelRight,
-          n = contactNormal;
-        const lift = dot3(f, n);
-        f.x -= lift * n.x;
-        f.y -= lift * n.y;
-        f.z -= lift * n.z;
-        normalize3(f);
-        r.x = f.y * n.z - f.z * n.y;
-        r.y = f.z * n.x - f.x * n.z;
-        r.z = f.x * n.y - f.y * n.x;
-      }
-      const vLong = dot3(this.scratchPointVel, this.scratchWheelFwd);
-      const vLat = dot3(this.scratchPointVel, this.scratchWheelRight);
-      const slipAngleRad = Math.atan2(vLat, Math.max(Math.abs(vLong), 1.35));
-
+      // Step 3: Apply the tire forces in the contact frame.
       if (!isFront && Math.abs(slipAngleRad) > Math.abs(rearSlip)) rearSlip = slipAngleRad;
       const surface = this.wheelSurfaces[idx];
       const surfaceDef = SURFACES[surface];
@@ -1322,22 +1322,28 @@ export class VehiclePhysicsRig {
         }
       }
 
-      if (race?.electric && serviceBrakeN > 0) {
+      if (race?.electric && (race.motors || serviceBrakeN > 0)) {
         const service = Math.min(
           serviceBrakeN,
           Math.max(0, -sign(vLong) * (finalLongN - rollingRes) - handbrakeN - engineBrakeN),
         );
-        const motor = this.preset.drivetrain;
-        const split = isFront ? motor.frontTorqueSplit : 1 - motor.frontTorqueSplit;
-        const limit =
-          (motor.peakTorqueNm * motor.finalDriveRatio * split) / (2 * this.preset.wheelRadiusM);
-        const hybrid = race.spec.hybrid;
-        const regen = hybrid
-          ? isFront
-            ? (hybrid.frontTorqueNm * hybrid.frontRatio) / (2 * this.preset.wheelRadiusM)
-            : 0
-          : limit;
-        race.electric.blend(service, vLong, dt, regen);
+        if (race.motors) {
+          const axle = isFront ? race.motors.front : race.motors.rear;
+          const drive = clamp(sign(requested) * (finalLongN - rollingRes), 0, Math.abs(requested));
+          axle.contact(vLong, sign(requested) * drive, service);
+        } else {
+          const motor = this.preset.drivetrain;
+          const split = isFront ? motor.frontTorqueSplit : 1 - motor.frontTorqueSplit;
+          const limit =
+            (motor.peakTorqueNm * motor.finalDriveRatio * split) / (2 * this.preset.wheelRadiusM);
+          const hybrid = race.spec.hybrid;
+          const regen = hybrid
+            ? isFront
+              ? (hybrid.frontTorqueNm * hybrid.frontRatio) / (2 * this.preset.wheelRadiusM)
+              : 0
+            : limit;
+          race.electric.blend(service, vLong, dt, regen);
+        }
       }
 
       // Scale lateral force cleanly near standstill so parked cars don't buzz laterally
@@ -1356,12 +1362,9 @@ export class VehiclePhysicsRig {
           surface === 'asphalt',
         );
 
-      this.scratchImpulse.x =
-        (this.scratchWheelRight.x * finalLatN + this.scratchWheelFwd.x * finalLongN) * dt;
-      this.scratchImpulse.y =
-        (this.scratchWheelRight.y * finalLatN + this.scratchWheelFwd.y * finalLongN) * dt;
-      this.scratchImpulse.z =
-        (this.scratchWheelRight.z * finalLatN + this.scratchWheelFwd.z * finalLongN) * dt;
+      this.scratchImpulse.x = (right.x * finalLatN + forward.x * finalLongN) * dt;
+      this.scratchImpulse.y = (right.y * finalLatN + forward.y * finalLongN) * dt;
+      this.scratchImpulse.z = (right.z * finalLatN + forward.z * finalLongN) * dt;
 
       // Apply lateral/longitudinal grip slightly above contact point (roll-center tuned for stable feel)
       this.scratchVecA.x = contact.x;
@@ -1417,6 +1420,7 @@ export class VehiclePhysicsRig {
       wheelSnap.contactNormal.z = contactNormal.z;
     }
 
+    race?.motors?.settle(this.preset, dt);
     this.snapshot.tractionThrottle = Math.min(
       1,
       axlePedalLimit(
@@ -2305,6 +2309,96 @@ export class VehiclePhysicsRig {
     this.scratchForward.x = -(2 * (x * z + y * w));
     this.scratchForward.y = -(2 * (y * z - x * w));
     this.scratchForward.z = -(1 - 2 * (x * x + y * y));
+  }
+
+  private resolveWheelFrame(
+    idx: WheelIndex,
+    linvel: Vec3,
+    angvel: Vec3,
+    wheelbase: number,
+    frontArb: number,
+    rearArb: number,
+    steeringGrip: number,
+    stiffness: number,
+  ) {
+    const frame = this.wheelFrames[idx];
+    const i = idx,
+      isFront = idx < 2;
+    const contactNormal = this.wheelContactNormal[idx];
+    const processed = this.scratchProcessedInput,
+      correction = this.rollingCorrection;
+    const com = this.preset.comOffsetZM;
+    const arbDelta = i === 0 ? frontArb : i === 1 ? -frontArb : i === 2 ? rearArb : -rearArb;
+    const staticSuspN = Math.max(0, (this.wheelSpringForces[idx] ?? 0) + arbDelta);
+    const tireNormalLoadN = tireLoadN(
+      this.preset,
+      i,
+      staticSuspN,
+      wheelbase,
+      this.weightState.longG * GRAVITY,
+      this.weightState.latG * GRAVITY,
+    );
+
+    const contact = this.wheelContactPos[idx];
+    this.computePointVelocity(linvel, angvel, this.scratchComWorld, contact, this.scratchPointVel);
+
+    // The cached chassis velocities predate the rolling impulses.
+    if (correction.yaw || correction.side) {
+      const side = correction.side + correction.yaw * (this.wheelLocalZ[idx]! - com);
+      const along = correction.yaw * this.wheelLocalX[idx]!;
+      this.scratchPointVel.x += side * this.scratchRight.x + along * this.scratchForward.x;
+      this.scratchPointVel.y += side * this.scratchRight.y + along * this.scratchForward.y;
+      this.scratchPointVel.z += side * this.scratchRight.z + along * this.scratchForward.z;
+    }
+
+    let wheelSteer = isFront ? processed.steerAngleRad : 0;
+    if (isFront && steeringGrip > 0) {
+      wheelSteer = rollingSteer(
+        wheelSteer,
+        dot3(this.scratchPointVel, this.scratchForward),
+        dot3(this.scratchPointVel, this.scratchRight),
+        this.preset.tire,
+        steeringGrip,
+        stiffness,
+      );
+    }
+    const cosD = Math.cos(wheelSteer);
+    const sinD = Math.sin(wheelSteer);
+    // Wheel forward rotates chassis forward (-Z) CCW toward left (-X) when wheelSteer > 0
+    frame.forward.x = this.scratchForward.x * cosD - this.scratchRight.x * sinD;
+    frame.forward.y = this.scratchForward.y * cosD - this.scratchRight.y * sinD;
+    frame.forward.z = this.scratchForward.z * cosD - this.scratchRight.z * sinD;
+    normalize3(frame.forward);
+
+    frame.right.x = this.scratchRight.x * cosD + this.scratchForward.x * sinD;
+    frame.right.y = this.scratchRight.y * cosD + this.scratchForward.y * sinD;
+    frame.right.z = this.scratchRight.z * cosD + this.scratchForward.z * sinD;
+    normalize3(frame.right);
+
+    if (this.terrain) {
+      const f = frame.forward,
+        r = frame.right,
+        n = contactNormal;
+      const lift = dot3(f, n);
+      f.x -= lift * n.x;
+      f.y -= lift * n.y;
+      f.z -= lift * n.z;
+      normalize3(f);
+      r.x = f.y * n.z - f.z * n.y;
+      r.y = f.z * n.x - f.x * n.z;
+      r.z = f.x * n.y - f.y * n.x;
+    }
+    const vLong = dot3(this.scratchPointVel, frame.forward);
+    const vLat = dot3(this.scratchPointVel, frame.right);
+    const slipAngleRad = Math.atan2(vLat, Math.max(Math.abs(vLong), 1.35));
+
+    frame.vLong = vLong;
+    frame.vLat = vLat;
+    frame.wheelSteer = wheelSteer;
+    frame.slipAngleRad = slipAngleRad;
+    frame.staticSuspN = staticSuspN;
+    frame.tireNormalLoadN = tireNormalLoadN;
+    return frame;
   }
 
   private computePointVelocity(
