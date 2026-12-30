@@ -2,7 +2,7 @@
 
 [#464](https://github.com/SaehwanPark/drive-lets-drive/issues/464)에서 관리한다. 기준은 1.180.0 · 9f34d6de다. 아래 순서는 검토안이며 여덟 대의 주행과 재시작은 아직 인수하지 않았다.
 
-[1.181.0 후보의 세단·타르가 관측](data/drive/79e-coast/README.md)에서 아래 1·2번의 감속 축과 조향 복귀를 비교했다. 표의 현행 값은 1.180.0 기준이다. [#481](https://github.com/SaehwanPark/drive-lets-drive/issues/464#issuecomment-8224644291)에서 두 차의 P17/V2 감속 기구만 인수했다. 세단 구판 연장 입력 충돌과 두 차의 작은 변화량을 고려해 산길 탈출과 체감은 보류한다. [3번 FR 두 차 비교](data/drive/79e-fr/README.md)는 [기존 P3/V1 유지](https://github.com/SaehwanPark/drive-lets-drive/issues/464#issuecomment-8224753584)로 인수했다. [4번 일반 AWD 두 차의 P18/V2 감속](data/drive/79e-awd/README.md)은 검토 중이다. Legends 두 차와 격리 재시작은 남아 있다.
+[1.181.0 후보의 세단·타르가 관측](data/drive/79e-coast/README.md)에서 아래 1·2번의 감속 축과 조향 복귀를 비교했다. 표의 현행 값은 1.180.0 기준이다. [#481](https://github.com/SaehwanPark/drive-lets-drive/issues/464#issuecomment-8224644291)에서 두 차의 P17/V2 감속 기구만 인수했다. 세단 구판 연장 입력 충돌과 두 차의 작은 변화량을 고려해 산길 탈출과 체감은 보류한다. [3번 FR 두 차 비교](data/drive/79e-fr/README.md)는 [기존 P3/V1 유지](https://github.com/SaehwanPark/drive-lets-drive/issues/464#issuecomment-8224753584)로 인수했다. [4번 일반 AWD 두 차의 P18/V2 감속](data/drive/79e-awd/README.md)은 [고정 비율의 감속 배분만 인수](https://github.com/SaehwanPark/drive-lets-drive/issues/464#issuecomment-8224977769)했다. [5번 GT2·GT3의 P4/V1 유지 제안](data/drive/79e-gt/README.md)은 검토 중이다. 격리 재시작은 남아 있다.
 
 ## 확정한 범위와 보류한 판단
 
