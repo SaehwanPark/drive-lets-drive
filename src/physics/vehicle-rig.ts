@@ -75,7 +75,7 @@ import {
   type WeightTransferState,
 } from './suspension';
 import { computeEffectiveMu, computeTireForces, type TireForceOutput } from './tire-model';
-import { axlePedalLimit, wheelBrakeDemand } from './axle-drive';
+import { axlePedalLimit, recordCenterGrip, wheelBrakeDemand } from './axle-drive';
 import { chassisInertia, equilibriumY, prepareChassis, tireLoadN } from './chassis-load';
 import { stepRigidWorld } from './rigid-step';
 import { fixture } from '../shared/street-layout';
@@ -974,9 +974,6 @@ export class VehiclePhysicsRig {
       rawInput.gearShiftRequest,
       dt,
       this.scratchDriveOut,
-      this.preset.drivetrain.activeCenter
-        ? Math.max(this.wheelSlipRatios[2]!, this.wheelSlipRatios[3]!)
-        : 0,
     );
     if (race) {
       const input = race.input;
@@ -1067,6 +1064,7 @@ export class VehiclePhysicsRig {
     const brakePedal = serviceBrakeInput(this.drivetrainState.gear, processed);
     const contactDemand = this.preset.tire.combinedDemand === 'contact';
     const axleFeedback = this.preset.drivetrain.tractionFeedback === 'axle';
+    const centerGrip = this.drivetrainState.centerGrip;
     let drivenSlipAccum = 0;
     let drivenCount = 0;
     let maxLockSlip = 0;
@@ -1086,6 +1084,7 @@ export class VehiclePhysicsRig {
 
       wheelSnap.driveTorqueNm = wheelTorqueNm;
       if ((this.wheelGrounded[idx] ?? 0) === 0) {
+        if (centerGrip) recordCenterGrip(centerGrip, i, 0, 0, 0);
         this.wheelDriveLoads[idx] = 0;
         if (axleFeedback) this.wheelSlipRatios[idx] = 0;
         wheelSnap.grounded = false;
@@ -1347,6 +1346,8 @@ export class VehiclePhysicsRig {
           ? 1
           : clamp(Math.hypot(vLong, vLat) / 1.1, 0, 1);
       const finalLatN = tireOut.lateralForceN * lowSpeedLatScale;
+      if (centerGrip)
+        recordCenterGrip(centerGrip, i, radius, tireOut.effectiveMu * tireNormalLoadN, finalLatN);
 
       this.scratchImpulse.x =
         (this.scratchWheelRight.x * finalLatN + this.scratchWheelFwd.x * finalLongN) * dt;

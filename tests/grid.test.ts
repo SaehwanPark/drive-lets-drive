@@ -54,7 +54,7 @@ describe('race roster and limits', () => {
           expect(drivers[0]!.model).toBe(m);
           const reference = drivers[0]!.median;
           if (reference === null) {
-            expect(['ff_compact', 'ae86', 'nsx', 'evo6']).toContain(m);
+            expect(['ff_compact', 'ae86', 'nsx', 'r32', 'evo6']).toContain(m);
             expect(drivers.every((d) => d.median === null && d.model === m)).toBe(true);
           } else {
             expect(

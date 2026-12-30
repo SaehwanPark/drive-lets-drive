@@ -15,6 +15,32 @@ export function gearedTorqueNm(
   return inputNm < 0 ? idealNm / efficiency : idealNm * efficiency;
 }
 
+// Two equal wheel requests are limited by the weaker contact. Use the last
+// completed tyre solve, including lateral force, never visual wheel speeds.
+export interface CenterGrip {
+  frontNm: number;
+  rearNm: number;
+}
+
+export function recordCenterGrip(
+  grip: CenterGrip,
+  wheel: number,
+  radius: number,
+  peakN: number,
+  lateralN: number,
+) {
+  const pairNm = 2 * radius * Math.sqrt(Math.max(0, peakN ** 2 - lateralN ** 2));
+  if (wheel < 2) grip.frontNm = wheel === 0 ? pairNm : Math.min(grip.frontNm, pairNm);
+  else grip.rearNm = wheel === 2 ? pairNm : Math.min(grip.rearNm, pairNm);
+}
+
+// Model a rear-first clutch request, not a measured pressure or slip map.
+// Only route rear excess to the front. The actual clutch can lag this target.
+export function frontClutchTarget(wheelNm: number, grip: Readonly<CenterGrip>) {
+  if (wheelNm <= grip.rearNm) return 0;
+  return Math.min(0.5, (wheelNm - grip.rearNm) / wheelNm, grip.frontNm / wheelNm);
+}
+
 // Both speeds must be measured on a common shaft basis. Leave the pair absent
 // without those speeds. Neither demand slip nor visual spin is a measurement.
 export interface ViscousPair {

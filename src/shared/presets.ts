@@ -52,7 +52,7 @@ export interface DrivetrainConfig {
   type: DrivetrainType;
   /** Front axle torque split (0 = pure RWD, 1 = pure FWD, 0.4-0.55 = AWD). */
   frontTorqueSplit: number;
-  /** Existing rear-demand controller. Absent or false keeps the fixed request. */
+  /** Rear-first center clutch using available contact force. Otherwise use the fixed split. */
   activeCenter?: boolean;
   rearVectoring?: 'yaw-demand';
   /** Absent keeps the rear lift cue and the independent lift yaw assist. */

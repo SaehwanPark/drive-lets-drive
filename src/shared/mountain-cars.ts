@@ -145,7 +145,10 @@ const specs: Record<MountainModel, Stock> = {
     spring: 44200,
     mu: 1.07,
     drag: 0.7,
-    version: 1,
+    contactPhysics: 8,
+    version: 2,
+    // RB26DETT and longitudinal gearbox, estimated 25 cm aft of front axle.
+    powertrain: { cc: 2568, centerZM: -1.0575, transverse: false },
   },
   ae86: {
     base: 'fr_grand',
