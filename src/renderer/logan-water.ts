@@ -1,7 +1,16 @@
 import { loganWalks } from './park-walks';
 import * as T from 'three';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
-import { attribute, cameraWorldMatrix, fract, positionLocal, uniform, vec3, vec4 } from 'three/tsl';
+import {
+  attribute,
+  cameraWorldMatrix,
+  fract,
+  smoothstep,
+  positionLocal,
+  uniform,
+  vec3,
+  vec4,
+} from 'three/tsl';
 import { SeededRng } from '../shared/math';
 import { loganAngles, loganRing } from './park-fittings';
 import { falloff } from './light-pools';
@@ -170,17 +179,37 @@ export function loganWater(x: number, z: number, job: StreetJob) {
   spray.map = mist;
   spray.transparent = true;
   spray.depthWrite = false;
-  spray.opacity = 0.68;
+
   const time = uniform(0);
   const start = attribute('outlet', 'vec4');
   const launch = attribute('flight', 'vec4');
   const t = fract(time.div(launch.w).add(start.w));
   const sec = t.mul(launch.w);
   const y = launch.y.sub(sec.mul(gravity / 2)).mul(sec);
+  // Thin out the slow crown. Stretch each parcel along its actual velocity
+  // and flatten the last few centimetres into a translucent splash.
+  const rise = launch.y.sub(sec.mul(gravity));
+  const contact = smoothstep(0.0, 0.22, y.add(start.y))
+    .oneMinus()
+    .mul(smoothstep(0.7, 1, t));
+  spray.opacityNode = rise.abs().div(launch.y).mul(0.27).add(0.13).add(contact.mul(0.15));
+  const width = attribute('dropWidth', 'float');
+  const streak = vec3(launch.x.div(launch.w), rise, launch.z.div(launch.w)).mul(
+    positionLocal.y.mul(rise.sign()).mul(0.018),
+  );
   const corner = cameraWorldMatrix.mul(
-    vec4(positionLocal.xy.mul(attribute('dropWidth', 'float')), 0, 0),
+    vec4(
+      positionLocal.xy
+        .mul(width)
+        .mul(vec3(contact.mul(1.45).add(0.68), contact.mul(-0.45).add(0.72), 1).xy),
+      0,
+      0,
+    ),
   ).xyz;
-  spray.positionNode = start.xyz.add(vec3(t.mul(launch.x), y, t.mul(launch.z))).add(corner);
+  spray.positionNode = start.xyz
+    .add(vec3(t.mul(launch.x), y, t.mul(launch.z)))
+    .add(corner)
+    .add(streak.mul(contact.oneMinus()));
   const cloud = jets();
   const water = new T.Mesh(cloud, spray);
   water.position.copy(pad.position);
