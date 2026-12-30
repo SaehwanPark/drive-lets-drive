@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.8] - 2026-12-30
+
+- Logan Circle fountain droplets become more transparent at the crest, stretch along their flight and flatten as they land.
+
 ## [1.183.7] - 2026-12-30
 
 - On Market Street approaching City Hall, a recessed office lobby faces shuttered arcade shops and lit display windows. The original walls, sidewalk clearance and routes are unchanged.
