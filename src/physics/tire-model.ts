@@ -50,7 +50,8 @@ export function computeEffectiveMu(
   isFront: boolean,
 ): number {
   if (normalLoadN <= 0) return 0;
-  const loadDeltaKn = (normalLoadN - config.refWheelLoadN) / 1000;
+  const reference = config.axleReferenceN?.[isFront ? 0 : 1] ?? config.refWheelLoadN;
+  const loadDeltaKn = (normalLoadN - reference) / 1000;
   const loadPenalty = clamp(1.0 - loadDeltaKn * config.loadSensitivity, 0.72, 1.18);
   const bias = isFront ? config.frontGripBias : 2.0 - config.frontGripBias;
   return config.peakMu * surfaceGripMult * loadPenalty * bias;

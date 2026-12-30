@@ -148,7 +148,10 @@ it('binds the measured guides to all 81 staged SiR upgrades in each control mode
   expect(() => guideProfile(tampered, 'Sport', STOCK_ASSISTS)).toThrow(/out of date/);
 });
 
-it.each([['ae86', 1587, 0.53]] as const)(
+it.each([
+  ['ae86', 1587, 0.53],
+  ['nsx', 2977, 0.42],
+] as const)(
   'routes %s overrun through the rear contact pair and binds its guide',
   (car, cc, front) => {
     const p = prepareChassis(mountainPreset(car));

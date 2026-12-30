@@ -224,6 +224,7 @@ it('views 61A without writes, rejects misaddressed bytes and restarts on the new
 it.each([
   ['ff_compact', 3, 7],
   ['ae86', 5, 7],
+  ['nsx', 5, 7],
   ['evo6', 5, 6],
 ] as const)(
   'keeps %s 61A read-only and restarts with only the new record and replay',

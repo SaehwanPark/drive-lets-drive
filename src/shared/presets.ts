@@ -24,6 +24,8 @@ export interface TireConfig {
   loadSensitivity: number;
   /** Reference vertical wheel load (N). */
   refWheelLoadN: number;
+  /** Per-tyre reference loads for a staggered fitment, front and rear. */
+  axleReferenceN?: readonly [front: number, rear: number];
   /** Relative grip bias on front vs rear (>1 gives sharper front/oversteer). */
   frontGripBias: number;
   /** Estimate slip from load-sensitive capacity and project only the requested force. */
@@ -843,6 +845,7 @@ export function cloneChassisDonor(source: VehiclePreset) {
   const copy = cloneVehiclePreset(source);
   delete copy.massDistribution;
   delete copy.tire.combinedDemand;
+  delete copy.tire.axleReferenceN;
   return copy;
 }
 
@@ -991,6 +994,7 @@ export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
   if (revised && !dynamics) return null;
 
   if (
+    'axleReferenceN' in tire ||
     !isFiniteInRange(tire.peakMu, 0.2, 2.5) ||
     !isFiniteInRange(tire.slipAnglePlateauStartRad, 0.02, 0.8) ||
     !isFiniteInRange(tire.slipAnglePlateauEndRad, 0.05, 1.2) ||

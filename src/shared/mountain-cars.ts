@@ -216,7 +216,10 @@ const specs: Record<MountainModel, Stock> = {
     spring: 43900,
     mu: 1.09,
     drag: 0.57,
-    version: 1,
+    version: 2,
+    contactPhysics: 7,
+    // Transverse C30A and gearbox, estimated 45 cm forward of the rear axle.
+    powertrain: { cc: 2977, centerZM: 0.815, transverse: true },
   },
 };
 
@@ -307,6 +310,14 @@ function build(id: MountainModel): VehiclePreset {
     if (unit) {
       p.drivetrain.overrunCc = unit.cc;
       p.tire.frontGripBias = 1;
+      if (s.frontTyre) {
+        // Estimate the reference load per mm of nominal section width.
+        // Keep the sum of the four references at mg and the peak mu unchanged.
+        const front = s.frontTyre[0],
+          rear = s.tyre[0];
+        const perMm = (2 * p.tire.refWheelLoadN) / (front + rear);
+        p.tire.axleReferenceN = [front * perMm, rear * perMm];
+      }
     }
     p.drivetrain.coastBraking = 'driven';
     p.drivetrain.tractionFeedback = 'axle';

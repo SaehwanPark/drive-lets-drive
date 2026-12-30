@@ -39,6 +39,7 @@ export function guideProfile(
   const revised =
     spec.massDistribution ||
     spec.tire.combinedDemand ||
+    spec.tire.axleReferenceN ||
     d.coastBraking ||
     d.tractionFeedback ||
     d.overrunCc;
