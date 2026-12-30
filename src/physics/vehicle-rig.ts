@@ -1311,11 +1311,13 @@ export class VehiclePhysicsRig {
         Math.abs(vLong) < 0.25
       ) {
         finalLongN = ((-vLong * (this.preset.massKg * 0.25)) / Math.max(dt, 1e-4)) * 0.5;
-        // Stop damping is also a contact force. A just-unloaded tire gets no impulse.
+        // Stop damping substitutes for normal braking. Keep the pedal and
+        // axle budgets even below the brake sign deadband.
         if (contactDemand) {
           const peak = tireOut.effectiveMu * tireNormalLoadN;
           const remaining = Math.sqrt(Math.max(0, peak * peak - tireOut.lateralForceN ** 2));
-          finalLongN = clamp(finalLongN, -remaining, remaining);
+          const limit = Math.min(remaining, totalBrakeMag + Math.abs(rollingRes));
+          finalLongN = clamp(finalLongN, -limit, limit);
         }
       }
 
