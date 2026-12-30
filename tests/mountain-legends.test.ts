@@ -15,7 +15,12 @@ it.each(legends)('binds %s to its actual Haruna leg and fixed specification', (c
   const track = slope();
   const key = mountainKey(track, car, DEFAULT_SETTINGS);
   const spec = mountainPreset(car);
-  const revision = car === 'idr' ? ':legends:2:Sport:10:' : ':legends:1:Sport:4:';
+  const revision =
+    car === 'one'
+      ? ':legends:2:Sport:11:'
+      : car === 'idr'
+        ? ':legends:2:Sport:10:'
+        : ':legends:1:Sport:4:';
   expect(key).toContain(':forward:full:' + car + revision);
   expect(spec).toEqual(legendPreset(car));
   expect(carId(spec)).toBe(car);

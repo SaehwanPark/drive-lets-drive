@@ -206,7 +206,28 @@ export interface AxleMotorTelemetry {
   regenKW: number;
 }
 
+export interface HybridContact {
+  speedMs: number;
+  gripN: number;
+  driveN: number;
+  serviceN: number;
+  regenN: number;
+  engineBrakeN: number;
+}
+export interface SplitTelemetry {
+  readonly wheels: readonly Readonly<HybridContact>[];
+  clutch: number;
+  crankRpm: number;
+  engineNm: number;
+  crankNm: number;
+  wheelKW: number;
+  gearLossKW: number;
+  clutchLossKW: number;
+  frictionKW: number;
+  engineBrakeKW: number;
+}
 export interface TrackTelemetry {
+  readonly split?: Readonly<SplitTelemetry>;
   readonly motors?: {
     readonly front: Readonly<AxleMotorTelemetry>;
     readonly rear: Readonly<AxleMotorTelemetry>;

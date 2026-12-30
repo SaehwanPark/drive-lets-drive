@@ -24,7 +24,7 @@ it('replays all 39 verified laps and rejects swapped, damaged and mistimed ghost
       const s = parseSetup({ group: 'legends', id, legend });
       const live = referenceFor(s, 1);
       const ref = archivedLegends[`${id}:1:4:legends:${legend}:1`];
-      if (legend === 'idr') expect(live).toBeUndefined();
+      if (legend === 'idr' || legend === 'one') expect(live).toBeUndefined();
       else expect(live).toEqual(ref);
       names.add(ref.file);
       expect(referenceFor(s, 2)).toBeUndefined();

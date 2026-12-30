@@ -63,6 +63,7 @@ describe('race roster and limits', () => {
               'evo6',
               'rr_classic',
               'idr',
+              'one',
             ]).toContain(m);
             expect(drivers.every((d) => d.median === null && d.model === m)).toBe(true);
           } else {
