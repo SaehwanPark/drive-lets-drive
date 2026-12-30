@@ -65,6 +65,7 @@ export class CityOverlays {
   private readonly range: StreetRange;
   private readonly nearby: NearbyInstances[];
   private readonly waves?: THREE.Texture;
+  private readonly coatTower?: (sky: CitySky) => void;
   private readonly traffic = new TrafficModels(this.group);
 
   private readonly chevronMesh: THREE.InstancedMesh;
@@ -130,8 +131,18 @@ export class CityOverlays {
         : new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI * 0.5);
       const banks =
         layout.waterZones.length === 1 && river.yawRad === 0 && layout.landmarks?.length;
-      if (banks && night)
-        buildSkyline(this.group, layout.halfExtentM, river, horizon, night, this.disposables);
+      if (banks && night) {
+        const coat = buildSkyline(
+          this.group,
+          layout.halfExtentM,
+          river,
+          horizon,
+          night,
+          this.disposables,
+        );
+        const station = layout.landmarks?.find((l) => l.kind === 'station_30th');
+        this.coatTower = (sky) => coat(sky, station);
+      }
       const wMat =
         banks && night && surface
           ? riverFinish(layout, river, this.waves, horizon, night, this.disposables, bridge)
@@ -347,6 +358,7 @@ export class CityOverlays {
 
   coatTraffic(sky: CitySky) {
     this.traffic.coat(sky);
+    this.coatTower?.(sky);
   }
 
   update(

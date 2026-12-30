@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.5] - 2026-12-30
+
+- North of 30th Street Station, the glass tower reflects the city sky across its folded faces. Gaps in the freight loads reveal the tower base and parking garage behind the elevated line. The driveable lot and road network are unchanged.
+
 ## [1.183.4] - 2026-12-30
 
 - At the start of Haruna's downhill course, patches of silver grass now extend into the western meadow, leaving gaps near the forest. The eastern meadow retains its original planting. The road, terrain and fixed obstacles are unchanged.
