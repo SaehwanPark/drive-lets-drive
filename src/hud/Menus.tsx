@@ -265,7 +265,9 @@ function ControlSettings({ value, change }: PreferencesProps) {
             checked={value.driftEnabled}
             onChange={() => change({ driftEnabled: !value.driftEnabled })}
           />
-          {en ? 'Drift assist · Haruna solo drills' : '드리프트 보조 · 산길 솔로 구간 연습'}
+          {en
+            ? 'Experimental steering · Haruna solo drills'
+            : '실험적 조향 보조 · 산길 솔로 구간 연습'}
         </label>
         <button
           type="button"
@@ -297,8 +299,8 @@ function ControlSettings({ value, change }: PreferencesProps) {
       <p class="scheme-help" role="status">
         {capture === 'ready'
           ? en
-            ? 'Hold the key and steer left or right. Other modes only show the input.'
-            : '키를 누른 채 좌우 한 방향으로 조향하세요. 다른 모드에서는 입력만 표시합니다.'
+            ? 'Hold the key and steer left or right to practice recovery. Inertia drift entry is experimental. Other modes only show the input.'
+            : '키를 누른 채 한쪽으로 조향해 복귀를 연습하세요. 관성 드리프트 진입은 실험 중입니다. 다른 모드에서는 입력만 표시합니다.'
           : (capture === 'reserved'
               ? en
                 ? 'Reserved key or shortcut. '

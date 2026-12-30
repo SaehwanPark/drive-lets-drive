@@ -2,7 +2,7 @@
 
 [로드맵](roadmap.md#keyboard-drift) · [차량 리밸런싱](vehicle-handling-rebalance.md) · [79E 선행 조건](phase79e-plan.md)
 
-**1.183.0 · [80B 조향 후보 #488](https://github.com/SaehwanPark/drive-lets-drive/pull/488), 독립 검수 전.** [80A 입력과 기록 호환](https://github.com/SaehwanPark/drive-lets-drive/pull/487#issuecomment-8225648559)을 인수했다. 보조는 기본 OFF이며 하루나 솔로 구간 연습에서만 조향에 개입한다. 진입 시점, 방향, 라인, 가속·제동과 탈출은 운전자가 정한다. [대표 코너](data/drive/80b/README.md)에서 짧은 반대 조향과 회복을 확인했다. 관성만으로 지속되는 드리프트는 확인하지 못했다. 80C와 경쟁 기록 적용은 보류한다.
+**1.183.0 · [80B 연습 조향 기반 #488](https://github.com/SaehwanPark/drive-lets-drive/pull/488) 부분 인수.** [80A 입력과 기록 호환](https://github.com/SaehwanPark/drive-lets-drive/pull/487#issuecomment-8225648559)을 인수했다. 보조는 기본 OFF이며 하루나 솔로 구간 연습에서만 조향에 개입한다. 진입 시점, 방향, 라인, 가속·제동과 탈출은 운전자가 정한다. [대표 코너](data/drive/80b/README.md)에서 짧은 반대 조향과 회복을 확인했다. 고정 틱 입력·재생, 미기록 격리, OFF 보존과 조향 복귀 기반만 인수했다. 진입 보조는 실험 중이다. 지속적인 관성 드리프트는 달성하지 못했고 사람의 조작감은 미검증이다. 80C와 경쟁 기록 적용은 보류한다.
 
 ## 공개 자료에서 배울 점
 

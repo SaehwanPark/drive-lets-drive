@@ -43,7 +43,7 @@ export function drivingBindings(
     drive.push({
       action:
         mode.kind === 'mountain' && mode.driftPractice
-          ? t('드리프트 보조 · 연습', 'Drift assist · practice')
+          ? t('실험적 조향 보조 · 연습', 'Experimental steering · practice')
           : t('드리프트 입력', 'Drift input') + (settings.driftEnabled ? '' : ' · OFF'),
       keyboard: settings.driftKey.slice(3) + ' + ← / →',
     });
