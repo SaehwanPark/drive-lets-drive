@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.180.1] - 2026-12-30
+
+- Debug JSON imports for Center City Sedan and Rittenhouse S can select driven-axle coast braking with their original six-speed layouts. Existing files keep their previous behavior. Stock handling, records and guides are unchanged.
+
 ## [1.180.0] - 2026-12-30
 
 - The Proto 919 Evolution and Apex One Hybrid now account for the combined pull of all four tires before allocating drive and braking force. This stops the sustained side-to-side force reversals measured at launch.

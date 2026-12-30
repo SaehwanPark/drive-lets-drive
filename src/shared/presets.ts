@@ -1052,7 +1052,6 @@ export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
   const revised =
     'massDistribution' in raw ||
     'combinedDemand' in tire ||
-    'coastBraking' in drive ||
     'tractionFeedback' in drive ||
     'torqueCurve' in drive ||
     'overrunCc' in drive;
@@ -1060,6 +1059,18 @@ export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
     ? roadDynamics(raw.massDistribution, raw.halfLengthM, tire, drive)
     : null;
   if (revised && !dynamics) return null;
+
+  // Route the existing six-speed lift budget without inventing displacement,
+  // a torque curve or mass distribution. Missing flags retain legacy behavior.
+  const coastOnly = !revised && 'coastBraking' in drive;
+  if (
+    coastOnly &&
+    (drive.coastBraking !== 'driven' ||
+      (raw.id !== 'ff_exec' && raw.id !== 'rr_targa') ||
+      drive.type !== VEHICLE_PRESETS[raw.id].drivetrain.type ||
+      drive.frontTorqueSplit !== VEHICLE_PRESETS[raw.id].drivetrain.frontTorqueSplit)
+  )
+    return null;
 
   if (
     !isFiniteInRange(tire.peakMu, 0.2, 2.5) ||
@@ -1212,6 +1223,7 @@ export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
       type: drive.type,
       frontTorqueSplit: drive.frontTorqueSplit,
       peakTorqueNm: drive.peakTorqueNm,
+      ...(coastOnly && { coastBraking: 'driven' as const }),
       ...dynamics?.drive,
       idleRpm: drive.idleRpm,
       redlineRpm: drive.redlineRpm,
