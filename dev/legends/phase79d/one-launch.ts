@@ -36,8 +36,10 @@ export function observeLaunch(sim: HeadlessSimulation, road: Track, index: numbe
       !start.speed &&
       !start.tick &&
       !start.grade &&
-      start.mass === (car === 'evo' ? 949 : 1770) &&
+      // Rapier returns the reciprocal of f32 inverse mass (one ULP at 949 kg).
+      (car === 'evo' ? Math.abs(start.mass - 949) <= 2 ** -14 : start.mass === 1770) &&
       start.mode === 'Sport',
+    JSON.stringify(start),
   );
   let prior = 0,
     done = false;

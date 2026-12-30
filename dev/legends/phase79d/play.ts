@@ -94,7 +94,8 @@ try {
           ? { physics: 12, version: 3 }
           : { physics: 10, version: 2 },
     );
-    assert.equal(start.installedKg, car === 'evo' ? 949 : car === 'one' ? 1770 : 1090);
+    if (car === 'evo') assert(Math.abs(start.installedKg - 949) <= 2 ** -14);
+    else assert.equal(start.installedKg, car === 'one' ? 1770 : 1090);
     assert.equal(start.attachment, car);
     assert.equal(start.guidePace, 'sport');
     assert.deepEqual(start.viewport, [1440, 900, 1]);
