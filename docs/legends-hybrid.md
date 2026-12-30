@@ -1,5 +1,7 @@
 # V6 하이브리드의 차고와 동력 배분 · Phase 22
 
+> 아래 계측은 P4/V1 당시의 기록이다. [P11/V2의 감속비와 전력 수지, 가속 차이](phase79d-one.md) 및 [현재 안내표](../src/data/generated/legend-limits.json)를 별도로 확인할 수 있다.
+
 [통과 기준](legends.md#phase-22) · [검증 전용 구간](legends-reference.md#holdout) · [재현 절차](legends-replay.md#v6-하이브리드) · [#139](https://github.com/SaehwanPark/drive-lets-drive/issues/139)
 
 1.39.4 · 2026-12-23 · [게임 소스 3736684](https://github.com/SaehwanPark/drive-lets-drive/commit/3736684db4b99bb7d3c18bdf3763621b7617bb8a) · Apple M3 Max, macOS 27.3 arm64, Node 26.15.1, 단일 스레드 Rapier 0.21.0, Chrome 159.0.8154.113. 개발용 서킷 선택으로 확인했다.
