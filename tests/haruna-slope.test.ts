@@ -268,6 +268,7 @@ it('preserves the downhill crossfall beyond 43 m and intercepts runoff before th
     [128, -78],
   ] as const)
     expect(Math.abs(spot(1415, d).relative - delta)).toBeLessThan(2.5);
+  expect(shoulders(704, -96, 376, 64)).toBeCloseTo(248.22, 1);
   const inside = spot(1516, -8),
     outside = spot(1516, 8);
   expect(inside.site.north).toBeGreaterThan(0.8);
@@ -277,7 +278,6 @@ it('preserves the downhill crossfall beyond 43 m and intercepts runoff before th
   expect(spot(1352, -42).wet).toBeLessThan(spot(1352, -8).wet);
   expect(spot(60, 16).grass.open).toBe(1);
 });
-
 it('anchors the worn path to the same triangles and keeps the drain, path and uncut bank distinct', () => {
   const walk = trailBed(field);
   const p = walk.getAttribute('position');

@@ -10,6 +10,17 @@ import { transform } from './haruna-bank';
 type Field = ReturnType<typeof relief>;
 type Stands = ReturnType<typeof grove>;
 
+// The documented plots are local dominants. Allow seed heads and older
+// leaves to mingle across sunlit hollows on both sides of the carriageway.
+function straw(x: number, z: number, side: number, wet: number, light: number) {
+  const swath = patch(x + 9, z, 23.7) + 0.41 * patch(x, z, 6.34);
+  return smoothstep(
+    -0.72,
+    0.86,
+    (side < 0 ? 0.36 : -0.21) + 0.66 * swath + 0.47 * (light - wet) - 0.13,
+  );
+}
+
 function forestFloor(field: Field) {
   const positions = field.geometry.getAttribute('position');
   const colors = field.geometry.getAttribute('color');
@@ -20,22 +31,27 @@ function forestFloor(field: Field) {
     const x = positions.getX(i),
       z = positions.getZ(i);
     const { open, cross, path } = grassland(x, z);
-    // Leave the outer skyline and the dedicated high-resolution bend alone.
-    if (!open && field.closest(x, z).d >= 64) continue;
+    // The shaded floor between distant crowns belongs to the same
+    // woodland. Avoid exposing a bright pasture on a steep back slope.
+    const gap = field.closest(x, z).d;
     const { wet, cliff, light, opening } = habitat(x, z);
     const drift = patch(x, z, 7.6);
     tint.setHex(0x73613f).lerp(target.setHex(0x404f35), wet).lerp(target.setHex(0x5f554b), cliff);
     tint.multiplyScalar(0.73 + 0.23 * light + 0.13 * opening + 0.092 * drift);
     if (open) {
-      base.setHex(cross < 0 ? 0xab8c45 : 0x868942).lerp(target.setHex(0x656929), 0.58 * wet);
-      base.multiplyScalar(0.97 + 0.15 * drift + 0.12 * opening);
+      base.setHex(0x777747).lerp(target.setHex(0x9e885c), straw(x, z, cross, wet, light));
+      base.lerp(target.setHex(0x576449), 0.46 * wet);
+      base.multiplyScalar(0.93 + 0.11 * drift + 0.1 * opening);
       base.lerp(target.setHex(0x97805c), smoothstep(3.4, 0.5, path) * 0.68);
       tint.lerp(base, open);
     }
-    base.fromBufferAttribute(colors, i);
-    const adjust = Math.max(open, smoothstep(64, 38, field.closest(x, z).d));
-    base.lerp(tint, adjust);
-    colors.setXYZ(i, base.r, base.g, base.b);
+
+    if (gap > 38 && open < 1) {
+      const forest = patch(x, z, 56) - 0.29 * patch(x, z, 28);
+      base.setHex(0x384c43).lerp(target.setHex(0x59683f), smoothstep(-0.68, 0.57, forest));
+      tint.lerp(base, smoothstep(38, 64, gap) * (1 - open));
+    }
+    colors.setXYZ(i, tint.r, tint.g, tint.b);
   }
 }
 
@@ -106,12 +122,19 @@ export function apron(track: Track, field: Field, stands: Stands) {
         const dx = (field.ground(x + 1, z) - field.ground(x - 1, z)) * 0.5;
         const dz = (field.ground(x, z + 1) - field.ground(x, z - 1)) * 0.5;
         if (!Number.isFinite(y + dx + dz)) continue;
-        const color = new T.Color(side < 0 ? 0xb99655 : 0x82853c)
-          .lerp(new T.Color(0x696b34), smoothstep(0.26, 0.84, wet))
-          .multiplyScalar(0.72 + light * 0.42 + 0.14 * band);
+        const gold = straw(x, z, side, wet, light);
+        const color = new T.Color(0x848353)
+          .lerp(new T.Color(0xb6a16f), gold)
+          .lerp(new T.Color(0x697352), smoothstep(0.31, 0.89, wet) * 0.64)
+          .multiplyScalar(0.85 + light * 0.37 + 0.19 * band);
+        const spread = 0.77 + patch(x, z, 3) * 0.23;
         stands.bracken.push({
           center: [x, y - 0.056, z],
-          size: [width, (side < 0 ? 1 : 0.65) * rng.range(0.54, 1.14) * (1 + 0.36 * band), width],
+          size: [
+            width,
+            (0.59 + 0.47 * gold) * rng.range(0.52, 1.19) * (1 + 0.47 * band),
+            width * spread,
+          ],
           yaw: rng.range(0, 6.28),
           color: color.getHex(),
           grade: [dx, dz],
@@ -179,12 +202,12 @@ function ridgeCrown(stands: Stands, field: Field, rng: SeededRng) {
       const y = pos.getY(a) * (1 - r) + pos.getY(b) * f + pos.getY(c) * g;
       const site = habitat(x, z);
       const band = patch(x, z, 58) + 0.28 * patch(x, z, 17);
-      const color = site.warmth + band * 0.21 > 0.82 ? 0x8b7848 : band < -0.2 ? 0x536c56 : 0x66764f;
-      const w = rng.range(17.8, 27.5),
+      const color = site.warmth + band * 0.21 > 0.82 ? 0x908453 : band < -0.2 ? 0x547159 : 0x697954;
+      const w = rng.range(16.8, 27.3),
         h = rng.range(10, 16) * site.height + band * 2.15;
       stands.beech.push({
         center: [x, y - 0.34 * h, z],
-        size: [w, h, w],
+        size: [w, h, w * (0.86 + band * 0.13)],
         yaw: rng.range(0, 6.28),
         color,
       });

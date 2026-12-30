@@ -220,13 +220,43 @@ export function streetLeaves() {
   leaves.anisotropy = 4;
   return leaves;
 }
-export function foliageMaps() {
+// From the road a remote patch of trees is seen as the overlapping
+// sprays of several leaders. Lift a few new shoots into the sky and
+// leave narrow gaps down to the cooler lower branches.
+function copse(branch: Brush) {
+  const rng = new SeededRng(92373);
+  const g = tile(896, 896);
+  for (const [x, y, span] of [
+    [172, 364, 143],
+    [553, 233, 181],
+    [720, 403, 117],
+    [344, 304, 194],
+    [481, 507, 131],
+  ] as const) {
+    twig(g, '#5c574e', 15, x, 896, 18, y - 896);
+    for (let j = 0; j < 43; j++) {
+      const angle = j * 2.4;
+      const r = Math.sqrt(rng.next());
+      const u = span * Math.cos(angle) * r;
+      const v = span * Math.sin(angle) * r * 0.87;
+      const w = span * rng.range(0.52, 1.11);
+      if (j < 15) twig(g, '#555344', 6, x, 737, u, y + v - 737);
+      g.save();
+      g.translate(x + u, y + v);
+      g.rotate(rng.range(-0.69, 0.5) + (u / span) * 0.6);
+      g.drawImage(branch.canvas, -0.5 * w, -0.51 * w, w, w * 1.36);
+      g.restore();
+    }
+  }
+  return g;
+}
+export function foliageMaps(woodedRidge = false) {
   const rng = new SeededRng(626205);
   const pine = bough(rng),
     oak = spray(rng);
   return {
     fir: map(silhouette(pine, true, rng)),
-    beech: map(silhouette(oak, false, rng)),
+    beech: map(woodedRidge ? copse(oak) : silhouette(oak, false, rng)),
     spruce: map(pine, true),
     birch: map(oak, true),
     bracken: map(fronds(rng)),

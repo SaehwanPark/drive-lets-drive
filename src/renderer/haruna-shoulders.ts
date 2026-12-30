@@ -53,8 +53,9 @@ function flank(x: number, z: number, y: number) {
     land.west + (land.centimetres[0]!.length - 1) * land.step - x,
     land.north + (land.centimetres.length - 1) * land.step - z,
   );
-  const returnSlope = smoothstep(0, 132, Math.min(x - 586, 1590 - x, z + 902, -z + 114));
-  const blend = smoothstep(0, 228, edge) * smoothstep(1250, 1660, along) * (1 - returnSlope);
+  // Only buried() lowers the return directly under the eastern mesh.
+  // An additional collar would bring the old artificial ridge back into view.
+  const blend = smoothstep(0, 228, edge) * smoothstep(1250, 1660, along);
   if (!blend) return y;
   const u = (x - land.west) / land.step,
     v = (z - land.north) / land.step;
