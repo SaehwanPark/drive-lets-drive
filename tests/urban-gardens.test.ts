@@ -11,6 +11,7 @@ import { cityExposure, streetCrown } from '../src/renderer/city-exposure';
 import { footwayBeds, plantNames, type PlantName } from '../src/renderer/footway-beds';
 import { clearance, urbanGardens, waterLine } from '../src/renderer/urban-gardens';
 import { loganPaths } from '../src/renderer/park-walks';
+import { AvenueCrown } from '../src/renderer/avenue-leaves';
 import { crown } from '../src/renderer/tree-canopy';
 
 const street = layout.street!;
@@ -174,4 +175,20 @@ it('leaves river, station cuts, launch routes, diagonal paths and footways open'
   expect(named('Coneflower').some((t) => t.center[2] < -500)).toBe(true);
   expect(named('Sedge').some((t) => t.center[0] > 846)).toBe(true);
   for (const k of low) expect(other.jobs.get(k)).toEqual(named(k));
+});
+
+it('gives horizontal street branches a full cross section in side view', () => {
+  const tree = new AvenueCrown();
+  tree.limb([0, 4, 0], [3, 4, 0], 0.1, 0.05);
+  const g = tree.build();
+  const xyz = g.getAttribute('position');
+  const band = Array.from(
+    { length: xyz.count },
+    (_, i) => [xyz.getX(i), xyz.getY(i), xyz.getZ(i)] as const,
+  ).filter((p) => p[0] < 0.01);
+  for (const i of [1, 2] as const) {
+    const value = band.map((p) => p[i]);
+    expect(Math.max(...value) - Math.min(...value)).toBeGreaterThan(0.19);
+  }
+  g.dispose();
 });

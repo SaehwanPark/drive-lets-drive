@@ -1,4 +1,4 @@
-import { lateralSprays } from './avenue-leaves';
+import { AvenueCrown, lateralSprays } from './avenue-leaves';
 import { grove, boulevardTree } from './park-grove';
 import { avenueTree } from './avenue-trees';
 import { Crown, polar } from './foliage';
@@ -44,7 +44,7 @@ export function crown(form: Form, street = false) {
   if (form === 'oak' || form === 'upright') return grove(form);
   const { spread, rise, height, radius } = forms[form];
   const rng = new SeededRng(Math.round(169 * rise));
-  const leaves = new Crown();
+  const leaves = street ? new AvenueCrown() : new Crown();
   for (let i = 0; i < 12; i++) {
     const t = i / 11;
     const a = i * 2.39996 + rng.range(-0.244, 0.244);

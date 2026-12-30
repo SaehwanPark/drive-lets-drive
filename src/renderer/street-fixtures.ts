@@ -19,6 +19,41 @@ export function barkMap() {
     ctx.quadraticCurveTo(x + rng.range(-9, 9), y + 12, x + rng.range(-5, 5), y + rng.range(21, 86));
     ctx.stroke();
   }
+  // Short exfoliating plates and the scars of pruned limbs interrupt
+  // the vertical fibres of a trained trunk. UV height spans 5.538 metres.
+  for (let i = 0; i < 947; i++) {
+    const x = rng.range(-5, 256),
+      y = rng.range(-3, 254);
+    const w = rng.range(2, 12),
+      h = rng.range(1, 7);
+    ctx.fillStyle = i % 4 ? '#fff6da33' : '#35251f59';
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + w, y - h * 0.43);
+    ctx.lineTo(x + w * 0.65, y + h);
+    ctx.lineTo(x + w * 0.12, y + h * 0.64);
+    ctx.fill();
+  }
+  for (let k = 0; k < 15; k++) {
+    const x = rng.range(10, 246),
+      y = rng.range(45, 184);
+    const a = rng.range(0.6, 1.15);
+    for (const shade of [0, 1, 2]) {
+      ctx.strokeStyle = ['#efdcb961', '#3a2a2666', '#403e3152'][shade]!;
+      ctx.lineWidth = 1.59 - shade * 0.39;
+      ctx.beginPath();
+      ctx.ellipse(
+        x,
+        y,
+        (11 - shade * 2.4) * a,
+        (5.4 - shade * 1.36) * a,
+        rng.range(-0.21, 0.21),
+        0,
+        5.64,
+      );
+      ctx.stroke();
+    }
+  }
   const shade = ctx.createLinearGradient(0, 218, 0, 256);
   shade.addColorStop(0, '#2c190000');
   shade.addColorStop(1, '#1e1409bf');

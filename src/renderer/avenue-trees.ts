@@ -1,7 +1,7 @@
-import { lateralSprays } from './avenue-leaves';
+import { AvenueCrown, lateralSprays } from './avenue-leaves';
 import { SeededRng } from '../shared/math';
 import type { Point } from './mesh-batch';
-import { Crown, polar } from './foliage';
+import { polar } from './foliage';
 
 // Train the tree over the carriageway. Each scaffold divides at the
 // elbow. A rising central leader breaks up the rim against the sky.
@@ -9,7 +9,7 @@ export function avenueTree(kind: 'plane' | 'locust' | 'mature') {
   const broad = kind !== 'locust';
   const mature = kind === 'mature';
   const rng = new SeededRng(mature ? 5437 : broad ? 3745 : 3576);
-  const tree = new Crown();
+  const tree = new AvenueCrown();
   for (let i = 0; i < 8; ++i) {
     const top = i === 7;
     const turn = i * 2.39996 + rng.range(-0.23, 0.23);

@@ -1,6 +1,6 @@
-import { lateralSprays } from './avenue-leaves';
+import { AvenueCrown, lateralSprays } from './avenue-leaves';
 import { SeededRng } from '../shared/math';
-import { Crown, polar } from './foliage';
+import { polar } from './foliage';
 import type { Point } from './mesh-batch';
 
 // A short line of planes below Logan, narrow uprights beside the spray,
@@ -15,7 +15,7 @@ export function boulevardTree(x: number, z: number, seed: number) {
 export function grove(kind: 'oak' | 'upright') {
   const oak = kind === 'oak';
   const rng = new SeededRng(oak ? 6721 : 1991);
-  const tree = new Crown();
+  const tree = new AvenueCrown();
   const count = oak ? 11 : 7;
   for (let i = 0; i < count; i++) {
     const top = i / (count - 1);

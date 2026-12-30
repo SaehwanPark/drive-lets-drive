@@ -1,6 +1,51 @@
 import { SeededRng } from '../shared/math';
-import { type Crown, polar } from './foliage';
+import { Vector3 } from 'three';
+import { Crown, polar } from './foliage';
 import type { Point } from './mesh-batch';
+
+// A ring parallel to the ground collapses to a line when a branch
+// grows horizontally. Build the ring in the plane normal to the limb.
+export class AvenueCrown extends Crown {
+  override limb(start: Point, end: Point, r: number, tip: number) {
+    const origin = new Vector3(...start);
+    origin.y = Math.max(origin.y, 3.61);
+    const axis = new Vector3(...end).sub(origin);
+    const reach = axis.length();
+    if (reach < 0.001) return;
+    axis.normalize();
+    const across = new Vector3(axis.z, 0, -axis.x);
+    if (across.lengthSq() < 1e-6) across.set(1, 0, 0);
+    across.normalize();
+    const lift = new Vector3().crossVectors(axis, across);
+    const sway = Math.sin(13.8 * end[0] + 11.1 * end[2]);
+    const bend = origin
+      .clone()
+      .addScaledVector(axis, reach * 0.49)
+      .addScaledVector(across, 0.069 * sway * reach)
+      .addScaledVector(lift, reach * (0.076 + 0.03 * sway));
+    const sides = 5;
+    const normals = Array.from({ length: sides }, (_, i) => {
+      const a = i * ((2 * Math.PI) / sides) + 0.4;
+      return across.clone().multiplyScalar(Math.cos(a)).addScaledVector(lift, Math.sin(a));
+    });
+    const ring = (p: Vector3, radius: number) =>
+      normals.map((n) => p.clone().addScaledVector(n, radius).toArray() as Point);
+    const foot = ring(origin, r * 1.11);
+    const fork = ring(bend, 0.62 * r + 0.38 * tip);
+    const top = ring(new Vector3(...end), tip);
+    for (const [low, high] of [
+      [foot, fork],
+      [fork, top],
+    ] as const) {
+      for (let k = 0; k < sides; k++) {
+        const j = (k + 1) % sides;
+        const i = this.normal.length;
+        this.quad([low[k]!, low[j]!, high[k]!, high[j]!], 0.014, 0.056, 0.89, 1.12, true);
+        for (let n = 0; n < 4; n++) normals[n % 2 === 0 ? k : j]!.toArray(this.normal, i + n * 3);
+      }
+    }
+  }
+}
 
 // Leave apertures under older lateral scaffolds. A few shoots hang out of
 // each fork, with a gap between the nearest low leaves and the upright tips.
@@ -16,7 +61,7 @@ export function lateralSprays(tree: Crown, radius: number, seed: number) {
     for (const side of [-1, 1]) {
       const a = angle + side * rng.range(0.18, 0.52);
       const end = polar(a, r * (side === 1 ? 1 : 0.71), branch[1] + rng.range(0.14, 0.86));
-      tree.limb(branch, end, 0.052, 0.018);
+      tree.limb(branch, end, 0.071, 0.033);
       for (let j = 0; j < 3; j++) {
         const b = a + j * 2.097 + rng.range(-0.44, 0.57);
         const across = polar(
@@ -27,7 +72,7 @@ export function lateralSprays(tree: Crown, radius: number, seed: number) {
         const spread = polar(
           b,
           rng.range(0.46, 0.94) * Math.min(1.5, radius * 0.59),
-          rng.range(-0.27, 1.34),
+          rng.range(0.16, 1.41),
         );
         const point = (s: number, l: number): Point => [
           end[0] + s * across[0] + l * spread[0],
@@ -98,7 +143,7 @@ export function avenueLeaves(ctx: CanvasRenderingContext2D) {
     ctx.fill();
     ctx.restore();
   }
-  branch(256, 502, 253, 148, 9, '#8a785d');
+  branch(256, 512, 253, 148, 11, '#8a785d');
   for (let k = 0; k < 13; k++) {
     const side = k % 2 === 0 ? 1 : -1;
     const x = 249 + side * rng.range(96, 162) * (1 - 0.62 * (k / 12) ** 3);

@@ -6,6 +6,7 @@ import type { cityExposure } from './city-exposure';
 import type { Garden, PlantName } from './footway-beds';
 import { loganPaths } from './park-walks';
 
+export const promenade = { x: 854.7, frequency: 0.114, sway: 1.24, cycle: 0.186 };
 export const furrow = { x: -883, sway: 0.94, frequency: 0.157, width: 1.88 };
 export const waterLine = (z: number) => furrow.x + furrow.sway * Math.sin(z * furrow.frequency);
 
@@ -153,11 +154,15 @@ export function urbanGardens(parts: Garden, graph: RoadGraph, layout: WorldLayou
   // every crossing. Shoots are lowest beside the swept brick walk.
   for (let d = 7; d < 415; d += rng.range(0.63, 1.47)) {
     if (Math.abs(((d + 52.5) % 105) - 52.5) < 8) continue;
-    const x = 854.7 + 1.24 * Math.sin(0.114 * d);
+    const x = promenade.x + promenade.sway * Math.sin(promenade.frequency * d);
     const light = survey(x, d, 0.2).light;
-    const run = Math.sin(d * 0.186);
+    const run = Math.sin(d * promenade.cycle);
     if (run < 0.14) continue;
     place('MownEdge', x - 1.54, d, 1, 0.52 + run * 0.27);
+    if (run > 0.45) {
+      place('Liriope', x - 0.77, d + 0.35, 0.83, 0.51 + run * 0.28, 0, light);
+      place('MownEdge', x + 1.35, d + 0.25, 1, 0.94, 0, light);
+    }
     if (run > 0.36)
       place(
         light > 0.72 ? 'Sedge' : 'Liriope',

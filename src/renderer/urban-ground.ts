@@ -1,7 +1,7 @@
 import type { Node } from 'three/webgpu';
 import { positionWorld, smoothstep, vec3, mix } from 'three/tsl';
 import { loganPaths } from './park-walks';
-import { furrow } from './urban-gardens';
+import { furrow, promenade } from './urban-gardens';
 
 // The island is an instanced plane under four real paths. In the other
 // parks these world coordinates lie well outside the lawn.
@@ -28,16 +28,33 @@ function basin() {
   return x.abs().negate().add(furrow.width).min(end);
 }
 
+// Short strips of exposed mulch between the lawn and the brick
+// promenade. Follow the open gaps and clumps in urbanGardens.
+function squareBeds() {
+  const z = positionWorld.z;
+  const line = positionWorld.x
+    .sub(promenade.x)
+    .sub(z.mul(promenade.frequency).sin().mul(promenade.sway));
+  const opening = z.div(105).add(0.5).fract().sub(0.5).abs().mul(105).sub(7.1);
+  const span = z.sub(7).min(z.negate().add(415)).min(opening);
+  const mass = z.mul(promenade.cycle).sin().sub(0.18);
+  return smoothstep(
+    -0.17,
+    0.41,
+    span.min(mass.mul(2.7)).min(line.abs().negate().add(mass.mul(0.61)).add(0.68)),
+  );
+}
+
 type Cut = ReturnType<typeof loganWear>;
 export function mownGround(wear: Cut, fine: Node<'vec3'>, broad: Node<'vec3'>) {
-  const blade = fine.mul(broad.mul(2.04).add(0.746));
+  const blade = fine.mul(broad.mul(1.45).add(0.721));
   const x = positionWorld.x;
   const z = positionWorld.z;
   const pass = x.mul(1.11).add(z.mul(0.216)).add(z.mul(0.11).sin().mul(0.77));
   const damp = basin();
   const edge = smoothstep(-0.75, 1.27, damp.add(broad.r.sub(0.16).mul(1.46)));
   const swath = pass.sin().mul(0.076).add(0.984);
-  const turf = blade.mul(vec3(0.77, 1.03, 0.96)).mul(swath);
+  const turf = blade.mul(vec3(0.727, 0.851, 0.94)).mul(swath);
   const soil = fine.g.mul(2.55).add(broad.b.mul(3.41)).add(0.458);
   const peat = mix(
     vec3(0.124, 0.081, 0.047),
@@ -51,5 +68,6 @@ export function mownGround(wear: Cut, fine: Node<'vec3'>, broad: Node<'vec3'>) {
     ),
     smoothstep(0.24, 1.29, wear.add(broad.g.sub(0.19).mul(2.7)).add(fine.b.mul(1.2))),
   );
-  return mix(short, peat.mul(soil), edge);
+  const margin = mix(short, vec3(0.081, 0.057, 0.036).mul(soil), squareBeds().mul(0.81));
+  return mix(margin, peat.mul(soil), edge);
 }
