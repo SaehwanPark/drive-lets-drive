@@ -2,6 +2,8 @@
 
 [판정 기준](legends.md#criteria) · [코스 자료와 고지](circuit-sources.md) · [비교 원본](art-release.md#replay)
 
+[79A 전동 3대 대조](phase79a-specs.md#전동-3대)에서 ID.R 윤거와 배터리 배치, ONE의 공개 기어비와 앞뒤 윤거를 확인했다. 아래 추정 범위는 초기 설계 이력이다.
+
 ## 1.39.0과 거리축
 
 2026-12-23 macOS arm64에서 보관 ZIP을 직접 읽었다. 게임 소스 [298b6f0](https://github.com/SaehwanPark/drive-lets-drive/commit/298b6f05abce9515a2ca8025327fde7881c6d733)과 조사 시작점 f404367 사이에 src와 public 변경은 없다. 서킷 물리 3, 북쪽 코스 판본 1이다.
