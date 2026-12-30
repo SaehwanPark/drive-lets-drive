@@ -1,6 +1,6 @@
 # 군마현 33번 지방도 · 판본 1
 
-[주행 방법](#주행-방법) · [일본차 5대](haruna-cars.md) · [단계별 검증](mountain-results.md) · [통합 후보와 재현 절차](haruna-candidate.md)
+[주행 방법](#주행-방법) · [고원 식생과 계곡 지형](data/av/haruna-ecotopes/README.md) · [일본차 5대](haruna-cars.md) · [단계별 검증](mountain-results.md) · [통합 후보와 재현 절차](haruna-candidate.md)
 
 ## 변환 전 기준
 
