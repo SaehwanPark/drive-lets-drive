@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { legendPreset, legends } from '../../src/shared/circuit/legends';
 import { courses } from '../../src/shared/circuit/setup';
-import { referenceId } from '../../src/shared/circuit/challenge';
+import { originalRevision, originalSpec, recordRevision } from '../../src/shared/circuit/revisions';
 import { decodeGhost, encodeGhost } from '../../src/shared/circuit/ghost';
 import { drive, readTrack } from './run';
 
@@ -34,13 +34,31 @@ for (const car of legends) {
       .sort((a, b) => a.results[0]!.time - b.results[0]!.time);
     assert.equal(selected.length, id === 'north' ? 3 : 1);
     const r = selected[Math.floor(selected.length / 2)]!;
-    const track = readTrack(id),
-      spec = legendPreset(car);
-    const trial = { spec, track, device: r.device, seed: r.seed, pace: r.pace, laps: 1 };
-    const { report, tape } = await drive(trial);
-    assert.deepEqual(report, r);
-    const { report: repeated, ghost } = await drive(trial, tape);
-    assert.deepEqual(repeated, r);
+    const track = readTrack(id);
+    const revision = originalSpec(car);
+    const key = [id, track.version, revision.physics, 'legends', car, revision.version].join(':');
+    const file = id + '-' + car + '.bin';
+    // This generator owns the P4 archive. A retired spec cannot regenerate
+    // its lap or promote the old bytes into a new revision.
+    const retired = !originalRevision(car, recordRevision(car));
+    let ghost: Uint8Array;
+    if (retired) {
+      ghost = Uint8Array.from(readFileSync(folder + file));
+    } else {
+      const trial = {
+        spec: legendPreset(car),
+        track,
+        device: r.device,
+        seed: r.seed,
+        pace: r.pace,
+        laps: 1,
+      };
+      const { report, tape } = await drive(trial);
+      assert.deepEqual(report, r);
+      const repeated = await drive(trial, tape);
+      assert.deepEqual(repeated.report, r);
+      ghost = repeated.ghost;
+    }
     assert(
       r.valid === 1 &&
         !r.results[0]!.fault &&
@@ -54,12 +72,10 @@ for (const car of legends) {
     const decoded = decodeGhost(ghost, time);
     assert(decoded);
     assert.deepEqual(encodeGhost(decoded), ghost);
-    const key = referenceId(id, track.version, car),
-      file = id + '-' + car + '.bin';
     const sha256 = createHash('sha256').update(ghost).digest('hex');
     assert.equal(sha256, r.ghost);
     entries[key] = { file, time, sha256, seed: r.seed };
-    emit(folder + file, ghost);
+    if (!retired) emit(folder + file, ghost);
     console.log(key, time, r.seed, ghost.length);
   }
 }
