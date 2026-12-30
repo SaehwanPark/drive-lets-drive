@@ -231,7 +231,7 @@ export class CityOverlays {
       if (market) {
         const row = market.install(blocks, this.group, this.range, this.nearby, this.disposables);
         if (market.bridge && bridge) {
-          riverBeds(job);
+          if (!market.planting) riverBeds(job);
           const bulbs = bridge.fittings.install(
             'Schuylkill',
             market.bridge,
@@ -254,6 +254,7 @@ export class CityOverlays {
         useNodes,
         this.range,
         market?.park,
+        market?.planting,
       );
       this.nearby.push(...this.streetLights.layers);
     }

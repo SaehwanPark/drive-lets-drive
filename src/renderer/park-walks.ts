@@ -17,7 +17,7 @@ export function parkGrass() {
     const across = dz.mul(u).sub(dx.mul(v)).abs();
     const cut = along.min(along.negate().add(length)).sub(16.4);
     const band = across.sub(11.1).min(across.negate().add(width));
-    return smoothstep(-0.072, 0.036, cut.min(band));
+    return cut.min(band);
   }
   const x = positionWorld.x,
     z = positionWorld.z;
@@ -26,18 +26,21 @@ export function parkGrass() {
   const forecourt = x.add(637).abs().negate().add(23.5).min(z.add(730).abs().negate().add(83));
   const path = z.add(808).div(26).fract().sub(0.5).abs().mul(26);
   const bays = path.sub(4.9).min(x.add(647).abs().sub(1.7)).min(forecourt);
-  const row = smoothstep(-0.116, 0.047, bays);
+
   const gallery = x.add(520).abs();
   const east = gallery
     .negate()
     .add(38)
     .min(gallery.sub(13.75))
     .min(z.add(673).abs().negate().add(19));
-  const terrace = smoothstep(-0.113, 0.047, east);
-  return strip(-52, -52, -220, -210, 15.92)
+  const edge = strip(-52, -52, -220, -210, 15.92)
     .max(strip(-420, -420, -620, -620, 25.87))
-    .max(row)
-    .max(terrace);
+    .max(bays)
+    .max(east);
+  return {
+    grass: smoothstep(-0.08, 0.04, edge),
+    wear: smoothstep(0.01, 1.64, edge.abs()).oneMinus(),
+  };
 }
 
 // Pass through existing gaps between the island trees to the inside of the

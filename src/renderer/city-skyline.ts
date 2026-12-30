@@ -93,7 +93,7 @@ function warehouseRow(batch: MeshBatch, edge: number) {
   for (let z = -208; z < 584;) {
     const depth = rng.range(11.5, 17.4);
     const width = rng.range(12.7, 32.7);
-    const x = edge + 11 + rng.range(0, 5) + depth / 2;
+    const x = edge + 12 + rng.range(0, 5) + depth / 2;
     const height = 3.89 * (3 + Math.floor(rng.range(0, 4)));
     const wall = clay[Math.floor(rng.next() * clay.length)]!;
     const mid = z + width / 2;
@@ -104,7 +104,30 @@ function warehouseRow(batch: MeshBatch, edge: number) {
       batch.box(wall, [depth * (1 - j * 0.247), j * 0.72, 0.65], [x, height + j * 0.36, z + 0.4]);
     }
     batch.box(wall, [1.16, 3.45, 1.06], [x + 2, height + 1.29, z + width - 2]);
-    z += width + rng.range(0.82, 4.65);
+    // From the east lawn, service alleys follow the cross streets.
+    // Interrupt the long cornice with narrow loading bays, projecting
+    // lintels and recessed rooftop plant. Nothing crosses the city edge.
+    const face = x - depth / 2;
+    const gap = Math.abs(mid - Math.round(mid / 105) * 105);
+    const front = gap < 13 ? 2.9 : 0.45;
+    const count = Math.max(2, Math.round(width / 5.4));
+    for (let j = 0; j <= count; j++) {
+      const d = z + 0.3 + ((width - 0.6) * j) / count;
+      batch.box(0x693e36, [0.54, height, 0.66], [face - 0.19, height / 2, d]);
+      if (j < count)
+        batch.box(
+          0x433e40,
+          [0.54, 3.34, width / count - 0.86],
+          [face - 0.12, 1.67, d + width / count / 2],
+        );
+    }
+    batch.box(0x63564a, [front, 0.4, width - 0.65], [face - front / 2, 3.6, mid]);
+    if (gap > 21) {
+      const h = gap > 36 ? 3.3 : 1.49;
+      batch.box(0x534b4a, [4.23, h, width * 0.41], [x + 2.4, height + h / 2, mid]);
+      batch.box(0x36373b, [4.57, 0.22, width * 0.43], [x + 2.4, height + h, mid]);
+    }
+    z += width + rng.range(0.82, 4.65) + (gap < 13 ? 10.7 : 0);
   }
 }
 

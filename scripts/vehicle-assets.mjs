@@ -121,6 +121,7 @@ export function inventory(root, stage, check) {
     center: info('av/venues/center.glb'),
     banks: info('av/venues/banks.glb'),
     park: info('av/venues/park.glb'),
+    planting: info('av/venues/planting.glb'),
     yard: info('av/venues/yard.glb'),
     pitlane: info('av/venues/pitlane.glb'),
     foxhole: info('av/venues/foxhole.glb'),

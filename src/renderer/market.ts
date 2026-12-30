@@ -2,7 +2,8 @@ import { oldModules, thirdStreet } from './third-street';
 import { centerModules, hangClocks } from './terminal-clock';
 import * as THREE from 'three';
 import { parkNames } from './park-fittings';
-import { market, banks, park } from '../shared/venue-media.json';
+import { plantNames } from './footway-beds';
+import { market, banks, park, planting } from '../shared/venue-media.json';
 import { bridgeNames } from './market-bridge';
 import { modules } from './venue-kit';
 import { type BlockDesign, shopBays } from './block-design';
@@ -112,18 +113,20 @@ function install(
 
 export type Market = Awaited<ReturnType<typeof marketRow>>;
 export async function marketRow() {
-  const [file, district, historic, schuylkill, parkway] = await Promise.all([
+  const [file, district, historic, schuylkill, parkway, garden] = await Promise.all([
     modules(market, pieces).catch(() => undefined),
     centerModules().catch(() => undefined),
     oldModules().catch(() => undefined),
     modules(banks, bridgeNames).catch(() => undefined),
     modules(park, parkNames).catch(() => undefined),
+    modules(planting, plantNames).catch(() => undefined),
   ]);
   if (!file) {
     district?.dispose();
     historic?.dispose();
     schuylkill?.dispose();
     parkway?.dispose();
+    garden?.dispose();
     throw Error('Missing market shop modules');
   }
   return {
@@ -133,9 +136,11 @@ export async function marketRow() {
       historic?.dispose();
       schuylkill?.dispose();
       parkway?.dispose();
+      garden?.dispose();
     },
     bridge: schuylkill?.pieces,
     park: parkway?.pieces,
+    planting: garden?.pieces,
     bag: file.pieces.Travel,
     install: install.bind(undefined, file.pieces, district, historic),
   };

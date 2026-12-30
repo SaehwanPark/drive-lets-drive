@@ -1,4 +1,6 @@
-import { boulevardTree } from './park-grove';
+import { cityExposure, streetCrown } from './city-exposure';
+import { footwayBeds, type PlantKit } from './footway-beds';
+import { urbanGardens } from './urban-gardens';
 import { type ParkKit, sortFlags } from './park-fittings';
 import { type StreetRange, streetRanges as bands } from './street-range';
 import { opaqueCoverage } from './foliage';
@@ -14,7 +16,7 @@ import { streetLayout } from '../shared/street-layout';
 import { streetLeaves } from './circuit-leaves';
 import { MeshLambertNodeMaterial } from 'three/webgpu';
 import { normalViewGeometry, positionView, smoothstep } from 'three/tsl';
-import { crown, canopyForm } from './tree-canopy';
+import { crown, type canopyForm } from './tree-canopy';
 
 export function buildStreetscape(
   graph: RoadGraph,
@@ -24,6 +26,7 @@ export function buildStreetscape(
   nodes: boolean,
   range: StreetRange,
   kit?: ParkKit,
+  planting?: PlantKit,
 ) {
   const details = layout.street ?? streetLayout(graph, layout);
   const layers: NearbyInstances[] = [];
@@ -44,35 +47,39 @@ export function buildStreetscape(
     layers.push(objects);
     disposables.push(objects);
   }
-  plantBeds(details, group, disposables);
-  const neutral = details.trees.map((tree) => ({ ...tree, color: 0xffffff }));
-  const bark = barkMap();
-  disposables.push(bark);
-  for (const trained of [false, true]) {
-    const group = neutral.filter(
-      (t) =>
-        (t.district === 'center_city' ||
-          t.district === 'old_city' ||
-          (t.district === 'parkway' && !!boulevardTree(t.center[0], t.center[2], t.seed))) ===
-        trained,
-    );
-    if (!group.length) continue;
-    layer(
+  const survey = cityExposure(layout);
+  const wells = planting && footwayBeds(details);
+  plantBeds(details, group, disposables, wells?.covered);
+  if (planting && wells) {
+    urbanGardens(wells.parts, graph, layout, survey);
+    wells.parts.install('Planting', planting, [], {
       group,
-      trunk(trained),
-      bands.trunk,
-      true,
-      range.surface(bands.trunk, { color: 0x796351, map: bark, roughness: 0.94 }),
-    );
+      range,
+      nearby: layers,
+      owned: disposables,
+    });
   }
+  const stems: Placement[] = [];
   const crowns = new Map<ReturnType<typeof canopyForm>, Placement[]>();
   for (const tree of details.trees) {
-    const form = canopyForm(tree.district, tree.seed, tree.center[0], tree.center[2]);
+    const { form, placement, light } = streetCrown(tree, survey);
     const group = crowns.get(form);
-    if (group) group.push(tree);
-    else crowns.set(form, [tree]);
+    if (group) group.push(placement);
+    else crowns.set(form, [placement]);
+    const pale = form === 'plane' || form === 'mature';
+    const color = pale ? (light > 0.6 ? 0xdbc9ad : 0xbda889) : light > 0.6 ? 0x997553 : 0x83684d;
+    stems.push({ ...tree, color });
   }
-  const map = streetLeaves();
+  const bark = barkMap();
+  disposables.push(bark);
+  layer(
+    stems,
+    trunk(true),
+    bands.trunk,
+    true,
+    range.surface(bands.trunk, { color: 0xc1bdbc, map: bark, roughness: 0.94 }),
+  );
+  const map = streetLeaves(true);
   disposables.push(map);
   for (const [form, trees] of crowns) {
     const leaves = nodes ? new MeshLambertNodeMaterial() : new THREE.MeshLambertMaterial();
@@ -87,7 +94,7 @@ export function buildStreetscape(
       leaves.normalNode = normalViewGeometry;
       leaves.opacityNode = smoothstep(273, 371, positionView.length()).oneMinus();
     }
-    layer(trees, crown(form), 5, true, leaves);
+    layer(trees, crown(form, true), 5, true, leaves);
   }
   layer(details.benches, parkSeat(), bands.furniture, true);
   layer(
