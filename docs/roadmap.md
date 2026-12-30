@@ -46,6 +46,8 @@
 
 ### 확대 제작 순서 · 하루나산과 필라델피아
 
+**1.183.6 후보 · [서쪽 원경 두 줄](data/av/west-station/README.md).** [#505](https://github.com/SaehwanPark/drive-lets-drive/pull/505) 교량 정면에서 조적동과 유리 업무동이 구분된다. 이후 교차로 충돌로 기존 주행 도구가 멈춰 북쪽 측면은 미확인이다. 경로 검증 실패로 병합 보류. Phase 80L도 보류한다.
+
 **1.183.5 부분 병합 · [30번가역 북쪽 주행 비교](data/av/station-north/README.md).** [#503](https://github.com/SaehwanPark/drive-lets-drive/pull/503)에서 경계 밖 시라 센터의 접힌 유리면과 고가 화차 여섯 칸의 적재만 다듬었다. 교량 정면에서 지붕과 구름 반사가 보인다. 측면에서는 화물 틈으로 기단이 보이지만 북쪽 주차동의 수평 띠와 원경 격자창이 남았다. 계기판은 모두 48 km/h였다. 촬영 시점·회전수·교통이 달라 동일 프레임 비교는 어렵다. Dot은 원본 6장과 증거 해시를 대조하여 국소 개선만 승인했다. 반사 경계와 주차동·원경·빈 포장은 미해결이며 Phase 80L은 보류한다.
 
 **1.183.4 · [누마노하라 서쪽 군락 부분 병합](data/av/numanohara/README.md).** [#501](https://github.com/SaehwanPark/drive-lets-drive/pull/501) 첫 후보의 동쪽 조릿대 띠는 기각하고 원복했다. 서쪽 이삭 사이와 숲 앞을 열었다. 보관본과 보완판은 159→158 km/h, 결승선까지 9150→9155 m다. 동쪽 단조로움과 이탈부 반복은 미해결이다. [Dot 독립 검수](https://github.com/SaehwanPark/drive-lets-drive/pull/501#issuecomment-8230127227) 후 서쪽 국소 개선만 병합했다. 원속도 이탈 연계와 동쪽 중경은 미해결. 추가 반복 및 Phase 80L은 보류한다.

@@ -12,6 +12,13 @@ it('keeps every triangle of the skyline and scenic crossing beyond one of the ci
   const layer = geometry.getAttribute('building');
   expect(layer.array).toBeInstanceOf(Float32Array);
   expect(layer.count).toBe(p.count);
+  const west = geometry.getAttribute('stationWest');
+  expect(west.array.includes(3)).toBe(true);
+  let furthestEast = -Infinity;
+  for (let i = 0; i < p.count; i++) {
+    if (west.getX(i)) furthestEast = Math.max(furthestEast, p.getX(i));
+  }
+  expect(furthestEast).toBeLessThan(-layout.halfExtentM - 35);
   const split = layer.array.indexOf(0);
   expect(split).toBeGreaterThan(0);
   expect(split % 3).toBe(0);

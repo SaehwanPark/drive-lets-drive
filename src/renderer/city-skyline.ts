@@ -1,3 +1,4 @@
+import { westStation } from './west-station';
 import { lineWest } from './rail-yard';
 import * as THREE from 'three';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
@@ -146,7 +147,11 @@ export function skylineGeometry(edge: number, river: WaterZoneDef) {
         const cluster = 0.5 + Math.cos(start * 0.014 + side) * 0.5;
         const h = rng.range(12, 46) + row * rng.range(24, 83) * cluster;
         const tint = palette[Math.floor(rng.next() * palette.length)]!;
+        // Consume every original draw, including roof details, so other
+        // districts retain the same parcels. Rotating west maps start to -z.
+        const replace = side === 1 && start > -265 && start < 410;
         const block = (scale: number, base: number, height: number, color: number) =>
+          !replace &&
           roofs.add(
             new THREE.BoxGeometry(w * scale, height, d * scale)
               .translate(start, base + height / 2, -back)
@@ -166,6 +171,8 @@ export function skylineGeometry(edge: number, river: WaterZoneDef) {
     }
   }
   warehouseRow(roofs, edge);
+  const firstStation = roofs.vertexCount;
+  const glazing = westStation(roofs, edge);
   const firstSteel = roofs.vertexCount;
   viaduct(roofs, river, edge);
   const g = roofs.build();
@@ -173,6 +180,11 @@ export function skylineGeometry(edge: number, river: WaterZoneDef) {
   // selects an integer shader input but a floating-point pointer in WebGL2,
   // causing the entire skyline and bridge draw to be rejected.
   const isBuilding = new Float32Array(roofs.vertexCount);
+  const station = new Float32Array(roofs.vertexCount);
+  // 0 procedural, 1 masonry, 2 inset glass, 3 curtain wall.
+  station.fill(1, firstStation, firstSteel);
+  for (const [start, end, kind] of glazing) station.fill(kind, start, end);
+  g.setAttribute('stationWest', new THREE.BufferAttribute(station, 1));
   isBuilding.fill(1, 0, firstSteel);
   g.setAttribute('building', new THREE.BufferAttribute(isBuilding, 1));
   return g;
@@ -220,7 +232,17 @@ export function buildSkyline(
   const steel = face
     .add(vec3(0.224, 0.438, 0.544).mul(edgeLight).mul(night).mul(step(x.abs(), 1)))
     .add(vec3(1.48, 0.753, 0.249).mul(lamp).mul(night));
-  const skyline = mix(steel, mix(face, windows, glass), attribute('building', 'float'));
+  // Keep the distant night lights behind the real piers. Only the
+  // curtain walls pick up the brighter horizon towards the roof.
+  const finish = attribute('stationWest', 'float');
+  const lit = emit.mul(step(1.5, finish));
+  const sheen = step(2.5, finish)
+    .mul(smoothstep(0.02, 0.22, height.div(depth.max(1))))
+    .mul(night.oneMinus())
+    .mul(0.32);
+  const district = mix(face, vec3(0.58, 0.78, 0.93).mul(sky), sheen).add(lit);
+  const buildings = mix(mix(face, windows, glass), district, step(0.5, finish));
+  const skyline = mix(steel, buildings, attribute('building', 'float'));
   mat.colorNode = mix(skyline, sky, haze.clamp(0, 1));
   mat.opacityNode = smoothstep(716, 835, depth).oneMinus();
   const mesh = new THREE.Mesh(geometry, mat);
