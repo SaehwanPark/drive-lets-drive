@@ -9,6 +9,7 @@ import {
   stepDrivetrain,
   type DrivetrainOutput,
 } from '../src/physics/drivetrain';
+import { legendPreset } from '../src/shared/circuit/legends';
 import { STOCK_ASSISTS } from '../src/shared/driver-settings';
 import { mountainPreset } from '../src/shared/mountain-cars';
 import {
@@ -83,6 +84,74 @@ it('couples SiR 5MT road speed and force to the same mounted wheel radius', () =
   }
 });
 
+it('loads the Basic behind the rear axle and couples G50/10 drive and coast to the rear tyres', () => {
+  const p = prepareChassis(VEHICLE_PRESETS.rr_classic);
+  const drive = p.drivetrain;
+  expect(p.massKg).toBe(1220);
+  expect(p.massDistribution!.frontFraction * p.massKg).toBeCloseTo(490, 9);
+  expect(p.comOffsetZM).toBeCloseTo(1.24 - (2.54 * 490) / 1220, 9);
+  expect(p.massDistribution!.powertrain!.centerZM).toBeGreaterThan(p.rearAxleZM);
+  expect([p.frontAxleZM, p.rearAxleZM, p.halfTrackM, p.wheelRadiusM]).toEqual([
+    1.3, 1.24, 0.8, 0.33,
+  ]);
+  expect(drive.gearRatios).toEqual([3.154, 1.895, 1.407, 1.086, 0.868]);
+  expect(drive).toMatchObject({
+    type: 'RR',
+    finalDriveRatio: 3.444,
+    reverseRatio: 2.857,
+    overrunCc: 3600,
+    liftOffOversteerFactor: 0,
+  });
+  const torque = (rpm: number) => drive.peakTorqueNm * evaluateTorqueCurve(rpm, drive);
+  expect(torque(4800)).toBeCloseTo(325);
+  expect((torque(6100) * 6100 * Math.PI) / 30000).toBeCloseTo(191, 8);
+  expect(torque(6800)).toBe(0);
+  const speed = (((4800 * Math.PI) / 30) * p.wheelRadiusM) / (3.154 * 3.444);
+  const coast = step(p, speed),
+    second = step(p, speed, 0, 1),
+    driveOut = step(p, speed, 1);
+  expect(coast.engineRpm).toBeCloseTo(4800);
+  expect(coast.engineBrakeFrontExtraN).toBe(0);
+  expect(coast.engineBrakeRearExtraN).toBeGreaterThan(second.engineBrakeRearExtraN);
+  expect(second.engineBrakeRearExtraN).toBeGreaterThan(0);
+  expect(coast.rearLeftTorqueNm).toBe(0);
+  expect(driveOut.engineBrakeRearExtraN).toBe(0);
+  expect(driveOut.frontLeftTorqueNm).toBe(0);
+  expect(driveOut.rearRightTorqueNm).toBeCloseTo((325 * 3.154 * 3.444 * 0.89) / 2);
+  expect(driveOut.rearLeftTorqueNm).toBe(driveOut.rearRightTorqueNm);
+  expect(step(p, 0, 0, 0, 1).gear).toBe(-1);
+});
+
+it('preserves the 205/255 load references across debug import and leaves both GT donors independent', () => {
+  const p = VEHICLE_PRESETS.rr_classic;
+  const [front, rear] = p.tire.axleReferenceN!;
+  expect(front / rear).toBeCloseTo(205 / 255, 10);
+  expect(2 * (front + rear)).toBeCloseTo(p.massKg * 9.81, 8);
+  const imported = parseVehiclePreset(JSON.parse(JSON.stringify(p)))!;
+  expect(imported).toEqual(p);
+  expect(guideProfile(imported, 'Sport', STOCK_ASSISTS)).toEqual(
+    guideProfile(p, 'Sport', STOCK_ASSISTS),
+  );
+  for (const pair of [[front], [-1, rear], [front, rear + 1], [front, NaN], [front, rear, 0], null])
+    expect(parseVehiclePreset({ ...p, tire: { ...p.tire, axleReferenceN: pair } })).toBeNull();
+  delete imported.tire.axleReferenceN;
+  expect(() => guideProfile(imported, 'Sport', STOCK_ASSISTS)).toThrow(/out of date/);
+  for (const model of ['gt2', 'gt3'] as const) {
+    const fixed = legendPreset(model);
+    expect(fixed.drivetrain).toMatchObject({
+      idleRpm: 950,
+      reverseRatio: 3.3,
+      liftOffOversteerFactor: 0.19,
+    });
+    expect(fixed.drivetrain.gearRatios).toHaveLength(7);
+    expect(fixed.drivetrain.overrunCc).toBeUndefined();
+    expect(fixed.drivetrain.torqueCurve).toBeUndefined();
+    expect(fixed.tire.axleReferenceN).toBeUndefined();
+    expect(fixed.massDistribution).toBeUndefined();
+    expect(() => guideProfile(fixed, 'Sport', STOCK_ASSISTS)).not.toThrow();
+  }
+});
+
 it('preserves both road debug formats and rejects partial or inconsistent five-speed setups', () => {
   for (const base of [civic, VEHICLE_PRESETS.ff_exec])
     expect(parseVehiclePreset(JSON.parse(JSON.stringify(base)))).toEqual(base);
@@ -138,27 +207,31 @@ it('accepts the same P7 guide after a JSON import and rejects a changed torque c
   expect(() => profile(edited!)).toThrow(/out of date/);
 });
 
-it('binds the measured guides to all 81 staged SiR upgrades in each control mode', () => {
-  const tiers: UpgradeTier[] = [0, 1, 2];
-  for (const suspension of tiers)
-    for (const tires of tiers)
-      for (const brakes of tiers)
-        for (const turbo of tiers) {
-          const { preset } = applyUpgradeLoadout(civic, { suspension, tires, brakes, turbo });
-          const p = prepareChassis(preset);
-          expect(equilibriumY(p) + p.comOffsetYM).toBeCloseTo(0.56);
-          expect(parseVehiclePreset(p)).toEqual(p);
-          for (const mode of DRIVING_MODE_ORDER) {
-            const profile = guideProfile(p, mode, STOCK_ASSISTS);
-            expect(profile.launch).toBeGreaterThan(0);
-            expect(profile.lateral.every((n) => n > 0)).toBe(true);
-            expect(profile.braking.every((n) => n > 0)).toBe(true);
+it.each(['ff_compact', 'rr_classic'] as const)(
+  'binds %s measurements to all 81 staged upgrades in each mode',
+  (id) => {
+    const stock = VEHICLE_PRESETS[id];
+    const tiers: UpgradeTier[] = [0, 1, 2];
+    for (const suspension of tiers)
+      for (const tires of tiers)
+        for (const brakes of tiers)
+          for (const turbo of tiers) {
+            const { preset } = applyUpgradeLoadout(stock, { suspension, tires, brakes, turbo });
+            const p = prepareChassis(preset);
+            expect(equilibriumY(p) + p.comOffsetYM).toBeCloseTo(0.56);
+            expect(parseVehiclePreset(p)).toEqual(p);
+            for (const mode of DRIVING_MODE_ORDER) {
+              const profile = guideProfile(p, mode, STOCK_ASSISTS);
+              expect(profile.launch).toBeGreaterThan(0);
+              expect(profile.lateral.every((n) => n > 0)).toBe(true);
+              expect(profile.braking.every((n) => n > 0)).toBe(true);
+            }
           }
-        }
-  const tampered = cloneVehiclePreset(civic);
-  tampered.wheelRadiusM = 0.29775;
-  expect(() => guideProfile(tampered, 'Sport', STOCK_ASSISTS)).toThrow(/out of date/);
-});
+    const tampered = cloneVehiclePreset(stock);
+    tampered.wheelRadiusM = id === 'ff_compact' ? 0.29775 : 0.3179;
+    expect(() => guideProfile(tampered, 'Sport', STOCK_ASSISTS)).toThrow(/out of date/);
+  },
+);
 
 it.each([
   ['ae86', 1587, 0.53],

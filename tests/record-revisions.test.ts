@@ -134,92 +134,102 @@ function origin() {
   return { local, db, writes };
 }
 
-it('views 61A without writes, rejects misaddressed bytes and restarts on the new pair alone', async () => {
-  const { local, db, writes } = origin();
-  const old = currentKey(road.key);
-  const mountain = mountainKey(hill, ff.car, settings).replace(
-    ':stock:2:Sport:7:',
-    ':stock:1:Sport:3:',
-  );
-  for (const row of fixtures.filter(
-    (r) => r.key.startsWith(previousId) && [old, mountain].includes(currentKey(r.key)),
-  )) {
-    const ghost = Uint8Array.from(Buffer.from(row.bytes, 'base64'));
-    local.set(row.key, JSON.stringify(row.record));
-    db.set(
-      previousId + '-replays/' + row.key + (row.bound ? ':repair' : ''),
-      row.bound ? { record: row.record, ghost } : ghost,
+it.each([
+  ['ff_compact', 7],
+  ['rr_classic', 9],
+] as const)(
+  'opens %s 61A without writes and restarts on the new road pair alone',
+  async (car, physics) => {
+    const setup = parseSetup({ car, mode: 'Sport' });
+    const lap61 = fixtures.find((r) => r.car === car && r.key.startsWith(previousId + ':lap:gp:'))!;
+    const { local, db, writes } = origin();
+    const old = currentKey(lap61.key);
+    const mountain = mountainKey(hill, car, settings).replace(
+      ':stock:2:Sport:' + physics + ':',
+      ':stock:1:Sport:3:',
     );
-  }
-  const before = structuredClone({ local, db });
-  const key = recordKey(ff, 1, settings);
-  expect(await inspectPreviousBest(old, gp.length)).toMatchObject({
-    bound: false,
-    time: road.record.time,
-    hasReplay: true,
-  });
-  expect(await inspectPreviousBest(mountain, hill.length)).toMatchObject({
-    bound: true,
-    physics: 3,
-    version: 1,
-    hasReplay: true,
-  });
-  expect(readLap(old, gp.length)).toBeNull();
-  expect(writeLap(old, gp.length, road.record)).toBe(false);
-  expect(await loadBoundBest(key, gp.length)).toEqual({ lap: null, ghost: null });
-  expect(writes).toEqual([]);
+    for (const row of fixtures.filter(
+      (r) => r.key.startsWith(previousId) && [old, mountain].includes(currentKey(r.key)),
+    )) {
+      const ghost = Uint8Array.from(Buffer.from(row.bytes, 'base64'));
+      local.set(row.key, JSON.stringify(row.record));
+      db.set(
+        previousId + '-replays/' + row.key + (row.bound ? ':repair' : ''),
+        row.bound ? { record: row.record, ghost } : ghost,
+      );
+    }
+    const before = structuredClone({ local, db });
+    const key = recordKey(setup, 1, settings);
+    expect(key).toBe(old.replace(':3:' + car + ':', ':' + physics + ':road:' + car + ':2:'));
+    expect(referenceFor(setup, 1)).toBeUndefined();
+    expect(await inspectPreviousBest(old, gp.length)).toMatchObject({
+      bound: false,
+      time: lap61.record.time,
+      hasReplay: true,
+    });
+    expect(await inspectPreviousBest(mountain, hill.length)).toMatchObject({
+      bound: true,
+      physics: 3,
+      version: 1,
+      hasReplay: true,
+    });
+    expect(readLap(old, gp.length)).toBeNull();
+    expect(writeLap(old, gp.length, lap61.record)).toBe(false);
+    expect(await loadBoundBest(key, gp.length)).toEqual({ lap: null, ghost: null });
+    expect(writes).toEqual([]);
 
-  const slot = productId + '-replays/' + key;
-  const bytes = Uint8Array.from(Buffer.from(road.bytes, 'base64'));
-  const legacy = decodeGhost(bytes, road.record.time)!;
-  db.set(slot, { record: storedLap(key, road.record), ghost: bytes });
-  expect((await loadBoundBest(key, gp.length)).ghost).toBeNull();
-  expect(await loadGhost(key, legacy.time)).toBeNull();
-  expect(await saveGhost(key, legacy)).toBe(false);
-  expect(await saveGhost(old, legacy)).toBe(false);
-  expect(new CircuitReplay(key, 'personal', legacy.time).loadingPersonal).toBe(false);
-  // An independent, slower synthetic lap. A faster archive must never win.
-  local.delete(key);
-  db.delete(slot);
-  const time = 225;
-  const count = Math.ceil(gp.length / 10);
-  const lap = {
-    time,
-    splits: [75, 75, 75],
-    trace: Array.from({ length: count + 1 }, (_, i) => (time * i) / count),
-  };
-  const samples = new Int32Array(frameCount(time) * 7);
-  for (let i = 6; i < samples.length; i += 7) samples[i] = 32767;
-  const ghost = { time, samples };
-  expect(writeLap(key, gp.length, lap)).toBe(true);
-  expect(await saveBoundBest(key, gp.length, lap, ghost)).toBe(true);
-  const restored = await loadBoundBest(key, gp.length);
-  expect(restored.lap).toEqual(lap);
-  expect(restored.ghost?.samples).toEqual(samples);
-  const encoded = encodeGhost(ghost, replayBinding(key, lap));
-  expect(
-    decodeGhost(encoded, time, replayBinding(key.replace(productId, previousId), lap)),
-  ).toBeTruthy();
-  for (const other of [
-    key.replace(':7:road:', ':6:road:'),
-    key.replace('ff_compact:2:', 'ff_compact:1:'),
-  ]) {
-    expect(parseLap(other, gp.length, storedLap(key, lap))).toBeNull();
-    expect(decodeGhost(encoded, time, replayBinding(other, lap))).toBeNull();
-    expect(writeLap(key, gp.length, storedLap(other, lap))).toBe(false);
-    expect(await saveBoundBest(key, gp.length, storedLap(other, lap), ghost)).toBe(false);
-  }
-  const tie = { ...lap, splits: [74, 76, 75] };
-  local.set(key, JSON.stringify(storedLap(key, tie)));
-  expect(await loadBoundBest(key, gp.length)).toEqual({ lap: tie, ghost: null });
-  expect(await saveBoundBest(key, gp.length, lap, ghost)).toBe(false);
-  // The local and IDB records now match, but the samples came from a different trace.
-  db.set(slot, { record: storedLap(key, tie), ghost: encoded });
-  expect(await loadBoundBest(key, gp.length)).toEqual({ lap: tie, ghost: null });
-  expect(new Set(writes)).toEqual(new Set([key]));
-  expect(new Map([...local].filter(([k]) => k !== key))).toEqual(before.local);
-  expect(new Map([...db].filter(([k]) => k !== slot))).toEqual(before.db);
-});
+    const slot = productId + '-replays/' + key;
+    const bytes = Uint8Array.from(Buffer.from(lap61.bytes, 'base64'));
+    const legacy = decodeGhost(bytes, lap61.record.time)!;
+    db.set(slot, { record: storedLap(key, lap61.record), ghost: bytes });
+    expect((await loadBoundBest(key, gp.length)).ghost).toBeNull();
+    expect(await loadGhost(key, legacy.time)).toBeNull();
+    expect(await saveGhost(key, legacy)).toBe(false);
+    expect(await saveGhost(old, legacy)).toBe(false);
+    expect(new CircuitReplay(key, 'personal', legacy.time).loadingPersonal).toBe(false);
+    // An independent, slower synthetic lap. A faster archive must never win.
+    local.delete(key);
+    db.delete(slot);
+    const time = 225;
+    const count = Math.ceil(gp.length / 10);
+    const lap = {
+      time,
+      splits: [75, 75, 75],
+      trace: Array.from({ length: count + 1 }, (_, i) => (time * i) / count),
+    };
+    const samples = new Int32Array(frameCount(time) * 7);
+    for (let i = 6; i < samples.length; i += 7) samples[i] = 32767;
+    const ghost = { time, samples };
+    expect(writeLap(key, gp.length, lap)).toBe(true);
+    expect(await saveBoundBest(key, gp.length, lap, ghost)).toBe(true);
+    const restored = await loadBoundBest(key, gp.length);
+    expect(restored.lap).toEqual(lap);
+    expect(restored.ghost?.samples).toEqual(samples);
+    const encoded = encodeGhost(ghost, replayBinding(key, lap));
+    expect(
+      decodeGhost(encoded, time, replayBinding(key.replace(productId, previousId), lap)),
+    ).toBeTruthy();
+    for (const other of [
+      key.replace(':' + physics + ':road:', ':6:road:'),
+      key.replace(car + ':2:', car + ':1:'),
+    ]) {
+      expect(parseLap(other, gp.length, storedLap(key, lap))).toBeNull();
+      expect(decodeGhost(encoded, time, replayBinding(other, lap))).toBeNull();
+      expect(writeLap(key, gp.length, storedLap(other, lap))).toBe(false);
+      expect(await saveBoundBest(key, gp.length, storedLap(other, lap), ghost)).toBe(false);
+    }
+    const tie = { ...lap, splits: [74, 76, 75] };
+    local.set(key, JSON.stringify(storedLap(key, tie)));
+    expect(await loadBoundBest(key, gp.length)).toEqual({ lap: tie, ghost: null });
+    expect(await saveBoundBest(key, gp.length, lap, ghost)).toBe(false);
+    // The local and IDB records now match, but the samples came from a different trace.
+    db.set(slot, { record: storedLap(key, tie), ghost: encoded });
+    expect(await loadBoundBest(key, gp.length)).toEqual({ lap: tie, ghost: null });
+    expect(new Set(writes)).toEqual(new Set([key]));
+    expect(new Map([...local].filter(([k]) => k !== key))).toEqual(before.local);
+    expect(new Map([...db].filter(([k]) => k !== slot))).toEqual(before.db);
+  },
+);
 
 it.each([
   ['ff_compact', 3, 7, 2],
