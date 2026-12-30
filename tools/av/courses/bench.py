@@ -41,6 +41,7 @@ if __name__ == '__main__':
     'grandprix',
     'eifel',
     'nordschleife',
+    'ahr',
     'sued',
   ):
     raise ValueError(name)

@@ -16,7 +16,7 @@ import zlib
 from pathlib import Path
 
 import numpy as np
-from courses import gp, smooth
+from courses import gp, north, smooth
 from PIL import Image
 from scipy.ndimage import maximum_filter
 from scipy.spatial import cKDTree
@@ -24,7 +24,7 @@ from scipy.spatial import cKDTree
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'haruna'))
 from runoff import runoff
 
-COMPILERS = {'eifel': ('gp', gp)}
+COMPILERS = {'eifel': ('gp', gp), 'ahr': ('north', north)}
 STEP = 8
 N = 1000 // STEP
 VOID = -(2**23)
