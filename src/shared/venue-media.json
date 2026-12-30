@@ -29,6 +29,11 @@
     "bytes": 340148,
     "sha256": "e0fe4b9aadbea3a00bd777184115a1054ba27a3eacaafda263cf8914149a74fd"
   },
+  "planting": {
+    "path": "av/venues/planting.glb",
+    "bytes": 226704,
+    "sha256": "7610725c0398312faedb7c877810a9d5c72aa66fea20c30b24d727393acf72e4"
+  },
   "yard": {
     "path": "av/venues/yard.glb",
     "bytes": 137372,

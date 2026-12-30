@@ -18,6 +18,8 @@ def build(name, module, source):
   scene = bpy.context.scene
   scene.unit_settings.system = 'METRIC'
   scene['coordinates'] = 'Metres. Game X along facade, Y up, Z towards the street.'
+  if name == 'planting':
+    scene['coordinates'] = 'Metres. Game X across the footway, Y up, Z along the curb.'
   scene['district'] = name
   scene['provenance'] = 'First-party geometry and vertex colour. No external images or meshes.'
   for index, parts in enumerate(module.components()):
@@ -80,7 +82,7 @@ def study(module, source, directory):
 
 if __name__ == '__main__':
   name = sys.argv[sys.argv.index('--') + 1]
-  if name not in ('center', 'old', 'banks', 'park'):
+  if name not in ('center', 'old', 'banks', 'park', 'planting'):
     raise ValueError(name)
   module = importlib.import_module(name)
   source = ROOT / ('assets/source/philadelphia/' + name + '.blend')
@@ -89,4 +91,6 @@ if __name__ == '__main__':
     build(name, module, source)
   export(source, target)
   if '--inspect' in sys.argv:
-    study(module, source, ROOT / 'artifacts/av/415' / name / 'study')
+    directory = ROOT / 'artifacts/av'
+    folder = directory / 'city-ecotopes' if name == 'planting' else directory / '415' / name
+    study(module, source, folder / 'study')

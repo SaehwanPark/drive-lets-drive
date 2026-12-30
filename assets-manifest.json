@@ -2760,6 +2760,24 @@
       "lazy": true
     },
     {
+      "path": "assets/source/philadelphia/planting.blend",
+      "purpose": "Philadelphia street tree wells, curb inlet, rain garden stones, sedge, liriope, coneflowers and mown turf source",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/philadelphia",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/venues/planting.glb",
+      "purpose": "Philadelphia street tree wells, curb inlet, rain garden stones, sedge, liriope, coneflowers and mown turf",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/philadelphia",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "assets/source/courses/yard.blend",
       "purpose": "Braking course detector, cast drain, teaching bay, glazed lookout and floodlighting source",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/courses",
