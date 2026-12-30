@@ -5,16 +5,21 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { sprintEnvelope, verifySprint, verifySprintWheel } from './sprint-check.ts';
 
-const contact = process.argv.includes('--contact');
+import { checkRear } from './lock-check.ts';
+
+const lock = process.argv.includes('--lock');
+const contact = lock || process.argv.includes('--contact');
 const evo = contact || process.argv.includes('--evo');
 const launch = evo || process.argv.includes('--launch');
-const dir = contact
-  ? 'docs/data/drive/79d-evo-contact/'
-  : evo
-    ? 'docs/data/drive/79d-evo/'
-    : launch
-      ? 'docs/data/drive/79d-one-launch/'
-      : 'docs/data/drive/79d-one/';
+const dir = lock
+  ? 'docs/data/drive/79d-evo-lock/'
+  : contact
+    ? 'docs/data/drive/79d-evo-contact/'
+    : evo
+      ? 'docs/data/drive/79d-evo/'
+      : launch
+        ? 'docs/data/drive/79d-one-launch/'
+        : 'docs/data/drive/79d-one/';
 const sha = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
 const digest = (a: number[]) => sha(new Uint8Array(new Float64Array(a).buffer));
 const read = (name: string) => readFileSync(dir + name);
@@ -76,6 +81,7 @@ function verify(run: Run, added: number, flat = false) {
   assert.deepEqual(run.columns, game.columns);
   assert.equal(run.mechanical, game.mechanical);
   assert.equal(digest(inputs), run.inputSha256);
+  const omega = [0, 0];
   const lastSlip = new Map<string, number>();
   let lastYaw = 0,
     lastLateral = 0,
@@ -157,10 +163,11 @@ function verify(run: Run, added: number, flat = false) {
       minLoad = Math.min(minLoad, v(w + 'Load'));
       // The second tick can have a small negative contact velocity while
       // the chassis settles. Only positive propulsion earns wheel work.
-      assert(force >= 0 && force * radius <= v(w + 'Nm') + 1e-9);
+      const rotor = lock && w[0] === 'r';
+      if (!rotor) assert(force >= 0 && force * radius <= v(w + 'Nm') + 1e-9);
       if (speed < 0) assert(launch && tick === 2 && speed > -0.01 && n === 0);
       const tread = launch ? v(w + 'Tread') : speed;
-      if (evo) verifySprintWheel(v, w);
+      if (evo) verifySprintWheel(v, w, rotor);
       else if (launch) {
         const load = v(w + 'Load'),
           mu =
@@ -193,18 +200,19 @@ function verify(run: Run, added: number, flat = false) {
         front += power;
         frontSlip += lost;
       } else {
-        rear += power;
-        rearSlip += lost;
+        rear += rotor ? (v(w + 'Fx') * speed) / 1000 : power;
+        rearSlip += rotor ? (v(w + 'Fx') * (tread - speed)) / 1000 : lost;
       }
       serviceN += n;
-      brake += (n * speed) / 1000;
-      drag += (v(w + 'Drag') * speed) / 1000;
+      const brakeSpeed = rotor ? Math.abs(tread) : speed;
+      brake += (n * brakeSpeed) / 1000;
+      drag += (v(w + 'Drag') * brakeSpeed) / 1000;
       back += (recoveredN * speed) / 1000;
-      friction += ((n - recoveredN) * speed) / 1000;
+      friction += ((n - recoveredN) * brakeSpeed) / 1000;
     }
     if (minLoad === 0) zeroLoad++;
     const rearN = v('rlDrive') + v('rrDrive');
-    if (v('rearNm') - rearN * radius > 1e-8) rejected++;
+    if (!lock && v('rearNm') - rearN * radius > 1e-8) rejected++;
     const shaft = launch ? 'Tread' : 'V';
     const slip =
       (v('crankRpm') * Math.PI) / 30 -
@@ -213,12 +221,15 @@ function verify(run: Run, added: number, flat = false) {
       close(frontSlip, v('frontSlipKW'));
       close(rearSlip, v('rearSlipKW'));
     }
-    const heat = (rearN * radius * Math.max(0, slip)) / (ratio * eta * 1000);
+    const rotorKW = lock ? checkRear(v, omega, ratio) : 0;
+    const shaftKW = rear + rearSlip + rotorKW;
+    if (lock) close(shaftKW, (v('rearNm') * v('carrierRadS')) / 1000);
+    const heat = ((lock ? v('rearNm') : rearN * radius) * Math.max(0, slip)) / (ratio * eta * 1000);
     close(heat, v('clutchLossKW'));
     close(front + rear, v('wheelKW'));
     const frontInput = (front + frontSlip) / eta,
-      rearInput = (rear + rearSlip) / eta + heat;
-    close((front + rear + frontSlip + rearSlip) * (1 / eta - 1), v('gearLossKW'));
+      rearInput = shaftKW / eta + heat;
+    close((front + frontSlip + shaftKW) * (1 / eta - 1), v('gearLossKW'));
     close(frontInput, v('frontKW'));
     close(rearInput, v('engineKW') + v('crankKW'));
     close(frontInput + rearInput, v('outputKW'));
@@ -236,7 +247,7 @@ function verify(run: Run, added: number, flat = false) {
     assert(exhaust <= 90 && !(exhaust && (v('auxKW') || back)) && !(back && v('outputKW')));
     if (tick === run.stats.firstService) pack += added;
     close(v('addedKWh'), tick >= run.stats.firstService ? added : 0);
-    if (evo) verifySprint(v, pack, stroke);
+    if (evo) verifySprint(v, pack, stroke, lock);
     pack -= (motor * step) / efficiency;
     assert(pack >= -1e-9);
     pack += (back + exhaust) * step * recovery;
@@ -270,7 +281,7 @@ function verify(run: Run, added: number, flat = false) {
     ungrounded,
     serviceNs,
     zeroLoad,
-    rejected,
+    ...(lock ? {} : { rejected }),
     service,
     regen,
     wheel,
@@ -282,16 +293,18 @@ if (launch) {
   const straight: Run & { crossings: { tick: number; kmh: number; elapsed: number }[] } =
     JSON.parse(read('launch.json').toString());
   const { speeds } = verify(straight, 0, true);
-  assert.deepEqual(
-    straight.crossings.map((c) => c.kmh),
-    [100, 200],
-  );
-  for (const c of straight.crossings) {
-    const i = speeds.findIndex((x) => x >= c.kmh),
-      prior = speeds[i - 1]!;
-    assert.equal(i + 1, c.tick);
-    close((i + (c.kmh - prior) / (speeds[i]! - prior)) / 120, c.elapsed);
-    console.log(c.kmh, 'km/h', c.elapsed, 'seconds');
+  if (!lock) {
+    assert.deepEqual(
+      straight.crossings.map((c) => c.kmh),
+      [100, 200],
+    );
+    for (const c of straight.crossings) {
+      const i = speeds.findIndex((x) => x >= c.kmh),
+        prior = speeds[i - 1]!;
+      assert.equal(i + 1, c.tick);
+      close((i + (c.kmh - prior) / (speeds[i]! - prior)) / 120, c.elapsed);
+      console.log(c.kmh, 'km/h', c.elapsed, 'seconds');
+    }
   }
   if (evo) assert.equal(speeds.length, 720);
   else assert.equal(straight.crossings[1]!.tick, speeds.length);
@@ -317,4 +330,4 @@ for (const [i, x] of browser.motion.entries()) {
 }
 assert(peak < 1e-9);
 console.log({ storedKWh, differences, peak, field, matchedControls: room.motionSha256 });
-if (evo) sprintEnvelope();
+if (evo && !lock) sprintEnvelope();

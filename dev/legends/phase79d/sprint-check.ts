@@ -9,7 +9,7 @@ const eta = 0.965,
   frontKW = 440 * 0.73549875,
   rearKW = 720 * 0.73549875;
 
-export function verifySprintWheel(v: Read, w: string) {
+export function verifySprintWheel(v: Read, w: string, rotor = false) {
   const load = v(w + 'Load');
   const mu = 2.46 * Math.min(1.18, Math.max(0.72, 1 - (load - 3000) * 0.000012));
   const peak = load * mu * (w[0] === 'f' ? 0.975 : 1.025);
@@ -17,18 +17,20 @@ export function verifySprintWheel(v: Read, w: string) {
   const request = v(w + 'Nm') / radius;
   close(peak, v(w + 'Peak'));
   close(limit, v(w + 'Limit'));
-  assert(request >= 0 && request <= limit + 1e-9);
   assert(Math.hypot(v(w + 'Fx'), v(w + 'Fy')) <= peak + 1e-9);
-  const kappa = peak > 0 ? (request * 0.12) / (0.95 * peak) : 0;
-  close(v(w + 'Slip'), kappa);
-  close(v(w + 'Tread'), v(w + 'V') * (1 + kappa));
+  if (!rotor) {
+    assert(request >= 0 && request <= limit + 1e-9);
+    const kappa = peak > 0 ? (request * 0.12) / (0.95 * peak) : 0;
+    close(v(w + 'Slip'), kappa);
+    close(v(w + 'Tread'), v(w + 'V') * (1 + kappa));
+  }
   assert(v(w + 'BrakeTarget') >= 0 && v(w + 'Service') <= v(w + 'BrakeTarget') + 1e-9);
   if (!load) assert(!v(w + 'Support') && !v(w + 'Drive') && !v(w + 'Service'));
 }
 
 // Independently balance the two sides, including any free-rebound phase.
 // Use the previous logged strut position, never the derivative of ray length.
-function verifyRide(v: Read, prev: number[]) {
+function verifyRide(v: Read, prev: number[], lock: boolean) {
   const names = ['fl', 'fr', 'rl', 'rr'];
   let hits = 0;
   for (const [i, w] of names.entries()) {
@@ -52,13 +54,16 @@ function verifyRide(v: Read, prev: number[]) {
     close(support, 320000 * Math.max(0, d - x));
     close(support, spring + bar);
     assert(load >= 0.35 * support && load <= 1.75 * support);
-    if (!support) assert(!v(w + 'Nm') && !v(w + 'Fx') && !v(w + 'Fy'));
+    if (!support) {
+      if (!lock || i < 2) assert(!v(w + 'Nm'));
+      assert(!v(w + 'Fx') && !v(w + 'Fy'));
+    }
     prev[i] = x;
   }
   assert.equal(hits, v('grounded'));
 }
 
-export function verifySprint(v: Read, pack: number, stroke?: number[]) {
+export function verifySprint(v: Read, pack: number, stroke?: number[], lock = false) {
   const f = v('flBrakeTarget'),
     g = v('frBrakeTarget'),
     r = v('rlBrakeTarget'),
@@ -70,9 +75,9 @@ export function verifySprint(v: Read, pack: number, stroke?: number[]) {
   assert(Math.abs(v('brakeYawNm')) <= Math.abs(v('brakeYawRequestNm')) + 1e-9);
   assert(!v('crankNm') && !v('crankKW') && !v('auxKW'));
   close(v('flNm'), v('frNm'));
-  close(v('rlNm'), v('rrNm'));
+  if (!lock) close(v('rlNm'), v('rrNm'));
   close(v('flRegen'), v('frRegen'));
-  if (stroke) verifyRide(v, stroke);
+  if (stroke) verifyRide(v, stroke, lock);
   else if (v('grounded') < 4) {
     assert(v('grounded') === 3 && v('rrLength') === 0.159);
     assert(!v('rrLoad') && !v('rearNm') && !v('engineKW'));
@@ -93,10 +98,10 @@ export function verifySprint(v: Read, pack: number, stroke?: number[]) {
   // Positive front wheel work and exhaust recovery can coincide. Account
   // for discharge first, then shared room. Braking has no exhaust source.
   const room = ((6 - pack + v('frontKW') / (432000 * eta)) * 432000) / 0.855;
-  const gen =
-    v('rlDrive') + v('rrDrive') > 0 && v('rlV') + v('rrV') > 0
-      ? (50 * v('boost') * v('engineKW')) / rearKW
-      : 0;
+  const powered = lock
+    ? v('rearNm') * v('carrierRadS') > 0 && v('rlFx') * v('rlV') + v('rrFx') * v('rrV') > 0
+    : v('rlDrive') + v('rrDrive') > 0 && v('rlV') + v('rrV') > 0;
+  const gen = powered ? (50 * v('boost') * v('engineKW')) / rearKW : 0;
   const speed = (v('flV') + v('frV')) / 2;
   const kers =
     v('flV') > 2 && v('frV') > 2
