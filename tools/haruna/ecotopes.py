@@ -182,6 +182,19 @@ def describe(x, z, path, channels, drainage):
         )
 
 
+def ravine(x, z, cm):
+  """Retain the opposite slopes beyond the former 43 m road survey."""
+  west, north, step = -1184, -1856, 16
+  cols = np.arange(west, 1920 + 1, step)
+  rows = np.arange(north, 1184 + 1, step)
+  u = np.interp(cols, x, np.arange(len(x)))
+  v = np.interp(rows, z, np.arange(len(z)))
+  points = np.meshgrid(v, u, indexing='ij')
+  heights = ndimage.map_coordinates(cm, points, order=1) - 69000
+  assert heights.min() > -25000 and heights.max() < 100000
+  return {'west': west, 'north': north, 'step': step, 'centimetres': heights.tolist()}
+
+
 def main():
   x, z, cm = read_dem()
   points = np.array(json.loads(Path('public/circuits/haruna.json').read_text())['points'])
@@ -192,6 +205,7 @@ def main():
   road = np.isfinite(distance)
   channels, drainage = fields(cm, road, np.diff(x).mean(), np.diff(z).mean())
   data = knots(x, z, stations, channels, cm != -(2**23))
+  data['flank'] = ravine(x, z, cm)
   describe(x, z, path, channels, drainage)
   dest = Path('src/data/generated/haruna-ecotopes.json')
   dest.write_text(json.dumps(data, separators=(',', ':')) + '\n')

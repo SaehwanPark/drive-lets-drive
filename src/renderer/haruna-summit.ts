@@ -1,130 +1,150 @@
+import * as T from 'three';
 import type { Track } from '../shared/circuit/track';
-import { SeededRng, smoothstep, lerp } from '../shared/math';
+import { SeededRng, smoothstep } from '../shared/math';
 import type { grove } from './circuit-grove';
 import type { relief } from './circuit-relief';
 import type { Tree } from './haruna-coppice';
-import { basin } from './haruna-shoulders';
+import { boundary, grassland, habitat, patch } from './haruna-ecotopes';
 import { transform } from './haruna-bank';
 
 type Field = ReturnType<typeof relief>;
 type Stands = ReturnType<typeof grove>;
 
-function limit(s: number, side: number) {
-  const radius = (side > 0 ? 76 : 124) + 21 * Math.sin(s * 0.014 + side) + 11 * Math.cos(s * 0.037);
-  return lerp(radius, 29, smoothstep(1050, 1370, s));
+function forestFloor(field: Field) {
+  const positions = field.geometry.getAttribute('position');
+  const colors = field.geometry.getAttribute('color');
+  const tint = new T.Color(),
+    base = new T.Color(),
+    target = new T.Color();
+  for (let i = 0; i < positions.count; i++) {
+    const x = positions.getX(i),
+      z = positions.getZ(i);
+    const { open, cross, path } = grassland(x, z);
+    // Leave the outer skyline and the dedicated high-resolution bend alone.
+    if (!open && field.closest(x, z).d >= 64) continue;
+    const { wet, cliff, light, opening } = habitat(x, z);
+    const drift = patch(x, z, 7.6);
+    tint.setHex(0x73613f).lerp(target.setHex(0x404f35), wet).lerp(target.setHex(0x5f554b), cliff);
+    tint.multiplyScalar(0.73 + 0.23 * light + 0.13 * opening + 0.092 * drift);
+    if (open) {
+      base.setHex(cross < 0 ? 0xab8c45 : 0x868942).lerp(target.setHex(0x656929), 0.58 * wet);
+      base.multiplyScalar(0.97 + 0.15 * drift + 0.12 * opening);
+      base.lerp(target.setHex(0x97805c), smoothstep(3.4, 0.5, path) * 0.68);
+      tint.lerp(base, open);
+    }
+    base.fromBufferAttribute(colors, i);
+    const adjust = Math.max(open, smoothstep(64, 38, field.closest(x, z).d));
+    base.lerp(tint, adjust);
+    colors.setXYZ(i, base.r, base.g, base.b);
+  }
 }
 
-// The elevation survey shows a broad, shallow floor. A wall of old
-// 25–35 m conifers masked both sides and made it read as a cutting.
-// Lower, continuous crowns follow the shoulders of the basin.
+// Keep mixed, fully branched trees in front of the terrain silhouettes.
+// Scatter the dark conifer cohorts below the rim. Avoid isolated towers
+// on thin soils or boles hanging out over a steep drop.
 export function summitWood(stands: Stands, field: Field) {
+  forestFloor(field);
   const rng = new SeededRng(54183);
-  const distant: Stands['beech'] = [];
-  const conifers: Stands['fir'] = [];
+  const next: Pick<Stands, 'birch' | 'beech' | 'spruce'> = { birch: [], beech: [], spruce: [] };
   for (const row of Object.values(stands)) {
-    const kept = row.filter(({ center: [x, y, z], size: [w, h], yaw }) => {
+    const kept = row.filter(({ center: [x, , z], size: [w, h], yaw }) => {
       const d = field.closest(x, z).d;
       if (d < 21) return false;
-      const { along: s, cross: r } = basin(x, z);
-      if (h < 7) return true;
-      if (!Number.isFinite(field.ground(x, z))) return false;
-      if (s > 1530 || Math.abs(r) > 808) {
-        if (row !== stands.fir && row !== stands.spruce) return true;
-        const band = Math.sin(x * 0.043 + z * 0.029) + Math.cos(z * 0.031 - x * 0.064);
-        // Darker cedar pockets remain on the wooded slopes. The old
-        // isolated needles stuck up through the rest of the canopy.
-        const cedar = band > -0.12 && rng.next() > 0.27;
-        const high = Math.min(cedar ? 23 : 17, h * 0.68 + band * 1.43);
-        const width = Math.min(23, w * (cedar ? 0.83 : 1.09));
-        const shade = cedar
-          ? band > 0.8
-            ? 0x697e64
-            : 0x58725a
-          : band > -0.78
-            ? 0x737e43
-            : 0x808959;
-        (cedar ? conifers : distant).push({
-          center: [x, y, z],
-          size: [width, high, width],
-          yaw,
-          color: shade,
-        });
-        return false;
-      }
-      const edge = limit(s, Math.sign(r));
-      const room = Math.abs(r) - edge;
-      if (room < 19 && s < 1350 && s > -284) return false;
-      const band = Math.sin(x * 0.043 + z * 0.042) + Math.cos(z * 0.065 - x * 0.057);
-      const crown = smoothstep(-5, 82, room) * 0.25 + 0.72;
-      const shade =
-        band > 1.61 ? 0xb47532 : band > 0.81 ? 0x99823f : band < -0.61 ? 0x677d4a : 0x8b904a;
-      const wide = Math.min(23, w * 0.83 + 2.1) * crown;
-      const high = Math.min(15, h * 0.39 + 3.9 + band * 1.18) * crown;
-      distant.push({
-        center: [x, y, z],
-        size: [wide, high, wide * rng.range(0.79, 1.09)],
+      const { open, path } = grassland(x, z);
+      if (path < w * 0.47 + 1.13) return false;
+      if (h < 7) return open < 0.29;
+      const y = field.ground(x, z);
+      if (!Number.isFinite(y)) return false;
+      const site = habitat(x, z);
+      if (open > 0.67 || rng.next() > 0.7 + site.cover * 0.56 - 0.9 * open) return false;
+      const cedar = rng.next() < site.cedar * (1 - open) && d < 64;
+      const layer = (1 - 0.56 * open) * site.height;
+      const height = Math.min(cedar ? 18.7 : 18.1, (8.7 + h * 0.39) * layer);
+      const width = Math.min(cedar ? 19.8 : 22, (w * 0.56 + 7.8) * Math.sqrt(layer));
+      const shade = new T.Color(cedar ? 0x4b6650 : 0x607141);
+      if (!cedar) shade.lerp(new T.Color(0xb18b42), smoothstep(0.53, 0.96, site.warmth));
+      shade.multiplyScalar((0.61 + site.light * 0.63) * rng.range(0.76, 1.12));
+      const kind = cedar ? 'spruce' : d < 62 ? 'birch' : 'beech';
+      next[kind].push({
+        center: [x, y - (d < 62 ? 0.36 : height * 0.21), z],
+        size: [width, height, width * rng.range(0.77, 1.13)],
         yaw,
-        color: shade,
+        color: shade.getHex(),
       });
       return false;
     });
     row.length = 0;
     for (const tree of kept) row.push(tree);
   }
-  for (const tree of distant) stands.beech.push(tree);
-  for (const tree of conifers) stands.fir.push(tree);
+  for (const kind of ['birch', 'beech', 'spruce'] as const)
+    for (const tree of next[kind]) stands[kind].push(tree);
   ridgeCrown(stands, field, rng);
 }
 
-// Irregular drifts of straw and round-headed thickets. Plant against
-// the actual road triangle in the dense part of the plateau.
+// The treeline narrows on the NW side first. Patchier islands of oak
+// occupy the ground between the annual cut and the edge of the woods.
 export function apron(track: Track, field: Field, stands: Stands) {
   const result: Tree[] = [];
   const rng = new SeededRng(104026);
   for (let i = 0; i < 445; i++) {
     for (const side of [-1, 1]) {
       const at = transform(track, i, side);
-      const edge = limit(i * 3, side);
-      for (let r = 5.65; r < edge * 0.67; r += rng.range(3.4, 6.4)) {
+      const edge = boundary(i * 3, side > 0 ? 2 : 1);
+      for (let r = 5.65; r < edge + 5; r += rng.range(2.1, 4.72)) {
         const [x, , z] = at(r, 0, rng.range(0, 3));
-        const band = Math.cos(0.27 * x - 0.12 * z) + Math.sin(0.16 * x + 0.084 * z);
-        if (rng.next() > 0.48 + 0.21 * band || field.closest(x, z).d < 5.41) continue;
+        const { path, open } = grassland(x, z);
+        const { wet, light } = habitat(x, z);
+        const band = patch(x, z, 8.3);
+        const width = rng.range(3.6, 8.1);
+        if (
+          path < width * 0.42 + 1.04 ||
+          rng.next() > open * (0.59 + 0.37 * band + 0.18 * wet) ||
+          field.closest(x, z).d < 5.41
+        )
+          continue;
         const y = field.ground(x, z);
-        const width = rng.range(3.23, 6.9);
         const dx = (field.ground(x + 1, z) - field.ground(x - 1, z)) * 0.5;
         const dz = (field.ground(x, z + 1) - field.ground(x, z - 1)) * 0.5;
         if (!Number.isFinite(y + dx + dz)) continue;
-        const color = band > 0.72 ? 0xc0a154 : band > -0.51 ? 0xa08c43 : 0x747039;
+        const color = new T.Color(side < 0 ? 0xb99655 : 0x82853c)
+          .lerp(new T.Color(0x696b34), smoothstep(0.26, 0.84, wet))
+          .multiplyScalar(0.72 + light * 0.42 + 0.14 * band);
         stands.bracken.push({
-          center: [x, y - 0.118, z],
-          size: [width, rng.range(0.64, 1.52), width],
+          center: [x, y - 0.056, z],
+          size: [width, (side < 0 ? 1 : 0.65) * rng.range(0.54, 1.14) * (1 + 0.36 * band), width],
           yaw: rng.range(0, 6.28),
-          color,
+          color: color.getHex(),
           grade: [dx, dz],
         });
       }
       for (let k = 0; k < 4; k++) {
-        const r = edge - 23 + 11 * k + rng.range(-9.7, 11);
+        const r = edge - 21 + 11 * k + rng.range(-9.7, 11);
         if (r < 18) continue;
         const [x, , z] = at(r, 0, rng.range(0, 3));
-        const density = Math.sin(x * 0.053 + z * 0.05) + Math.cos(x * 0.068 - z * 0.059);
-        if (rng.next() > 0.37 + 0.23 * density + k * 0.045 || field.closest(x, z).d < 14) continue;
+        const { cover, wet, light, warmth, height } = habitat(x, z);
+        const { path, open } = grassland(x, z);
+        if (
+          path < 5 ||
+          rng.next() > cover * (0.69 + 0.12 * k - 0.36 * open) ||
+          field.closest(x, z).d < 14
+        )
+          continue;
         const y = field.ground(x, z);
         if (!Number.isFinite(y)) continue;
-        const sapling = k === 0 || rng.next() < 0.24;
+        const sapling = k === 0 || rng.next() < 0.24 + open * 0.36;
         const wide = rng.range(0.58, 1.1);
         result.push({
           x,
           y,
           z,
           form: sapling ? 10 + Math.floor(rng.next() * 4) : Math.floor(rng.next() * 6),
-          tall: rng.range(0.47, 0.87) * (1 + 0.07 * density),
+          tall: rng.range(0.47, 0.87) * height,
           wide,
           deep: wide * rng.range(0.78, 0.98),
           yaw: rng.range(0, 6.28),
-          warm: density * 0.57,
-          gold: smoothstep(0.6, 2, density) * 0.74,
-          light: rng.range(0.86, 1.18),
+          warm: warmth - 0.44,
+          gold: smoothstep(0.54, 0.93, warmth) * 0.63,
+          light: (0.76 + 0.43 * light - 0.14 * wet) * rng.range(0.86, 1.18),
         });
       }
     }
@@ -157,10 +177,11 @@ function ridgeCrown(stands: Stands, field: Field, rng: SeededRng) {
       const x = pos.getX(a) + f * s + g * u,
         z = pos.getZ(a) + f * t + g * v;
       const y = pos.getY(a) * (1 - r) + pos.getY(b) * f + pos.getY(c) * g;
-      const band = Math.cos(x * 0.037 - z * 0.084) + Math.sin(x * 0.054 + z * 0.041);
-      const color = band > 1.21 ? 0x977d46 : band < -0.47 ? 0x617957 : 0x747d4a;
-      const w = rng.range(18.8, 29),
-        h = rng.range(11, 18) + band * 1.45;
+      const site = habitat(x, z);
+      const band = patch(x, z, 58) + 0.28 * patch(x, z, 17);
+      const color = site.warmth + band * 0.21 > 0.82 ? 0x8b7848 : band < -0.2 ? 0x536c56 : 0x66764f;
+      const w = rng.range(17.8, 27.5),
+        h = rng.range(10, 16) * site.height + band * 2.15;
       stands.beech.push({
         center: [x, y - 0.34 * h, z],
         size: [w, h, w],

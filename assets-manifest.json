@@ -1910,7 +1910,7 @@
     {
       "path": "src/data/generated/haruna-ecotopes.json",
       "name": "Haruna · terrain and catchment cues",
-      "purpose": "Elevation, aspect, local relief, slope and intercepted catchment from twenty DEM5A tiles at 8 m spacing along the existing Haruna course",
+      "purpose": "16 m valley heights and 8 m elevation, aspect, relief, slope and intercepted catchment from twenty DEM5A tiles along the existing Haruna course",
       "sourceUrl": "https://maps.gsi.go.jp/development/ichiran.html#dem",
       "author": "Corridor via © OpenStreetMap contributors (ODbL-1.0, licenses/haruna.json) · 出典：国土地理院「地理院タイル（標高タイル（基盤地図情報数値標高モデル））」を加工して作成 https://maps.gsi.go.jp/help/use.html",
       "license": "PDL-1.0 (GSI)",

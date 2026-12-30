@@ -17,6 +17,8 @@ import { eastSlope } from '../src/renderer/haruna-hills';
 import { linePoles } from '../src/renderer/haruna-feeders';
 import { woodland } from '../src/renderer/haruna-woodland';
 import { openingEnd, beyondBend } from '../src/renderer/haruna-opening';
+import { trailBed } from '../src/renderer/haruna-trail';
+import { exposure, grassland, habitat, regrowth } from '../src/renderer/haruna-ecotopes';
 import { groundCover } from '../src/renderer/haruna-coppice';
 
 const down = parseTrack(JSON.parse(readFileSync('public/circuits/haruna.json', 'utf8')), 'haruna');
@@ -247,4 +249,52 @@ it('supports both granite beds of all fourteen inns and leaves the road free', (
           }
     }
   expect(beds).toBe(28);
+});
+
+it('preserves the downhill crossfall beyond 43 m and intercepts runoff before the opposite shoulder', () => {
+  const spot = (i: number, d: number) => {
+    const p = down.points[i]!;
+    const x = p.x + p.rx * d,
+      z = p.z + p.rz * d;
+    return {
+      relative: field.ground(x, z) - p.y,
+      site: exposure(x, z)!,
+      wet: habitat(x, z).wet,
+      grass: grassland(x, z),
+    };
+  };
+  for (const [d, delta] of [
+    [96, -63],
+    [128, -78],
+  ] as const)
+    expect(Math.abs(spot(1415, d).relative - delta)).toBeLessThan(2.5);
+  const inside = spot(1516, -8),
+    outside = spot(1516, 8);
+  expect(inside.site.north).toBeGreaterThan(0.8);
+  expect(inside.site.slope).toBeGreaterThan(30);
+  expect(inside.site.runoff - outside.site.runoff).toBeGreaterThan(0.35);
+  expect(inside.wet).toBeGreaterThan(outside.wet);
+  expect(spot(1352, -42).wet).toBeLessThan(spot(1352, -8).wet);
+  expect(spot(60, 16).grass.open).toBe(1);
+});
+
+it('anchors the worn path to the same triangles and keeps the drain, path and uncut bank distinct', () => {
+  const walk = trailBed(field);
+  const p = walk.getAttribute('position');
+  let gap = Infinity,
+    height = 0;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i),
+      z = p.getZ(i);
+    gap = Math.min(gap, field.closest(x, z).d);
+    height = Math.max(height, Math.abs(p.getY(i) - field.ground(x, z)));
+  }
+  walk.dispose();
+  expect(p.count).toBeGreaterThan(0);
+  expect(gap).toBeGreaterThan(14);
+  expect(height).toBeLessThan(0.001);
+  expect(regrowth(0.14, Infinity, 0).density).toBe(0);
+  expect(regrowth(34, 0.15, 0).height).toBe(0);
+  expect(regrowth(2, Infinity, 1).height).toBeLessThan(regrowth(2, Infinity, 0).height);
+  expect(regrowth(12, 12, 0)).toEqual({ height: 1, density: 1 });
 });
