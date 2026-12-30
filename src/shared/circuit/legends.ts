@@ -1,5 +1,5 @@
 import { carName, type Legend } from '../fleet';
-import { cloneChassisDonor, VEHICLE_PRESETS, type VehiclePreset } from '../presets';
+import { cloneChassisDonor, equilibriumY, VEHICLE_PRESETS, type VehiclePreset } from '../presets';
 
 // The ID of the donor selects existing chassis defaults only. Circuit records
 // and the body builder use the independent, fixed specification below.
@@ -97,7 +97,6 @@ function electricPrototype(): VehiclePreset {
   p.halfTrackM = 0.966;
   p.wheelRadiusM = 0.36;
   p.comOffsetZM = 0.075;
-  p.comOffsetYM = -0.165;
   p.brakeForceMaxN = 46000;
   p.frontBrakeBias = 0.57;
   p.dragAreaCdA = 0.78;
@@ -113,6 +112,8 @@ function electricPrototype(): VehiclePreset {
     cgHeightM: 0.21,
     bumpStopRate: 480000,
     electric: {
+      // VW specifies two machines and their totals. Equal ratings are an estimate.
+      axleMotors: { frontTorqueNm: 325, frontKW: 250 },
       // Session energy allowance for consecutive flying laps. The historical
       // single-lap battery's usable capacity has not been published.
       capacityKWh: 165,
@@ -126,6 +127,7 @@ function electricPrototype(): VehiclePreset {
   };
   Object.assign(p.tire, {
     peakMu: 1.96,
+    combinedDemand: 'contact',
     loadSensitivity: 0.012,
     frontGripBias: 0.972,
     refWheelLoadN: 3200,
@@ -143,9 +145,23 @@ function electricPrototype(): VehiclePreset {
     pitchRadPerG: 0.005,
     rollRadPerG: 0.008,
   });
+  // One pack beside the driver and one aft of the tub. Approximate their
+  // longitudinal stations and each motor within the existing 1090 kg.
+  p.massDistribution = {
+    frontFraction: (p.rearAxleZM - p.comOffsetZM) / (p.frontAxleZM + p.rearAxleZM),
+    cgHeightM: p.track.cgHeightM,
+    components: [
+      { fraction: 0.15, centerZM: 0, widthM: 0.55, heightM: 0.35, lengthM: 1.1 },
+      { fraction: 0.15, centerZM: 0.8, widthM: 1.3, heightM: 0.35, lengthM: 0.55 },
+      { fraction: 0.05, centerZM: -p.frontAxleZM, widthM: 0.7, heightM: 0.32, lengthM: 0.42 },
+      { fraction: 0.05, centerZM: p.rearAxleZM, widthM: 0.7, heightM: 0.32, lengthM: 0.42 },
+    ],
+  };
+  p.comOffsetYM = p.massDistribution.cgHeightM - equilibriumY(p);
   p.drivetrain = {
     type: 'AWD',
     frontTorqueSplit: 0.43,
+    tractionFeedback: 'axle',
     gearRatios: [1],
     reverseRatio: 1,
     finalDriveRatio: 8.4,

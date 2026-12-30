@@ -1,6 +1,6 @@
 # Phase 79 · 차종별 주행성 및 물리 리밸런싱
 
-**상태 · 2026-12-28 13:26 EST 계획 승인.** [79A 감사와 기준선](phase79a-audit.md), [79B 공통 물리 인수](https://github.com/SaehwanPark/drive-lets-drive/issues/461#issuecomment-8215156036)에 이어 [79C의 첫 세 대](phase79c-ff-fr-mr.md)를 [인수](https://github.com/SaehwanPark/drive-lets-drive/issues/462#issuecomment-8216639261)했다. [R32·GC8·Evo VI](phase79c-awd.md)는 [구현과 대표 관측 범위를 인수](https://github.com/SaehwanPark/drive-lets-drive/issues/462#issuecomment-8217711148)했다. #462의 마지막 [964 Basic 후보](phase79c-rr.md)는 독립 검토 중이다. #463–464는 보류한다. [Phase 78 차량·코스](roadmap.md#world-art)는 내부 시연 범위에서 인수했다. 아래는 승인 당시 목표와 절차다. 후속 작업은 #460–464로 분리했다. [#460 물리 변경 전 계약](phase79a-contract.md)에서 트림·계측·기록 근거를 확인할 수 있다.
+**상태 · 2026-12-28 13:26 EST 계획 승인.** [79A 감사와 기준선](phase79a-audit.md), [79B 공통 물리 인수](https://github.com/SaehwanPark/drive-lets-drive/issues/461#issuecomment-8215156036)에 이어 [79C의 첫 세 대](phase79c-ff-fr-mr.md)를 [인수](https://github.com/SaehwanPark/drive-lets-drive/issues/462#issuecomment-8216639261)했다. [R32·GC8·Evo VI](phase79c-awd.md)는 [구현과 대표 관측 범위를 인수](https://github.com/SaehwanPark/drive-lets-drive/issues/462#issuecomment-8217711148)했다. [964 Basic](phase79c-rr.md) 검토 후 [#462를 기구 구현과 대표 관측 범위로 종결](https://github.com/SaehwanPark/drive-lets-drive/issues/462#issuecomment-8218412208)했다. #463은 ID.R 한 대만 진행하고 #464는 보류한다. [Phase 78 차량·코스](roadmap.md#world-art)는 내부 시연 범위에서 인수했다. 아래는 승인 당시 목표와 절차다. 후속 작업은 #460–464로 분리했다. [#460 물리 변경 전 계약](phase79a-contract.md)에서 트림·계측·기록 근거를 확인할 수 있다.
 
 ## 목표와 비목표
 
@@ -36,6 +36,8 @@ v1.132.0 시점 소스에는 [VehiclePreset](../src/shared/presets.ts)으로 질
 ## 검증 및 절대 인수 기준
 
 **#464 최종 비교와 사용자 플레이 확인 항목** · GC8과 Evo VI의 체감 구분은 미확인이다. [#471 검수 기록](https://github.com/SaehwanPark/drive-lets-drive/issues/462#issuecomment-8217711148)에서 가속 전부터 약 73 cm 벌어진 두 차의 출구 차이 약 80 cm를 AYC로 설명할 수 없었다. Evo VI 뒤 재배분만 바꾼 출구 차이는 0.42 mm였다. 100 ms 요레이트 변화의 부호가 조건에 따라 달랐고, 정상 메뉴에서 뒤 좌우 최대 요구 차 19.28 N·m를 운전자가 느끼는지도 확인하지 못했다. 실제 점성 결합·Sure-Trac·AYC의 제어 지도와 감도, 사용자 체감 및 FH6 동급은 확인 대상이다. 고정 입력의 벽 충돌 반례를 유지하며 체감을 키우기 위한 임의 증폭과 랩 순위 맞춤을 금한다.
+
+[964 Basic과 NA1](phase79c-rr.md)도 실제 플레이에서 리프트와 재가속 때의 구분을 확인해야 한다. 동일 실조향에서 964의 리프트 요레이트 효과는 약 0.0025 rad/s였고 타이어 기준 하중 변화의 효과도 작았다. 964의 실차 축거 2,272 mm와 앞뒤 윤거 1,379/1,380 mm, 기존 게임 형상과 물리 기준의 2,540 mm와 1,600/1,600 mm 차이를 남긴다. 별도 승인 전 형상은 유지한다. 실제 차의 완전 재현이나 사용자 체감, FH6 수준의 절대 품질은 미확인이다.
 
 **A. 원인 분리 계측.** 동일 코스/구간, 노면·날씨, 순정 셋업, 조작 보조 모드, 진입 속도와 원시 입력을 통제한다. 제동→턴인→정점→재가속과 S자 방향 전환, 직선 제동/가속을 대표하는 최소 시나리오를 고른다. 필요시 보조 적용 후 실제 바퀴 조향각을 보고 조향 가공의 영향을 분리한다. 같은 입력은 동일한 최적 라인/랩타임을 뜻하지 않는다. 종·횡가속, 요레이트와 반응 지연, 조향각 대비 곡률, 차체·바퀴 슬립각/슬립률, 축별 하중/요구 및 전달 토크, 제동거리, 정점·탈출 속도, 보조 개입을 기록한다. 엔진 및 에너지 계측은 해당 차량에만 실시한다. 각 차의 주장과 연관 없는 수치는 보조 진단에 그친다.
 
