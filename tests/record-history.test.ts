@@ -260,8 +260,8 @@ it('opens the shipped collection without migrating unknown times and binds a new
 
 it.each([
   ['idr', 10, 2],
-  ['one', 12, 3],
-  ['evo', 15, 4],
+  ['one', 16, 4],
+  ['evo', 16, 5],
 ] as const)(
   'keeps P4 %s leg and trophy history while only the new leg and best use P%i',
   async (car, physics, version) => {

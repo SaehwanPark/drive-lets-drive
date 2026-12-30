@@ -1,3 +1,4 @@
+import { HybridLateralImpulse, hybridDemandAngle, TIRE_IMPULSE_HEIGHT_M } from './hybrid-lateral';
 import { RadialSuspension } from './radial-suspension';
 import { TrackDynamics, aerodynamicLoads, bumpForce, trackBudget } from './track-dynamics';
 import { inRoad } from '../shared/street-border';
@@ -148,6 +149,8 @@ function wheelFrame() {
     right: { x: 1, y: 0, z: 0 },
     vLong: 0,
     vLat: 0,
+    lateralScale: 1,
+    demandAngleRad: 0,
     slipAngleRad: 0,
     wheelSteer: 0,
     staticSuspN: 0,
@@ -315,6 +318,7 @@ export class VehiclePhysicsRig {
   private readonly scratchPointVel = { x: 0, y: 0, z: 0 };
   private readonly scratchImpulse = { x: 0, y: 0, z: 0 };
   private yawInertia = 0;
+  private hybridLateral: HybridLateralImpulse | undefined;
   private readonly rollingCorrection = { yaw: 0, side: 0 };
   private readonly scratchTorqueImpulse = { x: 0, y: 0, z: 0 };
   private readonly wheelFrames = [wheelFrame(), wheelFrame(), wheelFrame(), wheelFrame()] as const;
@@ -1107,26 +1111,56 @@ export class VehiclePhysicsRig {
           steeringGrip,
           stiffness,
         );
-        const rotor = race.sprint && i >= 2 ? race.sprint.wheels[i as 2 | 3] : undefined;
-        const hand = rotor && processed.handbrake > 0.25 ? 0.52 + 0.48 * grip : 1;
-        const surfaceGrip = this.surfaceGrip(this.wheelSurfaces[idx]) * hand;
-        const budget = trackBudget(
-          this.preset,
-          frame.tireNormalLoadN,
-          surfaceGrip,
-          frame.slipAngleRad,
-          i < 2,
-        );
-        if (race.hybrid) {
+        if (race.hybrid)
+          this.hybridLateral!.observe(
+            idx,
+            frame.right,
+            this.wheelContactPos[idx],
+            this.scratchComWorld,
+            this.scratchRight,
+            this.scratchUp,
+            this.scratchForward,
+          );
+        else {
+          const budget = trackBudget(
+            this.preset,
+            frame.tireNormalLoadN,
+            this.surfaceGrip(this.wheelSurfaces[idx]),
+            frame.slipAngleRad,
+            i < 2,
+          );
+          (i < 2 ? race.motors!.front : race.motors!.rear).observe(frame.vLong, budget);
+        }
+      }
+      if (race.hybrid) {
+        for (let i = 0; i < WHEEL_COUNT; i++) {
+          const idx = i as WheelIndex;
+          if (!this.wheelGrounded[idx]) continue;
+          const frame = this.wheelFrames[idx];
+          const rotor = race.sprint && i >= 2 ? race.sprint.wheels[i as 2 | 3] : undefined;
+          // Only the 919 prices the handbrake in its driveline. Both
+          // tire solves use the reduced peak when the handbrake is on.
+          const hand = i >= 2 && processed.handbrake > 0.25 ? 0.52 + 0.48 * grip : 1;
+          const surfaceGrip = this.surfaceGrip(this.wheelSurfaces[idx]) * (rotor ? hand : 1);
           const load = frame.tireNormalLoadN;
           const peak = load * computeEffectiveMu(this.preset.tire, surfaceGrip, load, i < 2);
+          frame.demandAngleRad = hybridDemandAngle(
+            this.preset.tire,
+            frame.slipAngleRad,
+            frame.vLat,
+            rotor ? peak : peak * hand,
+            frame.lateralScale,
+            this.hybridLateral!.row(idx, this.wheelGrounded, this.wheelFrames),
+            dt,
+          );
+          const budget = trackBudget(this.preset, load, surfaceGrip, frame.demandAngleRad, i < 2);
           race.hybrid.observe(idx, frame.vLong, budget, peak);
           if (rotor) {
             rotor.lateralN = computeTireForces(
               this.preset.tire,
               surfaceGrip,
               load,
-              frame.slipAngleRad,
+              frame.demandAngleRad,
               0,
               false,
               this.scratchTireOut,
@@ -1136,6 +1170,7 @@ export class VehiclePhysicsRig {
               budget,
               peak,
               processed.steerNorm,
+              // Keep the controller on measured slip, like the yaw assist.
               frame.slipAngleRad * stiffness,
               modeParams,
             );
@@ -1146,7 +1181,7 @@ export class VehiclePhysicsRig {
                   SURFACES[this.wheelSurfaces[idx]].rollingResistance
                 : 0;
           }
-        } else (i < 2 ? race.motors!.front : race.motors!.rear).observe(frame.vLong, budget);
+        }
       }
       race.input.brake = brakePedal;
       if (processed.handbrake > 0) race.input.throttle = 0;
@@ -1211,7 +1246,8 @@ export class VehiclePhysicsRig {
         staticSuspN,
         tireNormalLoadN,
         vLong,
-        vLat,
+        lateralScale,
+        demandAngleRad,
         slipAngleRad,
         wheelSteer,
         forward,
@@ -1311,7 +1347,16 @@ export class VehiclePhysicsRig {
       const requestLongN = driveForceN + effectiveBrakeForce + rollingRes;
       let demandLongN = rollingDemand(requestLongN, peakAvailableN, grip);
       if (rotor) demandLongN = rotor.roadN;
-      else if (race) {
+      else if (race?.hybrid) {
+        demandLongN = race.limitBudget(
+          i,
+          race.hybrid.wheels[idx].gripN,
+          requestLongN,
+          serviceBrakeN,
+          vLong,
+          dt,
+        );
+      } else if (race) {
         demandLongN = race.limit(
           i,
           this.preset,
@@ -1358,7 +1403,7 @@ export class VehiclePhysicsRig {
             this.preset.tire,
             effSurfaceGrip * handbrakeMuMult,
             tireNormalLoadN,
-            slipAngleRad,
+            demandAngleRad,
             slipRatio,
             isFront,
             this.scratchTireOut,
@@ -1428,12 +1473,7 @@ export class VehiclePhysicsRig {
         }
       }
 
-      // Scale lateral force cleanly near standstill so parked cars don't buzz laterally
-      const lowSpeedLatScale =
-        Math.abs(vLong) >= 1.1 || Math.abs(vLat) >= 1.1
-          ? 1
-          : clamp(Math.hypot(vLong, vLat) / 1.1, 0, 1);
-      const finalLatN = tireOut.lateralForceN * lowSpeedLatScale;
+      const finalLatN = tireOut.lateralForceN * lateralScale;
       if (centerGrip)
         recordCenterGrip(
           centerGrip,
@@ -1450,7 +1490,7 @@ export class VehiclePhysicsRig {
 
       // Apply lateral/longitudinal grip slightly above contact point (roll-center tuned for stable feel)
       this.scratchVecA.x = contact.x;
-      this.scratchVecA.y = this.scratchComWorld.y + 0.04;
+      this.scratchVecA.y = this.scratchComWorld.y + TIRE_IMPULSE_HEIGHT_M;
       this.scratchVecA.z = contact.z;
       this.chassisBody.applyImpulseAtPoint(this.scratchImpulse, this.scratchVecA, true);
 
@@ -2485,6 +2525,12 @@ export class VehiclePhysicsRig {
 
     frame.vLong = vLong;
     frame.vLat = vLat;
+    // Standstill attenuation is part of the impulse bound, applied only once.
+    frame.lateralScale =
+      Math.abs(vLong) >= 1.1 || Math.abs(vLat) >= 1.1
+        ? 1
+        : clamp(Math.hypot(vLong, vLat) / 1.1, 0, 1);
+    frame.demandAngleRad = slipAngleRad;
     frame.wheelSteer = wheelSteer;
     frame.slipAngleRad = slipAngleRad;
     frame.staticSuspN = staticSuspN;
@@ -2834,6 +2880,7 @@ export class VehiclePhysicsRig {
     this.chassisCollider.setContactSkin(p.track ? 0.005 : 0);
     const inertia = chassisInertia(p);
     this.yawInertia = inertia.y;
+    this.hybridLateral = p.track?.hybrid ? new HybridLateralImpulse(p.massKg, inertia) : undefined;
     this.chassisBody.setAdditionalMassProperties(
       p.massKg,
       { x: 0, y: p.comOffsetYM, z: p.comOffsetZM },

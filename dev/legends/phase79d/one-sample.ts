@@ -206,6 +206,17 @@ export function instrumentHybrid(sim: HeadlessSimulation, clock: LapClock) {
       frontSlip = 0,
       rearSlip = 0,
       braking = 0;
+    // The stored yaw rate is projected on the post-step chassis up
+    // axis. Project both signed tire moments on the same axis.
+    const up = rig['scratchUp'],
+      center = rig['scratchComWorld'];
+    body.sideCorrection = rig['rollingCorrection'].side;
+    body.yawCorrection = rig['rollingCorrection'].yaw;
+    let jx = 0,
+      jy = 0,
+      jz = 0,
+      lateralNm = 0,
+      longitudinalNm = 0;
     for (const w of v.wheels) {
       const i = w.index,
         c = a.wheels[i]!,
@@ -237,19 +248,36 @@ export function instrumentHybrid(sim: HeadlessSimulation, clock: LapClock) {
       body[key + 'Grip'] = c.gripN;
       body[key + 'Nm'] = w.driveTorqueNm!;
       body[key + 'Drive'] = c.driveN;
-      if (diff) {
-        body[key + 'Vlat'] = w.grounded ? rig['wheelFrames'][i].vLat : 0;
-        body[key + 'Angle'] = w.slipAngleRad;
-        if (i >= 2) {
-          const wheel = i === 2 ? diff.left : diff.right;
-          body[key + 'Omega'] = w.angularVelocity;
-          body[key + 'Prev'] = wheel.previous;
-          body[key + 'Cap'] = wheel.limitN;
-          body[key + 'RawLat'] = wheel.lateralN;
-          body[key + 'Rolling'] = wheel.rollingN;
-          body[key + 'Hand'] = wheel.handN;
-          body[key + 'ResistNm'] = wheel.resistanceNm;
-        }
+      const frame = rig['wheelFrames'][i];
+      body[key + 'Vlat'] = w.grounded ? frame.vLat : 0;
+      body[key + 'Angle'] = w.slipAngleRad;
+      body[key + 'Demand'] = w.grounded ? frame.demandAngleRad : 0;
+      body[key + 'Response'] = w.grounded
+        ? rig['hybridLateral']!.row(i, rig['wheelGrounded'], rig['wheelFrames'])
+        : 0;
+      if (w.grounded) {
+        const point = rig['wheelContactPos'][i],
+          x = point.x - center.x,
+          z = point.z - center.z;
+        const arm = (d: typeof up) =>
+          (0.04 * d.z - z * d.y) * up.x +
+          (z * d.x - x * d.z) * up.y +
+          (x * d.y - 0.04 * d.x) * up.z;
+        lateralNm += w.lateralForceN * arm(frame.right);
+        longitudinalNm += w.longitudinalForceN * arm(frame.forward);
+        jx += w.lateralForceN * frame.right.x * dt;
+        jy += w.lateralForceN * frame.right.y * dt;
+        jz += w.lateralForceN * frame.right.z * dt;
+      }
+      if (diff && i >= 2) {
+        const wheel = i === 2 ? diff.left : diff.right;
+        body[key + 'Omega'] = w.angularVelocity;
+        body[key + 'Prev'] = wheel.previous;
+        body[key + 'Cap'] = wheel.limitN;
+        body[key + 'RawLat'] = wheel.lateralN;
+        body[key + 'Rolling'] = wheel.rollingN;
+        body[key + 'Hand'] = wheel.handN;
+        body[key + 'ResistNm'] = wheel.resistanceNm;
       }
       if (t.sprint) {
         const bias = i < 2 ? p.frontBrakeBias : 1 - p.frontBrakeBias;
@@ -280,6 +308,7 @@ export function instrumentHybrid(sim: HeadlessSimulation, clock: LapClock) {
       recovery += (Math.abs(vLong) * c.regenN) / 1000;
       braking += (brakeSpeed * c.engineBrakeN) / 1000;
     }
+    Object.assign(body, { jx, jy, jz, lateralNm, longitudinalNm });
     const energy = {
       ...(t.sprint ? { regenTorqueNm: t.sprint.regenTorqueNm } : {}),
       packKWh: e.energyKWh,

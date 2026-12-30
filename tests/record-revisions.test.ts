@@ -327,8 +327,8 @@ it.each([
 
 it.each([
   ['idr', 10, 2],
-  ['one', 12, 3],
-  ['evo', 15, 4],
+  ['one', 16, 4],
+  ['evo', 16, 5],
 ] as const)(
   'keeps the 61A %s GP and synthetic Haruna P4 saves read-only and binds P%i independently',
   async (car, physics, version) => {
@@ -365,17 +365,21 @@ it.each([
     db.set(previousId + '-replays/' + row.key, g);
     local.set(oldHill, JSON.stringify(h.record));
     db.set(productId + '-replays/' + oldHill, h);
-    const heldRevisions: [number, number][] =
+    const priorRevisions: [number, number][] =
       car === 'one'
-        ? [[11, 2]]
+        ? [
+            [11, 2],
+            [12, 3],
+          ]
         : car === 'evo'
           ? [
               [13, 2],
               [14, 3],
+              [15, 4],
             ]
           : [];
-    for (const [heldPhysics, heldVersion] of heldRevisions) {
-      // The held candidate was playable. Its bound data must remain history too.
+    for (const [heldPhysics, heldVersion] of priorRevisions) {
+      // Preserve intermediate drafts and the previous shipped revisions alike.
       const held = mountainKey(hill, car, settings, { physics: heldPhysics, version: heldVersion });
       const { lap, ghost } = synthetic(350, hill.length);
       const record = storedLap(held, lap);
