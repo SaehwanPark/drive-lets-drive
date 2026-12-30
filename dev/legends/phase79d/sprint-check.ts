@@ -26,7 +26,39 @@ export function verifySprintWheel(v: Read, w: string) {
   if (!load) assert(!v(w + 'Support') && !v(w + 'Drive') && !v(w + 'Service'));
 }
 
-export function verifySprint(v: Read, pack: number) {
+// Independently balance the two sides, including any free-rebound phase.
+// Use the previous logged strut position, never the derivative of ray length.
+function verifyRide(v: Read, prev: number[]) {
+  const names = ['fl', 'fr', 'rl', 'rr'];
+  let hits = 0;
+  for (const [i, w] of names.entries()) {
+    const hit = v(w + 'Hit'),
+      d = v(w + 'Travel'),
+      x = v(w + 'Stroke'),
+      length = v(w + 'Length'),
+      load = v(w + 'Load'),
+      support = v(w + 'Support');
+    assert(hit === 0 || hit === 1);
+    hits += hit;
+    assert(d >= 0 && d <= 0.139 && x >= 0 && x <= (0.139 * 320) / 568);
+    if (hit) {
+      assert(length <= 0.159 && Math.abs(d + length - 0.159) <= 0.002);
+      close(v(w + 'Compression'), x / 0.139);
+    } else assert(length === 0.159 && !d && !support);
+    const speed = (x - prev[i]!) * 120;
+    const spring = x * 248000 + speed * (speed < 0 ? 8960 : 7350);
+    const bar = (i < 2 ? 24000 : 21000) * (x - v(names[i ^ 1]! + 'Stroke'));
+    close(v(w + 'Spring'), spring);
+    close(support, 320000 * Math.max(0, d - x));
+    close(support, spring + bar);
+    assert(load >= 0.35 * support && load <= 1.75 * support);
+    if (!support) assert(!v(w + 'Nm') && !v(w + 'Fx') && !v(w + 'Fy'));
+    prev[i] = x;
+  }
+  assert.equal(hits, v('grounded'));
+}
+
+export function verifySprint(v: Read, pack: number, stroke?: number[]) {
   const f = v('flBrakeTarget'),
     g = v('frBrakeTarget'),
     r = v('rlBrakeTarget'),
@@ -40,7 +72,8 @@ export function verifySprint(v: Read, pack: number) {
   close(v('flNm'), v('frNm'));
   close(v('rlNm'), v('rrNm'));
   close(v('flRegen'), v('frRegen'));
-  if (v('grounded') < 4) {
+  if (stroke) verifyRide(v, stroke);
+  else if (v('grounded') < 4) {
     assert(v('grounded') === 3 && v('rrLength') === 0.159);
     assert(!v('rrLoad') && !v('rearNm') && !v('engineKW'));
   }

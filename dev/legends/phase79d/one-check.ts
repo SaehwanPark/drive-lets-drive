@@ -5,18 +5,21 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { sprintEnvelope, verifySprint, verifySprintWheel } from './sprint-check.ts';
 
-const evo = process.argv.includes('--evo');
+const contact = process.argv.includes('--contact');
+const evo = contact || process.argv.includes('--evo');
 const launch = evo || process.argv.includes('--launch');
-const dir = evo
-  ? 'docs/data/drive/79d-evo/'
-  : launch
-    ? 'docs/data/drive/79d-one-launch/'
-    : 'docs/data/drive/79d-one/';
+const dir = contact
+  ? 'docs/data/drive/79d-evo-contact/'
+  : evo
+    ? 'docs/data/drive/79d-evo/'
+    : launch
+      ? 'docs/data/drive/79d-one-launch/'
+      : 'docs/data/drive/79d-one/';
 const sha = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
 const digest = (a: number[]) => sha(new Uint8Array(new Float64Array(a).buffer));
 const read = (name: string) => readFileSync(dir + name);
 const sums = read('SHA256SUMS').toString().trim().split('\n');
-assert.equal(sums.length, evo ? 10 : launch ? 9 : 7);
+assert.equal(sums.length, evo && !contact ? 10 : launch ? 9 : 7);
 for (const line of sums) {
   const [expected, file] = line.split('  ');
   assert.equal(sha(read(file!)), expected);
@@ -74,6 +77,11 @@ function verify(run: Run, added: number, flat = false) {
   assert.equal(run.mechanical, game.mechanical);
   assert.equal(digest(inputs), run.inputSha256);
   const lastSlip = new Map<string, number>();
+  let lastYaw = 0,
+    lastLateral = 0,
+    yawFlips = 0,
+    rearFlips = 0;
+  const stroke = contact ? Array<number>(4).fill((949 * 9.81) / 4 / 248000) : undefined;
   const speeds: number[] = [];
   const bytes = read(run.pack.file);
   assert.equal(sha(bytes), run.pack.sha256);
@@ -102,6 +110,25 @@ function verify(run: Run, added: number, flat = false) {
     const v = (key: string) => row[fields.get(key)!]!;
     const tick = i + 1;
     assert.equal(v('tick'), tick);
+    if (evo && flat && tick >= 16 && tick <= 70) {
+      assert(!v('steer') && !v('steerRad'));
+      const front = v('flFy') + v('frFy'),
+        rear = v('rlFy') + v('rrFy');
+      if (lastYaw * v('yaw') < 0) yawFlips++;
+      if (lastLateral * rear < 0) rearFlips++;
+      if (tick === 40) {
+        const moment =
+          -1.492 * front + 1.448 * rear + 0.798 * (v('frFx') + v('rrFx') - v('flFx') - v('rlFx'));
+        console.log('Flat launch tick 40', {
+          moment,
+          estimate: moment / (120 * 1811.2833122471116),
+          delta: v('yaw') - lastYaw,
+        });
+      }
+      lastYaw = v('yaw');
+      lastLateral = rear;
+      if (tick === 70) console.log('Flat launch 16–70', { yawFlips, rearFlips });
+    }
     assert.deepEqual(row.slice(gas, gas + 5), inputs.slice(5 * i, 5 * i + 5));
     speeds.push(v('speed'));
     motion.push(...row.slice(0, game.mechanical));
@@ -209,7 +236,7 @@ function verify(run: Run, added: number, flat = false) {
     assert(exhaust <= 90 && !(exhaust && (v('auxKW') || back)) && !(back && v('outputKW')));
     if (tick === run.stats.firstService) pack += added;
     close(v('addedKWh'), tick >= run.stats.firstService ? added : 0);
-    if (evo) verifySprint(v, pack);
+    if (evo) verifySprint(v, pack, stroke);
     pack -= (motor * step) / efficiency;
     assert(pack >= -1e-9);
     pack += (back + exhaust) * step * recovery;
