@@ -5,6 +5,7 @@ import { circuitLayout } from '../../src/shared/circuit/track';
 import { legendPreset, legends } from '../../src/shared/circuit/legends';
 import { LEGEND_PHYSICS_VERSION, LEGEND_SETUP_VERSION } from '../../src/shared/circuit/challenge';
 import { PHYSICS_VERSION } from '../../src/shared/circuit/timing';
+import { recordRevision } from '../../src/shared/circuit/revisions';
 import { STOCK_ASSISTS, type DriverAssists } from '../../src/shared/driver-settings';
 import {
   DRIVING_MODE_ORDER,
@@ -58,9 +59,9 @@ interface Configuration {
   physics: number;
 }
 
-export function configurations() {
+export function configurations(roadCar?: VehiclePreset['id']) {
   const rows: Configuration[] = [];
-  for (const id of VEHICLE_PRESET_ORDER)
+  for (const id of roadCar ? [roadCar] : VEHICLE_PRESET_ORDER)
     for (const mode of DRIVING_MODE_ORDER)
       for (const suspension of tiers)
         for (const tires of tiers)
@@ -72,8 +73,9 @@ export function configurations() {
                 Object.values(parts).every((t) => t === 0) ||
                 Object.values(parts).every((t) => t === 2);
               for (const assists of endpoints ? [STOCK_ASSISTS, ...assisted] : [STOCK_ASSISTS])
-                rows.push({ preset, mode, parts, assists, physics: PHYSICS_VERSION });
+                rows.push({ preset, mode, parts, assists, physics: recordRevision(id).physics });
             }
+  if (roadCar) return rows;
   for (const model of legends)
     rows.push({
       preset: legendPreset(model),

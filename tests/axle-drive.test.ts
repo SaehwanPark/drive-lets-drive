@@ -72,7 +72,7 @@ it('moves torque down the speed gradient, caps it and mirrors either axle', () =
 });
 
 it('allocates a single overrun budget independently of service and hand brakes', () => {
-  const p = VEHICLE_PRESETS.ff_compact,
+  const p = VEHICLE_PRESETS.ff_exec,
     d = p.drivetrain;
   const state = createDrivetrainState(d),
     out = output();
@@ -106,7 +106,7 @@ it('allocates a single overrun budget independently of service and hand brakes',
 });
 
 it('applies the selected turbo multiplier once without replacing the factory torque table', () => {
-  const base = cloneVehiclePreset(VEHICLE_PRESETS.ff_compact);
+  const base = cloneVehiclePreset(VEHICLE_PRESETS.ff_exec);
   expect(parseVehiclePreset(base)).toEqual(base);
   base.drivetrain.torqueCurve = [
     [850, 190],
@@ -119,5 +119,5 @@ it('applies the selected turbo multiplier once without replacing the factory tor
   expect(evaluateTorqueCurve(4000, tuned) * tuned.peakTorqueNm).toBeCloseTo(369.2);
   expect(evaluateTorqueCurve(5600, tuned) * tuned.peakTorqueNm).toBeCloseTo(220 * 1.42);
   expect(base.drivetrain.torqueCurve[1]![1]).toBe(260);
-  expect(VEHICLE_PRESETS.ff_compact.drivetrain.torqueCurve).toBeUndefined();
+  expect(VEHICLE_PRESETS.ff_exec.drivetrain.torqueCurve).toBeUndefined();
 });

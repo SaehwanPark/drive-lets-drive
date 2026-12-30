@@ -61,9 +61,10 @@ export class TuningPanel {
     this.working = cloneVehiclePreset(this.callbacks.getPreset());
     this.state.presetId = this.working.id;
     this.state.drivingMode = this.callbacks.getDrivingMode();
-    for (const ctrl of this.gui.controllersRecursive()) {
-      ctrl.updateDisplay();
-    }
+    // lil-gui controls keep a reference to the object they were created on.
+    // Rebind after a selection/import so changing the torque edits this car.
+    for (const item of this.gui.children.slice()) item.destroy();
+    this.buildControls();
   }
 
   dispose(): void {
@@ -144,14 +145,21 @@ export class TuningPanel {
       .add(this.working.drivetrain, 'frontTorqueSplit', 0.0, 1.0, 0.05)
       .name('Front Split')
       .onChange(() => this.pushUpdate());
+    const drive = this.working.drivetrain;
+    const peak = drive.peakTorqueNm,
+      curve = drive.torqueCurve;
     driveFolder
-      .add(this.working.drivetrain, 'peakTorqueNm', 150, 700, 10)
+      .add(drive, 'peakTorqueNm', 150, 700, 10)
       .name('Peak Torque')
-      .onChange(() => this.pushUpdate());
-    driveFolder
-      .add(this.working.drivetrain, 'liftOffOversteerFactor', 0.0, 1.0, 0.05)
-      .name('Lift-Off Oversteer')
-      .onChange(() => this.pushUpdate());
+      .onChange((value: number) => {
+        if (curve) drive.torqueCurve = curve.map(([rpm, nm]) => [rpm, (nm * value) / peak]);
+        this.pushUpdate();
+      });
+    if (!drive.overrunCc)
+      driveFolder
+        .add(this.working.drivetrain, 'liftOffOversteerFactor', 0.0, 1.0, 0.05)
+        .name('Lift-Off Oversteer')
+        .onChange(() => this.pushUpdate());
 
     const assistFolder = this.gui.addFolder('Steering & Assists');
     assistFolder

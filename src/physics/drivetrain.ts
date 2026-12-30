@@ -1,4 +1,4 @@
-import { clamp, clamp01, expDamp } from '../shared/math';
+import { clamp, clamp01, expDamp, smoothstep } from '../shared/math';
 import type { DrivetrainConfig, DrivingModeParams } from '../shared/presets';
 import { AUTO_REVERSE_SPEED_MS } from '../shared/types';
 import { gearedTorqueNm, splitTorque } from './axle-drive';
@@ -71,6 +71,32 @@ export function createDrivetrainState(config: Readonly<DrivetrainConfig>): Drive
   };
 }
 
+// Rolling starts (including the guide dynamometer) must not coast at 280 km/h
+// in first. Pick a legal ratio without changing standstill or older revisions.
+export function stageOverrunGear(
+  state: DrivetrainState,
+  d: Readonly<DrivetrainConfig>,
+  speedMs: number,
+  radiusM: number,
+) {
+  if (!d.overrunCc || speedMs <= 0) return;
+  const rpm = (speedMs * d.finalDriveRatio * 30) / (radiusM * Math.PI);
+  let gear = 1;
+  while (gear < d.gearRatios.length && rpm * gearRatioFor(gear, d) >= d.upshiftRpm) gear++;
+  state.gear = gear;
+  state.engineRpm = clamp(rpm * gearRatioFor(gear, d), d.idleRpm, d.maxRpm);
+}
+
+// Four-stroke work per two crank revolutions. The 1.5–2 bar total pumping
+// and friction pressure is a shared estimate, not a measured ECU map.
+export function overrunTorqueNm(d: Readonly<DrivetrainConfig>, rpm: number, throttle: number) {
+  if (!d.overrunCc || rpm <= d.idleRpm || throttle >= 0.08) return 0;
+  const engaged = smoothstep(d.idleRpm, d.idleRpm * 1.5, rpm);
+  const closed = 1 - smoothstep(0, 0.08, throttle);
+  const pressurePa = 150000 + 50000 * clamp01(rpm / d.redlineRpm);
+  return (pressurePa * d.overrunCc * 1e-6 * engaged * closed) / (4 * Math.PI);
+}
+
 /**
  * Updates automatic/manual gearbox, RPM, torque split across FF/FR/AWD/RR,
  * TCS slip limiting, and lift-off engine braking for RR personality.
@@ -112,7 +138,8 @@ export function stepDrivetrain(
   }
 
   const absForwardSpeed = Math.abs(forwardSpeedMs);
-  const wheelOmega = absForwardSpeed / Math.max(wheelRadiusM, 0.1);
+  const radius = Math.max(wheelRadiusM, 0.1);
+  const wheelOmega = absForwardSpeed / radius;
   const currentRatio = Math.abs(gearRatioFor(state.gear, config));
   const coupledRpm =
     currentRatio > 0
@@ -133,20 +160,24 @@ export function stepDrivetrain(
 
   // Automatic or requested shifts for forward gears
   if (state.gear >= 1 && state.shiftCooldownSec <= 0) {
+    const canDownshift =
+      state.gear > 1 &&
+      (!config.overrunCc ||
+        coupledRpm * gearRatioFor(state.gear - 1, config) <= currentRatio * config.maxRpm);
     if (shiftRequest === 1 && state.gear < config.gearRatios.length) {
       state.gear += 1;
       state.shiftCooldownSec = 0.22;
-    } else if (shiftRequest === -1 && state.gear > 1) {
+    } else if (shiftRequest === -1 && canDownshift) {
       state.gear -= 1;
       state.shiftCooldownSec = 0.22;
     } else if (
       state.engineRpm >= config.upshiftRpm &&
       state.gear < config.gearRatios.length &&
-      throttle > 0.1
+      (throttle > 0.1 || (config.overrunCc !== undefined && coupledRpm >= config.maxRpm))
     ) {
       state.gear += 1;
       state.shiftCooldownSec = 0.28;
-    } else if (state.engineRpm <= config.downshiftRpm && state.gear > 1 && forwardSpeedMs > 1.5) {
+    } else if (state.engineRpm <= config.downshiftRpm && canDownshift && forwardSpeedMs > 1.5) {
       state.gear -= 1;
       state.shiftCooldownSec = 0.22;
     }
@@ -183,8 +214,18 @@ export function stepDrivetrain(
     config.peakTorqueNm *
     effectiveDriveThrottle *
     state.tcsFactor;
-  const totalWheelTorqueNm = gearedTorqueNm(
-    engineTorqueNm,
+  // Resolve light pedal and backdrive at the crank first. Only one path
+  // reaches the tyres, with efficiency in the direction of power flow.
+  const dragNm =
+    config.overrunCc && ratio > 0 && forwardSpeedMs > 0
+      ? overrunTorqueNm(
+          config,
+          (wheelOmega * ratio * config.finalDriveRatio * 30) / Math.PI,
+          throttle,
+        )
+      : 0;
+  const wheelNm = gearedTorqueNm(
+    engineTorqueNm - dragNm,
     ratio,
     config.finalDriveRatio,
     config.drivetrainEfficiency,
@@ -197,13 +238,17 @@ export function stepDrivetrain(
     const target = Math.min(0.5, demand * (0.12 + 1.9 * Math.max(0, rearSlip - 0.035)));
     state.frontShare += clamp(target - state.frontShare, -0.009, 0.018);
   } else state.frontShare = config.frontTorqueSplit;
-  splitTorque(out, totalWheelTorqueNm, state.frontShare);
+  splitTorque(out, dragNm > engineTorqueNm ? 0 : wheelNm, state.frontShare);
 
   // Off-throttle lift-off oversteer cue (pronounced on RR classics)
   const offThrottle = state.gear >= 1 && throttle < 0.08 && forwardSpeedMs > 8;
-  const coastN = offThrottle
-    ? config.liftOffOversteerFactor * clamp01((forwardSpeedMs - 8) / 22) * 1400
-    : 0;
+  const coastN = config.overrunCc
+    ? dragNm > engineTorqueNm
+      ? -wheelNm / radius
+      : 0
+    : offThrottle
+      ? config.liftOffOversteerFactor * clamp01((forwardSpeedMs - 8) / 22) * 1400
+      : 0;
   // A single empirical overrun force budget, independent of the service brakes.
   out.engineBrakeFrontExtraN = config.coastBraking === 'driven' ? coastN * state.frontShare : 0;
   out.engineBrakeRearExtraN = coastN - out.engineBrakeFrontExtraN;

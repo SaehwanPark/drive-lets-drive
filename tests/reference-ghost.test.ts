@@ -4,6 +4,7 @@ import { courses, parseSetup } from '../src/shared/circuit/setup';
 import { legends } from '../src/shared/circuit/legends';
 import { referenceFor, verifiedReference } from '../src/data/circuit-references';
 import { VEHICLE_PRESET_ORDER } from '../src/shared/presets';
+import archived from '../src/data/generated/road-references.json';
 import { encodeGhost } from '../src/shared/circuit/ghost';
 
 it('replays all 39 verified laps and rejects swapped, damaged and mistimed ghosts', async () => {
@@ -47,7 +48,19 @@ it('replays all 39 verified laps and rejects swapped, damaged and mistimed ghost
   for (const car of VEHICLE_PRESET_ORDER)
     for (const { id } of courses) {
       const s = parseSetup({ car, id, mode: 'Comfort' });
-      const ref = referenceFor(s, 1)!;
+      const old = archived[`${id}:1:3:road:${car}:Comfort:stock:1`];
+      const ref = referenceFor(s, 1);
+      if (car === 'ff_compact') {
+        expect(ref).toBeUndefined();
+        expect(
+          referenceFor({ ...s, mode: 'Sport', parts: { ...s.parts, turbo: 2 } }, 1),
+        ).toBeUndefined();
+        const bytes = Uint8Array.from(readFileSync('public/circuits/ghosts/' + old.file));
+        expect((await verifiedReference(old, bytes.buffer))?.time).toBe(old.time);
+        names.add(old.file);
+        continue;
+      }
+      if (!ref) throw Error('Missing compatible lap');
       expect(ref.file).toBe(id + '-' + car + '.bin');
       names.add(ref.file);
       expect(referenceFor({ ...s, mode: 'Sport', parts: { ...s.parts, turbo: 2 } }, 1)).toEqual(

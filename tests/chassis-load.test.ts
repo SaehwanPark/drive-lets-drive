@@ -20,7 +20,7 @@ const massDistribution: MassDistribution = {
   inertiaKgM2: [1600, 1900, 500],
 };
 it('locates a synthetic center of mass on the existing asymmetric wheelbase and preserves the donor', () => {
-  const stock = VEHICLE_PRESETS.ff_compact;
+  const stock = VEHICLE_PRESETS.ff_exec;
   const source = { ...stock, massDistribution };
   const p = prepareChassis(source);
   const wheelbase = p.frontAxleZM + p.rearAxleZM;

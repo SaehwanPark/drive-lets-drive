@@ -195,21 +195,23 @@ export function CircuitHud({
             )}
             {attack && source !== 'off' && (
               <small class="ct-ghost-source" role="status" title={vehicle}>
-                {ghostFailed
-                  ? t('AI 고스트 불러오기 실패', 'AI ghost unavailable')
-                  : source === 'ai' && referenceTime !== undefined
-                    ? ghostReady
-                      ? (fixed ? ghostLabel : t('순정 AI', 'Stock AI') + ' · Comfort') +
-                        ' · ' +
-                        formatTime(referenceTime)
-                      : t('게임 AI 준비 중…', 'Loading game AI…')
-                    : loadingPersonal
-                      ? t('개인 고스트 불러오는 중…', 'Loading personal ghost…')
-                      : ghostReady
-                        ? t('개인 최고 고스트', 'Personal ghost')
-                        : c.best
-                          ? t('개인 고스트 없음', 'Personal ghost unavailable')
-                          : t('첫 유효 랩부터 표시', 'After a valid lap')}
+                {source === 'ai' && referenceTime === undefined
+                  ? t('호환 AI 랩 없음', 'No matching AI lap')
+                  : ghostFailed
+                    ? t('AI 고스트 불러오기 실패', 'AI ghost unavailable')
+                    : source === 'ai' && referenceTime !== undefined
+                      ? ghostReady
+                        ? (fixed ? ghostLabel : t('순정 AI', 'Stock AI') + ' · Comfort') +
+                          ' · ' +
+                          formatTime(referenceTime)
+                        : t('게임 AI 준비 중…', 'Loading game AI…')
+                      : loadingPersonal
+                        ? t('개인 고스트 불러오는 중…', 'Loading personal ghost…')
+                        : ghostReady
+                          ? t('개인 최고 고스트', 'Personal ghost')
+                          : c.best
+                            ? t('개인 고스트 없음', 'Personal ghost unavailable')
+                            : t('첫 유효 랩부터 표시', 'After a valid lap')}
               </small>
             )}
             {backup !== undefined && (
@@ -237,7 +239,7 @@ export function CircuitHud({
       </div>
       <div class="ct-buttons" inert={paused || !!practice?.done || !!contest?.over}>
         <div class="ct-tools">
-          {ghostFailed && (
+          {ghostFailed && referenceTime !== undefined && (
             <button class="ct-retry" onClick={retryGhost}>
               {t('AI 재시도', 'Retry AI')}
             </button>

@@ -7,6 +7,7 @@ interface StockLimits extends Revision {
   launch: number;
   lateral: readonly number[];
   braking: readonly number[];
+  assisted?: readonly (readonly number[])[];
 }
 
 // Setup-time compatibility checksum, not authentication. Include the measured
@@ -31,6 +32,7 @@ export function guideBinding(
       row.launch,
       row.lateral,
       row.braking,
+      ...(row.assisted ? [row.assisted] : []),
     ],
     (key, value: unknown) => {
       if (key === 'name' || key === 'description' || key === 'bodyColorHex') return undefined;

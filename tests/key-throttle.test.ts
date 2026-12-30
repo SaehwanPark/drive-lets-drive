@@ -57,15 +57,20 @@ it('carries a held accelerator through a real corner without a lift or a second 
   for (let i = 0; i < 120; i++) sim.step(makeInput());
   const entry = drive(399, 0);
   expect(v.speedKmh).toBeGreaterThan(49);
-  expect(entry).toBeGreaterThan(0.5);
-  expect(entry).toBeLessThan(0.75);
+  expect(entry).toBeGreaterThan(0.75);
+  expect(entry).toBeLessThan(1);
+  expect(Math.abs(entry - v.tractionThrottle)).toBeLessThan(0.02);
   const turning = drive(12, 1);
   expect(turning).toBeLessThan(entry - 0.03);
   expect(turning).toBeGreaterThan(entry * 0.75);
   drive(138, 1);
   expect(Math.abs(v.weightTransfer.latG)).toBeGreaterThan(0.7);
-  expect(drive(60, 0)).toBeGreaterThan(entry);
-  expect(drive(48, 0)).toBeGreaterThan(0.95);
+  // The SiR still needs load protection in first. It can go to full
+  // throttle once the 1→2 shift reduces the front axle demand.
+  expect(drive(60, 0)).toBeGreaterThan(turning);
+  expect(v.gear).toBe(1);
+  expect(drive(120, 0)).toBeGreaterThan(0.95);
+  expect(v.gear).toBe(2);
   expect(v.speedKmh).toBeGreaterThan(58);
   expect(v.totalCollisions).toBe(0);
 });

@@ -33,9 +33,7 @@ const gp = parseTrack(JSON.parse(readFileSync('public/circuits/gp.json', 'utf8')
 const hill = parseTrack(JSON.parse(readFileSync('public/circuits/haruna.json', 'utf8')), 'haruna');
 const original = revisions.recordRevision;
 const fixtures = archived();
-const road = fixtures.find(
-  (r) => currentKey(r.key) === recordKey(ff, 1, settings) && r.key.startsWith(previousId),
-)!;
+const road = fixtures.find((r) => r.car === ff.car && r.key.startsWith(previousId + ':lap:gp:'))!;
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -44,15 +42,19 @@ afterEach(() => {
 it('keeps the original addresses and isolates a change in either P or V across modes and AI', () => {
   const gc8 = parseSetup({ group: 'sports', sport: 'gc8' });
   const idr = parseSetup({ group: 'legends', legend: 'idr' });
-  const old = recordKey(ff, 1, settings);
-  expect(old).toBe(currentKey(road.key));
+  const old = currentKey(road.key);
+  const current = recordKey(ff, 1, settings);
+  expect(current).toBe(old.replace(':3:ff_compact:', ':7:road:ff_compact:2:'));
+  expect(boundRecord(current)).toBe(true);
+  expect(referenceFor(ff, 1)).toBeUndefined();
+  expect(mountainKey(hill, ff.car, settings)).toContain(':stock:2:Sport:7:');
   expect(boundRecord(old)).toBe(false);
   expect(recordKey(gc8, 1, settings)).toContain(':5:sports:gc8:1:Sport:');
   expect(recordKey(idr, 1, settings)).toContain(':4:legends:idr:1:Sport:');
-  expect(referenceFor(ff, 1)).toBeDefined();
+  expect(referenceFor({ ...ff, car: 'ff_exec' }, 1)).toBeDefined();
   const changed = circuitPreset(ff);
-  changed.drivetrain.coastBraking = 'driven';
-  expect(() => guideProfile(changed, 'Sport', settings.assists)).toThrow(/revised dynamics/);
+  delete changed.drivetrain.overrunCc;
+  expect(() => guideProfile(changed, 'Sport', settings.assists)).toThrow(/out of date/);
   const change = vi.spyOn(revisions, 'recordRevision');
   change.mockImplementation((car) =>
     car === 'ff_compact' ? { physics: 6, version: 1 } : original(car),
@@ -67,7 +69,7 @@ it('keeps the original addresses and isolates a change in either P or V across m
   expect(referenceFor(ff, 1)).toBeUndefined();
   expect(() => guideProfile(circuitPreset(ff), 'Sport', settings.assists)).toThrow(/out of date/);
   expect(() => guideProfile(circuitPreset(idr), 'Sport', settings.assists)).not.toThrow();
-  change.mockImplementation((car) => ({ ...original(car), version: 2 }));
+  change.mockImplementation((car) => ({ ...revisions.originalSpec(car), version: 2 }));
   expect(recordKey(ff, 1, settings)).toContain(':3:road:ff_compact:2:Sport:');
   expect(recordKey(gc8, 1, settings)).toContain(':5:sports:gc8:2:Sport:');
   expect(recordKey(idr, 1, settings)).toContain(':4:legends:idr:2:Sport:');
@@ -135,7 +137,10 @@ function origin() {
 it('views 61A without writes, rejects misaddressed bytes and restarts on the new pair alone', async () => {
   const { local, db, writes } = origin();
   const old = currentKey(road.key);
-  const mountain = mountainKey(hill, ff.car, settings);
+  const mountain = mountainKey(hill, ff.car, settings).replace(
+    ':stock:2:Sport:7:',
+    ':stock:1:Sport:3:',
+  );
   for (const row of fixtures.filter(
     (r) => r.key.startsWith(previousId) && [old, mountain].includes(currentKey(r.key)),
   )) {
@@ -147,7 +152,6 @@ it('views 61A without writes, rejects misaddressed bytes and restarts on the new
     );
   }
   const before = structuredClone({ local, db });
-  vi.spyOn(revisions, 'recordRevision').mockReturnValue({ physics: 6, version: 1 });
   const key = recordKey(ff, 1, settings);
   expect(await inspectPreviousBest(old, gp.length)).toMatchObject({
     bound: false,
@@ -197,8 +201,8 @@ it('views 61A without writes, rejects misaddressed bytes and restarts on the new
     decodeGhost(encoded, time, replayBinding(key.replace(productId, previousId), lap)),
   ).toBeTruthy();
   for (const other of [
-    key.replace(':6:road:', ':7:road:'),
-    key.replace('ff_compact:1:', 'ff_compact:2:'),
+    key.replace(':7:road:', ':6:road:'),
+    key.replace('ff_compact:2:', 'ff_compact:1:'),
   ]) {
     expect(parseLap(other, gp.length, storedLap(key, lap))).toBeNull();
     expect(decodeGhost(encoded, time, replayBinding(other, lap))).toBeNull();

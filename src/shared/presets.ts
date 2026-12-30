@@ -55,6 +55,8 @@ export interface DrivetrainConfig {
   rearVectoring?: 'yaw-demand';
   /** Absent keeps the rear lift cue and the independent lift yaw assist. */
   coastBraking?: 'driven';
+  /** Swept volume of a four-stroke engine with geared overrun instead of the speed cue. */
+  overrunCc?: number;
   /** New revisions can opt into both wheel requests for traction feedback. */
   tractionFeedback?: 'axle';
   torqueCurve?: readonly (readonly [number, number])[];
@@ -153,6 +155,8 @@ export interface MassDistribution {
   readonly cgHeightM: number;
   /** Principal moments about the center of mass, in chassis axes. */
   readonly inertiaKgM2?: readonly [pitch: number, yaw: number, roll: number];
+  /** Part of the specified mass, at an estimated station along the chassis. */
+  readonly powertrain?: Readonly<{ fraction: number; centerZM: number; transverse: boolean }>;
 }
 
 export interface VehiclePreset {
@@ -186,6 +190,17 @@ export interface VehiclePreset {
   suspension: SuspensionConfig;
   drivetrain: DrivetrainConfig;
   assist: AssistConfig;
+}
+
+// Static spring equilibrium used for both staging and CG placement.
+export function equilibriumY(p: Readonly<VehiclePreset>) {
+  const compression = Math.min(
+    p.suspension.maxTravelM * 0.85,
+    (p.massKg * 9.81 * 0.25) / Math.max(p.suspension.springRateNm, 1),
+  );
+  const mount =
+    -p.halfHeightM + (p.track ? 0.28 + (p.track.frontDropM + p.track.rearDropM) * 0.5 : 0.08);
+  return p.wheelRadiusM + (p.suspension.restLengthM - compression) - mount;
 }
 
 // Equal suspension travel on staggered tyres needs the smaller wheel's
@@ -252,12 +267,18 @@ const BASE_ASSIST: AssistConfig = {
   mouseSteerSensitivity: 1.1,
 };
 
+// Japanese three-door SiR 5MT (1991-09). Retain the mounted wheel geometry
+// and scale spring/damper/bar rates with mass to preserve ride and travel.
+const civicMass = 1040;
+const civicScale = civicMass / 1220;
+const civicNm = 16 * 9.80665;
+
 export const VEHICLE_PRESETS: Readonly<Record<VehicleId, VehiclePreset>> = {
   ff_compact: {
     id: 'ff_compact',
     name: 'Civic Hatch (FF)',
     description: 'Stable front-drive starter. Gentle understeer on throttle, predictable braking.',
-    massKg: 1220,
+    massKg: civicMass,
     halfWidthM: 0.89,
     halfHeightM: 0.42,
     halfLengthM: 2.15,
@@ -266,12 +287,19 @@ export const VEHICLE_PRESETS: Readonly<Record<VehicleId, VehiclePreset>> = {
     frontAxleZM: 1.32,
     rearAxleZM: 1.24,
     comOffsetZM: -0.22,
-    comOffsetYM: -0.24,
-    brakeForceMaxN: 14200,
+    comOffsetYM: 0.56 - (0.32 + 0.42 - 0.08 + 0.46 - (civicMass * 9.81) / (4 * 34000 * civicScale)),
+    massDistribution: {
+      frontFraction: (1.24 + 0.22) / 2.56,
+      cgHeightM: 0.56,
+      powertrain: { fraction: 1 / 6, centerZM: -1.32, transverse: true },
+    },
+    // Scale from the published 50 km/h, 14 m stop. The game also applies
+    // rolling resistance, overrun and its own assists at contact.
+    brakeForceMaxN: Math.round((civicMass * (50 / 3.6) ** 2) / (2 * 14)),
     frontBrakeBias: 0.68,
     handbrakeForceN: 9500,
     dragAreaCdA: 0.68,
-    rollingResistanceN: 190,
+    rollingResistanceN: Math.round(0.15 * civicMass),
     antiFlipStrength: 8.5,
     maxAngularSpeedRadS: 4.2,
     bodyColorHex: 0x3b82f6,
@@ -285,17 +313,18 @@ export const VEHICLE_PRESETS: Readonly<Record<VehicleId, VehiclePreset>> = {
       slipRatioFloorFactor: 0.74,
       lateralStiffness: 1.08,
       loadSensitivity: 0.024,
-      refWheelLoadN: 3100,
-      frontGripBias: 0.96,
+      refWheelLoadN: (civicMass * 9.81) / 4,
+      frontGripBias: 1,
+      combinedDemand: 'contact',
     },
     suspension: {
       restLengthM: 0.46,
       maxTravelM: 0.34,
-      springRateNm: 34000,
-      bumpDampingNsM: 3600,
-      reboundDampingNsM: 4500,
-      antiRollFrontNm: 7600,
-      antiRollRearNm: 4200,
+      springRateNm: 34000 * civicScale,
+      bumpDampingNsM: 3600 * civicScale,
+      reboundDampingNsM: 4500 * civicScale,
+      antiRollFrontNm: 7600 * civicScale,
+      antiRollRearNm: 4200 * civicScale,
       visualExaggeration: 1.4,
       pitchRadPerG: 0.032,
       rollRadPerG: 0.044,
@@ -303,15 +332,30 @@ export const VEHICLE_PRESETS: Readonly<Record<VehicleId, VehiclePreset>> = {
     drivetrain: {
       type: 'FF',
       frontTorqueSplit: 1.0,
-      peakTorqueNm: 260,
+      peakTorqueNm: civicNm,
+      coastBraking: 'driven',
+      tractionFeedback: 'axle',
+      overrunCc: 1595,
+      // B16A net ratings, with estimated intermediate and cutoff samples.
+      torqueCurve: [
+        [850, 78],
+        [2400, 116],
+        [4200, 137],
+        [5500, 140],
+        [6500, 151],
+        [7300, civicNm],
+        [7800, (170 * 0.73549875 * 30000) / (7800 * Math.PI)],
+        [8200, 130],
+        [8500, 0],
+      ],
       idleRpm: 850,
-      redlineRpm: 6600,
-      maxRpm: 7200,
-      upshiftRpm: 6100,
-      downshiftRpm: 2500,
-      finalDriveRatio: 3.9,
-      gearRatios: [3.4, 2.08, 1.44, 1.08, 0.86, 0.71],
-      reverseRatio: 3.2,
+      redlineRpm: 8200,
+      maxRpm: 8500,
+      upshiftRpm: 8000,
+      downshiftRpm: 3500,
+      finalDriveRatio: 4.4,
+      gearRatios: [3.23, 2.105, 1.458, 1.107, 0.848],
+      reverseRatio: 3,
       drivetrainEfficiency: 0.9,
       liftOffOversteerFactor: 0.15,
     },
@@ -831,14 +875,76 @@ function isDrivetrainType(value: unknown): value is DrivetrainType {
   return value === 'FF' || value === 'FR' || value === 'AWD' || value === 'RR';
 }
 
+// Parse the complete road overrun setup together. The old six-speed debug
+// files have none of these fields and must keep their original meaning.
+function roadDynamics(
+  mass: unknown,
+  halfLengthM: number,
+  tire: Record<string, unknown>,
+  d: Record<string, unknown>,
+) {
+  if (!isRecord(mass) || 'inertiaKgM2' in mass || !isRecord(mass.powertrain)) return null;
+  const { frontFraction, cgHeightM, powertrain } = mass;
+  const { fraction, centerZM, transverse } = powertrain;
+  const { overrunCc, torqueCurve, idleRpm, maxRpm, peakTorqueNm } = d;
+  if (
+    !isFiniteInRange(frontFraction, 0.1, 0.9) ||
+    !isFiniteInRange(cgHeightM, 0.1, 1.5) ||
+    !isFiniteInRange(fraction, 0.01, 0.5) ||
+    !isFiniteInRange(centerZM, -halfLengthM, halfLengthM) ||
+    Math.abs(centerZM) >= halfLengthM ||
+    typeof transverse !== 'boolean' ||
+    tire.combinedDemand !== 'contact' ||
+    d.coastBraking !== 'driven' ||
+    d.tractionFeedback !== 'axle' ||
+    !isFiniteInRange(overrunCc, 250, 10000) ||
+    !isFiniteInRange(idleRpm, 400, 2500) ||
+    !isFiniteInRange(maxRpm, 3500, 16000) ||
+    !isFiniteInRange(peakTorqueNm, 50, 1800) ||
+    !Array.isArray(torqueCurve) ||
+    torqueCurve.length < 2 ||
+    torqueCurve.length > 128
+  )
+    return null;
+  const curve: [number, number][] = [];
+  let peak = 0;
+  for (const point of torqueCurve) {
+    if (
+      !Array.isArray(point) ||
+      point.length !== 2 ||
+      !isFiniteInRange(point[0], idleRpm, maxRpm) ||
+      !isFiniteInRange(point[1], 0, 1800) ||
+      point[0] <= (curve.at(-1)?.[0] ?? 0)
+    )
+      return null;
+    peak = Math.max(peak, point[1]);
+    curve.push([point[0], point[1]]);
+  }
+  if (
+    curve[0]![0] !== idleRpm ||
+    curve.at(-1)![0] !== maxRpm ||
+    curve.at(-1)![1] !== 0 ||
+    Math.abs(peak - peakTorqueNm) > 1e-8
+  )
+    return null;
+  return {
+    massDistribution: { frontFraction, cgHeightM, powertrain: { fraction, centerZM, transverse } },
+    drive: {
+      overrunCc,
+      torqueCurve: curve,
+      coastBraking: 'driven',
+      tractionFeedback: 'axle',
+    } as const,
+  };
+}
+
 /**
  * Runtime schema guard for imported preset JSON files or MCP load_preset payloads.
  * Rejects malformed values instead of relying on unsafe type assertions.
  */
 export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
   // Fixed circuit setups are constructed in code, never loaded as city upgrades.
-  if (isRecord(raw) && ('track' in raw || 'mountain' in raw || 'massDistribution' in raw))
-    return null;
+  if (isRecord(raw) && ('track' in raw || 'mountain' in raw)) return null;
   if (!isRecord(raw)) return null;
   if (!isVehicleId(raw.id) || typeof raw.name !== 'string' || typeof raw.description !== 'string') {
     return null;
@@ -872,8 +978,19 @@ export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
   const assist = raw.assist;
   if (!isRecord(tire) || !isRecord(susp) || !isRecord(drive) || !isRecord(assist)) return null;
 
-  if (
+  const revised =
+    'massDistribution' in raw ||
     'combinedDemand' in tire ||
+    'coastBraking' in drive ||
+    'tractionFeedback' in drive ||
+    'torqueCurve' in drive ||
+    'overrunCc' in drive;
+  const dynamics = revised
+    ? roadDynamics(raw.massDistribution, raw.halfLengthM, tire, drive)
+    : null;
+  if (revised && !dynamics) return null;
+
+  if (
     !isFiniteInRange(tire.peakMu, 0.2, 2.5) ||
     !isFiniteInRange(tire.slipAnglePlateauStartRad, 0.02, 0.8) ||
     !isFiniteInRange(tire.slipAnglePlateauEndRad, 0.05, 1.2) ||
@@ -907,12 +1024,8 @@ export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
   }
 
   if (
-    // The six-speed debug format cannot round-trip these fixed-spec capabilities.
     'activeCenter' in drive ||
     'rearVectoring' in drive ||
-    'coastBraking' in drive ||
-    'tractionFeedback' in drive ||
-    'torqueCurve' in drive ||
     !isDrivetrainType(drive.type) ||
     !isFiniteInRange(drive.frontTorqueSplit, 0, 1) ||
     !isFiniteInRange(drive.peakTorqueNm, 50, 1800) ||
@@ -926,7 +1039,7 @@ export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
     !isFiniteInRange(drive.drivetrainEfficiency, 0.4, 1.0) ||
     !isFiniteInRange(drive.liftOffOversteerFactor, 0, 1.5) ||
     !Array.isArray(drive.gearRatios) ||
-    drive.gearRatios.length !== 6 ||
+    drive.gearRatios.length !== (dynamics ? 5 : 6) ||
     !drive.gearRatios.every((ratio) => isFiniteInRange(ratio, 0.3, 8.0))
   ) {
     return null;
@@ -946,8 +1059,20 @@ export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
     return null;
   }
 
-  const ratios = drive.gearRatios as [number, number, number, number, number, number];
+  const ratios = drive.gearRatios;
+  if (
+    dynamics &&
+    (!(
+      drive.idleRpm < drive.downshiftRpm &&
+      drive.downshiftRpm < drive.upshiftRpm &&
+      drive.upshiftRpm <= drive.redlineRpm &&
+      drive.redlineRpm < drive.maxRpm
+    ) ||
+      ratios.some((r, i) => i > 0 && r >= ratios[i - 1]!))
+  )
+    return null;
   return {
+    ...(dynamics && { massDistribution: dynamics.massDistribution }),
     id: raw.id,
     name: raw.name,
     description: raw.description,
@@ -970,6 +1095,7 @@ export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
     maxAngularSpeedRadS: raw.maxAngularSpeedRadS,
     bodyColorHex: raw.bodyColorHex,
     tire: {
+      ...(dynamics && { combinedDemand: 'contact' }),
       peakMu: tire.peakMu,
       slipAnglePlateauStartRad: tire.slipAnglePlateauStartRad,
       slipAnglePlateauEndRad: tire.slipAnglePlateauEndRad,
@@ -995,6 +1121,7 @@ export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
       rollRadPerG: susp.rollRadPerG,
     },
     drivetrain: {
+      ...dynamics?.drive,
       type: drive.type,
       frontTorqueSplit: drive.frontTorqueSplit,
       peakTorqueNm: drive.peakTorqueNm,
@@ -1004,7 +1131,10 @@ export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
       upshiftRpm: drive.upshiftRpm,
       downshiftRpm: drive.downshiftRpm,
       finalDriveRatio: drive.finalDriveRatio,
-      gearRatios: [ratios[0], ratios[1], ratios[2], ratios[3], ratios[4], ratios[5]],
+      // Length and every ratio have been checked against the selected format.
+      gearRatios: dynamics
+        ? [ratios[0]!, ratios[1]!, ratios[2]!, ratios[3]!, ratios[4]!]
+        : [ratios[0]!, ratios[1]!, ratios[2]!, ratios[3]!, ratios[4]!, ratios[5]!],
       reverseRatio: drive.reverseRatio,
       drivetrainEfficiency: drive.drivetrainEfficiency,
       liftOffOversteerFactor: drive.liftOffOversteerFactor,

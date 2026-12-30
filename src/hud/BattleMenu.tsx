@@ -4,7 +4,8 @@ import { customCar } from './BattlePair';
 import type { ComponentChildren } from 'preact';
 import type { Duel } from '../shared/circuit/contest';
 import type { Section } from '../shared/circuit/practice';
-import type { Setup } from '../shared/circuit/setup';
+import { selectedCar, type Setup } from '../shared/circuit/setup';
+import { classPool } from '../data/circuit-grid';
 import './contest.css';
 
 interface Props {
@@ -96,7 +97,9 @@ export function BattleMenu({ en, contest: c, change, routes, children, setup }: 
       <div class="ct-rules">
         <b>
           {type === 'class'
-            ? t('양쪽 순정 Sport', 'Both stock Sport')
+            ? classPool(setup.id, c.level ?? 'Pro', selectedCar(setup)).length
+              ? t('양쪽 순정 Sport', 'Both stock Sport')
+              : t('동급 상대 없음 · 동일 순정 차량', 'No class match · Same stock car')
             : type === 'random'
               ? t('상대 순정 Sport', 'AI stock Sport')
               : labels[formats.indexOf(type)]}{' '}

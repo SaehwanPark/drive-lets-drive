@@ -61,7 +61,7 @@ export interface Entrant {
   model: Model;
   slot: number;
   place: number;
-  median: number;
+  median: number | null;
 }
 
 export function sharedLimit(drivers: readonly Entrant[]) {

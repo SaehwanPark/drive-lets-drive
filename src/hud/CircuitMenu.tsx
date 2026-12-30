@@ -12,6 +12,7 @@ import { battleRoutes } from '../shared/circuit/battle';
 import { FixedSetup, RecordSummary } from './LegendChallenge';
 import { legends, sports, isSport, carName, type CarId } from '../shared/fleet';
 import { nextGhost, targetCar } from '../shared/circuit/challenge';
+import { referenceFor } from '../data/circuit-references';
 import { sections, type Section } from '../shared/circuit/practice';
 import index from '../data/generated/circuit-index.json';
 import {
@@ -462,7 +463,9 @@ export function CircuitMenu({
                   >
                     {t('고스트', 'Ghost')} ·{' '}
                     {s.roadGhost === 'ai'
-                      ? t('순정 AI', 'Stock AI') + ' (Comfort)'
+                      ? referenceFor(s, map.version)
+                        ? t('순정 AI', 'Stock AI') + ' (Comfort)'
+                        : t('호환 AI 랩 없음', 'No matching AI lap')
                       : s.roadGhost === 'personal'
                         ? t('개인 최고', 'Best')
                         : t('끄기', 'Off')}{' '}

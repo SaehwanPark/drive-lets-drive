@@ -210,7 +210,7 @@ it('opens the shipped collection without migrating unknown times and binds a new
     locks: { request: async (_key: string, save: () => unknown) => save() },
   });
   const place = { route: 'gp', car: 'ff_compact' } as const;
-  const summary = () => trophySummary(trophies.read().items, place, { physics: 3, version: 1 });
+  const summary = () => trophySummary(trophies.read().items, place, { physics: 7, version: 2 });
   expect(summary()).toMatchObject({ count: 1, current: undefined });
   expect(port.setItem).not.toHaveBeenCalled();
   const run = new CleanRun();
@@ -227,7 +227,7 @@ it('opens the shipped collection without migrating unknown times and binds a new
   await saved;
   expect(claim.receipt).toBe('repeat');
   expect(port.setItem).toHaveBeenCalledTimes(1);
-  expect([...data.keys()].at(-1)).toBe(versionedPrefix + 'gp:ff_compact:3:1');
+  expect([...data.keys()].at(-1)).toBe(versionedPrefix + 'gp:ff_compact:7:2');
   expect(summary()).toMatchObject({
     count: 2,
     current: { count: 1, bestSeconds: 240 },
