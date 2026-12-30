@@ -67,7 +67,7 @@ it('distinguishes an outstanding personal read from a missing ghost', async () =
       throw new DOMException('Disabled', 'SecurityError');
     },
   });
-  const road = recordKey(parseSetup({ car: 'ff_compact' }), 1, DEFAULT_SETTINGS);
+  const road = recordKey(parseSetup({ car: 'ff_exec' }), 1, DEFAULT_SETTINGS);
   const replay = new CircuitReplay(road, 'personal', 150);
   expect(replay.loadingPersonal).toBe(true);
   expect(replay.available).toBe(false);

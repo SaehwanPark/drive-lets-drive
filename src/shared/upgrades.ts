@@ -1,4 +1,4 @@
-import { cloneVehiclePreset, type VehiclePreset } from './presets';
+import { cloneVehiclePreset, equilibriumY, type VehiclePreset } from './presets';
 
 export type UpgradeSlot = 'suspension' | 'turbo' | 'tires' | 'brakes';
 
@@ -184,6 +184,8 @@ export function applyUpgradeLoadout(
   preset.suspension.antiRollRearNm *= SUSP_ARB_MULT[sT];
   preset.suspension.pitchRadPerG *= SUSP_ROLL_PITCH_MULT[sT];
   preset.suspension.rollRadPerG *= SUSP_ROLL_PITCH_MULT[sT];
+  if (preset.massDistribution)
+    preset.comOffsetYM = preset.massDistribution.cgHeightM - equilibriumY(preset);
 
   const multiplier = TURBO_TORQUE_MULT[tT];
   preset.drivetrain.peakTorqueNm *= multiplier;

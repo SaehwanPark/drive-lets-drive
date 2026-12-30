@@ -1,25 +1,31 @@
 import { clamp } from '../shared/math';
-import { cloneVehiclePreset, wheelHalfTrack, type VehiclePreset } from '../shared/presets';
+import {
+  cloneVehiclePreset,
+  equilibriumY,
+  wheelHalfTrack,
+  type VehiclePreset,
+} from '../shared/presets';
 
-// Static spring equilibrium used for both staging and CG placement.
-export function equilibriumY(p: Readonly<VehiclePreset>) {
-  const compression = Math.min(
-    p.suspension.maxTravelM * 0.85,
-    (p.massKg * 9.81 * 0.25) / Math.max(p.suspension.springRateNm, 1),
-  );
-  const mount =
-    -p.halfHeightM + (p.track ? 0.28 + (p.track.frontDropM + p.track.rearDropM) * 0.5 : 0.08);
-  return p.wheelRadiusM + (p.suspension.restLengthM - compression) - mount;
-}
+export { equilibriumY };
 
 // Resolve after upgrades, before installing the clone. Never move a wheel,
 // collider or render guide to obtain a desired static weight distribution.
 export function prepareChassis(source: VehiclePreset) {
   const p = cloneVehiclePreset(source);
   if (!p.massDistribution) return p;
-  const { frontFraction, cgHeightM, inertiaKgM2 } = p.massDistribution;
+  const { frontFraction, cgHeightM, inertiaKgM2, powertrain } = p.massDistribution;
   if (!(frontFraction > 0 && frontFraction < 1 && Number.isFinite(cgHeightM) && cgHeightM > 0))
     throw RangeError('Invalid mass distribution');
+  if (
+    powertrain &&
+    (inertiaKgM2 ||
+      !(
+        powertrain.fraction > 0 &&
+        powertrain.fraction < 1 &&
+        Math.abs(powertrain.centerZM) < p.halfLengthM
+      ))
+  )
+    throw RangeError('Invalid powertrain placement');
   if (inertiaKgM2 !== undefined) {
     const [x, y, z] = inertiaKgM2;
     if (
@@ -44,10 +50,30 @@ export function chassisInertia(p: Readonly<VehiclePreset>) {
     w = p.halfWidthM * 2,
     h = p.halfHeightM * 2,
     l = p.halfLengthM * 2;
-  return {
+  const box = {
     x: (m / 12) * (h * h + l * l) * 1.12,
     y: (m / 12) * (w * w + l * l) * 0.95,
     z: (m / 12) * (w * w + h * h) * 1.2,
+  };
+  const distribution = p.massDistribution;
+  if (!distribution?.powertrain) return box;
+  // Split the same total mass into a shell and an engine/gearbox envelope.
+  // Both centroids lie at CG height. Shift the residual shell oppositely to
+  // preserve the axle weights. Parallel-axis terms add to m f d² / (1-f)
+  // about pitch and yaw, and zero about roll.
+  const unit = distribution.powertrain;
+  const f = unit.fraction,
+    shell = 1 - f;
+  const z = p.rearAxleZM - distribution.frontFraction * (p.frontAxleZM + p.rearAxleZM);
+  const shift = (m * f * (unit.centerZM - z) ** 2) / shell;
+  const width = unit.transverse ? 1 : 0.65;
+  const length = unit.transverse ? 0.65 : 1;
+  const height = 0.6,
+    k = (m * f) / 12;
+  return {
+    x: shell * box.x + k * (height ** 2 + length ** 2) + shift,
+    y: shell * box.y + k * (width ** 2 + length ** 2) + shift,
+    z: shell * box.z + k * (width ** 2 + height ** 2),
   };
 }
 

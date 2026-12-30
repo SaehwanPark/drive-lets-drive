@@ -41,6 +41,8 @@ interface Stock {
   version: number;
   /** Opt into the axle feedback, driven coast and contact demand together. */
   contactPhysics?: number;
+  /** Displacement in cm³ and estimated location of the engine and transmission. */
+  powertrain?: { cc: number; centerZM: number; transverse: boolean };
 }
 const specs: Record<MountainModel, Stock> = {
   gc8: {
@@ -176,7 +178,10 @@ const specs: Record<MountainModel, Stock> = {
     spring: 30400,
     mu: 0.99,
     drag: 0.62,
-    version: 1,
+    version: 2,
+    contactPhysics: 7,
+    // Longitudinal 4A-GEU. Place the combined unit 25 cm aft of the front axle.
+    powertrain: { cc: 1587, centerZM: -0.95, transverse: false },
   },
   nsx: {
     base: 'fr_coupe',
@@ -211,7 +216,10 @@ const specs: Record<MountainModel, Stock> = {
     spring: 43900,
     mu: 1.09,
     drag: 0.57,
-    version: 1,
+    version: 2,
+    contactPhysics: 7,
+    // Transverse C30A and gearbox, estimated 45 cm forward of the rear axle.
+    powertrain: { cc: 2977, centerZM: 0.815, transverse: true },
   },
 };
 
@@ -291,7 +299,26 @@ function build(id: MountainModel): VehiclePreset {
     liftOffOversteerFactor: 0.14,
   };
   if (s.contactPhysics !== undefined) {
-    p.massDistribution = { frontFraction: s.frontWeight, cgHeightM: s.cg };
+    const unit = s.powertrain;
+    p.massDistribution = {
+      frontFraction: s.frontWeight,
+      cgHeightM: s.cg,
+      ...(unit && {
+        powertrain: { fraction: 1 / 6, centerZM: unit.centerZM, transverse: unit.transverse },
+      }),
+    };
+    if (unit) {
+      p.drivetrain.overrunCc = unit.cc;
+      p.tire.frontGripBias = 1;
+      if (s.frontTyre) {
+        // Estimate the reference load per mm of nominal section width.
+        // Keep the sum of the four references at mg and the peak mu unchanged.
+        const front = s.frontTyre[0],
+          rear = s.tyre[0];
+        const perMm = (2 * p.tire.refWheelLoadN) / (front + rear);
+        p.tire.axleReferenceN = [front * perMm, rear * perMm];
+      }
+    }
     p.drivetrain.coastBraking = 'driven';
     p.drivetrain.tractionFeedback = 'axle';
     p.tire.combinedDemand = 'contact';

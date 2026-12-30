@@ -160,6 +160,15 @@ it.each(mountainModels)(
 it('keeps the mid-engine axle layout and staggered tyres independent of the RR rig', () => {
   const p = mountainPreset('nsx');
   expect(p.drivetrain.type).toBe('MR');
+  const [front, rear] = p.tire.axleReferenceN!;
+  expect(2 * (front + rear)).toBeCloseTo(p.massKg * 9.81, 8);
+  expect(front / rear).toBeCloseTo(205 / 225, 8);
+  expect(computeEffectiveMu(p.tire, 1, front, true)).toBeCloseTo(p.tire.peakMu, 8);
+  expect(computeEffectiveMu(p.tire, 1, rear, false)).toBeCloseTo(p.tire.peakMu, 8);
+  expect(computeEffectiveMu(p.tire, 1, 3300, true)).toBeLessThan(
+    computeEffectiveMu(p.tire, 1, 3300, false),
+  );
+  expect(mountainPreset('ae86').tire.axleReferenceN).toBeUndefined();
   expect(p.mountain).toMatchObject({ position: 'mid', driven: 'rear', engine: 'v6' });
   expect(p.drivetrain.frontTorqueSplit).toBe(0);
   expect(p.drivetrain.liftOffOversteerFactor).toBeLessThan(0.35);

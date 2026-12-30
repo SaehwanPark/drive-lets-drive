@@ -22,7 +22,7 @@ it('rejects moved and damaged mountain records and ghosts', () => {
     mountainKey(reverseRoute(track), setup.car, DEFAULT_SETTINGS),
     mountainKey({ ...track, version: 2 }, setup.car, DEFAULT_SETTINGS),
     mountainKey(track, 'ff_exec', DEFAULT_SETTINGS),
-    key.replace('stock:1', 'stock:2'),
+    key.replace('stock:2', 'stock:1'),
     key.replace('full', 'entry'),
   ]) {
     expect(other).not.toBe(key);

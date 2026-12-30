@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { configurations, protocol, type Measurement } from './dynamometer';
+import { configurations, originalReport as saved, protocol, type Measurement } from './dynamometer';
 
-const saved = 'docs/data/competition/duel-limits.json.gz';
 const generated = 'src/data/generated/guide-limits.json';
 const source = process.argv[3] ?? saved;
 const read = (path: string) => gunzipSync(readFileSync(path)).toString('utf8');
@@ -110,12 +109,8 @@ const output =
     setup: protocol.legendSetup,
     profiles,
   }) + '\n';
-if (process.argv[2] === '--write') {
-  writeFileSync(generated, output);
-  if (source !== saved) writeFileSync(saved, readFileSync(source));
-} else {
-  assert.equal(readFileSync(generated, 'utf8'), output);
-  if (source !== saved)
-    assert(read(saved) === raw, 'The repeated sweeps differ from the archived measurements');
-}
+if (source !== saved)
+  assert(read(saved) === raw, 'The repeated sweeps differ from the archived measurements');
+if (process.argv[2] === '--write') writeFileSync(generated, output);
+else assert.equal(readFileSync(generated, 'utf8'), output);
 console.log({ configurations: plan.length, bands, accepted, maxDifference, bytes: output.length });

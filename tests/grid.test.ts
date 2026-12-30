@@ -52,9 +52,15 @@ describe('race roster and limits', () => {
             count: gridSizes.at(-1)!,
           });
           expect(drivers[0]!.model).toBe(m);
-          expect(drivers.every((d) => Math.abs(d.median / drivers[0]!.median - 1) <= 0.05)).toBe(
-            true,
-          );
+          const reference = drivers[0]!.median;
+          if (reference === null) {
+            expect(['ff_compact', 'ae86', 'nsx', 'evo6']).toContain(m);
+            expect(drivers.every((d) => d.median === null && d.model === m)).toBe(true);
+          } else {
+            expect(
+              drivers.every((d) => d.median !== null && Math.abs(d.median / reference - 1) <= 0.05),
+            ).toBe(true);
+          }
         }
     const roster = raceGrid(gp, s, { ...raceChoice('gp'), format: 'class' });
     expect(roster[0]!.preset).toEqual(circuitPreset(parseSetup({})));

@@ -53,6 +53,7 @@ import type { SimEventBus } from '../shared/events';
 import { MAX_NPC_SLOTS, type NpcProxyTransform } from '../shared/phase2-types';
 import {
   createDrivetrainState,
+  stageOverrunGear,
   availableDriveForce,
   stepDrivetrain,
   vectorRear,
@@ -826,6 +827,7 @@ export class VehiclePhysicsRig {
     const m = speed / Math.hypot(1, point.grade);
     const velocity = { x: rz * m, y: point.grade * m, z: -rx * m };
     this.chassisBody.setLinvel(velocity, true);
+    stageOverrunGear(this.drivetrainState, this.preset.drivetrain, speed, this.preset.wheelRadiusM);
     Object.assign(this.scratchPrevLinVel, velocity);
     for (let i = 0; i < 4; i++) this.wheelAngularVels[i] = speed / wheelRadius(this.preset, i);
     this.world.propagateModifiedBodyPositionsToColliders();
@@ -2617,8 +2619,8 @@ export class VehiclePhysicsRig {
 
   private applyChassisMassAndCollider(): void {
     const p = this.preset;
-    // The measured drag area and rolling resistance already cover coast-down.
-    this.chassisBody.setLinearDamping(p.track || p.mountain ? 0 : 0.04);
+    // Geared overrun, rolling resistance and aerodynamic drag cover coast-down.
+    this.chassisBody.setLinearDamping(p.track || p.mountain || p.drivetrain.overrunCc ? 0 : 0.04);
     this.chassisCollider.setContactSkin(p.track ? 0.005 : 0);
     const inertia = chassisInertia(p);
     this.yawInertia = inertia.y;

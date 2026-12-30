@@ -42,7 +42,9 @@ export function RaceLineup({
         <small>
           {open
             ? t('상대 차량 선택', 'Choose each opponent')
-            : t('순정 Sport · 중앙값 ±5%', 'Stock Sport · Median ±5%')}
+            : drivers[0]?.median === null
+              ? t('호환 기록 없음 · 동일 차량', 'No matching times · Same car')
+              : t('순정 Sport · 중앙값 ±5%', 'Stock Sport · Median ±5%')}
         </small>
       </div>
       {drivers.map(({ slot, model, place, median }) => {
@@ -72,7 +74,7 @@ export function RaceLineup({
             ) : (
               <strong>{carName(model)}</strong>
             )}
-            {!open && <span>{formatTime(median)}</span>}
+            {!open && <span>{median === null ? '—' : formatTime(median)}</span>}
           </div>
         );
       })}

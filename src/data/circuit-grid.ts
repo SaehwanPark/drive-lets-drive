@@ -1,4 +1,5 @@
 import { selectedCar } from '../shared/circuit/setup';
+import { originalRevision, recordRevision } from '../shared/circuit/revisions';
 import classes from './generated/circuit-classes.json';
 import type { Difficulty } from '../shared/circuit/difficulty';
 import type { CourseId, Setup } from '../shared/circuit/setup';
@@ -11,11 +12,17 @@ import {
   type RaceSetup,
 } from '../shared/circuit/grid';
 
+// The median archive contains only the original P/V combinations. Keep the
+// existing one-make fallback if a class cannot be established for this car.
+function measured(model: Model) {
+  return originalRevision(model, recordRevision(model));
+}
 export function classPool(id: CourseId, level: Difficulty, target: Model) {
+  if (!measured(target)) return [];
   const table = classes[id][level];
   const time = table[target];
   return models
-    .filter((m) => m !== target && sameClass(table[m], time))
+    .filter((m) => m !== target && measured(m) && sameClass(table[m], time))
     .sort((a, b) => Math.abs(table[a] - time) - Math.abs(table[b] - time));
 }
 
@@ -36,7 +43,7 @@ export function lineUp(s: Setup, r: RaceSetup) {
       model,
       slot,
       place: slot === 0 ? place : slot <= place ? slot - 1 : slot,
-      median: table[model],
+      median: measured(model) ? table[model] : null,
     });
   }
   return drivers;

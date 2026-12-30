@@ -12,15 +12,20 @@ export interface Revision {
 }
 
 // Public identities only. The chassis donor may have an unrelated setup version.
-const versions: Readonly<Partial<Record<VehicleId | Legend, number>>> = {};
+const versions: Readonly<Partial<Record<VehicleId | Legend, Revision>>> = {
+  ff_compact: { physics: 7, version: 2 },
+};
 export function recordRevision(car: CarId): Revision {
   if (isSport(car)) {
     const { physics, version } = mountainPreset(car).mountain!;
     return { physics, version };
   }
-  return isLegend(car)
-    ? { physics: LEGEND_PHYSICS_VERSION, version: versions[car] ?? LEGEND_SETUP_VERSION }
-    : { physics: PHYSICS_VERSION, version: versions[car] ?? 1 };
+  return (
+    versions[car] ??
+    (isLegend(car)
+      ? { physics: LEGEND_PHYSICS_VERSION, version: LEGEND_SETUP_VERSION }
+      : { physics: PHYSICS_VERSION, version: 1 })
+  );
 }
 
 // A wire-format constant. Raising the live physics version must never move this boundary.

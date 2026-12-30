@@ -5,6 +5,11 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.174.0] - 2026-12-30
+
+- The Civic Hatch now uses the 1040 kg SiR and its high-revving five-speed drivetrain. The Thunder Apex 86 and Nexis NA-1 also coast through the driven wheels at the selected gear ratio. All three account for where the engine and transmission sit.
+- Updated their corner guides and mountain opponent limits. P7/V2 times and ghosts are separate from previous records. The menu flags unavailable AI laps and uses the same car when no compatible class times exist.
+
 ## [1.173.0] - 2026-12-30
 
 - The stock Lance Evo VI now uses the GSR's published front and rear axle weights, shares coasting drag across the driven wheels, and accounts for tire load when braking and turning.

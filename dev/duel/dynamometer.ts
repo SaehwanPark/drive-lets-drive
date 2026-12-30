@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { HeadlessSimulation } from '../../src/core';
 import { circuitLayout } from '../../src/shared/circuit/track';
 import { legendPreset, legends } from '../../src/shared/circuit/legends';
 import { LEGEND_PHYSICS_VERSION, LEGEND_SETUP_VERSION } from '../../src/shared/circuit/challenge';
 import { PHYSICS_VERSION } from '../../src/shared/circuit/timing';
+import { originalSpec, recordRevision } from '../../src/shared/circuit/revisions';
 import { STOCK_ASSISTS, type DriverAssists } from '../../src/shared/driver-settings';
 import {
   DRIVING_MODE_ORDER,
@@ -58,22 +61,40 @@ interface Configuration {
   physics: number;
 }
 
-export function configurations() {
+// The original P3/P4 report predates the fleet rename. Preserve the labels
+// and derive the retired Civic's combinations from its stock input (row 0).
+// Live per-car measurements never read or update this archive.
+export const originalReport = 'docs/data/competition/duel-limits.json.gz';
+function originalInputs(): Configuration[] {
+  const raw = gunzipSync(readFileSync(originalReport));
+  assert.equal(
+    createHash('sha256').update(raw).digest('hex'),
+    '8d4a34bf01bf40c1f2508d26f54179a0bd3ccb0a360a0a9ba08774c632613eed',
+  );
+  return JSON.parse(raw.toString('utf8')).runs;
+}
+
+export function configurations(roadCar?: VehiclePreset['id']) {
   const rows: Configuration[] = [];
-  for (const id of VEHICLE_PRESET_ORDER)
+  const archived = roadCar ? null : originalInputs();
+  for (const id of roadCar ? [roadCar] : VEHICLE_PRESET_ORDER) {
+    const stock = archived && id === 'ff_compact' ? archived[0]!.preset : VEHICLE_PRESETS[id];
+    const { physics } = roadCar ? recordRevision(id) : originalSpec(id);
     for (const mode of DRIVING_MODE_ORDER)
       for (const suspension of tiers)
         for (const tires of tiers)
           for (const brakes of tiers)
             for (const turbo of tiers) {
               const parts = { suspension, tires, brakes, turbo };
-              const { preset } = applyUpgradeLoadout(VEHICLE_PRESETS[id], parts);
+              const { preset } = applyUpgradeLoadout(stock, parts);
               const endpoints =
                 Object.values(parts).every((t) => t === 0) ||
                 Object.values(parts).every((t) => t === 2);
               for (const assists of endpoints ? [STOCK_ASSISTS, ...assisted] : [STOCK_ASSISTS])
-                rows.push({ preset, mode, parts, assists, physics: PHYSICS_VERSION });
+                rows.push({ preset, mode, parts, assists, physics });
             }
+  }
+  if (!archived) return rows;
   for (const model of legends)
     rows.push({
       preset: legendPreset(model),
@@ -82,6 +103,11 @@ export function configurations() {
       assists: STOCK_ASSISTS,
       physics: LEGEND_PHYSICS_VERSION,
     });
+  for (const [i, { preset }] of rows.entries()) {
+    const original = archived[i]!.preset;
+    preset.name = original.name;
+    preset.description = original.description;
+  }
   return rows;
 }
 

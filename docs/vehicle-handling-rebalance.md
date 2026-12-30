@@ -1,6 +1,6 @@
 # Phase 79 · 차종별 주행성 및 물리 리밸런싱
 
-**상태 · 2026-12-28 13:26 EST 계획 승인, [79A 독립 감사와 기준선](phase79a-audit.md) 기록, 물리 구현 전.** [Phase 78 차량·코스](roadmap.md#world-art)는 내부 시연 범위에서 인수했다. 아래는 승인 당시 목표와 절차다. 후속 작업은 #460–464로 분리했다. [#460 물리 변경 전 계약](phase79a-contract.md)에서 트림·계측·기록 근거를 확인할 수 있다.
+**상태 · 2026-12-28 13:26 EST 계획 승인.** [79A 감사와 기준선](phase79a-audit.md), [79B 공통 물리 인수](https://github.com/SaehwanPark/drive-lets-drive/issues/461#issuecomment-8215156036)에 이어 [79C의 첫 세 대](phase79c-ff-fr-mr.md)는 독립 검토 중이다. [Phase 78 차량·코스](roadmap.md#world-art)는 내부 시연 범위에서 인수했다. 아래는 승인 당시 목표와 절차다. 후속 작업은 #460–464로 분리했다. [#460 물리 변경 전 계약](phase79a-contract.md)에서 트림·계측·기록 근거를 확인할 수 있다.
 
 ## 목표와 비목표
 
