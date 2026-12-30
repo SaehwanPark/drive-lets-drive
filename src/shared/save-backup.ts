@@ -7,7 +7,7 @@ import { UPGRADE_SLOTS } from './upgrades';
 // Includes the completion IDs needed to merge an entire browser's trophy history.
 export const MAX_BACKUP_BYTES = 6 * 1024 * 1024;
 export type BackupTarget = 'current' | '1.82' | '1.67';
-const VERSION = 3;
+const VERSION = 4;
 const PARTS = new Set<string>(UPGRADE_SLOTS);
 
 export type BackupRead =
@@ -55,10 +55,12 @@ export async function encodeBackup(
   target: BackupTarget = 'current',
 ): Promise<string> {
   const progress = parseFileProgress(value);
-  const trophies = readCollection(items);
-  if (!progress || !trophies) throw Error('Invalid backup');
+  const all = readCollection(items);
+  if (!progress || !all) throw Error('Invalid backup');
+  // 1.82 can only represent the original, unversioned completions.
+  const trophies = target === '1.82' ? all.filter((t) => !t.revision) : all;
   const format = target === 'current' ? productId : previousId;
-  const version = target === '1.67' ? 2 : VERSION;
+  const version = target === '1.67' ? 2 : trophies.some((t) => t.revision) ? VERSION : 3;
   const data = version === 2 ? { progress } : { progress, trophies };
   const text =
     JSON.stringify({
@@ -89,7 +91,7 @@ export async function decodeBackup(text: string): Promise<BackupRead> {
     return progress ? { ok: true, progress, legacy: true } : { ok: false, reason: 'format' };
   }
   if (!storageIds.some((id) => id === file.format)) return { ok: false, reason: 'format' };
-  if (file.version !== VERSION && file.version !== 2 && file.version !== 1)
+  if (file.version !== VERSION && file.version !== 3 && file.version !== 2 && file.version !== 1)
     return { ok: false, reason: 'version' };
   if (
     !isRecord(file.progress) ||
@@ -97,8 +99,14 @@ export async function decodeBackup(text: string): Promise<BackupRead> {
   )
     return { ok: false, reason: 'format' };
   const progress = parseFileProgress(file.progress);
-  const current = file.version === VERSION;
+  const current = file.version === VERSION || file.version === 3;
   const trophies = current ? readCollection(file.trophies) : [];
+  if (
+    trophies &&
+    ((file.version === VERSION) !== trophies.some((t) => !!t.revision) ||
+      (file.version === VERSION && file.format !== productId))
+  )
+    return { ok: false, reason: 'version' };
   if (
     !progress ||
     !trophies ||

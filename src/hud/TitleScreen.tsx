@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef } from 'preact/hooks';
 import { connectedPad, moveInMenu, watchPad } from '../input/gamepad-menu';
 import { tripCount, useText } from './messages';
 import { LanguagePicker } from './LanguagePicker';
+import { trophyCount } from '../shared/trophies';
 import type { HudSnapshot } from '../shared/types';
 import type { HudActions } from './App';
 import { Wordmark } from './Wordmark';
@@ -161,7 +162,7 @@ export function TitleScreen({
       >
         <Cup /> {t('Trophies')}{' '}
         <strong>
-          {snapshot.collection.items.length}
+          {trophyCount(snapshot.collection.items)}
           <span>/90</span>
         </strong>
         <kbd aria-hidden="true">{pad ? 'LB' : 'B'}</kbd>

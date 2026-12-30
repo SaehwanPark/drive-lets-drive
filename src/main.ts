@@ -5,7 +5,7 @@ import { dismissView } from './hud/view-notice';
 import { viewStore } from './view-store';
 import { runSchool, schoolPage, type SchoolPage } from './driving-school';
 import { sessionSeed } from './session-seed';
-import { trophies, trophyPrefix } from './trophy-store';
+import { trophies, trophyPrefix, versionedPrefix } from './trophy-store';
 import { trophyNotice } from './hud/trophy-notice';
 import { trophyMode, type Trophy, type TrophySelection } from './shared/trophies';
 import { SettingsStore } from './settings-store';
@@ -701,6 +701,7 @@ async function bootstrap(): Promise<void> {
       if (activeScene === 'philly') openPanel('backup');
     },
     onRestoreProgress: restoreProgress,
+    onRecordHistory: async (place) => (await import('./record-history')).recordHistory(place),
     onBackupTrophies: () => trophies.backup(),
     onChangeView: (patch) => {
       viewStore.change(patch);
@@ -984,7 +985,9 @@ async function bootstrap(): Promise<void> {
       title &&
       !switching &&
       !syncingCollection &&
-      (event.key === null || event.key.startsWith(trophyPrefix))
+      (event.key === null ||
+        event.key.startsWith(trophyPrefix) ||
+        event.key.startsWith(versionedPrefix))
     ) {
       syncingCollection = true;
       requestAnimationFrame(() => {

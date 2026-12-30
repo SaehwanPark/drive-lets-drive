@@ -29,9 +29,13 @@ export function legacyRoad({ physics, version }: Revision) {
 }
 
 // Fixed identity of the shipped guide tables and key-only replay formats.
+export function originalSpec(car: CarId): Revision {
+  return { physics: isVehicleId(car) ? 3 : isSport(car) ? 5 : 4, version: 1 };
+}
+
 export function originalRevision(car: CarId, revision: Revision) {
-  if (isVehicleId(car)) return legacyRoad(revision);
-  return revision.version === 1 && revision.physics === (isSport(car) ? 5 : 4);
+  const spec = originalSpec(car);
+  return revision.version === spec.version && revision.physics === spec.physics;
 }
 
 // Decode the identity separately from deciding whether it may be played or written.

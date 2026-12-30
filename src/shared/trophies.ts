@@ -1,4 +1,5 @@
 import { isCar, type CarId } from './fleet';
+import type { Revision } from './circuit/revisions';
 
 export const trophyRoutes = ['gp', 'north', 'south', 'down', 'up'] as const;
 export type TrophyRoute = (typeof trophyRoutes)[number];
@@ -10,7 +11,11 @@ export interface TrophyPlace {
 // Keep the original results so importing the same file, or a file containing
 // both old and new laps, always gives the same totals.
 export type Finish = readonly [id: string, at: number, seconds: number];
-export interface Trophy extends TrophyPlace {
+export interface TrophyRecord extends TrophyPlace {
+  // Older completions have no recoverable physics or vehicle identity.
+  readonly revision?: Revision;
+}
+export interface Trophy extends TrophyRecord {
   readonly firstAt: number;
   readonly firstSeconds: number;
   readonly bestSeconds: number;
@@ -20,6 +25,44 @@ export interface Trophy extends TrophyPlace {
 
 export function trophyId(place: TrophyPlace) {
   return place.route + ':' + place.car;
+}
+
+export function trophySlotId(place: TrophyRecord) {
+  const r = place.revision;
+  return trophyId(place) + (r ? ':' + r.physics + ':' + r.version : '');
+}
+
+export function trophyCount(items: readonly Trophy[]) {
+  return new Set(items.map(trophyId)).size;
+}
+
+export function trophySummary(items: readonly Trophy[], place: TrophyPlace, revision: Revision) {
+  const matches = items.filter((item) => trophyId(item) === trophyId(place));
+  const current = matches.find(
+    (t) => t.revision?.physics === revision.physics && t.revision.version === revision.version,
+  );
+  const ids = new Set(matches.flatMap((t) => t.finishes.map(([id]) => id)));
+  return {
+    count: ids.size,
+    firstAt: matches.length ? Math.min(...matches.map((t) => t.firstAt)) : null,
+    current,
+    previous: matches.filter((t) => t !== current),
+  };
+}
+
+function validRevision(value: unknown): value is Revision {
+  return (
+    !!value &&
+    typeof value === 'object' &&
+    'physics' in value &&
+    'version' in value &&
+    typeof value.physics === 'number' &&
+    Number.isSafeInteger(value.physics) &&
+    value.physics > 0 &&
+    typeof value.version === 'number' &&
+    Number.isSafeInteger(value.version) &&
+    value.version > 0
+  );
 }
 
 function validFinish(value: unknown): value is Finish {
@@ -36,7 +79,8 @@ function validFinish(value: unknown): value is Finish {
   );
 }
 
-export function trophy({ route, car }: TrophyPlace, results: readonly Finish[]): Trophy {
+export function trophy({ route, car, revision }: TrophyRecord, results: readonly Finish[]): Trophy {
+  if (revision !== undefined && !validRevision(revision)) throw Error('Invalid trophy revision');
   if (!trophyRoutes.includes(route) || !isCar(car) || !results.length)
     throw Error('Invalid trophy');
   const unique = new Map<string, Finish>();
@@ -51,7 +95,16 @@ export function trophy({ route, car }: TrophyPlace, results: readonly Finish[]):
   const [, firstAt, firstSeconds] = finishes[0]!;
   let bestSeconds = firstSeconds;
   for (const finish of finishes) bestSeconds = Math.min(bestSeconds, finish[2]);
-  return { route, car, firstAt, firstSeconds, bestSeconds, count: finishes.length, finishes };
+  return {
+    route,
+    car,
+    ...(revision ? { revision: { physics: revision.physics, version: revision.version } } : {}),
+    firstAt,
+    firstSeconds,
+    bestSeconds,
+    count: finishes.length,
+    finishes,
+  };
 }
 
 export function readTrophy(input: unknown): Trophy | null {
@@ -72,7 +125,12 @@ export function readTrophy(input: unknown): Trophy | null {
   const route = trophyRoutes.find((id) => id === input.route);
   if (!route) return null;
   try {
-    const item = trophy({ route, car: input.car }, input.finishes);
+    const revision = 'revision' in input ? input.revision : undefined;
+    if (revision !== undefined && !validRevision(revision)) return null;
+    const item = trophy(
+      { route, car: input.car, ...(revision ? { revision } : {}) },
+      input.finishes,
+    );
     return item.count === input.finishes.length &&
       item.count === input.count &&
       item.firstAt === input.firstAt &&
@@ -88,10 +146,16 @@ export function readTrophy(input: unknown): Trophy | null {
 export function readCollection(data: unknown): Trophy[] | null {
   if (!Array.isArray(data)) return null;
   const items = new Map<string, Trophy>();
+  const finishes = new Set<string>();
   for (const raw of data) {
     const item = readTrophy(raw);
-    if (!item || items.has(trophyId(item))) return null;
-    items.set(trophyId(item), item);
+    if (!item || items.has(trophySlotId(item))) return null;
+    for (const [id] of item.finishes) {
+      const key = trophyId(item) + ':' + id;
+      if (finishes.has(key)) return null;
+      finishes.add(key);
+    }
+    items.set(trophySlotId(item), item);
   }
   return [...items.values()];
 }

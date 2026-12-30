@@ -296,6 +296,9 @@ export const messages = {
   'Export for': '내보낼 버전',
   'Current version · progress and trophies': '현재 버전 · 진행과 트로피',
   '1.82.0 · progress and trophies': '1.82.0 · 진행과 트로피',
+  '1.82.0 · progress and legacy trophies only': '1.82.0 · 진행과 판본 미상 트로피만',
+  'This file excludes versioned trophies. Save a current backup to keep them.':
+    '판본이 있는 트로피는 제외됩니다. 모두 보관하려면 현행 백업도 받으세요.',
   '1.67.1 · progress only, no trophies': '1.67.1 · 진행만, 트로피 제외',
   'Download backup': '백업 다운로드',
   'Review previous': '이전 기록 보기',

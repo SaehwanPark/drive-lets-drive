@@ -68,11 +68,16 @@ it('checks both cars, course version and past decisions before resuming, and sur
     s = series();
   let raw = '',
     fail = false;
+  const slot = 'drive-lets-drive:mountain-rivals:v2:slope:1:keyboard:100:75:gc8:5:1:evo6:5:1';
   vi.stubGlobal('localStorage', {
-    getItem: (key: string) => (key === 'drive-lets-drive:mountain-rivals:v1' ? raw || null : null),
+    get length() {
+      return raw ? 1 : 0;
+    },
+    key: () => slot,
+    getItem: (key: string) => (key === slot ? raw || null : null),
     setItem: (key: string, v: string) => {
       if (fail) throw new DOMException('full', 'QuotaExceededError');
-      expect(key).toBe('drive-lets-drive:mountain-rivals:v1');
+      expect(key).toBe(slot);
       raw = v;
     },
   });
@@ -109,5 +114,8 @@ it('checks both cars, course version and past decisions before resuming, and sur
   resumed.settle(resumed.begin(), { decision: 'swap', winner: -1 });
   store.save(resumed);
   expect(store.temporary).toBe(false);
-  expect(new RivalStore(track, DEFAULT_SETTINGS).last!.result).toBe('draw');
+  expect(JSON.parse(raw).legs[2][0]).toContain(':reverse:full:gc8:');
+  const final = new RivalStore(track, DEFAULT_SETTINGS);
+  expect(final.previousLegs).toBe(0);
+  expect(final.last!.result).toBe('draw');
 });
