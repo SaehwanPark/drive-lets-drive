@@ -3,6 +3,8 @@ import { LanguagePicker } from './LanguagePicker';
 import { useState } from 'preact/hooks';
 import type { AudioMix } from '../shared/audio-mix';
 import {
+  DRIFT_KEYS,
+  isDriftKey,
   CONTROL_SCHEMES,
   DEFAULT_SETTINGS,
   type ControlScheme,
@@ -233,6 +235,9 @@ const CONTROLS: Record<ControlScheme, { name: Message; help: Message }> = {
 };
 
 function ControlSettings({ value, change }: PreferencesProps) {
+  const en = value.language === 'en';
+  const [capture, setCapture] = useState<'ready' | 'listen' | 'reserved'>('ready');
+  const options = DRIFT_KEYS.map((key) => key.slice(3)).join(' · ');
   const t = useText();
   return (
     <>
@@ -253,6 +258,56 @@ function ControlSettings({ value, change }: PreferencesProps) {
         </div>
       </fieldset>
       <p class="scheme-help">{t(CONTROLS[value.scheme].help)}</p>
+      <div class="menu-check">
+        <label class="menu-check">
+          <input
+            type="checkbox"
+            checked={value.driftEnabled}
+            onChange={() => change({ driftEnabled: !value.driftEnabled })}
+          />
+          {en ? 'Drift input · no steering assist yet' : '드리프트 입력 · 조향 보조 미적용'}
+        </label>
+        <button
+          type="button"
+          class="hud-btn-secondary drift-key"
+          onClick={() => setCapture('listen')}
+          onBlur={() => setCapture('ready')}
+          onKeyDown={(event) => {
+            if (capture === 'ready' || event.code === 'Tab') return;
+            event.stopPropagation();
+            event.preventDefault();
+            if (event.repeat) return;
+            if (event.code === 'Escape') return setCapture('ready');
+            if (
+              event.ctrlKey ||
+              event.altKey ||
+              event.metaKey ||
+              event.shiftKey ||
+              event.isComposing ||
+              !isDriftKey(event.code)
+            )
+              return setCapture('reserved');
+            change({ driftKey: event.code });
+            setCapture('ready');
+          }}
+        >
+          {en ? 'Change key' : '키 변경'} · {value.driftKey.slice(3)}
+        </button>
+      </div>
+      <p class="scheme-help" role="status">
+        {capture === 'ready'
+          ? en
+            ? 'Hold the key and steer left or right. Release to end the request.'
+            : '키를 누른 채 좌우 한 방향으로 조향하세요. 놓으면 요청이 끝납니다.'
+          : (capture === 'reserved'
+              ? en
+                ? 'Reserved key or shortcut. '
+                : '조작·메뉴 또는 시스템 예약 키입니다. '
+              : '') +
+            (en ? 'Choose ' : '선택 ') +
+            options +
+            (en ? ' (Esc cancels)' : ' (Esc 취소)')}
+      </p>
       <Slider
         label={t('Keyboard steering')}
         value={value.keyboard}
@@ -353,7 +408,14 @@ const RESET_LABEL = {
 } as const;
 const RESET = {
   Display: { graphics, guide, waitForFinish: DEFAULT_SETTINGS.waitForFinish },
-  Controls: { scheme, keyboard, mouse, freelook },
+  Controls: {
+    scheme,
+    keyboard,
+    mouse,
+    freelook,
+    driftEnabled: false,
+    driftKey: DEFAULT_SETTINGS.driftKey,
+  },
   Assists: { assists: DEFAULT_SETTINGS.assists },
   Audio: { muted, mix },
 };

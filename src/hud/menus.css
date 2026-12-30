@@ -321,3 +321,9 @@
     width: 100%;
   }
 }
+
+.menu-card .drift-key {
+  margin-left: auto;
+  padding: 9px 14px;
+  border-radius: 8px;
+}

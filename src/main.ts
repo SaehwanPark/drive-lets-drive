@@ -1,3 +1,4 @@
+import { hideDrift, showDrift } from './hud/drift-notice';
 import { firstFrameDrawn, loadFailed, showLoading } from './loading';
 import { audition } from './audio/ignition';
 import { changeView, restoreView, lookBack } from './drive-camera';
@@ -417,6 +418,7 @@ async function bootstrap(): Promise<void> {
   function applyControls(value: DriverSettings) {
     rawInput.assists = value.assists;
     if (input?.getScheme() !== value.scheme) input?.setScheme(value.scheme);
+    input?.setDrift(value);
     input?.setControlResponse(value.keyboard, value.mouse, value.freelook);
   }
 
@@ -537,6 +539,7 @@ async function bootstrap(): Promise<void> {
     onPauseToggle: togglePause,
     canQuietPause: () => !title && !panel && !switching && !hudRoot.inert,
     onQuietChange: (quiet) => {
+      if (quiet) hideDrift();
       audio.setPaused(quiet);
       if (!quiet) resumeFrames();
     },
@@ -623,6 +626,7 @@ async function bootstrap(): Promise<void> {
     if (page === 'mountain' || page === 'circuit') showLoading('menu');
     audio.setPaused(true);
     inputAdapter.suspend();
+    hideDrift();
     inputAdapter.dispose();
     dismissView();
     hud.dispose();
@@ -780,6 +784,14 @@ async function bootstrap(): Promise<void> {
   function refreshHud(force = false): void {
     if (switching || !hud.shouldRender(force)) return;
     const snap = getSim().getSnapshot();
+    if (title || panel || !input) hideDrift();
+    else
+      showDrift(
+        input.drift,
+        settings.current.language === 'en',
+        input.steerBeforeDrift,
+        rawInput.steer,
+      );
     const surf = SURFACES[snap.dominantSurface];
     const preset = VEHICLE_PRESETS[snap.presetId];
     hudSnapshot.license = savedProgression.license;

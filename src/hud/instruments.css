@@ -172,6 +172,7 @@ body:has(.hud-steering, .ct-hint) .view-notice {
   border-radius: 0.5em;
   background: #0815269e;
 }
+.drift-notice,
 .rear-notice {
   position: fixed;
   z-index: 5;
@@ -188,6 +189,11 @@ body:has(.hud-steering, .ct-hint) .view-notice {
     800 clamp(13px, 1.8vh, 19px)/1.1 Figtree,
     system-ui,
     sans-serif;
+}
+.drift-notice {
+  top: auto;
+  bottom: 16vh;
+  font-size: 14px;
 }
 body:has(.rear-notice) .corner-call {
   visibility: hidden;

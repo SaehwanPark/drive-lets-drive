@@ -24,7 +24,8 @@ const recoveryLabels = {
 // Only the active session owns shortcuts beyond InputAdapter's shared bindings.
 export function drivingBindings(
   mode: GuideMode,
-  settings: Pick<DriverSettings, 'language' | 'scheme'>,
+  settings: Pick<DriverSettings, 'language' | 'scheme'> &
+    Partial<Pick<DriverSettings, 'driftEnabled' | 'driftKey'>>,
   canShift: boolean,
 ) {
   const en = settings.language === 'en';
@@ -38,6 +39,11 @@ export function drivingBindings(
     { action: t('조향', 'Steer'), keyboard: 'A D / ← →', pad: t('왼쪽 스틱', 'Left stick') },
     { action: t('핸드브레이크', 'Handbrake'), keyboard: 'Space', pad: 'A / B' },
   ];
+  if (settings.driftKey)
+    drive.push({
+      action: t('드리프트 입력', 'Drift input') + (settings.driftEnabled ? '' : ' · OFF'),
+      keyboard: settings.driftKey.slice(3) + ' + ← / →',
+    });
   if (canShift)
     drive.push({
       action: t('전진 단 내림 / 올림 요청', 'Forward gears · down / up'),

@@ -4,7 +4,7 @@
 
 [격리 Chrome 재시작](data/drive/79e-restart/README.md)에서 GP와 하루나의 일반·스포츠·Legends 각 한 사례를 확인했다. 61A 네 건과 합성 두 건을 조회하고 새 합성 기록을 썼다. 기존 17개 항목은 유지됐고 개인 기록과 고스트 각 6개, 대전과 트로피 각 1개를 더한 31개가 재시작 후 일치했다. 실제 사용자 저장은 열지 않았다.
 
-세단·해치 메뉴 주행, 실제 대회 재개와 순위·델타·메달 화면, 호환 AI 재생, 운전자 체감은 미확인이다. 옛 안내는 원자료만 읽었다. GT3 후진비는 게임 3.30과 기본차 3.42의 차이를 남겼다. 919·ONE의 한계는 아래에 기록했다. Phase 80은 별도 결정까지 문서 단계에 둔다.
+세단·해치 메뉴 주행, 실제 대회 재개와 순위·델타·메달 화면, 호환 AI 재생, 운전자 체감은 미확인이다. 옛 안내는 원자료만 읽었다. GT3 후진비는 게임 3.30과 기본차 3.42의 차이를 남겼다. 919·ONE의 한계는 아래에 기록했다. [Phase 80](keyboard-drift.md)은 79E 이후 입력 후보만 구현했다.
 
 [1.181.0 후보의 세단·타르가 관측](data/drive/79e-coast/README.md)에서 아래 1·2번의 감속 축과 조향 복귀를 비교했다. 표의 현행 값은 1.180.0 기준이다. [#481](https://github.com/SaehwanPark/drive-lets-drive/issues/464#issuecomment-8224644291)에서 두 차의 P17/V2 감속 기구만 인수했다. 세단 구판 연장 입력 충돌과 두 차의 작은 변화량을 고려해 산길 탈출과 체감은 보류한다. [3번 FR 두 차 비교](data/drive/79e-fr/README.md)는 [기존 P3/V1 유지](https://github.com/SaehwanPark/drive-lets-drive/issues/464#issuecomment-8224753584)로 인수했다. [4번 일반 AWD 두 차의 P18/V2 감속](data/drive/79e-awd/README.md)은 [고정 비율의 감속 배분만 인수](https://github.com/SaehwanPark/drive-lets-drive/issues/464#issuecomment-8224977769)했다. [5번 GT2·GT3](data/drive/79e-gt/README.md)는 [전진 직선에 한해 P4/V1 유지](https://github.com/SaehwanPark/drive-lets-drive/issues/464#issuecomment-8225140967)로 인수했다.
 
