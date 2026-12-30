@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="655" viewBox="0 0 1080 655">
+  <title>Haruna · downhill station 60 and 1516, shared ground span, compressed vertical scale</title>
+  <defs>
+    <g id="oak">
+      <path fill="#554732" d="M-3 1L-1-56L-20-76L1-59L13-97L5-57L26-77L4-50L4 2Z"/>
+      <path d="M-4-52 Q-31-41-33-62Q-53-82-28-86Q-29-102-12-100Q0-119 17-101Q36-104 32-84Q56-73 31-64Q27-47 12-55Z"/>
+      <path fill="#c9ba6e" fill-opacity=".41" d="M-30-84Q-28-102-13-99Q-4-118 14-101Q20-90 3-92Q-6-78-19-83Z"/>
+    </g>
+    <g id="susuki" fill="none" stroke-linecap="round">
+      <path stroke="#8c7237" stroke-width="1.6" d="M0 0Q1-12-4-16M2 0Q4-9 8-10M4 0Q0-8-9-9M0 0L-1-15"/>
+      <path stroke="#cf9d50" stroke-width="3" d="M-4-16L-7-19M8-10L9-13M-1-15L2-20"/>
+    </g>
+  </defs>
+  <rect width="1080" height="655" fill="#f7f4e9"/>
+  <g font-family="Helvetica,Arial,sans-serif" fill="#283c39">
+    <text x="42" y="42" font-size="22" font-weight="bold">HARUNA  /  33</text>
+    <text x="1038" y="42" text-anchor="end" font-size="15">FIELD STUDY     ·     DOWNHILL     /     01</text>
+    <path d="M42 61H1038M42 273H1038M42 607H1038" stroke="#a9aa97"/>
+    <text x="42" y="96" font-size="18" font-weight="bold">A   0060   /   1,108 m</text>
+    <text x="42" y="125" font-size="15">Numanohara</text>
+    <text x="42" y="145" font-size="15">Mown edges</text>
+    <path fill="#cbd1bb" d="M205 197L242 162L305 185L445 137L572 179L751 133L890 177L954 135L1045 168V210H205Z"/>
+    <path d="M205 196L465 201L545 198L585 192H665L705 196L785 198L1045 196V217H205Z" fill="#897048"/>
+    <path d="M205 196L465 201L545 198L585 192H665L705 196L785 198L1045 196" stroke="#b49a54" stroke-width="6" fill="none"/>
+    <path d="M568 194H682M923 195H944" stroke="#c7b18b" stroke-width="7"/>
+    <path d="M585 192H665" stroke="#464d49" stroke-width="8"/>
+    <use href="#oak" x="0" y="0" transform="translate(289 198) scale(.48)" fill="#6e7644"/>
+    <use href="#oak" transform="translate(1010 196) scale(.75)" fill="#485836"/>
+    <use href="#oak" transform="translate(855 197) scale(.39)" fill="#788140"/>
+    <g stroke="#5c6d33" stroke-width="9" stroke-linecap="round">
+      <path d="M696 191l7-4l11 3l19-2l11-4l20 5l14-3l22 1l9-5l30 7l22-4l12 3l19-5l21 6M953 189l27-7l27 4l16-5l15 3"/>
+    </g>
+    <g><use href="#susuki" transform="translate(209 196) scale(0.70)"/><use href="#susuki" transform="translate(221 196) scale(0.81)"/><use href="#susuki" transform="translate(229 196) scale(0.50)"/><use href="#susuki" transform="translate(241 197) scale(0.95)"/><use href="#susuki" transform="translate(246 197) scale(0.44)"/><use href="#susuki" transform="translate(252 197) scale(0.91)"/><use href="#susuki" transform="translate(271 197) scale(0.58)"/><use href="#susuki" transform="translate(280 197) scale(0.71)"/><use href="#susuki" transform="translate(317 198) scale(0.80)"/><use href="#susuki" transform="translate(320 198) scale(0.51)"/><use href="#susuki" transform="translate(330 198) scale(0.95)"/><use href="#susuki" transform="translate(348 199) scale(0.44)"/><use href="#susuki" transform="translate(357 199) scale(0.92)"/><use href="#susuki" transform="translate(365 199) scale(0.57)"/><use href="#susuki" transform="translate(377 199) scale(0.73)"/><use href="#susuki" transform="translate(390 200) scale(0.79)"/><use href="#susuki" transform="translate(396 200) scale(0.52)"/><use href="#susuki" transform="translate(399 200) scale(0.94)"/><use href="#susuki" transform="translate(408 200) scale(0.44)"/><use href="#susuki" transform="translate(416 200) scale(0.92)"/><use href="#susuki" transform="translate(422 200) scale(0.55)"/><use href="#susuki" transform="translate(433 200) scale(0.74)"/><use href="#susuki" transform="translate(450 201) scale(0.77)"/><use href="#susuki" transform="translate(472 201) scale(0.53)"/><use href="#susuki" transform="translate(483 200) scale(0.94)"/><use href="#susuki" transform="translate(490 200) scale(0.44)"/><use href="#susuki" transform="translate(495 200) scale(0.93)"/><use href="#susuki" transform="translate(501 200) scale(0.54)"/><use href="#susuki" transform="translate(509 199) scale(0.75)"/><use href="#susuki" transform="translate(514 199) scale(0.76)"/><use href="#susuki" transform="translate(517 199) scale(0.54)"/><use href="#susuki" transform="translate(530 199) scale(0.93)"/><use href="#susuki" transform="translate(540 198) scale(0.44)"/><use href="#susuki" transform="translate(547 198) scale(0.94)"/><use href="#susuki" transform="translate(551 197) scale(0.53)"/><use href="#susuki" transform="translate(557 196) scale(0.76)"/><use href="#susuki" transform="translate(559 196) scale(0.75)"/><use href="#susuki" transform="translate(564 195) scale(0.55)"/></g>
+    <g font-size="15" text-anchor="middle">
+      <text x="425" y="135">Miscanthus · NW</text>
+      <text x="625" y="168">8 m</text>
+      <text x="789" y="114">Dwarf bamboo · SE</text>
+      <text x="943" y="96">~2 m trail</text>
+      <path d="M933 102V180" stroke="#706851"/>
+      <text x="205" y="244">−42 m</text><text x="465" y="244">−16</text><text x="625" y="244">0</text><text x="785" y="244">16</text><text x="1034" y="244">42 m</text>
+    </g>
+    <g transform="translate(0 76) scale(1 .83)">
+      <path fill="#c3cfcb" d="M373 416L539 351L643 370L841 294L978 323L1045 287V602H373Z"/>
+      <path fill="#98ada8" d="M430 386L587 428L731 391L820 421L971 359L1045 377V603H430Z"/>
+      <path fill="#647d6c" d="M422 425L671 439L738 470L862 448L950 505L1045 465V607H422Z"/>
+    </g>
+    <path fill="#816849" d="M205 291L465 378L545 408L585 430H665L705 444L785 468L1045 559V589H205Z"/>
+    <path fill="none" stroke="#505638" stroke-width="7" d="M205 291L465 378L545 408L585 430H665L705 444L785 468L1045 559"/>
+    <path d="M585 430H665" stroke="#464d49" stroke-width="8"/>
+    <path d="M518 396L563 416L577 431L586 431" fill="none" stroke="#436165" stroke-width="8"/>
+    <use href="#oak" transform="translate(394 354) scale(0.54)" fill="#6f8048"/><use href="#oak" transform="translate(437 369) scale(0.62)" fill="#55693f"/><use href="#oak" transform="translate(494 389) scale(0.5)" fill="#495c3d"/><use href="#oak" transform="translate(524 400) scale(0.21)" fill="#37513c"/><use href="#oak" transform="translate(967 532) scale(1.48)" fill="#394d3e"/><use href="#oak" transform="translate(869 497) scale(1.01)" fill="#46623d"/><use href="#oak" transform="translate(787 469) scale(0.93)" fill="#6f8048"/><use href="#oak" transform="translate(728 451) scale(0.76)" fill="#55693f"/><use href="#oak" transform="translate(693 440) scale(0.24)" fill="#495c3d"/><use href="#oak" transform="translate(911 512) scale(0.57)" fill="#37513c"/><use href="#oak" transform="translate(1040 557) scale(0.55)" fill="#394d3e"/>
+    <text x="42" y="321" font-size="18" font-weight="bold">C   1516</text>
+    <text x="42" y="348" font-size="15">1,015 m</text>
+    <text x="42" y="369" font-size="15">Cross slope</text>
+    <g font-size="15">
+      <text x="259" y="409" fill="#fff4d5">+29.6 m at −42 m</text>
+      <text x="478" y="476" fill="#fff4d5">Damp toe</text>
+      <path d="M549 469L575 441" stroke="#fff4d5"/>
+      <text x="827" y="569" fill="#fff4d5">−27.4 m at 42 m</text>
+      <text x="632" y="300">Blue-grey distance</text>
+      <path d="M775 297L848 341" stroke="#637b7a"/>
+      <text x="42" y="636">GSI DEM5A · 7 samples per section · 10 px/m horizontal · vertical A ×0.55 / C ×0.47 · foliage, trail and horizons inferred</text>
+    </g>
+  </g>
+</svg>
