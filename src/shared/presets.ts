@@ -933,10 +933,10 @@ function roadDynamics(
   return {
     massDistribution: { frontFraction, cgHeightM, powertrain: { fraction, centerZM, transverse } },
     drive: {
-      overrunCc,
-      torqueCurve: curve,
       coastBraking: 'driven',
       tractionFeedback: 'axle',
+      overrunCc,
+      torqueCurve: curve,
     } as const,
   };
 }
@@ -1075,8 +1075,9 @@ export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
       ratios.some((r, i) => i > 0 && r >= ratios[i - 1]!))
   )
     return null;
+  // Emit the same field order as the stock preset for guideBinding, even
+  // when the imported JSON has been reordered by another editor.
   return {
-    ...(dynamics && { massDistribution: dynamics.massDistribution }),
     id: raw.id,
     name: raw.name,
     description: raw.description,
@@ -1090,6 +1091,7 @@ export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
     rearAxleZM: raw.rearAxleZM,
     comOffsetZM: raw.comOffsetZM,
     comOffsetYM: raw.comOffsetYM,
+    ...(dynamics && { massDistribution: dynamics.massDistribution }),
     brakeForceMaxN: raw.brakeForceMaxN,
     frontBrakeBias: raw.frontBrakeBias,
     handbrakeForceN: raw.handbrakeForceN,
@@ -1099,7 +1101,6 @@ export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
     maxAngularSpeedRadS: raw.maxAngularSpeedRadS,
     bodyColorHex: raw.bodyColorHex,
     tire: {
-      ...(dynamics && { combinedDemand: 'contact' }),
       peakMu: tire.peakMu,
       slipAnglePlateauStartRad: tire.slipAnglePlateauStartRad,
       slipAnglePlateauEndRad: tire.slipAnglePlateauEndRad,
@@ -1111,6 +1112,7 @@ export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
       loadSensitivity: tire.loadSensitivity,
       refWheelLoadN: tire.refWheelLoadN,
       frontGripBias: tire.frontGripBias,
+      ...(dynamics && { combinedDemand: 'contact' }),
     },
     suspension: {
       restLengthM: susp.restLengthM,
@@ -1125,10 +1127,10 @@ export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
       rollRadPerG: susp.rollRadPerG,
     },
     drivetrain: {
-      ...dynamics?.drive,
       type: drive.type,
       frontTorqueSplit: drive.frontTorqueSplit,
       peakTorqueNm: drive.peakTorqueNm,
+      ...dynamics?.drive,
       idleRpm: drive.idleRpm,
       redlineRpm: drive.redlineRpm,
       maxRpm: drive.maxRpm,

@@ -126,6 +126,18 @@ it('moves a fraction of existing mass and conserves the specified static CG', ()
   expect(mounted.z).toBe(central.z);
 });
 
+it('accepts the same P7 guide after a JSON import and rejects a changed torque curve', () => {
+  const exported = JSON.parse(JSON.stringify(civic));
+  const imported = parseVehiclePreset(Object.fromEntries(Object.entries(exported).reverse()))!;
+  expect(imported).toEqual(civic);
+  const profile = (p: VehiclePreset) => guideProfile(prepareChassis(p), 'Sport', STOCK_ASSISTS);
+  expect(profile(imported)).toEqual(profile(civic));
+  exported.drivetrain.torqueCurve[1][1] += 1;
+  const edited = parseVehiclePreset(exported);
+  expect(edited).not.toBeNull();
+  expect(() => profile(edited!)).toThrow(/out of date/);
+});
+
 it('binds the measured guides to all 81 staged SiR upgrades in each control mode', () => {
   const tiers: UpgradeTier[] = [0, 1, 2];
   for (const suspension of tiers)
