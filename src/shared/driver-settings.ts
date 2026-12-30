@@ -12,7 +12,16 @@ export interface DriverAssists {
 export const STOCK_ASSISTS: DriverAssists = { response: 100, countersteer: 100, stability: 100 };
 
 export type Language = 'ko' | 'en';
+// Only unused letter keys. All menu, driving, development and system keys stay reserved.
+export const DRIFT_KEYS = ['KeyX', 'KeyJ', 'KeyO', 'KeyU', 'KeyY'] as const;
+export type DriftKey = (typeof DRIFT_KEYS)[number];
+export function isDriftKey(key: unknown): key is DriftKey {
+  return DRIFT_KEYS.some((code) => code === key);
+}
+
 export interface DriverSettings {
+  readonly driftEnabled: boolean;
+  readonly driftKey: DriftKey;
   readonly language: Language;
   readonly assists: DriverAssists;
   readonly graphics: GraphicsPreset;
@@ -28,6 +37,8 @@ export interface DriverSettings {
 }
 
 export const DEFAULT_SETTINGS: DriverSettings = {
+  driftEnabled: false,
+  driftKey: 'KeyX',
   language: 'ko',
   assists: STOCK_ASSISTS,
   graphics: 'adaptive',
@@ -71,6 +82,8 @@ export function parseDriverSettings(data: unknown): DriverSettings {
   const { graphics, guide, scheme, keyboard, mouse, freelook, muted, mix } = data;
   const assists = isRecord(data.assists) ? data.assists : undefined;
   return {
+    driftEnabled: data.driftEnabled === true && isDriftKey(data.driftKey),
+    driftKey: isDriftKey(data.driftKey) ? data.driftKey : DEFAULT_SETTINGS.driftKey,
     waitForFinish: data.waitForFinish === true,
     language: data.language === 'en' ? 'en' : 'ko',
     assists: {

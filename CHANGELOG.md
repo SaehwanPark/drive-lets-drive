@@ -5,6 +5,11 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.182.1] - 2026-12-30
+
+- Controls now lets you enable and rebind a keyboard drift request. Hold X and steer left or right to see the request. It defaults to off and does not change vehicle handling.
+- Compact replays preserve the request and direct input overrides even when the steering axis stays constant. Older samples default to off. Record keys and ghost versions are unchanged.
+
 ## [1.182.0] - 2026-12-30
 
 - Schuylkill AWD and Fairmount Turbo now share engine braking between both axles using their existing fixed drive splits. Service brake bias is unchanged.

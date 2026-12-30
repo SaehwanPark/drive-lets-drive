@@ -1,3 +1,6 @@
+import { Drift } from '../shared/drift-input';
+import type { DriverSettings, DriftKey } from '../shared/driver-settings';
+import { DriftIntent } from './drift-intent';
 import type { ViewCommand } from '../shared/drive-view';
 import { connectedPad } from './gamepad-menu';
 import { MouseSteering } from './mouse-steering';
@@ -41,6 +44,27 @@ export class InputAdapter {
   private element: HTMLElement;
   private readonly callbacks: InputAdapterCallbacks;
   private readonly keysDown = new Set<string>();
+
+  steerBeforeDrift = 0;
+  readonly drift = new DriftIntent();
+  private driftKey: DriftKey | undefined;
+  private driftButtons = 0;
+  private driftEdges = 0;
+
+  setDrift(settings: Pick<DriverSettings, 'driftEnabled' | 'driftKey'>) {
+    const key = settings.driftEnabled ? settings.driftKey : undefined;
+    if (key === this.driftKey) return;
+    this.clearDrift();
+    this.driftKey = key;
+    if (key) this.keysDown.delete(key);
+  }
+
+  private clearDrift() {
+    if (this.driftKey) this.keysDown.delete(this.driftKey);
+    this.drift.reset();
+    this.driftButtons = 0;
+    this.driftEdges = this.driftKey ? Drift.Enabled | Drift.Cancel : 0;
+  }
 
   private scheme: InputScheme = 'keyboard';
   private readonly mouse = new MouseSteering();
@@ -88,6 +112,7 @@ export class InputAdapter {
   }
 
   setScheme(scheme: InputScheme): void {
+    this.clearDrift();
     this.scheme = scheme;
     this.mouse.reset();
     this.useMouseAxis = false;
@@ -147,6 +172,7 @@ export class InputAdapter {
   }
   clearKeys(keepBrake = false): void {
     this.lookBack(false);
+    this.clearDrift();
     this.keysDown.clear();
     if (!keepBrake) this.brakingS = this.brakingDown = false;
     this.pedal = this.trigger = this.liveBrake = 0;
@@ -164,6 +190,14 @@ export class InputAdapter {
     const steerLeft = this.keysDown.has('KeyA') || this.keysDown.has('ArrowLeft') ? 1 : 0;
     const steerRight = this.keysDown.has('KeyD') || this.keysDown.has('ArrowRight') ? 1 : 0;
     let handbrake = this.keysDown.has('Space') ? 1 : 0;
+
+    this.driftButtons = this.driftKey
+      ? Drift.Enabled |
+        (this.keysDown.has(this.driftKey) ? Drift.Held : 0) |
+        (steerLeft ? Drift.Left : 0) |
+        (steerRight ? Drift.Right : 0) |
+        (this.useMouseAxis && this.mouse.position !== 0 ? Drift.Mouse : 0)
+      : 0;
 
     let steer = steerLeft - steerRight;
     let isDigitalSteer = true;
@@ -183,6 +217,11 @@ export class InputAdapter {
       const padBrake = pad.buttons[6]?.value ?? 0;
       const padHandbrake = pad.buttons[0]?.pressed || pad.buttons[1]?.pressed ? 1 : 0;
       if (Math.abs(padSteer) > 0 || padThrottle > 0.05 || padBrake > 0.05 || padHandbrake > 0) {
+        if (this.driftKey) {
+          // Keep an override even if this render frame advances zero ticks.
+          this.driftEdges |= Drift.Pad;
+          this.driftButtons |= Drift.Pad;
+        }
         if (Math.abs(padSteer) > 0) {
           steer = padSteer;
           isDigitalSteer = false;
@@ -232,6 +271,10 @@ export class InputAdapter {
       out.mouseSteerNorm = this.mouse.position;
       if (this.useMouseAxis) out.steer = this.mouse.steer;
     }
+    this.steerBeforeDrift = out.steer;
+    out.driftInput = this.driftKey ? this.driftButtons | this.driftEdges : 0;
+    this.driftEdges = 0;
+    if (this.driftKey) this.drift.step(out.driftInput, vehicle);
     // Only a key sampled while braking forward may survive a manual pause.
     // A frame can cross into reverse between ticks. Leave fresh inputs alone.
     if (vehicle.gear > 0 && vehicle.forwardSpeedMs >= AUTO_REVERSE_SPEED_MS) {
@@ -292,6 +335,7 @@ export class InputAdapter {
   // A controller may still be held when a player confirms a menu item
   // or recovers. Require neutral once before applying another input.
   resetForCircuit(): void {
+    this.clearDrift();
     this.freelookYaw = this.freelookPitch = 0;
     const pad = connectedPad();
     this.ignoreHeldPad = pad !== null && hasDrivingInput(pad);
@@ -350,6 +394,8 @@ export class InputAdapter {
 
     if (event.repeat && !this.keysDown.has(event.code)) return;
     if (event.code === 'KeyS' || event.code === 'ArrowDown') this.pedal = 0;
+    if (event.code === this.driftKey && !event.repeat && !this.keysDown.has(event.code))
+      this.driftEdges |= Drift.Pressed;
     this.keysDown.add(event.code);
     if (event.repeat) return;
 
@@ -417,6 +463,7 @@ export class InputAdapter {
   };
 
   private readonly handleKeyUp = (event: KeyboardEvent): void => {
+    if (event.code === this.driftKey) this.driftEdges &= ~Drift.Pressed;
     this.keysDown.delete(event.code);
     if (event.code === 'KeyS') this.brakingS = false;
     if (event.code === 'ArrowDown') this.brakingDown = false;
@@ -446,7 +493,10 @@ export class InputAdapter {
     if (this.away) return;
     if (!event.buttons) this.draggingCanvas = false;
     if (this.scheme === 'mouse_steer' && (this.pointerLocked || this.draggingCanvas)) {
-      if (event.movementX) this.useMouseAxis = true;
+      if (event.movementX) {
+        this.useMouseAxis = true;
+        if (this.driftKey) this.driftEdges |= Drift.Mouse;
+      }
       this.mouse.move(event.movementX, this.mouseResponse);
       return;
     }

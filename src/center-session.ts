@@ -1,3 +1,4 @@
+import { hideDrift, showDrift } from './hud/drift-notice';
 import { firstFrameDrawn, showLoading } from './loading';
 import { FinishSequence, type Verdict } from './shared/circuit/finish';
 import type { Alongside } from './shared/circuit/race';
@@ -104,6 +105,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     onPauseToggle: toggle,
     canQuietPause: () => !paused && !hooks.blocked() && hooks.canPause?.() !== false,
     onQuietChange: (quiet) => {
+      if (quiet) hideDrift();
       drive?.stop();
       lastView = last = performance.now();
       audio.setPaused(quiet);
@@ -154,6 +156,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     hooks.draw(false);
   }
   input.setScheme(settings.scheme);
+  input.setDrift(settings);
   input.setControlResponse(settings.keyboard, settings.mouse, settings.freelook);
   const assist = sim.getPreset().assist;
   input.setSteeringAssist(assist);
@@ -273,6 +276,8 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
       if (live) drive?.submitted(submitted);
       else sound(still, city);
       if (still || refresh || changed || feedback || now - lastHUD >= 50) {
+        if (still) hideDrift();
+        else showDrift(input.drift, settings.language === 'en', input.steerBeforeDrift, raw.steer);
         lastHUD = now;
         hooks.draw(paused);
       }
@@ -303,6 +308,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     }
     window.removeEventListener('resize', resize);
     input.suspend();
+    hideDrift();
     input.dispose();
     audio.dispose();
     renderer.dispose();

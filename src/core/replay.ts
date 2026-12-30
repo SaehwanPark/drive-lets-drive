@@ -1,3 +1,4 @@
+import { isDriftInput } from '../shared/drift-input';
 import {
   isResponsePercent,
   isDriverAssists,
@@ -23,6 +24,7 @@ export interface ReplayInputSample {
   readonly steer: number;
   readonly handbrake: number;
   readonly isDigitalSteer: boolean;
+  readonly driftInput?: number;
   readonly keyboardResponse?: number;
   readonly assists?: DriverAssists;
 }
@@ -30,6 +32,17 @@ export interface ReplayInputSample {
 export interface ReplayDocument extends ReplayHeader {
   /** Compact run-length encoded input transitions for deterministic playback. */
   readonly samples: readonly ReplayInputSample[];
+}
+
+export function applyReplaySample(frame: RawInputFrame, sample: ReplayInputSample): void {
+  frame.throttle = sample.throttle;
+  frame.brake = sample.brake;
+  frame.steer = sample.steer;
+  frame.handbrake = sample.handbrake;
+  frame.isDigitalSteer = sample.isDigitalSteer;
+  frame.keyboardResponse = sample.keyboardResponse ?? 100;
+  frame.assists = sample.assists ?? STOCK_ASSISTS;
+  frame.driftInput = sample.driftInput ?? 0;
 }
 
 const QUANT = 1000;
@@ -51,6 +64,7 @@ export class ReplayRecorder {
   private readonly handbrake: Float32Array;
   private readonly keyboardRates: Uint8Array;
   private readonly assists: Uint8Array;
+  private readonly drift: Uint8Array;
   private readonly flags: Uint8Array;
   private sampleCount = 0;
 
@@ -74,6 +88,7 @@ export class ReplayRecorder {
     this.steer = new Float32Array(maxSamples);
     this.handbrake = new Float32Array(maxSamples);
     this.assists = new Uint8Array(maxSamples * 3);
+    this.drift = new Uint8Array(maxSamples);
     this.flags = new Uint8Array(maxSamples);
     this.keyboardRates = new Uint8Array(maxSamples);
   }
@@ -99,6 +114,7 @@ export class ReplayRecorder {
     const s = quantize(input.steer);
     const h = quantize(input.handbrake);
     const d = input.isDigitalSteer ? 1 : 0;
+    const drift = input.driftInput ?? 0;
     const rate = input.keyboardResponse ?? 100;
     const levels = input.assists ?? STOCK_ASSISTS;
     const prev = (this.sampleCount - 1) * 3;
@@ -109,6 +125,7 @@ export class ReplayRecorder {
       s === this.lastSteer &&
       h === this.lastHandbrake &&
       d === this.lastDigital &&
+      drift === this.drift[this.sampleCount - 1] &&
       levels.response === this.assists[prev] &&
       levels.countersteer === this.assists[prev + 1] &&
       levels.stability === this.assists[prev + 2] &&
@@ -127,6 +144,7 @@ export class ReplayRecorder {
     this.assists[idx * 3] = levels.response;
     this.assists[idx * 3 + 1] = levels.countersteer;
     this.assists[idx * 3 + 2] = levels.stability;
+    this.drift[idx] = drift;
     this.flags[idx] = d;
     this.keyboardRates[idx] = rate;
     this.sampleCount += 1;
@@ -155,6 +173,7 @@ export class ReplayRecorder {
         steer: this.steer[i] ?? 0,
         handbrake: this.handbrake[i] ?? 0,
         isDigitalSteer: (this.flags[i] ?? 1) === 1,
+        ...(this.drift[i] ? { driftInput: this.drift[i]! } : {}),
         ...(rate === 100 ? {} : { keyboardResponse: rate }),
       });
     }
@@ -208,6 +227,7 @@ export function parseReplayDocument(raw: unknown): ReplayDocument | null {
       typeof item.handbrake !== 'number' ||
       !Number.isFinite(item.handbrake) ||
       typeof item.isDigitalSteer !== 'boolean' ||
+      (item.driftInput !== undefined && !isDriftInput(item.driftInput)) ||
       (item.assists !== undefined && !isDriverAssists(item.assists)) ||
       (item.keyboardResponse !== undefined && !isResponsePercent(item.keyboardResponse))
     ) {
@@ -220,6 +240,7 @@ export function parseReplayDocument(raw: unknown): ReplayDocument | null {
       steer: item.steer,
       handbrake: item.handbrake,
       isDigitalSteer: item.isDigitalSteer,
+      ...(item.driftInput === undefined ? {} : { driftInput: item.driftInput }),
       ...(item.assists === undefined ? {} : { assists: { ...item.assists } }),
       ...(item.keyboardResponse === undefined ? {} : { keyboardResponse: item.keyboardResponse }),
     });

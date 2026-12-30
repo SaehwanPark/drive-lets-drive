@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HeadlessSimulation } from '../src/core';
+import { applyReplaySample, HeadlessSimulation } from '../src/core';
 import { WHITEBOX_TEST_TRACK } from '../src/data/whitebox-track';
 import { FIXED_DT, MAX_PHYSICS_SPEED_MS, type NpcProxyTransform } from '../src/shared';
 import { McpHeadlessSession } from '../dev/mcp/tools';
@@ -272,13 +272,11 @@ describe('headless simulation & MCP session contracts', () => {
 
     sim.reset(replay.seed, replay.presetId, replay.drivingMode);
     let idx = 0;
-    let active = makeInput(0, 0, 0);
+    const active = makeInput(0, 0, 0);
     for (let t = 0; t < replay.totalTicks; t += 1) {
       const s = replay.samples[idx];
       if (s && s.tick === t) {
-        active = makeInput(s.throttle, s.brake, s.steer, s.handbrake, s.isDigitalSteer);
-        active.keyboardResponse = s.keyboardResponse ?? 100;
-        if (s.assists) active.assists = s.assists;
+        applyReplaySample(active, s);
         idx += 1;
       }
       sim.step(active, replay.dtSec);
