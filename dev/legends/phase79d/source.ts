@@ -29,7 +29,7 @@ export const car = process.argv.includes('--evo')
     : 'idr';
 export const dir =
   car === 'evo'
-    ? 'artifacts/phase79d-evo-contact/'
+    ? 'artifacts/phase79d-evo-lock/'
     : car === 'one'
       ? 'artifacts/phase79d-one-launch/'
       : 'artifacts/phase79d-idr/';

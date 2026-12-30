@@ -68,6 +68,13 @@ export function instrumentHybrid(sim: HeadlessSimulation, clock: LapClock) {
     wheelKWh: 0,
     frontSlipKWh: 0,
     rearSlipKWh: 0,
+    rotorKWh: 0,
+    inertiaKWh: 0,
+    integrationKWh: 0,
+    lockKWh: 0,
+    rollingKWh: 0,
+    handKWh: 0,
+    rearServiceKWh: 0,
     zeroLoadTicks: 0,
     clutchLossKWh: 0,
     gearLossKWh: 0,
@@ -180,7 +187,19 @@ export function instrumentHybrid(sim: HeadlessSimulation, clock: LapClock) {
       body.brakeYawRequestNm = t.sprint.brakeYawRequestNm;
       body.brakeYawNm = t.sprint.brakeYawNm;
     }
+    const diff = rig['dynamics']?.sprint?.rear;
+    if (diff) {
+      body.carrierRadS = diff.carrier;
+      body.lockNm = diff.transferNm;
+      body.lockCapNm = diff.capacityNm;
+      body.lockKW = diff.lockKW;
+      body.inertiaKW = diff.inertiaKW;
+      body.integrationKW = diff.integrationKW;
+      body.rollingKW = diff.rollingKW;
+      body.handKW = diff.handKW;
+    }
     let service = 0,
+      rearService = 0,
       recovery = 0,
       front = 0,
       rear = 0,
@@ -218,6 +237,20 @@ export function instrumentHybrid(sim: HeadlessSimulation, clock: LapClock) {
       body[key + 'Grip'] = c.gripN;
       body[key + 'Nm'] = w.driveTorqueNm!;
       body[key + 'Drive'] = c.driveN;
+      if (diff) {
+        body[key + 'Vlat'] = w.grounded ? rig['wheelFrames'][i].vLat : 0;
+        body[key + 'Angle'] = w.slipAngleRad;
+        if (i >= 2) {
+          const wheel = i === 2 ? diff.left : diff.right;
+          body[key + 'Omega'] = w.angularVelocity;
+          body[key + 'Prev'] = wheel.previous;
+          body[key + 'Cap'] = wheel.limitN;
+          body[key + 'RawLat'] = wheel.lateralN;
+          body[key + 'Rolling'] = wheel.rollingN;
+          body[key + 'Hand'] = wheel.handN;
+          body[key + 'ResistNm'] = wheel.resistanceNm;
+        }
+      }
       if (t.sprint) {
         const bias = i < 2 ? p.frontBrakeBias : 1 - p.frontBrakeBias;
         const base = u.brake * p.brakeForceMaxN * bias * 0.5;
@@ -233,13 +266,19 @@ export function instrumentHybrid(sim: HeadlessSimulation, clock: LapClock) {
       if (i < 2) {
         front += kw;
         frontSlip += lost;
+      } else if (diff) {
+        // Signed tire work on the chassis includes braking and spin-down.
+        rear += (w.longitudinalForceN * vLong) / 1000;
+        rearSlip += (w.longitudinalForceN * (c.treadMs - vLong)) / 1000;
+        rearService += (Math.abs(c.treadMs) * c.serviceN) / 1000;
       } else {
         rear += kw;
         rearSlip += lost;
       }
-      service += (Math.abs(vLong) * c.serviceN) / 1000;
+      const brakeSpeed = Math.abs(diff && i >= 2 ? c.treadMs : vLong);
+      service += (brakeSpeed * c.serviceN) / 1000;
       recovery += (Math.abs(vLong) * c.regenN) / 1000;
-      braking += (Math.abs(vLong) * c.engineBrakeN) / 1000;
+      braking += (brakeSpeed * c.engineBrakeN) / 1000;
     }
     const energy = {
       ...(t.sprint ? { regenTorqueNm: t.sprint.regenTorqueNm } : {}),
@@ -301,6 +340,24 @@ export function instrumentHybrid(sim: HeadlessSimulation, clock: LapClock) {
     s.frontKWh += ((front + frontSlip) / eta) * hours;
     s.frontSlipKWh += frontSlip * hours;
     s.rearSlipKWh += rearSlip * hours;
+    const rotorKW = diff
+      ? diff.inertiaKW +
+        diff.integrationKW +
+        diff.lockKW +
+        diff.rollingKW +
+        diff.handKW +
+        rearService +
+        braking
+      : 0;
+    if (diff) {
+      s.rotorKWh += rotorKW * hours;
+      s.inertiaKWh += diff.inertiaKW * hours;
+      s.integrationKWh += diff.integrationKW * hours;
+      s.lockKWh += diff.lockKW * hours;
+      s.rollingKWh += diff.rollingKW * hours;
+      s.handKWh += diff.handKW * hours;
+      s.rearServiceKWh += rearService * hours;
+    }
     s.wheelKWh += (front + rear) * hours;
     s.gearLossKWh += a.gearLossKW * hours;
     s.clutchLossKWh += a.clutchLossKW * hours;
@@ -325,8 +382,12 @@ export function instrumentHybrid(sim: HeadlessSimulation, clock: LapClock) {
       Math.abs(frontSlip - a.frontSlipKW),
       Math.abs(rearSlip - a.rearSlipKW),
       Math.abs((front + frontSlip) / eta - h.frontKW),
-      Math.abs((rear + rearSlip) / eta + a.clutchLossKW - h.engineKW - h.crankKW),
-      Math.abs(h.outputKW - front - rear - frontSlip - rearSlip - a.gearLossKW - a.clutchLossKW),
+      diff
+        ? Math.abs(rear + rearSlip + rotorKW - (diff.torqueNm * diff.carrier) / 1000)
+        : Math.abs((rear + rearSlip) / eta + a.clutchLossKW - h.engineKW - h.crankKW),
+      Math.abs(
+        h.outputKW - front - rear - frontSlip - rearSlip - a.gearLossKW - a.clutchLossKW - rotorKW,
+      ),
       Math.abs(e.motorKW - h.frontKW - h.crankKW - h.compressorKW),
       Math.abs(recovery - e.regenKW),
       Math.abs(service - recovery - a.frictionKW),
@@ -344,6 +405,7 @@ export function instrumentHybrid(sim: HeadlessSimulation, clock: LapClock) {
           s.compressorKWh -
           s.frontSlipKWh -
           s.rearSlipKWh -
+          s.rotorKWh -
           s.clutchLossKWh -
           s.gearLossKWh -
           e.lossesKWh,

@@ -101,7 +101,9 @@ function attach(
       id: carId(p),
       installedKg: sim['rig']['chassisBody'].mass(),
       revision: recordRevision(id),
-      ...(id === 'evo' ? { suspension: p.suspension } : {}),
+      ...(id === 'evo'
+        ? { suspension: p.suspension, rearLock: p.track!.hybrid!.sprintAxle!.rearLock }
+        : {}),
       installedInertia: sim['rig']['chassisBody'].principalInertia(),
       installedCenter: sim['rig']['chassisBody'].localCom(),
       attachment: renderer['media'].current?.id,

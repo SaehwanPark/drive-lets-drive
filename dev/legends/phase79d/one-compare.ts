@@ -23,10 +23,10 @@ const base = evo
   ? '96e7fafb53a4f9d97ea7ff2dff123a8ceaa8cf35'
   : 'd79e828cd28ca85a132ce4956e3486af2e306ca0';
 const held = evo
-  ? '4101b08f0503182fb8a5d96570e901ec89e68c89'
+  ? '2c4d1f3dfc2338262a1d142725c0bc438b951333'
   : '9697014dec73a8826abfdafa724417d9ab3d6dc8';
-const archive = evo ? 'docs/data/drive/79d-evo/' : 'docs/data/drive/79d-one/';
-const saved = evo ? 'docs/data/drive/79d-evo-contact/' : 'docs/data/drive/79d-one-launch/';
+const archive = evo ? 'docs/data/drive/79d-evo-contact/' : 'docs/data/drive/79d-one/';
+const saved = evo ? 'docs/data/drive/79d-evo-lock/' : 'docs/data/drive/79d-one-launch/';
 const input = existsSync(dir + 'game.json') ? dir : saved;
 const archived = JSON.parse(readFileSync(archive + 'comparison.json', 'utf8'));
 assert.equal(archived.base, base);
@@ -149,8 +149,8 @@ async function replay(fill: boolean) {
 const old = archived.current;
 const current = setup(p, recordRevision(car));
 if (evo) {
-  assert.deepEqual(old.revision, { physics: 13, version: 2 });
-  assert.deepEqual(current.revision, { physics: 14, version: 3 });
+  assert.deepEqual(old.revision, { physics: 14, version: 3 });
+  assert.deepEqual(current.revision, { physics: 15, version: 4 });
   assert(Math.abs(current.cgHeightM - current.tireHeightM) < 1e-9);
 }
 assert.deepEqual({ ...current, revision: old.revision }, old);
