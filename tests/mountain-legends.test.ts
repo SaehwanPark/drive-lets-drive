@@ -20,7 +20,9 @@ it.each(legends)('binds %s to its actual Haruna leg and fixed specification', (c
       ? ':legends:3:Sport:12:'
       : car === 'idr'
         ? ':legends:2:Sport:10:'
-        : ':legends:1:Sport:4:';
+        : car === 'evo'
+          ? ':legends:2:Sport:13:'
+          : ':legends:1:Sport:4:';
   expect(key).toContain(':forward:full:' + car + revision);
   expect(spec).toEqual(legendPreset(car));
   expect(carId(spec)).toBe(car);

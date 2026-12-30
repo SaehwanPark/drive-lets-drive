@@ -7,7 +7,8 @@ import { decodeGhost, encodeGhost } from '../src/shared/circuit/ghost';
 import { parseSetup, recordKey } from '../src/shared/circuit/setup';
 import { DEFAULT_SETTINGS } from '../src/shared/driver-settings';
 
-const setup = parseSetup({ group: 'legends', legend: 'evo' });
+// This test needs a shipped AI lap that is still current. P13 EVO has none.
+const setup = parseSetup({ group: 'legends', legend: 'gt2' });
 const key = recordKey(setup, 1, DEFAULT_SETTINGS);
 const ref = referenceFor(setup, 1)!;
 const bytes = Uint8Array.from(readFileSync('public/circuits/ghosts/' + ref.file));
@@ -29,8 +30,8 @@ it('binds both copies to the course, model, setup, physics and input configurati
     key.replace('gp:', 'north:'),
     key.replace(':1:4:', ':2:4:'),
     key.replace(':1:4:', ':1:5:'),
-    key.replace('evo:', 'one:'),
-    key.replace('evo:1:', 'evo:2:'),
+    key.replace('gt2:', 'one:'),
+    key.replace('gt2:1:', 'gt2:2:'),
     key.replace('keyboard', 'mouse_steer'),
   ]) {
     expect(other).not.toEqual(key);

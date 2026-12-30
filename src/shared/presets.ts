@@ -131,8 +131,14 @@ export interface HybridSpec {
     selectorSec: number;
     driveSlip: number;
   }>;
-  /** Legacy geared demand schedule. */
-  readonly gearTorque?: readonly [number, number, number, number, number, number, number];
+  /** Single front motor-generator. The dog change only interrupts the rear V4. */
+  readonly sprintAxle?: Readonly<{
+    maxRpm: number;
+    cutSec: number;
+    engageSec: number;
+    launchSec: number;
+    boostPedal: number;
+  }>;
   readonly cylinders: number;
   readonly engineKW: number;
   readonly crankKW: number;

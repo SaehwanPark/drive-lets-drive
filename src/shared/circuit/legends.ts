@@ -308,7 +308,7 @@ function sprintPrototype(): VehiclePreset {
   p.halfTrackM = 0.798;
   p.wheelRadiusM = 0.355;
   p.comOffsetZM = 0.052;
-  p.comOffsetYM = -0.166;
+  // The V4, MGU and store are parts of the 949 kg total below.
   p.brakeForceMaxN = 55100;
   p.frontBrakeBias = 0.564;
   p.dragAreaCdA = 1.595;
@@ -348,12 +348,20 @@ function sprintPrototype(): VehiclePreset {
       electricCompressor: false,
       frontFlapRad: 0.105,
       reserveKWh: 1.9,
-      gearTorque: [0.61, 0.84, 0.97, 1, 1, 1, 1],
+      // Estimated shaft limit and shift timing, no published software map.
+      sprintAxle: {
+        maxRpm: 50000,
+        cutSec: 0.05,
+        engageSec: 0.07,
+        launchSec: 0.12,
+        boostPedal: 0.7,
+      },
       limiterKmh: 0,
     },
   };
   Object.assign(p.tire, {
     peakMu: 2.46,
+    combinedDemand: 'contact',
     loadSensitivity: 0.012,
     frontGripBias: 0.975,
     refWheelLoadN: 3000,
@@ -371,10 +379,33 @@ function sprintPrototype(): VehiclePreset {
     pitchRadPerG: 0.004,
     rollRadPerG: 0.006,
   });
+  // 849 kg dry + a 75 kg driver and 25 kg of fuel/fluids (estimate).
+  // Keep the existing axle geometry and balance. The pack station is a
+  // central estimate. No measured distribution or pitch-link map is available.
+  p.massDistribution = {
+    frontFraction: (p.rearAxleZM - p.comOffsetZM) / (p.frontAxleZM + p.rearAxleZM),
+    cgHeightM: p.track.cgHeightM,
+    components: [
+      { fraction: 0.05, centerZM: -p.frontAxleZM, widthM: 0.82, heightM: 0.3, lengthM: 0.36 },
+      { fraction: 0.08, centerZM: 0, widthM: 0.62, heightM: 0.32, lengthM: 0.74 },
+      { fraction: 0.2, centerZM: 0.99, widthM: 0.72, heightM: 0.51, lengthM: 1.25 },
+    ],
+  };
+  p.comOffsetYM = p.track.cgHeightM - equilibriumY(p);
   p.drivetrain = {
     type: 'AWD',
     frontTorqueSplit: 0,
+    coastBraking: 'driven',
+    overrunCc: 2000,
+    tractionFeedback: 'axle',
     peakTorqueNm: 710,
+    // Keep the previous V4 idle and peak estimates. Above the peak,
+    // shaft power and the rev cut bound torque at the driven wheels.
+    torqueCurve: [
+      [1750, 411.8],
+      [6245, 710],
+      [9000, 710],
+    ],
     idleRpm: 1750,
     maxRpm: 9000,
     redlineRpm: 8620,

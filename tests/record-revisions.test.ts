@@ -328,6 +328,7 @@ it.each([
 it.each([
   ['idr', 10, 2],
   ['one', 12, 3],
+  ['evo', 13, 2],
 ] as const)(
   'keeps the 61A %s GP and synthetic Haruna P4 saves read-only and binds P%i independently',
   async (car, physics, version) => {

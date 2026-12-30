@@ -233,7 +233,15 @@ export interface SplitTelemetry {
   frictionKW: number;
   engineBrakeKW: number;
 }
+export interface SprintTelemetry extends SplitTelemetry {
+  boostRequest: number;
+  mguTorqueNm: number;
+  regenTorqueNm: number;
+  brakeYawRequestNm: number;
+  brakeYawNm: number;
+}
 export interface TrackTelemetry {
+  readonly sprint?: Readonly<SprintTelemetry>;
   readonly split?: Readonly<SplitTelemetry>;
   readonly motors?: {
     readonly front: Readonly<AxleMotorTelemetry>;

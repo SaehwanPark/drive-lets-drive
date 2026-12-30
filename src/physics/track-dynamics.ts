@@ -1,4 +1,4 @@
-import { HybridDrive } from './hybrid-drive';
+import { SprintHybridDrive } from './hybrid-drive';
 import { SplitHybridDrive } from './split-hybrid';
 import { DualMotorDrive } from './dual-motor';
 import { ElectricDrive } from './electric-drive';
@@ -57,7 +57,8 @@ export class TrackDynamics implements TrackTelemetry {
   private readonly pressure = new Float64Array(4).fill(1);
   readonly electric?: ElectricDrive;
   readonly motors?: DualMotorDrive;
-  readonly hybrid?: HybridDrive | SplitHybridDrive;
+  readonly hybrid?: SprintHybridDrive | SplitHybridDrive;
+  readonly sprint?: SprintHybridDrive;
   readonly split?: SplitHybridDrive;
   constructor(readonly spec: TrackSpec) {
     if (spec.electric) {
@@ -65,7 +66,8 @@ export class TrackDynamics implements TrackTelemetry {
       this.cylinders = spec.hybrid?.cylinders ?? 0;
       if (spec.hybrid?.independentFront)
         this.hybrid = this.split = new SplitHybridDrive(spec.hybrid, this.electric);
-      else if (spec.hybrid) this.hybrid = new HybridDrive(spec.hybrid, this.electric);
+      else if (spec.hybrid?.sprintAxle)
+        this.hybrid = this.sprint = new SprintHybridDrive(spec.hybrid, this.electric);
       else if (spec.electric.axleMotors) this.motors = new DualMotorDrive(this.electric);
     }
   }
