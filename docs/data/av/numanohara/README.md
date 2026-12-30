@@ -22,7 +22,7 @@
 | [![기존 초지](../haruna-ecotopes/review-field.png)](../haruna-ecotopes/review-field.png) | [![밝은 조릿대 띠와 숲 앞을 가리는 이삭](https://github.com/SaehwanPark/drive-lets-drive/blob/678d13a17a09a44afd5bf081309e9b876bad199b/docs/data/av/numanohara/field.png?raw=true)](https://github.com/SaehwanPark/drive-lets-drive/blob/678d13a17a09a44afd5bf081309e9b876bad199b/docs/data/av/numanohara/field.png) | [![다시 열린 숲 앞과 왼쪽 이삭](field.png)](field.png) |
 | 159 km/h · 0:03.945 · 9150 m | 159 km/h · 0:03.882 · 9153 m | 158 km/h · 0:03.830 · 9155 m |
 
-**서쪽만 국소 검토 대상으로 남긴다.** 첫 후보의 동쪽 조릿대는 밝은 녹색이 거의 직선으로 이어져 농경지처럼 보였다. 동쪽 추가 배치를 전부 빼고 기존 수풀 크기를 복원했다. 철선 뒤로 어린 나무와 열린 땅이 돌아왔지만 평평한 바닥과 반복되는 낮은 덩어리는 미해결이다.
+**서쪽 군락만 Dot 독립 검수 후 부분 병합했다.** 첫 후보의 동쪽 조릿대는 밝은 녹색이 거의 직선으로 이어져 농경지처럼 보였다. 동쪽 추가 배치를 전부 빼고 기존 수풀 크기를 복원했다. 철선 뒤로 어린 나무와 열린 땅이 돌아왔지만 평평한 바닥과 반복되는 낮은 덩어리는 미해결이다.
 
 왼쪽은 반사판 뒤에서 이삭이 보이고 그 뒤로 낮은 황갈색 바닥과 숲 밑이 다시 드러난다. 진입 때 이삭 무리 사이로 열린 틈이 보인다. 차선·노견·반사판과 먼 능선을 가리는 새 물체나 검게 뜬 밑면은 세 장에서 눈에 띄지 않았다. 기준점 왼쪽 가까운 군락은 여전히 조밀하다.
 
@@ -52,4 +52,4 @@ M1 Max, Chrome 159.0.8154.113, 한국어, WebGPU quality 1440×900 DPR 1. 별도
 
 [보관본](../haruna-ecotopes/menu.csv)과 보완판 모두 110번 157.982 km/h에서 촬영을 요청했다. 요청 카메라 위치 차는 약 0.25 m, 수직 화각은 66.9556°와 66.9504°다. 두 PNG의 HUD는 1 km/h와 5 m 차이가 나고 같은 HUD가 두 렌더 표본에서 유지돼 정확히 같은 시야로 볼 수 없다. 차량 물리 버전도 보관 이후 바뀌었다.
 
-139번에서 Esc로 산길 메뉴 복귀, 충돌·경로 위반·완주 기록 0, 표본 네 바퀴 접지. 기존 Three.js uv 속성 경고 세 건이 남았다. 로컬 관찰 기록은 `artifacts/av/500-west/`에 보존했다. 주행 뒤 문서와 원본 증거만 교체했다. [#501](https://github.com/SaehwanPark/drive-lets-drive/pull/501)은 독립 검수 전 미병합이다.
+139번에서 Esc로 산길 메뉴 복귀, 충돌·경로 위반·완주 기록 0, 표본 네 바퀴 접지. 기존 Three.js uv 속성 경고 세 건이 남았다. 로컬 관찰 기록은 `artifacts/av/500-west/`에 보존했다. 주행 뒤 문서와 원본 증거만 교체했다. [Dot 독립 검수](https://github.com/SaehwanPark/drive-lets-drive/pull/501#issuecomment-8230127227)에서 이전/보완판 기준점과 이탈 전체 화면 및 새 PNG 해시를 대조했다. 비정상적인 동쪽 밝은 띠를 원복하고 서쪽의 억새와 개방지 구분이 개선된 범위만 승인했다. #501 부분 병합 `6d9835e061fd5bd8d4b6d0b6eed427e3fb19b397`. 동쪽/이탈의 반복, 실제 속도에서의 전환 연속성과 동위치 체감, FH6 목표는 미해결이며 추가 반복은 하지 않는다.

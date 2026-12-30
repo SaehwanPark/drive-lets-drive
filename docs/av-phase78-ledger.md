@@ -1,6 +1,6 @@
 # Phase 78 · 대표 기준점 현재 결과 장부
 
-**1.183.4 · [누마노하라 서쪽 보완 후보](data/av/numanohara/README.md).** [#501](https://github.com/SaehwanPark/drive-lets-drive/pull/501) 첫 후보의 동쪽 조릿대 띠는 기각하고 원복했다. 서쪽 이삭 사이와 숲 앞을 열었다. 보관본과 보완판은 159→158 km/h, 결승선까지 9150→9155 m다. 동쪽 단조로움과 이탈부 반복은 미해결이다. 독립 검수 전 미병합이며 다른 구간과 Phase 80L은 보류한다.
+**1.183.4 · [누마노하라 서쪽 군락 부분 병합](data/av/numanohara/README.md).** [#501](https://github.com/SaehwanPark/drive-lets-drive/pull/501) 첫 후보의 동쪽 조릿대 띠는 기각하고 원복했다. 서쪽 이삭 사이와 숲 앞을 열었다. 보관본과 보완판은 159→158 km/h, 결승선까지 9150→9155 m다. 동쪽 단조로움과 이탈부 반복은 미해결이다. [Dot 독립 검수](https://github.com/SaehwanPark/drive-lets-drive/pull/501#issuecomment-8230127227) 후 서쪽 국소 개선만 병합했다. 원속도 이탈 연계와 동쪽 중경은 미해결. 추가 반복 및 Phase 80L은 보류한다.
 
 **현행 · 1.183.3 [3번가 전시관](data/av/third-hall/README.md) 중경 부분 병합.** [#499](https://github.com/SaehwanPark/drive-lets-drive/pull/499)에서 북쪽 테라스 뒤 한 동에만 고정 충돌을 추가했다. 월넛가 정체로 첫 접근을 중단했고 다시 접근해 관찰 구간을 한 번 통과했다. 화단과 원경 사이에 건물 모서리가 보인다. 기준점 HUD 26→16 km/h, [테라스 앞](data/av/third-hall/terrace.png) 25→26 km/h다. 호출 카드의 가림과 북쪽 공백, 반복되는 창은 남아 있다. #497 전체와 동속 체감은 미확인이다. Dot은 발밑 2,016 m²의 고정 건물 한 동과 실제 화면의 중경만 승인하고 추가 필지는 승인하지 않았다.
 
