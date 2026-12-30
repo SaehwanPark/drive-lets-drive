@@ -9,8 +9,9 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 - The Apex One Hybrid keeps its front motors driving through rear gear changes. Each front wheel now responds to its own grip, speed and motor limits.
 - Front brake recovery, exhaust generation and compressor assistance share one energy budget. Friction takes over when the battery is full. Returning to the course preserves the charge used during the run.
-- Updated the seven rear ratios and estimated mass distribution. Standing acceleration still exceeds the published road car figures.
-- Remeasured the Apex One Hybrid guide for P11/V2. Earlier results and ghosts remain separate. The menu indicates when a compatible AI lap is unavailable.
+- Updated the seven rear ratios and estimated mass distribution. The rear clutch now engages progressively at launch. Each tire limits drive torque according to its load and accounts for slip losses.
+- Standing acceleration is still quicker than the published road car figures. [The ONE candidate remains on hold](docs/phase79d-one-launch.md).
+- Remeasured the Apex One Hybrid guide for P12/V3. Earlier results and ghosts remain separate. The menu indicates when a compatible AI lap is unavailable.
 
 ## [1.177.0] - 2026-12-30
 

@@ -1,14 +1,16 @@
 # 79D · Apex One Hybrid의 변속과 전륜 회생
 
+> **보류된 P11/V2의 기록** · [첫 후보](https://github.com/SaehwanPark/drive-lets-drive/blob/9697014dec73a8826abfdafa724417d9ab3d6dc8/docs/phase79d-one.md)에서 관측한 값이다. 정지 가속 과대로 인수를 보류했다. [현재 P12/V3의 발진·변속 교정과 남은 격차](phase79d-one-launch.md)를 함께 본다.
+
 [v1.178.0 후보 #474](https://github.com/SaehwanPark/drive-lets-drive/pull/474) · [#463](https://github.com/SaehwanPark/drive-lets-drive/issues/463) · [입력·화면·원자료와 실행 SHA](data/drive/79d-one/README.md) · [인수 기준](vehicle-handling-rebalance.md)
 
 **호엔라인에서 쓴 조작** · 가속 페달을 유지해도 상향 변속 순간에는 전륜만 차를 끈다. 왼쪽 굽이 전에 페달을 놓고 오르막과 남은 거리를 보며 브레이크를 밟았다. 리프트만으로는 앞 모터가 회생하지 않는다. 오른쪽 굽이에서 브레이크를 풀고 가속을 8%로 유지한 다음, 조향을 풀며 가속을 늘렸다. 이때 앞바퀴는 조향과 구동에 같은 접지 여유를 쓴다. 배터리가 가득 찬 대조에서도 같은 페달 입력으로 같은 지점까지 감속했다.
 
-**검토 범위** · `one` 한 대의 기구와 대표 구간을 확인했다. 정지 가속은 공개치보다 빠르다. 실차 제어 지도, 사람의 직접 체감, FH6의 실제 주행 경험과 동등한지, 완주 기록과 절대 품질은 미확인이다. [ID.R의 기구 검토](https://github.com/SaehwanPark/drive-lets-drive/issues/463#issuecomment-8219324782)에 이어 이 후보의 독립 검토를 기다린다. 919 Evo와 #464는 보류한다.
+**검토 범위** · `one` 한 대의 기구와 대표 구간을 확인했다. 정지 가속은 공개치보다 빠르다. 실차 제어 지도, 사람의 직접 체감, FH6의 실제 주행 경험과 동등한지, 완주 기록과 절대 품질은 미확인이다. [ID.R의 기구 검토](https://github.com/SaehwanPark/drive-lets-drive/issues/463#issuecomment-8219324782)에 이어 제출한 이 판본은 독립 검토에서 보류됐다. 919 Evo와 #464는 보류한다.
 
 ## 실제 사양과 게임에서 정한 값
 
-기준은 [2024년 9월 23일 Race Plus 기록차](https://media.mercedes-benz.com/en/article/0712ea57-61cf-4ff0-9585-5cd0ed2bee5e)다. 마로 엥겔의 20.832 km 기록 6분 29초 090은 HUD 비교값이다. [2022년 양산 제원](https://media.mercedes-benz.com/en/article/ef49f7a6-e738-4716-a6da-2dcf5a7fd931), [79A 원장](phase79a-specs.md), [차량 도판과 출처](data/av/cars-417/one/reference.md)를 기준으로 [ONE 설정](../src/shared/circuit/legends.ts)과 [동력 전달](../src/physics/split-hybrid.ts)을 분리해 검토했다.
+기준은 [2024년 9월 23일 Race Plus 기록차](https://media.mercedes-benz.com/en/article/0712ea57-61cf-4ff0-9585-5cd0ed2bee5e)다. 마로 엥겔의 20.832 km 기록 6분 29초 090은 HUD 비교값이다. [2022년 양산 제원](https://media.mercedes-benz.com/en/article/ef49f7a6-e738-4716-a6da-2dcf5a7fd931), [79A 원장](phase79a-specs.md), [차량 도판과 출처](data/av/cars-417/one/reference.md)를 기준으로 [ONE 설정](https://github.com/SaehwanPark/drive-lets-drive/blob/9697014dec73a8826abfdafa724417d9ab3d6dc8/src/shared/circuit/legends.ts)과 [동력 전달](https://github.com/SaehwanPark/drive-lets-drive/blob/9697014dec73a8826abfdafa724417d9ab3d6dc8/src/physics/split-hybrid.ts)을 분리해 검토했다.
 
 | 항목 | 공개 근거 | P11/V2의 적용과 추정 |
 | --- | --- | --- |
@@ -91,7 +93,7 @@ Apple M1 Max에서 Chrome WebGPU quality, 1440×900 DPR1, 무음, 한낮, 추적
 
 ## 안내·저장과 남은 차이
 
-- **가속 반례** · [기존 P4 가속 대조](legends-hybrid.md)에 쓰인 기어별 토크 보정을 제거하고 구동 한도를 적용했다. 공개 0→100 / 200 km/h는 2.9 / 7.0초다. [평지 안내 계측](../src/data/generated/legend-limits.json)의 정지 출발 720틱(6초) 속도는 **220.5 km/h**다. 실제 게임의 경사·조향이 있는 준비 구간에서는 처음으로 100 / 200 km/h를 넘은 시점이 247 / 663틱(2.058 / 5.525초)이었다. 발진 접지·클러치·과급·모터 전개의 실제 지도가 없어 과대 가속의 원인을 하나로 특정하지 않았다. 임의 배율로 공개치나 랩 순위를 맞추지 않았다. 이전 가속·완주 결과를 P11에 승계하지 않는다.
+- **가속 반례** · [기존 P4 가속 대조](legends-hybrid.md)에 쓰인 기어별 토크 보정을 제거하고 구동 한도를 적용했다. 공개 0→100 / 200 km/h는 2.9 / 7.0초다. [평지 안내 계측](https://github.com/SaehwanPark/drive-lets-drive/blob/9697014dec73a8826abfdafa724417d9ab3d6dc8/src/data/generated/legend-limits.json)의 정지 출발 720틱(6초) 속도는 **220.5 km/h**다. 실제 게임의 경사·조향이 있는 준비 구간에서는 처음으로 100 / 200 km/h를 넘은 시점이 247 / 663틱(2.058 / 5.525초)이었다. 발진 접지·클러치·과급·모터 전개의 실제 지도가 없어 과대 가속의 원인을 하나로 특정하지 않았다. 임의 배율로 공개치나 랩 순위를 맞추지 않았다. 이전 가속·완주 결과를 P11에 승계하지 않는다.
 - **안내** · [ONE 전용 계측](../dev/duel/legend-limits.ts)으로 고정 Sport·기본 보조의 12개 속도대에서 좌우 조향 10쌍씩과 제동을 측정해 `one` 표만 추가했다. 352 km/h 위 구간은 측정기가 속도를 부여한 표본이다. [바인딩](../src/data/guide-profile.ts)이 사양과 맞지 않으면 거부한다. 세 코스의 P11 호환 AI 랩은 미제공이다. 메뉴에 **AI 기록 없음**, 주행 중 **호환 AI 랩 없음**이 나온다. 동급 중앙값이 필요한 대결은 같은 차량으로 구성한다.
-- **기록** · [공개 판본](../src/shared/circuit/revisions.ts)은 `one`만 P4/V1 → P11/V2다. [61A GP와 합성 하루나](../tests/record-revisions.test.ts), [대전·트로피](../tests/record-history.test.ts)에서 P4 기록·고스트와 진행을 이전 판본으로 보존하고 새 쓰기를 구분했다. 개인 고스트는 새 유효 기록에서 시작한다. 사용자 저장은 열지 않았다. [기준 main과의 비교](data/drive/79d-one/comparison.json)에서 다른 17대의 유효 사양과 판본은 모두 같았다. 코스·차량 에셋과 설정 선택도 유지했다.
+- **기록** · [당시 판본](https://github.com/SaehwanPark/drive-lets-drive/blob/9697014dec73a8826abfdafa724417d9ab3d6dc8/src/shared/circuit/revisions.ts)은 `one`만 P4/V1 → P11/V2다. [61A GP와 합성 하루나](../tests/record-revisions.test.ts), [대전·트로피](../tests/record-history.test.ts)에서 P4 기록·고스트와 진행을 이전 판본으로 보존하고 새 쓰기를 구분했다. 개인 고스트는 새 유효 기록에서 시작한다. 사용자 저장은 열지 않았다. [기준 main과의 비교](data/drive/79d-one/comparison.json)에서 다른 17대의 유효 사양과 판본은 모두 같았다. 코스·차량 에셋과 설정 선택도 유지했다.
 - **검토에 필요한 증거** · [원본 7개와 검산법](data/drive/79d-one/README.md)에 각 실행 SHA, 두 화면의 촬영 범위, 전체 틱 입력과 검산 결과를 남겼다. Three.js UV 경고의 원인과 시각 영향은 미확인이다. [독립 검산기](../dev/legends/phase79d/one-check.ts)는 게임을 실행하지 않고 원본만 읽는다.
