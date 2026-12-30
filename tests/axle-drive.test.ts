@@ -73,13 +73,14 @@ it('moves torque down the speed gradient, caps it and mirrors either axle', () =
 
 it('allocates a single overrun budget independently of service and hand brakes', () => {
   const p = VEHICLE_PRESETS.ff_exec,
-    d = p.drivetrain;
+    d = { ...p.drivetrain };
+  delete d.coastBraking;
   const state = createDrivetrainState(d),
     out = output();
   const coast = (driven: boolean, gas = 0) =>
     stepDrivetrain(
       state,
-      driven ? { ...d, coastBraking: 'driven' } : d,
+      driven ? p.drivetrain : d,
       DRIVING_MODES.Sport,
       gas,
       0,

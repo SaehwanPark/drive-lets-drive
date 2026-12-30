@@ -29,11 +29,14 @@ assert.equal(hardware, 'Apple M1 Max');
 const ids = process.argv.slice(2);
 const allWheel = ids.every((id) => awd.some((c) => c === id));
 const rearEngine = ids.length === 1 && ids[0] === 'rr_classic';
-const dir = 'artifacts/phase79c' + (rearEngine ? '-rr' : allWheel ? '-awd' : '');
+const targa = ids.length === 1 && ids[0] === 'rr_targa';
+const dir = targa
+  ? 'artifacts/phase79e-coast'
+  : 'artifacts/phase79c' + (rearEngine ? '-rr' : allWheel ? '-awd' : '');
 mkdirSync(dir, { recursive: true });
 assert(
   ids.length &&
-    (rearEngine || allWheel || ids.every((id) => cars.some((c) => c === id))) &&
+    (targa || rearEngine || allWheel || ids.every((id) => cars.some((c) => c === id))) &&
     new Set(ids).size === ids.length,
 );
 const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
@@ -109,6 +112,7 @@ try {
       const start = await page.evaluate(() => window.trial79.info());
       console.log('start', JSON.stringify(start), [...assets]);
       assert.equal(start.id, id);
+      if (targa) assert.deepEqual(start.revision, { physics: 17, version: 2 });
       if (rearEngine) assert.deepEqual(start.revision, { physics: 9, version: 2 });
       if (allWheel)
         assert.deepEqual(start.revision, { physics: 8, version: id === 'evo6' ? 3 : 2 });
@@ -124,7 +128,9 @@ try {
       );
       await page.evaluate(() => window.trial79.start());
       const screens = [];
-      for (const point of [20, 450, 950, 1450, 1889, 1975, 1988, 2069]) {
+      for (const point of targa
+        ? [20, 440, 485, 540]
+        : [20, 450, 950, 1450, 1889, 1975, 1988, 2069]) {
         await page.waitForFunction(
           (i) => window.trial79.stamp().index >= i || !!window.trial79.stamp().fault,
           point,
@@ -141,7 +147,7 @@ try {
           before.collisions,
         );
         assert(!before.fault && before.index >= point);
-        if (point === 1975 || point === 1988) {
+        if (point === 485 || point === 1975 || point === 1988) {
           const name = id + '-' + point + '.jpg';
           const bytes = await page.screenshot({
             type: 'jpeg',

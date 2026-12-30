@@ -36,9 +36,8 @@ describe('preset & replay schema guards', () => {
       expect(JSON.stringify(parseVehiclePreset(JSON.parse(JSON.stringify(imported))))).toBe(
         JSON.stringify(imported),
       );
-      expect(() => guideProfile(imported, 'Sport', STOCK_ASSISTS)).toThrow(
-        /Missing guide measurements/,
-      );
+      expect(guideProfile(imported, 'Sport', STOCK_ASSISTS).launch).toBeGreaterThan(0);
+      expect(() => guideProfile(legacy, 'Sport', STOCK_ASSISTS)).toThrow(/out of date/);
       for (const bad of [
         { coastBraking: 'rear' },
         { coastBraking: null },
