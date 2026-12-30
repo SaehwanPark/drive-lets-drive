@@ -22,9 +22,15 @@
 
 <a id="keyboard-drift"></a>
 
-## Phase 80 · 키보드 관성 드리프트 보조 (80B 연습 조향 기반 부분 인수)
+## Phase 80 · 키보드 관성 드리프트 보조 (보류)
 
-[79E 차량·기록 인수](phase79e-plan.md) 후 2026-12-30 승인으로 [80A 입력·해제·기록 호환](https://github.com/SaehwanPark/drive-lets-drive/pull/487#issuecomment-8225648559)을 인수했다. [80B 연습 기반 #488](https://github.com/SaehwanPark/drive-lets-drive/pull/488)는 기본 OFF인 [조향 보조](keyboard-drift.md)를 하루나 솔로 구간 연습에만 적용한다. [AE86과 EG6의 코너 관측](data/drive/80b/README.md)에서 관성만으로 지속되는 드리프트는 확인하지 못했다. 고정 틱·미기록 격리·OFF 보존·조향 복귀 기반만 인수했다. 진입 보조는 실험 중이며 사람의 조작감은 미검증이다. [80B 후속 관측](data/drive/80b-entry/README.md)에서 외측 조향을 키운 방식은 지속 슬립 없이 회두가 더 늦어져 채택하지 않았다. 80C와 경쟁 적용은 보류한다.
+**2026-12-30 11:12 EST · 사용자 결정으로 보류.** [80A 입력과 기록 호환](https://github.com/SaehwanPark/drive-lets-drive/pull/487) 및 [#488 · 1.183.0](https://github.com/SaehwanPark/drive-lets-drive/pull/488)의 기본 OFF, 하루나 단독 미기록 연습의 실험적 조향·복귀와 고정 틱 재생 기반을 보존한다. 지속 관성 드리프트는 미달성이다. 80C와 경쟁 기록 적용은 진행하지 않는다. [Phase 78 두 지역 배경](roadmap.md#world-art) 분석으로 복귀한다.
+
+[#489 외측 조향 확대](data/drive/80b-entry/README.md)는 회두를 지연시켰고 [#490 동시 가속 해제](data/drive/80b-entry/lift.md)에서도 차체 슬립은 1° 미만이었다. [#491 앞 정렬·뒤 복귀 개별 제외](data/drive/80b-entry/rolling.md)는 AE86 한 코너에서 세 조건 모두 최대 약 0.877°였다. 이때 원시 관측에 별도 경로인 `rollingCorrection.yaw`와 `rollingCorrection.side`를 직접 기록하지 않아 그 기여는 미확인이다. 다른 차와 사람의 체감으로 일반화하지 않는다.
+
+**재개 시에만** 보조를 끈 수동 외측→내측 조향에서 가속 해제·재가속과 뒤 축 접지 한계, 차체 슬립 지속·회복을 확인한다. 수동 드리프트가 가능한 조건부터 구분하고 두 구속 성분을 따로 계측할지 검토한다. 공용 물리·타이어·기록 변경은 별도 승인 대상이다.
+
+[세부 명세와 단계별 목표](keyboard-drift.md)
 
 1. **80A 입력** · 재지정할 수 있는 전용 키를 누른 동안 방향 의도를 읽는다. 직접 조작과 중단 뒤 복귀를 우선한다.
 2. **80B 조향** · 차가 실제로 미끄러진 만큼 조향 여유 안에서 회복을 돕는다. 차종별 구동·하중 차이를 보존한다.
