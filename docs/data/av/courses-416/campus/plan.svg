@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1176" height="712" viewBox="0 0 1176 712">
+  <title>Practice grounds, gate line and section through the north school</title>
+  <desc>Driving area in metres at left, schematic view and measured section at right. Newly proposed plantings stay outside the existing perimeter wall.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M 0 0 L6 3 L0 6Z" fill="#b3512e"/>
+    </marker>
+    <pattern id="roof" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect width="6" height="6" fill="#d6d5c4"/>
+      <path d="M0 1H6" stroke="#999884" stroke-width="1"/>
+    </pattern>
+    <style>
+      text{font-family:Helvetica,Arial,sans-serif;fill:#143c43;font-size:16px}
+    </style>
+  </defs>
+  <rect width="1176" height="712" fill="#f9f6ed"/>
+  <rect x="0" y="0" width="1176" height="9" fill="#116753"/>
+  <text x="32" y="46" style="font-size:14px;font-weight:bold;fill:#197964;letter-spacing:1.6px">COURSE  01   /   DRIVING PRACTICE</text>
+  <text x="32" y="85" style="font-size:30px;font-weight:bold;fill:#143c43">A clear line to the next gate</text>
+  <text x="1136" y="49" text-anchor="end" style="font-size:14px;font-weight:bold;fill:#197964;letter-spacing:1.6px">GAME COORDINATES   /   METRES</text>
+  <path d="M32 102H1144 M585 125V678" stroke="#c8cbc4"/>
+  <g transform="translate(306 390) scale(.63)">
+    <path fill="#b5c6a4" d="M-427-419H415V415H-431Z"/>
+    <path d="M-416 -409H404V407H-417Z" fill="#d8dece"/>
+    <path d="M-382 -382H382V382H-382Z" fill="#e5e5df" stroke="#40545c" stroke-width="5.6"/>
+    <g stroke="#245461" stroke-width="2" fill="#427784">
+      <path d="M42-398h68v14h-68zM-159-398h48v14h-48zM-400-368h14v74h-14z"/>
+      <path d="M171-406h78v20h-78z"/>
+    </g>
+    <path d="M-66-331H26 M-179-331H-87" stroke="#677f88" stroke-width="22"/>
+    <path d="M210 290V190V145L205 109 215 74 205 39 215 4 205-31 215-66 210-93 210-116 203-133 186-140H114L97-147 90-164V-187L84-207 65-227 59-247 65-267 84-287 90-307 83-324 66-331H-280"
+      fill="none" stroke="#b3512e" stroke-width="4.9" marker-end="url(#arrow)" stroke-linejoin="round"/>
+    <path d="M210 255V202" stroke="#b3512e" stroke-width="4.9" marker-end="url(#arrow)"/>
+    <g fill="#cf622c" stroke="#fff" stroke-width="2">
+      <circle cx="210" cy="290" r="9"/><circle cx="210" cy="145" r="8"/>
+      <circle cx="90" cy="-187" r="8"/><circle cx="-280" cy="-331" r="8"/>
+    </g>
+  </g>
+  <text x="71" y="221" style="font-size:15px;font-weight:bold;fill:#984023">7   Dock</text><path d="M128 201V190" stroke="#a15734"/>
+  <text x="212" y="219">6   Stone / rail</text>
+  <text x="272" y="282">5   Bends</text>
+  <text x="339" y="323">4   Turns</text>
+  <text x="353" y="406">3   Slalom</text><text x="271" y="486">2   Brake  (210, 145)</text>
+  <text x="266" y="578" style="font-size:15px;font-weight:bold;fill:#984023">1   Start  (210, 290)</text>
+  <text x="83" y="373" style="font-size:14px;font-weight:bold;fill:#197964;letter-spacing:1.6px">OPEN PAD</text>
+  <text x="83" y="400">760 × 760 m</text>
+  <path d="M106 276v60M98 289l8-15 8 15M84 311h45" stroke="#143c43" stroke-width="2" fill="none"/>
+  <text x="106" y="260" text-anchor="middle" style="font-size:14px">−Z</text>
+  <path d="M90 573v10h63v-10" fill="none" stroke="#143c43" stroke-width="2.4"/>
+  <text x="90" y="565" style="font-size:14px">100 m</text>
+  <text x="40" y="683" style="font-size:14px">Gates from skills-course.ts. Site context is schematic.</text>
+  <text x="615" y="143" style="font-size:14px;font-weight:bold;fill:#197964;letter-spacing:1.6px">01    /    NORTH ELEVATION     ·     DESIGN STUDY</text>
+  <rect x="615" y="164" width="524" height="164" fill="#dbe5e7"/>
+  <path d="M615 266Q642 184 680 236Q706 204 748 224T787 221Q819 173 842 231Q863 195 893 224Q944 193 964 219Q1011 172 1026 229Q1061 207 1106 239L1139 218V322H615Z" fill="#809991"/>
+  <path d="M615 261Q630 232 668 246Q700 183 735 247Q775 230 791 262L940 260Q992 210 1008 261Q1045 245 1057 257Q1102 193 1139 243V324H615Z" fill="#425f41"/>
+  <path d="M615 292Q678 238 710 297L1023 300Q1046 238 1084 286Q1110 256 1139 283V325H615Z" fill="#243f30"/>
+  <rect x="711" y="249" width="308" height="65" fill="url(#roof)"/>
+  <path d="M718 272H1011M718 295H1011" stroke="#405a60" stroke-width="15" stroke-dasharray="19 3"/>
+  <rect x="833" y="240" width="64" height="71" fill="#35545d"/>
+  <path d="M837 248H893" stroke="#ced6ce" stroke-width="6"/>
+  <path d="M844 307l40-35h-40" fill="none" stroke="#ebc483" stroke-width="4"/>
+  <path d="M664 310V192h24M1090 310V207h-24" stroke="#314955" stroke-width="3" fill="none"/>
+  <path d="M654 192h32M1068 207h32" stroke="#fef7d9" stroke-width="9" stroke-dasharray="7 2"/>
+  <rect x="615" y="306" width="524" height="22" fill="#adb4ad"/>
+  <text x="615" y="354" style="font-size:14px">Work bays and sight lines break the belt. The pad stays open.</text>
+  <text x="615" y="405" style="font-size:14px;font-weight:bold;fill:#197964;letter-spacing:1.6px">02    /    WALL TO LANDING     ·     SECTION AT X = 76</text>
+  <path d="M615 555H1140" stroke="#293c45" stroke-width="2"/>
+  <path d="M780 555v-26h20v26" fill="#808f9b" stroke="#40545c" stroke-width="1.5"/>
+  <path d="M822 555l63-50h43v50" fill="none" stroke="#2f515a" stroke-width="5"/>
+  <rect x="887" y="441" width="94" height="114" fill="#7d9d9f"/>
+  <rect x="895" y="455" width="78" height="38" fill="#2b515d"/>
+  <path d="M822 565v17h93v-17M800 569v59h115v-45" stroke="#476564" fill="none" stroke-width="1.6"/>
+  <path d="M800 567V501H822V558" stroke="#ae562e" fill="none" stroke-width="1.7"/>
+  <text x="811" y="491" text-anchor="middle" style="font-size:15px;font-weight:bold;fill:#984023">2.20 m</text>
+  <text x="630" y="510">Wall 2.60 m high</text>
+  <text x="630" y="536" style="font-size:14px">Inner face −378</text>
+  <text x="994" y="464" style="font-size:14px">Landing</text>
+  <text x="994" y="487" style="font-size:14px">11.40 m high</text>
+  <text x="930" y="588" style="font-size:14px">9.30 m projection</text>
+  <text x="930" y="633" style="font-size:14px">11.50 m from outer wall</text>
+  <text x="615" y="683" style="font-size:14px">Model dimensions only. No survey or aerial imagery is embedded.</text>
+</svg>
