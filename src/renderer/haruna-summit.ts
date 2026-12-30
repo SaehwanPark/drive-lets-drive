@@ -6,6 +6,7 @@ import type { relief } from './circuit-relief';
 import type { Tree } from './haruna-coppice';
 import { boundary, grassland, habitat, patch } from './haruna-ecotopes';
 import { transform } from './haruna-bank';
+import { westDrift } from './haruna-grassland';
 
 type Field = ReturnType<typeof relief>;
 type Stands = ReturnType<typeof grove>;
@@ -107,8 +108,9 @@ export function apron(track: Track, field: Field, stands: Stands) {
       const at = transform(track, i, side);
       const edge = boundary(i * 3, side > 0 ? 2 : 1);
       for (let r = 5.65; r < edge + 5; r += rng.range(2.1, 4.72)) {
-        const [x, , z] = at(r, 0, rng.range(0, 3));
-        const { path, open } = grassland(x, z);
+        const along = rng.range(0, 3);
+        const [x, , z] = at(r, 0, along);
+        const { path, open, edge: margin } = grassland(x, z);
         const { wet, light } = habitat(x, z);
         const band = patch(x, z, 8.3);
         const width = rng.range(3.6, 8.1);
@@ -128,12 +130,16 @@ export function apron(track: Track, field: Field, stands: Stands) {
           .lerp(new T.Color(0x697352), smoothstep(0.31, 0.89, wet) * 0.64)
           .multiplyScalar(0.85 + light * 0.37 + 0.19 * band);
         const spread = 0.77 + patch(x, z, 3) * 0.23;
+        // Keep a broken layer below the stems. Preserve every draw so
+        // the oak islands and the rest of the pass stay in place.
+        const share = side < 0 ? westDrift(i + along / 3, x, z, margin, wet) : 0;
+        const base = width * (1 - 0.58 * share);
         stands.bracken.push({
           center: [x, y - 0.056, z],
           size: [
-            width,
-            (0.59 + 0.47 * gold) * rng.range(0.52, 1.19) * (1 + 0.47 * band),
-            width * spread,
+            base,
+            (0.59 + 0.47 * gold) * rng.range(0.52, 1.19) * (1 + 0.47 * band) * (1 - 0.67 * share),
+            base * spread,
           ],
           yaw: rng.range(0, 6.28),
           color: color.getHex(),

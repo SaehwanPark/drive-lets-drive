@@ -1,5 +1,7 @@
 # Phase 78 · 대표 기준점 현재 결과 장부
 
+**1.183.4 · [누마노하라 서쪽 보완 후보](data/av/numanohara/README.md).** [#501](https://github.com/SaehwanPark/drive-lets-drive/pull/501) 첫 후보의 동쪽 조릿대 띠는 기각하고 원복했다. 서쪽 이삭 사이와 숲 앞을 열었다. 보관본과 보완판은 159→158 km/h, 결승선까지 9150→9155 m다. 동쪽 단조로움과 이탈부 반복은 미해결이다. 독립 검수 전 미병합이며 다른 구간과 Phase 80L은 보류한다.
+
 **현행 · 1.183.3 [3번가 전시관](data/av/third-hall/README.md) 중경 부분 병합.** [#499](https://github.com/SaehwanPark/drive-lets-drive/pull/499)에서 북쪽 테라스 뒤 한 동에만 고정 충돌을 추가했다. 월넛가 정체로 첫 접근을 중단했고 다시 접근해 관찰 구간을 한 번 통과했다. 화단과 원경 사이에 건물 모서리가 보인다. 기준점 HUD 26→16 km/h, [테라스 앞](data/av/third-hall/terrace.png) 25→26 km/h다. 호출 카드의 가림과 북쪽 공백, 반복되는 창은 남아 있다. #497 전체와 동속 체감은 미확인이다. Dot은 발밑 2,016 m²의 고정 건물 한 동과 실제 화면의 중경만 승인하고 추가 필지는 승인하지 않았다.
 
 **현행 · 1.183.2 [올드 시티 3번가 북행](data/av/third-497/README.md) 근거리 부분 병합.** [#498](https://github.com/SaehwanPark/drive-lets-drive/pull/498)에서 기존 도로와 충돌을 유지하며 보도 뒤 화단과 판석 길, 맞은편 문턱과 진열대를 구분했다. 첫 접근은 월넛가에서 접촉해 중단했다. 다시 접근해 한낮 FF Compact로 한 번 통과했다. 기준점 촬영 요청 위치는 이전보다 0.16 m 앞이고 속도는 41.57 km/h에서 25.53 km/h로 낮아졌다. [테라스 앞](data/av/third-497/terrace.png)에서 중경이 비고 회색 창이 반복된다. #497의 안쪽 공백·입면 반복은 미해결로 남긴다. [독립 검수](https://github.com/SaehwanPark/drive-lets-drive/pull/498#issuecomment-8229085676)는 실제 화면/해시로 국소만 승인했다. 도시 전체와 FH6 동급은 미확인이다.

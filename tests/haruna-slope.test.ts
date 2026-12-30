@@ -21,6 +21,7 @@ import { linePoles } from '../src/renderer/haruna-feeders';
 import { woodland } from '../src/renderer/haruna-woodland';
 import { openingEnd, beyondBend } from '../src/renderer/haruna-opening';
 import { trailBed } from '../src/renderer/haruna-trail';
+import { meadowShare, plantMeadow } from '../src/renderer/haruna-grassland';
 import { exposure, grassland, habitat, regrowth } from '../src/renderer/haruna-ecotopes';
 import { groundCover } from '../src/renderer/haruna-coppice';
 import { emptyGrove } from '../src/renderer/circuit-grove';
@@ -304,6 +305,49 @@ it('anchors the worn path to the same triangles and keeps the drain, path and un
   expect(regrowth(34, 0.15, 0).height).toBe(0);
   expect(regrowth(2, Infinity, 1).height).toBeLessThan(regrowth(2, Infinity, 0).height);
   expect(regrowth(12, 12, 0)).toEqual({ height: 1, density: 1 });
+});
+
+it('beds Numanohara roots below the surveyed triangles without crossing the path or shoulder', async () => {
+  const kit = Uint8Array.from(readFileSync('public/av/haruna/wayside.glb'));
+  const { scene } = await new GLTFLoader()
+    .setMeshoptDecoder(MeshoptDecoder)
+    .parseAsync(kit.buffer, '');
+  const roots = new Map<string, Vector3[]>();
+  const radii = new Map<string, number>();
+  scene.traverse((mesh) => {
+    if (!(mesh instanceof Mesh) || !/^(Susuki|Sasa|Sedge)/.test(mesh.name)) return;
+    const vertices = mesh.geometry.getAttribute('position');
+    const feet: Vector3[] = [];
+    let radius = 0;
+    for (let i = 0; i < vertices.count; i++) {
+      const v = new Vector3().fromBufferAttribute(vertices, i);
+      radius = Math.max(radius, Math.hypot(v.x, v.z));
+      if (v.y < -0.1) feet.push(v);
+    }
+    roots.set(mesh.name, feet);
+    radii.set(mesh.name, radius);
+  });
+  let highest = -Infinity,
+    clearance = Infinity;
+  let plumes = false;
+  plantMeadow(down, field, (part, at) => {
+    const [x, , z] = at(0, 0, 0);
+    const [a, , b] = at(1, 0, 0);
+    const radius = radii.get(part)! * Math.hypot(a - x, b - z);
+    const { path, cross, along, open } = grassland(x, z);
+    if (cross >= 0 || !open || along < 285 || along > 400) throw Error('Outside the opening');
+    clearance = Math.min(clearance, path - radius, field.closest(x, z).d - radius);
+    if (part.startsWith('Susuki')) plumes = true;
+    for (const v of roots.get(part)!) {
+      const [u, y, w] = at(v.x, v.y, v.z);
+      highest = Math.max(highest, y - field.ground(u, w));
+    }
+  });
+  expect(plumes).toBe(true);
+  expect(Number.isFinite(highest)).toBe(true);
+  expect(highest).toBeLessThan(0);
+  expect(clearance).toBeGreaterThan(1.08);
+  expect([96, 110, 117, 131].map(meadowShare)).toEqual([0, 1, 1, 0]);
 });
 
 it('seats debris at 1368 on the exposed triangles and keeps the gravel shelf clear', () => {

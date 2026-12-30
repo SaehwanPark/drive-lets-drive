@@ -1,0 +1,17 @@
+source,file,sha256
+archive,docs/data/av/haruna-ecotopes/review-field.png,f7acebb3e90ffebda5af963b5eca5e87ce1e961fdb7bfe7d05a16aa764d03ddf
+archive,docs/data/av/haruna-ecotopes/review-crest.png,fef351d14d49dc2be2db76b1546a1fc7ec9e7a884f63c30f62f43009c92aef6f
+drive,docs/data/av/numanohara/entry.png,6d1b8024e78772c1c61dd1f3ad2b4a0e261031d61b7bba3271f60eda5bb60e68
+drive,docs/data/av/numanohara/exit.png,a27a05c065266889c10b94e77ad641d5040b89e109fa3190427ec898161e8c96
+drive,docs/data/av/numanohara/field.png,bb1e89f700dc5f88b418072d9ac738413534ef3f8c15866865464c81aa860d69
+local-tool,artifacts/av/500-west/drive.mts,1d730440fcfa221144f5de5d904137b33f321ea9543c40cd1754994475c9b70c
+local-run,artifacts/av/500-west/run/angles.json,db0b7d31c4a06f19042f25d773f0a0d1f949e507e1e78b850a73c00d30bb4a60
+local-run,artifacts/av/500-west/run/browser.log,93348bffde299e67f9708dc7b14f4e653c599c4a089ae58eca803390b1e8c1cf
+local-run,artifacts/av/500-west/run/entry.json,24ecc6615c6ed2c806d54e24d7907182505da855be97463c8cdbfc8d4435249d
+local-run,artifacts/av/500-west/run/exit.json,04aa24c31166553a9b06776ba093dbc75c409b57b6ef3d30eb13fdd64b7272bb
+local-run,artifacts/av/500-west/run/field.json,b05e3fea544078162ee133d2bf0a1f3982fc9d14b19dff9bb25fa93e5f234afa
+local-run,artifacts/av/500-west/run/media.log,20802e828c0d3110d1cfa8e450e1fed66cdecad32e2b7ec542a958b6b4320d80
+local-run,artifacts/av/500-west/run/notes.log,e5879a181a64a2237bea1516584d80a09fe2da9f09817b5b8ccf1f30e3b15f8b
+local-run,artifacts/av/500-west/run/origin.json,7ab5e5d82d9efa9d587ecf4a297850cb08ea273e09b09db1827d28e0003464a1
+local-run,artifacts/av/500-west/run/road.json,7051573005564189b08872cc23c324cd4330c34cc01ba4f75a1a07a0aa7f68f7
+local-run,artifacts/av/500-west/run/start.json,6f28a8c2756b6cdc1a42cf9eac597c1fd21a931b8682a51c10f94682cddb0869
