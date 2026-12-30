@@ -1,3 +1,4 @@
+import { lateralSprays } from './avenue-leaves';
 import { SeededRng } from '../shared/math';
 import { Crown, polar } from './foliage';
 import type { Point } from './mesh-batch';
@@ -60,5 +61,6 @@ export function grove(kind: 'oak' | 'upright') {
       }
     }
   }
+  lateralSprays(tree, oak ? 5.39 : 1.25, oak ? 31253 : 48217);
   return tree.build();
 }

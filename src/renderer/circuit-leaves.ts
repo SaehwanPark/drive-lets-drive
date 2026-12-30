@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { avenueLeaves } from './avenue-leaves';
 import { SeededRng } from '../shared/math';
 
 type Brush = CanvasRenderingContext2D;
@@ -215,8 +216,10 @@ function map(g: Brush, bark = false) {
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
-export function streetLeaves() {
-  const leaves = map(spray(new SeededRng(33211)), true);
+export function streetLeaves(city = false) {
+  const g = city ? tile(512, 512) : spray(new SeededRng(33211));
+  if (city) avenueLeaves(g);
+  const leaves = map(g, true);
   leaves.anisotropy = 4;
   return leaves;
 }

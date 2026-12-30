@@ -98,7 +98,8 @@ type Street = NonNullable<WorldLayout['street']>;
 
 // Index pavement slabs at load time. Clip the painted well independently
 // to each slab so even a split at the trunk leaves the kerb and road clear.
-export function footprints(details: Street) {
+type Covered = ReadonlySet<Street['trees'][number]>;
+export function footprints(details: Street, covered?: Covered) {
   const cells = new Map<number, Placement[]>();
   const key = (x: number, z: number) => Math.floor(x / 8) * 1024 + Math.floor(z / 8);
   for (const p of details.borders.props) {
@@ -183,7 +184,7 @@ export function footprints(details: Street) {
       quad(0.014, entry.yaw, 0, 0, 3, 3, 1);
     }
   }
-  for (const tree of details.trees) ink(tree, false);
+  for (const tree of details.trees) if (!covered?.has(tree)) ink(tree, false);
   for (const seat of details.benches) ink(seat, true);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
@@ -193,8 +194,13 @@ export function footprints(details: Street) {
   return geometry;
 }
 
-export function plantBeds(details: Street, group: THREE.Group, resources: Disposable[]) {
-  const geometry = footprints(details);
+export function plantBeds(
+  details: Street,
+  group: THREE.Group,
+  resources: Disposable[],
+  covered?: Covered,
+) {
+  const geometry = footprints(details, covered);
   const map = beds();
   const mat = new THREE.MeshLambertMaterial({ map, transparent: true, depthWrite: false });
   const mesh = new THREE.Mesh(geometry, mat);

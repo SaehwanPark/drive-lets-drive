@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.167.0] - 2026-12-29
+
+- Shaped Philadelphia’s street trees around building shadows and available space. Added brick and iron surrounds, curb inlets, a planted strip beside the station and worn margins at paths and launch ramps. Kept the original trunks, collision boundaries, streets, lights and traffic.
+
 ## [1.166.0] - 2026-12-29
 
 - Restored the drop across the Haruna valley and shaped the forest with aspect, drainage and elevation. Numanohara now has silver grass, bamboo, mown margins and a worn path. The distant hills pick up more of the sky colour beyond the braking foreground. Kept the road surface, controls, view settings and times intact.

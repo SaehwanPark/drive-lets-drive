@@ -1,3 +1,4 @@
+import { lateralSprays } from './avenue-leaves';
 import { SeededRng } from '../shared/math';
 import type { Point } from './mesh-batch';
 import { Crown, polar } from './foliage';
@@ -51,5 +52,6 @@ export function avenueTree(kind: 'plane' | 'locust' | 'mature') {
       }
     }
   }
+  lateralSprays(tree, mature ? 4.84 : broad ? 3.06 : 1.92, mature ? 31661 : broad ? 29031 : 48307);
   return tree.build();
 }

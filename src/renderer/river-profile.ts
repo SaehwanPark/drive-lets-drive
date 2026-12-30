@@ -3,7 +3,7 @@ import { stationHeight, stationPlan } from './station-plan';
 import type { WaterZoneDef } from '../shared/city-pack';
 import type { WorldLayout } from '../shared/world-layout';
 import { landmarkParts } from '../shared/landmark-parts';
-import { canopyForm } from './tree-canopy';
+import { cityExposure, streetCrown } from './city-exposure';
 import { clubGable, roomLit, sashOffset } from './boathouses';
 
 // West and east distances in metres from the water, at the main tree
@@ -54,12 +54,16 @@ export function reflectionProfile(layout: WorldLayout, w: WaterZoneDef) {
       data[index + 3] = lamps;
     }
   }
+  const survey = cityExposure(layout);
   for (const t of layout.street?.trees ?? []) {
-    const form = canopyForm(t.district, t.seed, t.center[0], t.center[2]);
+    const { form, placement } = streetCrown(t, survey);
     const broad = form === 'oak' || form === 'mature';
     const slim = form === 'upright' || form === 'column';
     const scale = t.size[0];
-    const r = scale * (broad ? 5.71 : slim ? 1.62 : form === 'spreading' ? 3.18 : 2.35);
+    const r =
+      (placement.size[0] + placement.size[2]) *
+      0.5 *
+      (broad ? 5.71 : slim ? 1.62 : form === 'spreading' ? 3.18 : 2.35);
     const height = scale * (broad ? 11.92 : slim ? 11.4 : form === 'spreading' ? 8.87 : 9.65);
     section(t.center[0], t.center[2], r, (u) => {
       const outline = Math.sqrt(Math.max(0, 1 - (u / r) ** 2));

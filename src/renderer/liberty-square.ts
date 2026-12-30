@@ -138,5 +138,5 @@ export function squareGreens(hall: LandmarkDef) {
   const gutter = smoothstep(0.033, 0.14, edge.add(0.391).abs());
   const shadow = smoothstep(0.04, 0.73, edge.abs());
   const border = gutter.mul(0.42).add(0.58).mul(shadow.mul(0.43).add(0.57));
-  return { grass, border };
+  return { grass, border, wear: smoothstep(0.06, 1.62, edge.abs()).oneMinus() };
 }

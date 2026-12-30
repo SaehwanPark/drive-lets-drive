@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { positionWorld, texture, vec2, vec3, transformNormalToView, mix } from 'three/tsl';
 import { SeededRng } from '../shared/math';
+import { loganWear, mownGround } from './urban-ground';
 import { createCanvas } from './textures';
 import type { Disposable } from './mesh-batch';
 
@@ -100,12 +101,12 @@ export function groundMap(finish: Finish) {
   return map;
 }
 
-export function lawnColor(resources: Disposable[]) {
+export function lawnColor(resources: Disposable[], wear = loganWear()) {
   const map = groundMap('lawn');
   resources.push(map);
   const fine = texture(map, positionWorld.xz.mul(0.118)).rgb;
   const broad = texture(map, positionWorld.zx.mul(0.038)).rgb;
-  return fine.mul(broad.mul(2.04).add(0.746));
+  return mownGround(wear, fine, broad);
 }
 
 export function lawn(resources: Disposable[]) {
