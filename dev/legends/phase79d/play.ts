@@ -3,7 +3,9 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { chromium, type Browser } from 'playwright';
 import { createServer, type Plugin } from 'vite';
 import { DEFAULT_SETTINGS } from '../../../src/shared/driver-settings';
-import { course, digest, dir, hardware, hash, source } from './source';
+import { course, digest, dir, hardware, hash, source, car } from './source';
+import { modelFor } from '../../../src/shared/vehicle-media';
+import { writeFrames } from './one-frames';
 import type {} from './observe';
 
 const observer: Plugin = {
@@ -68,25 +70,33 @@ try {
     await page.locator('.ct-routes button').filter({ hasText: 'Nordschleife' }).click();
     await page
       .locator('.ct-selects select')
-      .filter({ has: page.locator('option[value="idr"]') })
-      .selectOption('idr');
+      .filter({ has: page.locator('option[value="' + car + '"]') })
+      .selectOption(car);
     const menu = await page.locator('.ct-reference-heading').innerText();
     console.log('menu', menu);
     assert(menu.includes('AI 기록 없음'));
     await page.locator('.ct-go').click();
     await page.waitForFunction(
-      () => !!window.idr79 && document.getElementById('loading')?.hidden,
+      () =>
+        !!window.phase79d &&
+        !!window.phase79d.info().attachment &&
+        document.getElementById('loading')?.hidden,
       null,
       { timeout: 120000 },
     );
-    const start = await page.evaluate(() => window.idr79.info());
+    const start = await page.evaluate(() => window.phase79d.info());
     console.log('start', start, [...assets]);
-    assert.deepEqual(start.revision, { physics: 10, version: 2 });
-    assert.equal(start.installedKg, 1090);
+    assert.deepEqual(
+      start.revision,
+      car === 'one' ? { physics: 12, version: 3 } : { physics: 10, version: 2 },
+    );
+    assert.equal(start.installedKg, car === 'one' ? 1770 : 1090);
+    assert.equal(start.attachment, car);
+    assert.equal(start.guidePace, 'sport');
     assert.deepEqual(start.viewport, [1440, 900, 1]);
     assert.deepEqual(start.canvas, [1440, 900]);
     assert(
-      start.id === 'idr' &&
+      start.id === car &&
         start.guide &&
         start.backend === 'WebGPU' &&
         start.graphics === 'quality' &&
@@ -96,16 +106,20 @@ try {
         start.tick === 0 &&
         start.model > 0,
     );
-    assert([...assets].some((path) => path.endsWith('/idr.glb')));
-    await page.evaluate(() => window.idr79.start());
+    const model = modelFor(car)!.shell;
+    assert([...assets].some((path) => path.endsWith('/' + model.path)));
+    await page.evaluate(() => window.phase79d.start());
     const screens = [];
     for (const point of [20300, 20488, 20590, 20630, 20645]) {
       await page.waitForFunction(
-        (s) => window.idr79.stamp().s >= s || !!window.idr79.stamp().fault,
+        (s) =>
+          window.phase79d.stamp().s >= s ||
+          !!window.phase79d.stamp().fault ||
+          window.phase79d.done(),
         point,
         { timeout: 120000, polling: 'raf' },
       );
-      const before = await page.evaluate(() => window.idr79.stamp());
+      const before = await page.evaluate(() => window.phase79d.stamp());
       console.log(
         'Hohenrain',
         point,
@@ -116,15 +130,16 @@ try {
         before.regenKW,
         before.fault,
       );
-      assert(!before.fault && before.s >= point);
+      if (before.fault || before.cleanFault) break;
+      assert(before.s >= point);
       if (point === 20488 || point === 20630) {
-        const name = 'idr-' + point + '.jpg';
+        const name = car + '-' + point + '.jpg';
         const bytes = await page.screenshot({ type: 'jpeg', quality: 90, path: dir + name });
-        const after = await page.evaluate(() => window.idr79.stamp());
+        const after = await page.evaluate(() => window.phase79d.stamp());
         screens.push({ name, sha256: hash(bytes), before, after });
       }
     }
-    const { inputs, motion, ...trace } = await page.evaluate(() => window.idr79.result());
+    const { inputs, motion, ...trace } = await page.evaluate(() => window.phase79d.result());
     const { stats } = trace;
     assert.equal(stats.ticks * 5, inputs.length);
     assert.equal(stats.ticks, trace.events.end.tick - start.tick);
@@ -135,8 +150,11 @@ try {
       if (prior && prior.slice(1).every((x, j) => x === inputs[i + j])) prior[0] = i / 5 + 1;
       else controls.push([i / 5 + 1, ...inputs.slice(i, i + 5)]);
     }
+    const pack = 'frames' in trace ? writeFrames('game', trace) : undefined;
     const result = {
       source,
+      model,
+      pack,
       hardware,
       chrome: browser.version(),
       course,
@@ -145,6 +163,7 @@ try {
       assets: [...assets],
       screens,
       ...trace,
+      frames: undefined,
       inputSha256: digest(inputs),
       motionSha256: digest(motion),
       errors,
@@ -153,7 +172,10 @@ try {
     };
     writeFileSync(dir + 'game.json', JSON.stringify(result) + '\n', { flag: 'wx' });
     console.log('end', stats, result.inputSha256, result.motionSha256, errors, [...warnings]);
-    assert(!errors.length && !stats.faults && !stats.collisions && !stats.shifts);
+    assert(!errors.length && !stats.faults && !stats.collisions);
+    if ('up' in stats) {
+      assert(car === 'one' && stats.up > 0 && stats.down > 0 && stats.peakTorqueErrorNm < 1e-6);
+    } else assert(!stats.shifts);
     assert(stats.bothRegenTicks > 0 && stats.firstPowerAfter > stats.firstService);
     assert(
       stats.peakExcessN < 1e-6 &&
@@ -163,7 +185,7 @@ try {
     );
   } catch (e) {
     console.error(
-      await page.evaluate(() => window.idr79?.info() ?? document.body.innerText.slice(-700)),
+      await page.evaluate(() => window.phase79d?.info() ?? document.body.innerText.slice(-700)),
     );
     throw e;
   } finally {

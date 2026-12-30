@@ -189,7 +189,6 @@ function sixHybrid(): VehiclePreset {
   p.halfTrackM = 0.843;
   p.wheelRadiusM = 0.348;
   p.comOffsetZM = 0.132;
-  p.comOffsetYM = -0.131;
   p.brakeForceMaxN = 44800;
   p.frontBrakeBias = 0.61;
   p.dragAreaCdA = 0.968;
@@ -214,7 +213,9 @@ function sixHybrid(): VehiclePreset {
       loadReduction: 0.2,
     },
     hybrid: {
-      gearTorque: [0.64, 0.754, 0.785, 0.79, 0.8, 0.826, 1],
+      // Estimate the positive slip set point inside the .12 elastic knee.
+      // Separate hydraulic selection and clutch application, each one stroke.
+      independentFront: { maxRpm: 50000, clutchSec: 0.12, selectorSec: 0.12, driveSlip: 0.075 },
       cylinders: 6,
       engineKW: 422,
       crankKW: 120,
@@ -231,6 +232,7 @@ function sixHybrid(): VehiclePreset {
   };
   Object.assign(p.tire, {
     peakMu: 1.855,
+    combinedDemand: 'contact',
     loadSensitivity: 0.011,
     frontGripBias: 0.97,
     refWheelLoadN: 4300,
@@ -248,20 +250,46 @@ function sixHybrid(): VehiclePreset {
     pitchRadPerG: 0.006,
     rollRadPerG: 0.01,
   });
+  // DIN 1695 kg + 75 kg. Estimated battery behind the front axle,
+  // two front motors as one assembly, and V6/crank/transaxle aft of the cabin.
+  p.massDistribution = {
+    frontFraction: (p.rearAxleZM - p.comOffsetZM) / (p.frontAxleZM + p.rearAxleZM),
+    cgHeightM: p.track.cgHeightM,
+    components: [
+      { fraction: 0.06, centerZM: -0.86, widthM: 1.08, heightM: 0.18, lengthM: 0.54 },
+      { fraction: 0.05, centerZM: -p.frontAxleZM, widthM: 1.1, heightM: 0.32, lengthM: 0.34 },
+      { fraction: 0.15, centerZM: 0.89, widthM: 0.82, heightM: 0.55, lengthM: 1.2 },
+    ],
+  };
+  p.comOffsetYM = p.massDistribution.cgHeightM - equilibriumY(p);
+  // Retain the estimated idle and peak points of the previous torque curve.
+  // At 9000 rpm the published V6 rating fixes crank torque. Above this
+  // point the separate shaft power and rev limits bound the envelope.
+  const ratedNm = (422000 * 30) / (9000 * Math.PI);
   p.drivetrain = {
     type: 'AWD',
     frontTorqueSplit: 0.307,
+    tractionFeedback: 'axle',
+    coastBraking: 'driven',
+    overrunCc: 1599,
     peakTorqueNm: 478,
+    torqueCurve: [
+      [1250, 329.13],
+      [7295, 478],
+      [9000, ratedNm],
+      [11000, ratedNm],
+    ],
     idleRpm: 1250,
     redlineRpm: 10400,
     maxRpm: 11000,
     upshiftRpm: 10400,
     downshiftRpm: 6320,
-    gearRatios: [3.19, 2.27, 1.797, 1.456, 1.218, 1.04, 0.908],
-    reverseRatio: 2.99,
-    finalDriveRatio: 4.1,
+    // Published ratios are interpreted as overall reductions at the rear.
+    gearRatios: [12.803, 9.267, 7.058, 5.581, 4.562, 3.878, 3.435],
+    reverseRatio: 14.599,
+    finalDriveRatio: 1,
     drivetrainEfficiency: 0.953,
-    liftOffOversteerFactor: 0.14,
+    liftOffOversteerFactor: 0,
   };
   return p;
 }

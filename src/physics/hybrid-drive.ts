@@ -41,7 +41,7 @@ export class HybridDrive implements HybridTelemetry {
     // overwrites velocity nor shares a branch with the safety limit.
     this.governor = h.limiterKmh ? clamp01((h.limiterKmh - speed * 3.6) / 0.6) : 1;
     const pedal = throttle * traction * this.governor;
-    const gearing = h.gearTorque[out.shiftedTo - 1] ?? 1;
+    const gearing = h.gearTorque?.[out.shiftedTo - 1] ?? 1;
     // Gearbox interruption affects only the rear axle. The fixed-ratio
     // front motors can continue pulling during an upshift.
     this.clutch = out.shiftedTo !== out.shiftedFrom ? 0 : Math.min(1, this.clutch + dt / 0.12);

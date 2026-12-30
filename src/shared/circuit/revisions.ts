@@ -16,6 +16,7 @@ const versions: Readonly<Partial<Record<VehicleId | Legend, Revision>>> = {
   ff_compact: { physics: 7, version: 2 },
   rr_classic: { physics: 9, version: 2 },
   idr: { physics: 10, version: 2 },
+  one: { physics: 12, version: 3 },
 };
 export function recordRevision(car: CarId): Revision {
   if (isSport(car)) {

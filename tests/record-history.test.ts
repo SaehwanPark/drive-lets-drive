@@ -258,46 +258,54 @@ it('opens the shipped collection without migrating unknown times and binds a new
   for (const [key, value] of Object.entries(fixture.storage)) expect(data.get(key)).toBe(value);
 });
 
-it('keeps P4 ID.R leg and trophy history while only the new leg and best use P10', async () => {
-  const { data, port } = disk({});
-  const place = { route: 'north', car: 'idr' } as const;
-  const stock = revisions.originalSpec('idr'),
-    current = revisions.recordRevision('idr');
-  const original = vi.spyOn(revisions, 'recordRevision').mockImplementation(revisions.originalSpec);
-  const prior = new RivalStore(track, DEFAULT_SETTINGS);
-  const rally = new RivalSeries('idr', 'gt3', 'midday');
-  expect(rally.settle(rally.begin(), { decision: 'pass', winner: 0 })).toBe(true);
-  prior.save(rally);
-  const store = new TrophyStore(
-    () => port,
-    async (work) => work(),
-  );
-  const first = trophy({ ...place, revision: stock }, [['1'.repeat(32), 1700000000000, 420]]);
-  expect(await store.save(first)).toBe('first');
-  const saved = new Map(data);
-  original.mockRestore();
-  port.setItem.mockClear();
-  const live = new RivalStore(track, DEFAULT_SETTINGS);
-  expect(live.previousLegs).toBe(1);
-  expect(live.last?.score).toEqual([1, 0]);
-  expect(trophySummary(store.read().items, place, current)).toMatchObject({
-    current: undefined,
-    previous: [first],
-  });
-  expect(port.setItem).not.toHaveBeenCalled();
-  const next = live.last!;
-  expect(next.settle(next.begin(), { decision: 'pass', winner: 1 })).toBe(true);
-  live.save(next);
-  const [key, record] = port.setItem.mock.calls[0]!;
-  expect(key).toContain(':idr:10:2:gt3:4:1');
-  expect(JSON.parse(record).legs[0][0]).toContain(':idr:legends:1:Sport:4:');
-  expect(JSON.parse(record).legs[1][0]).toContain(':idr:legends:2:Sport:10:');
-  const latest = trophy({ ...place, revision: current }, [['2'.repeat(32), 1700000001000, 430]]);
-  expect(await store.save(latest)).toBe('repeat');
-  expect(trophySummary(store.read().items, place, current)).toMatchObject({
-    current: latest,
-    previous: [first],
-    count: 2,
-  });
-  for (const [k, v] of saved) expect(data.get(k)).toBe(v);
-});
+it.each([
+  ['idr', 10, 2],
+  ['one', 12, 3],
+] as const)(
+  'keeps P4 %s leg and trophy history while only the new leg and best use P%i',
+  async (car, physics, version) => {
+    const { data, port } = disk({});
+    const place = { route: 'north', car } as const;
+    const stock = revisions.originalSpec(car),
+      current = revisions.recordRevision(car);
+    const original = vi
+      .spyOn(revisions, 'recordRevision')
+      .mockImplementation(revisions.originalSpec);
+    const prior = new RivalStore(track, DEFAULT_SETTINGS);
+    const rally = new RivalSeries(car, 'gt3', 'midday');
+    expect(rally.settle(rally.begin(), { decision: 'pass', winner: 0 })).toBe(true);
+    prior.save(rally);
+    const store = new TrophyStore(
+      () => port,
+      async (work) => work(),
+    );
+    const first = trophy({ ...place, revision: stock }, [['1'.repeat(32), 1700000000000, 420]]);
+    expect(await store.save(first)).toBe('first');
+    const saved = new Map(data);
+    original.mockRestore();
+    port.setItem.mockClear();
+    const live = new RivalStore(track, DEFAULT_SETTINGS);
+    expect(live.previousLegs).toBe(1);
+    expect(live.last?.score).toEqual([1, 0]);
+    expect(trophySummary(store.read().items, place, current)).toMatchObject({
+      current: undefined,
+      previous: [first],
+    });
+    expect(port.setItem).not.toHaveBeenCalled();
+    const next = live.last!;
+    expect(next.settle(next.begin(), { decision: 'pass', winner: 1 })).toBe(true);
+    live.save(next);
+    const [key, record] = port.setItem.mock.calls[0]!;
+    expect(key).toContain(`:${car}:${physics}:${version}:gt3:4:1`);
+    expect(JSON.parse(record).legs[0][0]).toContain(`:${car}:legends:1:Sport:4:`);
+    expect(JSON.parse(record).legs[1][0]).toContain(`:${car}:legends:${version}:Sport:${physics}:`);
+    const latest = trophy({ ...place, revision: current }, [['2'.repeat(32), 1700000001000, 430]]);
+    expect(await store.save(latest)).toBe('repeat');
+    expect(trophySummary(store.read().items, place, current)).toMatchObject({
+      current: latest,
+      previous: [first],
+      count: 2,
+    });
+    for (const [k, v] of saved) expect(data.get(k)).toBe(v);
+  },
+);

@@ -1,4 +1,5 @@
 import { HybridDrive } from './hybrid-drive';
+import { SplitHybridDrive } from './split-hybrid';
 import { DualMotorDrive } from './dual-motor';
 import { ElectricDrive } from './electric-drive';
 import { clamp } from '../shared/math';
@@ -56,12 +57,15 @@ export class TrackDynamics implements TrackTelemetry {
   private readonly pressure = new Float64Array(4).fill(1);
   readonly electric?: ElectricDrive;
   readonly motors?: DualMotorDrive;
-  readonly hybrid?: HybridDrive;
+  readonly hybrid?: HybridDrive | SplitHybridDrive;
+  readonly split?: SplitHybridDrive;
   constructor(readonly spec: TrackSpec) {
     if (spec.electric) {
       this.electric = new ElectricDrive(spec.electric);
       this.cylinders = spec.hybrid?.cylinders ?? 0;
-      if (spec.hybrid) this.hybrid = new HybridDrive(spec.hybrid, this.electric);
+      if (spec.hybrid?.independentFront)
+        this.hybrid = this.split = new SplitHybridDrive(spec.hybrid, this.electric);
+      else if (spec.hybrid) this.hybrid = new HybridDrive(spec.hybrid, this.electric);
       else if (spec.electric.axleMotors) this.motors = new DualMotorDrive(this.electric);
     }
   }
@@ -73,8 +77,8 @@ export class TrackDynamics implements TrackTelemetry {
     if (this.hybrid) {
       this.hybrid.deliver(p, out, this.input, dt);
       this.boost = this.hybrid.boost;
-      this.axleFrontNm = 2 * out.frontLeftTorqueNm;
-      this.axleRearNm = 2 * out.rearLeftTorqueNm;
+      this.axleFrontNm = out.frontLeftTorqueNm + out.frontRightTorqueNm;
+      this.axleRearNm = out.rearLeftTorqueNm + out.rearRightTorqueNm;
       this.absMask = 0;
       return;
     }

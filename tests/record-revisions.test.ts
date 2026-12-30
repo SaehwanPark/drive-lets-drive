@@ -325,73 +325,104 @@ it.each([
   },
 );
 
-it('keeps the 61A ID.R GP and synthetic Haruna P4 saves read-only and binds P10 independently', async () => {
-  const { local, db, writes } = origin();
-  const row = fixtures.find((r) => r.car === 'idr' && r.key.startsWith(previousId + ':lap:gp:'))!;
-  const setup = parseSetup({ group: 'legends', legend: 'idr', id: 'gp' });
-  const liveGP = recordKey(setup, gp.version, settings);
-  const liveHill = mountainKey(hill, 'idr', settings);
-  const oldGP = currentKey(row.key);
-  const oldHill = mountainKey(hill, 'idr', settings, { physics: 4, version: 1 });
-  expect(liveGP).toBe(oldGP.replace(':4:legends:idr:1:', ':10:legends:idr:2:'));
-  expect(liveHill).toBe(oldHill.replace(':legends:1:Sport:4:', ':legends:2:Sport:10:'));
-  const synthetic = (time: number, length: number) => {
-    const n = Math.ceil(length / 10);
-    const samples = new Int32Array(frameCount(time) * 7);
-    for (let i = 6; i < samples.length; i += 7) samples[i] = 32767;
-    return {
-      lap: {
-        time,
-        splits: [time / 4, time / 4, time / 2],
-        trace: Array.from({ length: n + 1 }, (_, i) => (time * i) / n),
-      },
-      ghost: { time, samples },
+it.each([
+  ['idr', 10, 2],
+  ['one', 12, 3],
+] as const)(
+  'keeps the 61A %s GP and synthetic Haruna P4 saves read-only and binds P%i independently',
+  async (car, physics, version) => {
+    const { local, db, writes } = origin();
+    const row = fixtures.find((r) => r.car === car && r.key.startsWith(previousId + ':lap:gp:'))!;
+    const setup = parseSetup({ group: 'legends', legend: car, id: 'gp' });
+    const liveGP = recordKey(setup, gp.version, settings);
+    const liveHill = mountainKey(hill, car, settings);
+    const oldGP = currentKey(row.key);
+    const oldHill = mountainKey(hill, car, settings, { physics: 4, version: 1 });
+    expect(liveGP).toBe(
+      oldGP.replace(`:4:legends:${car}:1:`, `:${physics}:legends:${car}:${version}:`),
+    );
+    expect(liveHill).toBe(
+      oldHill.replace(':legends:1:Sport:4:', `:legends:${version}:Sport:${physics}:`),
+    );
+    const synthetic = (time: number, length: number) => {
+      const n = Math.ceil(length / 10);
+      const samples = new Int32Array(frameCount(time) * 7);
+      for (let i = 6; i < samples.length; i += 7) samples[i] = 32767;
+      return {
+        lap: {
+          time,
+          splits: [time / 4, time / 4, time / 2],
+          trace: Array.from({ length: n + 1 }, (_, i) => (time * i) / n),
+        },
+        ghost: { time, samples },
+      };
     };
-  };
-  const old = synthetic(360, hill.length);
-  const h = { record: storedLap(oldHill, old.lap), ghost: encodeGhost(old.ghost, oldHill) };
-  const g = { record: row.record, ghost: Uint8Array.from(Buffer.from(row.bytes, 'base64')) };
-  local.set(row.key, JSON.stringify(g.record));
-  db.set(previousId + '-replays/' + row.key, g);
-  local.set(oldHill, JSON.stringify(h.record));
-  db.set(productId + '-replays/' + oldHill, h);
-  const before = structuredClone({ local, db });
-  for (const [key, live, length, prior, time] of [
-    [oldGP, liveGP, gp.length, g, 150],
-    [oldHill, liveHill, hill.length, h, 375],
-  ] as const) {
-    const { lap, ghost } = synthetic(time, length);
-    expect(await inspectPreviousBest(key, length)).toMatchObject({
-      physics: 4,
-      version: 1,
-      time: prior.record.time,
-      hasReplay: true,
-    });
-    expect(readLap(key, length)).toBeNull();
-    expect(writeLap(key, length, lap)).toBe(false);
-    expect(await saveBoundBest(key, length, lap, ghost)).toBe(false);
-    expect(await loadBoundBest(live, length)).toEqual({ lap: null, ghost: null });
-    expect(parseLap(live, length, prior.record)).toBeNull();
-    expect(
-      decodeGhost(prior.ghost, prior.record.time, replayBinding(live, prior.record)),
-    ).toBeNull();
-    expect(writes).toEqual([]);
-    expect(writeLap(live, length, lap)).toBe(true);
-    expect(await saveBoundBest(live, length, lap, ghost)).toBe(true);
-    const resumed = await loadBoundBest(live, length);
-    expect(resumed.lap).toEqual(lap);
-    expect(resumed.ghost?.samples).toEqual(ghost.samples);
-    expect(new Set(writes)).toEqual(new Set([live]));
-    local.delete(live);
-    db.delete(productId + '-replays/' + live);
-    writes.length = 0;
-    expect({ local, db }).toEqual(before);
-  }
-  const staged = circuitPreset(setup);
-  expect(() =>
-    guideProfile({ ...staged, massKg: staged.massKg + 1 }, 'Sport', settings.assists),
-  ).toThrow(/out of date/);
-  expect(() => guideProfile(staged, 'Sport', { ...settings.assists, stability: 0 })).toThrow(
-    /out of date/,
-  );
-});
+    const old = synthetic(360, hill.length);
+    const h = { record: storedLap(oldHill, old.lap), ghost: encodeGhost(old.ghost, oldHill) };
+    const g = { record: row.record, ghost: Uint8Array.from(Buffer.from(row.bytes, 'base64')) };
+    local.set(row.key, JSON.stringify(g.record));
+    db.set(previousId + '-replays/' + row.key, g);
+    local.set(oldHill, JSON.stringify(h.record));
+    db.set(productId + '-replays/' + oldHill, h);
+    if (car === 'one') {
+      // The held candidate was playable. Its bound data must remain history too.
+      const held = mountainKey(hill, car, settings, { physics: 11, version: 2 });
+      const { lap, ghost } = synthetic(350, hill.length);
+      const record = storedLap(held, lap);
+      const bytes = encodeGhost(ghost, replayBinding(held, lap));
+      local.set(held, JSON.stringify(record));
+      db.set(productId + '-replays/' + held, { record, ghost: bytes });
+      expect(await inspectPreviousBest(held, hill.length)).toMatchObject({
+        physics: 11,
+        version: 2,
+        hasReplay: true,
+        time: 350,
+      });
+      expect(writeLap(held, hill.length, lap)).toBe(false);
+      expect(await saveBoundBest(held, hill.length, lap, ghost)).toBe(false);
+      expect(parseLap(liveHill, hill.length, record)).toBeNull();
+      expect(decodeGhost(bytes, lap.time, replayBinding(liveHill, lap))).toBeNull();
+    }
+    const before = structuredClone({ local, db });
+    for (const [key, live, length, prior, time] of [
+      [oldGP, liveGP, gp.length, g, 150],
+      [oldHill, liveHill, hill.length, h, 375],
+    ] as const) {
+      const { lap, ghost } = synthetic(time, length);
+      expect(await inspectPreviousBest(key, length)).toMatchObject({
+        physics: 4,
+        version: 1,
+        time: prior.record.time,
+        hasReplay: true,
+      });
+      expect(readLap(key, length)).toBeNull();
+      expect(writeLap(key, length, lap)).toBe(false);
+      expect(await saveBoundBest(key, length, lap, ghost)).toBe(false);
+      expect(await loadBoundBest(live, length)).toEqual({ lap: null, ghost: null });
+      expect(parseLap(live, length, prior.record)).toBeNull();
+      expect(
+        decodeGhost(prior.ghost, prior.record.time, replayBinding(live, prior.record)),
+      ).toBeNull();
+      expect(writes).toEqual([]);
+      expect(writeLap(live, length, lap)).toBe(true);
+      expect(await saveBoundBest(live, length, lap, ghost)).toBe(true);
+      const resumed = await loadBoundBest(live, length);
+      expect(resumed.lap).toEqual(lap);
+      expect(resumed.ghost?.samples).toEqual(ghost.samples);
+      expect(new Set(writes)).toEqual(new Set([live]));
+      local.delete(live);
+      db.delete(productId + '-replays/' + live);
+      writes.length = 0;
+      expect({ local, db }).toEqual(before);
+    }
+    const staged = circuitPreset(setup);
+    expect(referenceFor(setup, gp.version)).toBeUndefined();
+    expect(guideProfile(staged, 'Sport', settings.assists).braking).toHaveLength(24);
+    expect(() =>
+      guideProfile({ ...staged, massKg: staged.massKg + 1 }, 'Sport', settings.assists),
+    ).toThrow(/out of date/);
+    expect(() => guideProfile(staged, 'Sport', { ...settings.assists, stability: 0 })).toThrow(
+      /out of date/,
+    );
+  },
+);

@@ -10,6 +10,7 @@ import type { RawInputFrame } from '../../../src/shared/types';
 import { clamp, smoothstep } from '../../../src/shared/math';
 import { LimitDriver } from '../driver';
 import { instrument } from './sample';
+import { instrumentOne } from './one-sample';
 
 function attach(
   sim: SessionHooks['sim'],
@@ -22,17 +23,20 @@ function attach(
   const v = sim.getSnapshot(),
     p = sim.getPreset(),
     track = clock.track;
+  const id = carId(p);
   if (
     !setup.attack ||
     setup.practice !== null ||
     track.id !== 'north' ||
-    carId(p) !== 'idr' ||
     clock.loc.index !== 6308 ||
-    !v.track?.motors
+    !((id === 'idr' && v.track?.motors) || (id === 'one' && v.track?.split))
   )
-    throw Error('Expected the stock Volt ID-X at the north flying start');
+    throw Error('Expected the selected stock electric or hybrid at the north flying start');
   const driver = new LimitDriver(track, p, 71, 0.82);
-  const logger = instrument(sim, clock);
+  const logger = id === 'one' ? instrumentOne(sim, clock) : instrument(sim, clock);
+  // The heavier hybrid needs more distance to shed speed on the uphill.
+  const lift = id === 'one' ? 20430 : 20455;
+  const braking = id === 'one' ? 20448 : 20466;
   const pad = {
     connected: true,
     index: 0,
@@ -52,9 +56,9 @@ function attach(
       const { steer } = driver.drive(v, clock.loc);
       // Lift before the left, then remove enough kinetic energy to enter
       // the tighter right at about 21 m/s. Release as the uphill takes over.
-      let gas = s < 20455 ? 1 : 0,
+      let gas = s < lift ? 1 : 0,
         brake = 0;
-      if (s >= 20466 && s < 20590) {
+      if (s >= braking && s < 20590) {
         const decel = (v.speedMs ** 2 - 21 ** 2) / (2 * Math.max(3, 20590 - s));
         const coast =
           (p.rollingResistanceN + 0.6125 * p.dragAreaCdA * v.speedMs ** 2) / p.massKg +
@@ -92,7 +96,12 @@ function attach(
     return {
       id: carId(p),
       installedKg: sim['rig']['chassisBody'].mass(),
-      revision: recordRevision('idr'),
+      revision: recordRevision(id),
+      installedInertia: sim['rig']['chassisBody'].principalInertia(),
+      installedCenter: sim['rig']['chassisBody'].localCom(),
+      attachment: renderer['media'].current?.id,
+      guidePace: setup.guidePace,
+      driver: { lift, braking, release: 20590, unwind: [20610, 20633] },
       key,
       track: track.id,
       version: track.version,
@@ -123,10 +132,10 @@ function attach(
 }
 declare global {
   interface Window {
-    idr79: ReturnType<typeof attach>;
+    phase79d: ReturnType<typeof attach>;
   }
 }
 export function observe(...args: Parameters<typeof attach>) {
-  window.idr79 = attach(...args);
-  return window.idr79.sample;
+  window.phase79d = attach(...args);
+  return window.phase79d.sample;
 }

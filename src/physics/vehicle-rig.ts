@@ -538,7 +538,17 @@ export class VehiclePhysicsRig {
     this.scratchPrevLinVel.x = 0;
     this.scratchPrevLinVel.y = 0;
     this.scratchPrevLinVel.z = 0;
+    // A recovery changes pose within the same run. Reset transients but
+    // preserve the ONE pack and accumulated transfers until a real restart.
+    const pack = station ? this.dynamics?.split?.electric : undefined;
     this.resetWheelBuffers();
+    const restored = this.dynamics?.split?.electric;
+    if (pack && restored) {
+      restored.energyKWh = pack.energyKWh;
+      restored.deliveredKWh = pack.deliveredKWh;
+      restored.recoveredKWh = pack.recoveredKWh;
+      restored.lossesKWh = pack.lossesKWh;
+    }
     if (station || !this.terrain) {
       this.clearImpacts();
       this.collisionCooldownSec = 0;
@@ -982,7 +992,7 @@ export class VehiclePhysicsRig {
       modeParams,
       processed.throttle,
       processed.brake,
-      forwardSpeed,
+      race?.split ? race.split.gearboxSpeed(forwardSpeed) : forwardSpeed,
       this.preset.wheelRadiusM,
       this.avgDrivenSlipRatio,
       rawInput.gearShiftRequest,
@@ -997,7 +1007,7 @@ export class VehiclePhysicsRig {
       input.brake = processed.brake;
       input.lateral = this.snapshot.yawRateRadS * forwardSpeed;
       input.traction = this.drivetrainState.tcsFactor;
-      if (!race.motors) race.drive(this.preset, driveOut, dt);
+      if (!race.motors && !race.split) race.drive(this.preset, driveOut, dt);
     }
     if (this.preset.drivetrain.rearVectoring === 'yaw-demand' && !processed.brake)
       vectorRear(
@@ -1076,11 +1086,11 @@ export class VehiclePhysicsRig {
     // Divide out TCS as well as the pedal. A torque cut is not extra grip.
     const drivePedal = processed.throttle * this.drivetrainState.tcsFactor;
     const brakePedal = serviceBrakeInput(this.drivetrainState.gear, processed);
-    if (race?.motors) {
-      // Both machines need this tick's contact paths before either can draw
-      // torque. Reuse these exact frames and loads in the tire solve below.
-      const motors = race.motors;
-      motors.resetContacts();
+    const contactDrive = race?.motors ?? race?.split;
+    if (race && contactDrive) {
+      // Price all motor requests with this tick's paths and loads before
+      // any wheel is driven. Reuse these exact frames in the tire solve.
+      contactDrive.resetContacts();
       for (let i = 0; i < WHEEL_COUNT; i++) {
         const idx = i as WheelIndex;
         if (!this.wheelGrounded[idx]) continue;
@@ -1094,14 +1104,19 @@ export class VehiclePhysicsRig {
           steeringGrip,
           stiffness,
         );
+        const surfaceGrip = this.surfaceGrip(this.wheelSurfaces[idx]);
         const budget = trackBudget(
           this.preset,
           frame.tireNormalLoadN,
-          this.surfaceGrip(this.wheelSurfaces[idx]),
+          surfaceGrip,
           frame.slipAngleRad,
           i < 2,
         );
-        (i < 2 ? motors.front : motors.rear).observe(frame.vLong, budget);
+        if (race.split) {
+          const load = frame.tireNormalLoadN;
+          const peak = load * computeEffectiveMu(this.preset.tire, surfaceGrip, load, i < 2);
+          race.split.observe(idx, frame.vLong, budget, peak);
+        } else (i < 2 ? race.motors!.front : race.motors!.rear).observe(frame.vLong, budget);
       }
       race.input.brake = brakePedal;
       if (processed.handbrake > 0) race.input.throttle = 0;
@@ -1159,7 +1174,7 @@ export class VehiclePhysicsRig {
         wheelSteer,
         forward,
         right,
-      } = race?.motors
+      } = contactDrive
         ? this.wheelFrames[idx]
         : this.resolveWheelFrame(
             idx,
@@ -1322,15 +1337,24 @@ export class VehiclePhysicsRig {
         }
       }
 
-      if (race?.electric && (race.motors || serviceBrakeN > 0)) {
+      if (race?.electric && (contactDrive || serviceBrakeN > 0)) {
         const service = Math.min(
           serviceBrakeN,
           Math.max(0, -sign(vLong) * (finalLongN - rollingRes) - handbrakeN - engineBrakeN),
         );
-        if (race.motors) {
-          const axle = isFront ? race.motors.front : race.motors.rear;
+        if (contactDrive) {
           const drive = clamp(sign(requested) * (finalLongN - rollingRes), 0, Math.abs(requested));
-          axle.contact(vLong, sign(requested) * drive, service);
+          if (race.split) {
+            const overrun = clamp(
+              -sign(vLong) * (finalLongN - rollingRes) - handbrakeN,
+              0,
+              engineBrakeN,
+            );
+            race.split.contact(idx, sign(requested) * drive, service, overrun);
+          } else {
+            const axle = isFront ? race.motors!.front : race.motors!.rear;
+            axle.contact(vLong, sign(requested) * drive, service);
+          }
         } else {
           const motor = this.preset.drivetrain;
           const split = isFront ? motor.frontTorqueSplit : 1 - motor.frontTorqueSplit;
@@ -1420,7 +1444,7 @@ export class VehiclePhysicsRig {
       wheelSnap.contactNormal.z = contactNormal.z;
     }
 
-    race?.motors?.settle(this.preset, dt);
+    contactDrive?.settle(this.preset, dt);
     this.snapshot.tractionThrottle = Math.min(
       1,
       axlePedalLimit(
