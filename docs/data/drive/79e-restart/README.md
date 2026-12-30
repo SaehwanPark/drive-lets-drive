@@ -1,6 +1,6 @@
 # 79E · 옛 기록과 새 기록의 브라우저 재시작
 
-[계획 4·5항](../../../phase79e-plan.md) · [#464](https://github.com/SaehwanPark/drive-lets-drive/issues/464) · 1.182.0 · 312e6748. **여섯 조합의 저장 계약 인수 제안.** 더 빠른 구 기록 여섯 건을 조회하고 현행 개인 기록과 고스트를 새 주소에 썼다. Chrome 종료 후 같은 임시 프로필로 다시 실행하자 여섯 기록과 표본이 모두 일치했다. 기존 17개를 유지하고 14개만 추가했다.
+[계획 4·5항](../../../phase79e-plan.md) · [#464](https://github.com/SaehwanPark/drive-lets-drive/issues/464) · 1.182.0 · 312e6748. **[#485](https://github.com/SaehwanPark/drive-lets-drive/pull/485)에서 여섯 조합의 기록 모듈과 재시작을 인수했다.** 더 빠른 구 기록 여섯 건을 조회하고 현행 개인 기록과 고스트를 새 주소에 썼다. Chrome 종료 후 같은 임시 프로필로 다시 실행하자 여섯 기록과 표본이 모두 일치했다. 기존 17개를 유지하고 14개만 추가했다.
 
 [전후 전체 키와 값의 해시](report.json) · [실행기](../../../../dev/drive/restart.ts) · [브라우저 검사](../../../../dev/drive/restart-page.ts) · [검산 목록](SHA256SUMS)
 

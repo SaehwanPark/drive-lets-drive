@@ -1,6 +1,10 @@
-# 79E · 남은 여덟 대와 재시작 인수 계획
+# 79E · 여덟 대의 기구와 격리 재시작 인수 결과
 
-[#464](https://github.com/SaehwanPark/drive-lets-drive/issues/464)에서 관리한다. 기준은 1.180.0 · 9f34d6de다. 여덟 대의 기구별 판단은 아래 범위로 인수했다. [격리 재시작 결과와 미확인 사항](data/drive/79e-restart/README.md)은 검토 중이다.
+[#464](https://github.com/SaehwanPark/drive-lets-drive/issues/464)는 1.182.0에서 여덟 대의 기구별 판단과 [#485](https://github.com/SaehwanPark/drive-lets-drive/pull/485)의 기록 모듈 인수로 종결했다. 비교 기준은 1.180.0 · 9f34d6de다.
+
+[격리 Chrome 재시작](data/drive/79e-restart/README.md)에서 GP와 하루나의 일반·스포츠·Legends 각 한 사례를 확인했다. 61A 네 건과 합성 두 건을 조회하고 새 합성 기록을 썼다. 기존 17개 항목은 유지됐고 개인 기록과 고스트 각 6개, 대전과 트로피 각 1개를 더한 31개가 재시작 후 일치했다. 실제 사용자 저장은 열지 않았다.
+
+세단·해치 메뉴 주행, 실제 대회 재개와 순위·델타·메달 화면, 호환 AI 재생, 운전자 체감은 미확인이다. 옛 안내는 원자료만 읽었다. GT3 후진비는 게임 3.30과 기본차 3.42의 차이를 남겼다. 919·ONE의 한계는 아래에 기록했다. Phase 80은 별도 결정까지 문서 단계에 둔다.
 
 [1.181.0 후보의 세단·타르가 관측](data/drive/79e-coast/README.md)에서 아래 1·2번의 감속 축과 조향 복귀를 비교했다. 표의 현행 값은 1.180.0 기준이다. [#481](https://github.com/SaehwanPark/drive-lets-drive/issues/464#issuecomment-8224644291)에서 두 차의 P17/V2 감속 기구만 인수했다. 세단 구판 연장 입력 충돌과 두 차의 작은 변화량을 고려해 산길 탈출과 체감은 보류한다. [3번 FR 두 차 비교](data/drive/79e-fr/README.md)는 [기존 P3/V1 유지](https://github.com/SaehwanPark/drive-lets-drive/issues/464#issuecomment-8224753584)로 인수했다. [4번 일반 AWD 두 차의 P18/V2 감속](data/drive/79e-awd/README.md)은 [고정 비율의 감속 배분만 인수](https://github.com/SaehwanPark/drive-lets-drive/issues/464#issuecomment-8224977769)했다. [5번 GT2·GT3](data/drive/79e-gt/README.md)는 [전진 직선에 한해 P4/V1 유지](https://github.com/SaehwanPark/drive-lets-drive/issues/464#issuecomment-8225140967)로 인수했다.
 
@@ -35,7 +39,7 @@
 4. 마지막에 격리된 61A·합성 사본으로 [기존 검사](../tests/record-revisions.test.ts)를 보완한다. 산길과 서킷 각각 일반·스포츠·Legends 한 사례씩 묶어 구 기록 읽기 전용 조회→새 주소에 개인 기록과 고스트 쓰기→브라우저 종료·같은 사본 재시작→양쪽 재조회까지 확인한다. 구 기록은 새 순위·델타·메달에 들어가지 않고 타 판본 개인·AI 고스트는 차단하며 호환 표본만 재생한다. 산길 대전 재개와 트로피도 구분한다.
 5. 전후 저장 키와 본문을 대조한다. 의도한 새 쓰기 외 구 기록·고스트·차량 ID·구매·튜닝·면허·진행·입력·무관 키는 그대로여야 한다. 실제 사용자 저장은 열거나 초기화하지 않는다. 불일치·미확인은 #464에 남긴다.
 
-## 1.180.1 후보 · 6단 가져오기 선행 조건
+## 당시 1.180.1 후보 · 6단 가져오기 선행 조건
 
 [#479](https://github.com/SaehwanPark/drive-lets-drive/pull/479) · 기준 467ab197. [디버그 패널](../src/debug/tuning-panel.ts)과 [개발 도구](../dev/mcp/tools.ts)가 공유하는 [JSON 판독기](../src/shared/presets.ts#L1052)를 분리했다. 기존에는 구동축 감속만 선택해도 5단 기어와 엔진 제동량·토크 곡선·질량 배분을 모두 요구했다. [구동 계산](../src/physics/drivetrain.ts#L244)은 배기량이 없어도 기존 속력 기반 감속량을 앞뒤로 나눌 수 있다. [차체](../src/physics/vehicle-rig.ts#L1628)는 같은 옵션으로 직접 리프트 요 충격을 끈다.
 
@@ -44,6 +48,6 @@
 | ff_exec와 rr_targa의 기존 6단 JSON | 둘 다 허용 | 둘 다 원래 의미 유지 |
 | 같은 파일에 drivetrain.coastBraking = 'driven'만 추가 | 둘 다 null | 둘 다 재독출 일치. 순정 P3/V1 안내 재사용 차단 |
 
-단독 옵션은 두 ID의 순정 구동 형식과 앞 분배에서만 허용한다. 5단의 일부 필드를 섞으면 여전히 전체 검사를 요구한다. 구판에서 새 옵션 파일을 열 수는 없다. 후보에서 순정값은 바꾸지 않았다. [공용 목록](../src/shared/fleet.ts) 순서로 각 [ID, recordRevision(ID), 순정 프리셋]을 배열에 모아 JSON.stringify한 UTF-8의 SHA-256은 전후 모두 `a5548d32e3a09653cfca90073b23176215ad50d81246b92e7cb153ef4074c83d`다. 일반은 VEHICLE_PRESETS, 스포츠는 mountainPreset, Legends는 legendPreset을 사용했다.
+당시 단독 옵션은 두 ID의 순정 구동 형식과 앞 분배에서만 허용했다. 이후 [#483](https://github.com/SaehwanPark/drive-lets-drive/pull/483)에서 6단 순정 구동 형식과 분배 검사로 일반화했다. 5단의 일부 필드를 섞으면 여전히 전체 검사를 요구한다. 구판에서 새 옵션 파일을 열 수는 없다. 후보에서 순정값은 바꾸지 않았다. [공용 목록](../src/shared/fleet.ts) 순서로 각 [ID, recordRevision(ID), 순정 프리셋]을 배열에 모아 JSON.stringify한 UTF-8의 SHA-256은 전후 모두 `a5548d32e3a09653cfca90073b23176215ad50d81246b92e7cb153ef4074c83d`다. 일반은 VEHICLE_PRESETS, 스포츠는 mountainPreset, Legends는 legendPreset을 사용했다.
 
-실험용 가져오기는 주행 인수와 별개다. 실제 순정 전환 시 두 차 각각 새 판본·안내와 이전 기록 격리를 함께 검증한다. [안내 판독기](../src/data/guide-profile.ts)는 새 측정 없이 바뀐 요구를 거절한다. 현재 테스트의 구 안내 차단 반례도 전환 시 이전 판본에 고정해야 한다. 이번에는 실제 저장을 열거나 주행하지 않았다. FF 앞 타이어 여유와 RR 리프트 후 감쇠, 사용자 체감과 재시작은 미확인이다.
+당시 실험용 가져오기와 이후 순정 전환의 인수 범위를 구분한다. [안내 판독기](../src/data/guide-profile.ts)는 새 측정 없이 바뀐 요구를 거절한다. 이 선행 작업에서는 실제 저장을 열거나 주행하지 않았다. 이후 감속과 재시작 결과는 위 인수 범위를 따른다.
