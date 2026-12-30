@@ -52,7 +52,10 @@ export function landscape(
 ) {
   const field = relief(track, bend?.landform ?? venue?.contour, bend?.surveyed ? 4 : 8);
   const stands = (venue?.forest ?? grove)(track, field);
-  const maps = foliageMaps(track.id === 'haruna' && bend?.surveyed);
+  const maps = foliageMaps(
+    track.id === 'haruna' && bend?.surveyed,
+    track.id === 'north' && !!venue?.forest,
+  );
   resources.push(...Object.values(maps));
   venue?.landscape?.(track, field, stands, scene, resources, maps);
   const works = bend?.installBend(track, field, stands, scene, resources, maps);

@@ -54,7 +54,7 @@ const folds = [
   [6275, 106, 4, 7],
 ] as const;
 
-export function northGround(track: Track, old: Venue | undefined) {
+export function northGround(track: Track, old: Venue | undefined, valley?: Venue['contour']) {
   const P = track.points;
   const sites = Array.from(visitors(track));
   const pockets = [
@@ -88,7 +88,7 @@ export function northGround(track: Track, old: Venue | undefined) {
     let y = old?.contour?.(x, z, raw, d) ?? raw;
     if (d < 5.6) return y;
     const candidates = cells.get(key(x, z));
-    if (candidates && d < 80) {
+    if (!valley && candidates && d < 80) {
       let closest = -1,
         dist = (d + 14) ** 2;
       for (const i of candidates) {
@@ -109,6 +109,9 @@ export function northGround(track: Track, old: Venue | undefined) {
         y += rise * w * rough;
       }
     }
+    // The restored crossings and level foundations follow the new earth,
+    // never the asphalt. Retain the legacy hills if the survey is unavailable.
+    if (valley) y = valley(x, z, y, d);
     for (const [i, , half] of crossings) {
       const p = P[i]!,
         dx = x - p.x,
@@ -130,7 +133,11 @@ export function northGround(track: Track, old: Venue | undefined) {
     }
     return y;
   };
-  const clear: NonNullable<Venue['landscape']> = (_course, field, stands) => {
+  const clear = (
+    _course: Track,
+    field: Parameters<NonNullable<Venue['landscape']>>[1],
+    stands: Parameters<NonNullable<Venue['landscape']>>[2],
+  ) => {
     for (const kind of woodland) {
       const near =
         kind === 'spruce' || kind === 'birch' || kind === 'hazel' ? old?.crowns?.[kind] : undefined;
@@ -148,7 +155,9 @@ export function northGround(track: Track, old: Venue | undefined) {
         const h = tree.size[1];
         const band = Math.sin(x * 0.026 - z * 0.073) + Math.cos(z * 0.036 + x * 0.047);
         if (band < 1.45 || field.closest(x, z).d < 0.31 * h + 2.3) return true;
-        near.push(tree);
+        // The detailed canopy has its own green pigments. A green-on-green
+        // multiplier crushes side light along the descending shoulder.
+        near.push(valley ? { ...tree, color: kind === 'spruce' ? 0xd9e7e5 : 0xebe5cf } : tree);
         return false;
       });
     }

@@ -89,6 +89,21 @@
     "bytes": 643612,
     "sha256": "997ec36f3f56371f9c6b288148c49fb0a263d1290ae4075b9e32d97178c815b3"
   },
+  "ahr": {
+    "path": "av/venues/ahr.glb",
+    "bytes": 197468,
+    "sha256": "8c6077007b84af8d16bc7e49121c3dd59cfd2aaced6b33e77066b31f5509f7c6"
+  },
+  "ahrGround": {
+    "path": "av/venues/ahr-ground.bin",
+    "bytes": 1996083,
+    "sha256": "afa2d28397d48e6eaf141c6a21144c0072522e1c52b03bbbf845037ddd7f892f"
+  },
+  "ahrSurface": {
+    "path": "av/venues/ahr-surface.bin",
+    "bytes": 844435,
+    "sha256": "e905bbd89ff853267e468e851612eda27fdeaa22828b11148236ee84225c0964"
+  },
   "sued": {
     "path": "av/venues/sued.glb",
     "bytes": 432920,

@@ -3,6 +3,8 @@ import { visitors, crossings, noiseScreens, watchPosts } from '../shared/circuit
 import { edge } from '../shared/circuit/ribbon';
 import { SeededRng, lerp } from '../shared/math';
 import { verge } from './eifel';
+import type { Home } from './ahr-gardens';
+import { railSlot, tracks, walk } from './ahr-banks';
 import { adenau } from './north-ground';
 import type { MeshBatch, Point } from './mesh-batch';
 import type { RoadLayer } from './haruna-mesh';
@@ -84,6 +86,7 @@ export function facilities(
   { points }: Track,
   { casting, glass, lights }: Works,
   sky?: CircuitReflection,
+  rooftops: Home[] = [],
 ) {
   for (const [i, name, half] of crossings) {
     const p = points[i]!;
@@ -120,7 +123,7 @@ export function facilities(
       );
     }
   }
-  for (const [name, x, y, z, angle, size, tint] of adenau) {
+  for (const [name, x, y, z, angle, size, tint] of [...adenau, ...rooftops]) {
     const rx = Math.cos(angle),
       rz = -Math.sin(angle);
     const put = fixed([x, y, z], rx, rz, size);
@@ -140,15 +143,11 @@ export function facilities(
 }
 const outfits = [0xffe8dd, 0xd88263, 0x96aebf, 0xbecbb7, 0xdebc5d, 0x838e9e];
 const pose = ['Reader', 'Watcher', 'Photographer'] as const;
-export function spectatorBanks(track: Track, casting: Layer, earth: MeshBatch) {
+export function spectatorBanks(track: Track, casting: Layer, earth: MeshBatch, surveyed = false) {
   const rng = new SeededRng(8419),
     tufts = new SeededRng(69148);
   for (const [j, { i, p, side, camp, first, last }] of Array.from(visitors(track)).entries()) {
-    const ends = [i - 2, i + 1].map(
-      (k) => (x: number, h: number) =>
-        between(foot(track.points[k]!, side, x, h), foot(track.points[k + 1]!, side, x, h), 0.5),
-    );
-    const pos = (x: number, h: number, t: number) => between(ends[0]!(x, h), ends[1]!(x, h), t);
+    const pos = walk(track, i, side);
     const surface = (x: number, h: number, u: number, v: number, tint: number) => {
       const a = pos(x, h, 0),
         b = pos(u, v, 0),
@@ -161,8 +160,11 @@ export function spectatorBanks(track: Track, casting: Layer, earth: MeshBatch) {
     const length = camp ? 20 : 12;
     surface(1.21, -2.49, 4.87, height - 1.32, 0x626d3c);
     surface(4.87, height - 1.32, 6.86, height, 0x778447);
-    surface(6.86, height, 10.84, height + 0.24, 0x9b9265);
-    surface(10.84, height + 0.24, length, height + 0.95, 0x828a51);
+    if (surveyed) tracks(earth, pos, height, camp, side, i);
+    else {
+      surface(6.86, height, 10.84, height + 0.24, 0x9b9265);
+      surface(10.84, height + 0.24, length, height + 0.95, 0x828a51);
+    }
     surface(length, height + 0.95, length + 5, -5, 0x758348);
     // Feather the exposed ends down into the grass beyond the path.
     for (const t of [0, 1]) {
@@ -224,6 +226,7 @@ export function spectatorBanks(track: Track, casting: Layer, earth: MeshBatch) {
         const at = pos(d, height + (d - 6.86) * 0.06 - 0.03, (k + rng.range(0.25, 0.73)) / 9);
         const a = yaw + rng.range(-0.83, 0.37);
         const cloth = outfits[Math.floor(rng.next() * outfits.length)]!;
+        if (surveyed && !row && j % 4 !== 1 && k === railSlot(j)) continue;
         casting.add(
           pose[(k + 2 * j + row) % 3]!,
           fixed(at, Math.cos(a), -Math.sin(a), rng.range(0.89, 1.08)),
