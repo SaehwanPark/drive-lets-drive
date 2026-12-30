@@ -1,5 +1,7 @@
 # 필라델피아 거리와 교통 · 1.29.0
 
+후속 자료는 [브로드가](data/av/broad-413/README.md), [네 구역](data/av/philly-415/README.md), [가로수와 보행로·1.167.0](data/av/philly-ecotopes/README.md)에 있다. 아래 수치는 1.29.0 당시의 기록이다.
+
 [Phase 15 기준](artwork.md#phase-15) · [PR #121](https://github.com/SaehwanPark/drive-lets-drive/pull/121) · [거리·교통·영업 원자료](metrics/1.29.0-city-checks.json.gz) · [10장면과 도심 프레임](metrics/1.29.0-art.json.gz) · [북쪽 주야간 프레임](metrics/1.29.0-circuit-performance.json.gz)
 
 [구현 0e3ac3d](https://github.com/SaehwanPark/drive-lets-drive/commit/0e3ac3d8463405b653ae31c189172cadca184744)과 [1.28.0](art-circuits.md)을 Apple M3 Max, Chrome 159.0.8154.108에서 비교했다. ZIP은 32파일, 5,065,266바이트, SHA-256 `ebf6b41bffb8458cc70e60e932cfd12314804cffa4b10293517885a66bdfd893`이다. 두 경로 모두 콜드 로딩 9응답, 전송 2,201,979바이트, 정적 파일 10.15MiB다. 라이선스 73개 항목, 고지문과 지도 다운로드를 원본과 대조했다.
