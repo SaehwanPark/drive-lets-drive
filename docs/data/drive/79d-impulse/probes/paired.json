@@ -1,0 +1,314 @@
+{
+  "base": "74037db94e1202a7181301240d588928c39b75c8",
+  "candidate": "ff8860a90f9e677d3b25b759202e22f580a7efc9",
+  "protocol": {
+    "seed": 731,
+    "index": 350,
+    "dt": 0.008333333333333333,
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    }
+  },
+  "evo": {
+    "launch": {
+      "start": {
+        "mass": 949.0000610351562,
+        "inertia": {
+          "x": 1877.0706787109375,
+          "y": 1811.283447265625,
+          "z": 273.01849365234375
+        },
+        "center": {
+          "x": 0,
+          "y": -0.3503420352935791,
+          "z": 0.052000001072883606
+        },
+        "mode": "Sport",
+        "position": {
+          "x": -120,
+          "y": 0.5313420295715332,
+          "z": 600
+        },
+        "velocity": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "tick": 0
+      },
+      "kmh": 0,
+      "steer": 0,
+      "ticks": 90,
+      "inputSha": "c0dbcb19214b553d20f51ffc9b5366150df4914784d0ae8db029e5988cd4c818",
+      "originalColumns": 199,
+      "originalSha": "e63e3ecffd39516a2d29a81e0dfefaeda25dd94717368917e0ffcabc75523805",
+      "candidateOriginalColumnsSha": "87c4349110e9f411ac5e27820aa5083e3c03cf4024109b1ed34841ce50ae843c",
+      "candidateSha": "2b5804674600c07958124c59e1fdd09060dbbc4d178be8bde6961ea5ca243aee",
+      "active": 69,
+      "maxAngleRad": 0.0022454154936842005
+    },
+    "90-0.22": {
+      "start": {
+        "mass": 949.0000610351562,
+        "inertia": {
+          "x": 1877.0706787109375,
+          "y": 1811.283447265625,
+          "z": 273.01849365234375
+        },
+        "center": {
+          "x": 0,
+          "y": -0.3503420352935791,
+          "z": 0.052000001072883606
+        },
+        "mode": "Sport",
+        "position": {
+          "x": -113,
+          "y": 0.5313420295715332,
+          "z": 600
+        },
+        "velocity": {
+          "x": 0,
+          "y": 0,
+          "z": -25
+        },
+        "tick": 0
+      },
+      "kmh": 90,
+      "steer": 0.22,
+      "ticks": 104,
+      "inputSha": "39712b842adf4fc91778b8b7d310fd6857a41938797e0575b99017fdc3c0eeec",
+      "originalColumns": 199,
+      "originalSha": "f156fcc5265869d31b8cf8e5c409be1c727c15c60ca6ed61b995c24187d00874",
+      "candidateOriginalColumnsSha": "f156fcc5265869d31b8cf8e5c409be1c727c15c60ca6ed61b995c24187d00874",
+      "candidateSha": "c1b38c64e2e2d498f9a7a209719acc77976c13a187abcdc91b50e038c8138249",
+      "active": 0,
+      "maxAngleRad": 0.017377225952209946
+    },
+    "200-0.45": {
+      "start": {
+        "mass": 949.0000610351562,
+        "inertia": {
+          "x": 1877.0706787109375,
+          "y": 1811.283447265625,
+          "z": 273.01849365234375
+        },
+        "center": {
+          "x": 0,
+          "y": -0.3503420352935791,
+          "z": 0.052000001072883606
+        },
+        "mode": "Sport",
+        "position": {
+          "x": -113,
+          "y": 0.5313420295715332,
+          "z": 600
+        },
+        "velocity": {
+          "x": 0,
+          "y": 0,
+          "z": -55.55555725097656
+        },
+        "tick": 0
+      },
+      "kmh": 200,
+      "steer": 0.45,
+      "ticks": 104,
+      "inputSha": "d857cc214817974f7b1601e6ea0194676146e6d638ce864402b38a88e81a034e",
+      "originalColumns": 199,
+      "originalSha": "eca56a9ca02696ee63f1ed5c047d6e223ae1ddb4a3a516435be1568692df8143",
+      "candidateOriginalColumnsSha": "eca56a9ca02696ee63f1ed5c047d6e223ae1ddb4a3a516435be1568692df8143",
+      "candidateSha": "62b18741d401ed17aed58c76ba9b7d32586aed1188ed43c1ec11a01a8dd62949",
+      "active": 0,
+      "maxAngleRad": 0.11636603433512606
+    },
+    "200-0": {
+      "start": {
+        "mass": 949.0000610351562,
+        "inertia": {
+          "x": 1877.0706787109375,
+          "y": 1811.283447265625,
+          "z": 273.01849365234375
+        },
+        "center": {
+          "x": 0,
+          "y": -0.3503420352935791,
+          "z": 0.052000001072883606
+        },
+        "mode": "Sport",
+        "position": {
+          "x": -120,
+          "y": 0.5313420295715332,
+          "z": 600
+        },
+        "velocity": {
+          "x": 0,
+          "y": 0,
+          "z": -55.55555725097656
+        },
+        "tick": 0
+      },
+      "kmh": 200,
+      "steer": 0,
+      "ticks": 68,
+      "inputSha": "2c913618264701a7c65d7650ecca1af0f38e38349f831d3ede9f6d9babe92862",
+      "originalColumns": 199,
+      "originalSha": "884fffe9ab58ac484ba403e53c953ba30c88fa5fd0eca70b0fc3089708ec36ba",
+      "candidateOriginalColumnsSha": "884fffe9ab58ac484ba403e53c953ba30c88fa5fd0eca70b0fc3089708ec36ba",
+      "candidateSha": "8714de2fd22bad4ca5371d1db977501882298a74560b73bc67e5e3e6c18ea9d8",
+      "active": 0,
+      "maxAngleRad": 0.00029613356316973656
+    }
+  },
+  "one": {
+    "launch": {
+      "start": {
+        "mass": 1770,
+        "inertia": {
+          "x": 3320.677490234375,
+          "y": 3275.6669921875,
+          "z": 646.684326171875
+        },
+        "center": {
+          "x": 0,
+          "y": -0.3225874900817871,
+          "z": 0.13199999928474426
+        },
+        "mode": "Sport",
+        "position": {
+          "x": -120,
+          "y": 0.563587486743927,
+          "z": 600
+        },
+        "velocity": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "tick": 0
+      },
+      "kmh": 0,
+      "steer": 0,
+      "ticks": 90,
+      "inputSha": "c0dbcb19214b553d20f51ffc9b5366150df4914784d0ae8db029e5988cd4c818",
+      "originalColumns": 147,
+      "originalSha": "50d4ab0bcc4959156a9dff3e07663b737adf272a0547a6d9afee116b1abe16ac",
+      "candidateOriginalColumnsSha": "6aa48d5415d52eecee1f1cd46d2b127af2ad402b5ef39188dfde060896d97bb6",
+      "candidateSha": "47de2ed00f4c7cdb5586aae710586d446c81679aa46486d9aca3c692815e83a7",
+      "active": 54,
+      "maxAngleRad": 0.0019806465445820925
+    },
+    "90-0.22": {
+      "start": {
+        "mass": 1770,
+        "inertia": {
+          "x": 3320.677490234375,
+          "y": 3275.6669921875,
+          "z": 646.684326171875
+        },
+        "center": {
+          "x": 0,
+          "y": -0.3225874900817871,
+          "z": 0.13199999928474426
+        },
+        "mode": "Sport",
+        "position": {
+          "x": -113,
+          "y": 0.563587486743927,
+          "z": 600
+        },
+        "velocity": {
+          "x": 0,
+          "y": 0,
+          "z": -25
+        },
+        "tick": 0
+      },
+      "kmh": 90,
+      "steer": 0.22,
+      "ticks": 104,
+      "inputSha": "39712b842adf4fc91778b8b7d310fd6857a41938797e0575b99017fdc3c0eeec",
+      "originalColumns": 147,
+      "originalSha": "38c427e0ea5afa04d89a1a88d53e714cd5002ffcbf581f170530433dd02ed4bc",
+      "candidateOriginalColumnsSha": "38c427e0ea5afa04d89a1a88d53e714cd5002ffcbf581f170530433dd02ed4bc",
+      "candidateSha": "0703a62905665d91eca38bee9be308eb778c90eded8171ccb5afe75a40c7e10d",
+      "active": 0,
+      "maxAngleRad": 0.02271737003247019
+    },
+    "200-0.45": {
+      "start": {
+        "mass": 1770,
+        "inertia": {
+          "x": 3320.677490234375,
+          "y": 3275.6669921875,
+          "z": 646.684326171875
+        },
+        "center": {
+          "x": 0,
+          "y": -0.3225874900817871,
+          "z": 0.13199999928474426
+        },
+        "mode": "Sport",
+        "position": {
+          "x": -113,
+          "y": 0.563587486743927,
+          "z": 600
+        },
+        "velocity": {
+          "x": 0,
+          "y": 0,
+          "z": -55.55555725097656
+        },
+        "tick": 0
+      },
+      "kmh": 200,
+      "steer": 0.45,
+      "ticks": 104,
+      "inputSha": "d857cc214817974f7b1601e6ea0194676146e6d638ce864402b38a88e81a034e",
+      "originalColumns": 147,
+      "originalSha": "af0cce7ce39d310386a3d2c3a343624df33ed0432bffb1470685669bcbbf68db",
+      "candidateOriginalColumnsSha": "af0cce7ce39d310386a3d2c3a343624df33ed0432bffb1470685669bcbbf68db",
+      "candidateSha": "fa00bca5d3fb3afb9d905d3d93fb7cb33fa76ab9273e444da7cf40fc3c4b576f",
+      "active": 0,
+      "maxAngleRad": 0.12444583973466303
+    },
+    "200-0": {
+      "start": {
+        "mass": 1770,
+        "inertia": {
+          "x": 3320.677490234375,
+          "y": 3275.6669921875,
+          "z": 646.684326171875
+        },
+        "center": {
+          "x": 0,
+          "y": -0.3225874900817871,
+          "z": 0.13199999928474426
+        },
+        "mode": "Sport",
+        "position": {
+          "x": -120,
+          "y": 0.563587486743927,
+          "z": 600
+        },
+        "velocity": {
+          "x": 0,
+          "y": 0,
+          "z": -55.55555725097656
+        },
+        "tick": 0
+      },
+      "kmh": 200,
+      "steer": 0,
+      "ticks": 68,
+      "inputSha": "2c913618264701a7c65d7650ecca1af0f38e38349f831d3ede9f6d9babe92862",
+      "originalColumns": 147,
+      "originalSha": "a9b139ec5fa666c18a6c07e3d47ac2838a1b1f8046c4439f9d4b44ba8a95d0a1",
+      "candidateOriginalColumnsSha": "a9b139ec5fa666c18a6c07e3d47ac2838a1b1f8046c4439f9d4b44ba8a95d0a1",
+      "candidateSha": "c63ef402815c5e4cc20ae395b0cd08b9b8e3de1b3d2d1ea76d6490fb37e86f5a",
+      "active": 0,
+      "maxAngleRad": 0.0001392814800369577
+    }
+  }
+}

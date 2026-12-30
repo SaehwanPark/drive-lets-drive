@@ -1,4 +1,4 @@
-// P15 archive only. Reconstruct forces and work from wheel speeds and
+// P15 and P16 archives. Reconstruct forces and work from wheel speeds and
 // contact samples without the differential, renderer or live car model.
 import assert from 'node:assert/strict';
 
@@ -8,7 +8,7 @@ const r = 0.355,
   j = 1.2,
   rate = 120;
 
-export function checkRear(v: Read, prior: number[], ratio: number) {
+export function checkRear(v: Read, prior: number[], ratio: number, impulse = false) {
   const torque = v('rearNm'),
     lock = v('lockNm'),
     relative = v('rrOmega') - v('rlOmega');
@@ -54,7 +54,8 @@ export function checkRear(v: Read, prior: number[], ratio: number) {
     close(get('Slip'), slip);
     close(
       get('Grip'),
-      peak * Math.cos(1.48 * Math.min(1, (Math.abs(get('Angle')) * 1.52) / 0.075)),
+      peak *
+        Math.cos(1.48 * Math.min(1, (Math.abs(get(impulse ? 'Demand' : 'Angle')) * 1.52) / 0.075)),
     );
     const budget = Math.hypot(lim, raw) > peak ? (peak * lim) / Math.hypot(lim, raw) : lim;
     close(get('Cap'), budget);
