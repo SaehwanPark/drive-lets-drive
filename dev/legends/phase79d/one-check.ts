@@ -7,19 +7,23 @@ import { sprintEnvelope, verifySprint, verifySprintWheel } from './sprint-check.
 
 import { checkRear } from './lock-check.ts';
 
-const lock = process.argv.includes('--lock');
+const impulse = process.argv.includes('--impulse');
+if (impulse) assert(process.argv.includes('--one') !== process.argv.includes('--evo'));
+const lock = process.argv.includes('--lock') || (impulse && process.argv.includes('--evo'));
 const contact = lock || process.argv.includes('--contact');
 const evo = contact || process.argv.includes('--evo');
-const launch = evo || process.argv.includes('--launch');
-const dir = lock
-  ? 'docs/data/drive/79d-evo-lock/'
-  : contact
-    ? 'docs/data/drive/79d-evo-contact/'
-    : evo
-      ? 'docs/data/drive/79d-evo/'
-      : launch
-        ? 'docs/data/drive/79d-one-launch/'
-        : 'docs/data/drive/79d-one/';
+const launch = impulse || evo || process.argv.includes('--launch');
+const dir = impulse
+  ? 'docs/data/drive/79d-impulse/' + (evo ? 'evo/' : 'one/')
+  : lock
+    ? 'docs/data/drive/79d-evo-lock/'
+    : contact
+      ? 'docs/data/drive/79d-evo-contact/'
+      : evo
+        ? 'docs/data/drive/79d-evo/'
+        : launch
+          ? 'docs/data/drive/79d-one-launch/'
+          : 'docs/data/drive/79d-one/';
 const sha = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
 const digest = (a: number[]) => sha(new Uint8Array(new Float64Array(a).buffer));
 const read = (name: string) => readFileSync(dir + name);
@@ -74,6 +78,37 @@ const eta = evo ? 0.965 : 0.953,
   step = 1 / 432000;
 const close = (x: number, y: number) => assert(Math.abs(x - y) < 1e-9, String(x) + ' vs ' + y);
 
+// Only the straight and menu P16 samples. All their measured angles
+// are on the sine rise, so the desired force can be recovered directly.
+function checkImpulse(v: (k: string) => number, w: string) {
+  const get = (k: string) => v(w + k);
+  const speed = get('V'),
+    u = get('Vlat'),
+    angle = get('Angle'),
+    demand = get('Demand');
+  const peak = get('Peak'),
+    fy = get('Fy'),
+    response = get('Response');
+  const start = evo ? 0.075 : 0.08,
+    stiffness = evo ? 1.52 : 1.43;
+  close(angle, Math.atan2(u, Math.max(1.35, Math.abs(speed))));
+  assert(Math.abs(demand) <= Math.abs(angle) && demand * angle >= 0);
+  assert(Math.abs(angle) * stiffness <= start);
+  const fraction = (Math.abs(demand) * stiffness) / start;
+  close(get('Grip'), peak * Math.cos(1.48 * fraction));
+  if (!peak) {
+    assert(!fy && !get('Fx'));
+    return;
+  }
+  const scale = Math.min(1, Math.hypot(u, speed) / 1.1);
+  const original = peak * Math.sin((((Math.abs(angle) * stiffness) / start) * Math.PI) / 2);
+  const expected = scale ? Math.min(original, (Math.abs(u) * 120) / (response * scale)) : original;
+  assert(response > 0 && fy * u <= 0);
+  close(peak * Math.sin((fraction * Math.PI) / 2), expected);
+  assert(Math.abs(fy) <= expected * scale + 1e-9);
+  if (evo && w[0] === 'r') close(get('RawLat'), -Math.sign(angle) * expected);
+}
+
 function verify(run: Run, added: number, flat = false) {
   const inputs = flat
     ? Array.from({ length: run.stats.ticks }, () => [1, 0, 0, 0, 100]).flat()
@@ -123,8 +158,9 @@ function verify(run: Run, added: number, flat = false) {
       if (lastYaw * v('yaw') < 0) yawFlips++;
       if (lastLateral * rear < 0) rearFlips++;
       if (tick === 40) {
-        const moment =
-          -1.492 * front + 1.448 * rear + 0.798 * (v('frFx') + v('rrFx') - v('flFx') - v('rlFx'));
+        const moment = impulse
+          ? v('lateralNm') + v('longitudinalNm')
+          : -1.492 * front + 1.448 * rear + 0.798 * (v('frFx') + v('rrFx') - v('flFx') - v('rlFx'));
         console.log('Flat launch tick 40', {
           moment,
           estimate: moment / (120 * 1811.2833122471116),
@@ -156,6 +192,7 @@ function verify(run: Run, added: number, flat = false) {
       serviceN = 0,
       minLoad = Infinity;
     for (const w of ['fl', 'fr', 'rl', 'rr']) {
+      if (impulse) checkImpulse(v, w);
       const speed = v(w + 'V'),
         force = v(w + 'Drive'),
         n = v(w + 'Service');
@@ -221,7 +258,7 @@ function verify(run: Run, added: number, flat = false) {
       close(frontSlip, v('frontSlipKW'));
       close(rearSlip, v('rearSlipKW'));
     }
-    const rotorKW = lock ? checkRear(v, omega, ratio) : 0;
+    const rotorKW = lock ? checkRear(v, omega, ratio, impulse) : 0;
     const shaftKW = rear + rearSlip + rotorKW;
     if (lock) close(shaftKW, (v('rearNm') * v('carrierRadS')) / 1000);
     const heat = ((lock ? v('rearNm') : rearN * radius) * Math.max(0, slip)) / (ratio * eta * 1000);
@@ -293,7 +330,7 @@ if (launch) {
   const straight: Run & { crossings: { tick: number; kmh: number; elapsed: number }[] } =
     JSON.parse(read('launch.json').toString());
   const { speeds } = verify(straight, 0, true);
-  if (!lock) {
+  if (!lock || impulse) {
     assert.deepEqual(
       straight.crossings.map((c) => c.kmh),
       [100, 200],

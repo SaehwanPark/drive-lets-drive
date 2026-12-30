@@ -28,11 +28,7 @@ export const car = process.argv.includes('--evo')
     ? 'one'
     : 'idr';
 export const dir =
-  car === 'evo'
-    ? 'artifacts/phase79d-evo-lock/'
-    : car === 'one'
-      ? 'artifacts/phase79d-one-launch/'
-      : 'artifacts/phase79d-idr/';
+  car === 'idr' ? 'artifacts/phase79d-idr/' : 'artifacts/phase79d-impulse/' + car + '/';
 mkdirSync(dir, { recursive: true });
 export const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 export const course = hash(readFileSync('public/circuits/north.json'));

@@ -1,6 +1,6 @@
 # 79D · 919 Hybrid Evo 후륜 차동기와 호엔라인 탈출
 
-**[초안 #475](https://github.com/SaehwanPark/drive-lets-drive/pull/475) · Proto 919 Evolution · P15/V4 · 독립 검토 전 병합 보류**
+**[#475](https://github.com/SaehwanPark/drive-lets-drive/pull/475) · Proto 919 Evolution · P15/V4 · [기구와 해당 구간 인수](https://github.com/SaehwanPark/drive-lets-drive/issues/463#issuecomment-8223155204)** · [P16 발진 후속](phase79d-impulse.md)
 
 [실차 사양과 주행 전에 정한 값](phase79d-evo-lock-basis.md) · [원본 9건과 검산 방법](data/drive/79d-evo-lock/README.md) · [제동 화면](data/drive/79d-evo-lock/evo-20488.jpg) · [탈출 화면](data/drive/79d-evo-lock/evo-20630.jpg)
 

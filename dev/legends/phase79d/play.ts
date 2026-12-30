@@ -89,9 +89,9 @@ try {
     assert.deepEqual(
       start.revision,
       car === 'evo'
-        ? { physics: 15, version: 4 }
+        ? { physics: 16, version: 5 }
         : car === 'one'
-          ? { physics: 12, version: 3 }
+          ? { physics: 16, version: 4 }
           : { physics: 10, version: 2 },
     );
     if (car === 'evo') assert(Math.abs(start.installedKg - 949) <= 2 ** -14);

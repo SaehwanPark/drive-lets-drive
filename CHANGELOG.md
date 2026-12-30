@@ -5,6 +5,12 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.180.0] - 2026-12-30
+
+- The Proto 919 Evolution and Apex One Hybrid now account for the combined pull of all four tires before allocating drive and braking force. This stops the sustained side-to-side force reversals measured at launch.
+- The 919 launches substantially faster in the [straight-line sample](docs/phase79d-impulse.md). Real-world acceleration and the force changes when a tire regains load remain open questions.
+- Both cars have new P16 Sport guides. Earlier times and ghosts remain available under their original revisions.
+
 ## [1.179.0] - 2026-12-30
 
 - The Proto 919 Evolution now uses a rear V4 and one shared front motor. During a rear gear change, front assistance depends on both front tires and the charge available at the start of the step.
