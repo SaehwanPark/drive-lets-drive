@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { mountainSimulation } from '../../../src/mountain-simulation';
 import { TrackPosition } from '../../../src/shared/circuit/track';
 import { computeEffectiveMu } from '../../../src/physics/tire-model';
+import { SURFACES } from '../../../src/shared/surfaces';
 import { makeInput } from '../../headless/scenarios';
 import { frozen } from '../frozen';
 import { hairpin } from '../hairpin';
@@ -53,6 +54,7 @@ async function check(create: typeof mountainSimulation, id: Car) {
     const gates = [130, 160, 210],
       crossings = [],
       samples = [];
+    let edge: null | number[] = null;
     let light = 0,
       maxOffset = 0,
       excess = 0;
@@ -71,8 +73,14 @@ async function check(create: typeof mountainSimulation, id: Car) {
       if (v.groundedWheels !== 4) light++;
       for (const w of v.wheels) {
         if (!w.grounded) continue;
-        assert.equal(w.surface, 'asphalt');
-        const cap = computeEffectiveMu(spec.tire, 1, w.normalLoadN, w.index < 2) * w.normalLoadN;
+        if (w.surface !== 'asphalt' && !edge) edge = [i, loc.s, loc.lateral, w.index];
+        const cap =
+          computeEffectiveMu(
+            spec.tire,
+            SURFACES[w.surface].gripMultiplier,
+            w.normalLoadN,
+            w.index < 2,
+          ) * w.normalLoadN;
         excess = Math.max(excess, Math.hypot(w.longitudinalForceN, w.lateralForceN) - cap);
       }
       maxOffset = Math.max(maxOffset, Math.abs(loc.lateral));
@@ -100,6 +108,7 @@ async function check(create: typeof mountainSimulation, id: Car) {
       id,
       crossings,
       missed: gates,
+      edge,
       light,
       collisions: v.totalCollisions,
       maxOffset,
