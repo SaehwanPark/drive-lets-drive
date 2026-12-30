@@ -106,6 +106,37 @@ it('allocates a single overrun budget independently of service and hand brakes',
   expect(coast(false).engineBrakeRearExtraN).toBe(old);
 });
 
+it.each([
+  ['awd_hatch', 0.42],
+  ['awd_rally', 0.38],
+] as const)('shares %s coast without changing the service brake bias', (id, split) => {
+  const p = VEHICLE_PRESETS[id],
+    d = p.drivetrain;
+  const coast = stepDrivetrain(
+    createDrivetrainState(d),
+    d,
+    DRIVING_MODES.Sport,
+    0,
+    0.2,
+    30,
+    p.wheelRadiusM,
+    0,
+    0,
+    FIXED_DT,
+    output(),
+  );
+  const total = d.liftOffOversteerFactor * 1400;
+  for (const front of [true, false]) {
+    const scratch = { serviceBrakeN: 0, handbrakeN: 0, engineBrakeN: 0 };
+    const wheel = wheelBrakeDemand(scratch, p, coast, 0.2, 0, front);
+    expect(2 * wheel.engineBrakeN).toBeCloseTo(total * (front ? split : 1 - split), 9);
+    expect(2 * wheel.serviceBrakeN).toBeCloseTo(
+      0.2 * p.brakeForceMaxN * (front ? p.frontBrakeBias : 1 - p.frontBrakeBias),
+      9,
+    );
+  }
+});
+
 it('applies the selected turbo multiplier once without replacing the factory torque table', () => {
   const base = cloneVehiclePreset(VEHICLE_PRESETS.ff_exec);
   expect(parseVehiclePreset(base)).toEqual(base);

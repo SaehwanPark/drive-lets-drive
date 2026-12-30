@@ -2,8 +2,15 @@
 // No path, pose, grip, time, controller or guide changes in the game.
 import { CircuitDriver, type RunningCar } from '../../../src/core/competition/driver';
 import { clamp } from '../../../src/shared/math';
-import type { VehiclePreset } from '../../../src/shared/presets';
+import { VEHICLE_PRESETS, isVehicleId, type VehiclePreset } from '../../../src/shared/presets';
 import type { Track } from '../../../src/shared/circuit/track';
+
+// A stock six-speed coast revision needs only the common approach section.
+export function shortCoastRun(id: string) {
+  if (!isVehicleId(id)) return false;
+  const d = VEHICLE_PRESETS[id].drivetrain;
+  return d.gearRatios.length === 6 && d.coastBraking === 'driven';
+}
 
 export const cars = ['ff_compact', 'ae86', 'nsx'] as const;
 export type Car = (typeof cars)[number];
@@ -170,8 +177,13 @@ const recovery: Point[] = [
   [2073, 67, 0, 0.86],
 ];
 
-export function line(track: Track, id: DriverId, spec: VehiclePreset) {
+export function line(track: Track, id: DriverId | undefined, spec: VehiclePreset) {
   const driver = new CircuitDriver(track, 71, 0.82, undefined, spec);
+  const approachDriver = (car: RunningCar) => {
+    const { throttle, brake, steer } = driver.drive([car], 0);
+    return { throttle: Math.min(0.87, throttle), brake: throttle > 0 ? 0 : brake, steer };
+  };
+  if (!id) return approachDriver;
   const plan = plans[id],
     points = track.points;
   const route = [...approach, ...plan.waypoints, ...recovery].map(
@@ -194,10 +206,10 @@ export function line(track: Track, id: DriverId, spec: VehiclePreset) {
     const dt = Math.max(0, v.tick - tick) / 120;
     tick = v.tick;
     if (loc.s < route[0]![0]) {
-      const requested = driver.drive([car], 0);
-      gas = Math.min(0.87, requested.throttle);
-      brake = gas > 0 ? 0 : requested.brake;
-      return { throttle: gas, brake, steer: requested.steer };
+      const requested = approachDriver(car);
+      gas = requested.throttle;
+      brake = requested.brake;
+      return requested;
     }
     const offset = interpolate(loc.s + Math.max(6, 4 + v.speedMs * 0.43), 2);
     const steer = driver['steer'](car, offset);

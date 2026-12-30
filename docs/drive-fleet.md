@@ -36,6 +36,6 @@
 
 기본 판본은 [일반차 P3/V1](art-rails.md), [스포츠 P5/V1](haruna-cars.md), [Legends P4/V1](legends-challenge.md)이다. [Civic Hatch·Thunder Apex 86·Nexis NA-1](phase79c-ff-fr-mr.md)은 P7/V2다. [AWD 세 차](phase79c-awd.md)의 Skycrest GT-32와 Impulse WR-6는 P8/V2, Lance Evo VI는 [P6/V2](phase79b-contact.md)에서 P8/V3으로 바뀌었다. [911 Heritage 후보](phase79c-rr.md)는 P9/V2다. [이전 기록](phase79b-history.md)은 판본별로 조회한다. 새 최고 기록과 재생 파일은 해당 판본끼리만 연결한다. 원자료의 제원과 촬영 당시 이름은 과거 기록을 대조할 때 그대로 사용한다. 상업적 이용에 관한 권리 검토는 별도다.
 
-[Center City Sedan과 Rittenhouse S의 1.181.0 감속 변경](data/drive/79e-coast/README.md)는 P3/V1에서 P17/V2로 분리한다.
+[Center City Sedan과 Rittenhouse S의 1.181.0 감속 변경](data/drive/79e-coast/README.md)는 P3/V1에서 P17/V2로 분리한다. [Schuylkill AWD와 Fairmount Turbo의 1.182.0 후보](data/drive/79e-awd/README.md)는 P18/V2다.
 
 [공용 목록](../src/shared/fleet.ts)에서 물리 모델에 연결된 ID를 읽고 표시명을 찾는다. [이전 기록 대조](drive-results.md#fleet)에서 이 변경 전후의 저장 키, 개인 고스트와 주행을 확인할 수 있다.

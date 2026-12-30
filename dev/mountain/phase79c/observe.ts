@@ -9,7 +9,7 @@ import { carId } from '../../../src/shared/fleet';
 import { recordRevision } from '../../../src/shared/circuit/revisions';
 import { computeEffectiveMu } from '../../../src/physics/tire-model';
 import { SURFACES } from '../../../src/shared/surfaces';
-import { drivers, line } from './line';
+import { drivers, line, shortCoastRun } from './line';
 
 const hairpin = [
   1889, 1895, 1904, 1921, 1935, 1949, 1954, 1957, 1959, 1960, 1962, 1963, 1965, 1969, 1973, 1976,
@@ -23,7 +23,9 @@ function attach(
   settings: DriverSettings,
   setup: MountainSetup,
 ) {
-  const id = setup.car === 'rr_targa' ? setup.car : drivers.find((x) => x === setup.car),
+  const short = shortCoastRun(setup.car);
+  const driver = drivers.find((x) => x === setup.car);
+  const id = short ? setup.car : driver,
     track = run.clock.track;
   const spec = sim.getPreset(),
     v = sim.getSnapshot();
@@ -37,11 +39,8 @@ function attach(
     track.id !== 'haruna'
   )
     throw Error('Expected the actual stock downhill start');
-  const short = id === 'rr_targa';
   const stations = short ? Array.from({ length: 101 }, (_, i) => 440 + i) : hairpin;
-  // The short route ends before the custom hairpin waypoints. The common
-  // approach driver uses the actual installed Targa and its own guide.
-  const pilot = line(track, short ? 'rr_classic' : id, spec);
+  const pilot = line(track, driver, spec);
   const pad = {
     connected: true,
     index: 0,

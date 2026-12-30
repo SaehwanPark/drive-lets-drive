@@ -5,6 +5,11 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.182.0] - 2026-12-30
+
+- Schuylkill AWD and Fairmount Turbo now share engine braking between both axles using their existing fixed drive splits. Service brake bias is unchanged.
+- Both cars have new P18/V2 guide measurements. Their earlier records remain separate, and P3 ghosts cannot be used with the new setups.
+
 ## [1.181.0] - 2026-12-30
 
 - Center City Sedan now routes lift-off braking to its driven front wheels. Rittenhouse S keeps rear engine braking and drops the extra steering-triggered rotation on lift-off.

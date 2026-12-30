@@ -653,6 +653,7 @@ export const VEHICLE_PRESETS: Readonly<Record<VehicleId, VehiclePreset>> = {
       type: 'AWD',
       frontTorqueSplit: 0.42,
       peakTorqueNm: 390,
+      coastBraking: 'driven',
       idleRpm: 900,
       redlineRpm: 6900,
       maxRpm: 7500,
@@ -717,6 +718,7 @@ export const VEHICLE_PRESETS: Readonly<Record<VehicleId, VehiclePreset>> = {
       type: 'AWD',
       frontTorqueSplit: 0.38,
       peakTorqueNm: 470,
+      coastBraking: 'driven',
       idleRpm: 950,
       redlineRpm: 7200,
       maxRpm: 7800,
@@ -1065,12 +1067,14 @@ export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
   // Route the existing six-speed lift budget without inventing displacement,
   // a torque curve or mass distribution. Missing flags retain legacy behavior.
   const coastOnly = !revised && 'coastBraking' in drive;
+  const stockDrive = VEHICLE_PRESETS[raw.id].drivetrain;
   if (
     coastOnly &&
     (drive.coastBraking !== 'driven' ||
-      (raw.id !== 'ff_exec' && raw.id !== 'rr_targa') ||
-      drive.type !== VEHICLE_PRESETS[raw.id].drivetrain.type ||
-      drive.frontTorqueSplit !== VEHICLE_PRESETS[raw.id].drivetrain.frontTorqueSplit)
+      stockDrive.gearRatios.length !== 6 ||
+      stockDrive.coastBraking !== 'driven' ||
+      drive.type !== stockDrive.type ||
+      drive.frontTorqueSplit !== stockDrive.frontTorqueSplit)
   )
     return null;
 
