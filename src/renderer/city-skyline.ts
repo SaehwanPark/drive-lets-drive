@@ -186,7 +186,7 @@ export function buildSkyline(
   night: NonNullable<Night>,
   resources: Disposable[],
 ) {
-  lineWest(group, edge, night, resources);
+  const coatTower = lineWest(group, edge, night, resources);
   const geometry = skylineGeometry(edge, river);
   const mat = new MeshBasicNodeMaterial({ fog: false, transparent: true });
   const tone = attribute('color', 'vec3');
@@ -227,4 +227,5 @@ export function buildSkyline(
   mesh.renderOrder = -10;
   group.add(mesh);
   resources.push(mat, geometry);
+  return coatTower;
 }
