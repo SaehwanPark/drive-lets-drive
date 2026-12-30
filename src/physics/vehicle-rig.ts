@@ -539,7 +539,7 @@ export class VehiclePhysicsRig {
     this.scratchPrevLinVel.y = 0;
     this.scratchPrevLinVel.z = 0;
     // A recovery changes pose within the same run. Reset transients but
-    // preserve the P11 pack and accumulated transfers until a real restart.
+    // preserve the ONE pack and accumulated transfers until a real restart.
     const pack = station ? this.dynamics?.split?.electric : undefined;
     this.resetWheelBuffers();
     const restored = this.dynamics?.split?.electric;
@@ -992,7 +992,7 @@ export class VehiclePhysicsRig {
       modeParams,
       processed.throttle,
       processed.brake,
-      forwardSpeed,
+      race?.split ? race.split.gearboxSpeed(forwardSpeed) : forwardSpeed,
       this.preset.wheelRadiusM,
       this.avgDrivenSlipRatio,
       rawInput.gearShiftRequest,
@@ -1104,15 +1104,19 @@ export class VehiclePhysicsRig {
           steeringGrip,
           stiffness,
         );
+        const surfaceGrip = this.surfaceGrip(this.wheelSurfaces[idx]);
         const budget = trackBudget(
           this.preset,
           frame.tireNormalLoadN,
-          this.surfaceGrip(this.wheelSurfaces[idx]),
+          surfaceGrip,
           frame.slipAngleRad,
           i < 2,
         );
-        if (race.split) race.split.observe(idx, frame.vLong, budget);
-        else (i < 2 ? race.motors!.front : race.motors!.rear).observe(frame.vLong, budget);
+        if (race.split) {
+          const load = frame.tireNormalLoadN;
+          const peak = load * computeEffectiveMu(this.preset.tire, surfaceGrip, load, i < 2);
+          race.split.observe(idx, frame.vLong, budget, peak);
+        } else (i < 2 ? race.motors!.front : race.motors!.rear).observe(frame.vLong, budget);
       }
       race.input.brake = brakePedal;
       if (processed.handbrake > 0) race.input.throttle = 0;

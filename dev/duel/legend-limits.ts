@@ -7,22 +7,29 @@ import { STOCK_ASSISTS } from '../../src/shared/driver-settings';
 import { instrument } from './dynamometer';
 
 const target = 'src/data/generated/legend-limits.json';
-const args = process.argv.slice(2).filter((arg) => arg !== '--write');
+const args = process.argv.slice(2).filter((arg) => arg !== '--write' && arg !== '--one');
 const id = legends.find((model) => model === args[1]);
 if (args.length !== 2 || args[0] !== '--car' || !id) throw Error('Expected --car <legend>');
 const revision = recordRevision(id);
 assert(!originalRevision(id, revision), 'Original tables belong to the archive');
 const previous = JSON.parse(readFileSync(target, 'utf8'));
+const observe = process.argv.includes('--one')
+  ? (await import('../legends/phase79d/one-launch')).observeLaunch
+  : undefined;
+if (observe) assert.equal(id, 'one');
 const rig = await instrument();
 try {
   const preset = legendPreset(id);
-  const { launchKmh, bands, trace } = rig.measure({
-    preset,
-    mode: 'Sport',
-    parts: null,
-    assists: STOCK_ASSISTS,
-    physics: revision.physics,
-  });
+  const { launchKmh, bands, trace } = rig.measure(
+    {
+      preset,
+      mode: 'Sport',
+      parts: null,
+      assists: STOCK_ASSISTS,
+      physics: revision.physics,
+    },
+    observe,
+  );
   const row = {
     ...revision,
     trace,

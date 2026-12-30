@@ -208,6 +208,10 @@ export interface AxleMotorTelemetry {
 
 export interface HybridContact {
   speedMs: number;
+  treadMs: number;
+  driveSlip: number;
+  peakN: number;
+  driveLimitN: number;
   gripN: number;
   driveN: number;
   serviceN: number;
@@ -215,6 +219,9 @@ export interface HybridContact {
   engineBrakeN: number;
 }
 export interface SplitTelemetry {
+  selectorSec: number;
+  frontSlipKW: number;
+  rearSlipKW: number;
   readonly wheels: readonly Readonly<HybridContact>[];
   clutch: number;
   crankRpm: number;

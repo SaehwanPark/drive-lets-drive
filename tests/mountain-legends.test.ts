@@ -17,7 +17,7 @@ it.each(legends)('binds %s to its actual Haruna leg and fixed specification', (c
   const spec = mountainPreset(car);
   const revision =
     car === 'one'
-      ? ':legends:2:Sport:11:'
+      ? ':legends:3:Sport:12:'
       : car === 'idr'
         ? ':legends:2:Sport:10:'
         : ':legends:1:Sport:4:';

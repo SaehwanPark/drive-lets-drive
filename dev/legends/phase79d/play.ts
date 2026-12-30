@@ -86,7 +86,10 @@ try {
     );
     const start = await page.evaluate(() => window.phase79d.info());
     console.log('start', start, [...assets]);
-    assert.deepEqual(start.revision, { physics: car === 'one' ? 11 : 10, version: 2 });
+    assert.deepEqual(
+      start.revision,
+      car === 'one' ? { physics: 12, version: 3 } : { physics: 10, version: 2 },
+    );
     assert.equal(start.installedKg, car === 'one' ? 1770 : 1090);
     assert.equal(start.attachment, car);
     assert.equal(start.guidePace, 'sport');

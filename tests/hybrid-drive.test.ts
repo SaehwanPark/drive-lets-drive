@@ -25,6 +25,7 @@ function bench(initialKWh = battery.initialKWh) {
       brakeN = 0,
       left = kmh / 3.6,
       leftGrip = 20000,
+      peak = 20000,
       accepted = 1,
       rolling = true,
     }: {
@@ -34,6 +35,7 @@ function bench(initialKWh = battery.initialKWh) {
       brakeN?: number;
       left?: number;
       leftGrip?: number;
+      peak?: number;
       accepted?: number;
       rolling?: boolean;
     } = {},
@@ -52,7 +54,7 @@ function bench(initialKWh = battery.initialKWh) {
     Object.assign(d.input, { speed, throttle, rpm: 2500, brake: brakeN ? 0.6 : 0 });
     h.resetContacts();
     for (const i of [0, 1, 2, 3] as const) {
-      if (rolling && (i || leftGrip)) h.observe(i, i ? speed : left, i ? 20000 : leftGrip);
+      if (rolling && (i || leftGrip)) h.observe(i, i ? speed : left, i ? 20000 : leftGrip, peak);
     }
     d.drive(p, out, dt);
     const torques = [
@@ -73,7 +75,10 @@ function bench(initialKWh = battery.initialKWh) {
     h.settle(p, dt);
     expect(d.axleFrontNm).toBe(out.frontLeftTorqueNm + out.frontRightTorqueNm);
     expect(d.axleRearNm).toBe(out.rearLeftTorqueNm + out.rearRightTorqueNm);
-    expect(h.outputKW).toBeCloseTo(h.wheelKW + h.gearLossKW + h.clutchLossKW, 9);
+    expect(h.outputKW).toBeCloseTo(
+      h.wheelKW + h.gearLossKW + h.clutchLossKW + h.frontSlipKW + h.rearSlipKW,
+      9,
+    );
     expect(h.outputKW).toBeCloseTo(h.engineKW + h.crankKW + h.frontKW, 9);
     expect(e.motorKW).toBeCloseTo(h.crankKW + h.frontKW + h.compressorKW, 9);
     expect(h.generatorKW * (h.compressorKW + e.regenKW)).toBe(0);
@@ -93,21 +98,58 @@ describe('V6 hybrid', () => {
     expect(second.frontRightTorqueNm).toBe(first.frontRightTorqueNm);
     expect(d.axleRearNm).toBe(0);
     expect(h.engineKW + h.crankKW).toBe(0);
-    for (let i = 0; i < 15; i++) step(90, { gear: 2 });
+    expect(h.selectorSec).toBeGreaterThan(0);
+    for (let i = 1; i < 14; i++) step(90, { gear: 2 });
+    expect(d.axleRearNm).toBe(0);
+    expect(d.axleFrontNm).toBeCloseTo(2 * first.frontLeftTorqueNm);
+    step(90, { gear: 2 });
+    expect(h.clutch).toBeGreaterThan(0);
+    expect(h.clutch).toBeLessThan(0.1);
+    for (let i = 0; i < 14; i++) step(90, { gear: 2 });
     expect(h.clutch).toBe(1);
     expect(d.axleRearNm).toBeCloseTo((h.engineNm + h.crankNm) * 9.267 * eta);
-    expect(h.crankRpm).toBeCloseTo(((25 / radius) * 9.267 * 30) / Math.PI);
+    expect(h.crankRpm).toBeCloseTo(((h.wheels[2].treadMs / radius) * 9.267 * 30) / Math.PI);
     const fast = step(180, { left: 65 });
-    expect((fast.frontLeftTorqueNm * 65) / radius / eta).toBeCloseTo(120000);
-    expect((fast.frontRightTorqueNm * 50) / radius / eta).toBeCloseTo(120000);
+    expect((fast.frontLeftTorqueNm * h.wheels[0].treadMs) / radius / eta).toBeCloseTo(120000);
+    expect((fast.frontRightTorqueNm * h.wheels[1].treadMs) / radius / eta).toBeCloseTo(120000);
+    // Match the previous right contact too. Its slip now drives rotor speed.
+    const independent = bench();
+    independent.step(180, { left: 65 });
+    const reference = bench();
+    reference.step(180, { left: 65 });
     for (const loss of [{ leftGrip: 0 }, { left: 104 }]) {
-      const limited = step(180, loss);
+      const limited = independent.step(180, loss);
       expect(limited.frontLeftTorqueNm).toBe(0);
-      expect(limited.frontRightTorqueNm).toBe(fast.frontRightTorqueNm);
+      expect(limited.frontRightTorqueNm).toBe(reference.step(180).frontRightTorqueNm);
     }
-    const weak = step(180, { leftGrip: 1000 });
+    const weak = independent.step(180, { leftGrip: 1000 });
     expect(weak.frontLeftTorqueNm).toBeCloseTo(1000 * radius);
-    expect(weak.frontRightTorqueNm).toBe(fast.frontRightTorqueNm);
+    expect(weak.frontRightTorqueNm).toBe(reference.step(180).frontRightTorqueNm);
+  });
+
+  it('opens the standing clutch and bounds only positive demand by each tire’s elastic slip', () => {
+    const { h, step } = bench();
+    step(0, { gear: 1, throttle: 0 });
+    expect(h.clutch).toBe(0);
+    const first = step(0, { gear: 1 });
+    expect(h.clutch).toBeCloseTo(dt / 0.12);
+    expect(first.frontLeftTorqueNm).toBeGreaterThan(0);
+    expect(first.rearLeftTorqueNm).toBeGreaterThan(0);
+    expect(h.wheelKW).toBe(0);
+    expect(h.clutchLossKW).toBeGreaterThan(0);
+    const dyno = bench();
+    const dry = dyno.step(45, { gear: 1, peak: 5500 });
+    expect(dry.frontLeftTorqueNm / radius).toBeCloseTo((5500 * 0.075 * 0.95) / 0.12);
+    expect(dry.rearLeftTorqueNm).toBeCloseTo(dry.frontLeftTorqueNm);
+    expect(dyno.h.wheels[2].driveSlip).toBeCloseTo(0.075);
+    const light = dyno.step(45, { gear: 1, peak: 2750 });
+    expect(light.rearLeftTorqueNm).toBeCloseTo(dry.rearLeftTorqueNm / 2);
+    expect(dyno.h.frontSlipKW + dyno.h.rearSlipKW).toBeCloseTo(dyno.h.wheelKW * 0.075);
+    expect(dyno.h.gearboxSpeed(12.5)).toBeCloseTo(12.5 * 1.075);
+    dyno.step(45, { gear: 1, peak: 5500, brakeN: 4000 });
+    expect(dyno.e.serviceN).toBe(16000);
+    expect(dyno.h.frontSlipKW + dyno.h.rearSlipKW).toBe(0);
+    expect(dyno.h.gearboxSpeed(12.5)).toBe(12.5);
   });
 
   it('bounds the V6, crank and two independent motors and withdraws demand at 352 km/h', () => {

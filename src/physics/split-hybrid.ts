@@ -11,7 +11,18 @@ import type { ElectricDrive } from './electric-drive';
 import type { TrackDynamics } from './track-dynamics';
 
 function wheel(): HybridContact {
-  return { speedMs: 0, gripN: 0, driveN: 0, serviceN: 0, regenN: 0, engineBrakeN: 0 };
+  return {
+    speedMs: 0,
+    treadMs: 0,
+    driveSlip: 0,
+    peakN: 0,
+    driveLimitN: 0,
+    gripN: 0,
+    driveN: 0,
+    serviceN: 0,
+    regenN: 0,
+    engineBrakeN: 0,
+  };
 }
 
 function workKW(w: HybridContact) {
@@ -19,7 +30,11 @@ function workKW(w: HybridContact) {
   return Math.max(0, w.driveN * w.speedMs) / 1000;
 }
 
-// Separate front reductions. Use rolling contact speeds, not visual spin.
+function slipKW(w: HybridContact) {
+  return Math.max(0, w.driveN * (w.treadMs - w.speedMs)) / 1000;
+}
+
+// Separate front reductions. Estimate tread speed from the last contact.
 // Each machine has its own torque, rev, power and contact limits.
 function frontLimitNm(h: HybridSpec, omega: number) {
   const rpm = (omega * 30) / Math.PI;
@@ -38,7 +53,11 @@ export class SplitHybridDrive implements HybridTelemetry, SplitTelemetry {
   governor = 1;
   ventRad = 0;
   boost = 0;
-  clutch = 1;
+  clutch = 0;
+  selectorSec = 0;
+  frontSlipKW = 0;
+  rearSlipKW = 0;
+  private first = true;
   crankRpm = 0;
   engineNm = 0;
   crankNm = 0;
@@ -63,14 +82,50 @@ export class SplitHybridDrive implements HybridTelemetry, SplitTelemetry {
   resetContacts() {
     for (let i = 0; i < 4; i++) {
       const w = this.wheels[i]!;
-      w.speedMs = w.gripN = w.driveN = w.serviceN = w.regenN = w.engineBrakeN = 0;
+      // Keep just the last positive slip for the next shaft-speed estimate.
+      w.speedMs =
+        w.treadMs =
+        w.peakN =
+        w.driveLimitN =
+        w.gripN =
+        w.driveN =
+        w.serviceN =
+        w.regenN =
+        w.engineBrakeN =
+          0;
     }
   }
 
-  observe(i: WheelIndex, speed: number, grip: number) {
+  observe(i: WheelIndex, speed: number, grip: number, peak: number) {
     const w = this.wheels[i];
     w.speedMs = speed;
     w.gripN = grip;
+    w.peakN = peak;
+  }
+
+  // The automatic selector follows the driven rears. The governor, load
+  // transfer and aerodynamic forces still see the actual body velocity.
+  gearboxSpeed(speed: number) {
+    return speed > 0
+      ? speed * (1 + 0.5 * (this.wheels[2].driveSlip + this.wheels[3].driveSlip))
+      : speed;
+  }
+
+  private engage(changed: boolean, speed: number, pedal: number, dt: number) {
+    const actuator = this.spec.independentFront!;
+    // A moving staged car starts in its selected gear, a stationary one open.
+    if (this.first) {
+      this.clutch = Math.abs(speed) > 0.1 ? 1 : 0;
+      this.first = false;
+    }
+    if (changed) {
+      this.clutch = 0;
+      this.selectorSec = actuator.selectorSec;
+    }
+    const selecting = Math.min(dt, this.selectorSec);
+    this.selectorSec -= selecting;
+    if (Math.abs(speed) <= 0.1 && pedal === 0) this.clutch = 0;
+    else this.clutch = Math.min(1, this.clutch + (dt - selecting) / actuator.clutchSec);
   }
 
   contact(i: WheelIndex, drive: number, service: number, overrun: number) {
@@ -98,17 +153,29 @@ export class SplitHybridDrive implements HybridTelemetry, SplitTelemetry {
     const reserve = clamp01(e.energyKWh / h.reserveKWh);
     const assist = reverse ? 0 : pedal * reserve;
 
+    this.engage(out.shiftedFrom !== out.shiftedTo, speed, pedal, dt);
+    // Invert the rig's elastic longitudinal demand (kappa = F / peak *
+    // knee / .95). A traction request cannot spend the remaining lateral
+    // budget twice. Do not reduce the service brake or the friction circle.
+    const elastic = (0.95 * h.independentFront!.driveSlip) / p.tire.slipRatioPlateauStart;
+    for (let i = 0; i < 4; i++) {
+      const w = this.wheels[i]!;
+      w.driveLimitN = reverse ? w.gripN : Math.min(w.gripN, elastic * w.peakN);
+      const pulling =
+        !reverse && pedal > 0 && w.speedMs > 0 && w.driveLimitN > 0 && (i < 2 || this.clutch > 0);
+      w.treadMs = pulling ? w.speedMs * (1 + w.driveSlip) : w.speedMs;
+    }
     const left = this.wheels[0],
       right = this.wheels[1];
     const front = h.frontRatio / radius;
-    const omegaL = Math.abs(left.speedMs) * front,
-      omegaR = Math.abs(right.speedMs) * front;
+    const omegaL = Math.abs(left.treadMs) * front,
+      omegaR = Math.abs(right.treadMs) * front;
     e.begin(speed, throttle, brake, lateral, ((omegaL + omegaR) * 15) / Math.PI, dt);
     this.ventRad = h.frontFlapRad * (1 - e.opening);
     const limitL = frontLimitNm(h, omegaL),
       limitR = frontLimitNm(h, omegaR);
-    const requestL = Math.min(assist * limitL * front * eta, left.gripN);
-    const requestR = Math.min(assist * limitR * front * eta, right.gripN);
+    const requestL = Math.min(assist * limitL * front * eta, left.driveLimitN);
+    const requestR = Math.min(assist * limitR * front * eta, right.driveLimitN);
     // Reverse power flow through each reduction. Recovery efficiency already
     // includes this gear loss at the wheel-to-pack boundary.
     this.regenLeftN = left.speedMs > 2 && !reverse ? (limitL * front) / eta : 0;
@@ -118,11 +185,7 @@ export class SplitHybridDrive implements HybridTelemetry, SplitTelemetry {
       rr = this.wheels[3];
     const ratio = Math.abs(gearRatioFor(out.shiftedTo, d)) * d.finalDriveRatio;
     this.reduction = ratio / radius;
-    this.clutch =
-      out.shiftedFrom === out.shiftedTo
-        ? Math.min(1, this.clutch + dt / h.independentFront!.clutchSec)
-        : 0;
-    const rolling = (Math.abs(rl.speedMs) + Math.abs(rr.speedMs)) * 0.5 * this.reduction;
+    const rolling = (Math.abs(rl.treadMs) + Math.abs(rr.treadMs)) * 0.5 * this.reduction;
     // Resolve rear power at the engaged ratio. During launch only, allow
     // positive slip at the input of the clutch and account for its heat.
     const launchRpm = Math.abs(speed) < 6 ? input.rpm : d.idleRpm;
@@ -153,19 +216,19 @@ export class SplitHybridDrive implements HybridTelemetry, SplitTelemetry {
         ? 0
         : assist * this.clutch * Math.min(h.crankNm, (h.crankKW * 1000) / shaft);
     // No measured lock map. Use an equal pair bounded by the weaker tyre.
-    const pair = 2 * Math.min(rl.gripN, rr.gripN);
+    const pair = 2 * Math.min(rl.driveLimitN, rr.driveLimitN);
     const rearLimitNm = ratio ? pair / (this.reduction * eta) : 0;
     const contactScale = engine + crank > 0 ? Math.min(1, rearLimitNm / (engine + crank)) : 0;
     out.engineBrakeFrontExtraN = 0;
     out.engineBrakeRearExtraN = Math.min(
-      pair,
+      2 * Math.min(rl.gripN, rr.gripN),
       (Math.max(0, drag - fired) * this.clutch * this.reduction) / eta,
     );
 
     // Reserve from the opening balance. A later exhaust deposit cannot
     // fund this tick. The two front motors never inherit the rear gear.
     const demandKW =
-      (requestL * Math.abs(left.speedMs) + requestR * Math.abs(right.speedMs)) / (1000 * eta) +
+      (requestL * Math.abs(left.treadMs) + requestR * Math.abs(right.treadMs)) / (1000 * eta) +
       (crank * contactScale * shaft) / 1000;
     const budgetKW = Math.max(0, (e.energyKWh * 3600 * e.spec.efficiency) / dt - this.compressorKW);
     const supply = demandKW > 0 ? Math.min(1, budgetKW / demandKW) : 1;
@@ -190,13 +253,15 @@ export class SplitHybridDrive implements HybridTelemetry, SplitTelemetry {
     const front = workKW(left) + workKW(right),
       rear = workKW(rl) + workKW(rr);
     this.wheelKW = front + rear;
-    this.gearLossKW = this.wheelKW * (1 / eta - 1);
+    this.frontSlipKW = slipKW(left) + slipKW(right);
+    this.rearSlipKW = slipKW(rl) + slipKW(rr);
+    this.gearLossKW = (this.wheelKW + this.frontSlipKW + this.rearSlipKW) * (1 / eta - 1);
     const rearNm = this.reduction ? Math.abs(rl.driveN + rr.driveN) / (this.reduction * eta) : 0;
     this.clutchLossKW = (rearNm * this.slipRadS) / 1000;
-    const input = rear / eta + this.clutchLossKW;
+    const input = (rear + this.rearSlipKW) / eta + this.clutchLossKW;
     this.crankKW = input * this.crankFraction;
     this.engineKW = input - this.crankKW;
-    this.frontKW = front / eta;
+    this.frontKW = (front + this.frontSlipKW) / eta;
     this.outputKW = input + this.frontKW;
     e.supply(this.frontKW + this.crankKW + this.compressorKW, dt);
     this.generatorKW =
@@ -220,6 +285,15 @@ export class SplitHybridDrive implements HybridTelemetry, SplitTelemetry {
     for (let i = 0; i < 4; i++) {
       const w = this.wheels[i]!;
       const k = Math.abs(w.speedMs) / 1000;
+      // Use the transmitted positive force, not the pedal, to advance the
+      // one-tick estimate. Braking, lift and unloaded contacts clear it.
+      w.driveSlip =
+        w.peakN > 0 && w.driveN > 0 && w.speedMs >= 0
+          ? Math.min(
+              h.independentFront!.driveSlip,
+              (w.driveN * p.tire.slipRatioPlateauStart) / (0.95 * w.peakN),
+            )
+          : 0;
       this.frictionKW += (w.serviceN - w.regenN) * k;
       this.engineBrakeKW += w.engineBrakeN * k;
     }

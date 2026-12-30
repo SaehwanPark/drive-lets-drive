@@ -213,7 +213,9 @@ function sixHybrid(): VehiclePreset {
       loadReduction: 0.2,
     },
     hybrid: {
-      independentFront: { maxRpm: 50000, clutchSec: 0.12 },
+      // Estimate the positive slip set point inside the .12 elastic knee.
+      // Separate hydraulic selection and clutch application, each one stroke.
+      independentFront: { maxRpm: 50000, clutchSec: 0.12, selectorSec: 0.12, driveSlip: 0.075 },
       cylinders: 6,
       engineKW: 422,
       crankKW: 120,

@@ -217,7 +217,14 @@ export async function instrument() {
     };
   }
 
-  function measure(config: Configuration) {
+  function measure(
+    config: Configuration,
+    observeLaunch?: (
+      vehicle: HeadlessSimulation,
+      road: typeof track,
+      start: number,
+    ) => (raw: Readonly<typeof input>) => boolean,
+  ) {
     const { preset, mode, assists } = config;
     sim.setDrivingMode(mode);
     sim.loadPreset(preset, true);
@@ -226,9 +233,21 @@ export async function instrument() {
     field.stage(0, index, 0, 0);
     input.steer = input.brake = 0;
     input.throttle = 1;
-    for (let j = 0; j < protocol.launch; j++) step(j);
+    const observe = observeLaunch?.(sim, track, index);
+    let extend = false;
+    for (let j = 0; j < protocol.launch; j++) {
+      step(j);
+      if (observe) extend = observe(input);
+    }
     digest.update(trace);
     const launchKmh = round(car.speedKmh);
+    // An optional terminal marker can share the guide launch. The digest
+    // still covers its original 720 ticks. Each band restages from rest.
+    for (let j = 0; observe && extend && j < protocol.launch; j++) {
+      sim.step(input);
+      extend = observe(input);
+    }
+    assert(!extend, 'Launch marker not reached');
     const bands = (preset.track ? protocol.legends : protocol.road).map(band);
     assert.equal(sim.limitCounts.speed + sim.limitCounts.vertical, 0);
     return { ...config, launchKmh, bands, trace: digest.digest('hex') };

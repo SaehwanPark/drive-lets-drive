@@ -259,11 +259,11 @@ it('opens the shipped collection without migrating unknown times and binds a new
 });
 
 it.each([
-  ['idr', 10],
-  ['one', 11],
+  ['idr', 10, 2],
+  ['one', 12, 3],
 ] as const)(
   'keeps P4 %s leg and trophy history while only the new leg and best use P%i',
-  async (car, physics) => {
+  async (car, physics, version) => {
     const { data, port } = disk({});
     const place = { route: 'north', car } as const;
     const stock = revisions.originalSpec(car),
@@ -296,9 +296,9 @@ it.each([
     expect(next.settle(next.begin(), { decision: 'pass', winner: 1 })).toBe(true);
     live.save(next);
     const [key, record] = port.setItem.mock.calls[0]!;
-    expect(key).toContain(`:${car}:${physics}:2:gt3:4:1`);
+    expect(key).toContain(`:${car}:${physics}:${version}:gt3:4:1`);
     expect(JSON.parse(record).legs[0][0]).toContain(`:${car}:legends:1:Sport:4:`);
-    expect(JSON.parse(record).legs[1][0]).toContain(`:${car}:legends:2:Sport:${physics}:`);
+    expect(JSON.parse(record).legs[1][0]).toContain(`:${car}:legends:${version}:Sport:${physics}:`);
     const latest = trophy({ ...place, revision: current }, [['2'.repeat(32), 1700000001000, 430]]);
     expect(await store.save(latest)).toBe('repeat');
     expect(trophySummary(store.read().items, place, current)).toMatchObject({

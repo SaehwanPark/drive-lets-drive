@@ -66,6 +66,9 @@ export function instrumentOne(sim: HeadlessSimulation, clock: LapClock) {
     engineKWh: 0,
     engineBrakeKWh: 0,
     wheelKWh: 0,
+    frontSlipKWh: 0,
+    rearSlipKWh: 0,
+    zeroLoadTicks: 0,
     clutchLossKWh: 0,
     gearLossKWh: 0,
     minBatteryKWh: initial,
@@ -133,7 +136,7 @@ export function instrumentOne(sim: HeadlessSimulation, clock: LapClock) {
       brake: raw.brake,
       steer: raw.steer,
       digital: +raw.isDigitalSteer,
-      keyboard: raw.keyboardResponse!,
+      keyboard: raw.keyboardResponse ?? 100,
       pedal: u.throttle,
       service: u.brake,
       steerRad: u.steerAngleRad,
@@ -146,6 +149,12 @@ export function instrumentOne(sim: HeadlessSimulation, clock: LapClock) {
       ventRad: h.ventRad,
       boost: t.boost,
       clutch: a.clutch,
+      selectorSec: a.selectorSec,
+      dragN: t.dragN,
+      frontDownN: t.frontDownN,
+      rearDownN: t.rearDownN,
+      frontSlipKW: a.frontSlipKW,
+      rearSlipKW: a.rearSlipKW,
       crankRpm: a.crankRpm,
       engineNm: a.engineNm,
       crankNm: a.crankNm,
@@ -168,6 +177,8 @@ export function instrumentOne(sim: HeadlessSimulation, clock: LapClock) {
       recovery = 0,
       front = 0,
       rear = 0,
+      frontSlip = 0,
+      rearSlip = 0,
       braking = 0;
     for (const w of v.wheels) {
       const i = w.index,
@@ -182,6 +193,14 @@ export function instrumentOne(sim: HeadlessSimulation, clock: LapClock) {
         Math.hypot(w.longitudinalForceN, w.lateralForceN) - peak,
       );
       body[key + 'V'] = vLong;
+      body[key + 'Tread'] = c.treadMs;
+      body[key + 'Slip'] = c.driveSlip;
+      body[key + 'Peak'] = c.peakN;
+      body[key + 'Limit'] = c.driveLimitN;
+      body[key + 'Support'] = w.grounded ? rig['wheelFrames'][i].staticSuspN : 0;
+      body[key + 'Length'] = w.suspensionLength;
+      body[key + 'Compression'] = w.compression;
+      body[key + 'Spring'] = rig['wheelSpringForces'][i]!;
       body[key + 'Load'] = w.normalLoadN;
       body[key + 'Grip'] = c.gripN;
       body[key + 'Nm'] = w.driveTorqueNm!;
@@ -192,8 +211,14 @@ export function instrumentOne(sim: HeadlessSimulation, clock: LapClock) {
       body[key + 'Fy'] = w.lateralForceN;
       body[key + 'Steer'] = w.steerAngleRad;
       const kw = Math.max(0, c.driveN * vLong) / 1000;
-      if (i < 2) front += kw;
-      else rear += kw;
+      const lost = Math.max(0, c.driveN * (c.treadMs - vLong)) / 1000;
+      if (i < 2) {
+        front += kw;
+        frontSlip += lost;
+      } else {
+        rear += kw;
+        rearSlip += lost;
+      }
       service += (Math.abs(vLong) * c.serviceN) / 1000;
       recovery += (Math.abs(vLong) * c.regenN) / 1000;
       braking += (Math.abs(vLong) * c.engineBrakeN) / 1000;
@@ -224,6 +249,7 @@ export function instrumentOne(sim: HeadlessSimulation, clock: LapClock) {
 
     s.ticks++;
     s.ungrounded += +(v.groundedWheels < 4);
+    s.zeroLoadTicks += +v.wheels.some((w) => w.normalLoadN <= 0);
     s.outsideAsphalt += +v.wheels.some((w) => w.surface !== 'asphalt');
     s.collisions = v.totalCollisions;
     s.faults += +!!(clock.fault || clock.clean?.fault);
@@ -253,7 +279,9 @@ export function instrumentOne(sim: HeadlessSimulation, clock: LapClock) {
     s.compressorKWh += h.compressorKW * hours;
     s.crankKWh += h.crankKW * hours;
     s.engineKWh += h.engineKW * hours;
-    s.frontKWh += (front / eta) * hours;
+    s.frontKWh += ((front + frontSlip) / eta) * hours;
+    s.frontSlipKWh += frontSlip * hours;
+    s.rearSlipKWh += rearSlip * hours;
     s.wheelKWh += (front + rear) * hours;
     s.gearLossKWh += a.gearLossKW * hours;
     s.clutchLossKWh += a.clutchLossKW * hours;
@@ -275,9 +303,11 @@ export function instrumentOne(sim: HeadlessSimulation, clock: LapClock) {
     s.peakBlendErrorN = Math.max(s.peakBlendErrorN, Math.abs(e.serviceN - e.frictionN - e.regenN));
     s.peakSplitErrorKW = Math.max(
       s.peakSplitErrorKW,
-      Math.abs(front / eta - h.frontKW),
-      Math.abs(rear / eta + a.clutchLossKW - h.engineKW - h.crankKW),
-      Math.abs(h.outputKW - front - rear - a.gearLossKW - a.clutchLossKW),
+      Math.abs(frontSlip - a.frontSlipKW),
+      Math.abs(rearSlip - a.rearSlipKW),
+      Math.abs((front + frontSlip) / eta - h.frontKW),
+      Math.abs((rear + rearSlip) / eta + a.clutchLossKW - h.engineKW - h.crankKW),
+      Math.abs(h.outputKW - front - rear - frontSlip - rearSlip - a.gearLossKW - a.clutchLossKW),
       Math.abs(e.motorKW - h.frontKW - h.crankKW - h.compressorKW),
       Math.abs(recovery - e.regenKW),
       Math.abs(service - recovery - a.frictionKW),
@@ -293,6 +323,8 @@ export function instrumentOne(sim: HeadlessSimulation, clock: LapClock) {
           s.exhaustKWh -
           s.wheelKWh -
           s.compressorKWh -
+          s.frontSlipKWh -
+          s.rearSlipKWh -
           s.clutchLossKWh -
           s.gearLossKWh -
           e.lossesKWh,
