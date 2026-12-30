@@ -1,6 +1,8 @@
 # 79D · 2018 Porsche 919 Hybrid Evo
 
-**[검토 후보 #475](https://github.com/SaehwanPark/drive-lets-drive/pull/475) · v1.179.0 · Proto 919 Evolution (`evo`) · P13/V2**
+**[보류한 후보 4101b08f](https://github.com/SaehwanPark/drive-lets-drive/commit/4101b08f0503182fb8a5d96570e901ec89e68c89) · Proto 919 Evolution (`evo`) · P13/V2**
+
+> 이 문서는 P13/V2 당시의 입력과 관측이다. [#475의 P14/V3](phase79d-evo-contact.md)에서 타이어 수직 변형과 복귀를 반영했다. 양축 구동 중단이 5회 남아 병합을 보류한다.
 
 [제조사 사양 원장](phase79a-specs.md) · [2018년 자료와 사진 치수](data/av/cars-417/evo/reference.md) · [원본 10건과 검산법](data/drive/79d-evo/README.md) · [이전 P4/V1](legends-sprint.md) · [#463](https://github.com/SaehwanPark/drive-lets-drive/issues/463)
 
@@ -21,7 +23,7 @@
 
 [기존 사양](data/drive/79d-evo/baseline.json)의 질량, 앞뒤 차축 위치 −1.440 / +1.500 m, 윤거 1.596 m, 무게중심 z +.052 m를 유지했다. 앞 정적 비율은 `(1.500 − .052) / 2.940 = 49.252%`, 정적 앞뒤 하중은 4,585 / 4,725 N이다. 이전 차체의 평형 무게중심 높이는 .372615 m, 하중 이동 계산 높이는 .181 m였다. 둘을 원장의 게임 추정 **.181 m**로 통일했다. 설치된 강체의 로컬 y −.357615 m는 노면 기준 높이와 좌표 원점이 다르다.
 
-[사양](../src/shared/circuit/legends.ts)의 949 kg 중 전륜 모터·감속계 5%를 앞축에, 팩 8%를 z 0에, 뒤 V4·변속계 20%를 z +.99 m에 놓았다. 나머지 67%의 중심을 옮겨 질량과 전체 z 모멘트를 보존하고 [직육면체와 평행축 정리](../src/physics/chassis-load.ts)를 적용했다. 모터는 앞 바퀴 사이, 동력계는 조종석 뒤, 팩은 중앙이라는 가정이다. 이 부품의 개별 질량과 치수는 실측하지 못했다.
+[사양](https://github.com/SaehwanPark/drive-lets-drive/blob/4101b08f0503182fb8a5d96570e901ec89e68c89/src/shared/circuit/legends.ts)의 949 kg 중 전륜 모터·감속계 5%를 앞축에, 팩 8%를 z 0에, 뒤 V4·변속계 20%를 z +.99 m에 놓았다. 나머지 67%의 중심을 옮겨 질량과 전체 z 모멘트를 보존하고 [직육면체와 평행축 정리](../src/physics/chassis-load.ts)를 적용했다. 모터는 앞 바퀴 사이, 동력계는 조종석 뒤, 팩은 중앙이라는 가정이다. 이 부품의 개별 질량과 치수는 실측하지 못했다.
 
 | kg·m² | P4/V1 | P13/V2 계산 | 첫 입력 전 설치값 |
 | --- | ---: | ---: | ---: |
@@ -110,6 +112,6 @@
 
 ## 판본과 검토 범위
 
-- [단일 대상 판본](../src/shared/circuit/revisions.ts)과 [고정 Sport 가이드](../src/data/generated/legend-limits.json)만 올렸다. 세 코스의 P4/V1 AI는 보존하며 P13/V2의 호환 AI는 미제공이다. 메뉴에서 **AI 기록 없음**을 확인했다. [GP 61A와 합성 산길 기록·고스트](../tests/record-revisions.test.ts), [진행·트로피](../tests/record-history.test.ts), [고정 사양](../tests/mountain-legends.test.ts), [동급 상대](../tests/mixed-fleet.test.ts), [저장 사본](../tests/legend-storage.test.ts) 선별 5건과 [919 기구 계약](../tests/sprint-drive.test.ts) 7건을 확인했다. 사용자 저장은 읽거나 쓰지 않았다.
+- [단일 대상 판본](https://github.com/SaehwanPark/drive-lets-drive/blob/4101b08f0503182fb8a5d96570e901ec89e68c89/src/shared/circuit/revisions.ts)과 [고정 Sport 가이드](https://github.com/SaehwanPark/drive-lets-drive/blob/4101b08f0503182fb8a5d96570e901ec89e68c89/src/data/generated/legend-limits.json)만 올렸다. 세 코스의 P4/V1 AI는 보존하며 P13/V2의 호환 AI는 미제공이다. 메뉴에서 **AI 기록 없음**을 확인했다. [GP 61A와 합성 산길 기록·고스트](https://github.com/SaehwanPark/drive-lets-drive/blob/4101b08f0503182fb8a5d96570e901ec89e68c89/tests/record-revisions.test.ts), [진행·트로피](https://github.com/SaehwanPark/drive-lets-drive/blob/4101b08f0503182fb8a5d96570e901ec89e68c89/tests/record-history.test.ts), [고정 사양](https://github.com/SaehwanPark/drive-lets-drive/blob/4101b08f0503182fb8a5d96570e901ec89e68c89/tests/mountain-legends.test.ts), [동급 상대](../tests/mixed-fleet.test.ts), [저장 사본](https://github.com/SaehwanPark/drive-lets-drive/blob/4101b08f0503182fb8a5d96570e901ec89e68c89/tests/legend-storage.test.ts) 선별 5건과 [919 기구 계약](../tests/sprint-drive.test.ts) 7건을 확인했다. 사용자 저장은 읽거나 쓰지 않았다.
 - [#474의 승인된 ONE](phase79d-one-launch.md), ID.R, `evo6` 등 나머지 17대의 사양 해시와 판본은 [기준 main](data/drive/79d-evo/baseline.json)과 일치한다. 모델·코스·옛 기록·고스트 파일은 유지했다. 스크린샷과 대조 후 제품 실행 코드는 바꾸지 않았다.
 - 확인 범위는 기구와 단일 준비 구간이다. 실제 제어 지도, 랩, 인간 체감, 실차 재현과 FH6 동등성은 미확인이다. 독립 검수 전 병합·배포하지 않는다.

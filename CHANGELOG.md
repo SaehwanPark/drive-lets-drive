@@ -9,8 +9,8 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 - The Proto 919 Evolution now uses a rear V4 and one shared front motor. During a rear gear change, front assistance depends on both front tires and the charge available at the start of the step.
 - Brake pressure can vary left to right. Front recovery uses the common share, with friction covering the rest. Exhaust recovery and gearbox, clutch and tire losses have separate accounts.
-- The P13/V2 Sport guide uses new measurements. Earlier records and ghosts remain readable. The menu shows when no compatible AI lap is available.
-- [The Hohenrain sample](docs/phase79d-evo.md) recorded six brief contact losses at the right rear. Their effect on the driving experience remains open.
+- The P14/V3 Sport guide uses new measurements. Earlier records and ghosts remain readable. The menu shows when no compatible AI lap is available.
+- The 919 now models tire deflection and suspension rebound separately. [The Hohenrain exit](docs/phase79d-evo-contact.md) still had five short interruptions to drive on both axles. Alternating lateral forces at launch also remain under review.
 
 ## [1.178.0] - 2026-12-30
 
