@@ -5,6 +5,11 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.171.1] - 2026-12-30
+
+- Isolated personal laps and replays by physics and vehicle revision. An older record can be inspected without copying it or attaching a replay from a different run.
+- Separated driveline requests, braking and tire loads while retaining the current cars' handling and record keys. Fixed turbo scaling on optional absolute torque curves and rejected unsupported tuning imports.
+
 ## [1.171.0] - 2026-12-30
 
 - Opened the old Südschleife pastures above Müllenbach, added foot-worn ground at Bränkekopf, a hay loft and field lanes near Bocksberg, and trimmed leafy hedges on the climb to Scharfer Kopf. The 7.747 km race route, contact edges, drive controls, records and audio remain unchanged.
