@@ -46,7 +46,9 @@
 
 ### 확대 제작 순서 · 하루나산과 필라델피아
 
-**2026-12-30 · 하루나 한 곳 부분 반영.** [#493](https://github.com/SaehwanPark/drive-lets-drive/issues/493)에서 내리막 1352–1408번 안의 왼쪽 절개면과 오른쪽 계곡만 다뤘다. [주행 전후와 세 화면](data/av/haruna-493/README.md)에서 흙과 암편의 접촉, 수관 사이의 깊이를 비교했다. 촬영 요청은 1368번이었고 저장된 화면은 1369번 초입과 일치했다. 이탈 때의 반복된 돌과 좁게 보이는 중경이 남아 있다. 독립 검수 후 #494를 부분 병합했다. 동일 위치 대조와 사람의 체감은 미확인이다. 필라델피아는 기존 자료 검토까지만 진행한다. [Phase 80](#keyboard-drift)의 보류 결정은 그대로다.
+**2026-12-30 · 필라델피아 3번가 한 구간 검토.** [#497](https://github.com/SaehwanPark/drive-lets-drive/issues/497)과 [#498 후보](https://github.com/SaehwanPark/drive-lets-drive/pull/498)에서 월넛가와 체스트넛가 사이 동쪽 보행로와 서쪽 두 건물의 상점만 다뤘다. [현지 자료와 가정](data/av/third-497/reference.md), [FF Compact 한낮 주행과 이전 화면](data/av/third-497/README.md)을 함께 기록했다. 앞차 때문에 기준점 속도가 HUD 42 km/h에서 26 km/h로 달라졌다. 화단 뒤 공백과 점포 반복이 남아 있다. 독립 검수 전이며 도시 전체로 확대하지 않는다.
+
+**2026-12-30 · 하루나 한 곳 부분 반영.** [#493](https://github.com/SaehwanPark/drive-lets-drive/issues/493)에서 내리막 1352–1408번 안의 왼쪽 절개면과 오른쪽 계곡만 다뤘다. [주행 전후와 세 화면](data/av/haruna-493/README.md)에서 흙과 암편의 접촉, 수관 사이의 깊이를 비교했다. 촬영 요청은 1368번이었고 저장된 화면은 1369번 초입과 일치했다. 이탈 때의 반복된 돌과 좁게 보이는 중경이 남아 있다. 독립 검수 후 #494를 부분 병합했다. 동일 위치 대조와 사람의 체감은 미확인이다. [Phase 80](#keyboard-drift)의 보류 결정은 그대로다.
 
 [1396번 교정 전후 원본과 위치 차이](https://github.com/SaehwanPark/drive-lets-drive/blob/c828453d5e52f9270d61271eac8729f473ef9ff3/docs/data/av/haruna-493/exit.md)를 독립 검수한 뒤 #495를 병합 없이 닫았다. 반복과 검은 밑면은 줄었지만 쐐기처럼 솟은 돌과 매끈하게 빈 사면이 더 부자연스러웠다. 1.183.1을 유지한다. #493의 이탈부 암편 접지와 계곡 중경 보강은 미해결로 유보한다.
 
