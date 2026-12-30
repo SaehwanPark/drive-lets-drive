@@ -43,6 +43,9 @@ it('keeps the original addresses and isolates a change in either P or V across m
   expect(recordKey(gc8, 1, settings)).toContain(':5:sports:gc8:1:Sport:');
   expect(recordKey(idr, 1, settings)).toContain(':4:legends:idr:1:Sport:');
   expect(referenceFor(ff, 1)).toBeDefined();
+  const changed = circuitPreset(ff);
+  changed.drivetrain.coastBraking = 'driven';
+  expect(() => guideProfile(changed, 'Sport', settings.assists)).toThrow(/revised dynamics/);
   const change = vi.spyOn(revisions, 'recordRevision');
   change.mockImplementation((car) =>
     car === 'ff_compact' ? { physics: 6, version: 1 } : original(car),

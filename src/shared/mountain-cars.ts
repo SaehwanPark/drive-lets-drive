@@ -1,7 +1,7 @@
 import { carName, sports, isLegend, type CarId } from './fleet';
 import { legendPreset } from './circuit/legends';
 import {
-  cloneVehiclePreset,
+  cloneChassisDonor,
   VEHICLE_PRESET_ORDER,
   VEHICLE_PRESETS,
   type VehicleId,
@@ -215,7 +215,7 @@ const specs: Record<MountainModel, Stock> = {
 // Replay, measurements and sound use the independent fixed specification.
 function build(id: MountainModel): VehiclePreset {
   const s = specs[id];
-  const p = cloneVehiclePreset(VEHICLE_PRESETS[s.base]);
+  const p = cloneChassisDonor(VEHICLE_PRESETS[s.base]);
   const [length, width, height] = s.body;
   const [mm, aspect, rim] = s.tyre;
   const wheelbase = s.wheelbase / 1000;

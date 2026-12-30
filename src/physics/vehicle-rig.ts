@@ -27,7 +27,6 @@ import {
 } from '../shared/math';
 import {
   DRIVING_MODES,
-  cloneVehiclePreset,
   wheelRadius,
   wheelHalfTrack,
   wheelMount,
@@ -76,6 +75,7 @@ import {
 } from './suspension';
 import { computeTireForces, type TireForceOutput } from './tire-model';
 import { axlePedalLimit, wheelBrakeDemand } from './axle-drive';
+import { chassisInertia, equilibriumY, prepareChassis, tireLoadN } from './chassis-load';
 import { stepRigidWorld } from './rigid-step';
 import { fixture } from '../shared/street-layout';
 import { PoleContact, StreetContacts } from './street-contacts';
@@ -329,7 +329,7 @@ export class VehiclePhysicsRig {
     if ((preset.track || preset.mountain) && !layout.circuit)
       throw new Error('Track specification requires a circuit');
     this.layout = layout;
-    this.preset = cloneVehiclePreset(preset);
+    this.preset = prepareChassis(preset);
     this.eventBus = eventBus;
     if (
       shared &&
@@ -409,7 +409,7 @@ export class VehiclePhysicsRig {
   applyPreset(preset: VehiclePreset, resetPose: boolean): void {
     if ((preset.track || preset.mountain) && !this.terrain)
       throw new Error('Track specification requires a circuit');
-    this.preset = cloneVehiclePreset(preset);
+    this.preset = prepareChassis(preset);
     if (!resetPose || !preset.track)
       this.dynamics = preset.track ? new TrackDynamics(preset.track) : undefined;
     this.drivetrainState = createDrivetrainState(this.preset.drivetrain);
@@ -1101,23 +1101,14 @@ export class VehiclePhysicsRig {
       groundedCount += 1;
       const isFront = i < 2;
       const arbDelta = i === 0 ? frontArb : i === 1 ? -frontArb : i === 2 ? rearArb : -rearArb;
-      // Analytical dynamic weight transfer keeps suspension springs calm while feeding authentic
-      // dive/squat/body-roll grip balance directly into the Wide Slip Plateau tire model.
-      const trackWidth = Math.max(this.preset.halfTrackM * 2, 1.2);
-      const cgHeightM = race?.spec.cgHeightM ?? this.preset.mountain?.cgHeightM ?? 0.56;
-      const longTransferN =
-        ((this.preset.massKg * (this.weightState.longG * GRAVITY) * cgHeightM) / wheelbase) * 0.5;
-      const latTransferN =
-        ((this.preset.massKg * (this.weightState.latG * GRAVITY) * cgHeightM) / trackWidth) * 0.5;
-      const isLeft = i === 0 || i === 2;
-      // Left turn gives negative centripetal latG -> weight transfers to RIGHT wheels (+latTransferN sign).
-      const wheelLongDelta = isFront ? -longTransferN : longTransferN;
-      const wheelLatDelta = isLeft ? latTransferN : -latTransferN;
       const staticSuspN = Math.max(0, (this.wheelSpringForces[idx] ?? 0) + arbDelta);
-      const tireNormalLoadN = clamp(
-        staticSuspN + wheelLongDelta + wheelLatDelta,
-        staticSuspN * 0.35,
-        staticSuspN * 1.75,
+      const tireNormalLoadN = tireLoadN(
+        this.preset,
+        i,
+        staticSuspN,
+        wheelbase,
+        this.weightState.longG * GRAVITY,
+        this.weightState.latG * GRAVITY,
       );
 
       const attach = this.wheelAttachWorld[idx];
@@ -2332,14 +2323,7 @@ export class VehiclePhysicsRig {
   }
 
   private computeEquilibriumChassisY(): number {
-    const p = this.preset;
-    const eqComp = Math.min(
-      p.suspension.maxTravelM * 0.85,
-      (p.massKg * GRAVITY * 0.25) / Math.max(p.suspension.springRateNm, 1),
-    );
-    const wheelAttachLocalY =
-      -p.halfHeightM + (p.track ? 0.28 + (p.track.frontDropM + p.track.rearDropM) * 0.5 : 0.08);
-    return p.wheelRadiusM + (p.suspension.restLengthM - eqComp) - wheelAttachLocalY;
+    return equilibriumY(this.preset);
   }
 
   // The first display frame after recovery may precede the next fixed
@@ -2624,18 +2608,12 @@ export class VehiclePhysicsRig {
     // The measured drag area and rolling resistance already cover coast-down.
     this.chassisBody.setLinearDamping(p.track || p.mountain ? 0 : 0.04);
     this.chassisCollider.setContactSkin(p.track ? 0.005 : 0);
-    const m = p.massKg;
-    const w = p.halfWidthM * 2;
-    const h = p.halfHeightM * 2;
-    const l = p.halfLengthM * 2;
-    // Slightly elevated pitch/roll inertia resists jitter while preserving crisp yaw response
-    const ixx = (m / 12) * (h * h + l * l) * 1.12;
-    this.yawInertia = (m / 12) * (w * w + l * l) * 0.95;
-    const izz = (m / 12) * (w * w + h * h) * 1.2;
+    const inertia = chassisInertia(p);
+    this.yawInertia = inertia.y;
     this.chassisBody.setAdditionalMassProperties(
-      m,
+      p.massKg,
       { x: 0, y: p.comOffsetYM, z: p.comOffsetZM },
-      { x: ixx, y: this.yawInertia, z: izz },
+      inertia,
       this.scratchIdentityQuat,
       true,
     );

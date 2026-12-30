@@ -1,4 +1,5 @@
-import { recordRevision } from '../shared/circuit/revisions';
+import { legacyRoad, recordRevision } from '../shared/circuit/revisions';
+import { carId } from '../shared/fleet';
 import type { GuideProfile } from '../shared/circuit/guide';
 import type { DriverAssists } from '../shared/driver-settings';
 import type { DrivingMode, VehiclePreset } from '../shared/presets';
@@ -16,10 +17,23 @@ export function guideProfile(
   mode: DrivingMode,
   assists: DriverAssists,
 ): GuideProfile {
+  const revision = recordRevision(carId(spec));
+  // These tables predate the opt-in dynamics. A matching spring/torque
+  // index or an edited file header alone cannot qualify a new setup.
+  const d = spec.drivetrain;
+  if (
+    spec.massDistribution ||
+    d.coastBraking ||
+    d.tractionFeedback ||
+    (!spec.mountain && d.torqueCurve)
+  )
+    throw Error('Missing guide measurements for revised dynamics');
   if (spec.mountain) {
     const p = mountain[spec.mountain.id];
     if (
       mode !== 'Sport' ||
+      p.version !== revision.version ||
+      p.physics !== revision.physics ||
       p.version !== spec.mountain.version ||
       p.physics !== spec.mountain.physics
     )
@@ -29,12 +43,15 @@ export function guideProfile(
   const model = spec.track?.model;
   const key = model ? (`${model}:Sport` as const) : (`${spec.id}:${mode}` as const);
   const p = measured.profiles[key];
-  const revision = recordRevision(model ?? spec.id);
+  const measuredSetup = model
+    ? revision.physics === 4 && revision.version === 1
+    : legacyRoad(revision);
   const s = p.springs.indexOf(spec.suspension.springRateNm);
   const t = p.mu.indexOf(spec.tire.peakMu);
   const b = p.brakes.indexOf(spec.brakeForceMaxN);
   const u = p.torque.indexOf(spec.drivetrain.peakTorqueNm);
   if (
+    !measuredSetup ||
     Math.min(s, t, b, u) < 0 ||
     revision.physics !== (model ? measured.legends : measured.road) ||
     revision.version !== (model ? measured.setup : 1)

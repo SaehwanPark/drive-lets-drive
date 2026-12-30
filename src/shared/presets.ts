@@ -145,7 +145,16 @@ export interface TrackSpec {
   readonly powerKW: number;
 }
 
+export interface MassDistribution {
+  readonly frontFraction: number;
+  /** Estimated static height above the road, in metres. */
+  readonly cgHeightM: number;
+  /** Principal moments about the center of mass, in chassis axes. */
+  readonly inertiaKgM2?: readonly [pitch: number, yaw: number, roll: number];
+}
+
 export interface VehiclePreset {
+  massDistribution?: MassDistribution;
   mountain?: MountainSpec;
   track?: TrackSpec;
   id: VehicleId;
@@ -782,6 +791,14 @@ export function cloneVehiclePreset(preset: VehiclePreset): VehiclePreset {
   };
 }
 
+// The fixed setups replace the entire drivetrain, but the donor's weight
+// distribution must not survive under a different public car identity.
+export function cloneChassisDonor(source: VehiclePreset) {
+  const copy = cloneVehiclePreset(source);
+  delete copy.massDistribution;
+  return copy;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -817,7 +834,8 @@ function isDrivetrainType(value: unknown): value is DrivetrainType {
  */
 export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
   // Fixed circuit setups are constructed in code, never loaded as city upgrades.
-  if (isRecord(raw) && 'track' in raw) return null;
+  if (isRecord(raw) && ('track' in raw || 'mountain' in raw || 'massDistribution' in raw))
+    return null;
   if (!isRecord(raw)) return null;
   if (!isVehicleId(raw.id) || typeof raw.name !== 'string' || typeof raw.description !== 'string') {
     return null;
