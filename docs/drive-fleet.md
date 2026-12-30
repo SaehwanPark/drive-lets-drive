@@ -34,6 +34,6 @@
 | Legends | `one` | Apex One Hybrid | V6 Hybrid · 2024 |
 | Legends | `evo` | Proto 919 Evolution | V4 Sprint · 2018 |
 
-[일반차 물리 3](art-rails.md), [스포츠 물리 5와 차량별 버전](haruna-cars.md), [Legends 물리 4·사양 1](legends-challenge.md)의 기록을 구분한다. 원자료의 제원과 촬영 당시 이름은 과거 기록을 대조할 때 그대로 사용한다. 상업적 이용에 관한 권리 검토는 별도다.
+기본 판본은 [일반차 P3/V1](art-rails.md), [스포츠 P5/V1](haruna-cars.md), [Legends P4/V1](legends-challenge.md)이다. [Lance Evo VI](phase79b-contact.md)는 P6/V2, [Civic Hatch·Thunder Apex 86·Nexis NA-1](phase79c-ff-fr-mr.md)은 P7/V2를 쓴다. [이전 기록](phase79b-history.md)은 판본별로 조회한다. 새 최고 기록과 재생 파일은 해당 판본끼리만 연결한다. 원자료의 제원과 촬영 당시 이름은 과거 기록을 대조할 때 그대로 사용한다. 상업적 이용에 관한 권리 검토는 별도다.
 
 [공용 목록](../src/shared/fleet.ts)에서 물리 모델에 연결된 ID를 읽고 표시명을 찾는다. [이전 기록 대조](drive-results.md#fleet)에서 이 변경 전후의 저장 키, 개인 고스트와 주행을 확인할 수 있다.
