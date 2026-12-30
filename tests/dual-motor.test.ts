@@ -150,8 +150,11 @@ it('respects the last joules, a stationary empty pack, and reverse power flow', 
 });
 
 it('cannot book a forward request against rollback as positive drive work or recovery', () => {
-  const rolling: Contact[] = [[-1, 5000], [-1, 5000]];
-  const {e, m} = tick(rolling, rolling, 0.1);
+  const rolling: Contact[] = [
+    [-1, 5000],
+    [-1, 5000],
+  ];
+  const { e, m } = tick(rolling, rolling, 0.1);
   expect(m.front.driveN).toBeGreaterThan(0);
   expect(e.motorKW).toBe(0);
   expect(e.recoveredKWh).toBe(0);
@@ -188,4 +191,30 @@ it('shares charge room across both axles after tire limits and never charges off
   ];
   expect(tick([a[1]!], low, 0).e.regenKW).toBe(0);
   expect(tick([], [], 0).e.recoveredKWh).toBe(0);
+});
+
+it('installs the distributed mass before the first circuit impulse, including a preset change', async () => {
+  const { HeadlessSimulation } = await import('../src/core/simulation');
+  const { circuitLayout } = await import('../src/shared/circuit/track');
+  const { straight } = await import('../dev/legends/straight');
+  const sim = await HeadlessSimulation.create({
+    layout: circuitLayout(straight(), 350),
+    presetId: p.id,
+    drivingMode: 'Sport',
+  });
+  try {
+    const body = sim['rig']['chassisBody'];
+    expect(body.mass()).not.toBeCloseTo(p.massKg);
+    sim.loadPreset(p, true);
+    expect(sim.getSnapshot().tick).toBe(0);
+    expect(body.mass()).toBeCloseTo(p.massKg);
+    expect(body.localCom().y).toBeCloseTo(p.comOffsetYM, 6);
+    expect(body.localCom().z).toBeCloseTo(p.comOffsetZM, 6);
+    const inertia = chassisInertia(p);
+    const installed = body.principalInertia();
+    for (const axis of ['x', 'y', 'z'] as const)
+      expect(installed[axis] / inertia[axis]).toBeCloseTo(1, 5);
+  } finally {
+    sim.dispose();
+  }
 });

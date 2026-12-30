@@ -82,6 +82,7 @@ try {
     const start = await page.evaluate(() => window.idr79.info());
     console.log('start', start, [...assets]);
     assert.deepEqual(start.revision, { physics: 10, version: 2 });
+    assert.equal(start.installedKg, 1090);
     assert.deepEqual(start.viewport, [1440, 900, 1]);
     assert.deepEqual(start.canvas, [1440, 900]);
     assert(

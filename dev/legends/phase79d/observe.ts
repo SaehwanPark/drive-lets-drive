@@ -91,6 +91,7 @@ function attach(
     const canvas = renderer.getDomElement();
     return {
       id: carId(p),
+      installedKg: sim['rig']['chassisBody'].mass(),
       revision: recordRevision('idr'),
       key,
       track: track.id,

@@ -428,9 +428,11 @@ export class VehiclePhysicsRig {
     this.drivetrainState = createDrivetrainState(this.preset.drivetrain);
     this.updateWheelAnchorCoords();
     this.applyChassisMassAndCollider();
-    // Tyre and steering impulses run before the next world step. A new
-    // car must already have its own inertia. Circuit resets step at dt=0.
-    if (!this.terrain) this.chassisBody.recomputeMassPropertiesFromColliders();
+    // A circuit preset change, unlike grid staging, skips the dt=0 step.
+    // Install distributed mass before the first tire impulse. Preserve the
+    // original initialization order for earlier circuit revisions.
+    if (!this.terrain || this.preset.massDistribution?.components)
+      this.chassisBody.recomputeMassPropertiesFromColliders();
     if (resetPose) {
       this.reset('preset_change');
     } else {

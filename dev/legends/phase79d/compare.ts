@@ -1,5 +1,6 @@
 // Run once against the normal game's recorded inputs. No laps, path follower,
-// user data or changes to the running browser in either counterfactual.
+// user data or changes to the running browser. The single normal run was
+// captured before the first-impulse fix. Replay its controls on both P10 cases.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -40,22 +41,25 @@ const game: {
   source: string;
   course: string;
   controls: number[][];
-  motionSha256: string;
   inputSha256: string;
   stats: {
     ticks: number;
     firstService: number;
     firstPowerAfter: number;
-    serviceNs: number;
-    serviceKWh: number;
   };
 } = JSON.parse(readFileSync(gameFile, 'utf8'));
 assert.equal(game.course, course);
 assert.equal(hash(readFileSync(resolve(root, 'public/circuits/north.json'))), course);
-assert.equal(
-  git('diff', '--name-only', game.source, source, '--', 'src', 'dev/legends/phase79d/sample.ts'),
-  '',
+const sourceDelta = git(
+  'diff',
+  '--name-only',
+  game.source,
+  source,
+  '--',
+  'src',
+  'dev/legends/phase79d/sample.ts',
 );
+assert(sourceDelta === 'src/physics/vehicle-rig.ts' || sourceDelta === '');
 const track = parseTrack(JSON.parse(readFileSync('public/circuits/north.json', 'utf8')), 'north');
 const start = 6308;
 const tape: number[] = [];
@@ -94,9 +98,10 @@ async function staticLoad() {
   }
 }
 
-async function replay(full: boolean) {
-  const spec = (full ? mountainPreset : oldCars.mountainPreset)('idr');
-  const sim = await (full ? HeadlessSimulation : previous.HeadlessSimulation).create({
+async function replay(condition: 'room' | 'full' | 'original') {
+  const current = condition !== 'original';
+  const spec = (current ? mountainPreset : oldCars.mountainPreset)('idr');
+  const sim = await (current ? HeadlessSimulation : previous.HeadlessSimulation).create({
     layout: circuitLayout(track, start),
     seed: 71,
     presetId: spec.id,
@@ -111,18 +116,34 @@ async function replay(full: boolean) {
     const logger = instrument(sim, clock),
       raw = makeInput(0, 0, 0, 0, false);
     raw.assists = STOCK_ASSISTS;
-    const inertia = (full ? chassisInertia : oldLoad.chassisInertia)(p);
-    const installed = body.principalInertia();
-    for (const a of ['x', 'y', 'z'] as const)
-      assert(Math.abs(installed[a] / inertia[a] - 1) < 1e-5);
-    const setup = {
-      revision: (full ? recordRevision : oldIds.recordRevision)('idr'),
+    const inertia = (current ? chassisInertia : oldLoad.chassisInertia)(p);
+    const atBody = () => ({
       mass: body.mass(),
+      inertia: body.principalInertia(),
+      center: body.localCom(),
+    });
+    const beforeFirst = atBody();
+    const checkInstallation = () => {
+      const installed = atBody();
+      assert(Math.abs(installed.mass - p.massKg) < 1e-3);
+      for (const a of ['x', 'y', 'z'] as const)
+        assert(Math.abs(installed.inertia[a] / inertia[a] - 1) < 1e-5);
+      assert(
+        Math.abs(installed.center.y - p.comOffsetYM) < 1e-6 &&
+          Math.abs(installed.center.z - p.comOffsetZM) < 1e-6,
+      );
+      return installed;
+    };
+    if (current) checkInstallation();
+    let afterFirst;
+    const setup = {
+      revision: (current ? recordRevision : oldIds.recordRevision)('idr'),
+      mass: p.massKg,
       cgHeightM: equilibriumY(p) + p.comOffsetYM,
       tireHeightM: p.track!.cgHeightM,
       centerZM: p.comOffsetZM,
       inertia,
-      installed,
+      beforeFirst,
       components: p.massDistribution?.components,
     };
     const initial = structuredClone({
@@ -152,7 +173,7 @@ async function replay(full: boolean) {
       raw.steer = tape[i + 2]!;
       raw.isDigitalSteer = !!tape[i + 3];
       raw.keyboardResponse = tape[i + 4]!;
-      if (full && v.tick + 1 === game.stats.firstService) {
+      if (condition === 'full' && v.tick + 1 === game.stats.firstService) {
         // Only the lab copy is filled. Leave the rigid body, inputs, controller,
         // previous work counters, DRS, wheel state and the clock untouched.
         const battery = sim['rig']['dynamics']!.electric!;
@@ -161,6 +182,7 @@ async function replay(full: boolean) {
         assert(addedKWh > 0 && raw.brake > 0);
       }
       sim.step(raw);
+      if (i === 0) afterFirst = { ...checkInstallation(), speed: v.speedKmh, yaw: v.yawRateRadS };
       clock.tick(v);
       logger.tick(raw, addedKWh);
       const now = [
@@ -198,7 +220,7 @@ async function replay(full: boolean) {
       }
       if (v.totalCollisions || clock.fault || clock.clean?.fault) break;
     }
-    const { motion, events, stats } = logger.result();
+    const { motion, events, stats, rows } = logger.result();
     const motionSha256 = digest(motion);
     console.log(
       setup.revision,
@@ -211,6 +233,7 @@ async function replay(full: boolean) {
     );
     return {
       setup,
+      afterFirst,
       initial,
       addedKWh,
       inputSha256: digest(tape.slice(0, stats.ticks * 5)),
@@ -218,6 +241,7 @@ async function replay(full: boolean) {
       stats,
       crossings,
       matched,
+      ...(condition === 'room' && { rows }),
       end: events.end,
       firstBrake: events.firstBrake,
       powerReturn: events.powerReturn,
@@ -228,17 +252,38 @@ async function replay(full: boolean) {
 }
 
 const level = await staticLoad();
-const full = await replay(true);
-const old = await replay(false);
-assert.deepEqual(old.initial, full.initial);
-const result = { source, hardware, base, course, game: game.source, unchanged, level, full, old };
+const room = await replay('room');
+const full = await replay('full');
+const old = await replay('original');
+const result = {
+  source,
+  hardware,
+  base,
+  course,
+  game: game.source,
+  sourceDelta,
+  unchanged,
+  level,
+  room,
+  full,
+  old,
+};
 writeFileSync(dir + 'comparison.json', JSON.stringify(result) + '\n', { flag: 'wx' });
+assert.deepEqual(old.initial, room.initial);
+assert.deepEqual(full.initial, room.initial);
+assert.equal(room.inputSha256, game.inputSha256);
 assert.equal(full.inputSha256, game.inputSha256);
-assert.equal(full.motionSha256, game.motionSha256);
-assert.equal(full.stats.serviceNs, game.stats.serviceNs);
-assert.equal(full.stats.serviceKWh, game.stats.serviceKWh);
+assert.equal(full.motionSha256, room.motionSha256);
+assert.equal(full.stats.serviceNs, room.stats.serviceNs);
+assert.equal(full.stats.serviceKWh, room.stats.serviceKWh);
 assert.equal(full.stats.regenTicks, 0);
-assert.equal(full.stats.frictionNs, game.stats.serviceNs);
-assert.equal(full.stats.firstPowerAfter, game.stats.firstPowerAfter);
-assert(full.stats.peakEnergyErrorKWh < 1e-9);
-console.log('Exact mechanical match with no room', full.addedKWh, level);
+assert(room.stats.bothRegenTicks > 0 && room.stats.firstService === game.stats.firstService);
+assert.equal(full.stats.frictionNs, room.stats.serviceNs);
+assert.equal(full.stats.firstPowerAfter, room.stats.firstPowerAfter);
+for (const { stats: a, end } of [room, full]) {
+  assert(a.peakEnergyErrorKWh < 1e-9 && a.peakSplitErrorKW < 1e-6 && a.peakBlendErrorN < 1e-6);
+  assert(Math.abs(a.serviceKWh - end.frictionKWh! - end.recoveredKWh) < 1e-9);
+  assert(a.peakFrontKW <= 250 + 1e-9 && a.peakRearKW <= 250 + 1e-9 && a.peakRegenKW <= 320 + 1e-9);
+  assert(!a.ungrounded && !a.collisions && !a.faults && !a.shifts && a.peakExcessN < 1e-6);
+}
+console.log('Exact P10 mechanical match with no room', full.addedKWh, level);
