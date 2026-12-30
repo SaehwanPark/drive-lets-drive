@@ -1084,7 +1084,7 @@ export class VehiclePhysicsRig {
 
       wheelSnap.driveTorqueNm = wheelTorqueNm;
       if ((this.wheelGrounded[idx] ?? 0) === 0) {
-        if (centerGrip) recordCenterGrip(centerGrip, i, 0, 0, 0);
+        if (centerGrip) recordCenterGrip(centerGrip, i, 0, 0, 0, false);
         this.wheelDriveLoads[idx] = 0;
         if (axleFeedback) this.wheelSlipRatios[idx] = 0;
         wheelSnap.grounded = false;
@@ -1347,7 +1347,14 @@ export class VehiclePhysicsRig {
           : clamp(Math.hypot(vLong, vLat) / 1.1, 0, 1);
       const finalLatN = tireOut.lateralForceN * lowSpeedLatScale;
       if (centerGrip)
-        recordCenterGrip(centerGrip, i, radius, tireOut.effectiveMu * tireNormalLoadN, finalLatN);
+        recordCenterGrip(
+          centerGrip,
+          i,
+          radius,
+          tireOut.effectiveMu * tireNormalLoadN,
+          finalLatN,
+          surface === 'asphalt',
+        );
 
       this.scratchImpulse.x =
         (this.scratchWheelRight.x * finalLatN + this.scratchWheelFwd.x * finalLongN) * dt;
@@ -2349,6 +2356,11 @@ export class VehiclePhysicsRig {
   }
 
   private resetWheelBuffers(keepSpin = false): void {
+    const center = this.drivetrainState.centerGrip;
+    if (center) {
+      this.drivetrainState.frontShare = center.frontNm = center.rearNm = 0;
+      center.dry = false;
+    }
     this.avgDrivenSlipRatio = 0;
     this.maxLockSlipRatio = 0;
     this.circuitGrip?.reset();

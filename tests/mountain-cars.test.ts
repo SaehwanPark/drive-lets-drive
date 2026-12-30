@@ -183,15 +183,38 @@ it('keeps the mid-engine axle layout and staggered tyres independent of the RR r
   }
 });
 
+it.each([
+  ['r32', 2, 2568, false, 0],
+  ['gc8', 2, 1994, false, 0.5],
+  ['evo6', 3, 1997, true, 0.5],
+] as const)(
+  '%s uses its own tracks, overrun and measured P8 limits',
+  (id, version, cc, transverse, share) => {
+    const p = prepareChassis(mountainPreset(id));
+    expect(p.mountain).toMatchObject({ physics: 8, version });
+    expect(p.drivetrain).toMatchObject({ overrunCc: cc, frontTorqueSplit: share });
+    expect(p.massDistribution?.powertrain?.transverse).toBe(transverse);
+    expect(p.drivetrain.activeCenter).toBe(id === 'r32');
+    expect(p.drivetrain.rearVectoring).toBe(id === 'evo6' ? 'yaw-demand' : undefined);
+    for (let i = 0; i < 4; i++) {
+      expect(wheelHalfTrack(p, i) * 2000).toBeCloseTo(ratings[id].tracks[i >> 1]!, 7);
+      expect(wheelRadius(p, i)).toBeCloseTo(ratings[id].radius / 1000, 7);
+    }
+    expect(guideProfile(p, 'Sport', STOCK_ASSISTS).braking).toHaveLength(16);
+    delete p.drivetrain.overrunCc;
+    expect(() => guideProfile(p, 'Sport', STOCK_ASSISTS)).toThrow(/out of date/);
+  },
+);
+
 it('uses the Evo contact setup for both stock guidance and live mountain opponents', () => {
   const stock = mountainPreset('evo6');
   const p = prepareChassis(stock);
-  expect(p.mountain).toMatchObject({ physics: 6, version: 2 });
+  expect(p.mountain).toMatchObject({ physics: 8, version: 3 });
   expect(p.massDistribution!.frontFraction * p.massKg).toBeCloseTo(820, 9);
   expect(p.comOffsetZM).toBeCloseTo(2.51 * (0.5 - 820 / 1360), 9);
   expect(p.drivetrain).toMatchObject({ coastBraking: 'driven', tractionFeedback: 'axle' });
   expect(p.tire.combinedDemand).toBe('contact');
-  expect(mountainPreset('gc8').tire.combinedDemand).toBeUndefined();
+  expect(mountainPreset('gc8').tire.combinedDemand).toBe('contact');
   expect(mountainPreset(stock.id).massDistribution).toBeUndefined();
 
   const measured = limits.evo6;

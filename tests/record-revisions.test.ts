@@ -49,7 +49,7 @@ it('keeps the original addresses and isolates a change in either P or V across m
   expect(referenceFor(ff, 1)).toBeUndefined();
   expect(mountainKey(hill, ff.car, settings)).toContain(':stock:2:Sport:7:');
   expect(boundRecord(old)).toBe(false);
-  expect(recordKey(gc8, 1, settings)).toContain(':5:sports:gc8:1:Sport:');
+  expect(recordKey(gc8, 1, settings)).toContain(':8:sports:gc8:2:Sport:');
   expect(recordKey(idr, 1, settings)).toContain(':4:legends:idr:1:Sport:');
   expect(referenceFor({ ...ff, car: 'ff_exec' }, 1)).toBeDefined();
   const changed = circuitPreset(ff);
@@ -222,30 +222,58 @@ it('views 61A without writes, rejects misaddressed bytes and restarts on the new
 });
 
 it.each([
-  ['ff_compact', 3, 7],
-  ['ae86', 5, 7],
-  ['nsx', 5, 7],
-  ['evo6', 5, 6],
+  ['ff_compact', 3, 7, 2],
+  ['ae86', 5, 7, 2],
+  ['nsx', 5, 7, 2],
+  ['r32', 5, 8, 2],
+  ['gc8', 5, 8, 2],
+  ['evo6', 5, 8, 3],
 ] as const)(
   'keeps %s 61A read-only and restarts with only the new record and replay',
-  async (car, oldPhysics, physics) => {
+  async (car, oldPhysics, physics, version) => {
     const { local, db, writes } = origin();
     const row = fixtures.find((r) => r.car === car && r.key.includes(':mountain:'))!;
     const old = currentKey(row.key);
     const ghost = Uint8Array.from(Buffer.from(row.bytes, 'base64'));
     local.set(row.key, JSON.stringify(row.record));
     db.set(previousId + '-replays/' + row.key, { record: row.record, ghost });
+    if (car === 'evo6') {
+      // Intermediate P6 recordings already bound their splits and distance trace.
+      const p6 = mountainKey(hill, car, settings, { physics: 6, version: 2 });
+      const live = mountainKey(hill, car, settings);
+      const { time, trace, splits } = row.record;
+      const lap = { time, trace, splits };
+      const record = storedLap(p6, lap);
+      const bytes = encodeGhost(decodeGhost(ghost, time, old)!, replayBinding(p6, lap));
+      local.set(p6, JSON.stringify(record));
+      db.set(productId + '-replays/' + p6, { record, ghost: bytes });
+      expect(await inspectPreviousBest(p6, hill.length)).toMatchObject({
+        physics: 6,
+        version: 2,
+        time,
+        hasReplay: true,
+      });
+      expect(writeLap(p6, hill.length, lap)).toBe(false);
+      expect(await saveBoundBest(p6, hill.length, lap, null)).toBe(false);
+      expect(await loadBoundBest(p6, hill.length)).toEqual({ lap: null, ghost: null });
+      expect(parseLap(live, hill.length, record)).toBeNull();
+      expect(decodeGhost(bytes, time, replayBinding(live, lap))).toBeNull();
+      expect(decodeGhost(bytes, time, replayBinding(old, lap))).toBeNull();
+    }
     const before = structuredClone({ local, db });
     const setup =
       car === 'ff_compact' ? ff : parseSetup({ group: 'sports', sport: car, sportGhost: 'ai' });
     if (car !== 'ff_compact') expect(setup.sportGhost).toBe('personal');
     expect(referenceFor(setup, 1)).toBeUndefined();
     expect(recordKey(setup, 1, settings)).toContain(
-      ':' + physics + ':' + setup.group + ':' + car + ':2:Sport:',
+      ':' + physics + ':' + setup.group + ':' + car + ':' + version + ':Sport:',
     );
     const key = mountainKey(hill, car, settings);
     expect(key).toBe(
-      old.replace(':stock:1:Sport:' + oldPhysics + ':', ':stock:2:Sport:' + physics + ':'),
+      old.replace(
+        ':stock:1:Sport:' + oldPhysics + ':',
+        ':stock:' + version + ':Sport:' + physics + ':',
+      ),
     );
     expect(await inspectPreviousBest(old, hill.length)).toMatchObject({
       physics: oldPhysics,

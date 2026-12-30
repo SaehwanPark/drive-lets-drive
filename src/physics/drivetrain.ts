@@ -67,7 +67,7 @@ export function createDrivetrainState(config: Readonly<DrivetrainConfig>): Drive
     gear: 1,
     engineRpm: config.idleRpm,
     frontShare: config.frontTorqueSplit,
-    ...(config.activeCenter && { centerGrip: { frontNm: 0, rearNm: 0 } }),
+    ...(config.activeCenter && { centerGrip: { frontNm: 0, rearNm: 0, dry: false } }),
     shiftCooldownSec: 0,
     tcsFactor: 1.0,
   };
@@ -148,7 +148,8 @@ export function stepDrivetrain(
       : config.idleRpm;
 
   // Target RPM blends clutch slip near standstill with locked driveline at speed
-  const launchSlipRpm = config.idleRpm + throttle * 2100 * clamp01(1 - absForwardSpeed / 6);
+  const launch = clamp01(1 - absForwardSpeed / 6);
+  const launchSlipRpm = config.idleRpm + throttle * 2100 * launch;
   const targetRpm = clamp(
     Math.max(coupledRpm, launchSlipRpm, config.idleRpm),
     config.idleRpm,
@@ -235,7 +236,7 @@ export function stepDrivetrain(
   // Keep the existing +.018 / −.009 per 120 Hz tick slew. No clutch
   // carry-over into reverse, and no new engagement under braking.
   if (config.activeCenter && state.centerGrip && state.gear > 0) {
-    const target = brake > 0 ? 0 : frontClutchTarget(wheelNm, state.centerGrip);
+    const target = brake > 0 ? 0 : frontClutchTarget(wheelNm, state.centerGrip, launch);
     state.frontShare += clamp(target - state.frontShare, -1.08 * dt, 2.16 * dt);
   } else state.frontShare = config.frontTorqueSplit;
   splitTorque(out, dragNm > engineTorqueNm ? 0 : wheelNm, state.frontShare);

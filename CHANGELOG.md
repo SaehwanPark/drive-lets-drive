@@ -5,6 +5,11 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.175.0] - 2026-12-30
+
+- The Skycrest GT-32 now sends drive forward when the rear tires run short of grip. It returns to rear drive as demand falls. The Impulse WR-6 and Lance Evo VI use separate front and rear track widths. All three account for engine placement and coast through the selected gear.
+- Remeasured the three cars' driving guides and live rival limits. P8 keeps previous records and ghosts separate, including the Lance's P6 runs.
+
 ## [1.174.0] - 2026-12-30
 
 - The Civic Hatch now uses the 1040 kg SiR and its high-revving five-speed drivetrain. The Thunder Apex 86 and Nexis NA-1 also coast through the driven wheels at the selected gear ratio. All three account for where the engine and transmission sit.

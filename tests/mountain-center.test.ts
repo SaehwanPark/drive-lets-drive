@@ -11,20 +11,23 @@ import { FIXED_DT } from '../src/shared/types';
 
 it('uses the weaker contact, reserves lateral grip and never feeds front slip back as demand', () => {
   for (const swap of [0, 1]) {
-    const grip = { frontNm: 0, rearNm: 0 };
+    const grip = { frontNm: 0, rearNm: 0, dry: false };
     for (let i = 0; i < 4; i++) {
       const inside = i % 2 === swap;
-      recordCenterGrip(grip, i, 0.3, inside ? 5000 : 6000, inside && i > 1 ? -4000 : 0);
+      recordCenterGrip(grip, i, 0.3, inside ? 5000 : 6000, inside && i > 1 ? -4000 : 0, true);
     }
-    expect(grip).toEqual({ frontNm: 3000, rearNm: 1800 });
-    expect(frontClutchTarget(0, grip)).toBe(0);
-    expect(frontClutchTarget(1800, grip)).toBe(0);
-    expect(frontClutchTarget(2400, grip)).toBeCloseTo(0.25);
-    expect(frontClutchTarget(4000, grip)).toBe(0.5);
-    expect(frontClutchTarget(8000, grip)).toBeCloseTo(0.375);
-    recordCenterGrip(grip, 0, 0.3, 0, 0);
-    recordCenterGrip(grip, 1, 0.3, 4000, 0);
-    expect(frontClutchTarget(4000, grip)).toBe(0);
+    expect(grip).toEqual({ frontNm: 3000, rearNm: 1800, dry: true });
+    expect(frontClutchTarget(0, grip, 0)).toBe(0);
+    expect(frontClutchTarget(1800, grip, 0)).toBe(0);
+    expect(frontClutchTarget(2400, grip, 0)).toBeCloseTo(0.25);
+    expect(frontClutchTarget(4000, grip, 0)).toBe(0.3);
+    expect(frontClutchTarget(4000, grip, 1)).toBe(0.5);
+    recordCenterGrip(grip, 3, 0.3, 3000, 0, false);
+    expect(frontClutchTarget(4000, grip, 0)).toBe(0.5);
+    expect(frontClutchTarget(8000, grip, 0)).toBeCloseTo(0.375);
+    recordCenterGrip(grip, 0, 0.3, 0, 0, false);
+    recordCenterGrip(grip, 1, 0.3, 4000, 0, true);
+    expect(frontClutchTarget(4000, grip, 0)).toBe(0);
   }
 });
 
@@ -45,7 +48,7 @@ it('transfers rear torque progressively, then disengages after lift without incr
   const base = { ...d, activeCenter: false },
     rear = createDrivetrainState(base);
   const compare = { ...out };
-  expect(state.centerGrip).toEqual({ frontNm: 0, rearNm: 0 });
+  expect(state.centerGrip).toEqual({ frontNm: 0, rearNm: 0, dry: false });
   state.centerGrip!.frontNm = 4000;
   let prev = 0;
   for (let i = 0; i < 180; i++) {
@@ -99,6 +102,6 @@ it('transfers rear torque progressively, then disengages after lift without incr
   expect(Math.abs(out.frontLeftTorqueNm)).toBe(0);
   expect(createDrivetrainState(d)).toMatchObject({
     frontShare: 0,
-    centerGrip: { frontNm: 0, rearNm: 0 },
+    centerGrip: { frontNm: 0, rearNm: 0, dry: false },
   });
 });
