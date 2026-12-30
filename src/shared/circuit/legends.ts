@@ -355,6 +355,8 @@ function sprintPrototype(): VehiclePreset {
         engageSec: 0.07,
         launchSec: 0.12,
         boostPedal: 0.7,
+        // Generic plate differential estimates. See phase79d-evo-lock-basis.
+        rearLock: { wheelInertiaKgM2: 1.2, preloadNm: 90, power: 0.37, overrun: 0.52 },
       },
       limiterKmh: 0,
     },

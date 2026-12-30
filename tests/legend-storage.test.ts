@@ -7,7 +7,7 @@ import { decodeGhost, encodeGhost } from '../src/shared/circuit/ghost';
 import { parseSetup, recordKey } from '../src/shared/circuit/setup';
 import { DEFAULT_SETTINGS } from '../src/shared/driver-settings';
 
-// This test needs a shipped AI lap that is still current. P14 EVO has none.
+// This test needs a shipped AI lap that is still current. P15 EVO has none.
 const setup = parseSetup({ group: 'legends', legend: 'gt2' });
 const key = recordKey(setup, 1, DEFAULT_SETTINGS);
 const ref = referenceFor(setup, 1)!;

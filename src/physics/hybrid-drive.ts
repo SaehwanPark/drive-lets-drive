@@ -9,14 +9,19 @@ import {
   overrunTorqueNm,
   type DrivetrainOutput,
 } from './drivetrain';
-import { SprintAxle, trimBrake } from './sprint-axle';
+import { SprintAxle, trimBrake, type SprintWheel } from './sprint-axle';
+import { RearDifferential, type RearWheel } from './rear-differential';
 
 // V4 through the sequential rear box. The front MGU can fill a gap,
 // recover or coast. The exhaust turbine has no drive connection.
 export class SprintHybridDrive implements HybridTelemetry, SprintTelemetry {
   private readonly front = new SprintAxle();
-  private readonly rear = new SprintAxle();
-  readonly wheels = [this.front.left, this.front.right, this.rear.left, this.rear.right] as const;
+  readonly rear: RearDifferential;
+  readonly wheels: readonly [SprintWheel, SprintWheel, RearWheel, RearWheel];
+  steer = 0;
+  yaw = 0;
+  yawInertia = 0;
+  hand = 0;
   engineKW = 0;
   readonly crankKW = 0;
   readonly crankNm = 0;
@@ -45,7 +50,7 @@ export class SprintHybridDrive implements HybridTelemetry, SprintTelemetry {
   engineBrakeKW = 0;
   private first = true;
   private changing = false;
-  private clutchSpeed = 0;
+  private treadSpeed = 0;
   private regenLimitN = 0;
   private frontTrim = 0;
   private rearTrim = 0;
@@ -55,6 +60,8 @@ export class SprintHybridDrive implements HybridTelemetry, SprintTelemetry {
     readonly spec: HybridSpec,
     readonly electric: ElectricDrive,
   ) {
+    this.rear = new RearDifferential(spec.sprintAxle!.rearLock);
+    this.wheels = [this.front.left, this.front.right, this.rear.left, this.rear.right];
     this.ventRad = spec.frontFlapRad;
   }
   resetContacts() {
@@ -67,14 +74,15 @@ export class SprintHybridDrive implements HybridTelemetry, SprintTelemetry {
     w.peakN = peak;
   }
   contact(i: WheelIndex, drive: number, service: number, overrun: number) {
+    if (i >= 2) return; // Rear road and rotor forces were solved together.
     const w = this.wheels[i];
     w.driveN = drive;
     w.serviceN = service;
     w.engineBrakeN = overrun;
   }
   gearboxSpeed(speed: number) {
-    const r = this.rear;
-    return speed > 0 ? speed * (1 + 0.5 * (r.left.driveSlip + r.right.driveSlip)) : speed;
+    // Keep the chassis direction for automatic selection near rest.
+    return speed > 1.5 && this.treadSpeed > 1.5 ? this.treadSpeed : speed;
   }
   private shift(changed: boolean, speed: number, pedal: number, dt: number) {
     const a = this.spec.sprintAxle!;
@@ -100,12 +108,8 @@ export class SprintHybridDrive implements HybridTelemetry, SprintTelemetry {
       if (this.clutch === 1) this.changing = false;
     }
   }
-  deliver(
-    p: VehiclePreset,
-    out: DrivetrainOutput,
-    input: Readonly<TrackDynamics['input']>,
-    dt: number,
-  ) {
+  deliver(p: VehiclePreset, out: DrivetrainOutput, track: TrackDynamics, dt: number) {
+    const input = track.input;
     const { speed, throttle, brake, lateral, traction } = input;
     const h = this.spec,
       a = h.sprintAxle!,
@@ -118,12 +122,12 @@ export class SprintHybridDrive implements HybridTelemetry, SprintTelemetry {
     const front = this.front,
       rear = this.rear;
     front.prepare(p.tire.slipRatioPlateauStart);
-    rear.prepare(p.tire.slipRatioPlateauStart);
+    rear.stage(speed, radius);
     this.shift(out.shiftedFrom !== out.shiftedTo, speed, pedal, dt);
 
     const ratio = (Math.abs(gearRatioFor(out.shiftedTo, d)) * d.finalDriveRatio) / radius;
     const floor = (Math.max(d.idleRpm, Math.abs(speed) < 6 ? input.rpm : 0) * Math.PI) / 30;
-    const rolling = rear.speed * ratio;
+    const rolling = Math.abs(rear.carrier) * radius * ratio;
     const shaft = Math.max(rolling, floor);
     const rpm = (shaft * 30) / Math.PI;
     const demand = pedal * clamp01((rpm - d.idleRpm) / 2000);
@@ -133,17 +137,6 @@ export class SprintHybridDrive implements HybridTelemetry, SprintTelemetry {
       pedal * Math.min(potential * (0.68 + 0.32 * this.boost), (1000 * h.engineKW) / shaft);
     const drag = reverse ? 0 : overrunTorqueNm(d, (rolling * 30) / Math.PI, pedal);
     const demandN = Math.max(0, fired - drag) * ratio * eta * 0.5;
-    const v4Limit = ratio
-      ? rear.limit(
-          1000 * h.engineKW * pedal * this.clutch * eta,
-          (d.maxRpm * Math.PI) / (30 * ratio),
-        )
-      : 0;
-    const rearN = Math.min(demandN * this.clutch, v4Limit);
-    const tread = rear.request(rearN);
-    this.clutchSpeed = ratio ? Math.max(0, floor / ratio - tread) : 0;
-    this.crankRpm = (Math.max(floor, tread * ratio) * 30) / Math.PI;
-    this.engineNm = ratio ? (2 * rearN) / (ratio * eta) : 0;
     this.overrun = Math.min(
       rear.left.gripN,
       rear.right.gripN,
@@ -151,7 +144,27 @@ export class SprintHybridDrive implements HybridTelemetry, SprintTelemetry {
     );
     out.engineBrakeRearExtraN = 2 * this.overrun;
     out.engineBrakeFrontExtraN = 0;
-    out.rearLeftTorqueNm = out.rearRightTorqueNm = (reverse ? -1 : 1) * rearN * radius;
+    this.balance(p, this.steer, this.yaw, this.yawInertia, brake, speed);
+    this.retard(track, p, 2, brake, dt);
+    this.retard(track, p, 3, brake, dt);
+    const reductionRear = ratio * radius;
+    rear.solve(
+      dt,
+      radius,
+      p.tire.slipRatioPlateauStart,
+      (reverse ? -1 : 1) * 2 * demandN * this.clutch * radius,
+      1000 * h.engineKW * pedal * this.clutch * eta,
+      reductionRear ? (d.maxRpm * Math.PI) / (30 * reductionRear) : 0,
+    );
+    this.treadSpeed = rear.carrier * radius;
+    this.crankRpm = Math.min(
+      d.maxRpm,
+      (Math.max(floor, Math.abs(this.treadSpeed) * ratio) * 30) / Math.PI,
+    );
+    this.engineNm = reductionRear ? Math.abs(rear.torqueNm) / (reductionRear * eta) : 0;
+    out.rearLeftTorqueNm = rear.left.axleNm;
+    out.rearRightTorqueNm = rear.right.axleNm;
+    const rearN = Math.abs(rear.torqueNm) / (2 * radius);
 
     // Demand beyond the V4 (spool, cut, rear grip) and the share of its
     // rated power needed for road load. The 70% pedal gate is an estimate.
@@ -193,6 +206,26 @@ export class SprintHybridDrive implements HybridTelemetry, SprintTelemetry {
       front.right.speedMs > 2
         ? Math.min(h.frontTorqueNm * reduction, (1000 * h.frontKW) / front.speed) / (2 * eta)
         : 0;
+  }
+
+  // Use the existing pressure release and low speed stop limits. Unlike
+  // road force, disc torque also removes energy from a rotating wheel.
+  private retard(track: TrackDynamics, p: VehiclePreset, i: 2 | 3, brake: number, dt: number) {
+    const w = this.wheels[i];
+    const base = brake * p.brakeForceMaxN * (1 - p.frontBrakeBias) * 0.5;
+    const service = this.serviceDemand(i, base);
+    const hand = this.hand * p.handbrakeForceN * 0.5;
+    const v = w.speedMs;
+    const target = Math.min(
+      service + hand + this.overrun,
+      (Math.abs(v) * p.massKg * 0.25 * 1.15) / dt,
+    );
+    const rolling = (w.rollingN = Math.min(w.rollingN, w.gripN));
+    const resist = -track.limitBudget(i, w.gripN, -target - rolling, service, v, dt);
+    const total = Math.abs(v) > 0.08 ? Math.max(0, resist - rolling) : 0;
+    w.handN = Math.min(total, hand);
+    w.engineBrakeN = Math.min(this.overrun, total - w.handN);
+    w.serviceN = Math.min(service, Math.max(0, total - w.handN - w.engineBrakeN));
   }
 
   // Estimate four-channel brake-by-wire trim from yaw-rate error. Close
@@ -243,21 +276,27 @@ export class SprintHybridDrive implements HybridTelemetry, SprintTelemetry {
     const front = this.front,
       rear = this.rear;
     front.settle();
-    rear.settle();
     this.frontSlipKW = front.slipKW;
     this.rearSlipKW = rear.slipKW;
-    this.wheelKW = front.workKW + rear.workKW;
-    this.gearLossKW = (this.wheelKW + front.slipKW + rear.slipKW) * (1 / eta - 1);
-    this.clutchLossKW =
-      (Math.abs(rear.left.driveN + rear.right.driveN) * this.clutchSpeed) / (eta * 1000);
-    this.frontKW = (front.workKW + front.slipKW) / eta;
-    this.engineKW = (rear.workKW + rear.slipKW) / eta + this.clutchLossKW;
+    this.wheelKW = front.workKW + rear.roadKW;
+    const frontShaft = front.workKW + front.slipKW;
+    const rearShaft = (rear.torqueNm * rear.carrier) / 1000;
+    this.frontKW = frontShaft / eta;
+    this.engineKW = (this.engineNm * this.crankRpm * Math.PI) / 30000;
+    this.gearLossKW = (frontShaft + Math.max(0, rearShaft)) * (1 / eta - 1);
+    this.clutchLossKW = Math.max(
+      0,
+      this.engineKW - rearShaft - Math.max(0, rearShaft) * (1 / eta - 1),
+    );
     this.outputKW = this.engineKW + this.frontKW;
     e.supply(this.frontKW, dt);
     // The ERS proxy requires forward wheel work. A stationary hot
     // clutch must not be enough to replenish an otherwise empty store.
     this.generatorKW =
-      rear.workKW > 0 && rear.left.driveN + rear.right.driveN > 0 && !this.regenLimitN
+      rearShaft > 0 &&
+      rear.roadKW > 0 &&
+      rear.left.driveN + rear.right.driveN > 0 &&
+      !this.regenLimitN
         ? e.harvest((h.generatorKW * this.boost * this.engineKW) / h.engineKW, dt)
         : 0;
     const common = Math.min(this.regenLimitN, front.left.serviceN, front.right.serviceN);
@@ -271,7 +310,7 @@ export class SprintHybridDrive implements HybridTelemetry, SprintTelemetry {
     this.frictionKW = this.engineBrakeKW = 0;
     for (let i = 0; i < 4; i++) {
       const w = this.wheels[i]!;
-      const k = Math.abs(w.speedMs) / 1000;
+      const k = Math.abs(i < 2 ? w.speedMs : w.treadMs) / 1000;
       e.serviceN += w.serviceN;
       this.frictionKW += (w.serviceN - w.regenN) * k;
       this.engineBrakeKW += w.engineBrakeN * k;

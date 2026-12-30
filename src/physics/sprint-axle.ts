@@ -1,8 +1,6 @@
 import type { HybridContact } from '../shared/types';
 
-// The sprint prototype has one machine per axle. A common differential
-// speed is the mean of the two wheel speeds. With no measured lock map,
-// request equal wheel torque and respect the weaker contact.
+// Front MGU and shared contact fields. The rear axle owns its rotation state.
 export class SprintWheel implements HybridContact {
   speedMs = 0;
   treadMs = 0;
@@ -80,7 +78,12 @@ export class SprintAxle {
 
 // Move pressure between the two sides without increasing the requested
 // axle total. Only ask the receiving tire for grip it still has.
-export function trimBrake(axle: SprintAxle, delta: number, base: number, overrun: number) {
+export function trimBrake(
+  axle: Pick<SprintAxle, 'left' | 'right'>,
+  delta: number,
+  base: number,
+  overrun: number,
+) {
   const receiver = delta > 0 ? axle.left : axle.right;
   const spare = Math.max(0, 0.94 * receiver.gripN - overrun - base);
   return Math.sign(delta) * Math.min(Math.abs(delta), base, spare);

@@ -140,6 +140,12 @@ export interface HybridSpec {
     engageSec: number;
     launchSec: number;
     boostPedal: number;
+    rearLock: Readonly<{
+      wheelInertiaKgM2: number;
+      preloadNm: number;
+      power: number;
+      overrun: number;
+    }>;
   }>;
   readonly cylinders: number;
   readonly engineKW: number;

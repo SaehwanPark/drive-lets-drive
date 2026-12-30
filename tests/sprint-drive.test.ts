@@ -26,19 +26,9 @@ function bench(initialKWh = battery.initialKWh) {
       rearGrip = 20000,
       steer = 0,
       yaw = 0,
-      accepted = 1,
     }: Partial<
       Record<
-        | 'gear'
-        | 'from'
-        | 'gas'
-        | 'brake'
-        | 'left'
-        | 'leftGrip'
-        | 'rearGrip'
-        | 'steer'
-        | 'yaw'
-        | 'accepted',
+        'gear' | 'from' | 'gas' | 'brake' | 'left' | 'leftGrip' | 'rearGrip' | 'steer' | 'yaw',
         number
       >
     > = {},
@@ -55,30 +45,46 @@ function bench(initialKWh = battery.initialKWh) {
       shiftedTo: gear,
     };
     Object.assign(d.input, { speed, throttle: gas, rpm: 2600, brake, lateral: yaw * speed });
+    h.steer = steer;
+    h.yaw = yaw;
+    h.yawInertia = chassisInertia(p).y;
     h.resetContacts();
     for (const i of [0, 1, 2, 3] as const)
       h.observe(i, i === 0 ? left : speed, i === 0 ? leftGrip : i === 1 ? 20000 : rearGrip, 20000);
     d.drive(p, out, dt);
-    h.balance(p, steer, yaw, chassisInertia(p).y, brake, speed);
     expect(out.frontLeftTorqueNm).toBe(out.frontRightTorqueNm);
-    expect(out.rearLeftTorqueNm).toBe(out.rearRightTorqueNm);
-    for (const i of [0, 1, 2, 3] as const) {
-      const base =
-        brake * p.brakeForceMaxN * (i < 2 ? p.frontBrakeBias : 1 - p.frontBrakeBias) * 0.5;
-      const force = (i < 2 ? out.frontLeftTorqueNm : out.rearLeftTorqueNm) / radius;
+    expect(out.rearLeftTorqueNm + out.rearRightTorqueNm).toBeCloseTo(h.rear.torqueNm, 9);
+    for (const i of [0, 1] as const) {
+      const base = brake * p.brakeForceMaxN * p.frontBrakeBias * 0.5;
       h.contact(
         i,
-        force * accepted,
+        out.frontLeftTorqueNm / radius,
         Math.min(h.wheels[i].gripN, h.serviceDemand(i, base)),
-        i < 2 ? 0 : out.engineBrakeRearExtraN * 0.5,
+        0,
       );
     }
     h.settle(p, dt);
     expect(h.crankKW + h.compressorKW + h.crankNm).toBe(0);
     expect(h.outputKW).toBeLessThanOrEqual(track.powerKW + 1e-8);
+    const axle = h.rear;
+    const disc =
+      (axle.left.serviceN * Math.abs(axle.left.treadMs) +
+        axle.right.serviceN * Math.abs(axle.right.treadMs)) /
+      1000;
     expect(h.outputKW).toBeCloseTo(
-      h.wheelKW + h.frontSlipKW + h.rearSlipKW + h.gearLossKW + h.clutchLossKW,
-      9,
+      h.wheelKW +
+        h.frontSlipKW +
+        h.rearSlipKW +
+        h.gearLossKW +
+        h.clutchLossKW +
+        axle.inertiaKW +
+        axle.integrationKW +
+        axle.lockKW +
+        axle.rollingKW +
+        axle.handKW +
+        disc +
+        h.engineBrakeKW,
+      8,
     );
     expect(h.generatorKW).toBeLessThanOrEqual(hybrid.generatorKW + 1e-8);
     expect(e.motorKW).toBeCloseTo(h.frontKW, 9);
@@ -154,7 +160,7 @@ describe('919 Evo single front MGU', () => {
     step(160, { gear: 3, rearGrip: 500 });
     expect(h.frontKW).toBeGreaterThan(steady);
     expect(h.generatorKW).toBeGreaterThan(0);
-    step(160, { gear: 3, accepted: 0 });
+    step(160, { gear: 3, leftGrip: 0, rearGrip: 0 });
     expect(h.frontKW + h.generatorKW + h.engineKW).toBe(0);
     step(160, { gear: 3, gas: 0 });
     expect(h.engineBrakeKW).toBeGreaterThan(0);
@@ -168,20 +174,23 @@ describe('919 Evo single front MGU', () => {
     expect(h.crankRpm).toBeLessThan(p.drivetrain.maxRpm);
     expect(e.motorRpm).toBeLessThan(hybrid.sprintAxle!.maxRpm);
     expect(h.governor).toBe(1);
-    step(390);
-    expect(h.engineKW).toBe(0);
-    expect(h.frontKW).toBeGreaterThan(0);
-    step(460);
-    expect(h.outputKW).toBe(0);
+    const high = bench(),
+      beyond = bench();
+    high.step(390);
+    expect(high.h.engineKW).toBe(0);
+    expect(high.h.frontKW).toBeGreaterThan(0);
+    beyond.step(460);
+    expect(beyond.h.outputKW).toBe(0);
   });
   it('uses the opening balance and cannot spend the current exhaust deposit or reverse on KERS', () => {
     const { step, h, e } = bench(0);
     expect(step(0, { gear: 1 }).frontLeftTorqueNm).toBe(0);
     expect(h.clutchLossKW).toBeGreaterThan(0);
     expect(e.energyKWh).toBe(0);
-    expect(step(120, { gear: 2 }).frontLeftTorqueNm).toBe(0);
-    expect(e.energyKWh).toBeGreaterThan(0);
-    expect(step(120, { gear: 2 }).frontLeftTorqueNm).toBeGreaterThan(0);
+    const moving = bench(0);
+    expect(moving.step(120, { gear: 2 }).frontLeftTorqueNm).toBe(0);
+    expect(moving.e.energyKWh).toBeGreaterThan(0);
+    expect(moving.step(120, { gear: 2 }).frontLeftTorqueNm).toBeGreaterThan(0);
     const rev = bench(4);
     const out = rev.step(-15, { gear: -1 });
     expect(out.rearLeftTorqueNm).toBeLessThan(0);

@@ -328,7 +328,7 @@ it.each([
 it.each([
   ['idr', 10, 2],
   ['one', 12, 3],
-  ['evo', 14, 3],
+  ['evo', 15, 4],
 ] as const)(
   'keeps the 61A %s GP and synthetic Haruna P4 saves read-only and binds P%i independently',
   async (car, physics, version) => {
@@ -365,10 +365,18 @@ it.each([
     db.set(previousId + '-replays/' + row.key, g);
     local.set(oldHill, JSON.stringify(h.record));
     db.set(productId + '-replays/' + oldHill, h);
-    if (car === 'one' || car === 'evo') {
-      const heldPhysics = car === 'one' ? 11 : 13;
+    const heldRevisions: [number, number][] =
+      car === 'one'
+        ? [[11, 2]]
+        : car === 'evo'
+          ? [
+              [13, 2],
+              [14, 3],
+            ]
+          : [];
+    for (const [heldPhysics, heldVersion] of heldRevisions) {
       // The held candidate was playable. Its bound data must remain history too.
-      const held = mountainKey(hill, car, settings, { physics: heldPhysics, version: 2 });
+      const held = mountainKey(hill, car, settings, { physics: heldPhysics, version: heldVersion });
       const { lap, ghost } = synthetic(350, hill.length);
       const record = storedLap(held, lap);
       const bytes = encodeGhost(ghost, replayBinding(held, lap));
@@ -376,7 +384,7 @@ it.each([
       db.set(productId + '-replays/' + held, { record, ghost: bytes });
       expect(await inspectPreviousBest(held, hill.length)).toMatchObject({
         physics: heldPhysics,
-        version: 2,
+        version: heldVersion,
         hasReplay: true,
         time: 350,
       });

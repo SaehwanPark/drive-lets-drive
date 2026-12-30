@@ -77,11 +77,12 @@ export class TrackDynamics implements TrackTelemetry {
   drive(p: VehiclePreset, out: DrivetrainOutput, dt: number) {
     const { speed, throttle, rpm, brake, lateral } = this.input;
     if (this.hybrid) {
-      this.hybrid.deliver(p, out, this.input, dt);
+      this.absMask = 0;
+      if (this.sprint) this.sprint.deliver(p, out, this, dt);
+      else this.split!.deliver(p, out, this.input, dt);
       this.boost = this.hybrid.boost;
       this.axleFrontNm = out.frontLeftTorqueNm + out.frontRightTorqueNm;
       this.axleRearNm = out.rearLeftTorqueNm + out.rearRightTorqueNm;
-      this.absMask = 0;
       return;
     }
     if (this.motors) {
@@ -136,6 +137,16 @@ export class TrackDynamics implements TrackTelemetry {
     dt: number,
   ) {
     const budget = trackBudget(p, load, surface, slip, i < 2);
+    return this.limitBudget(i, budget, request, service, speed, dt);
+  }
+  limitBudget(
+    i: number,
+    budget: number,
+    request: number,
+    service: number,
+    speed: number,
+    dt: number,
+  ) {
     let pressure = 1;
     if (speed > 3 && service > 0) {
       pressure = Math.min(1, this.pressure[i]! + dt * 12, (0.94 * budget) / service);
