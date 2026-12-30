@@ -40,11 +40,26 @@
 
 지역별 실거리 자료와 추정을 구분하고 입력과 시드를 기록해 같은 배치를 재현한다. FH6를 주 기준으로 [기존 단일 설정](av-direction.md#checks)의 1440×900 DPR 1 품질 대표 주행 화면에서 대조한다. 추가 해상도 시험과 반복 성능 측정은 하지 않는다.
 
-[1.166.0 하루나산 초지와 골짜기](data/av/haruna-ecotopes/README.md)에서 고도·집수·통행에 따른 식생과 원경을 교정했다. [1.167.0 필라델피아](data/av/philly-ecotopes/README.md)에서는 건물 그늘과 수관, 보도 식재 공간과 빗물 유입부, 관리된 잔디와 통행 흔적을 네 경로에서 확인했다. [1.168.0 연습장 외곽과 교육동](data/av/courses-416/campus/README.md) 기존 담장과 관측대 사이의 숲을 다듬고, S자 주행에서 교실별 창빛과 차양을 확인했다. [1.169.0 GP 관람석과 두 직선 사이](data/av/courses-416/eifel/README.md) 주정부 지면과 표면 자료에 맞춰 내리막의 초지를 열었다. 시케인 50 보드 뒤로 드러난 주 관람석의 통로를 다듬었다. [1.170.0 북쪽 계곡과 관람 둑](data/av/courses-416/ahr/README.md) 아데나우 계곡과 브륀헨 주차장을 구분했다. 되팅어 회에의 긴 직선에서 떠 보이는 수관을 고치고 경작지의 경계를 다듬었다. 다음은 1968년 남쪽 코스의 숲길과 골짜기다.
+<a id="environment-review"></a>
 
-#### 1.132.0에서 이어갈 작업
+#### 여섯 환경의 시연 범위와 남은 차이
 
-[차량 목록](drive-fleet.md)과 [GLB 등록표](../src/shared/car-models.json)는 일반 8·스포츠 5·Legends 5대다. 18개의 파일이 있어도 새 기준의 내부 추천은 GT-32 한 대와 한 굽이에 한정된다. 아래 순서대로 진행한다. #415–417은 추적 이슈로, 각 구간·차량의 제작과 주행 증거를 별도 PR로 연결한다.
+[#417 마지막 차량](data/av/cars-417/evo/README.md) 이후의 주행 기록이다. 아래 링크에서 기준 자료, 제작 도판, 주행 판본과 같은 위치의 화면을 확인할 수 있다. 한낮 전체와 수정판의 한낮 일부를 구분했다. 상세한 미해결 항목은 [결과 장부](av-phase78-ledger.md)에 남겼다.
+
+| PR · 시연판 | 이번에 본 범위 | 다음에 확인할 차이 |
+| --- | --- | --- |
+| [#454](https://github.com/SaehwanPark/drive-lets-drive/pull/454) · [1.166.0 하루나산](data/av/haruna-ecotopes/README.md) | 낮 내리막 전체 뒤 골짜기와 초지를 교정했다. 수정판은 낮 3,946 m와 심야 오르막 전체를 달렸다. | 절개지의 재료, 오른쪽 능선의 깊이, 수관과 이삭의 반복, 심야 배수 덮개와 차체 |
+| [#455](https://github.com/SaehwanPark/drive-lets-drive/pull/455) · [1.167.0 필라델피아](data/av/philly-ecotopes/README.md) | 도심 심야와 올드 시티 낮을 달리고 3번가를 교정했다. 수정판은 3번가까지와 역·강가, 공원을 낮에 달렸다. | 반복되는 건물과 점포, 격자창, 넓고 평평한 잔디, 강가의 빈 포장, 공원 수관과 강한 질감 대비 |
+| [#456](https://github.com/SaehwanPark/drive-lets-drive/pull/456) · [1.168.0 연습장](data/av/courses-416/campus/README.md) | 낮 7과목 뒤 외곽 지형을 교정했다. 수정판은 낮 슬라럼과 심야 7과목에서 확인했다. | 먼 수관의 뭉침, 밝은 심야 담장, 실내에서 가려지는 정비고 |
+| [#457](https://github.com/SaehwanPark/drive-lets-drive/pull/457) · [1.169.0 GP](data/av/courses-416/eifel/README.md) | 낮 전체 랩 뒤 관람석 뒤편을 고쳤다. 수정판은 낮 시케인 390 m와 심야 전체 랩에서 확인했다. | 관객과 통로 창의 반복, 비탈 경계, 희미한 먼 능선, 심야 실내 |
+| [#458](https://github.com/SaehwanPark/drive-lets-drive/pull/458) · [1.170.0 북쪽](data/av/courses-416/ahr/README.md) | 낮 전체 랩 뒤 먼 가지와 경작지를 고쳤다. 수정판은 낮 직선 2,420 m와 심야 전체 랩에서 확인했다. | 관객·천막의 반복, 수관의 뭉침과 지붕 가림, 밝은 흰 벽과 어두운 심야 차체 |
+| [#459](https://github.com/SaehwanPark/drive-lets-drive/pull/459) · [1.171.0 1968년 남쪽](data/av/courses-416/hohe/README.md) | 낮 전체 랩 뒤 복스베르크의 지형과 과수원을 교정했다. 수정판은 낮 390 m와 심야 전체 랩에서 확인했다. | 밭 너머 낮은 대비, 생울타리와 과수의 반복, 심야 철선 기둥의 밝기와 차체의 어두움 |
+
+여섯 환경은 내부 시연 단계다. 사진과 지도에서 확인한 것, 가정한 형태, 어두워 가려지는 범위를 구역별로 구분한다. FH6 실기와의 동등성, 사용자 선호, 이번 변경 뒤의 청감은 미확인이다. 코스 배경 검토와 승인 뒤에 [Phase 79](#handling-rebalance)로 넘어간다. 지금은 주행 특성과 기록 판본을 보존했다.
+
+#### 1.132.0 이후의 제작 순서와 기록
+
+[차량 목록](drive-fleet.md)과 [GLB 등록표](../src/shared/car-models.json)는 일반 8·스포츠 5·Legends 5대다. 18개의 파일이 있어도 새 기준의 내부 추천은 GT-32 한 대와 한 굽이에 한정된다. 아래 순서대로 제작했다. #415–417은 추적 이슈다. 각 구간·차량의 제작과 주행 증거는 별도 PR에 연결했다.
 
 | 선행 작업 인수 후 착수 | 제작 범위와 확인할 장면 |
 | --- | --- |
@@ -53,7 +68,7 @@
 | [#414](https://github.com/SaehwanPark/drive-lets-drive/issues/414) [1.135.0 시빅 한 대 인수](data/av/civic-414/README.md) · Civic Hatch · EG6 참조 차체부터 도심 운전까지 | ff_compact 한 대. 실차 시트와 게임 차이표, 새 Blender 차체·해치·휠·실내와 재질, 독립 출력과 결합, 차고와 브로드가 주행·고회전음·복구 순으로 확인한다. 튜닝과 면허·저장을 유지한다. |
 | [#415](https://github.com/SaehwanPark/drive-lets-drive/issues/415) 하루나와 필라델피아 · [산길 지도](data/av/haruna-415/README.md) | [1.136.0 E 숲과 사면 461 m](data/av/haruna-415/opening/README.md)를 내리막에서 확인했다. [1.137.0 A–H](data/av/haruna-415/route/README.md)에서 낮 내리막과 심야 오르막을 확인했다. [필라델피아 네 경로](data/av/philly-415/README.md) 중 [1.138.0 A 도심](data/av/philly-415/center/README.md)을 지나갔다. [1.139.0 B 올드 시티](data/av/philly-415/old/README.md)에서 5번가와 3번가의 경계와 돌길 소리를 확인했다. [1.140.0 C 강변](data/av/philly-415/river/README.md)에서 마켓가 교량부터 30번가 역과 I-676 동행까지 연결했다. [1.141.0 D 파크웨이](data/av/philly-415/park/README.md)에서 두 대각선과 로건 서클, 켈리 드라이브까지 17개 도로를 확인했다. 두 지역의 지정 경로를 마쳤다. 전체 도시의 모든 교차로와 사람의 선호는 미확인이다. |
 | [#416](https://github.com/SaehwanPark/drive-lets-drive/issues/416) 운전 연습과 뉘르부르크링 세 코스 · 구간별 제작 추적 | 연습장 지정 제동, GP 피트 직선과 첫 제동, 북쪽 숲과 고저차, 1968 남쪽 복원 순으로 코스별 대표 주행 후 나머지 구간을 따로 인수한다. [1.142.0 지정 제동](data/av/courses-416/yard/README.md) · [1.143.0 GP 피트 직선과 첫 제동](data/av/courses-416/pitlane/README.md) · [1.144.0 북쪽 숲과 고저차](data/av/courses-416/foxhole/README.md) · [1.145.0 1968 남쪽 뮐렌바흐](data/av/courses-416/muellenbach/README.md) · [1.146.0 연습장 일곱 과목](data/av/courses-416/skills/README.md) · [1.147.0 GP 5.148 km](data/av/courses-416/grandprix/README.md) · [1.148.0 북쪽 20.832 km](data/av/courses-416/nordschleife/README.md) · [1.149.0 1968 남쪽 7.747 km](data/av/courses-416/sued/README.md) · 대표 구간 네 곳과 일곱 과목, 세 코스의 주야 전체 랩에서 시설물·노면·가림·소리와 기존 기록 동작을 확인했다. |
-| [#417](https://github.com/SaehwanPark/drive-lets-drive/issues/417) 잔여 16대 · 차종별 조형과 실제 주행 인수 추적 | [개별 제작과 실제 주행](data/av/cars-417/README.md) 16/16. 일반 7·스포츠 4·Legends 5 각각 별도 제작 PR과 장부를 연결했다. 차량별 연식 자료와 독립 파츠·정적 통합·실내·접지·구동음·주행과 복구의 확인 범위를 기록했다. 이후 [식생과 대기 원근](#vegetation)을 보완한다. 주행 특성은 Phase 79에서 다룬다. |
+| [#417](https://github.com/SaehwanPark/drive-lets-drive/issues/417) 잔여 16대 · 차종별 조형과 실제 주행 인수 추적 | [개별 제작과 실제 주행](data/av/cars-417/README.md) 16/16. 일반 7·스포츠 4·Legends 5 각각 별도 제작 PR과 장부를 연결했다. 차량별 연식 자료와 독립 파츠·정적 통합·실내·접지·구동음·주행과 복구의 확인 범위를 기록했다. 이후 [식생과 대기 원근](#vegetation)을 보완했다. [여섯 환경의 확인 범위](#environment-review)에 남은 차이를 기록했다. |
 
 #### 제작과 판정
 

@@ -21,5 +21,6 @@
 | 연습장 | [자료와 설계](campus/reference.md) · [1.168.0 연습장 외곽과 교육동](campus/README.md) |
 | GP | [자료와 설계](eifel/reference.md) · [1.169.0 GP 관람석과 두 직선 사이](eifel/README.md) |
 | 북쪽 | [자료와 설계](ahr/reference.md) · [1.170.0 북쪽 계곡과 관람 둑](ahr/README.md) |
+| 1968년 남쪽 | [자료와 설계](hohe/reference.md) · [1.171.0 남쪽 들판과 숲길](hohe/README.md) |
 
 네 대표 구간과 연습장 일곱 과목, 세 코스의 전체 랩을 각각 촬영했다. 차량과 설정, 청취 구간, 시야와 기록 동작의 한계는 각 결과에서 확인할 수 있다.

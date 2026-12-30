@@ -1,0 +1,3 @@
+run,reset_tick,released_tick,reset_kmh,released_kmh,reset_rpm,released_rpm,released_contact,released_above_2
+day,32906,32910,0,2.497441498404251,850,998.0942540769247,4,True
+night,32905,32911,0,1.9093330605851033,850,959.7109217984536,4,False
