@@ -154,11 +154,15 @@ it('keeps the skills course quiet and leaves real high-speed slides and locking 
   });
   const marks = new SkidMarkPool();
   try {
-    for (const [input, expected] of [
-      [makeInput(0, 0, 1), 'slide'],
-      [makeInput(0, 1), 'lock'],
-      [makeInput(0, 0, 0, 1), 'lock'],
+    for (const [car, input, expected] of [
+      ['ff_compact', makeInput(0, 0, 1), 'slide'],
+      // The SiR service brake reaches scrub but stays below lock. A harder
+      // service brake and a held rear handbrake must still leave marks.
+      ['ff_compact', makeInput(0, 1), 'scrub'],
+      ['ff_exec', makeInput(0, 1), 'lock'],
+      ['ff_compact', makeInput(0, 0, 0, 1), 'lock'],
     ] as const) {
+      sim.loadPreset(VEHICLE_PRESETS[car]);
       for (const entry of [50, 95]) {
         sim.reset();
         const v = sim.getSnapshot();
@@ -188,6 +192,9 @@ it('keeps the skills course quiet and leaves real high-speed slides and locking 
         expect(rollingSpeedError).toBeLessThan(0.25);
         if (entry === 50) {
           expect([...cues]).toEqual(['quiet']);
+          expect(marks.mesh.instanceMatrix.version).toBe(version);
+        } else if (expected === 'scrub') {
+          expect([...cues]).toEqual(['scrub', 'quiet']);
           expect(marks.mesh.instanceMatrix.version).toBe(version);
         } else {
           expect(cues).toContain(expected);
