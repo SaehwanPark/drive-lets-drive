@@ -1,5 +1,7 @@
 # Phase 78 · 대표 기준점 현재 결과 장부
 
+**1.183.7 후보 HOLD · [하루나 1368번 중간 사면](data/av/haruna-flank/README.md).** [#507](https://github.com/SaehwanPark/drive-lets-drive/pull/507) 두 계곡 화면은 모두 111 km/h였지만 카메라 간격이 약 0.82 m였다. 오른쪽 능선이 조금 더 보이는 정도로 중간 사면의 깊이 개선은 확인하지 못했다. 추가 주행 및 병합 보류. Phase 80L도 보류한다.
+
 **1.183.6 부분 병합 · [서쪽 원경 두 줄](data/av/west-station/README.md).** [#505](https://github.com/SaehwanPark/drive-lets-drive/pull/505) 교량 정면에서 조적동과 유리 업무동이 구분된다. 이후 교차로 충돌로 기존 주행 도구가 멈춰 북쪽 측면은 미확인이다. Dot 독립 검수에서 정면 개선만 부분 승인. 충돌 발생 위치는 새 원경 범위 밖이며 물리/충돌 변경 없음; 실제 상대와 원인은 미확정이다. Phase 80L은 보류한다.
 
 **1.183.5 부분 병합 · [30번가역 북쪽 주행 비교](data/av/station-north/README.md).** [#503](https://github.com/SaehwanPark/drive-lets-drive/pull/503)에서 경계 밖 시라 센터의 접힌 유리면과 고가 화차 여섯 칸의 적재만 다듬었다. 교량 정면에서 지붕과 구름 반사가 보인다. 측면에서는 화물 틈으로 기단이 보이지만 북쪽 주차동의 수평 띠와 원경 격자창이 남았다. 계기판은 모두 48 km/h였다. 촬영 시점·회전수·교통이 달라 동일 프레임 비교는 어렵다. Dot은 원본 6장과 증거 해시를 대조하여 국소 개선만 승인했다. 반사 경계와 주차동·원경·빈 포장은 미해결이며 Phase 80L은 보류한다.
