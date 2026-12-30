@@ -4,6 +4,7 @@ import { ahr, ahrGround, ahrSurface } from '../shared/venue-media.json';
 import { loadSurvey } from './eifel-grid';
 import { eifelForest } from './eifel-forest';
 import { northSite, valley } from './ahr-lands';
+import { fields } from './ahr-meadows';
 import { ways, type Local } from './ahr-paths';
 import { crowd } from './ahr-banks';
 import { scrub, roofs } from './ahr-gardens';
@@ -61,6 +62,7 @@ export async function ahrFields(track: Track) {
                 : cast;
       layer.add(key, at, tint, level);
     };
+    fields(field, survey);
     const ground = ways(track, field, add);
     crowd(track, add);
     scrub(track, field, survey, stands, add);

@@ -253,13 +253,37 @@ function copse(branch: Brush) {
   }
   return g;
 }
-export function foliageMaps(woodedRidge = false) {
+// At Döttinger Höhe the valley is seen across an open field. A lone thin
+// trunk drops out of the last alpha-tested mip levels, leaving crowns
+// apparently suspended above the slope. Keep a broken skirt of shade,
+// stems and low branches in the silhouette of each existing stand.
+function underwood(g: Brush, brush: Brush, needle: boolean) {
+  const rng = new SeededRng(needle ? 1773 : 3584);
+  const { width: w, height: h } = g.canvas;
+  g.save();
+  g.globalCompositeOperation = 'destination-over';
+  for (const d of needle ? [0.45, 0.53] : [0.218, 0.401, 0.57, 0.776]) {
+    const top = rng.range(0.45, 0.71);
+    twig(g, '#544f45', w * 0.043, w * d, h, w * rng.range(-0.037, 0.03), h * (top - 1));
+    for (let j = 0; j < 17; j++) {
+      const width = w * rng.range(0.12, 0.37);
+      const x = w * (d + rng.range(-0.119, 0.119));
+      const y = h * rng.range(0.66, 0.989);
+      g.drawImage(brush.canvas, x - 0.5 * width, y - 0.135 * h, width, h * rng.range(0.118, 0.298));
+    }
+  }
+  g.restore();
+  return g;
+}
+export function foliageMaps(woodedRidge = false, fieldEdge = false) {
   const rng = new SeededRng(626205);
   const pine = bough(rng),
     oak = spray(rng);
+  const fir = silhouette(pine, true, rng);
+  const beech = woodedRidge || fieldEdge ? copse(oak) : silhouette(oak, false, rng);
   return {
-    fir: map(silhouette(pine, true, rng)),
-    beech: map(woodedRidge ? copse(oak) : silhouette(oak, false, rng)),
+    fir: map(fieldEdge ? underwood(fir, oak, true) : fir),
+    beech: map(fieldEdge ? underwood(beech, oak, false) : beech),
     spruce: map(pine, true),
     birch: map(oak, true),
     bracken: map(fronds(rng)),
