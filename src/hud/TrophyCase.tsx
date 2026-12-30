@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { moveInMenu } from '../input/gamepad-menu';
 import { carName, fleet } from '../shared/fleet';
 import { formatTime } from '../shared/circuit/timing';
@@ -15,6 +15,8 @@ import type { HudSnapshot } from '../shared/types';
 import { Showroom } from './CircuitCar';
 import { Cup } from './Cup';
 import { HudDialog } from './HudDialog';
+import type { HudActions } from './App';
+import { PreviousRecords } from './PreviousRecords';
 import './trophies.css';
 
 interface Props {
@@ -23,6 +25,7 @@ interface Props {
   initial: TrophySelection | null;
   close: () => void;
   prepare: (selection: TrophySelection) => void;
+  history: HudActions['onRecordHistory'];
 }
 const defaultPick: TrophySelection = {
   route: 'gp',
@@ -31,7 +34,13 @@ const defaultPick: TrophySelection = {
   oneCar: false,
 };
 
-export function TrophyCase({ collection, en, initial, close, prepare }: Props) {
+export function TrophyCase({ collection, en, initial, close, prepare, history }: Props) {
+  const [view, setView] = useState<'grid' | 'records' | 'back'>('grid');
+  const grid = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (view === 'back')
+      grid.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [view]);
   const [pick, select] = useState(initial ?? defaultPick);
   const { car, route, oneRoute, oneCar } = pick;
   const courses: Record<TrophyRoute, string> = {
@@ -59,6 +68,18 @@ export function TrophyCase({ collection, en, initial, close, prepare }: Props) {
   );
   const earned = en ? 'Collected' : '획득',
     missing = en ? 'Not collected' : '미획득';
+
+  if (view === 'records')
+    return (
+      <PreviousRecords
+        place={pick}
+        course={courses[route]}
+        en={en}
+        trophies={summary.previous}
+        load={history}
+        back={() => setView('back')}
+      />
+    );
 
   function move(dialog: Element, key: string) {
     const row = cars.indexOf(car),
@@ -133,7 +154,7 @@ export function TrophyCase({ collection, en, initial, close, prepare }: Props) {
     if (pressed & 0x3000) {
       const controls = Array.from(
         dialog.querySelectorAll<HTMLElement>(
-          '.menu-close, select,.tc-go,[data-pick][tabindex="0"]',
+          '.menu-close, select,.tc-go,.tc-history,[data-pick][tabindex="0"]',
         ),
       );
       const index = controls.findIndex((el) => el === active);
@@ -144,7 +165,7 @@ export function TrophyCase({ collection, en, initial, close, prepare }: Props) {
   return (
     <HudDialog
       titleId="trophies-heading"
-      initialFocus='[data-pick][tabindex="0"]'
+      initialFocus={view === 'back' ? '.tc-history' : '[data-pick][tabindex="0"]'}
       onPad={pad}
       onDismiss={close}
     >
@@ -206,6 +227,7 @@ export function TrophyCase({ collection, en, initial, close, prepare }: Props) {
           </div>
           <div
             class="tc-matrix"
+            ref={grid}
             onKeyDown={(e) => {
               if (
                 e.target instanceof HTMLButtonElement &&
@@ -315,6 +337,10 @@ export function TrophyCase({ collection, en, initial, close, prepare }: Props) {
           <button class="tc-go" type="button" onClick={() => prepare(pick)}>
             {en ? 'Set up drive' : '주행 준비'}
             <span aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="tc-history" onClick={() => setView('records')}>
+            {en ? 'Previous records' : '이전 기록'}
+            <span>{en ? 'Read only' : '조회 전용'}</span>
           </button>
         </article>
         <footer>

@@ -1,6 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { afterEach, expect, it, vi } from 'vitest';
+import { archived, currentKey } from '../dev/drive/previous';
+import { recordHistory } from '../src/record-history';
+import { storedLap } from '../src/circuit-store';
+import { FIXED_DT } from '../src/shared/types';
 import { TrophyStore, versionedPrefix } from '../src/trophy-store';
 import { trophy, trophyCount, trophySummary } from '../src/shared/trophies';
 import { decodeBackup, encodeBackup } from '../src/shared/save-backup';
@@ -133,4 +137,70 @@ it('keeps the unknown 61A trophy out of both PBs and restores each completion on
   data.set(versionedPrefix + 'gp:ff_compact:6:2', raw);
   expect(store.read().damaged).toBe(1);
   expect(summary().current).toBeUndefined();
+});
+
+it('lists only the requested direction and different version, including a pending lap and round trip', async () => {
+  const sample = archived().find((row) => row.car === 'gc8' && row.key.includes(':mountain:'))!;
+  const key = sample.key;
+  const trip = key + ':round-trip:v1';
+  const up = key.replace(':forward:', ':reverse:');
+  const time = 510;
+  const size = Math.ceil(track.length / 10);
+  const uphill = storedLap(currentKey(up), {
+    time,
+    splits: [170, 170, 170],
+    trace: Array.from({ length: size + 1 }, (_, i) => (i * time) / size),
+  });
+  const initial = {
+    [up + ':repair']: JSON.stringify(uphill),
+    [trip]: JSON.stringify({ key: trip, down: 60000, up: 65000, total: 125000 }),
+    [key.replace('stock:1:', 'stock:2:')]: '{current}',
+    [key.replace(':keyboard:', ':mouse_steer:')]: '{broken}',
+    [key.replace(':gc8:', ':evo6:')]: '{other car}',
+  };
+  const { port } = disk(initial);
+  const read = vi.spyOn(port, 'getItem');
+  const pending = JSON.stringify({
+    record: sample.record,
+    data: Buffer.from(sample.bytes, 'base64').toString('latin1'),
+  });
+  vi.stubGlobal('sessionStorage', {
+    length: 1,
+    key: () => key,
+    getItem: (k: string) => (k === key ? pending : null),
+  });
+  vi.stubGlobal('indexedDB', { databases: async () => [] });
+  vi.stubGlobal(
+    'fetch',
+    async () => new Response(readFileSync('public/circuits/haruna.json', 'utf8')),
+  );
+  vi.spyOn(revisions, 'recordRevision').mockReturnValue({ physics: 5, version: 2 });
+  const down = await recordHistory({ car: 'gc8', route: 'down' });
+  expect(down.incomplete).toBe(false);
+  expect(down.runs).toHaveLength(3);
+  expect(down.runs).toContainEqual(
+    expect.objectContaining({
+      seconds: sample.record.time,
+      check: 'bound',
+      hasReplay: true,
+      route: 'down',
+      version: 1,
+    }),
+  );
+  expect(down.runs).toContainEqual(
+    expect.objectContaining({ seconds: 125000 * FIXED_DT, check: 'trip' }),
+  );
+  expect(down.runs).toContainEqual(
+    expect.objectContaining({ seconds: null, check: 'unverified', scheme: 'mouse_steer' }),
+  );
+  expect(
+    read.mock.calls.every(
+      ([name]) =>
+        !name.includes(':evo6:') && !name.includes(':stock:2:') && !name.includes(':reverse:'),
+    ),
+  ).toBe(true);
+  expect((await recordHistory({ car: 'gc8', route: 'up' })).runs).toMatchObject([
+    { seconds: 510, check: 'bound', route: 'up', hasReplay: false },
+  ]);
+  expect(port.setItem).not.toHaveBeenCalled();
 });

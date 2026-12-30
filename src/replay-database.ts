@@ -7,7 +7,7 @@ type Update = { value: unknown; decide: (prior: unknown) => Decision };
 
 // Never open a historical database for writing. In particular, probing a
 // missing name must not create an empty legacy database on a clean profile.
-function access(id: string, key: string, update?: Update): Promise<unknown> {
+function access(id: string, key: string | null, update?: Update): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const name = id + '-replays';
     const current = id === productId;
@@ -32,9 +32,9 @@ function access(id: string, key: string, update?: Update): Promise<unknown> {
         if (update && !current) throw Error('Read-only replay archive');
         const tx = db.transaction(STORE, update ? 'readwrite' : 'readonly');
         const store = tx.objectStore(STORE);
-        const read = store.get(key);
+        const read = key === null ? store.getAllKeys() : store.get(key);
         let decision: Decision = 'keep';
-        if (update)
+        if (update && key !== null)
           read.onsuccess = () => {
             try {
               decision = update.decide(read.result);
@@ -80,6 +80,25 @@ async function available() {
     // Listing databases can be disallowed even when an existing DB opens.
     return null;
   }
+}
+
+// Discover orphaned backup records without opening every lap. Only databases
+// listed by the browser are eligible, and access never commits an upgrade here.
+export async function archiveKeys(visit: (key: string) => void) {
+  const names = await available();
+  if (!names) return false;
+  let complete = true;
+  for (const id of storageIds) {
+    if (!names.has(id + '-replays')) continue;
+    try {
+      const keys = await access(id, null);
+      if (!Array.isArray(keys)) throw Error('Unreadable replay index');
+      for (const key of keys) if (typeof key === 'string') visit(key);
+    } catch {
+      complete = false;
+    }
+  }
+  return complete;
 }
 
 async function read(id: string, key: string) {

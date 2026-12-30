@@ -7,25 +7,15 @@ import type { Track } from './shared/circuit/track';
 import { mountainKey } from './shared/mountain';
 import type { MountainCar } from './shared/mountain-cars';
 
-export class TimedTrip extends MountainTrip {
-  private readonly key: string;
-  private readonly minTicks: number;
-  best: number | null;
-  unsaved = false;
-  constructor(track: Track, car: MountainCar, settings: DriverSettings) {
-    super();
-    this.key = mountainKey(track, car, settings) + ':round-trip:v1';
-    this.minTicks = track.length / 100 / FIXED_DT;
-    this.best = this.read();
-  }
-
-  private valid = jsonValidator((data) => {
+export const tripSuffix = ':round-trip:v1';
+export function tripValidator(key: string, minTicks: number) {
+  return jsonValidator((data) => {
     if (
       !data ||
       typeof data !== 'object' ||
       !('key' in data) ||
       typeof data.key !== 'string' ||
-      !storageKeys(this.key).includes(data.key) ||
+      !storageKeys(key).includes(data.key) ||
       !('down' in data) ||
       !('up' in data) ||
       !('total' in data)
@@ -35,12 +25,27 @@ export class TimedTrip extends MountainTrip {
     return (
       typeof down === 'number' &&
       typeof up === 'number' &&
-      down >= this.minTicks &&
-      up >= this.minTicks &&
+      down >= minTicks &&
+      up >= minTicks &&
       Number.isFinite(total) &&
       total === down + up
     );
   });
+}
+
+export class TimedTrip extends MountainTrip {
+  private readonly key: string;
+  private readonly minTicks: number;
+  private readonly valid: ReturnType<typeof tripValidator>;
+  best: number | null;
+  unsaved = false;
+  constructor(track: Track, car: MountainCar, settings: DriverSettings) {
+    super();
+    this.key = mountainKey(track, car, settings) + tripSuffix;
+    this.minTicks = track.length / 100 / FIXED_DT;
+    this.valid = tripValidator(this.key, this.minTicks);
+    this.best = this.read();
+  }
 
   private read() {
     try {

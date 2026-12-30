@@ -155,7 +155,7 @@ export class RivalStore {
       for (const name of storageKeys(legacy)) {
         for (const key of [name, name + ':repair']) {
           const raw = localStorage.getItem(key);
-          if (raw == null) continue;
+          if (raw === null) continue;
           found = true;
           const prior = this.parse(legacy, raw);
           if (prior) return prior;

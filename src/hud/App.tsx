@@ -6,7 +6,8 @@ import type { StartSample } from './CircuitCar';
 import { useText } from './messages';
 import type { DrivingMode, DrivetrainType, VehicleId } from '../shared/presets';
 import type { ViewPreferences } from '../shared/drive-view';
-import type { Trophy, TrophySelection } from '../shared/trophies';
+import type { RecordHistory } from '../shared/record-history';
+import type { Trophy, TrophyPlace, TrophySelection } from '../shared/trophies';
 import { TrophyCase } from './TrophyCase';
 import type { ProgressionState } from '../shared/progression';
 import type { SceneId, SaveIssue } from '../shared/phase2-types';
@@ -40,6 +41,7 @@ export interface HudActions {
     progress: ProgressionState,
     items?: readonly Trophy[],
   ): Promise<SaveIssue | 'trophies'>;
+  onRecordHistory(place: TrophyPlace): Promise<RecordHistory>;
   onBackupTrophies(): { items: Trophy[]; damaged: number; unavailable: boolean };
   onChangeView(changes: Partial<ViewPreferences>): void;
   onChangeSettings(changes: Partial<DriverSettings>): void;
@@ -146,6 +148,7 @@ function ActiveMenu({
           en={snapshot.settings.language === 'en'}
           close={actions.onClosePanel}
           prepare={actions.onPrepareTrophy}
+          history={actions.onRecordHistory}
         />
       );
     case 'settings':

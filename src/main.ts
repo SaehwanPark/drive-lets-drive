@@ -701,6 +701,7 @@ async function bootstrap(): Promise<void> {
       if (activeScene === 'philly') openPanel('backup');
     },
     onRestoreProgress: restoreProgress,
+    onRecordHistory: async (place) => (await import('./record-history')).recordHistory(place),
     onBackupTrophies: () => trophies.backup(),
     onChangeView: (patch) => {
       viewStore.change(patch);
