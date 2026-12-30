@@ -68,7 +68,7 @@ it('checks both cars, course version and past decisions before resuming, and sur
     s = series();
   let raw = '',
     fail = false;
-  const slot = 'drive-lets-drive:mountain-rivals:v2:slope:1:keyboard:100:75:gc8:5:1:evo6:5:1';
+  const slot = 'drive-lets-drive:mountain-rivals:v2:slope:1:keyboard:100:75:gc8:5:1:evo6:6:2';
   vi.stubGlobal('localStorage', {
     get length() {
       return raw ? 1 : 0;

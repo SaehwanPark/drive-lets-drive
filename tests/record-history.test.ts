@@ -45,9 +45,6 @@ afterEach(() => {
 
 it('keeps the 61A rival leg and both identities across a change to just the opponent', () => {
   const { data, port } = disk();
-  vi.spyOn(revisions, 'recordRevision').mockImplementation((car) =>
-    car === 'evo6' ? { physics: 5, version: 2 } : revisions.originalSpec(car),
-  );
   const before = new RivalStore(track, DEFAULT_SETTINGS);
   const series = before.last!;
   expect(before.previousLegs).toBe(1);
@@ -59,15 +56,15 @@ it('keeps the 61A rival leg and both identities across a change to just the oppo
   before.save(series);
   expect(before.temporary).toBe(false);
   const [key, raw] = port.setItem.mock.calls[0]!;
-  expect(key).toContain(':gc8:5:1:evo6:5:2');
+  expect(key).toContain(':gc8:5:1:evo6:6:2');
   expect(JSON.parse(raw).legs[0][1]).toContain(':evo6:stock:1:Sport:5:');
-  expect(JSON.parse(raw).legs[1][1]).toContain(':evo6:stock:2:Sport:5:');
+  expect(JSON.parse(raw).legs[1][1]).toContain(':evo6:stock:2:Sport:6:');
   const next = new RivalStore(track, DEFAULT_SETTINGS);
   expect(next.previousLegs).toBe(1);
   expect(next.last?.score).toEqual([1, 1]);
   expect(next.last?.begin()).toMatchObject({ index: 2, uphill: true, duel: { leader: 1 } });
   data.delete(key);
-  data.set(key.replace('evo6:5:2', 'evo6:5:3'), raw);
+  data.set(key.replace('evo6:6:2', 'evo6:6:3'), raw);
   expect(new RivalStore(track, DEFAULT_SETTINGS)).toMatchObject({ last: null, unverified: true });
   for (const [name, value] of Object.entries(fixture.storage)) expect(data.get(name)).toBe(value);
 });

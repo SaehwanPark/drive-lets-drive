@@ -1,3 +1,4 @@
+import { guideBinding } from '../shared/circuit/guide-binding';
 import { originalRevision, recordRevision } from '../shared/circuit/revisions';
 import { carId } from '../shared/fleet';
 import type { GuideProfile } from '../shared/circuit/guide';
@@ -19,29 +20,28 @@ export function guideProfile(
 ): GuideProfile {
   const car = carId(spec);
   const revision = recordRevision(car);
-  // These tables predate the opt-in dynamics. A matching spring/torque
-  // index or an edited file header alone cannot qualify a new setup.
   const d = spec.drivetrain;
-  if (
-    spec.massDistribution ||
-    d.coastBraking ||
-    d.tractionFeedback ||
-    (!spec.mountain && (d.torqueCurve || d.activeCenter || d.rearVectoring))
-  )
-    throw Error('Missing guide measurements for revised dynamics');
-  if (!originalRevision(car, revision)) throw Error('Guide measurements out of date');
+  const revised =
+    spec.massDistribution || spec.tire.combinedDemand || d.coastBraking || d.tractionFeedback;
+  const original = originalRevision(car, revision);
   if (spec.mountain) {
     const p = mountain[spec.mountain.id];
     if (
+      !p ||
       mode !== 'Sport' ||
       p.version !== revision.version ||
       p.physics !== revision.physics ||
       p.version !== spec.mountain.version ||
-      p.physics !== spec.mountain.physics
+      p.physics !== spec.mountain.physics ||
+      (original ? revised : !('binding' in p) || p.binding !== guideBinding(spec, mode, assists, p))
     )
       throw Error('Mountain guide measurements out of date');
     return { lateral: decode(p.lateral), braking: decode(p.braking), launch: p.launch / 36 / 6 };
   }
+  // Road and legend tables predate the opt-in dynamics.
+  if (revised || d.torqueCurve || d.activeCenter || d.rearVectoring)
+    throw Error('Missing guide measurements for revised dynamics');
+  if (!original) throw Error('Guide measurements out of date');
   const model = spec.track?.model;
   const key = model ? (`${model}:Sport` as const) : (`${spec.id}:${mode}` as const);
   const p = measured.profiles[key];

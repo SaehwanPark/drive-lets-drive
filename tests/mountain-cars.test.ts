@@ -1,5 +1,9 @@
 import { it, expect } from 'vitest';
 import { evaluateTorqueCurve } from '../src/physics/drivetrain';
+import { CircuitDriver } from '../src/core/competition/driver';
+import { prepareChassis } from '../src/physics/chassis-load';
+import { guideBinding } from '../src/shared/circuit/guide-binding';
+import limits from '../src/data/generated/mountain-limits.json';
 import { guideProfile } from '../src/data/guide-profile';
 import {
   VEHICLE_PRESET_ORDER,
@@ -12,6 +16,8 @@ import { mountainModels, mountainOrder, mountainPreset } from '../src/shared/mou
 import { mountainKey } from '../src/shared/mountain';
 import { DEFAULT_SETTINGS, STOCK_ASSISTS } from '../src/shared/driver-settings';
 import { decodeGhost, encodeGhost, frameCount } from '../src/shared/circuit/ghost';
+import { computeEffectiveMu } from '../src/physics/tire-model';
+import { bench } from '../dev/mountain/bench';
 import { slope } from '../dev/mountain/slope';
 
 const ratings = {
@@ -165,5 +171,57 @@ it('keeps the mid-engine axle layout and staggered tyres independent of the RR r
       wheelMount(p, 3) - wheelRadius(p, 3),
       6,
     );
+  }
+});
+
+it('uses the Evo contact setup for both stock guidance and live mountain opponents', () => {
+  const stock = mountainPreset('evo6');
+  const p = prepareChassis(stock);
+  expect(p.mountain).toMatchObject({ physics: 6, version: 2 });
+  expect(p.massDistribution!.frontFraction * p.massKg).toBeCloseTo(820, 9);
+  expect(p.comOffsetZM).toBeCloseTo(2.51 * (0.5 - 820 / 1360), 9);
+  expect(p.drivetrain).toMatchObject({ coastBraking: 'driven', tractionFeedback: 'axle' });
+  expect(p.tire.combinedDemand).toBe('contact');
+  expect(mountainPreset('gc8').tire.combinedDemand).toBeUndefined();
+  expect(mountainPreset(stock.id).massDistribution).toBeUndefined();
+
+  const measured = limits.evo6;
+  expect(guideProfile(p, 'Sport', STOCK_ASSISTS)).toEqual(
+    guideProfile(stock, 'Sport', STOCK_ASSISTS),
+  );
+  expect(guideBinding(p, 'Sport', STOCK_ASSISTS, { ...measured, launch: 1227 })).not.toBe(
+    measured.binding,
+  );
+  expect(() => guideProfile(p, 'Sport', { ...STOCK_ASSISTS, stability: 50 })).toThrow();
+  const track = slope();
+  expect(() => new CircuitDriver(track, 71, 1, undefined, p)).not.toThrow();
+  delete p.tire.combinedDemand;
+  expect(() => guideProfile(p, 'Sport', STOCK_ASSISTS)).toThrow();
+  expect(() => new CircuitDriver(track, 71, 1, undefined, p)).toThrow();
+  expect(stock.tire.combinedDemand).toBe('contact');
+});
+
+it('keeps Evo stop damping inside each contact budget without engaging reverse', async () => {
+  const { sim, stage, drive, p, v } = await bench('evo6');
+  try {
+    stage(0.23 * 3.6);
+    // Let the suspension settle. The contact patch can stop before the sprung mass.
+    for (let tick = 0; tick < 72; tick++) {
+      drive(0, 0, 0.19);
+      expect(v.gear).toBeGreaterThan(0);
+      expect(v.forwardSpeedMs).toBeGreaterThan(-0.01);
+      for (const w of v.wheels) {
+        const peak = w.normalLoadN * computeEffectiveMu(p.tire, 1, w.normalLoadN, w.index < 2);
+        const applied = Math.hypot(w.lateralForceN, w.longitudinalForceN);
+        expect(applied).toBeLessThanOrEqual(peak + 1e-6);
+        const share = w.index < 2 ? p.frontBrakeBias : 1 - p.frontBrakeBias;
+        const request = (p.brakeForceMaxN * 0.19 * share) / 2 + p.rollingResistanceN / 4;
+        expect(Math.abs(w.longitudinalForceN)).toBeLessThanOrEqual(request + 1e-6);
+        if (!tick) expect(w.longitudinalForceN).toBeCloseTo(-request, 6);
+      }
+      if (tick >= 48) expect(Math.abs(v.forwardSpeedMs)).toBeLessThan(0.01);
+    }
+  } finally {
+    sim.dispose();
   }
 });

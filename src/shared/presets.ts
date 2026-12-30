@@ -26,6 +26,8 @@ export interface TireConfig {
   refWheelLoadN: number;
   /** Relative grip bias on front vs rear (>1 gives sharper front/oversteer). */
   frontGripBias: number;
+  /** Estimate slip from load-sensitive capacity and project only the requested force. */
+  combinedDemand?: 'contact';
 }
 
 export interface SuspensionConfig {
@@ -796,6 +798,7 @@ export function cloneVehiclePreset(preset: VehiclePreset): VehiclePreset {
 export function cloneChassisDonor(source: VehiclePreset) {
   const copy = cloneVehiclePreset(source);
   delete copy.massDistribution;
+  delete copy.tire.combinedDemand;
   return copy;
 }
 
@@ -870,6 +873,7 @@ export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
   if (!isRecord(tire) || !isRecord(susp) || !isRecord(drive) || !isRecord(assist)) return null;
 
   if (
+    'combinedDemand' in tire ||
     !isFiniteInRange(tire.peakMu, 0.2, 2.5) ||
     !isFiniteInRange(tire.slipAnglePlateauStartRad, 0.02, 0.8) ||
     !isFiniteInRange(tire.slipAnglePlateauEndRad, 0.05, 1.2) ||

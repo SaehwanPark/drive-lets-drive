@@ -73,7 +73,7 @@ import {
   type SuspensionForceResult,
   type WeightTransferState,
 } from './suspension';
-import { computeTireForces, type TireForceOutput } from './tire-model';
+import { computeEffectiveMu, computeTireForces, type TireForceOutput } from './tire-model';
 import { axlePedalLimit, wheelBrakeDemand } from './axle-drive';
 import { chassisInertia, equilibriumY, prepareChassis, tireLoadN } from './chassis-load';
 import { stepRigidWorld } from './rigid-step';
@@ -1063,6 +1063,7 @@ export class VehiclePhysicsRig {
     // Divide out TCS as well as the pedal. A torque cut is not extra grip.
     const drivePedal = processed.throttle * this.drivetrainState.tcsFactor;
     const brakePedal = serviceBrakeInput(this.drivetrainState.gear, processed);
+    const contactDemand = this.preset.tire.combinedDemand === 'contact';
     const axleFeedback = this.preset.drivetrain.tractionFeedback === 'axle';
     let drivenSlipAccum = 0;
     let drivenCount = 0;
@@ -1192,7 +1193,9 @@ export class VehiclePhysicsRig {
         wheelTorqueNm > 0 && surfaceDef.bumpAmplitudeM > 0.003
           ? lerp(tireNormalLoadN, load, loadBlend)
           : tireNormalLoadN;
-      const peakAvailableN = Math.max(driveLoad * this.preset.tire.peakMu * effSurfaceGrip, 250);
+      const peakAvailableN = contactDemand
+        ? driveLoad * computeEffectiveMu(this.preset.tire, effSurfaceGrip, driveLoad, isFront)
+        : Math.max(driveLoad * this.preset.tire.peakMu * effSurfaceGrip, 250);
       const radius = wheelRadius(this.preset, i);
       const requested = wheelTorqueNm / Math.max(radius, 0.1);
       if (requested > 0) {
@@ -1266,7 +1269,7 @@ export class VehiclePhysicsRig {
         else processed.tcsActive = true;
       }
 
-      const demandRatio = demandLongN / peakAvailableN;
+      const demandRatio = peakAvailableN > 1e-3 ? demandLongN / peakAvailableN : 0;
       const absDemand = Math.abs(demandRatio);
       const plateauStart = this.preset.tire.slipRatioPlateauStart;
       // Below ~95% of peak available friction, slip stays in elastic grip range without false wheelspin.
@@ -1287,6 +1290,7 @@ export class VehiclePhysicsRig {
         isFront,
         this.scratchTireOut,
         stiffness,
+        contactDemand ? Math.abs(demandLongN) : Infinity,
       );
 
       // Blend final longitudinal force with physical zero-velocity damping when stopped on brakes
@@ -1307,6 +1311,14 @@ export class VehiclePhysicsRig {
         Math.abs(vLong) < 0.25
       ) {
         finalLongN = ((-vLong * (this.preset.massKg * 0.25)) / Math.max(dt, 1e-4)) * 0.5;
+        // Stop damping substitutes for normal braking. Keep the pedal and
+        // axle budgets even below the brake sign deadband.
+        if (contactDemand) {
+          const peak = tireOut.effectiveMu * tireNormalLoadN;
+          const remaining = Math.sqrt(Math.max(0, peak * peak - tireOut.lateralForceN ** 2));
+          const limit = Math.min(remaining, totalBrakeMag + Math.abs(rollingRes));
+          finalLongN = clamp(finalLongN, -limit, limit);
+        }
       }
 
       if (race?.electric && serviceBrakeN > 0) {

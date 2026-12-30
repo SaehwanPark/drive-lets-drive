@@ -15,6 +15,35 @@ function makeOut(): TireForceOutput {
 describe('tire-model contracts', () => {
   const tire = VEHICLE_PRESETS.fr_coupe.tire;
 
+  it('projects only the requested thrust or braking into a loaded corner', () => {
+    const load = 4100;
+    const peak = load * computeEffectiveMu(tire, 1, load, true);
+    const angle = tire.slipAnglePlateauStartRad / tire.lateralStiffness;
+    const slip = (0.5 / 0.95) * tire.slipRatioPlateauStart;
+    const legacy = computeTireForces(tire, 1, load, angle, slip, true, makeOut());
+    for (const dir of [-1, 1]) {
+      const force = computeTireForces(
+        tire,
+        1,
+        load,
+        angle,
+        dir * slip,
+        true,
+        makeOut(),
+        1,
+        peak / 2,
+      );
+      expect(force.longitudinalForceN).toBeCloseTo((dir * peak) / Math.sqrt(5), 8);
+      expect(force.lateralForceN).toBeCloseTo((-2 * peak) / Math.sqrt(5), 8);
+      expect(Math.hypot(force.lateralForceN, force.longitudinalForceN)).toBeCloseTo(peak, 8);
+      expect(force.lateralForceN).toBeLessThan(legacy.lateralForceN);
+    }
+    const coast = computeTireForces(tire, 1, load, angle, slip, true, makeOut(), 1, 0);
+    expect(coast.longitudinalForceN).toBe(0);
+    expect(coast.lateralForceN).toBeCloseTo(-peak, 8);
+    expect(computeTireForces(tire, 1, 0, angle, slip, true, makeOut(), 1, peak)).toEqual(makeOut());
+  });
+
   it('builds cornering force sooner without raising the friction limit or changing a slide', () => {
     const force = (angle: number, stiffness: number) =>
       computeTireForces(tire, 1, 3400, angle, 0, true, makeOut(), stiffness);

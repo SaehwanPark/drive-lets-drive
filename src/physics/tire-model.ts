@@ -69,6 +69,7 @@ export function computeTireForces(
   isFront: boolean,
   out: TireForceOutput,
   stiffness = 1,
+  longitudinalLimitN = Infinity,
 ): TireForceOutput {
   if (normalLoadN <= 1e-3 || surfaceGripMult <= 1e-4) {
     out.lateralForceN = 0;
@@ -103,7 +104,9 @@ export function computeTireForces(
 
   // Opposing signs: positive slip angle/ratio produces resisting tire force
   const rawLat = -sign(slipAngleRad) * latCurve * maxForceN;
-  const rawLong = sign(slipRatio) * longCurve * maxForceN;
+  // The slip proxy can reach the plateau before the drivetrain or brakes
+  // request that much force. Do not spend that surplus on the friction circle.
+  const rawLong = sign(slipRatio) * Math.min(longCurve * maxForceN, longitudinalLimitN);
 
   // Normalized combined utilization (0..sqrt(2)); values > 1 clamp to friction circle
   const latDemand = Math.abs(rawLat) / maxForceN;
