@@ -10,7 +10,7 @@ export function hillInput(name: 'hold' | 'lift' | 'exit', i: number): Pedals {
   return [name === 'hold' ? 0.21 : name === 'lift' ? 0 : 0.8, 0.42, 0];
 }
 
-export function sample({ v, sim, p }: Rig) {
+export function sample({ v, sim, p }: Pick<Rig, 'v' | 'sim' | 'p'>) {
   const rig = sim['rig'],
     drive = rig['scratchDriveOut'],
     assist = rig['inputAssistState'];

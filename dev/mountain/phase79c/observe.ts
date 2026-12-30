@@ -7,7 +7,9 @@ import type { DriverSettings } from '../../../src/shared/driver-settings';
 import type { MountainSetup } from '../../../src/shared/mountain';
 import { carId } from '../../../src/shared/fleet';
 import { recordRevision } from '../../../src/shared/circuit/revisions';
-import { cars, line } from './line';
+import { computeEffectiveMu } from '../../../src/physics/tire-model';
+import { SURFACES } from '../../../src/shared/surfaces';
+import { drivers, line } from './line';
 
 const stations = [
   1889, 1895, 1904, 1921, 1935, 1949, 1954, 1957, 1959, 1960, 1962, 1963, 1965, 1969, 1973, 1976,
@@ -21,7 +23,7 @@ function attach(
   settings: DriverSettings,
   setup: MountainSetup,
 ) {
-  const id = cars.find((x) => x === setup.car),
+  const id = drivers.find((x) => x === setup.car),
     track = run.clock.track;
   const spec = sim.getPreset(),
     v = sim.getSnapshot();
@@ -53,6 +55,13 @@ function attach(
     peakSlipDeg: 0,
     ticks: 0,
     yawReversals: 0,
+    minAbsFactor: 1,
+    minTcsFactor: 1,
+    maxExcessN: 0,
+    nonAsphaltTicks: 0,
+    frontDriveTicks: 0,
+    vectorTicks: 0,
+    exitEngagements: 0,
   };
   let driving = false,
     done = false,
@@ -74,6 +83,8 @@ function attach(
       raw: lastInput ? [lastInput.throttle, lastInput.steer, lastInput.brake] : [],
       actualSteer: v.wheels[0].steerAngleRad,
       yaw: v.yawRateRadS,
+      frontShare: v.frontTorqueShare,
+      rearDeltaNm: v.wheels[3].driveTorqueNm! - v.wheels[2].driveTorqueNm!,
       wheels: v.groundedWheels,
       collisions: v.totalCollisions,
       fault: run.clock.fault,
@@ -95,6 +106,8 @@ function attach(
       ],
       g: [v.weightTransfer.longG, v.weightTransfer.latG],
       slip: v.slipAngleDeg,
+      surface: v.wheels.map((w) => w.surface),
+      flags: [v.absActive, v.tcsActive],
       contact: v.wheels.map((w) => [
         w.normalLoadN,
         w.driveTorqueNm,
@@ -108,6 +121,9 @@ function attach(
   }
   const rows: ReturnType<typeof sample>[] = [];
   const events: ReturnType<typeof stamp>[] = [];
+  const exit: Partial<
+    Record<'lock' | 'help' | 'peak' | 'return' | 'vector', ReturnType<typeof sample>>
+  > = {};
   const padState = () => {
     if (driving && lastTick !== v.tick) {
       lastTick = v.tick;
@@ -120,7 +136,8 @@ function attach(
     return [pad];
   };
   Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: padState });
-  let phase = '',
+  let coupled = false,
+    phase = '',
     prevGear = 0;
   function sampleTick(raw: Readonly<RawInputFrame>) {
     if (!driving || done) return;
@@ -139,6 +156,47 @@ function attach(
     windowStats.lightTicks += +(v.groundedWheels < 4);
     windowStats.absTicks += +v.absActive;
     windowStats.tcsTicks += +v.tcsActive;
+    const rig = sim['rig'];
+    windowStats.minAbsFactor = Math.min(
+      windowStats.minAbsFactor,
+      rig['inputAssistState'].absFactor,
+    );
+    windowStats.minTcsFactor = Math.min(windowStats.minTcsFactor, rig['drivetrainState'].tcsFactor);
+    windowStats.frontDriveTicks += +(v.wheels[0].driveTorqueNm! > 0);
+    windowStats.nonAsphaltTicks += +v.wheels.some((w) => w.grounded && w.surface !== 'asphalt');
+    const delta = Math.abs(v.wheels[3].driveTorqueNm! - v.wheels[2].driveTorqueNm!);
+    windowStats.vectorTicks += +(delta > 1e-6);
+    for (const w of v.wheels) {
+      const fz = w.normalLoadN;
+      const peak =
+        computeEffectiveMu(spec.tire, SURFACES[w.surface].gripMultiplier, fz, w.index < 2) * fz;
+      windowStats.maxExcessN = Math.max(
+        windowStats.maxExcessN,
+        Math.hypot(w.longitudinalForceN, w.lateralForceN) - peak,
+      );
+    }
+    if (
+      loc.index >= 1970 &&
+      loc.index < 1986 &&
+      v.wheels[0].steerAngleRad > (exit.lock?.actualSteer ?? 0)
+    )
+      exit.lock = sample('largest left steer');
+    if (loc.index >= 1979 && loc.index <= 2015) {
+      if (delta > Math.abs(exit.vector?.rearDeltaNm ?? 0) + 1e-6)
+        exit.vector = sample('largest rear request difference');
+      if (spec.drivetrain.activeCenter) {
+        if (v.frontTorqueShare && !coupled) windowStats.exitEngagements++;
+        coupled = !!v.frontTorqueShare;
+        if (v.wheels[0].driveTorqueNm! > 0) {
+          exit.help ??= sample('first positive front request');
+          if (v.frontTorqueShare! > (exit.peak?.frontShare ?? 0)) {
+            exit.peak = sample('largest powered front share');
+            delete exit.return;
+          }
+        }
+        if (exit.peak && !coupled) exit.return ??= sample('back to rear after peak');
+      }
+    }
     windowStats.maxOffset = Math.max(windowStats.maxOffset, Math.abs(loc.lateral));
     windowStats.peakSlipDeg = Math.max(windowStats.peakSlipDeg, Math.abs(v.slipAngleDeg));
     if (Math.abs(v.yawRateRadS) > 0.1 && Math.sign(v.yawRateRadS) !== turn) {
@@ -191,7 +249,7 @@ function attach(
       return done;
     },
     result() {
-      return { inputs, rows, events, windowStats };
+      return { inputs, rows, events, windowStats, exit };
     },
   };
 }

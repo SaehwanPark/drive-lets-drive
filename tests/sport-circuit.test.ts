@@ -30,8 +30,8 @@ it('isolates sports cars by course, model, track, physics and fixed setup revisi
       expect(selectedCar(setup)).toBe(sport);
       expect(carId(circuitPreset(setup))).toBe(sport);
       const k = recordKey(setup, 6, DEFAULT_SETTINGS);
-      const physics = sport === 'evo6' ? 6 : sport === 'ae86' || sport === 'nsx' ? 7 : 5;
-      const version = physics === 5 ? 1 : 2;
+      const physics = sport === 'ae86' || sport === 'nsx' ? 7 : 8;
+      const version = sport === 'evo6' ? 3 : 2;
       expect(k).toContain([id, 6, physics, 'sports', sport, version, 'Sport'].join(':'));
       expect(boundRecord(k)).toBe(true);
       keys.add(k);

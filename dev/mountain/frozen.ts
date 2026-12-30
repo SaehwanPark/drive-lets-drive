@@ -48,5 +48,5 @@ export async function frozen(root: string | undefined, sha: string) {
   );
   const input = { tape: digest(tape), entry: digest(entry) };
   assert.equal(input.entry, 'be8049318428f28847e7ddc24598b2f3b89b7654b2195a9bdafa43d45d656473');
-  return { baseline, entry, k, input };
+  return { baseline, tape, entry, k, input };
 }

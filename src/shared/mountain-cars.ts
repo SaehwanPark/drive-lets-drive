@@ -75,7 +75,11 @@ const specs: Record<MountainModel, Stock> = {
     spring: 41700,
     mu: 1.09,
     drag: 0.65,
-    version: 1,
+    contactPhysics: 8,
+    version: 2,
+    // Longitudinal EJ20 ahead of the front axle and gearbox behind it.
+    // Estimate their common centroid at the axle.
+    powertrain: { cc: 1994, centerZM: -1.26, transverse: false },
   },
   evo6: {
     base: 'awd_rally',
@@ -110,8 +114,10 @@ const specs: Record<MountainModel, Stock> = {
     spring: 43200,
     mu: 1.12,
     drag: 0.73,
-    contactPhysics: 6,
-    version: 2,
+    contactPhysics: 8,
+    version: 3,
+    // Transverse 4G63 and transaxle, estimated 4 cm ahead of the front axle.
+    powertrain: { cc: 1997, centerZM: -1.295, transverse: true },
   },
   r32: {
     base: 'fr_coupe',
@@ -145,7 +151,10 @@ const specs: Record<MountainModel, Stock> = {
     spring: 44200,
     mu: 1.07,
     drag: 0.7,
-    version: 1,
+    contactPhysics: 8,
+    version: 2,
+    // RB26DETT and longitudinal gearbox, estimated 25 cm aft of front axle.
+    powertrain: { cc: 2568, centerZM: -1.0575, transverse: false },
   },
   ae86: {
     base: 'fr_grand',
@@ -231,6 +240,9 @@ function build(id: MountainModel): VehiclePreset {
   const [length, width, height] = s.body;
   const [mm, aspect, rim] = s.tyre;
   const wheelbase = s.wheelbase / 1000;
+  // An equal tyre size does not imply identical front and rear tracks.
+  const frontTyre =
+    s.frontTyre ?? (s.driven === 'all' && s.tracks[0] !== s.tracks[1] ? s.tyre : undefined);
   p.mountain = {
     id,
     version: s.version,
@@ -244,11 +256,11 @@ function build(id: MountainModel): VehiclePreset {
     cgHeightM: s.cg,
     heightM: height / 1000,
     tyreWidthM: mm / 1000,
-    ...(s.frontTyre
+    ...(frontTyre
       ? {
           frontTyre: {
-            width: s.frontTyre[0] / 1000,
-            radius: ((s.frontTyre[0] * s.frontTyre[1]) / 100 + s.frontTyre[2] * 12.7) / 1000,
+            width: frontTyre[0] / 1000,
+            radius: ((frontTyre[0] * frontTyre[1]) / 100 + frontTyre[2] * 12.7) / 1000,
             frontTrack: s.tracks[0] / 1000,
             rearTrack: s.tracks[1] / 1000,
           },

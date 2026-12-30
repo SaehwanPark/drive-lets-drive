@@ -234,8 +234,8 @@ it('migrates setup, entries and both timed legs with the same inner identity', (
   expect(readLap(key, 30)).toEqual(lap);
   expect(disk.read(key)).toBe(raw);
   for (const other of [
-    key.replace(':1:5:', ':1:4:'),
-    key.replace('r32:1:', 'r32:2:'),
+    key.replace(':1:8:', ':1:5:'),
+    key.replace('r32:2:', 'r32:1:'),
     key.replace('north', 'gp'),
   ]) {
     expect(other).not.toBe(key);

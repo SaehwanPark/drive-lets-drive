@@ -1,12 +1,13 @@
 import { clamp, clamp01, expDamp, smoothstep } from '../shared/math';
 import type { DrivetrainConfig, DrivingModeParams } from '../shared/presets';
 import { AUTO_REVERSE_SPEED_MS } from '../shared/types';
-import { gearedTorqueNm, splitTorque } from './axle-drive';
+import { frontClutchTarget, gearedTorqueNm, splitTorque, type CenterGrip } from './axle-drive';
 
 export interface DrivetrainState {
   gear: number; // -1 = R, 0 = N, forward gears
   engineRpm: number;
   frontShare: number;
+  centerGrip?: CenterGrip;
   shiftCooldownSec: number;
   tcsFactor: number; // smoothed 0.35..1.0 torque modulation to prevent tick-to-tick chatter
 }
@@ -66,6 +67,7 @@ export function createDrivetrainState(config: Readonly<DrivetrainConfig>): Drive
     gear: 1,
     engineRpm: config.idleRpm,
     frontShare: config.frontTorqueSplit,
+    ...(config.activeCenter && { centerGrip: { frontNm: 0, rearNm: 0, dry: false } }),
     shiftCooldownSec: 0,
     tcsFactor: 1.0,
   };
@@ -113,7 +115,6 @@ export function stepDrivetrain(
   shiftRequest: -1 | 0 | 1,
   dt: number,
   out: DrivetrainOutput,
-  rearSlip = 0,
 ): DrivetrainOutput {
   out.shiftedFrom = state.gear;
   out.shiftedTo = state.gear;
@@ -147,7 +148,8 @@ export function stepDrivetrain(
       : config.idleRpm;
 
   // Target RPM blends clutch slip near standstill with locked driveline at speed
-  const launchSlipRpm = config.idleRpm + throttle * 2100 * clamp01(1 - absForwardSpeed / 6);
+  const launch = clamp01(1 - absForwardSpeed / 6);
+  const launchSlipRpm = config.idleRpm + throttle * 2100 * launch;
   const targetRpm = clamp(
     Math.max(coupledRpm, launchSlipRpm, config.idleRpm),
     config.idleRpm,
@@ -231,12 +233,11 @@ export function stepDrivetrain(
     config.drivetrainEfficiency,
   );
 
-  // Rear-drive bias with gradual centre-clutch engagement. Use last tick's
-  // rear slip only. Front wheelspin must never reinforce the request.
-  if (config.activeCenter) {
-    const demand = state.gear > 0 && throttle > 0.02 ? clamp01(throttle) : 0;
-    const target = Math.min(0.5, demand * (0.12 + 1.9 * Math.max(0, rearSlip - 0.035)));
-    state.frontShare += clamp(target - state.frontShare, -0.009, 0.018);
+  // Keep the existing +.018 / −.009 per 120 Hz tick slew. No clutch
+  // carry-over into reverse, and no new engagement under braking.
+  if (config.activeCenter && state.centerGrip && state.gear > 0) {
+    const target = brake > 0 ? 0 : frontClutchTarget(wheelNm, state.centerGrip, launch);
+    state.frontShare += clamp(target - state.frontShare, -1.08 * dt, 2.16 * dt);
   } else state.frontShare = config.frontTorqueSplit;
   splitTorque(out, dragNm > engineTorqueNm ? 0 : wheelNm, state.frontShare);
 
