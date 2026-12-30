@@ -18,7 +18,7 @@
 
 **#464의 최종 비교와 사용자 직접 플레이에서 확인할 사항** · GC8과 Evo VI의 주행 차이를 운전자가 구별하는지 확인한다. 두 차의 출구 차이 약 80 cm 중 약 73 cm는 가속 전부터 있었다. Evo VI의 뒤 재배분만 바꾼 차이는 0.42 mm였고 100 ms 요레이트 차이는 조건에 따라 부호가 바뀌었다. 정상 주행의 뒤 좌우 최대 요구 차 19.28 N·m도 체감 근거로 삼지 않는다. 실제 점성 결합·Sure-Trac·AYC 제어 지도와 FH6 동급은 미확인이다.
 
-[79E 첫 두 차의 감속과 복귀](data/drive/79e-coast/README.md)에서 Center City Sedan과 Rittenhouse S의 P17/V2 감속 배분을 인수했다. [FR 두 차](data/drive/79e-fr/README.md)는 기존 판본을 유지한다. [일반 AWD 두 차의 고정 감속 배분](data/drive/79e-awd/README.md)은 P18/V2로 인수했다. [GT2·GT3의 기존 판본 유지 제안](data/drive/79e-gt/README.md)과 격리 저장·재시작은 #464에서 별도로 검토한다.
+[79E 첫 두 차의 감속과 복귀](data/drive/79e-coast/README.md)에서 Center City Sedan과 Rittenhouse S의 P17/V2 감속 배분을 인수했다. [FR 두 차](data/drive/79e-fr/README.md)는 기존 판본을 유지한다. [일반 AWD 두 차의 고정 감속 배분](data/drive/79e-awd/README.md)은 P18/V2로 인수했다. [GT2·GT3](data/drive/79e-gt/README.md)는 전진 직선 비교에서 P4/V1을 유지한다. [여섯 조합의 격리 저장·재시작](data/drive/79e-restart/README.md)은 #464에서 검토한다.
 
 <a id="keyboard-drift"></a>
 
