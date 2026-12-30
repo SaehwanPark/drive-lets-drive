@@ -180,3 +180,39 @@ it('defaults old or reserved assignments to off and shows a valid binding in the
     ),
   ).toBe(true);
 });
+
+it('keeps precise pedals and shift edges only on a versioned practice recording', () => {
+  const practice = { version: 1, car: 'ae86', drill: 'switchbacks', uphill: false } as const;
+  const recorder = new ReplayRecorder(4, practice);
+  recorder.reset(71, 'fr_grand', 'Sport', FIXED_DT);
+  const raw = makeInput(0.2030001);
+  recorder.record(0, raw);
+  raw.throttle = 0.2030002;
+  recorder.record(1, raw);
+  raw.gearShiftRequest = 1;
+  recorder.record(2, raw);
+  raw.gearShiftRequest = 0;
+  recorder.record(3, raw);
+  const saved = recorder.export();
+  const parsed = parseReplayDocument(JSON.parse(JSON.stringify(saved)))!;
+  expect(parsed.driftPractice).toEqual(practice);
+  const active = makeInput();
+  expect(
+    parsed.samples.map((sample) => {
+      applyReplaySample(active, sample);
+      return [active.throttle, active.gearShiftRequest];
+    }),
+  ).toEqual([
+    [0.2030001, 0],
+    [0.2030002, 0],
+    [0.2030002, 1],
+    [0.2030002, 0],
+  ]);
+  expect(parseReplayDocument({ ...saved, driftPractice: { ...practice, version: 2 } })).toBeNull();
+  expect(
+    parseReplayDocument({ ...saved, driftPractice: { ...practice, drill: 'full' } }),
+  ).toBeNull();
+  raw.steer = 1;
+  recorder.record(4, raw);
+  expect(() => recorder.export()).toThrow(/Incomplete/);
+});

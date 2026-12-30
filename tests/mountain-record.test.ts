@@ -4,6 +4,9 @@ import { reverseRoute } from '../src/shared/circuit/track';
 import { DEFAULT_SETTINGS } from '../src/shared/driver-settings';
 import { mountainKey, type MountainSetup } from '../src/shared/mountain';
 import { parseLap, storedLap, writeLap } from '../src/circuit-store';
+import { replayMountainPractice } from '../src/mountain-simulation';
+import { ReplayRecorder } from '../src/core/replay';
+import { FIXED_DT } from '../src/shared/types';
 import { mountainRun } from '../src/mountain-run';
 import { decodeGhost, encodeGhost, frameCount } from '../src/shared/circuit/ghost';
 const track = slope(),
@@ -57,4 +60,19 @@ it('never writes invalid or practice runs and handles full storage', async () =>
   expect(drill.clock.save).toBeUndefined();
   expect(setItem).not.toHaveBeenCalled();
   expect(writeLap(key, 30, lap)).toBe(false);
+});
+
+it('requires the same direction and donor when replaying a practice run', async () => {
+  const recorder = new ReplayRecorder(1, {
+    version: 1,
+    car: 'ae86',
+    drill: 'entry',
+    uphill: false,
+  });
+  recorder.reset(71, 'fr_grand', 'Sport', FIXED_DT);
+  const doc = recorder.export();
+  await expect(replayMountainPractice(reverseRoute(track), doc)).rejects.toThrow(/matching/);
+  await expect(replayMountainPractice(track, { ...doc, presetId: 'ff_compact' })).rejects.toThrow(
+    /matching/,
+  );
 });

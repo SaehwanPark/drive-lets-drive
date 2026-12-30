@@ -52,7 +52,11 @@ function drive(side = 1, practice = true) {
     expect(out.brake).toBe(reference.brake);
     expect(out.handbrake).toBe(reference.handbrake);
     if (!practice || active.drift.action === 'input') expect(out).toEqual(reference);
-    expect(Math.abs(out.steerAngleRad)).toBeLessThanOrEqual(lock + 1e-9);
+    const limit =
+      active.drift.action === 'input' || active.drift.action === 'release'
+        ? Math.max(lock, Math.abs(reference.steerAngleRad))
+        : lock;
+    expect(Math.abs(out.steerAngleRad)).toBeLessThanOrEqual(limit + 1e-9);
     return out.steerAngleRad;
   }
   return {
@@ -97,6 +101,16 @@ it('limits one transfer, returns on early release and never reloads an earlier k
     raw.steer = 0;
     for (let i = 0; i < 18; i++) expect(side * tick(Drift.Enabled)).toBeLessThanOrEqual(0);
   }
+});
+
+it('restores Sport’s extra steering travel after releasing just the assist key', () => {
+  const { press, tick, drift } = drive();
+  press();
+  for (let i = 0; i < 90; i++) tick();
+  expect(drift.beforeRad).toBeGreaterThan(lock);
+  for (let i = 0; i < 20; i++) tick(Drift.Enabled | Drift.Left);
+  expect(drift.intent.phase).toBe('idle');
+  expect(drift.afterRad).toBe(drift.beforeRad);
 });
 
 it('uses one bounded countersteer demand for measured slip, then gives control back', () => {

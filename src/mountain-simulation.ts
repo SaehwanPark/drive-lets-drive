@@ -35,7 +35,11 @@ export async function mountainSimulation(
 // Use the same stock car and practice spawn as the live menu. No record stores.
 export async function replayMountainPractice(track: Track, tape: ReplayDocument) {
   const practice = tape.driftPractice;
-  if (!practice || mountainPreset(practice.car).id !== tape.presetId)
+  if (
+    !practice ||
+    practice.uphill !== (track.direction === 'reverse') ||
+    mountainPreset(practice.car).id !== tape.presetId
+  )
     throw Error('Expected a matching practice recording');
   const start = practiceStart(track, practice.drill);
   const sim = await mountainSimulation(track, start, practice.car, tape.seed, practice.drill);

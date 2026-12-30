@@ -117,7 +117,10 @@ export class DriftSteering implements DriftFeedback {
     }
 
     const next = digitalStep(this.afterRad, target, raw, config, dt, lock);
-    this.afterRad = clamp(next, -lock, lock);
+    // Sport can give a long-held key slightly more lock. Hand that stock
+    // command back during release so a held key cannot prolong the assist.
+    const limit = releasing && raw.steer ? Math.max(lock, Math.abs(stock)) : lock;
+    this.afterRad = clamp(next, -limit, limit);
     return this.afterRad;
   }
 }
