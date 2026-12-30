@@ -63,17 +63,22 @@ export function legendPreset(model: Legend): VehiclePreset {
     pitchRadPerG: 0.009,
     rollRadPerG: 0.014,
   });
+  // These GTs keep their own power curves, shift limits and reverse gear.
+  // The five-speed road donor now includes geared engine braking.
   p.drivetrain = {
-    ...p.drivetrain,
-    gearRatios: turbo
-      ? [3.91, 2.29, 1.58, 1.18, 0.94, 0.79, 0.67]
-      : [3.75, 2.38, 1.72, 1.34, 1.11, 0.96, 0.84],
-    finalDriveRatio: turbo ? 3.96 : 4.27,
+    type: 'RR',
+    frontTorqueSplit: 0,
     peakTorqueNm: turbo ? 750 : 465,
+    idleRpm: 950,
+    redlineRpm: turbo ? 7200 : 8900,
     maxRpm: turbo ? 7400 : 9000,
     upshiftRpm: turbo ? 7180 : 8840,
     downshiftRpm: turbo ? 3900 : 5650,
-    redlineRpm: turbo ? 7200 : 8900,
+    finalDriveRatio: turbo ? 3.96 : 4.27,
+    gearRatios: turbo
+      ? [3.91, 2.29, 1.58, 1.18, 0.94, 0.79, 0.67]
+      : [3.75, 2.38, 1.72, 1.34, 1.11, 0.96, 0.84],
+    reverseRatio: 3.3,
     drivetrainEfficiency: 0.95,
     liftOffOversteerFactor: 0.19,
   };

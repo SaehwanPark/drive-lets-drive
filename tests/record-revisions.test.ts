@@ -223,6 +223,7 @@ it('views 61A without writes, rejects misaddressed bytes and restarts on the new
 
 it.each([
   ['ff_compact', 3, 7, 2],
+  ['rr_classic', 3, 9, 2],
   ['ae86', 5, 7, 2],
   ['nsx', 5, 7, 2],
   ['r32', 5, 8, 2],
@@ -262,8 +263,10 @@ it.each([
     }
     const before = structuredClone({ local, db });
     const setup =
-      car === 'ff_compact' ? ff : parseSetup({ group: 'sports', sport: car, sportGhost: 'ai' });
-    if (car !== 'ff_compact') expect(setup.sportGhost).toBe('personal');
+      oldPhysics === 3
+        ? parseSetup({ car })
+        : parseSetup({ group: 'sports', sport: car, sportGhost: 'ai' });
+    if (oldPhysics !== 3) expect(setup.sportGhost).toBe('personal');
     expect(referenceFor(setup, 1)).toBeUndefined();
     expect(recordKey(setup, 1, settings)).toContain(
       ':' + physics + ':' + setup.group + ':' + car + ':' + version + ':Sport:',

@@ -7,7 +7,7 @@ import { circuitLayout } from '../../src/shared/circuit/track';
 import { legendPreset, legends } from '../../src/shared/circuit/legends';
 import { LEGEND_PHYSICS_VERSION, LEGEND_SETUP_VERSION } from '../../src/shared/circuit/challenge';
 import { PHYSICS_VERSION } from '../../src/shared/circuit/timing';
-import { originalSpec, recordRevision } from '../../src/shared/circuit/revisions';
+import { originalRevision, originalSpec, recordRevision } from '../../src/shared/circuit/revisions';
 import { STOCK_ASSISTS, type DriverAssists } from '../../src/shared/driver-settings';
 import {
   DRIVING_MODE_ORDER,
@@ -62,7 +62,7 @@ interface Configuration {
 }
 
 // The original P3/P4 report predates the fleet rename. Preserve the labels
-// and derive the retired Civic's combinations from its stock input (row 0).
+// and derive retired road setups from their own stock inputs.
 // Live per-car measurements never read or update this archive.
 export const originalReport = 'docs/data/competition/duel-limits.json.gz';
 function originalInputs(): Configuration[] {
@@ -78,7 +78,11 @@ export function configurations(roadCar?: VehiclePreset['id']) {
   const rows: Configuration[] = [];
   const archived = roadCar ? null : originalInputs();
   for (const id of roadCar ? [roadCar] : VEHICLE_PRESET_ORDER) {
-    const stock = archived && id === 'ff_compact' ? archived[0]!.preset : VEHICLE_PRESETS[id];
+    const stock =
+      archived && !originalRevision(id, recordRevision(id))
+        ? archived[rows.length]!.preset
+        : VEHICLE_PRESETS[id];
+    assert.equal(stock.id, id);
     const { physics } = roadCar ? recordRevision(id) : originalSpec(id);
     for (const mode of DRIVING_MODE_ORDER)
       for (const suspension of tiers)

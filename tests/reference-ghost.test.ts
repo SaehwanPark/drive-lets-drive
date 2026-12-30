@@ -50,7 +50,7 @@ it('replays all 39 verified laps and rejects swapped, damaged and mistimed ghost
       const s = parseSetup({ car, id, mode: 'Comfort' });
       const old = archived[`${id}:1:3:road:${car}:Comfort:stock:1`];
       const ref = referenceFor(s, 1);
-      if (car === 'ff_compact') {
+      if (car === 'ff_compact' || car === 'rr_classic') {
         expect(ref).toBeUndefined();
         expect(
           referenceFor({ ...s, mode: 'Sport', parts: { ...s.parts, turbo: 2 } }, 1),

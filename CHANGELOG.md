@@ -5,6 +5,11 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.176.0] - 2026-12-30
+
+- The 911 Heritage uses the 1992 Carrera RS Basic's axle weights, five-speed gearing and rated torque and power. Lifting the throttle slows the rear wheels through the selected gear. The engine position and front and rear tire sizes now affect rotation and grip.
+- Remeasured the 911 Heritage driving guides. P9/V2 keeps earlier results and ghosts separate. Previous AI laps and class times remain unavailable for the new setup.
+
 ## [1.175.0] - 2026-12-30
 
 - The Skycrest GT-32 now sends drive forward when the rear tires run short of grip. It returns to rear drive as demand falls. The Impulse WR-6 and Lance Evo VI use separate front and rear track widths. All three account for engine placement and coast through the selected gear.

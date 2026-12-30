@@ -275,6 +275,13 @@ const civicMass = 1040;
 const civicScale = civicMass / 1220;
 const civicNm = 16 * 9.80665;
 
+// 1992 Carrera RS 3.6 Basic, C10. Keep the model's existing axle centers,
+// rolling radii and suspension travel. See docs/phase79c-rr.md.
+const rsMass = 1220;
+const rsFront = 490 / rsMass;
+const rsScale = rsMass / 1260;
+const rsLoadPerMm = (rsMass * 9.81) / (2 * (205 + 255));
+
 export const VEHICLE_PRESETS: Readonly<Record<VehicleId, VehiclePreset>> = {
   ff_compact: {
     id: 'ff_compact',
@@ -753,7 +760,7 @@ export const VEHICLE_PRESETS: Readonly<Record<VehicleId, VehiclePreset>> = {
     name: '911 Heritage (RR)',
     description:
       'Rear-engine pendulum with ferocious traction out of corners and lift-off rotation.',
-    massKg: 1260,
+    massKg: rsMass,
     halfWidthM: 0.91,
     halfHeightM: 0.36,
     halfLengthM: 2.16,
@@ -761,13 +768,19 @@ export const VEHICLE_PRESETS: Readonly<Record<VehicleId, VehiclePreset>> = {
     halfTrackM: 0.8,
     frontAxleZM: 1.3,
     rearAxleZM: 1.24,
-    comOffsetZM: 0.24,
-    comOffsetYM: -0.29,
-    brakeForceMaxN: 18200,
+    comOffsetZM: 1.24 - rsFront * (1.3 + 1.24),
+    comOffsetYM: 0.56 - (0.33 + 0.36 - 0.08 + 0.42 - (rsMass * 9.81) / (4 * 43000 * rsScale)),
+    massDistribution: {
+      frontFraction: rsFront,
+      cgHeightM: 0.56,
+      // Estimated combined centroid of the rear flat-six and forward gearbox.
+      powertrain: { fraction: 1 / 6, centerZM: 1.49, transverse: false },
+    },
+    brakeForceMaxN: Math.round(18200 * rsScale),
     frontBrakeBias: 0.59,
     handbrakeForceN: 11800,
     dragAreaCdA: 0.59,
-    rollingResistanceN: 195,
+    rollingResistanceN: Math.round(195 * rsScale),
     antiFlipStrength: 9.5,
     maxAngularSpeedRadS: 4.8,
     bodyColorHex: 0xf59e0b,
@@ -781,17 +794,19 @@ export const VEHICLE_PRESETS: Readonly<Record<VehicleId, VehiclePreset>> = {
       slipRatioFloorFactor: 0.74,
       lateralStiffness: 1.2,
       loadSensitivity: 0.023,
-      refWheelLoadN: 3200,
-      frontGripBias: 1.05,
+      refWheelLoadN: (rsMass * 9.81) / 4,
+      frontGripBias: 1,
+      combinedDemand: 'contact',
+      axleReferenceN: [205 * rsLoadPerMm, 255 * rsLoadPerMm],
     },
     suspension: {
       restLengthM: 0.42,
       maxTravelM: 0.3,
-      springRateNm: 43000,
-      bumpDampingNsM: 4400,
-      reboundDampingNsM: 5600,
-      antiRollFrontNm: 7400,
-      antiRollRearNm: 8200,
+      springRateNm: 43000 * rsScale,
+      bumpDampingNsM: 4400 * rsScale,
+      reboundDampingNsM: 5600 * rsScale,
+      antiRollFrontNm: 7400 * rsScale,
+      antiRollRearNm: 8200 * rsScale,
       visualExaggeration: 1.45,
       pitchRadPerG: 0.031,
       rollRadPerG: 0.037,
@@ -799,17 +814,31 @@ export const VEHICLE_PRESETS: Readonly<Record<VehicleId, VehiclePreset>> = {
     drivetrain: {
       type: 'RR',
       frontTorqueSplit: 0.0,
-      peakTorqueNm: 405,
+      peakTorqueNm: 325,
+      coastBraking: 'driven',
+      tractionFeedback: 'axle',
+      overrunCc: 3600,
+      // M64/03 rated torque and power. Other samples and shifts are estimates.
+      torqueCurve: [
+        [950, 150],
+        [2000, 250],
+        [3500, 300],
+        [4800, 325],
+        [5500, 317],
+        [6100, (191 * 30000) / (6100 * Math.PI)],
+        [6500, 272],
+        [6800, 0],
+      ],
       idleRpm: 950,
-      redlineRpm: 7500,
-      maxRpm: 8100,
-      upshiftRpm: 7000,
+      redlineRpm: 6600,
+      maxRpm: 6800,
+      upshiftRpm: 6400,
       downshiftRpm: 2900,
-      finalDriveRatio: 3.62,
-      gearRatios: [3.6, 2.25, 1.58, 1.19, 0.94, 0.77],
-      reverseRatio: 3.3,
+      finalDriveRatio: 3.444,
+      gearRatios: [3.154, 1.895, 1.407, 1.086, 0.868],
+      reverseRatio: 2.857,
       drivetrainEfficiency: 0.89,
-      liftOffOversteerFactor: 0.65,
+      liftOffOversteerFactor: 0,
     },
     assist: { ...BASE_ASSIST, maxDriftAngleDeg: 36 },
   },
@@ -994,7 +1023,6 @@ export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
   if (revised && !dynamics) return null;
 
   if (
-    'axleReferenceN' in tire ||
     !isFiniteInRange(tire.peakMu, 0.2, 2.5) ||
     !isFiniteInRange(tire.slipAnglePlateauStartRad, 0.02, 0.8) ||
     !isFiniteInRange(tire.slipAnglePlateauEndRad, 0.05, 1.2) ||
@@ -1010,6 +1038,20 @@ export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
     !isFiniteInRange(tire.frontGripBias, 0.5, 1.5)
   ) {
     return null;
+  }
+  let axleReferenceN: TireConfig['axleReferenceN'];
+  if ('axleReferenceN' in tire) {
+    const pair = tire.axleReferenceN;
+    if (
+      !dynamics ||
+      !Array.isArray(pair) ||
+      pair.length !== 2 ||
+      !isFiniteInRange(pair[0], 500, 15000) ||
+      !isFiniteInRange(pair[1], 500, 15000) ||
+      Math.abs(pair[0] + pair[1] - 2 * tire.refWheelLoadN) > 1e-6
+    )
+      return null;
+    axleReferenceN = [pair[0], pair[1]];
   }
 
   if (
@@ -1113,6 +1155,7 @@ export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
       refWheelLoadN: tire.refWheelLoadN,
       frontGripBias: tire.frontGripBias,
       ...(dynamics && { combinedDemand: 'contact' }),
+      ...(axleReferenceN && { axleReferenceN }),
     },
     suspension: {
       restLengthM: susp.restLengthM,
