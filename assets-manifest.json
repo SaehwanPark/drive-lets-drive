@@ -1908,6 +1908,17 @@
       "lazy": true
     },
     {
+      "path": "src/data/generated/haruna-ecotopes.json",
+      "name": "Haruna · terrain and catchment cues",
+      "purpose": "16 m valley heights and 8 m elevation, aspect, relief, slope and intercepted catchment from twenty DEM5A tiles along the existing Haruna course",
+      "sourceUrl": "https://maps.gsi.go.jp/development/ichiran.html#dem",
+      "author": "Corridor via © OpenStreetMap contributors (ODbL-1.0, licenses/haruna.json) · 出典：国土地理院「地理院タイル（標高タイル（基盤地図情報数値標高モデル））」を加工して作成 https://maps.gsi.go.jp/help/use.html",
+      "license": "PDL-1.0 (GSI)",
+      "licenseUrl": "https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "tools/haruna/samples.json",
       "name": "Haruna · road and elevation samples",
       "purpose": "Gunma 33 · two-lane road profile for downhill and uphill runs",
@@ -2273,7 +2284,7 @@
     },
     {
       "path": "assets/source/haruna33/wayside.blend",
-      "purpose": "White cable posts, highland vegetation, battered walls, stone steps, lamps and a hill hotel",
+      "purpose": "Cable posts, Numanohara silver grass, dwarf bamboo, talus, battered walls, stone steps, lamps and a hill hotel",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/haruna33",
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
@@ -2282,7 +2293,7 @@
     },
     {
       "path": "public/av/haruna/wayside.glb",
-      "purpose": "Gunma 33 highland, forest cuts and Ikaho approach components",
+      "purpose": "Gunma 33 highland grasses, fractured bank stones, forest cuts and Ikaho approach components",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/haruna33",
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",

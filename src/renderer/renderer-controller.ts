@@ -133,7 +133,7 @@ export class RendererController {
     this.lights = cityOverlays ? new VehicleLights(cityOverlays.group, built.quayBeam) : null;
     this.sky =
       (cityOverlays || road || built.training) && renderer.backendName !== 'WebGL2'
-        ? new CitySky(built.scene, renderer, !!road)
+        ? new CitySky(built.scene, renderer, !!road, road?.track.id === 'haruna')
         : null;
     this.view = new DriverView(built, preset);
     const { skyline, vehicle } = built;

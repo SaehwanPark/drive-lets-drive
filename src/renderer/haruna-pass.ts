@@ -8,7 +8,7 @@ import { fitHillside, clearBend } from './haruna-earth';
 import { fitSteel, type RoadKit } from './haruna-hardware';
 import { outcrops } from './haruna-humus';
 import { layVerge } from './haruna-verge';
-import { undergrowth } from './haruna-undergrowth';
+import { blades, undergrowth } from './haruna-undergrowth';
 import { buildWalls } from './haruna-revetment';
 import { attach } from './haruna-mesh';
 import { mineral } from './haruna-mineral';
@@ -21,6 +21,7 @@ import type { WaysideKit } from './haruna-wayside';
 import { embankments } from './haruna-embankment';
 import { summitWood, apron } from './haruna-summit';
 import { treebelt } from './haruna-treebelt';
+import { layTrail } from './haruna-trail';
 import { onsen } from './haruna-onsen';
 
 export function installPass(
@@ -64,8 +65,19 @@ export function installPass(
   };
   const earth = canopy?.surface(ground) ?? new T.MeshStandardMaterial(ground);
   attach(scene, resources, 'survey', hill.surface, earth);
+  layTrail(field, scene, resources, soil);
   const hardware = fitSteel(parts, path, track, hill, scene, resources, canopy);
-  const bank = embankments(track, field, hill, path, scene, resources, soil, hardware.grit);
+  const bank = embankments(
+    track,
+    field,
+    hill,
+    path,
+    scene,
+    resources,
+    soil,
+    hardware.grit,
+    blades(hardware.power, 2.8, canopy),
+  );
   const windows = onsen(track, path, scene, resources, hardware.grit);
   const coping = buildWalls(
     track,

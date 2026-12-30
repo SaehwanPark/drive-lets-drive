@@ -225,6 +225,7 @@ export class CitySky {
     private readonly scene: THREE.Scene,
     renderer: ActiveRenderer,
     forest = false,
+    haruna = false,
   ) {
     const input = cityProbe(forest);
     this.environment = renderer.filterEnvironment(input);
@@ -246,7 +247,21 @@ export class CitySky {
       const slope = smoothstep(10, 229, depth).mul(this.air).mul(0.174);
       const veil = haze.mul(mix(1, high.mul(0.48).add(0.52), haze.oneMinus()));
       const valley = mix(mist, mist.mul(vec3(0.53, 0.63, 0.68)), this.air.mul(veil.oneMinus()));
-      scene.fogNode = fog(valley, veil.add(slope.mul(veil.oneMinus())));
+      const amount = veil.add(slope.mul(veil.oneMinus()));
+      if (haruna) {
+        // A short, dark blue-grey scattering layer between the next ridge
+        // and the sky. No extra haze in the driver's braking foreground.
+        const behind = smoothstep(58, 255, positionView.length());
+        const mid = behind.mul(mix(0.119, 0.052, this.night)).mul(veil.oneMinus());
+        const slate = mix(this.zenith, this.horizon, 0.57).mul(vec3(0.44, 0.58, 0.68));
+        const transmission = amount.oneMinus();
+        const strength = amount.add(mid.mul(transmission));
+        const colour = valley
+          .mul(amount)
+          .add(slate.mul(mid).mul(transmission))
+          .div(strength.max(0.00001));
+        scene.fogNode = fog(colour, strength);
+      } else scene.fogNode = fog(valley, amount);
     }
     const sky = new MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, fog: false });
     const dir = positionLocal.normalize();

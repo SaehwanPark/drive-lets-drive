@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.166.0] - 2026-12-29
+
+- Restored the drop across the Haruna valley and shaped the forest with aspect, drainage and elevation. Numanohara now has silver grass, bamboo, mown margins and a worn path. The distant hills pick up more of the sky colour beyond the braking foreground. Kept the road surface, controls, view settings and times intact.
+
 ## [1.165.0] - 2026-12-29
 
 - Rebuilt Proto 919 Evolution around the June 2018 record car with a movable front diffuser and rear wing, open wheel tunnels, a fitted driver, a live yoke and a rear camera. Split the V4 pulses, exhaust recovery, front boost and regeneration in the sound mix. Kept the existing seven-speed drive, energy limits, automatic aero and cameras.
