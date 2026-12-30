@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { guideProfile } from '../src/data/guide-profile';
+import { STOCK_ASSISTS } from '../src/shared/driver-settings';
 import { parseReplayDocument } from '../src/core/replay';
 import {
   VEHICLE_PRESET_ORDER,
@@ -15,6 +17,53 @@ describe('preset & replay schema guards', () => {
       expect(parsed).not.toBeNull();
       expect(parsed?.id).toBe(id);
     }
+  });
+
+  it.each(['ff_exec', 'rr_targa'] as const)(
+    'round-trips %s six-speed coast selection independently of the five-speed model',
+    (id) => {
+      const legacy = cloneVehiclePreset(VEHICLE_PRESETS[id]);
+      delete legacy.drivetrain.coastBraking;
+      expect(parseVehiclePreset(JSON.parse(JSON.stringify(legacy)))).toEqual(legacy);
+      const drive = { ...legacy.drivetrain, coastBraking: 'driven' as const };
+      const read = (overrides: object) =>
+        parseVehiclePreset({
+          ...legacy,
+          drivetrain: Object.fromEntries(Object.entries({ ...drive, ...overrides }).reverse()),
+        });
+      const imported = read({})!;
+      expect(imported).toEqual({ ...legacy, drivetrain: drive });
+      expect(JSON.stringify(parseVehiclePreset(JSON.parse(JSON.stringify(imported))))).toBe(
+        JSON.stringify(imported),
+      );
+      expect(() => guideProfile(imported, 'Sport', STOCK_ASSISTS)).toThrow(
+        /Missing guide measurements/,
+      );
+      for (const bad of [
+        { coastBraking: 'rear' },
+        { coastBraking: null },
+        { coastBraking: undefined },
+        { frontTorqueSplit: 0.5 },
+        { type: 'AWD' },
+        { overrunCc: 2400 },
+        { tractionFeedback: 'axle' },
+        { gearRatios: drive.gearRatios.slice(0, 5) },
+      ])
+        expect(read(bad)).toBeNull();
+      expect(
+        parseVehiclePreset({
+          ...legacy,
+          drivetrain: drive,
+          tire: { ...legacy.tire, combinedDemand: 'contact' },
+        }),
+      ).toBeNull();
+    },
+  );
+
+  it('keeps the standalone coast option out of other six-speed donors', () => {
+    const donor = cloneVehiclePreset(VEHICLE_PRESETS.fr_coupe);
+    donor.drivetrain.coastBraking = 'driven';
+    expect(parseVehiclePreset(donor)).toBeNull();
   });
 
   it('rejects malformed presets and inverted slip plateaus', () => {
