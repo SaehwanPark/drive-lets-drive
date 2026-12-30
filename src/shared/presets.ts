@@ -124,7 +124,10 @@ export interface ElectricSpec {
 }
 
 export interface HybridSpec {
-  readonly gearTorque: readonly [number, number, number, number, number, number, number];
+  /** Independent front machines and a clutch on the combustion/crank path only. */
+  readonly independentFront?: Readonly<{ maxRpm: number; clutchSec: number }>;
+  /** Legacy geared demand schedule. */
+  readonly gearTorque?: readonly [number, number, number, number, number, number, number];
   readonly cylinders: number;
   readonly engineKW: number;
   readonly crankKW: number;
