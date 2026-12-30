@@ -1,5 +1,4 @@
-import { LEGEND_PHYSICS_VERSION, LEGEND_SETUP_VERSION } from '../shared/circuit/challenge';
-import { PHYSICS_VERSION } from '../shared/circuit/timing';
+import { recordRevision } from '../shared/circuit/revisions';
 import type { GuideProfile } from '../shared/circuit/guide';
 import type { DriverAssists } from '../shared/driver-settings';
 import type { DrivingMode, VehiclePreset } from '../shared/presets';
@@ -30,15 +29,15 @@ export function guideProfile(
   const model = spec.track?.model;
   const key = model ? (`${model}:Sport` as const) : (`${spec.id}:${mode}` as const);
   const p = measured.profiles[key];
+  const revision = recordRevision(model ?? spec.id);
   const s = p.springs.indexOf(spec.suspension.springRateNm);
   const t = p.mu.indexOf(spec.tire.peakMu);
   const b = p.brakes.indexOf(spec.brakeForceMaxN);
   const u = p.torque.indexOf(spec.drivetrain.peakTorqueNm);
   if (
     Math.min(s, t, b, u) < 0 ||
-    measured.road !== PHYSICS_VERSION ||
-    measured.legends !== LEGEND_PHYSICS_VERSION ||
-    measured.setup !== LEGEND_SETUP_VERSION
+    revision.physics !== (model ? measured.legends : measured.road) ||
+    revision.version !== (model ? measured.setup : 1)
   )
     throw Error('Circuit guide measurements out of date');
   const corner = 3 * s + t,

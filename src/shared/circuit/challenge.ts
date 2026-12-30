@@ -1,21 +1,20 @@
 import type { VehicleId } from '../presets';
-import { PHYSICS_VERSION } from './timing';
+import { recordRevision } from './revisions';
 import { records } from './legends';
 import type { Legend } from './legends';
 import type { CourseId, Setup } from './setup';
 
-// Version 3 remains the immutable road-car path. The record setups have
-// their own physics and setup revisions, shared with the packaged replays.
-export const LEGEND_PHYSICS_VERSION = 4;
-export const LEGEND_SETUP_VERSION = 1;
+export { LEGEND_PHYSICS_VERSION, LEGEND_SETUP_VERSION } from './revisions';
 export const ghostChoices = ['off', 'personal', 'ai'] as const;
 export type GhostChoice = (typeof ghostChoices)[number];
 
 export function referenceId(course: CourseId, version: number, car: Legend) {
-  return [course, version, LEGEND_PHYSICS_VERSION, 'legends', car, LEGEND_SETUP_VERSION].join(':');
+  const spec = recordRevision(car);
+  return [course, version, spec.physics, 'legends', car, spec.version].join(':');
 }
 export function roadReferenceId(course: CourseId, version: number, car: VehicleId) {
-  return [course, version, PHYSICS_VERSION, 'road', car, 'Comfort', 'stock', 1].join(':');
+  const spec = recordRevision(car);
+  return [course, version, spec.physics, 'road', car, 'Comfort', 'stock', spec.version].join(':');
 }
 export function targetCar(s: Setup) {
   return s.group === 'legends' && s.id === 'north' && s.attack && s.practice === null

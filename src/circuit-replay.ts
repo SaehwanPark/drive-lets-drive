@@ -3,7 +3,7 @@ import type { GhostChoice } from './shared/circuit/challenge';
 import { verifiedReference, type ReferenceLap } from './data/circuit-references';
 import type { LapClock } from './shared/circuit/timing';
 import type { VehicleSnapshot } from './shared/types';
-import { readLap, boundRecord } from './circuit-store';
+import { readLap, boundRecord, sameLap } from './circuit-store';
 import { loadGhost, saveGhost, saveBoundBest } from './ghost-store';
 
 export class CircuitReplay implements GhostPlayback {
@@ -29,7 +29,7 @@ export class CircuitReplay implements GhostPlayback {
   ) {
     if (restored !== undefined) {
       this.best = restored?.time === prior ? restored : null;
-    } else if (prior !== undefined) {
+    } else if (prior !== undefined && !boundRecord(key)) {
       this.reading = true;
       void loadGhost(key, prior).then((lap) => {
         if (this.reading) this.best = lap;
@@ -100,7 +100,7 @@ export class CircuitReplay implements GhostPlayback {
     const local = readLap(this.key, c.track.length);
     // A faster record in another tab must retain its own replay. With a
     // full localStorage, a Legends backup can still carry the faster lap.
-    if (local && local.time < c.best.time) {
+    if (local && local.time <= c.best.time && !sameLap(local, c.best)) {
       this.unsaved = true;
       return;
     }

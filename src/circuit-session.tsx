@@ -10,7 +10,7 @@ import { audition } from './audio/ignition';
 import { CircuitMenu } from './hud/CircuitMenu';
 import { moveInMenu, watchPad } from './input/gamepad-menu';
 import { battleChoice, raceChoice, type Contest } from './shared/circuit/contest';
-import { readLap, readSetup, readEntry } from './circuit-store';
+import { boundRecord, readLap, readSetup, readEntry } from './circuit-store';
 import { loadBoundBest } from './ghost-store';
 import type { DriverSettings } from './shared/driver-settings';
 import { nextGhost } from './shared/circuit/challenge';
@@ -211,7 +211,7 @@ export function visitCircuit(
           hud,
         );
       show(best?.time ?? Infinity);
-      if (!loading && !contest && setup.group !== 'road' && setup.attack)
+      if (!loading && !contest && boundRecord(k) && setup.attack)
         void loadBoundBest(k, map.length).then(({ lap }) => {
           if (menuId === token && lap && lap.time !== (best?.time ?? Infinity)) show(lap.time);
         });

@@ -22,7 +22,7 @@ import {
   type UpgradeLoadout,
 } from '../upgrades';
 import type { TimeOfDay } from '../phase2-types';
-import { PHYSICS_VERSION } from './timing';
+import { legacyRoad, recordRevision } from './revisions';
 
 export const courses = [
   { id: 'gp', name: 'GP-Strecke', year: 'Grand Prix' },
@@ -93,7 +93,7 @@ export function parseSetup(value: unknown): Setup {
 }
 export function recordKey(s: Setup, version: number, settings: DriverSettings) {
   if (s.group === 'sports') {
-    const spec = mountainPreset(s.sport).mountain!;
+    const spec = recordRevision(s.sport);
     return [
       productId,
       'lap',
@@ -101,7 +101,7 @@ export function recordKey(s: Setup, version: number, settings: DriverSettings) {
       version,
       spec.physics,
       'sports',
-      spec.id,
+      s.sport,
       spec.version,
       'Sport',
       settings.scheme,
@@ -119,6 +119,7 @@ export function recordKey(s: Setup, version: number, settings: DriverSettings) {
       settings.keyboard,
       settings.mouse,
     ].join(':');
+  const spec = recordRevision(s.car);
   const { suspension, turbo, tires, brakes } = s.parts;
   const { response, countersteer, stability } = settings.assists;
   return [
@@ -126,8 +127,8 @@ export function recordKey(s: Setup, version: number, settings: DriverSettings) {
     'lap',
     s.id,
     version,
-    PHYSICS_VERSION,
-    s.car,
+    spec.physics,
+    ...(legacyRoad(spec) ? [s.car] : ['road', s.car, spec.version]),
     s.mode,
     suspension,
     turbo,

@@ -27,7 +27,7 @@ import { RendererController } from './renderer';
 import { CompetitionMusic, type MusicLevel } from './hud/CompetitionMusic';
 import { DrivingGuide } from './hud/DrivingGuide';
 import { CircuitHud } from './hud/CircuitHud';
-import { readLap, writeLap, writeSetup, writeEntry } from './circuit-store';
+import { boundRecord, readLap, sameLap, writeLap, writeSetup, writeEntry } from './circuit-store';
 import { loadBoundBest } from './ghost-store';
 import { STOCK_ASSISTS, type DriverSettings } from './shared/driver-settings';
 import { ghostChoice, nextGhost } from './shared/circuit/challenge';
@@ -85,7 +85,8 @@ export async function drive(
         ? stationBefore(track, 125)
         : (practice?.start ?? circuitStart(setup, track));
   const key = recordKey(setup, track.version, settings);
-  const prior = fixed && setup.attack ? await loadBoundBest(key, track.length) : null;
+  const bound = boundRecord(key);
+  const prior = bound && setup.attack ? await loadBoundBest(key, track.length) : null;
   const layout = circuitLayout(track, start);
   const sim = await HeadlessSimulation.create({
     layout,
@@ -174,9 +175,16 @@ export async function drive(
   }
   let clock = fresh();
   if (prior?.lap && (!clock.best || prior.lap.time < clock.best.time)) clock.best = prior.lap;
+  const restored = prior?.lap && clock.best && sameLap(prior.lap, clock.best) ? prior.ghost : null;
   const reference = referenceFor(setup, track.version);
   const replay = setup.attack
-    ? new CircuitReplay(key, ghostChoice(setup), clock.best?.time, reference, prior?.ghost)
+    ? new CircuitReplay(
+        key,
+        ghostChoice(setup),
+        clock.best?.time,
+        reference,
+        bound ? restored : undefined,
+      )
     : null;
   if (replay) renderer.followGhost(replay);
   function toggleGhost() {
@@ -315,8 +323,8 @@ export async function drive(
         paused={paused}
         idle={idle}
         gamepad={gamepad}
-        unsaved={unsaved || !!event?.book.temporary || (lapFailed && !fixed)}
-        backup={fixed && lapFailed ? replay?.backedUp : undefined}
+        unsaved={unsaved || !!event?.book.temporary || (lapFailed && !bound)}
+        backup={bound && lapFailed ? replay?.backedUp : undefined}
         clock={clock}
         v={renderer.spectator ?? v}
         mouse={session.input.mousePosition}

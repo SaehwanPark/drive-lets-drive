@@ -1,10 +1,9 @@
 import { productId } from './storage-keys';
-import { LEGEND_PHYSICS_VERSION, LEGEND_SETUP_VERSION } from './circuit/challenge';
+import { recordRevision } from './circuit/revisions';
 import { isLegend } from './fleet';
 import type { GuideOptions } from './circuit/guide';
 import { STOCK_ASSISTS, type DriverSettings } from './driver-settings';
-import { PHYSICS_VERSION } from './circuit/timing';
-import { mountainPreset, type MountainCar } from './mountain-cars';
+import type { MountainCar } from './mountain-cars';
 import type { Track } from './circuit/track';
 import type { TimeOfDay } from './phase2-types';
 
@@ -54,7 +53,7 @@ export function mountainSection(track: Track, drill: Drill | null) {
 }
 export function mountainKey(track: Track, car: MountainCar, settings: DriverSettings) {
   const fixed = isLegend(car);
-  const spec = fixed ? undefined : mountainPreset(car).mountain;
+  const spec = recordRevision(car);
   return [
     productId,
     'mountain',
@@ -64,9 +63,9 @@ export function mountainKey(track: Track, car: MountainCar, settings: DriverSett
     'full',
     car,
     fixed ? 'legends' : 'stock',
-    fixed ? LEGEND_SETUP_VERSION : (spec?.version ?? 1),
+    spec.version,
     'Sport',
-    fixed ? LEGEND_PHYSICS_VERSION : (spec?.physics ?? PHYSICS_VERSION),
+    spec.physics,
     STOCK_ASSISTS.response,
     STOCK_ASSISTS.countersteer,
     STOCK_ASSISTS.stability,
