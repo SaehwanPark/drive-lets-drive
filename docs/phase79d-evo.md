@@ -2,7 +2,7 @@
 
 **[보류한 후보 4101b08f](https://github.com/SaehwanPark/drive-lets-drive/commit/4101b08f0503182fb8a5d96570e901ec89e68c89) · Proto 919 Evolution (`evo`) · P13/V2**
 
-> 이 문서는 P13/V2 당시의 입력과 관측이다. [#475의 P14/V3](phase79d-evo-contact.md)에서 타이어 수직 변형과 복귀를 반영했다. 양축 구동 중단이 5회 남아 병합을 보류한다.
+> 이 문서는 P13/V2 당시의 입력과 관측이다. [#475의 P14/V3](phase79d-evo-contact.md)에서 타이어 수직 변형과 복귀를 반영했다. 당시 양축 구동 중단이 5회 남아 보류했다. 이후 [P15/V4의 후륜 회전·차동기](phase79d-evo-lock.md)를 별도로 검토한다.
 
 [제조사 사양 원장](phase79a-specs.md) · [2018년 자료와 사진 치수](data/av/cars-417/evo/reference.md) · [원본 10건과 검산법](data/drive/79d-evo/README.md) · [이전 P4/V1](legends-sprint.md) · [#463](https://github.com/SaehwanPark/drive-lets-drive/issues/463)
 

@@ -1,6 +1,6 @@
 # V4 프로토타입의 고속 접지와 전륜 보조 · Phase 23
 
-> 아래는 P4/V1 당시의 기록이다. [79D의 P13/V2](phase79d-evo.md)와 [수직 변형을 적용한 P14/V3](phase79d-evo-contact.md)는 별도 판본이다. 이전 랩·최고속도·고스트와 전륜 보조 대조는 당시 물리로 측정했다.
+> 아래는 P4/V1 당시의 기록이다. [79D의 P13/V2](phase79d-evo.md), [수직 변형을 적용한 P14/V3](phase79d-evo-contact.md), [후륜 차동기를 적용한 P15/V4](phase79d-evo-lock.md)는 별도 판본이다. 이전 랩·최고속도·고스트와 전륜 보조 대조는 당시 물리로 측정했다.
 
 [통과 기준](legends.md#phase-23) · [검증 전용 구간](legends-reference.md#holdout) · [재현 절차](legends-replay.md#v4-프로토타입) · [#140](https://github.com/SaehwanPark/drive-lets-drive/issues/140)
 

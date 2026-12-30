@@ -1,6 +1,8 @@
 # 79D · 919 Hybrid Evo의 호엔라인 탈출과 구동 중단
 
-**[초안 #475](https://github.com/SaehwanPark/drive-lets-drive/pull/475) · Proto 919 Evolution · P14/V3 · HOLD**
+**[보류한 후보 2c4d1f3d](https://github.com/SaehwanPark/drive-lets-drive/commit/2c4d1f3dfc2338262a1d142725c0bc438b951333) · Proto 919 Evolution · P14/V3**
+
+> 이 문서의 수치와 판단은 P14/V3 당시의 기록이다. [초안 #475](https://github.com/SaehwanPark/drive-lets-drive/pull/475)의 후속 [P15/V4](phase79d-evo-lock.md)는 이 수직 모델을 유지하고 뒤 반축 회전과 차동 잠금을 다룬다.
 
 [기존 P13/V2의 제조사 근거와 기구](phase79d-evo.md) · [새 원본 9건과 검산 명령](data/drive/79d-evo-contact/README.md) · [제동 화면](data/drive/79d-evo-contact/evo-20488.jpg) · [재가속 화면](data/drive/79d-evo-contact/evo-20630.jpg)
 
