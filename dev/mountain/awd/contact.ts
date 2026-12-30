@@ -104,7 +104,8 @@ export async function stage(
       ]),
     };
   }
-  function step(raw: Pedals, shift: 0 | 1 = 0) {
+  function step(raw: Pedals, shift: 0 | 1 = 0, assists = STOCK_ASSISTS) {
+    cmd.assists = assists;
     [cmd.throttle, cmd.steer, cmd.brake] = raw;
     cmd.gearShiftRequest = shift;
     const { x, z } = v.position,
