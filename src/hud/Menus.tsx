@@ -1,3 +1,4 @@
+import { PausedDispatch } from './DispatchHud';
 import { useText, type Message } from './messages';
 import { LanguagePicker } from './LanguagePicker';
 import { useState } from 'preact/hooks';
@@ -44,6 +45,9 @@ export function PauseMenu({ snapshot, actions }: MenuProps) {
             ? t('Resume to lock the pointer. If your browser blocks it, drag on the road to steer.')
             : snapshot.presetName + ' · ' + t(snapshot.drivingMode)}
         </p>
+        {snapshot.view.mode === 'cockpit' && snapshot.phase2?.sceneId === 'philly' && (
+          <PausedDispatch p2={snapshot.phase2} />
+        )}
         <DrivingGuide
           settings={snapshot.settings}
           chase={{

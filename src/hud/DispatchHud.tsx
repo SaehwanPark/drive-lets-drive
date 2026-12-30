@@ -115,10 +115,11 @@ export function RideHint({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
   );
 }
 
-function Ride({ p2 }: { p2: Readonly<Phase2HudSnapshot> }) {
+function Ride({ p2, compact = false }: { p2: Readonly<Phase2HudSnapshot>; compact?: boolean }) {
   const t = useText();
   const { dispatch: d, dialogue, nav } = p2;
   if (!d.activeTier) return null;
+  const onBanner = compact && nav.hasRoute && !p2.autoStopActive && nav.nextTurn === 'arrive';
   const pickup = d.phase === 'to_pickup' || d.phase === 'pickup_stop';
   return (
     <section class="hud-card hud-ride-card" aria-label={pickup ? t('Pickup') : t('Dropoff')}>
@@ -134,9 +135,10 @@ function Ride({ p2 }: { p2: Readonly<Phase2HudSnapshot> }) {
       </div>
       <div class={pickup ? 'hud-ride-stage' : 'hud-ride-stage is-dropoff'}>
         <span>
-          {pickup ? t('Pick up') : t('Drop off')} · {Math.round(nav.distanceRemainingM)} m
+          {pickup ? t('Pick up') : t('Drop off')}
+          {!onBanner && <> · {Math.round(nav.distanceRemainingM)} m</>}
         </span>
-        <b>{d.destination}</b>
+        {!onBanner && <b>{d.destination}</b>}
       </div>
       {!pickup && (
         <>
@@ -165,12 +167,58 @@ function Ride({ p2 }: { p2: Readonly<Phase2HudSnapshot> }) {
   );
 }
 
+function OfferDetails({ offer }: { offer: NonNullable<Phase2HudSnapshot['dispatch']['offer']> }) {
+  const t = useText();
+  return (
+    <>
+      {' '}
+      <div class="hud-call-header">
+        <strong>${Math.round(offer.baseFare * offer.surgeMultiplier)}</strong>
+        <Tier tier={offer.tier} />
+        <span class={offer.offerExpiresInSec < 6 ? 'hud-time is-urgent' : 'hud-time'}>
+          <Icon name="clock" />
+          {Math.ceil(offer.offerExpiresInSec)}
+          {t('s')}
+        </span>
+      </div>
+      <div class="hud-rider">
+        {offer.passengerName} · {t(TIER_META[offer.tier].preference)}
+      </div>
+      <div class="hud-call-route">
+        <div role="group" aria-label={t('Pickup')}>
+          {offer.pickupName}
+        </div>
+        <div role="group" aria-label={t('Dropoff')}>
+          {offer.dropoffName}
+        </div>
+      </div>
+      <div class="hud-route-length">
+        {offer.routeDistanceM} {t('m · ETA')} {offer.estimatedEtaSec}
+        {t('s')}
+      </div>
+    </>
+  );
+}
+
+export function PausedDispatch({ p2 }: { p2: Readonly<Phase2HudSnapshot> }) {
+  const { phase, offer, activeTier } = p2.dispatch;
+  if (phase === 'offered' && offer)
+    return (
+      <div class="paused-offer">
+        <OfferDetails offer={offer} />
+      </div>
+    );
+  return activeTier ? <Ride p2={p2} /> : null;
+}
+
 export function DispatchSidePanel({
   p2,
   actions,
+  compact,
 }: {
   p2: Readonly<Phase2HudSnapshot>;
   actions: HudActions;
+  compact: boolean;
 }) {
   const t = useText();
   const { dispatch } = p2;
@@ -178,30 +226,7 @@ export function DispatchSidePanel({
   if (dispatch.phase === 'offered' && offer)
     return (
       <section class="hud-card hud-call-card hud-interactive" aria-label={t('Ride request')}>
-        <div class="hud-call-header">
-          <strong>${Math.round(offer.baseFare * offer.surgeMultiplier)}</strong>
-          <Tier tier={offer.tier} />
-          <span class={offer.offerExpiresInSec < 6 ? 'hud-time is-urgent' : 'hud-time'}>
-            <Icon name="clock" />
-            {Math.ceil(offer.offerExpiresInSec)}
-            {t('s')}
-          </span>
-        </div>
-        <div class="hud-rider">
-          {offer.passengerName} · {t(TIER_META[offer.tier].preference)}
-        </div>
-        <div class="hud-call-route">
-          <div role="group" aria-label={t('Pickup')}>
-            {offer.pickupName}
-          </div>
-          <div role="group" aria-label={t('Dropoff')}>
-            {offer.dropoffName}
-          </div>
-        </div>
-        <div class="hud-route-length">
-          {offer.routeDistanceM} {t('m · ETA')} {offer.estimatedEtaSec}
-          {t('s')}
-        </div>
+        <OfferDetails offer={offer} />
         <div class="hud-call-actions">
           <button
             type="button"
@@ -292,5 +317,5 @@ export function DispatchSidePanel({
         {t('Take next ride')} <kbd>F</kbd>
       </button>
     );
-  return <Ride p2={p2} />;
+  return <Ride p2={p2} compact={compact} />;
 }
