@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.3] - 2026-12-30
+
+- A brick exhibition hall now faces the northern terrace on Old City's Third Street. Its footprint blocks vehicles, with the garden and paths around it left open. Road routes and pickup locations are unchanged.
+
 ## [1.183.2] - 2026-12-30
 
 - Northbound on Old City's Third Street, a planted court and a paved terrace connect the brick walk to the paths across the open lawn. Two existing lamps carry bell pennants.

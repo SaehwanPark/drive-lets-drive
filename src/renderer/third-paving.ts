@@ -1,3 +1,4 @@
+import type { BuildingBlockDef } from '../shared/road-graph';
 import * as T from 'three';
 import { SeededRng } from '../shared/math';
 import { createCanvas } from './textures';
@@ -14,12 +15,11 @@ import {
 } from './third-garden';
 
 const north = 210,
-  length = 210,
-  width = 34;
+  length = 210;
 
 // The walk and its bedding share a single metre plan. Unpainted areas
 // reveal the old lawn and both through paths. Nothing rises above grade.
-function courtMap() {
+function courtMap(width: number, gallery?: BuildingBlockDef) {
   const rng = new SeededRng(31497);
   const { canvas, ctx: c } = createCanvas();
   canvas.width = 1024;
@@ -36,6 +36,15 @@ function courtMap() {
   c.beginPath();
   for (const [a, b] of courts) c.rect(850.8, a, 16.9, b - a);
   c.rect(854.4, north, 3.5, length);
+  if (gallery) {
+    // A flush apron along the west windows, joined to both existing paths.
+    c.rect(
+      walkBack + width - 2.4,
+      gallery.centerZ - gallery.halfLengthZ,
+      2.4,
+      2 * gallery.halfLengthZ,
+    );
+  }
   for (const [axis, half] of [
     [terraceAxis, 5.5],
     [gardenAxis, 4.6],
@@ -46,7 +55,8 @@ function courtMap() {
     c.moveTo(walkBack, axis - half);
     for (const sign of [-1, 1]) {
       const z = axis + sign * half;
-      c.lineTo(eastWalk(z), z);
+      const entry = gallery && (axis === terraceAxis || axis === 251.5);
+      c.lineTo(entry ? walkBack + width : eastWalk(z), z);
     }
     c.lineTo(walkBack, axis + half);
     c.closePath();
@@ -128,8 +138,9 @@ function courtMap() {
   return map;
 }
 
-export function thirdPaving(group: T.Group, owned: Disposable[]) {
-  const map = courtMap();
+export function thirdPaving(group: T.Group, owned: Disposable[], gallery?: BuildingBlockDef) {
+  const width = gallery ? gallery.centerX - gallery.halfWidthX - walkBack : 34;
+  const map = courtMap(width, gallery);
   const surface = new T.MeshStandardMaterial({ map, roughness: 0.91, alphaTest: 0.46 });
   const slab = new T.PlaneGeometry(width, length).rotateX(-Math.PI / 2);
   const court = new T.Mesh(slab, surface);

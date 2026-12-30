@@ -1,3 +1,4 @@
+import { buildGallery } from './third-gallery';
 import { thirdPaving } from './third-paving';
 import { thirdPlanting } from './third-garden';
 import { bellPennant, entranceLamps, seatPaving, summerBorder } from './third-borders';
@@ -54,10 +55,12 @@ export function buildStreetscape(
   const survey = cityExposure(layout);
   const wells = planting && footwayBeds(details);
   plantBeds(details, group, disposables, wells?.covered);
+  const gallery = layout.buildings?.find((b) => b.id === 'third_gallery');
+  if (gallery) buildGallery(gallery, group, disposables);
   if (planting && wells) {
     urbanGardens(wells.parts, graph, layout, survey);
     if (graph.edges.some((e) => e.id === 'ns_8_5_1_r')) {
-      thirdPaving(group, disposables);
+      thirdPaving(group, disposables, gallery);
       const seats = new THREE.Mesh(
         seatPaving(details),
         range.surface(bands.furniture, { vertexColors: true, roughness: 0.81 }),
