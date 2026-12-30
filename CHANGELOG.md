@@ -5,6 +5,13 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.179.0] - 2026-12-30
+
+- The Proto 919 Evolution now uses a rear V4 and one shared front motor. During a rear gear change, front assistance depends on both front tires and the charge available at the start of the step.
+- Brake pressure can vary left to right. Front recovery uses the common share, with friction covering the rest. Exhaust recovery and gearbox, clutch and tire losses have separate accounts.
+- The P13/V2 Sport guide uses new measurements. Earlier records and ghosts remain readable. The menu shows when no compatible AI lap is available.
+- [The Hohenrain sample](docs/phase79d-evo.md) recorded six brief contact losses at the right rear. Their effect on the driving experience remains open.
+
 ## [1.178.0] - 2026-12-30
 
 - The Apex One Hybrid keeps its front motors driving through rear gear changes. Each front wheel now responds to its own grip, speed and motor limits.
