@@ -4,12 +4,13 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 
-const dir = 'docs/data/drive/79d-one/';
+const launch = process.argv.includes('--launch');
+const dir = launch ? 'docs/data/drive/79d-one-launch/' : 'docs/data/drive/79d-one/';
 const sha = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
 const digest = (a: number[]) => sha(new Uint8Array(new Float64Array(a).buffer));
 const read = (name: string) => readFileSync(dir + name);
 const sums = read('SHA256SUMS').toString().trim().split('\n');
-assert.equal(sums.length, 7);
+assert.equal(sums.length, launch ? 9 : 7);
 for (const line of sums) {
   const [expected, file] = line.split('  ');
   assert.equal(sha(read(file!)), expected);
@@ -49,12 +50,20 @@ const eta = 0.953,
   step = 1 / 432000;
 const close = (x: number, y: number) => assert(Math.abs(x - y) < 1e-9, String(x) + ' vs ' + y);
 
-function verify(run: Run, added: number) {
+function verify(run: Run, added: number, flat = false) {
+  const inputs = flat
+    ? Array.from({ length: run.stats.ticks }, () => [1, 0, 0, 0, 100]).flat()
+    : tape;
+  assert.deepEqual(run.columns, game.columns);
+  assert.equal(run.mechanical, game.mechanical);
+  assert.equal(digest(inputs), run.inputSha256);
+  const lastSlip = new Map<string, number>();
+  const speeds: number[] = [];
   const bytes = read(run.pack.file);
   assert.equal(sha(bytes), run.pack.sha256);
   const [head, ...lines] = gunzipSync(bytes).toString().trim().split('\n');
   assert.equal(head, game.columns.join(','));
-  assert.equal(lines.length, game.stats.ticks);
+  assert.equal(lines.length, run.stats.ticks);
   const motion: number[] = [];
   const fields = new Map(game.columns.map((key, i) => [key, i]));
   const gas = fields.get('gas')!;
@@ -73,7 +82,8 @@ function verify(run: Run, added: number) {
     const v = (key: string) => row[fields.get(key)!]!;
     const tick = i + 1;
     assert.equal(v('tick'), tick);
-    assert.deepEqual(row.slice(gas, gas + 5), tape.slice(5 * i, 5 * i + 5));
+    assert.deepEqual(row.slice(gas, gas + 5), inputs.slice(5 * i, 5 * i + 5));
+    speeds.push(v('speed'));
     motion.push(...row.slice(0, game.mechanical));
     assert(v('grounded') === 4 && !v('collisions') && !v('fault'));
     const ratio = ratios[v('gear') - 1]!;
@@ -83,6 +93,8 @@ function verify(run: Run, added: number) {
     if (!v('clutch')) close(v('rearNm'), 0);
     let front = 0,
       rear = 0,
+      frontSlip = 0,
+      rearSlip = 0,
       brake = 0,
       back = 0,
       drag = 0,
@@ -95,13 +107,45 @@ function verify(run: Run, added: number) {
         n = v(w + 'Service');
       const recoveredN = w[0] === 'f' ? v(w + 'Regen') : 0;
       minLoad = Math.min(minLoad, v(w + 'Load'));
-      assert(force >= 0 && speed >= 0 && force * radius <= v(w + 'Nm') + 1e-9);
+      // The second tick can have a small negative contact velocity while
+      // the chassis settles. Only positive propulsion earns wheel work.
+      assert(force >= 0 && force * radius <= v(w + 'Nm') + 1e-9);
+      if (speed < 0) assert(launch && tick === 2 && speed > -0.01 && n === 0);
+      const tread = launch ? v(w + 'Tread') : speed;
+      if (launch) {
+        const load = v(w + 'Load'),
+          mu =
+            1.855 *
+            Math.min(1.18, Math.max(0.72, 1 - (load - 4300) * 0.000011)) *
+            (w[0] === 'f' ? 0.97 : 1.03);
+        const peak = mu * load,
+          limit = Math.min(v(w + 'Grip'), (peak * 0.95 * 0.075) / 0.12);
+        close(v(w + 'Peak'), peak);
+        close(v(w + 'Limit'), limit);
+        assert(force <= limit + 1e-9 && Math.hypot(v(w + 'Fx'), v(w + 'Fy')) <= peak + 1e-9);
+        const pulling =
+          speed > 0 && v('pedal') > 0 && limit > 0 && (w[0] === 'f' || v('clutch') > 0);
+        close(tread, speed * (1 + (pulling ? (lastSlip.get(w) ?? 0) : 0)));
+        const kappa = peak > 0 && speed >= 0 ? (force * 0.12) / (0.95 * peak) : 0;
+        close(v(w + 'Slip'), kappa);
+        lastSlip.set(w, kappa);
+        if (!load) assert(!v(w + 'Support') && !force && !n);
+      }
+      const power = (force * Math.max(0, speed)) / 1000;
+      const lost = (force * Math.max(0, tread - speed)) / 1000;
       assert(recoveredN >= 0 && recoveredN <= n + 1e-9);
       if (recoveredN) assert(speed > 2 && recoveredN * speed * eta <= 120000 + 1e-6);
       if (w[0] === 'f') {
-        assert(force * radius <= 72.5 * 18 * eta + 1e-9 && (force * speed) / eta <= 120000 + 1e-6);
-        front += (force * speed) / 1000;
-      } else rear += (force * speed) / 1000;
+        assert(
+          force * radius <= 72.5 * 18 * eta + 1e-9 &&
+            (force * Math.abs(tread)) / eta <= 120000 + 1e-6,
+        );
+        front += power;
+        frontSlip += lost;
+      } else {
+        rear += power;
+        rearSlip += lost;
+      }
       serviceN += n;
       brake += (n * speed) / 1000;
       drag += (v(w + 'Drag') * speed) / 1000;
@@ -111,14 +155,23 @@ function verify(run: Run, added: number) {
     if (minLoad === 0) zeroLoad++;
     const rearN = v('rlDrive') + v('rrDrive');
     if (v('rearNm') - rearN * radius > 1e-8) rejected++;
-    const slip = (v('crankRpm') * Math.PI) / 30 - ((v('rlV') + v('rrV')) * 0.5 * ratio) / radius;
+    const shaft = launch ? 'Tread' : 'V';
+    const slip =
+      (v('crankRpm') * Math.PI) / 30 -
+      ((Math.abs(v('rl' + shaft)) + Math.abs(v('rr' + shaft))) * 0.5 * ratio) / radius;
+    if (launch) {
+      close(frontSlip, v('frontSlipKW'));
+      close(rearSlip, v('rearSlipKW'));
+    }
     const heat = (rearN * radius * Math.max(0, slip)) / (ratio * eta * 1000);
     close(heat, v('clutchLossKW'));
     close(front + rear, v('wheelKW'));
-    close((front + rear) * (1 / eta - 1), v('gearLossKW'));
-    close(front / eta, v('frontKW'));
-    close(rear / eta + heat, v('engineKW') + v('crankKW'));
-    close((front + rear) / eta + heat, v('outputKW'));
+    const frontInput = (front + frontSlip) / eta,
+      rearInput = (rear + rearSlip) / eta + heat;
+    close((front + rear + frontSlip + rearSlip) * (1 / eta - 1), v('gearLossKW'));
+    close(frontInput, v('frontKW'));
+    close(rearInput, v('engineKW') + v('crankKW'));
+    close(frontInput + rearInput, v('outputKW'));
     assert(v('engineKW') <= 422 + 1e-9 && v('crankKW') <= 120 + 1e-9 && back <= 240 + 1e-9);
     close(serviceN, v('serviceN'));
     close(v('flRegen') + v('frRegen'), v('regenN'));
@@ -126,12 +179,12 @@ function verify(run: Run, added: number) {
     close(drag, v('engineBrakeKW'));
     close(back, v('regenKW'));
     close(friction, v('frictionKW'));
-    const motor = front / eta + v('crankKW') + v('auxKW'),
+    const motor = frontInput + v('crankKW') + v('auxKW'),
       exhaust = v('exhaustKW');
     close(motor, v('motorKW'));
     assert(exhaust <= 90 && !(exhaust && (v('auxKW') || back)) && !(back && v('outputKW')));
-    if (tick === game.stats.firstService) pack += added;
-    close(v('addedKWh'), tick >= game.stats.firstService ? added : 0);
+    if (tick === run.stats.firstService) pack += added;
+    close(v('addedKWh'), tick >= run.stats.firstService ? added : 0);
     pack -= (motor * step) / 0.96;
     assert(pack >= -1e-9);
     pack += (back + exhaust) * step * 0.8;
@@ -149,7 +202,6 @@ function verify(run: Run, added: number) {
   close(service, run.stats.serviceKWh);
   close(regen, run.stats.regenKWh);
   close(wheel, run.stats.wheelKWh);
-  assert.equal(run.inputSha256, game.inputSha256);
   assert.equal(digest(motion), run.motionSha256);
   console.log(run.pack.file, {
     ticks: lines.length,
@@ -160,7 +212,24 @@ function verify(run: Run, added: number) {
     wheel,
     pack,
   });
-  return { motion, pack, regen };
+  return { motion, pack, regen, speeds };
+}
+if (launch) {
+  const straight: Run & { crossings: { tick: number; kmh: number; elapsed: number }[] } =
+    JSON.parse(read('launch.json').toString());
+  const { speeds } = verify(straight, 0, true);
+  assert.deepEqual(
+    straight.crossings.map((c) => c.kmh),
+    [100, 200],
+  );
+  for (const c of straight.crossings) {
+    const i = speeds.findIndex((x) => x >= c.kmh),
+      prior = speeds[i - 1]!;
+    assert.equal(i + 1, c.tick);
+    close((i + (c.kmh - prior) / (speeds[i]! - prior)) / 120, c.elapsed);
+    console.log(c.kmh, 'km/h', c.elapsed, 'seconds');
+  }
+  assert.equal(straight.crossings[1]!.tick, speeds.length);
 }
 const browser = verify(game, 0),
   normal = verify(room, 0),
