@@ -247,6 +247,8 @@ def canopy(front, m):
     mask=material('ScreenMask', 0x101623, 0.152, 0.377),
     silver=material('SilverEdge', 0xA9B3BF, 0.147, 0.634),
   )
+  # A solid brow also hides the reverse of the small outside lettering.
+  m['mask'].use_backface_culling = False
   par = mount('Greenhouse', parent=front)
   zs = sorted(set(run(-534, 498, 81) + [r[0] for r in ROOF]))
   skin(

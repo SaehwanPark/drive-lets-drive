@@ -6,6 +6,8 @@ from flugplatz.form import billet, pair, print_on, ribs
 from kit import lathe, mount
 from meuspath.form import linear, molded, run, seam, xyz
 
+from .number import nineteen
+
 AXIS = (0, 846, 2266)
 UPPER = [
   (-49, 0),
@@ -183,16 +185,14 @@ def tower(s, k, par, m):
     0.151,
     1.044,
   )
-  print_on(
+  nineteen(
     'Wing19' + k,
-    '19',
     lambda u, v: (s * 947.9, 699 + v, 2316 - s * u),
     84,
     m['flame'],
     par,
     0.18,
     0.185,
-    1.021,
   )
   print_on(
     'WingFlag' + k,

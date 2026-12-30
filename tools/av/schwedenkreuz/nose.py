@@ -7,6 +7,7 @@ from kit import lathe, mount
 from meuspath.form import boxpath, centre, curve, ease, molded, run, seam, skin, xyz
 
 from .arches import BOW, U, front_edge, pod, shell
+from .number import nineteen
 
 
 def deck(x, z, h=0):
@@ -111,16 +112,14 @@ def top(parent, m):
     parent,
     both=True,
   )
-  print_on(
+  nineteen(
     'RaceNumber',
-    '19',
     lambda u, v: deck(-u, -1973 + v * 1.24, 4.1),
     192,
     m['ink'],
     parent,
     0.137,
     0.164,
-    0.932,
   )
   print_on(
     'Series',

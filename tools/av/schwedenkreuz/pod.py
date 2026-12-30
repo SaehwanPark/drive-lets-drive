@@ -7,6 +7,7 @@ from kit import mount
 from meuspath.form import curve, ease, molded, run, seam, skin
 
 from .arches import U, pod
+from .number import nineteen
 
 # The exposed channel is deliberately pinched far inboard of the numbers.
 # z, x at door bottom, y, maximum width, crest, lowest point of return
@@ -269,16 +270,14 @@ def number(s, k, par, m):
       par,
       both=True,
     )
-  print_on(
+  nineteen(
     'Start' + k,
-    '19',
     lambda u, v: at(-646 - s * u, 281 + v, 3.75),
     210,
     m['ink'],
     par,
     0.156,
     0.18,
-    0.934,
   )
   print_on(
     'PanelText' + k,

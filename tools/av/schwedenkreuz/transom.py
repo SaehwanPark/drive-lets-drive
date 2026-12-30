@@ -23,7 +23,15 @@ def cameras(parent, front, m):
       xyz((0, 686, 0)),
       33,
     )
-  mount('TailCamera', xyz((0, 686, 2212)), front)
+  barrel = mount('TailCamera', xyz((0, 686, 2212)), front)
+  lathe(
+    'TailFocus',
+    [(-0.004, 0.008), (-0.004, 0.009), (0.001, 0.008), (0.001, 0.007)],
+    m['lens'],
+    barrel,
+    2,
+    steps=23,
+  )
   billet('VisorCap', (0, 710, 2203), (58, 6, 51), m['carbon'], parent, 2.1)
 
 

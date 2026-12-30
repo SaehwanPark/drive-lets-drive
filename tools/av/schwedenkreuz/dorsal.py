@@ -5,6 +5,7 @@ from kit import mount
 from meuspath.form import boxpath, curve, ease, molded, run, seam, skin
 
 from .bonnet import cover
+from .canopy import ROOF
 
 
 def intake(p, m):
@@ -28,6 +29,11 @@ def intake(p, m):
   for z in run(-561, 547, 56):
     y, w, h, e = curve(keys, z)
     h = min(1050, h)
+    if -534 < z < 498:
+      # Keep the lower wall in the roof laminate. A deep continuation
+      # of the forward hoop would pierce the headliner above the eyes.
+      _, crown, _ = curve(ROOF, z)
+      y = max(y, (crown - 8 + h) * 0.5)
     rows.append(inlet(z, 0, y, w, h - y, e))
   skin('ScoopFeed', rows, m['coat'], p, flip=False, wrap=True)
   # Recessed throat, radial return and an internal splitter.

@@ -6,15 +6,20 @@ from .arches import housings
 from .axles import suspension
 from .bonnet import bonnet
 from .canopy import canopy
+from .crew import arms
+from .dash import tub
 from .dorsal import fin
 from .floor import floor
 from .nose import nose
+from .pilot import pilot
 from .pod import side
 from .power import mechanics
+from .seat import cell
 from .splitter import splitter
 from .transom import transom
 from .wheel import wheel
 from .wing import wings
+from .yoke import steering
 
 
 def assemble(spec, root, body, waist, m, variant):
@@ -55,7 +60,7 @@ def assemble(spec, root, body, waist, m, variant):
   eye = spec['cameras']['Eye']
   cabin = mount('Cabin', parent=mount('DriverEye', eye, body))
   offset = (-eye[0], -eye[1] - spec['ride'], -eye[2])
-  mount('InnerTrim', offset, cabin)
+  trim = mount('InnerTrim', offset, cabin)
   front = mount('DriverSurround', offset, cabin)
   housings(front, waist, m)
   nose(front, m)
@@ -69,4 +74,8 @@ def assemble(spec, root, body, waist, m, variant):
   transom(waist, front, m)
   suspension(mount('RollingChassis', parent=waist), m)
   mechanics(waist, m)
+  steering(cabin, m)
+  tub(trim, m)
+  cell(trim, m)
+  arms(spec, pilot(spec, cabin, m), m)
   m['coat'].use_backface_culling = True
