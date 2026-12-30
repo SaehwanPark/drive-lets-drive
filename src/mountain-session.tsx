@@ -482,6 +482,20 @@ export function visitMountain(
                         : '방향마다 후행 후 선행으로 달립니다. 승리하면 1점입니다.'}
                     </span>
                   )}
+                  {!!archive?.previousLegs && (
+                    <span role="status">
+                      {en
+                        ? `Earlier versions · ${archive.previousLegs} legs. Scores and roles kept.`
+                        : `이전 판본 ${archive.previousLegs}경기 · 승점과 선후행 유지`}
+                    </span>
+                  )}
+                  {archive?.unverified && (
+                    <span role="status">
+                      {en
+                        ? 'Unverified series kept separately. Check the original controls.'
+                        : '미확인 대회는 따로 보관합니다. 당시 조작 설정을 확인하세요.'}
+                    </span>
+                  )}
                   {archive?.temporary && (
                     <strong role="alert">
                       {en

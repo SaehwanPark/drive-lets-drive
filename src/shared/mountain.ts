@@ -51,9 +51,13 @@ export function mountainSection(track: Track, drill: Drill | null) {
       return { name: 'Full', from: 0, to: L };
   }
 }
-export function mountainKey(track: Track, car: MountainCar, settings: DriverSettings) {
+export function mountainKey(
+  track: Track,
+  car: MountainCar,
+  settings: DriverSettings,
+  spec = recordRevision(car),
+) {
   const fixed = isLegend(car);
-  const spec = recordRevision(car);
   return [
     productId,
     'mountain',
