@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { chromium } from 'playwright';
+import { chromium, type Browser } from 'playwright';
 import { createServer, type Plugin } from 'vite';
 import { DEFAULT_SETTINGS } from '../../../src/shared/driver-settings';
 import { awd, cars } from './line';
@@ -57,13 +57,14 @@ const server = await createServer({
   server: { host: '127.0.0.1', port: 5197, strictPort: true, watch: null, hmr: false },
   logLevel: 'error',
 });
-await server.listen();
-const browser = await chromium.launch({
-  channel: 'chrome',
-  headless: true,
-  args: ['--mute-audio'],
-});
+let browser: Browser | undefined;
 try {
+  await server.listen();
+  browser = await chromium.launch({
+    channel: 'chrome',
+    headless: true,
+    args: ['--mute-audio'],
+  });
   for (const id of ids) {
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },
@@ -173,10 +174,10 @@ try {
         JSON.stringify(result, (_key, x: unknown) => (typeof x === 'number' ? +x.toFixed(7) : x)) +
           '\n',
       );
-      console.log(id, 'end', trace.windowStats, digest, errors, [...warnings].slice(0, 4));
       assert(!end.collisions && !end.cleanFault && !errors.length);
       assert([...assets].some((path) => path.endsWith('/' + id + '.glb')));
       assert(trace.windowStats.maxExcessN < 1e-6);
+      console.log(id, 'end', trace.windowStats, digest, errors, [...warnings].slice(0, 4));
     } catch (e) {
       console.error(
         await page.evaluate(() => window.trial79?.info() ?? document.body.innerText.slice(-300)),
@@ -187,8 +188,6 @@ try {
     }
   }
 } finally {
-  await browser.close();
-  const http = server.httpServer;
-  if (http && 'closeAllConnections' in http) http.closeAllConnections();
-  await server.close();
+  // Release the local listener even if the browser is slow to disconnect.
+  await Promise.all([server.close(), browser?.close()]);
 }
