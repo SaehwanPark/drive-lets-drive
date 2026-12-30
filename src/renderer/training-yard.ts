@@ -4,13 +4,11 @@ import { color, positionWorld, texture, vec2, mix, vec3 } from 'three/tsl';
 import { SeededRng } from '../shared/math';
 import type { WorldLayout } from '../shared/world-layout';
 import { createCanvas } from './textures';
-import { streetLeaves } from './circuit-leaves';
+import { windbreak } from './campus-grove';
+import { dryPractice } from './campus-apron';
 import { exerciseMarks } from './skills-marks';
-import { occupied } from './skills-centre';
 import { brakeBox } from './braking-range';
 import { brakeApron } from './braking-apron';
-import { trunk } from './street-fixtures';
-import { crown } from './tree-canopy';
 import { MeshBatch, type Disposable } from './mesh-batch';
 
 // Fine aggregate, joint sealant and repairs have different scales from
@@ -131,6 +129,7 @@ function paths(layout: WorldLayout) {
       ctx.stroke();
     }
   }
+  dryPractice(ctx, track);
   const map = new THREE.CanvasTexture(canvas);
   map.anisotropy = 8;
   return map;
@@ -146,7 +145,16 @@ export function yardSurface(layout: WorldLayout, owned: Disposable[]) {
     wear,
     positionWorld.xz.div(vec2(layout.halfExtentM * 2, -layout.halfExtentM * 2)).add(0.5),
   );
-  mat.colorNode = grain.mul(drive.rgb).mul(1.073);
+  // Weather and sealant span several pours. Let the joint stay sharp near the car.
+  const blocks = texture(grit, positionWorld.zx.div(73).add(0.129)).rgb;
+  const weather = blocks.mul(1.53).add(0.837);
+  const wallDistance = positionWorld.x
+    .abs()
+    .max(positionWorld.z.abs())
+    .negate()
+    .add(layout.halfExtentM - 2);
+  const contact = wallDistance.mul(0.38).clamp().mul(0.41).add(0.59);
+  mat.colorNode = grain.mul(drive.rgb).mul(weather).mul(contact).mul(1.073);
   mat.roughnessNode = grain.r.mul(0.49).add(drive.r.mul(0.18)).add(0.6);
   return mat;
 }
@@ -234,48 +242,4 @@ export function shoulder(layout: WorldLayout, scene: THREE.Scene, owned: Disposa
   mesh.receiveShadow = true;
   scene.add(mesh);
   owned.push(geo, mat);
-}
-
-function windbreak(edge: number, scene: THREE.Scene, owned: Disposable[]) {
-  const map = streetLeaves(),
-    leaves = new THREE.MeshLambertMaterial({
-      map,
-      side: THREE.DoubleSide,
-      alphaTest: 0.3,
-      vertexColors: true,
-    });
-  const bark = new THREE.MeshStandardMaterial({ color: 0x5b4945, roughness: 0.88 });
-  const rng = new SeededRng(75439);
-  const foliage = crown('spreading'),
-    stem = trunk();
-  const shade = new THREE.InstancedMesh(foliage, leaves, 332);
-  const posts = new THREE.InstancedMesh(stem, bark, 332);
-  const at = new THREE.Object3D(),
-    color = new THREE.Color();
-  let count = 0;
-  for (let side = 0; side < 4; side++) {
-    const angle = (side * Math.PI) / 2,
-      c = Math.cos(angle),
-      s = Math.sin(angle);
-    for (let j = -41; j <= 41; j++) {
-      const x = j * 9.2 + rng.range(-2, 2),
-        d = edge + rng.range(8.6, 12.9);
-      if ((j + side) % 16 < 4 && j > 0) continue;
-      const height = rng.range(1.25, 3.75);
-      at.position.set(c * x - s * d, 0, -s * x - c * d);
-      at.rotation.y = rng.range(0, 6);
-      at.scale.set(2.26, height, 2.26);
-      at.updateMatrix();
-
-      color.setHex([0x699240, 0x636832, 0x354d2a, 0x9a952c, 0x786024][Math.floor(rng.next() * 5)]!);
-      // The entry forecourt crosses this row, directly ahead of the braking lane.
-      if ((side === 0 && Math.abs(x - 210) < 42) || occupied(side, x, 5)) continue;
-      posts.setMatrixAt(count, at.matrix);
-      shade.setMatrixAt(count, at.matrix);
-      shade.setColorAt(count++, color);
-    }
-  }
-  posts.count = shade.count = count;
-  scene.add(shade, posts);
-  owned.push(shade, posts, map, leaves, bark, foliage, stem);
 }

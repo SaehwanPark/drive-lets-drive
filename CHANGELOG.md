@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.168.0] - 2026-12-29
+
+- Gave the practice centre distinct classrooms, a glazed viewing deck, wash bays and service lights. Replaced the ring of repeated towers and trees with a working yard, clear access lanes and a layered shelter belt. Kept the original exercises, surface boundaries, scoring, walls and cones.
+
 ## [1.167.0] - 2026-12-29
 
 - Shaped Philadelphia’s street trees around building shadows and available space. Added brick and iron surrounds, curb inlets, a planted strip beside the station and worn margins at paths and launch ramps. Kept the original trunks, collision boundaries, streets, lights and traffic.
