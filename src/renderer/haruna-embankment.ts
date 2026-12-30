@@ -5,6 +5,7 @@ import { cutFirst } from '../shared/haruna-section';
 import { SeededRng, lerp, smoothstep } from '../shared/math';
 import { habitat, patch, regrowth } from './haruna-ecotopes';
 import { bankCover } from './haruna-bank-cover';
+import { plantMeadow } from './haruna-grassland';
 import { faceSteps, scarpEnd, scarpStart, scarpSurface } from './haruna-scarp';
 import { dressScarp } from './haruna-talus';
 import type { Furrow } from './haruna-undergrowth';
@@ -238,6 +239,9 @@ export function embankments(
       if (faces) attach(scene, resources, 'battered face ' + start, modules.build(kit), masonry);
     }
   }
+  plantMeadow(track, field, (kind, at, tint, value) =>
+    tufts.place(kind, kit[kind], stems, at, tint, value),
+  );
   tufts.finish();
   return { growth: growth.concat(cutPlants), shrubs };
 }

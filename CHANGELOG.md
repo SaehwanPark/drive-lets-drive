@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.4] - 2026-12-30
+
+- At the start of Haruna's downhill course, silver grass on the left and dwarf bamboo on the right now extend into the meadow. Shorter patches follow damp hollows and the mown walking trail. The road, terrain and fixed obstacles are unchanged.
+
 ## [1.183.3] - 2026-12-30
 
 - A brick exhibition hall now faces the northern terrace on Old City's Third Street. Its footprint blocks vehicles, with the garden and paths around it left open. Road routes and pickup locations are unchanged.
