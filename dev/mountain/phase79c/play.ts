@@ -84,10 +84,10 @@ try {
     );
     try {
       await page.goto(server.resolvedUrls!.local[0]!);
-      await page.locator('.title-pass').waitFor();
-      await page.keyboard.press('h');
+      await page.locator('#loading').waitFor({ state: 'hidden' });
+      await page.locator('.title-pass').click();
       await page.locator('.mp-car').selectOption(id);
-      await page.locator('.mp-go').press('Enter');
+      await page.locator('.mp-go').click();
       await page.waitForFunction(
         () => !!window.trial79 && document.getElementById('loading')?.hidden,
         null,
