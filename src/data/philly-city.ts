@@ -344,7 +344,21 @@ function buildCityPackFromJson(json: CityPackJson): CityDataPack {
     { id: 'philly_cone_7', x: -632, z: -614 },
   ];
 
-  const buildings: readonly BuildingBlockDef[] = graph.buildings;
+  // This freestanding hall is a site in the open ground east of Third.
+  // Keep the road graph and its automatic rows of shops unchanged.
+  const buildings: readonly BuildingBlockDef[] = [
+    ...graph.buildings,
+    {
+      id: 'third_gallery',
+      centerX: 900,
+      centerZ: 260,
+      halfWidthX: 14,
+      halfLengthZ: 36,
+      heightM: 15.2,
+      colorHex: 0x994a35,
+      trimColorHex: 0xe0ceb0,
+    },
+  ];
   const street = streetLayout(graph, json);
   walls.push(...street.obstacles, ...street.borders.rails);
   for (const river of street.rivers) walls.push(...river.walls);
