@@ -1,0 +1,207 @@
+// Served by the local runner only. Observe the pre-existing game loop after
+// run.tick. Supply a standard pad to InputAdapter, never a frame to sim.step.
+import type { SessionHooks } from '../../../src/center-session';
+import type { mountainRun } from '../../../src/mountain-run';
+import type { RawInputFrame } from '../../../src/shared/types';
+import type { DriverSettings } from '../../../src/shared/driver-settings';
+import type { MountainSetup } from '../../../src/shared/mountain';
+import { carId } from '../../../src/shared/fleet';
+import { recordRevision } from '../../../src/shared/circuit/revisions';
+import { cars, line } from './line';
+
+const stations = [
+  1889, 1895, 1904, 1921, 1935, 1949, 1954, 1957, 1959, 1960, 1962, 1963, 1965, 1969, 1973, 1976,
+  1979, 1982, 1985, 1987, 1990, 1992, 1995, 2000, 2015, 2035, 2050, 2060, 2069,
+];
+type Run = Awaited<ReturnType<typeof mountainRun>>;
+function attach(
+  run: Run,
+  sim: SessionHooks['sim'],
+  renderer: SessionHooks['renderer'],
+  settings: DriverSettings,
+  setup: MountainSetup,
+) {
+  const id = cars.find((x) => x === setup.car),
+    track = run.clock.track;
+  const spec = sim.getPreset(),
+    v = sim.getSnapshot();
+  if (
+    !id ||
+    carId(spec) !== id ||
+    setup.drill ||
+    setup.uphill ||
+    run.trip ||
+    run.start !== 10 ||
+    track.id !== 'haruna'
+  )
+    throw Error('Expected the actual stock downhill start');
+  const pilot = line(track, id, spec);
+  const pad = {
+    connected: true,
+    index: 0,
+    mapping: 'standard',
+    id: 'Local analog test pad',
+    axes: [0, 0, 0, 0],
+    buttons: Array.from({ length: 17 }, () => ({ value: 0, pressed: false, touched: false })),
+  };
+  const inputs: number[] = [];
+  const windowStats = {
+    lightTicks: 0,
+    absTicks: 0,
+    tcsTicks: 0,
+    maxOffset: 0,
+    peakSlipDeg: 0,
+    ticks: 0,
+    yawReversals: 0,
+  };
+  let driving = false,
+    done = false,
+    idx = 0,
+    gear = 0,
+    turn = 0,
+    lastTick = -1;
+  let lastInput: Readonly<RawInputFrame> | undefined;
+  function stamp() {
+    const { index, s, lateral } = run.clock.loc;
+    return {
+      tick: v.tick,
+      index,
+      s,
+      offset: lateral,
+      speed: v.speedKmh,
+      gear: v.gear,
+      rpm: v.engineRpm,
+      raw: lastInput ? [lastInput.throttle, lastInput.steer, lastInput.brake] : [],
+      actualSteer: v.wheels[0].steerAngleRad,
+      yaw: v.yawRateRadS,
+      wheels: v.groundedWheels,
+      collisions: v.totalCollisions,
+      fault: run.clock.fault,
+      cleanFault: run.clock.clean?.fault,
+    };
+  }
+  function sample(reason: string) {
+    const rig = sim['rig'],
+      coast = rig['scratchDriveOut'];
+    return {
+      ...stamp(),
+      reason,
+      pedals: [v.engineLoad, rig['scratchProcessedInput'].brake, v.tractionThrottle],
+      coast: [coast.engineBrakeFrontExtraN ?? 0, coast.engineBrakeRearExtraN],
+      assists: [
+        rig['inputAssistState'].absFactor,
+        rig['drivetrainState'].tcsFactor,
+        v.countersteerRad,
+      ],
+      g: [v.weightTransfer.longG, v.weightTransfer.latG],
+      slip: v.slipAngleDeg,
+      contact: v.wheels.map((w) => [
+        w.normalLoadN,
+        w.driveTorqueNm,
+        w.longitudinalForceN,
+        w.lateralForceN,
+        w.slipRatio,
+        w.slipAngleRad,
+        w.gripUtilization,
+      ]),
+    };
+  }
+  const rows: ReturnType<typeof sample>[] = [];
+  const events: ReturnType<typeof stamp>[] = [];
+  const padState = () => {
+    if (driving && lastTick !== v.tick) {
+      lastTick = v.tick;
+      const cmd = pilot({ spec, loc: run.clock.loc, state: v });
+      pad.axes[0] =
+        cmd.steer === 0 ? 0 : -Math.sign(cmd.steer) * (0.12 + 0.88 * Math.abs(cmd.steer));
+      pad.buttons[7]!.value = cmd.throttle;
+      pad.buttons[6]!.value = cmd.brake;
+    }
+    return [pad];
+  };
+  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: padState });
+  let phase = '',
+    prevGear = 0;
+  function sampleTick(raw: Readonly<RawInputFrame>) {
+    if (!driving || done) return;
+    const loc = run.clock.loc;
+    lastInput = raw;
+    inputs.push(
+      raw.throttle,
+      raw.steer,
+      raw.brake,
+      raw.handbrake,
+      raw.gearShiftRequest,
+      +raw.isDigitalSteer,
+    );
+    if (loc.index < stations[0]!) return;
+    windowStats.ticks++;
+    windowStats.lightTicks += +(v.groundedWheels < 4);
+    windowStats.absTicks += +v.absActive;
+    windowStats.tcsTicks += +v.tcsActive;
+    windowStats.maxOffset = Math.max(windowStats.maxOffset, Math.abs(loc.lateral));
+    windowStats.peakSlipDeg = Math.max(windowStats.peakSlipDeg, Math.abs(v.slipAngleDeg));
+    if (Math.abs(v.yawRateRadS) > 0.1 && Math.sign(v.yawRateRadS) !== turn) {
+      if (turn) windowStats.yawReversals++;
+      turn = Math.sign(v.yawRateRadS);
+    }
+    if (loc.index >= stations[idx]!) {
+      rows.push(sample('point ' + stations[idx++]!));
+    } else if (gear && v.gear !== gear) rows.push(sample('shift'));
+    gear = v.gear;
+    if (loc.index >= 1952 && loc.index <= 2002) {
+      const now = raw.brake > 0.02 ? 'brake' : raw.throttle > 0.02 ? 'gas' : 'coast';
+      if (phase !== now || prevGear !== v.gear) events.push(stamp());
+      phase = now;
+      prevGear = v.gear;
+    }
+    done = idx === stations.length;
+  }
+  function info() {
+    const canvas = renderer.getDomElement();
+    return {
+      id,
+      revision: recordRevision(setup.car),
+      track: track.id,
+      version: track.version,
+      direction: track.direction,
+      start: run.start,
+      time: setup.time,
+      mode: sim.getDrivingMode(),
+      assists: settings.assists,
+      graphics: settings.graphics,
+      muted: settings.muted,
+      backend: renderer['renderer'].backendName,
+      viewport: [innerWidth, innerHeight, devicePixelRatio],
+      canvas: [canvas.width, canvas.height],
+      guide: !!renderer.guide,
+      view: renderer.view.mode,
+      model: renderer['built'].vehicle.bodyTiltGroup.children.length,
+      ...stamp(),
+    };
+  }
+  return {
+    sampleTick,
+    info,
+    start() {
+      driving = true;
+    },
+    stamp,
+    finished() {
+      return done;
+    },
+    result() {
+      return { inputs, rows, events, windowStats };
+    },
+  };
+}
+
+declare global {
+  interface Window {
+    trial79: ReturnType<typeof attach>;
+  }
+}
+export function observe(...args: Parameters<typeof attach>) {
+  window.trial79 = attach(...args);
+  return window.trial79.sampleTick;
+}

@@ -1,0 +1,129 @@
+// A lab driver. These are pad requests from the state visible to a player.
+// No path, pose, grip, time, controller or guide changes in the game.
+import { CircuitDriver, type RunningCar } from '../../../src/core/competition/driver';
+import { clamp } from '../../../src/shared/math';
+import type { VehiclePreset } from '../../../src/shared/presets';
+import type { Track } from '../../../src/shared/circuit/track';
+
+export const cars = ['ff_compact', 'ae86', 'nsx'] as const;
+export type Car = (typeof cars)[number];
+type Point = [station: number, kmh: number, rightM: number, throttleCap: number];
+type Plan = { lift: [number, number]; brakeRise: number; waypoints: Point[] };
+
+// Left hairpin. FF takes a late apex, FR keeps momentum on a longer exit
+// arc, MR settles on maintenance throttle before progressively opening.
+const plans: Record<Car, Plan> = {
+  ff_compact: {
+    lift: [1957, 1962],
+    brakeRise: 2.3,
+    waypoints: [
+      [1940, 69, -0.28, 0.6],
+      [1949, 61, 0.55, 0.5],
+      [1957, 69, 0.8, 0.6],
+      [1962, 61, 0.98, 0.2],
+      [1967, 48, 1.04, 0.16],
+      [1974, 35, 0.74, 0.12],
+      [1979, 30.5, 0.15, 0.1],
+      [1983, 30.5, -0.44, 0.12],
+      [1986, 32, -0.83, 0.16],
+      [1989, 43, -0.56, 0.39],
+      [1993, 58, -0.17, 0.76],
+      [2000, 80, 0.28, 0.95],
+    ],
+  },
+  ae86: {
+    lift: [1959, 1963],
+    brakeRise: 1.9,
+    waypoints: [
+      [1940, 66, -0.2, 0.62],
+      [1949, 60, 0.28, 0.6],
+      [1959, 65, 0.56, 0.62],
+      [1963, 58, 0.72, 0.25],
+      [1969, 46, 0.69, 0.16],
+      [1974, 37, 0.25, 0.15],
+      [1978, 32.5, -0.33, 0.12],
+      [1981, 32, -0.67, 0.15],
+      [1985, 35, -0.48, 0.3],
+      [1990, 47, 0.29, 0.53],
+      [1995, 64, 0.88, 0.83],
+      [2000, 78, 0.7, 1],
+    ],
+  },
+  nsx: {
+    lift: [1954, 1960],
+    brakeRise: 1.35,
+    waypoints: [
+      [1940, 67, -0.24, 0.45],
+      [1949, 62, 0.42, 0.45],
+      [1954, 68, 0.56, 0.45],
+      [1960, 60, 0.47, 0.2],
+      [1966, 49, 0.39, 0.15],
+      [1973, 37, 0.19, 0.12],
+      [1979, 33, -0.32, 0.1],
+      [1983, 33, -0.55, 0.12],
+      [1986, 37, -0.33, 0.24],
+      [1989, 44, -0.1, 0.43],
+      [1994, 62, 0.15, 0.64],
+      [2000, 80, 0.3, 0.85],
+    ],
+  },
+};
+const approach: Point[] = [
+  [1875, 66, 0, 0.75],
+  [1890, 52, 0.49, 0.55],
+  [1904, 75, 0.03, 0.77],
+  [1921, 71, -0.42, 0.55],
+  [1930, 75, -0.28, 0.68],
+];
+const recovery: Point[] = [
+  [2011, 74, -0.34, 0.52],
+  [2021, 78, -0.22, 0.62],
+  [2032, 73, -0.15, 0.48],
+  [2044, 56, -0.53, 0.25],
+  [2051, 49, 0.12, 0.2],
+  [2060, 42, 0.51, 0.23],
+  [2073, 67, 0, 0.86],
+];
+
+export function line(track: Track, id: Car, spec: VehiclePreset) {
+  const driver = new CircuitDriver(track, 71, 0.82, undefined, spec);
+  const plan = plans[id],
+    points = track.points;
+  const route = [...approach, ...plan.waypoints, ...recovery].map(
+    ([i, ...p]) => [points[i]!.s, ...p] as Point,
+  );
+  const [from, to] = plan.lift.map((i) => points[i]!.s) as [number, number];
+  function interpolate(s: number, key: 1 | 2 | 3) {
+    let i = 1;
+    while (i < route.length - 1 && s > route[i]![0]) i++;
+    const a = route[i - 1]!,
+      b = route[i]!;
+    const t = clamp((s - a[0]) / (b[0] - a[0]), 0, 1);
+    return a[key] + t * (b[key] - a[key]);
+  }
+  let gas = 0,
+    brake = 0,
+    tick = -1;
+  return (car: RunningCar) => {
+    const { loc, state: v } = car;
+    const dt = Math.max(0, v.tick - tick) / 120;
+    tick = v.tick;
+    if (loc.s < route[0]![0]) {
+      const requested = driver.drive([car], 0);
+      gas = Math.min(0.87, requested.throttle);
+      brake = gas > 0 ? 0 : requested.brake;
+      return { throttle: gas, brake, steer: requested.steer };
+    }
+    const offset = interpolate(loc.s + Math.max(6, 4 + v.speedMs * 0.43), 2);
+    const steer = driver['steer'](car, offset);
+    const target = interpolate(loc.s, 1) / 3.6;
+    const delta = target - v.speedMs;
+    const lifting = loc.s >= from && loc.s < to;
+    const cap = interpolate(loc.s, 3);
+    const pedal = lifting ? 0 : clamp(0.065 + 0.38 * delta, 0, cap);
+    const decel = lifting ? 0 : clamp(-0.42 * (delta + 0.4), 0, 0.88);
+    gas = Math.min(pedal, gas + dt * 1.3);
+    brake = Math.min(decel, brake + dt * plan.brakeRise);
+    return { throttle: gas, brake, steer };
+  };
+}
