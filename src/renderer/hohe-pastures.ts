@@ -2,6 +2,7 @@ import { Color } from 'three';
 import { clamp01, lerp, smoothstep } from '../shared/math';
 import { passages } from '../shared/circuit/south-fields';
 import type { Track } from '../shared/circuit/track';
+import { villageBounds } from './south-farm';
 import type { Survey } from './eifel-grid';
 import { eifelForest } from './eifel-forest';
 import type { relief } from './circuit-relief';
@@ -84,11 +85,15 @@ export function pastures(track: Track, source: Survey, previous: Survey['contour
     if (original <= 0) return base;
     const q = source.sample(x, z);
     if (!q) return base;
-    const hamlet = 1 - smoothstep(0.91, 1.18, Math.hypot((x + 2157) / 171, (z - 1713) / 195));
-    const weight = smoothstep(7.1, 26, d) * (1 - smoothstep(557, 624, d)) * original * (1 - hamlet);
+    const weight = smoothstep(7.1, 26, d) * (1 - smoothstep(557, 624, d)) * original;
+    // Seat the original building pads and approach on the measured slope.
+    // Freezing the entire village would preserve a synthetic hill behind it.
+    const land = villageBounds(x, z)
+      ? previous(x, z, lerp(y, q.y, weight), d)
+      : lerp(base, q.y, weight);
     const foundation =
       barn === undefined ? 0 : 1 - smoothstep(15.1, 25.6, Math.hypot(x - loft[0], z - loft[1]));
-    return lerp(lerp(base, q.y, weight), barn ?? q.y, foundation);
+    return lerp(land, barn ?? q.y, foundation);
   }
   const forest = eifelForest(atlas, (_, x, z) => {
     const dx = x - anchor.x,

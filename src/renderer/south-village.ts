@@ -28,7 +28,7 @@ type Piece = (typeof villageParts)[number];
 export type Load = RoadLayer<Piece>;
 type Ground = ReturnType<typeof relief>['ground'];
 
-function anchor([x, y, z]: Point, angle: number, scale = 1) {
+export function anchor([x, y, z]: Point, angle: number, scale = 1) {
   const rx = Math.cos(angle) * scale,
     rz = -Math.sin(angle) * scale;
   return (u: number, h: number, v: number): Point => [

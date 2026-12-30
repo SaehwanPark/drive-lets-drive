@@ -4,6 +4,7 @@ import { SeededRng } from '../shared/math';
 import type { Track } from '../shared/circuit/track';
 import { modules, type Venue } from './venue-kit';
 import { RoadLayer } from './haruna-mesh';
+import { outskirts } from './hohe-orchard';
 import { MeshBatch } from './mesh-batch';
 import { verge } from './eifel';
 import { boardPositions } from './circuit-boards';
@@ -68,15 +69,21 @@ function gates(track: Track, layer: Load, stands: Parameters<NonNullable<Venue['
   }
 }
 
-export async function muellenbach(track: Track): Promise<Venue> {
+export interface Village extends Venue {
+  outskirts?(field: Parameters<typeof outskirts>[0], stands: Parameters<typeof outskirts>[1]): void;
+}
+export async function muellenbach(track: Track): Promise<Village> {
   const file = await modules(courseMedia, villageParts);
   const posts: Load = new RoadLayer();
+  const props: Load = new RoadLayer(),
+    glass: Load = new RoadLayer();
   let ground: ReturnType<typeof relief>['ground'] | undefined;
   const windows = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
   const day = new THREE.Color(0x4c7997),
     night = new THREE.Color(0xffeed9);
   windows.color.copy(day);
   return {
+    outskirts: (field, stands) => outskirts(field, stands, props, glass),
     rail: historicVerge,
     wire: (i) => !historicVerge(i),
     contour: villageProfile(track),
@@ -92,8 +99,6 @@ export async function muellenbach(track: Track): Promise<Venue> {
     },
     install(course, scene, owned, reflection) {
       if (!ground) throw Error('Missing village relief');
-      const props: Load = new RoadLayer(),
-        glass: Load = new RoadLayer();
       const yard = new MeshBatch();
       hamlet(course, ground, props, glass, yard, reflection);
       const finish = { side: THREE.DoubleSide, vertexColors: true, roughness: 0.87 };

@@ -13,6 +13,7 @@ import { highlands } from '../src/renderer/south-highlands';
 import { villageProfile, farmsteads } from '../src/renderer/south-farm';
 import { pastures } from '../src/renderer/hohe-pastures';
 import { loft } from '../src/renderer/hohe-map';
+import { villageGround, yards, footing } from '../src/renderer/hohe-orchard';
 import { harvest } from '../src/renderer/hohe-harvest';
 import { parts, type Give } from '../src/renderer/hohe-fence';
 
@@ -49,6 +50,25 @@ it('opens the downhill field and keeps the old crossing, farm foundations and tr
       clearance = Math.min(clearance, y - field.ground(x, z));
     }
   expect(clearance).toBeGreaterThan(0.15);
+});
+
+it('restores the west slope behind Bocksberg and seats each gable across the mesh joins', () => {
+  const ground = villageGround(field);
+  expect(ground(-2272, 1824)).toBeCloseTo(source.sample(-2272, 1824)!.y, 3);
+  for (const plot of yards) {
+    const [name, x, z, , k] = plot;
+    expect(field.closest(x, z).d).toBeGreaterThan(40);
+    const frame = footing(ground, plot)!;
+    const w = name === 'Farm' ? 4.4 : 5.65,
+      l = name === 'Farm' ? 5.7 : 7.65;
+    for (const a of [-w, 0, w])
+      for (const b of [-l, 0, l]) {
+        const [u, y, v] = frame(a, 0, b);
+        const rise = (ground(u, v) - y) / k;
+        expect(rise).toBeGreaterThan(-1.835);
+        expect(rise).toBeLessThan(1.03);
+      }
+  }
 });
 
 const objects: Parameters<Give>[] = [];

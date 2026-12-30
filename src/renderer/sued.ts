@@ -4,10 +4,11 @@ import type { Track } from '../shared/circuit/track';
 import { modules, type Venue } from './venue-kit';
 import { RoadLayer } from './haruna-mesh';
 import { parts, timekeeping, type Build } from './south-pits';
+import type { Village } from './muellenbach';
 import { highCountry } from './hohe-service';
 import { highlands, hillsides, replacement } from './south-highlands';
 
-export async function southCourse(track: Track, village?: Venue): Promise<Venue> {
+export async function southCourse(track: Track, village?: Village): Promise<Venue> {
   const file = await modules(sued, parts);
   const profile = highlands(track, village);
   const hill = await highCountry(track, profile.contour).catch(() => undefined);
@@ -24,7 +25,10 @@ export async function southCourse(track: Track, village?: Venue): Promise<Venue>
       profile.clear(args[1], args[2], !!hill);
       village?.landscape?.(...args);
       hillsides(track, layers, profile, args[1], args[2], !!hill);
-      hill?.landscape(...args);
+      if (hill) {
+        village?.outskirts?.(args[1], args[2]);
+        hill.landscape(...args);
+      }
     },
     light: (n) => {
       village?.light?.(n);
