@@ -5,6 +5,11 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.2] - 2026-12-30
+
+- Northbound on Old City's Third Street, a planted court and a paved terrace connect the brick walk to the paths across the open lawn. Two existing lamps carry bell pennants.
+- The facing shop windows now have recessed doors, displays behind the glass and modelled masonry around the upper windows. Streets, collisions, pickup points and driving controls are unchanged.
+
 ## [1.183.1] - 2026-12-30
 
 - On the Haruna descent near station 1368, stones and ferns follow the cut behind the left rail. Shallow grooves end at the gravel shelf. A few groups of trees on the right frame the view across the valley.

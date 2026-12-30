@@ -1,3 +1,6 @@
+import { thirdPaving } from './third-paving';
+import { thirdPlanting } from './third-garden';
+import { bellPennant, entranceLamps, seatPaving, summerBorder } from './third-borders';
 import { cityExposure, streetCrown } from './city-exposure';
 import { footwayBeds, type PlantKit } from './footway-beds';
 import { urbanGardens } from './urban-gardens';
@@ -39,8 +42,9 @@ export function buildStreetscape(
       vertexColors: true,
       roughness: 0.86,
     }),
+    mast = entries === details.lamps,
   ) {
-    const objects = new NearbyInstances(entries, geo, material, cells, entries === details.lamps);
+    const objects = new NearbyInstances(entries, geo, material, cells, mast);
     objects.mesh.receiveShadow = true;
     objects.mesh.castShadow = shadow;
     group.add(objects.mesh);
@@ -52,6 +56,32 @@ export function buildStreetscape(
   plantBeds(details, group, disposables, wells?.covered);
   if (planting && wells) {
     urbanGardens(wells.parts, graph, layout, survey);
+    if (graph.edges.some((e) => e.id === 'ns_8_5_1_r')) {
+      thirdPaving(group, disposables);
+      const seats = new THREE.Mesh(
+        seatPaving(details),
+        range.surface(bands.furniture, { vertexColors: true, roughness: 0.81 }),
+      );
+      seats.receiveShadow = true;
+      group.add(seats);
+      disposables.push(seats.geometry, seats.material);
+      const fabric = { vertexColors: true, roughness: 0.88, side: THREE.DoubleSide };
+      layer(
+        thirdPlanting(wells.parts),
+        summerBorder(),
+        bands.trim,
+        true,
+        range.surface(bands.trim, fabric),
+      );
+      layer(
+        entranceLamps(details),
+        bellPennant(),
+        bands.lamp,
+        true,
+        range.surface(bands.lamp, fabric),
+        true,
+      );
+    }
     wells.parts.install('Planting', planting, [], {
       group,
       range,

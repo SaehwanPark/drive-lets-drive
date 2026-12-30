@@ -20,6 +20,12 @@ const avenues: Record<DistrictTag, readonly Form[]> = {
   highway: ['spreading', 'oval', 'vase'],
 };
 export function canopyForm(district: DistrictTag, seed: number, x = 0, z = 0) {
+  // Narrower crowns flank the two seats on the open side of Third.
+  // The court between them keeps its broad, overlapping shade.
+  if (district === 'old_city' && Math.abs(x - 847.05) < 0.01) {
+    if (Math.abs(z - 258) < 1) return 'locust';
+    if (Math.abs(z - 391) < 1) return 'plane';
+  }
   // Reserve the longest branches for the open side of Third Street
   // and the square. The same trunk and ground contact stay in place.
   if (
