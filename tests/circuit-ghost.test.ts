@@ -1,6 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { decodeGhost, encodeGhost, frameCount, sampleGhost } from '../src/shared/circuit/ghost';
 import { loadGhost, saveGhost } from '../src/ghost-store';
+import { parseSetup, recordKey } from '../src/shared/circuit/setup';
+import { DEFAULT_SETTINGS } from '../src/shared/driver-settings';
 
 afterEach(() => vi.unstubAllGlobals());
 const time = 0.24;
@@ -42,6 +44,7 @@ it('survives an unavailable replay database', async () => {
       throw new DOMException('full', 'QuotaExceededError');
     },
   });
-  expect(await loadGhost('quota', time)).toBeNull();
-  expect(await saveGhost('quota', { time, samples })).toBe(false);
+  const key = recordKey(parseSetup(null), 1, DEFAULT_SETTINGS);
+  expect(await loadGhost(key, time)).toBeNull();
+  expect(await saveGhost(key, { time, samples })).toBe(false);
 });

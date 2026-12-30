@@ -1,5 +1,5 @@
 import { carName, type Legend } from '../fleet';
-import { cloneVehiclePreset, VEHICLE_PRESETS, type VehiclePreset } from '../presets';
+import { cloneChassisDonor, VEHICLE_PRESETS, type VehiclePreset } from '../presets';
 
 // The ID of the donor selects existing chassis defaults only. Circuit records
 // and the body builder use the independent, fixed specification below.
@@ -16,7 +16,7 @@ export function legendPreset(model: Legend): VehiclePreset {
   if (model === 'one') return sixHybrid();
   if (model === 'idr') return electricPrototype();
   const turbo = model === 'gt2';
-  const p = cloneVehiclePreset(VEHICLE_PRESETS.rr_classic);
+  const p = cloneChassisDonor(VEHICLE_PRESETS.rr_classic);
   p.name = carName(model);
   p.massKg = turbo ? 1550 : 1530;
   p.halfWidthM = turbo ? 0.94 : 0.95;
@@ -81,7 +81,7 @@ export function legendPreset(model: Legend): VehiclePreset {
 }
 
 function electricPrototype(): VehiclePreset {
-  const p = cloneVehiclePreset(VEHICLE_PRESETS.awd_hatch);
+  const p = cloneChassisDonor(VEHICLE_PRESETS.awd_hatch);
   p.name = carName('idr');
   p.massKg = 1090;
   p.halfWidthM = 1.175;
@@ -157,7 +157,7 @@ function electricPrototype(): VehiclePreset {
 }
 
 function sixHybrid(): VehiclePreset {
-  const p = cloneVehiclePreset(VEHICLE_PRESETS.awd_rally);
+  const p = cloneChassisDonor(VEHICLE_PRESETS.awd_rally);
   p.name = carName('one');
   p.massKg = 1770;
   p.halfWidthM = 1.005;
@@ -248,7 +248,7 @@ function sixHybrid(): VehiclePreset {
 // The Nordschleife sprint power figures are metric horsepower. Axle ratings
 // describe mechanical output, not the electrical energy recovered on overrun.
 function sprintPrototype(): VehiclePreset {
-  const p = cloneVehiclePreset(VEHICLE_PRESETS.awd_rally);
+  const p = cloneChassisDonor(VEHICLE_PRESETS.awd_rally);
   p.name = carName('evo');
   p.massKg = 949;
   p.halfWidthM = 0.95;

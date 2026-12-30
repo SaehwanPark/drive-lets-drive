@@ -1,15 +1,26 @@
-import { parseLap, readLap, storedLap, writeLap } from './circuit-store';
+import {
+  activeRecord,
+  parseLap,
+  readLap,
+  replayBinding,
+  sameLap,
+  storedLap,
+  writeLap,
+} from './circuit-store';
 import type { Lap } from './shared/circuit/timing';
 import { encodeGhost, decodeGhost, type GhostLap } from './shared/circuit/ghost';
 
 import { productId, storageKeys } from './shared/storage-keys';
-import { loadReplay, storeReplay } from './replay-database';
+import { inspectReplay, loadReplay, storeReplay } from './replay-database';
+import { recordAddress } from './shared/circuit/revisions';
 import { putVerified } from './migrate-storage';
 
 export async function loadGhost(key: string, time: number) {
+  if (!activeRecord(key, false)) return null;
   return loadReplay(key, (data) => decodeGhost(data, time));
 }
 export async function saveGhost(key: string, lap: GhostLap) {
+  if (!activeRecord(key, false)) return false;
   try {
     return await storeReplay(key, encodeGhost(lap), (data) => {
       if (!(data instanceof Uint8Array) || data.byteLength < 16) return 'damaged';
@@ -28,7 +39,7 @@ function backup(key: string, length: number, data: unknown) {
   if (!data || typeof data !== 'object' || !('record' in data)) return null;
   const lap = parseLap(key, length, data.record);
   if (!lap) return null;
-  const ghost = 'ghost' in data ? decodeGhost(data.ghost, lap.time, key) : null;
+  const ghost = 'ghost' in data ? decodeGhost(data.ghost, lap.time, replayBinding(key, lap)) : null;
   return { lap, ghost };
 }
 // A reload can interrupt indexedDB.open after the finishing tick. Keep only
@@ -56,7 +67,12 @@ function stageCopy(key: string, length: number, record: Lap, bytes: Uint8Array |
     const old = sessionStorage.getItem(key);
     if (old !== null) {
       const pending = pendingCopy(key, length);
-      if (!pending || pending.name !== key || pending.lap.time < record.time) return null;
+      if (
+        !pending ||
+        pending.name !== key ||
+        (pending.lap.time <= record.time && !sameLap(pending.lap, record))
+      )
+        return null;
     }
     let data = '';
     for (let i = 0; i < bytes.length; i += 8192)
@@ -68,15 +84,34 @@ function stageCopy(key: string, length: number, record: Lap, bytes: Uint8Array |
     return null;
   }
 }
+// Metadata only. Never hand an archived lap to the clock or to CircuitReplay.
+export async function inspectPreviousBest(key: string, length: number) {
+  const address = recordAddress(key);
+  if (!address || !key.startsWith(productId + ':') || activeRecord(key)) return null;
+  const local = readLap(key, length, 'archive');
+  const result = address.bound
+    ? await resolveBoundBest(key, length, local, true)
+    : {
+        lap: local,
+        ghost: local ? await inspectReplay(key, (bytes) => decodeGhost(bytes, local.time)) : null,
+      };
+  if (!result.lap) return null;
+  return { key, ...address, time: result.lap.time, hasReplay: !!result.ghost };
+}
+
 export async function loadBoundBest(key: string, length: number) {
-  const local = readLap(key, length);
+  if (!activeRecord(key, true)) return { lap: null, ghost: null };
+  return resolveBoundBest(key, length, readLap(key, length), false);
+}
+async function resolveBoundBest(key: string, length: number, local: Lap | null, archive: boolean) {
   // A good split trace can outlive its ghost. Check the other copies for
   // that exact drive without joining a different time or distance trace.
   let partial: ReturnType<typeof backup> = null;
-  const recovered = await loadReplay(key, (data) => {
+  const load = archive ? inspectReplay : loadReplay;
+  const recovered = await load(key, (data) => {
     const row = backup(key, length, data);
-    if (!row || (local && local.time < row.lap.time)) return null;
-    if (partial && JSON.stringify(partial.lap) !== JSON.stringify(row.lap)) return null;
+    if (!row || (local && local.time <= row.lap.time && !sameLap(local, row.lap))) return null;
+    if (partial && !sameLap(partial.lap, row.lap)) return null;
     if (row.ghost) return row;
     partial = row;
     return null;
@@ -85,22 +120,35 @@ export async function loadBoundBest(key: string, length: number) {
   const pending = pendingCopy(key, length);
   if (
     pending &&
-    (!local || pending.lap.time <= local.time) &&
+    (!local || pending.lap.time < local.time || sameLap(pending.lap, local)) &&
     (!saved ||
       pending.lap.time < saved.lap.time ||
-      (!saved.ghost && pending.lap.time === saved.lap.time))
+      (!saved.ghost && sameLap(pending.lap, saved.lap)))
   ) {
     saved = { lap: pending.lap, ghost: pending.ghost };
-    await saveBoundBest(key, length, pending.lap, pending.ghost);
+    if (!archive) await saveBoundBest(key, length, pending.lap, pending.ghost);
   }
-  if (!saved || (local && local.time < saved.lap.time)) return { lap: local, ghost: null };
-  if (!local || local.time > saved.lap.time) writeLap(key, length, saved.lap);
+  // Another tab may have completed a different lap during the IDB lookup.
+  if (!archive) local = readLap(key, length) ?? local;
+  if (!saved || (local && local.time <= saved.lap.time && !sameLap(local, saved.lap)))
+    return { lap: local, ghost: null };
+  if (!archive && (!local || local.time > saved.lap.time)) writeLap(key, length, saved.lap);
   return saved;
 }
 export async function saveBoundBest(key: string, length: number, lap: Lap, ghost: GhostLap | null) {
-  if (ghost && ghost.time !== lap.time) return false;
+  if (
+    !activeRecord(key, true) ||
+    (ghost && ghost.time !== lap.time) ||
+    ('stamp' in lap && !parseLap(key, length, lap))
+  )
+    return false;
+  const local = readLap(key, length);
+  if (local && local.time <= lap.time && !sameLap(local, lap)) return false;
   try {
-    const copy = { record: storedLap(key, lap), ghost: ghost ? encodeGhost(ghost, key) : null };
+    const copy = {
+      record: storedLap(key, lap),
+      ghost: ghost ? encodeGhost(ghost, replayBinding(key, lap)) : null,
+    };
     const staged = stageCopy(key, length, copy.record, copy.ghost);
     const written = await storeReplay(key, copy, (data) => {
       const prior = backup(key, length, data);
@@ -108,7 +156,7 @@ export async function saveBoundBest(key: string, length: number, lap: Lap, ghost
       // Null is a legitimate split-only backup. Invalid bytes need a separate repair slot.
       const trace = data && typeof data === 'object' && 'ghost' in data ? data.ghost : null;
       if (!prior.ghost && (trace ?? null) !== null) return 'damaged';
-      return prior.lap.time > lap.time || (prior.lap.time === lap.time && !prior.ghost && ghost)
+      return prior.lap.time > lap.time || (sameLap(prior.lap, lap) && !prior.ghost && ghost)
         ? 'put'
         : 'keep';
     });

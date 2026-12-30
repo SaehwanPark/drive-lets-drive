@@ -1,5 +1,5 @@
-import { LEGEND_PHYSICS_VERSION, LEGEND_SETUP_VERSION } from '../shared/circuit/challenge';
-import { PHYSICS_VERSION } from '../shared/circuit/timing';
+import { originalRevision, recordRevision } from '../shared/circuit/revisions';
+import { carId } from '../shared/fleet';
 import type { GuideProfile } from '../shared/circuit/guide';
 import type { DriverAssists } from '../shared/driver-settings';
 import type { DrivingMode, VehiclePreset } from '../shared/presets';
@@ -17,10 +17,25 @@ export function guideProfile(
   mode: DrivingMode,
   assists: DriverAssists,
 ): GuideProfile {
+  const car = carId(spec);
+  const revision = recordRevision(car);
+  // These tables predate the opt-in dynamics. A matching spring/torque
+  // index or an edited file header alone cannot qualify a new setup.
+  const d = spec.drivetrain;
+  if (
+    spec.massDistribution ||
+    d.coastBraking ||
+    d.tractionFeedback ||
+    (!spec.mountain && (d.torqueCurve || d.activeCenter || d.rearVectoring))
+  )
+    throw Error('Missing guide measurements for revised dynamics');
+  if (!originalRevision(car, revision)) throw Error('Guide measurements out of date');
   if (spec.mountain) {
     const p = mountain[spec.mountain.id];
     if (
       mode !== 'Sport' ||
+      p.version !== revision.version ||
+      p.physics !== revision.physics ||
       p.version !== spec.mountain.version ||
       p.physics !== spec.mountain.physics
     )
@@ -36,9 +51,8 @@ export function guideProfile(
   const u = p.torque.indexOf(spec.drivetrain.peakTorqueNm);
   if (
     Math.min(s, t, b, u) < 0 ||
-    measured.road !== PHYSICS_VERSION ||
-    measured.legends !== LEGEND_PHYSICS_VERSION ||
-    measured.setup !== LEGEND_SETUP_VERSION
+    revision.physics !== (model ? measured.legends : measured.road) ||
+    revision.version !== (model ? measured.setup : 1)
   )
     throw Error('Circuit guide measurements out of date');
   const corner = 3 * s + t,

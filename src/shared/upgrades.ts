@@ -185,7 +185,15 @@ export function applyUpgradeLoadout(
   preset.suspension.pitchRadPerG *= SUSP_ROLL_PITCH_MULT[sT];
   preset.suspension.rollRadPerG *= SUSP_ROLL_PITCH_MULT[sT];
 
-  preset.drivetrain.peakTorqueNm *= TURBO_TORQUE_MULT[tT];
+  const multiplier = TURBO_TORQUE_MULT[tT];
+  preset.drivetrain.peakTorqueNm *= multiplier;
+  // An absolute curve is divided by the effective peak at evaluation time.
+  // Scale its Nm samples once as well, without touching the stock table.
+  if (tT && preset.drivetrain.torqueCurve)
+    preset.drivetrain.torqueCurve = preset.drivetrain.torqueCurve.map(([rpm, nm]) => [
+      rpm,
+      nm * multiplier,
+    ]);
   preset.drivetrain.upshiftRpm = Math.min(
     preset.drivetrain.maxRpm - 300,
     preset.drivetrain.upshiftRpm + tT * 180,

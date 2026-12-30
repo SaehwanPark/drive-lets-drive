@@ -1,7 +1,7 @@
 import { carName, sports, isLegend, type CarId } from './fleet';
 import { legendPreset } from './circuit/legends';
 import {
-  cloneVehiclePreset,
+  cloneChassisDonor,
   VEHICLE_PRESET_ORDER,
   VEHICLE_PRESETS,
   type VehicleId,
@@ -25,6 +25,8 @@ interface Stock {
   engine: MountainSpec['engine'];
   position: MountainSpec['position'];
   driven: MountainSpec['driven'];
+  activeCenter?: true;
+  rearVectoring?: 'yaw-demand';
   frontWeight: number;
   cg: number;
   curve: readonly (readonly [number, number])[];
@@ -82,6 +84,7 @@ const specs: Record<MountainModel, Stock> = {
     engine: 'inline4',
     position: 'front',
     driven: 'all',
+    rearVectoring: 'yaw-demand',
     frontWeight: 0.6,
     cg: 0.53,
     curve: [
@@ -115,6 +118,7 @@ const specs: Record<MountainModel, Stock> = {
     engine: 'inline6',
     position: 'front',
     driven: 'all',
+    activeCenter: true,
     frontWeight: 0.59,
     cg: 0.51,
     curve: [
@@ -211,7 +215,7 @@ const specs: Record<MountainModel, Stock> = {
 // Replay, measurements and sound use the independent fixed specification.
 function build(id: MountainModel): VehiclePreset {
   const s = specs[id];
-  const p = cloneVehiclePreset(VEHICLE_PRESETS[s.base]);
+  const p = cloneChassisDonor(VEHICLE_PRESETS[s.base]);
   const [length, width, height] = s.body;
   const [mm, aspect, rim] = s.tyre;
   const wheelbase = s.wheelbase / 1000;
@@ -266,8 +270,9 @@ function build(id: MountainModel): VehiclePreset {
   p.tire.refWheelLoadN = (s.mass * 9.81) / 4;
   p.drivetrain = {
     type: s.driven === 'all' ? 'AWD' : s.position === 'mid' ? 'MR' : 'FR',
-    frontTorqueSplit: s.driven === 'all' && id !== 'r32' ? 0.5 : 0,
-    activeCenter: id === 'r32',
+    frontTorqueSplit: s.driven === 'all' && !s.activeCenter ? 0.5 : 0,
+    activeCenter: s.activeCenter ?? false,
+    ...(s.rearVectoring && { rearVectoring: s.rearVectoring }),
     peakTorqueNm: Math.max(...s.curve.map((point) => point[1])),
     torqueCurve: s.curve,
     idleRpm: s.curve[0]![0],

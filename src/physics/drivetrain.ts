@@ -1,6 +1,7 @@
 import { clamp, clamp01, expDamp } from '../shared/math';
 import type { DrivetrainConfig, DrivingModeParams } from '../shared/presets';
 import { AUTO_REVERSE_SPEED_MS } from '../shared/types';
+import { gearedTorqueNm, splitTorque } from './axle-drive';
 
 export interface DrivetrainState {
   gear: number; // -1 = R, 0 = N, forward gears
@@ -15,6 +16,7 @@ export interface DrivetrainOutput {
   frontRightTorqueNm: number;
   rearLeftTorqueNm: number;
   rearRightTorqueNm: number;
+  engineBrakeFrontExtraN?: number;
   engineBrakeRearExtraN: number;
   tcsActive: boolean;
   shiftedFrom: number;
@@ -181,8 +183,12 @@ export function stepDrivetrain(
     config.peakTorqueNm *
     effectiveDriveThrottle *
     state.tcsFactor;
-  const totalWheelTorqueNm =
-    engineTorqueNm * ratio * config.finalDriveRatio * config.drivetrainEfficiency;
+  const totalWheelTorqueNm = gearedTorqueNm(
+    engineTorqueNm,
+    ratio,
+    config.finalDriveRatio,
+    config.drivetrainEfficiency,
+  );
 
   // Rear-drive bias with gradual centre-clutch engagement. Use last tick's
   // rear slip only. Front wheelspin must never reinforce the request.
@@ -191,19 +197,16 @@ export function stepDrivetrain(
     const target = Math.min(0.5, demand * (0.12 + 1.9 * Math.max(0, rearSlip - 0.035)));
     state.frontShare += clamp(target - state.frontShare, -0.009, 0.018);
   } else state.frontShare = config.frontTorqueSplit;
-  const frontTotal = totalWheelTorqueNm * state.frontShare;
-  const rearTotal = totalWheelTorqueNm * (1.0 - state.frontShare);
-
-  out.frontLeftTorqueNm = frontTotal * 0.5;
-  out.frontRightTorqueNm = frontTotal * 0.5;
-  out.rearLeftTorqueNm = rearTotal * 0.5;
-  out.rearRightTorqueNm = rearTotal * 0.5;
+  splitTorque(out, totalWheelTorqueNm, state.frontShare);
 
   // Off-throttle lift-off oversteer cue (pronounced on RR classics)
   const offThrottle = state.gear >= 1 && throttle < 0.08 && forwardSpeedMs > 8;
-  out.engineBrakeRearExtraN = offThrottle
+  const coastN = offThrottle
     ? config.liftOffOversteerFactor * clamp01((forwardSpeedMs - 8) / 22) * 1400
     : 0;
+  // A single empirical overrun force budget, independent of the service brakes.
+  out.engineBrakeFrontExtraN = config.coastBraking === 'driven' ? coastN * state.frontShare : 0;
+  out.engineBrakeRearExtraN = coastN - out.engineBrakeFrontExtraN;
 
   return out;
 }
@@ -224,8 +227,8 @@ export function availableDriveForce(
   return Math.min(request, peak * (1.15 - 0.55 * turning));
 }
 
-// AYC approximation. Positive steering is a left turn, so positive yaw
-// demand transfers rear torque to the right. Never add drive or brake torque.
+// Legacy request bias only. Positive yaw demand moves torque right.
+// Equal total Nm does not establish a power balance at unequal shaft speeds.
 export function vectorRear(
   out: DrivetrainOutput,
   speed: number,

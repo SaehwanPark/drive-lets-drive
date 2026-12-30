@@ -14,7 +14,7 @@ function access(id: string, key: string, update?: Update): Promise<unknown> {
     const req = current ? indexedDB.open(name, 1) : indexedDB.open(name);
     let cancelled = false;
     req.onupgradeneeded = () => {
-      if (!current || cancelled) {
+      if (!current || cancelled || !update) {
         req.transaction!.abort();
         return;
       }
@@ -88,6 +88,24 @@ async function read(id: string, key: string) {
   } catch {
     return undefined;
   }
+}
+
+// A previous P/V may be inspected in place, including a repaired copy. Never
+// migrate it or create an absent database, even when listing is restricted.
+export async function inspectReplay<T>(key: string, parse: (row: unknown) => T | null) {
+  const names = await available();
+  for (const id of storageIds) {
+    if (names && !names.has(id + '-replays')) continue;
+    for (const source of storageKeys(key)) {
+      for (const k of [source, source + ':repair']) {
+        const row = await read(id, k);
+        if (row === undefined) continue;
+        const value = parse(row);
+        if (value !== null) return value;
+      }
+    }
+  }
+  return null;
 }
 
 // A move can be interrupted between the local time and its replay. Resolve

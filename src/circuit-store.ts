@@ -1,5 +1,6 @@
 import { findStored, saveValue, jsonValidator, type Validator } from './migrate-storage';
-import { productId, recordBinding, storageIds } from './shared/storage-keys';
+import { productId, recordBinding, storageKeys } from './shared/storage-keys';
+import { originalRevision, recordAddress, recordRevision } from './shared/circuit/revisions';
 import { battleChoice, raceChoice, type Contest } from './shared/circuit/contest';
 import { formats, gridSizes } from './shared/circuit/grid';
 import { isDrivingMode } from './shared/presets';
@@ -119,11 +120,15 @@ export function readEntry(kind: Contest['kind']) {
 // A moved or partially damaged record must not award a medal. Keep the
 // original road-car JSON byte layout and scope the check to new keys only.
 export function boundRecord(key: string) {
-  return (
-    key.includes(':sports:') ||
-    key.includes(':legends:') ||
-    storageIds.some((id) => key.startsWith(id + ':mountain:'))
-  );
+  return recordAddress(key)?.bound ?? false;
+}
+// Archive reads must not enter the migration, recovery or write paths.
+export function activeRecord(key: string, bound?: boolean) {
+  if (!key.startsWith(productId + ':')) return false;
+  const address = recordAddress(key);
+  if (!address || (bound !== undefined && address.bound !== bound)) return false;
+  const current = recordRevision(address.car);
+  return address.physics === current.physics && address.version === current.version;
 }
 function stamp(k: string, lap: Lap) {
   const text = JSON.stringify([recordBinding(k), lap.time, lap.splits, lap.trace]);
@@ -131,20 +136,45 @@ function stamp(k: string, lap: Lap) {
   for (let i = 0; i < text.length; i++) value = Math.imul(value ^ text.charCodeAt(i), 16777619);
   return value >>> 0;
 }
+// Existing byte streams keep their old binding. Revised records also bind
+// the samples to this exact split and distance trace, even in a time tie.
+export function replayBinding(k: string, lap: Lap) {
+  const address = recordAddress(k);
+  if (!address) throw RangeError('Invalid lap key');
+  if (!address.bound) return '';
+  return originalRevision(address.car, address) ? k : k + ':trace:' + stamp(k, lap);
+}
 export function storedLap(k: string, lap: Lap) {
   return boundRecord(k) ? { ...lap, stamp: stamp(k, lap) } : lap;
 }
-export function readLap(k: string, length: number): Lap | null {
+export function sameLap(a: Lap, b: Lap) {
+  return (
+    a.time === b.time &&
+    JSON.stringify(a.splits) === JSON.stringify(b.splits) &&
+    JSON.stringify(a.trace) === JSON.stringify(b.trace)
+  );
+}
+export function readLap(
+  k: string,
+  length: number,
+  access: 'current' | 'archive' = 'current',
+): Lap | null {
+  if (access === 'current' && !activeRecord(k)) return null;
   let found: Lap | null = null;
   try {
-    findStored(
-      localStorage,
-      k,
-      jsonValidator((data) => {
-        found = parseLap(k, length, data);
-        return found !== null;
-      }),
-    );
+    const valid = jsonValidator((data) => {
+      found = parseLap(k, length, data);
+      return found !== null;
+    });
+    if (access === 'archive') {
+      // Do not copy or report a migration issue in the live session.
+      for (const name of storageKeys(k)) {
+        for (const source of [name, name + ':repair']) {
+          const raw = localStorage.getItem(source);
+          if (raw !== null && valid(raw)) return found;
+        }
+      }
+    } else findStored(localStorage, k, valid);
   } catch {
     return null;
   }
@@ -176,10 +206,15 @@ export function parseLap(k: string, length: number, data: unknown): Lap | null {
   )
     return null;
   const lap = { time, splits, trace };
-  if (boundRecord(k) && (!('stamp' in data) || data.stamp !== stamp(k, lap))) return null;
+  const address = recordAddress(k);
+  if (!address) return null;
+  if ('stamp' in data) {
+    if (!address.bound || data.stamp !== stamp(k, lap)) return null;
+  } else if (address.bound) return null;
   return lap;
 }
 export function writeLap(k: string, length: number, lap: Lap) {
+  if (!activeRecord(k) || ('stamp' in lap && !parseLap(k, length, lap))) return false;
   const other = readLap(k, length);
   return other && other.time <= lap.time
     ? true
