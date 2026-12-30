@@ -9,13 +9,14 @@ export const cars = ['ff_compact', 'ae86', 'nsx'] as const;
 export type Car = (typeof cars)[number];
 export const awd = ['r32', 'gc8', 'evo6'] as const;
 export type Awd = (typeof awd)[number];
-export const drivers = [...cars, ...awd];
+export const drivers = [...cars, ...awd, 'rr_classic'] as const;
+type DriverId = (typeof drivers)[number];
 type Point = [station: number, kmh: number, rightM: number, throttleCap: number];
 type Plan = { lift: [number, number]; brakeRise: number; waypoints: Point[] };
 
 // Left hairpin. FF takes a late apex, FR keeps momentum on a longer exit
 // arc, MR settles on maintenance throttle before progressively opening.
-const plans: Record<Car | Awd, Plan> = {
+const plans: Record<DriverId, Plan> = {
   ff_compact: {
     lift: [1957, 1962],
     brakeRise: 2.3,
@@ -130,6 +131,27 @@ const plans: Record<Car | Awd, Plan> = {
       [2000, 79, 0.47, 0.94],
     ],
   },
+  // Let the rear take the initial overrun while still straight. Settle on
+  // a small pedal near the apex and leave room to straighten the exit.
+  rr_classic: {
+    lift: [1956, 1960],
+    brakeRise: 1.45,
+    waypoints: [
+      [1940, 66, -0.23, 0.5],
+      [1949, 61, 0.47, 0.48],
+      [1956, 67, 0.73, 0.53],
+      [1960, 62, 0.86, 0.19],
+      [1966, 49, 0.82, 0.17],
+      [1972, 39, 0.51, 0.14],
+      [1977, 33, 0.08, 0.09],
+      [1980, 32, -0.34, 0.1],
+      [1983, 33.5, -0.61, 0.14],
+      [1986, 37, -0.52, 0.29],
+      [1989, 46, -0.11, 0.54],
+      [1994, 62, 0.46, 0.82],
+      [2000, 79, 0.52, 0.95],
+    ],
+  },
 };
 const approach: Point[] = [
   [1875, 66, 0, 0.75],
@@ -148,7 +170,7 @@ const recovery: Point[] = [
   [2073, 67, 0, 0.86],
 ];
 
-export function line(track: Track, id: Car | Awd, spec: VehiclePreset) {
+export function line(track: Track, id: DriverId, spec: VehiclePreset) {
   const driver = new CircuitDriver(track, 71, 0.82, undefined, spec);
   const plan = plans[id],
     points = track.points;

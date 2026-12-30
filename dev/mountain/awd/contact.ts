@@ -21,7 +21,7 @@ export const digest = (value: unknown) =>
   createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export async function stage(
   create: typeof mountainSimulation,
-  id: Awd,
+  id: Awd | 'ae86' | 'nsx' | 'rr_classic',
   track: Track,
   start: number,
 ) {

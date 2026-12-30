@@ -2,7 +2,7 @@
 
 [차량별 판정 기준](mountain-pass.md#cars) · [주행과 검증](mountain-results.md) · [코스](haruna.md)
 
-[79A 사양 대조](phase79a-specs.md)에서 AE86의 차량중량과 총중량, GC8·Evo VI의 차동 장비와 축중 근거를 보완했다. [Evo VI GSR P6/V2](phase79b-contact.md), [AE86·NA1 및 일반차 EG6 P7/V2](phase79c-ff-fr-mr.md)에 이어 [P8 후보](phase79c-awd.md)에서 R32·GC8·Evo VI GSR의 구동과 계측, 안내 판본을 정리했다. 아래는 기존 사양 1의 채택·검증 이력이다.
+[79A 사양 대조](phase79a-specs.md)에서 AE86의 차량중량과 총중량, GC8·Evo VI의 차동 장비와 축중 근거를 보완했다. [Evo VI GSR P6/V2](phase79b-contact.md), [AE86·NA1 및 일반차 EG6 P7/V2](phase79c-ff-fr-mr.md)에 이어 [P8](phase79c-awd.md)에서 R32·GC8·Evo VI GSR의 구동과 계측, 안내 판본을 정리했다. [일반차 964 Basic P9/V2 후보](phase79c-rr.md)와 이 다섯 스포츠 사양을 같은 하루나산 구간에서 대조했다. 아래는 기존 사양 1의 채택·검증 이력이다.
 
 ## 비교 방법
 
