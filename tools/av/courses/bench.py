@@ -43,6 +43,7 @@ if __name__ == '__main__':
     'nordschleife',
     'ahr',
     'sued',
+    'hohe',
   ):
     raise ValueError(name)
   module = importlib.import_module(name)

@@ -54,7 +54,7 @@ export function landscape(
   const stands = (venue?.forest ?? grove)(track, field);
   const maps = foliageMaps(
     track.id === 'haruna' && bend?.surveyed,
-    track.id === 'north' && !!venue?.forest,
+    (track.id === 'north' || track.id === 'south') && !!venue?.forest,
   );
   resources.push(...Object.values(maps));
   venue?.landscape?.(track, field, stands, scene, resources, maps);

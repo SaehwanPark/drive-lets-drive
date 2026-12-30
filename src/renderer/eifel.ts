@@ -83,7 +83,7 @@ function raceway(
 }
 
 type Site = NonNullable<Venue['landscape']>;
-function hills(kit: Kit, replacement?: Venue['rail']): Site {
+function hills(kit: Kit, replacement?: Venue['rail'], historic = false): Site {
   return (track, field, stands, scene, owned, maps) => {
     const north = track.id === 'north';
     const center = track.points[north ? 3757 : 1212]!;
@@ -157,6 +157,18 @@ function hills(kit: Kit, replacement?: Venue['rail']): Site {
         const base = ground(rng.range(7.2, 14), 5.84 * scale);
         if (!base) continue;
         const yaw = rng.next() * 6.28;
+        if (historic && !replaced && p.s >= 3307 && p.s < 3505) {
+          // Low, irregular field trees below the Rassrück climb. Keep
+          // the timber rail and the same approved root positions.
+          const w = scale * 5.4;
+          stands.birch.push({
+            center: [base[0], base[1] - 0.18, base[2]],
+            size: [w, scale * (7.6 + Math.cos(i)), w],
+            yaw,
+            color: band > 1.2 ? 0x84925c : 0x6b8457,
+          });
+          continue;
+        }
         for (const k of (north ? ['Rib', 'Needle'] : ['Bole', 'Leaf']) as Piece[])
           plant(k, base, scale, yaw);
       }
@@ -196,7 +208,7 @@ export async function eifel(track?: Track): Promise<Venue> {
     next = await import('./muellenbach').then((m) => m.muellenbach(track)).catch(() => undefined);
   if (track?.id === 'south')
     next = await import('./sued').then((m) => m.southCourse(track, next)).catch(() => next);
-  const trees = hills(file.pieces, next?.rail);
+  const trees = hills(file.pieces, next?.rail, !!next?.southFacilities && !!next.forest);
   return {
     ...next,
     landscape: (...args) => {

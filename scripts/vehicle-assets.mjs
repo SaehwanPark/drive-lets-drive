@@ -137,6 +137,8 @@ export function inventory(root, stage, check) {
     ahrGround: info('av/venues/ahr-ground.bin'),
     ahrSurface: info('av/venues/ahr-surface.bin'),
     sued: info('av/venues/sued.glb'),
+    hohe: info('av/venues/hohe.glb'),
+    hoheGround: info('av/venues/hohe-ground.bin'),
     old: info('av/venues/old.glb'),
     river: info('av/venues/river.glb'),
   });

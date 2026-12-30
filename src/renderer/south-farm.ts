@@ -45,12 +45,15 @@ export function clearFields(stands: ReturnType<typeof grove>) {
     });
 }
 
+export const villageBounds = (x: number, z: number) =>
+  x >= -2380 && x <= -1920 && z >= 1390 && z <= 1940;
+
 export function villageProfile({ points }: Track) {
   const spine = points.slice(1072, 1365);
   const post = points[1310]!;
   const [hx, , hz] = offset(post, -16.4, 0);
   return (x: number, z: number, y: number, d: number) => {
-    if (d < 5.8 || x < -2380 || x > -1920 || z < 1390 || z > 1940) return y;
+    if (d < 5.8 || !villageBounds(x, z)) return y;
     let nearest = spine[0]!,
       r2 = Infinity;
     for (const p of spine) {
