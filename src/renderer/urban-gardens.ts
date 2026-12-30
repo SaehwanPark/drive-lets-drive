@@ -1,3 +1,4 @@
+import { insideCourt } from './third-garden';
 import { SeededRng, clamp01 } from '../shared/math';
 import { inRoad, streets } from '../shared/street-border';
 import type { RoadGraph } from '../shared/road-graph';
@@ -37,7 +38,9 @@ export function urbanGardens(parts: Garden, graph: RoadGraph, layout: WorldLayou
     )
       return;
     const color = shade < 0.6 ? 0xc7d3c5 : shade < 0.9 ? 0xece4c9 : 0xffffff;
-    parts.add(name, [x, ground, z], rng.range(-Math.PI, Math.PI), [w, h, w], color);
+    const yaw = rng.range(-Math.PI, Math.PI);
+    if (x > 850 && insideCourt(z)) return;
+    parts.add(name, [x, ground, z], yaw, [w, h, w], color);
   }
 
   // The station approach is level. Treat the strip facing the parking
