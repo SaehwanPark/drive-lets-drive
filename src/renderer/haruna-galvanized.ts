@@ -13,11 +13,14 @@ export function weatherBeam() {
   const runoff = noise(rng, w, h, 692, 11);
   const smear = noise(rng, w, h, 36, 153);
   const dst = new Uint8ClampedArray(w * h * 4);
+  const response = new Uint8ClampedArray(dst.length);
   for (let j = 0; j < h; j++) {
     const rise = 0.401 + j / (h * 2.36);
     const bottom = smoothstep(0.538, 0.418, rise);
     const raised = Math.min(Math.abs(rise - 0.523), Math.abs(rise - 0.703));
     const center = smoothstep(0.034, 0.004, Math.abs(rise - 0.612));
+    const crest = smoothstep(0.057, 0.014, raised);
+    const trough = smoothstep(0.083, 0.018, Math.abs(rise - 0.612));
     for (let i = 0; i < w; i++) {
       const k = j * w + i;
       const x = ((12 * i) / w) % 6;
@@ -42,7 +45,20 @@ export function weatherBeam() {
       dst[4 * k + 1] = 255 * lerp(coat - 0.011 * dark, 0.174, oxide);
       dst[4 * k + 2] = 255 * lerp(coat - 0.041 * dark - 0.084 * stain, 0.061, oxide);
       dst[4 * k + 3] = 255;
+
+      // Linear R is roughness, G is the folded face's return (1.2 at
+      // full scale). Both follow the same UVs and mips as the enamel.
+      const deposit = Math.min(1, stain + salt + oxide + 0.37 * dark + 0.43 * abrasive);
+      const polish = crest * (1 - deposit);
+      const rough = 0.51 - 0.19 * polish + 0.17 * trough + 0.21 * deposit;
+      const gain = 0.9 + 0.25 * polish - 0.52 * trough - 0.14 * bottom - 0.16 * deposit;
+      response[4 * k] = rough * 255;
+      response[4 * k + 1] = gain * (255 / 1.2);
+      response[4 * k + 3] = 255;
     }
   }
-  return repeating(new Uint8Array(dst.buffer), w, h);
+  return {
+    paint: repeating(new Uint8Array(dst.buffer), w, h),
+    response: repeating(new Uint8Array(response.buffer), w, h),
+  };
 }

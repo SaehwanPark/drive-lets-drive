@@ -7,10 +7,12 @@ import {
   dot,
   materialColor,
   max,
+  mix,
   normalWorld,
   output,
   positionWorld,
   smoothstep as ramp,
+  texture,
   uniform,
   vec3,
   vec4,
@@ -125,10 +127,10 @@ export function fitSteel(
     face = mineral(resources, 'face');
   const grit = mineral(resources, 'grit');
   const rail = weatherBeam();
-  resources.push(rail);
+  resources.push(rail.paint, rail.response);
   const coating = new MeshStandardNodeMaterial({
     ...base,
-    map: rail,
+    map: rail.paint,
     metalness: 0.13,
     roughness: 0.43,
   });
@@ -164,7 +166,7 @@ export function fitSteel(
     metalness: 0.19,
     roughness: 0.52,
   });
-  const { illuminate, power } = sheeting(retro, coating, canopy);
+  const { illuminate, power, rolled } = sheeting(retro, canopy);
   if (canopy) {
     // Reflect from upward faces of the rough concrete and brighter
     // galvanised bars. The sides of the lip and vertical poles stay dark.
@@ -176,7 +178,13 @@ export function fitSteel(
   }
   canopy?.shade(coating);
   canopy?.shade(fixtures);
-  fixtures.outputNode = coating.outputNode;
+  // Posts retain the original highlight roll-off. Only the folded
+  // sheet has press-height UVs. Fade its response with the dipped pair.
+  fixtures.outputNode = rolled;
+  const finish = texture(rail.response);
+  coating.roughnessNode = mix(0.43, finish.r, power);
+  const gain = mix(1, finish.g.mul(1.2), power);
+  coating.outputNode = vec4(rolled.rgb.mul(gain), rolled.a);
   routeLine(track, kit, path, scene, resources, coating, fixtures, retro, lines);
   attach(scene, resources, 'rolled steel', steel.build(kit), coating);
   attach(scene, resources, 'fixtures', post.build(kit), fixtures);
@@ -195,7 +203,7 @@ export function fitSteel(
 // a glass bead. At the top of a bend much less of the stray light reaches
 // a tall shield than a low amber stud. Follow the dipped lights and the
 // car's attitude, including in a mirror or reflected by a panel.
-function sheeting(film: MeshStandardNodeMaterial, rail: MeshStandardNodeMaterial, canopy?: Canopy) {
+function sheeting(film: MeshStandardNodeMaterial, canopy?: Canopy) {
   const lamp = uniform(new T.Vector3()),
     index = uniform(new T.Vector3());
   const up = uniform(new T.Vector3()),
@@ -214,7 +222,7 @@ function sheeting(film: MeshStandardNodeMaterial, rail: MeshStandardNodeMaterial
   // Retain the upper and lower ridge when they are both lit at once.
   const peak = max(output.r, max(output.g, output.b));
   const roll = peak.mul(power).mul(0.763).add(1);
-  rail.outputNode = vec4(output.rgb.div(roll), output.a);
+  const rolled = vec4(output.rgb.div(roll), output.a);
   function illuminate(point: T.Vector3, axis: T.Quaternion, value: number) {
     canopy?.dipped(point, axis, value);
     lamp.value.copy(point);
@@ -222,5 +230,5 @@ function sheeting(film: MeshStandardNodeMaterial, rail: MeshStandardNodeMaterial
     up.value.set(0, 1, 0).applyQuaternion(axis);
     power.value = value;
   }
-  return { illuminate, power };
+  return { illuminate, power, rolled };
 }
