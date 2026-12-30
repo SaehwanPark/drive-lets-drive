@@ -1,3 +1,4 @@
+import { applyReplaySample } from '../../src/core/replay';
 import { HeadlessSimulation, type ReplayDocument } from '../../src/core';
 import { SkillsTest } from '../../src/core/skills-test';
 import { gates, skillsLayout } from '../../src/data/skills-course';
@@ -61,12 +62,7 @@ function playback(input: ReplayDocument) {
     const next = input.samples[index];
     if (next?.tick === tick) {
       index++;
-      frame.throttle = next.throttle;
-      frame.brake = next.brake;
-      frame.steer = next.steer;
-      frame.handbrake = next.handbrake;
-      frame.isDigitalSteer = next.isDigitalSteer;
-      frame.keyboardResponse = next.keyboardResponse ?? 100;
+      applyReplaySample(frame, next);
     }
     return frame;
   };

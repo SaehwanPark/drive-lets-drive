@@ -1,3 +1,4 @@
+import { applyReplaySample } from '../../src/core/replay';
 import { HeadlessSimulation, parseReplayDocument, type ReplayDocument } from '../../src/core';
 import { WHITEBOX_TEST_TRACK } from '../../src/data/whitebox-track';
 import {
@@ -485,19 +486,11 @@ export async function runPhase1ScenarioSuite(seed = 20261219): Promise<ScenarioR
     } else {
       sim.reset(parsed.seed, parsed.presetId, parsed.drivingMode);
       let sampleIdx = 0;
-      let active = makeInput(0, 0, 0);
+      const active = makeInput(0, 0, 0);
       for (let t = 0; t < parsed.totalTicks; t += 1) {
         const next = parsed.samples[sampleIdx];
         if (next && next.tick === t) {
-          active = makeInput(
-            next.throttle,
-            next.brake,
-            next.steer,
-            next.handbrake,
-            next.isDigitalSteer,
-          );
-          active.keyboardResponse = next.keyboardResponse ?? 100;
-          if (next.assists) active.assists = next.assists;
+          applyReplaySample(active, next);
           sampleIdx += 1;
         }
         sim.step(active, parsed.dtSec);
