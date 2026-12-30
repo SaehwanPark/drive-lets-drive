@@ -1,4 +1,4 @@
-// Extend the one fixed Sport guide launch to its first 200 km/h crossing.
+// Observe the existing guide launch. Only ONE needs extra ticks for 200 km/h.
 // No fresh start and no speed or state injection after the initial staging.
 import assert from 'node:assert/strict';
 import { existsSync, writeFileSync } from 'node:fs';
@@ -7,18 +7,19 @@ import type { RawInputFrame } from '../../../src/shared/types';
 import type { Track } from '../../../src/shared/circuit/track';
 import { LapClock } from '../../../src/shared/circuit/timing';
 import { recordRevision } from '../../../src/shared/circuit/revisions';
-import { instrumentOne } from './one-sample';
+import { protocol } from '../../duel/dynamometer';
+import { instrumentHybrid } from './one-sample';
 import { writeFrames } from './one-frames';
 import { car, digest, dir, hardware, source } from './source';
 
 export function observeLaunch(sim: HeadlessSimulation, road: Track, index: number) {
-  assert.equal(car, 'one');
+  assert(car === 'one' || car === 'evo');
   assert(!existsSync(dir + 'launch.json') && !existsSync(dir + 'launch.csv.gz'));
   const v = sim.getSnapshot(),
     p = sim.getPreset();
   const body = sim['rig']['chassisBody'];
   const clock = new LapClock(road, index),
-    log = instrumentOne(sim, clock);
+    log = instrumentHybrid(sim, clock);
   const start = {
     ...log.stamp(),
     mode: sim.getDrivingMode(),
@@ -35,7 +36,7 @@ export function observeLaunch(sim: HeadlessSimulation, road: Track, index: numbe
       !start.speed &&
       !start.tick &&
       !start.grade &&
-      start.mass === 1770 &&
+      start.mass === (car === 'evo' ? 949 : 1770) &&
       start.mode === 'Sport',
   );
   let prior = 0,
@@ -49,12 +50,12 @@ export function observeLaunch(sim: HeadlessSimulation, road: Track, index: numbe
     clock.tick(v);
     log.tick(raw);
     const kmh = 100 * (crossings.length + 1);
-    if (v.speedKmh >= kmh) {
+    if (crossings.length < 2 && v.speedKmh >= kmh) {
       const elapsed = (v.tick - 1 + (kmh - prior) / (v.speedKmh - prior)) / 120;
       crossings.push({ kmh, elapsed, prior, ...log.stamp() });
     }
     prior = v.speedKmh;
-    if (crossings.length < 2) return true;
+    if (car === 'evo' ? v.tick < protocol.launch : crossings.length < 2) return true;
     done = true;
     const { motion, frames, ...trace } = log.result();
     const pack = writeFrames('launch', { ...trace, frames });

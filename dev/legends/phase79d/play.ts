@@ -88,9 +88,13 @@ try {
     console.log('start', start, [...assets]);
     assert.deepEqual(
       start.revision,
-      car === 'one' ? { physics: 12, version: 3 } : { physics: 10, version: 2 },
+      car === 'evo'
+        ? { physics: 13, version: 2 }
+        : car === 'one'
+          ? { physics: 12, version: 3 }
+          : { physics: 10, version: 2 },
     );
-    assert.equal(start.installedKg, car === 'one' ? 1770 : 1090);
+    assert.equal(start.installedKg, car === 'evo' ? 949 : car === 'one' ? 1770 : 1090);
     assert.equal(start.attachment, car);
     assert.equal(start.guidePace, 'sport');
     assert.deepEqual(start.viewport, [1440, 900, 1]);
@@ -174,7 +178,7 @@ try {
     console.log('end', stats, result.inputSha256, result.motionSha256, errors, [...warnings]);
     assert(!errors.length && !stats.faults && !stats.collisions);
     if ('up' in stats) {
-      assert(car === 'one' && stats.up > 0 && stats.down > 0 && stats.peakTorqueErrorNm < 1e-6);
+      assert(car !== 'idr' && stats.up > 0 && stats.down > 0 && stats.peakTorqueErrorNm < 1e-6);
     } else assert(!stats.shifts);
     assert(stats.bothRegenTicks > 0 && stats.firstPowerAfter > stats.firstService);
     assert(

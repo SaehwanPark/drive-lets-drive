@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { dir, hash } from './source';
-import type { instrumentOne } from './one-sample';
+import type { instrumentHybrid } from './one-sample';
 
-export type Trace = ReturnType<ReturnType<typeof instrumentOne>['result']>;
+export type Trace = ReturnType<ReturnType<typeof instrumentHybrid>['result']>;
 
 // Decimal round trips include signed zero, so the motion digest can be
 // reconstructed from plain CSV. A matched control only needs the energy

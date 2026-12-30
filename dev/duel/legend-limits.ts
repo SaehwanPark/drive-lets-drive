@@ -7,16 +7,19 @@ import { STOCK_ASSISTS } from '../../src/shared/driver-settings';
 import { instrument } from './dynamometer';
 
 const target = 'src/data/generated/legend-limits.json';
-const args = process.argv.slice(2).filter((arg) => arg !== '--write' && arg !== '--one');
+const args = process.argv
+  .slice(2)
+  .filter((arg) => arg !== '--write' && arg !== '--one' && arg !== '--evo');
 const id = legends.find((model) => model === args[1]);
 if (args.length !== 2 || args[0] !== '--car' || !id) throw Error('Expected --car <legend>');
 const revision = recordRevision(id);
 assert(!originalRevision(id, revision), 'Original tables belong to the archive');
 const previous = JSON.parse(readFileSync(target, 'utf8'));
-const observe = process.argv.includes('--one')
-  ? (await import('../legends/phase79d/one-launch')).observeLaunch
-  : undefined;
-if (observe) assert.equal(id, 'one');
+const observe =
+  process.argv.includes('--one') || process.argv.includes('--evo')
+    ? (await import('../legends/phase79d/one-launch')).observeLaunch
+    : undefined;
+if (observe) assert.equal(id, process.argv.includes('--evo') ? 'evo' : 'one');
 const rig = await instrument();
 try {
   const preset = legendPreset(id);

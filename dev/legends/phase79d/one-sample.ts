@@ -6,13 +6,13 @@ import type { RawInputFrame } from '../../../src/shared/types';
 import { SURFACES } from '../../../src/shared/surfaces';
 import { computeEffectiveMu } from '../../../src/physics/tire-model';
 
-export function instrumentOne(sim: HeadlessSimulation, clock: LapClock) {
+export function instrumentHybrid(sim: HeadlessSimulation, clock: LapClock) {
   const v = sim.getSnapshot(),
     p = sim.getPreset(),
     rig = sim['rig'];
   const t = v.track!,
     h = t.hybrid!,
-    a = t.split!,
+    a = t.sprint ?? t.split!,
     e = t.electric!;
   const initial = e.energyKWh,
     eta = p.drivetrain.drivetrainEfficiency;
@@ -173,6 +173,13 @@ export function instrumentOne(sim: HeadlessSimulation, clock: LapClock) {
       collisions: v.totalCollisions,
       fault: +!!(clock.fault || clock.clean?.fault),
     };
+    if (t.sprint) {
+      body.mguRpm = e.motorRpm;
+      body.mguNm = t.sprint.mguTorqueNm;
+      body.boostRequest = t.sprint.boostRequest;
+      body.brakeYawRequestNm = t.sprint.brakeYawRequestNm;
+      body.brakeYawNm = t.sprint.brakeYawNm;
+    }
     let service = 0,
       recovery = 0,
       front = 0,
@@ -205,6 +212,11 @@ export function instrumentOne(sim: HeadlessSimulation, clock: LapClock) {
       body[key + 'Grip'] = c.gripN;
       body[key + 'Nm'] = w.driveTorqueNm!;
       body[key + 'Drive'] = c.driveN;
+      if (t.sprint) {
+        const bias = i < 2 ? p.frontBrakeBias : 1 - p.frontBrakeBias;
+        const base = u.brake * p.brakeForceMaxN * bias * 0.5;
+        body[key + 'BrakeTarget'] = rig['dynamics']!.sprint!.serviceDemand(i, base);
+      }
       body[key + 'Service'] = c.serviceN;
       body[key + 'Drag'] = c.engineBrakeN;
       body[key + 'Fx'] = w.longitudinalForceN;
@@ -224,6 +236,7 @@ export function instrumentOne(sim: HeadlessSimulation, clock: LapClock) {
       braking += (Math.abs(vLong) * c.engineBrakeN) / 1000;
     }
     const energy = {
+      ...(t.sprint ? { regenTorqueNm: t.sprint.regenTorqueNm } : {}),
       packKWh: e.energyKWh,
       auxKW: h.compressorKW,
       exhaustKW: h.generatorKW,

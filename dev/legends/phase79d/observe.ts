@@ -10,7 +10,7 @@ import type { RawInputFrame } from '../../../src/shared/types';
 import { clamp, smoothstep } from '../../../src/shared/math';
 import { LimitDriver } from '../driver';
 import { instrument } from './sample';
-import { instrumentOne } from './one-sample';
+import { instrumentHybrid } from './one-sample';
 
 function attach(
   sim: SessionHooks['sim'],
@@ -29,14 +29,18 @@ function attach(
     setup.practice !== null ||
     track.id !== 'north' ||
     clock.loc.index !== 6308 ||
-    !((id === 'idr' && v.track?.motors) || (id === 'one' && v.track?.split))
+    !(
+      (id === 'idr' && v.track?.motors) ||
+      (id === 'one' && v.track?.split) ||
+      (id === 'evo' && v.track?.sprint)
+    )
   )
     throw Error('Expected the selected stock electric or hybrid at the north flying start');
   const driver = new LimitDriver(track, p, 71, 0.82);
-  const logger = id === 'one' ? instrumentOne(sim, clock) : instrument(sim, clock);
+  const logger = id === 'idr' ? instrument(sim, clock) : instrumentHybrid(sim, clock);
   // The heavier hybrid needs more distance to shed speed on the uphill.
-  const lift = id === 'one' ? 20430 : 20455;
-  const braking = id === 'one' ? 20448 : 20466;
+  const lift = id === 'one' ? 20430 : id === 'evo' ? 20438 : 20455;
+  const braking = id === 'one' ? 20448 : id === 'evo' ? 20455 : 20466;
   const pad = {
     connected: true,
     index: 0,

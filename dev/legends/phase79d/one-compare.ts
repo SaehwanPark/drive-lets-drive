@@ -13,7 +13,7 @@ import { fleet } from '../../../src/shared/fleet';
 import { mountainPreset } from '../../../src/shared/mountain-cars';
 import { STOCK_ASSISTS } from '../../../src/shared/driver-settings';
 import { makeInput } from '../../headless/scenarios';
-import { instrumentOne } from './one-sample';
+import { instrumentHybrid } from './one-sample';
 import { writeFrames, type Trace } from './one-frames';
 import { car, course, digest, dir, git, hardware, hash, source } from './source';
 
@@ -43,7 +43,7 @@ const game: Omit<Trace, 'frames' | 'motion'> & {
   source: string;
   inputSha256: string;
   motionSha256: string;
-  start: ReturnType<ReturnType<typeof instrumentOne>['stamp']> & {
+  start: ReturnType<ReturnType<typeof instrumentHybrid>['stamp']> & {
     installedKg: number;
     installedCenter: object;
     installedInertia: object;
@@ -105,7 +105,7 @@ async function replay(fill: boolean) {
     assert.deepEqual(recordRevision(car), game.start.revision);
     const v = sim.getSnapshot(),
       clock = new LapClock(track, game.start.index, undefined, new CleanRun());
-    const logger = instrumentOne(sim, clock);
+    const logger = instrumentHybrid(sim, clock);
     const start = logger.stamp();
     for (const key of ['tick', 's', 'speed', 'gear', 'energyKWh'] as const)
       assert.equal(start[key], game.start[key]);
