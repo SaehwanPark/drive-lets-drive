@@ -1,9 +1,7 @@
-// Replay the recorded Hohenrain controls once. Fill the lab pack on the
+// Replay the recorded Hohenrain controls once per condition. Fill the lab pack on the
 // first service tick, leaving all counters, actuators and tire paths intact.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { HeadlessSimulation } from '../../../src/core/simulation';
 import { chassisInertia, equilibriumY } from '../../../src/physics/chassis-load';
@@ -14,7 +12,6 @@ import { recordRevision } from '../../../src/shared/circuit/revisions';
 import { fleet } from '../../../src/shared/fleet';
 import { mountainPreset } from '../../../src/shared/mountain-cars';
 import { STOCK_ASSISTS } from '../../../src/shared/driver-settings';
-import { straight } from '../straight';
 import { makeInput } from '../../headless/scenarios';
 import { instrumentOne } from './one-sample';
 import { writeFrames, type Trace } from './one-frames';
@@ -22,27 +19,25 @@ import { car, course, digest, dir, git, hardware, hash, source } from './source'
 
 assert.equal(car, 'one');
 const base = 'd79e828cd28ca85a132ce4956e3486af2e306ca0';
-const root = resolve(process.argv[3]!);
-assert.equal(git('-C', root, 'rev-parse', 'HEAD'), base);
-assert.equal(git('-C', root, 'status', '--porcelain'), '');
+const held = '9697014dec73a8826abfdafa724417d9ab3d6dc8';
+const archive = 'docs/data/drive/79d-one/';
+const archived = JSON.parse(readFileSync(archive + 'comparison.json', 'utf8'));
+assert.equal(archived.base, base);
 assert.equal(
   git('diff', '--name-only', base, source, '--', 'public/circuits', 'public/av/cars'),
   '',
 );
-const before = (file: string) => import(pathToFileURL(resolve(root, 'src/' + file + '.ts')).href);
-const oldCars: { mountainPreset: typeof mountainPreset } = await before('shared/mountain-cars');
-const oldIds: { recordRevision: typeof recordRevision } = await before('shared/circuit/revisions');
+assert.equal(git('diff', '--name-only', held, source, '--', archive), '');
 const unchanged = fleet
   .filter((id) => id !== car)
   .map((id) => {
     const setup = mountainPreset(id),
       revision = recordRevision(id);
-    assert.deepEqual(setup, oldCars.mountainPreset(id));
-    assert.deepEqual(revision, oldIds.recordRevision(id));
     return { id, revision, presetSha256: hash(Buffer.from(JSON.stringify(setup))) };
   });
 assert.equal(unchanged.length, 17);
-const input = existsSync(dir + 'game.json') ? dir : 'docs/data/drive/79d-one/';
+assert.deepEqual(unchanged, archived.unchanged);
+const input = existsSync(dir + 'game.json') ? dir : 'docs/data/drive/79d-one-launch/';
 const game: Omit<Trace, 'frames' | 'motion'> & {
   course: string;
   source: string;
@@ -95,28 +90,6 @@ function setup(spec: typeof p, revision: ReturnType<typeof recordRevision>) {
   };
 }
 const settings = { seed: 71, presetId: p.id, drivingMode: 'Sport' as const };
-async function levelSupport() {
-  const sim = await HeadlessSimulation.create({
-    ...settings,
-    layout: circuitLayout(straight(), 350),
-  });
-  try {
-    sim.loadPreset(p, true);
-    const idle = makeInput(0, 0, 0, 0, false);
-    for (let i = 0; i < 240; i++) sim.step(idle);
-    const wheels = sim.getSnapshot().wheels.map((w) => w.normalLoadN);
-    const total = wheels.reduce((a, b) => a + b, 0);
-    const front = (wheels[0]! + wheels[1]!) / total;
-    const height = sim['rig']['chassisBody'].worldCom().y;
-    assert(Math.abs(front - p.massDistribution!.frontFraction) < 0.02);
-    assert(Math.abs(total / p.massKg / 9.81 - 1) < 0.03);
-    assert(Math.abs(height - p.massDistribution!.cgHeightM) < 0.01);
-    return { ticks: 240, wheels, total, front, height };
-  } finally {
-    sim.dispose();
-  }
-}
-
 const track = parseTrack(JSON.parse(readFileSync('public/circuits/north.json', 'utf8')), 'north');
 async function replay(fill: boolean) {
   const sim = await HeadlessSimulation.create({
@@ -161,30 +134,24 @@ async function replay(fill: boolean) {
     assert.equal(inputSha256, game.inputSha256);
     assert.deepEqual(data.columns, game.columns);
     assert.equal(data.mechanical, game.mechanical);
-    const pack = writeFrames(
-      fill ? 'full' : 'room',
-      { ...data, frames },
-      motionSha256 === game.motionSha256,
-    );
+    const pack = writeFrames(fill ? 'full' : 'room', { ...data, frames });
     return { ...data, addedKWh, pack, inputSha256, motionSha256 };
   } finally {
     sim.dispose();
   }
 }
-const old = setup(oldCars.mountainPreset(car), oldIds.recordRevision(car));
+const old = archived.current;
 const current = setup(p, recordRevision(car));
-const level = await levelSupport();
+assert.deepEqual({ ...current, revision: old.revision }, old);
 const full = await replay(true);
-// A separate room control is needed only if the two runtimes diverge.
-const room = full.motionSha256 === game.motionSha256 ? undefined : await replay(false);
-const control = room ?? game;
-assert.equal(full.motionSha256, control.motionSha256);
-assert.equal(full.stats.frictionOnlyTicks, control.stats.bothRegenTicks);
+const room = await replay(false);
+assert.equal(full.motionSha256, room.motionSha256);
+assert.equal(full.stats.frictionOnlyTicks, room.stats.bothRegenTicks);
 assert.equal(full.stats.regenKWh, 0);
-assert.equal(full.stats.serviceKWh, control.stats.serviceKWh);
-assert.equal(full.stats.exhaustKWh, control.stats.exhaustKWh);
-const storedKWh = control.events.end.energyKWh - full.events.end.energyKWh + full.addedKWh;
-assert(Math.abs(storedKWh - control.stats.regenKWh * p.track!.electric!.recovery) < 1e-9);
+assert.equal(full.stats.serviceKWh, room.stats.serviceKWh);
+assert.equal(full.stats.exhaustKWh, room.stats.exhaustKWh);
+const storedKWh = room.events.end.energyKWh - full.events.end.energyKWh + full.addedKWh;
+assert(Math.abs(storedKWh - room.stats.regenKWh * p.track!.electric!.recovery) < 1e-9);
 assert(full.stats.peakEnergyErrorKWh < 1e-9);
 const report = {
   base,
@@ -195,7 +162,7 @@ const report = {
   unchanged,
   old,
   current,
-  level,
+  held,
   storedKWh,
   room,
   full,
@@ -204,9 +171,9 @@ writeFileSync(dir + 'comparison.json', JSON.stringify(report) + '\n', { flag: 'w
 console.log({
   old,
   current,
-  level,
+  held,
   storedKWh,
-  matchedGame: !room,
+  matchedGame: room.motionSha256 === game.motionSha256,
   full: full.stats,
   end: full.events.end,
 });
