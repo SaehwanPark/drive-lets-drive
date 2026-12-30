@@ -34,9 +34,8 @@ function preserveView({ points, id }: Track, x: number, z: number) {
   return s > -180 && s < 530 && r < 78;
 }
 
-export function grove(track: Track, field: ReturnType<typeof relief>) {
-  const { points, id } = track;
-  const stands: Record<Species, Plant[]> = {
+export function emptyGrove(): Record<Species, Plant[]> {
+  return {
     fir: [],
     beech: [],
     spruce: [],
@@ -45,6 +44,11 @@ export function grove(track: Track, field: ReturnType<typeof relief>) {
     scree: [],
     bracken: [],
   };
+}
+
+export function grove(track: Track, field: ReturnType<typeof relief>) {
+  const { points, id } = track;
+  const stands = emptyGrove();
   const rng = new SeededRng(36829);
   function plant(
     kind: Species,

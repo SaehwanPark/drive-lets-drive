@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.169.0] - 2026-12-29
+
+- Opened the GP infield and set the forest behind the Goodyear terraces using 2025 ground and surface heights. Added worn service banks, drains, work vans and lit aisle markers. Kept the original driving surfaces, barriers, racing line, timing and controls.
+
 ## [1.168.0] - 2026-12-29
 
 - Gave the practice centre distinct classrooms, a glazed viewing deck, wash bays and service lights. Replaced the ring of repeated towers and trees with a working yard, clear access lanes and a layered shelter belt. Kept the original exercises, surface boundaries, scoring, walls and cones.

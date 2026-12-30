@@ -2,8 +2,7 @@ import * as THREE from 'three';
 import { apronLift, gpBays, setback, wallFoot } from '../shared/circuit/gp-terrace';
 import type { Track } from '../shared/circuit/track';
 import { MeshBatch, type Point } from './mesh-batch';
-import { woodland } from './circuit-grove';
-import type { Venue } from './venue-kit';
+import { woodland, type grove } from './circuit-grove';
 
 // All depths begin on the rear face of the collision wall. These are service
 // loops, not painted shortcuts across a grass contact surface.
@@ -62,7 +61,7 @@ function pathWidth([start, end, , d]: (typeof paths)[number], i: number) {
   if (start === 1450) return d + 2 * Math.max(0, 1 - (i - start) / 6);
   return start === 736 ? d - 1.61 * Math.sin((Math.PI * (i - start)) / (end - start)) : d;
 }
-function visit(track: Track, fn: Walk) {
+export function visit(track: Track, fn: Walk) {
   for (const path of paths) {
     const [start, end, side, , c] = path;
     for (let i = start; i < end; i++)
@@ -89,7 +88,7 @@ export function postRise(i: number, sign: number, d: number) {
   return apronLift(span) * Math.min(1, d / (span - 3.65));
 }
 
-export const clearWalks: NonNullable<Venue['landscape']> = (track, _, stands) => {
+export const clearWalks = (track: Track, stands: ReturnType<typeof grove>) => {
   const patches = new Map<number, { x: number; z: number; r: number }[]>();
   const cell = (x: number, z: number) => Math.floor(x / 64) * 65536 + Math.floor(z / 64);
   const space = (i: number, side: number, depth: number, r: number) => {

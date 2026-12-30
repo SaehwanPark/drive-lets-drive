@@ -6,6 +6,7 @@ import { modules, type Venue } from './venue-kit';
 import { aprons, clearWalks, postRise, posts } from './gp-grounds';
 import { RoadLayer } from './haruna-mesh';
 import { raked } from './gp-shoulder';
+import { gpFields } from './gp-service';
 import type { Point } from './mesh-batch';
 
 const parts = [
@@ -63,11 +64,23 @@ function terraces(track: Track, structure: Layer, glass: Layer, lit: Layer) {
 
 export async function gpCourse(): Promise<Venue> {
   const file = await modules(grandprix, parts);
+  // The existing stadium and track still work without a local survey.
+  const fields = await gpFields().catch(() => undefined);
   let lighting: Venue['light'];
   return {
-    dispose: file.dispose,
-    landscape: clearWalks,
-    light: (night) => lighting?.(night),
+    ...(fields && { forest: fields.forest, contour: fields.contour }),
+    dispose: () => {
+      fields?.dispose();
+      file.dispose();
+    },
+    landscape: (...args) => {
+      clearWalks(args[0], args[2]);
+      fields?.landscape(...args);
+    },
+    light: (night) => {
+      lighting?.(night);
+      fields?.light(night);
+    },
     install(track, scene, resources) {
       const frame = new RoadLayer<Piece>(),
         windows = new RoadLayer<Piece>(),

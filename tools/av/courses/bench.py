@@ -39,6 +39,7 @@ if __name__ == '__main__':
     'skills',
     'campus',
     'grandprix',
+    'eifel',
     'nordschleife',
     'sued',
   ):
