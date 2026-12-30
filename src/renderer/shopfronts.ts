@@ -1,3 +1,4 @@
+import { onThird, ThirdShops, thirdReveals } from './third-shops';
 import { type StreetRange, streetRanges } from './street-range';
 import { upperStoreys, roofline } from './urban-masonry';
 import * as THREE from 'three';
@@ -18,7 +19,7 @@ export function shopRow(
   trim: Placement[],
   labels: Awnings,
   glass: DisplayWindows,
-  details?: { blocks: readonly BlockDesign[]; carving: MeshBatch },
+  details?: { blocks: readonly BlockDesign[]; carving: MeshBatch; third: ThirdShops },
 ) {
   const yaw = (b.yawRad ?? 0) + (side * Math.PI) / 2;
   const w = side % 2 === 0 ? b.halfWidthX : b.halfLengthZ;
@@ -56,8 +57,11 @@ export function shopRow(
   function piece(offset: number, height: number, depth: number, size: Point, color: number) {
     trim.push({ center: at(offset, height, depth), size, color, yaw });
   }
+  const row = onThird(b, side) ? details : undefined;
+  if (row) thirdReveals(b, at, row.carving);
   for (const shop of shopBays(b, side, stores.length)) {
-    glass.add(at, shop, street);
+    const display = row ? row.third.add(at, shop, b.old?.kind === 'press') : at;
+    glass.add(display, shop, street);
     labels.add(at, shop);
     const { offset, profile, sign } = shop;
     const { depth, top, bottom, width } = frontage(shop);
@@ -91,7 +95,7 @@ export function buildShopfronts(
 ) {
   const roofs = new MeshBatch();
   const carving = new MeshBatch();
-  const details = { blocks, carving };
+  const details = { blocks, carving, third: new ThirdShops() };
   const trim: Placement[] = [],
     labels = new Awnings(),
     glass = new DisplayWindows(),
@@ -109,6 +113,7 @@ export function buildShopfronts(
     if (b.east === 'bank' || b.east === 'terminal') marketRoof(b, roofs);
     else roofline(b, roofs);
   }
+  details.third.install(group, disposables);
   if (carving.vertexCount) {
     const relief = new THREE.Mesh(
       carving.build(),

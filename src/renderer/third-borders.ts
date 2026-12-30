@@ -116,11 +116,8 @@ export function bellPennant() {
 export function seatPaving(street: Street) {
   const stone = new MeshBatch();
   const y = sidewalk.height + 0.004;
-  for (const {
-    center: [x, , z],
-  } of [...street.trees, ...street.benches]) {
-    if (Math.abs(Math.abs(x - 840) - 7.1) > 0.2 || !insideCourt(z)) continue;
-    const tree = Math.abs(x - 840) < 7.15;
+  function surround(x: number, z: number, tree: boolean) {
+    if (Math.abs(Math.abs(x - 840) - 7.1) > 0.2 || !insideCourt(z)) return;
     const end = tree ? 0.79 : 1.14;
     const w = tree ? 0.76 : 0.61;
     for (const s of [-1, 1]) {
@@ -131,5 +128,13 @@ export function seatPaving(street: Street) {
       for (let i = -1; i <= 1; i++)
         stone.box(i === 0 ? 0x675c50 : 0x575049, [w * 2, 0.009, 0.744], [x, y, z + i * 0.76]);
   }
+  for (const {
+    center: [x, , z],
+  } of street.trees)
+    surround(x, z, true);
+  for (const {
+    center: [x, , z],
+  } of street.benches)
+    surround(x, z, false);
   return stone.build();
 }
