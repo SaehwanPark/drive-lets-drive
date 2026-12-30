@@ -418,6 +418,10 @@ export class VehiclePhysicsRig {
     return this.preset;
   }
 
+  get drift() {
+    return this.inputAssistState.drift;
+  }
+
   getDrivingMode(): DrivingMode {
     return this.drivingMode;
   }
@@ -770,8 +774,8 @@ export class VehiclePhysicsRig {
   }
 
   /** Advances one 120 Hz tick. Rapier queries can still allocate JS wrappers. */
-  step(rawInput: Readonly<RawInputFrame>, dt = FIXED_DT): void {
-    this.prepare(rawInput, dt);
+  step(rawInput: Readonly<RawInputFrame>, dt = FIXED_DT, driftPractice = false): void {
+    this.prepare(rawInput, dt, driftPractice);
     if (this.kinematicOverride) return;
     stepRigidWorld(this.world, this.eventQueue);
     this.drainCollisionEvents();
@@ -868,7 +872,7 @@ export class VehiclePhysicsRig {
     Object.assign(this.snapshot.prevRotation, this.snapshot.rotation);
   }
 
-  private prepare(rawInput: Readonly<RawInputFrame>, dt: number): void {
+  private prepare(rawInput: Readonly<RawInputFrame>, dt: number, driftPractice = false): void {
     // Store previous pose for smooth render interpolation
     const prevPos = this.snapshot.prevPosition;
     const currPos = this.snapshot.position;
@@ -975,6 +979,8 @@ export class VehiclePhysicsRig {
         0.5 *
         stiffness,
       this.snapshot.yawRateRadS,
+      this.snapshot,
+      driftPractice,
     );
 
     this.penalty?.apply(processed, horizSpeed, forwardSpeed);

@@ -277,7 +277,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
       else sound(still, city);
       if (still || refresh || changed || feedback || now - lastHUD >= 50) {
         if (still) hideDrift();
-        else showDrift(input.drift, settings.language === 'en', input.steerBeforeDrift, raw.steer);
+        else showDrift(sim.drift, settings.language === 'en');
         lastHUD = now;
         hooks.draw(paused);
       }

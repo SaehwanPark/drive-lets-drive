@@ -22,9 +22,9 @@
 
 <a id="keyboard-drift"></a>
 
-## Phase 80 · 키보드 관성 드리프트 보조 (80A 입력 후보)
+## Phase 80 · 키보드 관성 드리프트 보조 (80B 연습 조향 기반 부분 인수)
 
-[79E 차량·기록 인수](phase79e-plan.md) 후 2026-12-30 승인으로 [80A 입력 후보](keyboard-drift.md)를 구현했다. [#487](https://github.com/SaehwanPark/drive-lets-drive/pull/487) 독립 검수 전이며 80B·80C는 보류한다. 기본 OFF이며 운전자가 진입과 탈출을 정한다.
+[79E 차량·기록 인수](phase79e-plan.md) 후 2026-12-30 승인으로 [80A 입력·해제·기록 호환](https://github.com/SaehwanPark/drive-lets-drive/pull/487#issuecomment-8225648559)을 인수했다. [80B 연습 기반 #488](https://github.com/SaehwanPark/drive-lets-drive/pull/488)는 기본 OFF인 [조향 보조](keyboard-drift.md)를 하루나 솔로 구간 연습에만 적용한다. [AE86과 EG6의 코너 관측](data/drive/80b/README.md)에서 관성만으로 지속되는 드리프트는 확인하지 못했다. 고정 틱·미기록 격리·OFF 보존·조향 복귀 기반만 인수했다. 진입 보조는 실험 중이며 사람의 조작감은 미검증이다. 80C와 경쟁 적용은 보류한다.
 
 1. **80A 입력** · 재지정할 수 있는 전용 키를 누른 동안 방향 의도를 읽는다. 직접 조작과 중단 뒤 복귀를 우선한다.
 2. **80B 조향** · 차가 실제로 미끄러진 만큼 조향 여유 안에서 회복을 돕는다. 차종별 구동·하중 차이를 보존한다.

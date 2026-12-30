@@ -2,7 +2,7 @@ import type { DriverSettings } from '../shared/driver-settings';
 
 type Recovery = 'recover' | 'restart' | 'trip' | 'withdraw';
 export type GuideMode =
-  | { kind: 'mountain'; recovery: Recovery; ghost?: boolean }
+  | { kind: 'mountain'; driftPractice?: boolean; recovery: Recovery; ghost?: boolean }
   | { kind: 'circuit'; recovery: Exclude<Recovery, 'trip'>; ghost: boolean }
   | { kind: 'city'; dispatch: boolean; garage: boolean }
   | { kind: 'practice' | 'skills' | 'road' };
@@ -41,7 +41,10 @@ export function drivingBindings(
   ];
   if (settings.driftKey)
     drive.push({
-      action: t('드리프트 입력', 'Drift input') + (settings.driftEnabled ? '' : ' · OFF'),
+      action:
+        mode.kind === 'mountain' && mode.driftPractice
+          ? t('실험적 조향 보조 · 연습', 'Experimental steering · practice')
+          : t('드리프트 입력', 'Drift input') + (settings.driftEnabled ? '' : ' · OFF'),
       keyboard: settings.driftKey.slice(3) + ' + ← / →',
     });
   if (canShift)

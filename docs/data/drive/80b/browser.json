@@ -1,0 +1,52 @@
+{
+  "source": "397d6d62296e8a6a52fd450189bfaa64fdb0a1af",
+  "label": "보조 연습 · 미기록 / 다운힐",
+  "errors": [],
+  "info": {
+    "backend": "WebGPU",
+    "graphics": "quality",
+    "muted": true,
+    "viewport": [
+      1440,
+      900,
+      1
+    ],
+    "canvas": [
+      1440,
+      900
+    ],
+    "start": 2118,
+    "drill": "switchbacks",
+    "unranked": true,
+    "time": "midday"
+  },
+  "offset": -0.09983046771918974,
+  "s": 6240.1223294623305,
+  "collisions": 0,
+  "badge": "연습 보조 → · keyboard held  recover -0.154 → -0.137 rad",
+  "replaySource": "0f4bd3d66ef2022c66f2d8a4dc7d374abb874bec",
+  "practice": {
+    "version": 1,
+    "car": "ae86",
+    "drill": "switchbacks",
+    "uphill": false
+  },
+  "seed": 71,
+  "totalTicks": 785,
+  "transitions": 326,
+  "press": 490,
+  "release": 601,
+  "transfer": 8,
+  "peakSlipDeg": 2.186282960804528,
+  "peakRecoveryDeg": 0.9833807602894258,
+  "chrome": {
+    "differentTicks": 0,
+    "maxSlipErrorDeg": 0,
+    "maxSteerErrorRad": 0
+  },
+  "node": {
+    "differentTicks": 155,
+    "maxSlipErrorDeg": 8.881784197001252e-16,
+    "maxSteerErrorRad": 2.7755575615628914e-17
+  }
+}

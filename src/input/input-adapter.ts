@@ -1,6 +1,5 @@
 import { Drift } from '../shared/drift-input';
 import type { DriverSettings, DriftKey } from '../shared/driver-settings';
-import { DriftIntent } from './drift-intent';
 import type { ViewCommand } from '../shared/drive-view';
 import { connectedPad } from './gamepad-menu';
 import { MouseSteering } from './mouse-steering';
@@ -45,8 +44,6 @@ export class InputAdapter {
   private readonly callbacks: InputAdapterCallbacks;
   private readonly keysDown = new Set<string>();
 
-  steerBeforeDrift = 0;
-  readonly drift = new DriftIntent();
   private driftKey: DriftKey | undefined;
   private driftButtons = 0;
   private driftEdges = 0;
@@ -61,7 +58,6 @@ export class InputAdapter {
 
   private clearDrift() {
     if (this.driftKey) this.keysDown.delete(this.driftKey);
-    this.drift.reset();
     this.driftButtons = 0;
     this.driftEdges = this.driftKey ? Drift.Enabled | Drift.Cancel : 0;
   }
@@ -271,10 +267,8 @@ export class InputAdapter {
       out.mouseSteerNorm = this.mouse.position;
       if (this.useMouseAxis) out.steer = this.mouse.steer;
     }
-    this.steerBeforeDrift = out.steer;
     out.driftInput = this.driftKey ? this.driftButtons | this.driftEdges : 0;
     this.driftEdges = 0;
-    if (this.driftKey) this.drift.step(out.driftInput, vehicle);
     // Only a key sampled while braking forward may survive a manual pause.
     // A frame can cross into reverse between ticks. Leave fresh inputs alone.
     if (vehicle.gear > 0 && vehicle.forwardSpeedMs >= AUTO_REVERSE_SPEED_MS) {

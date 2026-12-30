@@ -48,7 +48,7 @@ export async function driveMountain(
   const en = settings.language === 'en',
     run = await mountainRun(track, setup, settings, trip),
     start = run.start;
-  const sim = await mountainSimulation(track, start, setup.car, 71);
+  const sim = await mountainSimulation(track, start, setup.car, 71, run.driftDrill);
   let renderer: RendererController;
   try {
     renderer = await RendererController.create(canvas, sim.layout, sim.getPreset());
@@ -141,8 +141,16 @@ export async function driveMountain(
       <div class="mp-hud" data-legend={!!v.track}>
         <aside class="mp-route" aria-label={sim.getPreset().name}>
           <small>
-            {trip ? (setup.uphill ? '2 / 2' : '1 / 2') : 'HARUNA'} /{' '}
-            {setup.uphill ? (en ? 'UPHILL' : '업힐') : en ? 'DOWNHILL' : '다운힐'}
+            {run.driftDrill
+              ? en
+                ? 'ASSIST · UNRANKED'
+                : '보조 연습 · 미기록'
+              : trip
+                ? setup.uphill
+                  ? '2 / 2'
+                  : '1 / 2'
+                : 'HARUNA'}{' '}
+            / {setup.uphill ? (en ? 'UPHILL' : '업힐') : en ? 'DOWNHILL' : '다운힐'}
           </small>
           <b>{formatTime(run.time)}</b>
           <span>
@@ -284,6 +292,7 @@ export async function driveMountain(
                   canShift={sim.getPreset().drivetrain.gearRatios.length > 1}
                   mode={{
                     kind: 'mountain',
+                    driftPractice: !!run.driftDrill,
                     recovery: trip ? 'trip' : run.timer ? 'restart' : 'recover',
                     ghost: !!run.replay?.available,
                   }}

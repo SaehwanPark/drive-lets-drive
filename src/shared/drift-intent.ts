@@ -1,7 +1,14 @@
-import { Drift } from '../shared/drift-input';
-import { AUTO_REVERSE_SPEED_MS, type VehicleSnapshot } from '../shared/types';
+import { Drift } from './drift-input';
+import { AUTO_REVERSE_SPEED_MS, type VehicleSnapshot } from './types';
 
-// One authorization per physical press. This envelope never feeds steering in 80A.
+export interface DriftFeedback {
+  readonly intent: Readonly<DriftIntent>;
+  readonly action: 'input' | 'transfer' | 'turn' | 'recover' | 'release';
+  readonly beforeRad: number;
+  readonly afterRad: number;
+}
+
+// One authorization per physical press, including a press between two held ticks.
 export class DriftIntent {
   phase: 'idle' | 'waiting' | 'entry' | 'held' | 'release' | 'blocked' = 'idle';
   direction = 0;
@@ -24,7 +31,7 @@ export class DriftIntent {
     this.weight = this.direction = 0;
   }
 
-  step(bits: number, car: Readonly<VehicleSnapshot>) {
+  step(bits: number, car: Readonly<VehicleSnapshot>, returning = false) {
     if (!bits || bits & Drift.Cancel) this.reset();
     if (!bits) return;
     const hit = this.collisions >= 0 && car.totalCollisions !== this.collisions;
@@ -34,7 +41,14 @@ export class DriftIntent {
     const right = bits & Drift.Right;
     const turn = left ? 1 : right ? -1 : 0;
     this.source = bits & Drift.Pad ? 'pad' : bits & Drift.Mouse ? 'mouse' : 'keyboard';
-    if (!held && !this.weight) {
+    // The request expires after 16 ticks. An early release may still need
+    // ordinary steering travel. Keep all cancellation gates until it ends.
+    const settling = returning && this.phase === 'release' && !(bits & Drift.Pressed);
+    if (this.phase === 'release' && !settling && !this.weight) {
+      this.direction = 0;
+      this.phase = 'idle';
+    }
+    if (!held && !this.weight && !settling) {
       this.phase = 'idle';
       this.reason = '';
       return;
@@ -56,10 +70,10 @@ export class DriftIntent {
       this.phase = 'entry';
       this.direction = turn;
       this.weight = 1;
-    } else if (this.weight && (!held || !turn || this.phase === 'release')) {
+    } else if (settling || (this.weight && (!held || !turn || this.phase === 'release'))) {
       this.phase = 'release';
       this.weight = Math.max(0, this.weight - 1 / 16);
-      if (!this.weight) {
+      if (!this.weight && !settling) {
         this.direction = 0;
         if (held) this.stop('repress');
         else this.phase = 'idle';

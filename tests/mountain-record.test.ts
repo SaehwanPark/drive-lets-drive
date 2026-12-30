@@ -4,6 +4,9 @@ import { reverseRoute } from '../src/shared/circuit/track';
 import { DEFAULT_SETTINGS } from '../src/shared/driver-settings';
 import { mountainKey, type MountainSetup } from '../src/shared/mountain';
 import { parseLap, storedLap, writeLap } from '../src/circuit-store';
+import { replayMountainPractice } from '../src/mountain-simulation';
+import { ReplayRecorder } from '../src/core/replay';
+import { FIXED_DT } from '../src/shared/types';
 import { mountainRun } from '../src/mountain-run';
 import { decodeGhost, encodeGhost, frameCount } from '../src/shared/circuit/ghost';
 const track = slope(),
@@ -38,15 +41,38 @@ it('never writes invalid or practice runs and handles full storage', async () =>
     throw new DOMException('quota', 'QuotaExceededError');
   });
   vi.stubGlobal('localStorage', { getItem: () => null, setItem });
-  const run = await mountainRun(track, setup, DEFAULT_SETTINGS);
+  const enabled = { ...DEFAULT_SETTINGS, driftEnabled: true };
+  expect(mountainKey(track, setup.car, enabled)).toBe(key);
+  const run = await mountainRun(track, setup, enabled);
+  expect(run.driftDrill).toBeUndefined();
   let tick = 0;
   for (let s = track.points[run.start]!.s; s < track.length + 2; s++)
     run.clock.advance(++tick, s, s < 50 || s > 60, 1);
   expect(run.done).toBe(true);
   expect(run.clock.best).toBeNull();
-  const drill = await mountainRun(track, { ...setup, drill: 'entry' }, DEFAULT_SETTINGS);
+  const drill = await mountainRun(track, { ...setup, drill: 'entry' }, enabled);
+  expect(drill.driftDrill).toBe('entry');
+  expect(drill.clock.clean).toBeUndefined();
+  expect(
+    (await mountainRun(track, { ...setup, drill: 'entry' }, DEFAULT_SETTINGS)).driftDrill,
+  ).toBeUndefined();
   expect(drill.replay).toBeNull();
   expect(drill.clock.save).toBeUndefined();
   expect(setItem).not.toHaveBeenCalled();
   expect(writeLap(key, 30, lap)).toBe(false);
+});
+
+it('requires the same direction and donor when replaying a practice run', async () => {
+  const recorder = new ReplayRecorder(1, {
+    version: 1,
+    car: 'ae86',
+    drill: 'entry',
+    uphill: false,
+  });
+  recorder.reset(71, 'fr_grand', 'Sport', FIXED_DT);
+  const doc = recorder.export();
+  await expect(replayMountainPractice(reverseRoute(track), doc)).rejects.toThrow(/matching/);
+  await expect(replayMountainPractice(track, { ...doc, presetId: 'ff_compact' })).rejects.toThrow(
+    /matching/,
+  );
 });

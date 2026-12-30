@@ -1,4 +1,4 @@
-import type { DriftIntent } from '../input/drift-intent';
+import type { DriftFeedback } from '../shared/drift-intent';
 
 let badge: HTMLElement | undefined;
 export function hideDrift() {
@@ -6,12 +6,8 @@ export function hideDrift() {
   badge = undefined;
 }
 
-export function showDrift(
-  intent: Readonly<DriftIntent>,
-  en: boolean,
-  before: number,
-  after: number,
-) {
+export function showDrift(feedback: DriftFeedback, en: boolean) {
+  const { intent, action, beforeRad, afterRad } = feedback;
   if (!intent.weight && !(import.meta.env.DEV && intent.phase !== 'idle')) {
     if (badge) hideDrift();
     return;
@@ -21,7 +17,14 @@ export function showDrift(
     badge.className = 'drift-notice';
     document.body.append(badge);
   }
-  const label = en ? 'Drift input' : '드리프트 입력';
+  const label =
+    action === 'input'
+      ? en
+        ? 'Drift input'
+        : '드리프트 입력'
+      : en
+        ? 'Practice assist'
+        : '연습 보조';
   const detail = import.meta.env.DEV
     ? ' · ' +
       intent.source +
@@ -30,9 +33,12 @@ export function showDrift(
       ' ' +
       intent.reason +
       ' ' +
-      before.toFixed(2) +
+      action +
+      ' ' +
+      beforeRad.toFixed(3) +
       ' → ' +
-      after.toFixed(2)
+      afterRad.toFixed(3) +
+      ' rad'
     : '';
   const text = label + (intent.direction > 0 ? ' ←' : intent.direction < 0 ? ' →' : '') + detail;
   if (badge.textContent !== text) badge.textContent = text;
