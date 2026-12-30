@@ -10,6 +10,7 @@ import {
   type DrivetrainOutput,
 } from '../src/physics/drivetrain';
 import { STOCK_ASSISTS } from '../src/shared/driver-settings';
+import { mountainPreset } from '../src/shared/mountain-cars';
 import {
   DRIVING_MODES,
   DRIVING_MODE_ORDER,
@@ -146,3 +147,24 @@ it('binds the measured guides to all 81 staged SiR upgrades in each control mode
   tampered.wheelRadiusM = 0.29775;
   expect(() => guideProfile(tampered, 'Sport', STOCK_ASSISTS)).toThrow(/out of date/);
 });
+
+it.each([['ae86', 1587, 0.53]] as const)(
+  'routes %s overrun through the rear contact pair and binds its guide',
+  (car, cc, front) => {
+    const p = prepareChassis(mountainPreset(car));
+    expect(p.mountain).toMatchObject({ physics: 7, version: 2 });
+    expect(p.massDistribution?.frontFraction).toBe(front);
+    expect(p.drivetrain.overrunCc).toBe(cc);
+    const coast = step(p, 12);
+    expect(coast.engineBrakeFrontExtraN).toBe(0);
+    expect(coast.engineBrakeRearExtraN).toBeGreaterThan(0);
+    expect(coast.rearLeftTorqueNm).toBe(0);
+    const drive = step(p, 12, 1);
+    expect(drive.frontLeftTorqueNm).toBe(0);
+    expect(drive.rearLeftTorqueNm).toBeGreaterThan(0);
+    expect(drive.rearLeftTorqueNm).toBe(drive.rearRightTorqueNm);
+    expect(guideProfile(p, 'Sport', STOCK_ASSISTS).braking).toHaveLength(16);
+    delete p.drivetrain.overrunCc;
+    expect(() => guideProfile(p, 'Sport', STOCK_ASSISTS)).toThrow(/out of date/);
+  },
+);

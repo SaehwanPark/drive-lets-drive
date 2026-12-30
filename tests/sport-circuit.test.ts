@@ -30,15 +30,17 @@ it('isolates sports cars by course, model, track, physics and fixed setup revisi
       expect(selectedCar(setup)).toBe(sport);
       expect(carId(circuitPreset(setup))).toBe(sport);
       const k = recordKey(setup, 6, DEFAULT_SETTINGS);
-      expect(k).toContain([id, 6, 5, 'sports', sport, 1, 'Sport'].join(':'));
+      const physics = sport === 'evo6' ? 6 : sport === 'ae86' ? 7 : 5;
+      const version = physics === 5 ? 1 : 2;
+      expect(k).toContain([id, 6, physics, 'sports', sport, version, 'Sport'].join(':'));
       expect(boundRecord(k)).toBe(true);
       keys.add(k);
       const record = storedLap(k, lap);
       expect(parseLap(k, 30, record)).toEqual(lap);
       for (const other of [
         recordKey(setup, 7, DEFAULT_SETTINGS),
-        k.replace(':1:Sport', ':2:Sport'),
-        k.replace(':5:sports', ':4:sports'),
+        k.replace(':' + version + ':Sport', ':99:Sport'),
+        k.replace(':' + physics + ':sports', ':4:sports'),
         k.replace(sport, sport === 'nsx' ? 'gc8' : 'nsx'),
       ])
         expect(parseLap(other, 30, record)).toBeNull();
