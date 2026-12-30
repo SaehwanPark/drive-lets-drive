@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.170.0] - 2026-12-30
+
+- Opened Schwedenkreuz and the Adenau valley using the surveyed height and surface of the Nordschleife. Added path wear, two spectator poses, parking at Brünnchen and a separate road beside Döttinger Höhe. The 20.832 km course, bridges, driving controls, timing and sound are unchanged.
+
 ## [1.169.0] - 2026-12-29
 
 - Opened the GP infield and set the forest behind the Goodyear terraces using 2025 ground and surface heights. Added worn service banks, drains, work vans and lit aisle markers. Kept the original driving surfaces, barriers, racing line, timing and controls.

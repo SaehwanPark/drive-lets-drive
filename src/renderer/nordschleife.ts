@@ -6,26 +6,35 @@ import { modules, type Venue } from './venue-kit';
 import { RoadLayer } from './haruna-mesh';
 import { MeshBatch } from './mesh-batch';
 import { grassTexture } from './circuit-verge';
+import { ahrFields } from './ahr-service';
 import { northGround } from './north-ground';
 import { parts, facilities, t13, spectatorBanks, type Works } from './north-parks';
 
 export async function northCourse(track: Track, fox?: Venue): Promise<Venue> {
   const file = await modules(nordschleife, parts);
-  const ground = northGround(track, fox);
+  // A failed survey download retains the previous 20.832 km scenery.
+  const fields = await ahrFields(track).catch(() => undefined);
+  const ground = northGround(track, fox, fields?.contour);
   let lighting: Venue['light'];
   return {
     ...fox,
+    ...(fields && { forest: fields.forest }),
     northFacilities: true,
     contour: ground.contour,
     wire: (i, side) =>
       !noiseScreens.some(([a, b, s]) => s === side && i >= a && i < b) &&
       (fox?.wire?.(i, side) ?? true),
     landscape: (...args) => {
-      ground.clear(...args);
+      ground.clear(args[0], args[1], args[2]);
       fox?.landscape?.(...args);
+      fields?.landscape(...args);
     },
-    light: (night) => lighting?.(night),
+    light: (night) => {
+      lighting?.(night);
+      fields?.light(night);
+    },
     dispose: () => {
+      fields?.dispose();
       fox?.dispose();
       file.dispose();
     },
@@ -39,8 +48,8 @@ export async function northCourse(track: Track, fox?: Venue): Promise<Venue> {
       };
       const banks = new MeshBatch();
       t13(course, layers, sky);
-      facilities(course, layers, sky);
-      spectatorBanks(course, layers.casting, banks);
+      facilities(course, layers, sky, fields?.homes);
+      spectatorBanks(course, layers.casting, banks, !!fields);
       const props = { side: THREE.DoubleSide, vertexColors: true } as const;
       const frame = new THREE.MeshStandardMaterial({ ...props, roughness: 0.82, metalness: 0.07 });
       const glass = new THREE.MeshStandardMaterial({ ...props, roughness: 0.17, metalness: 0.48 });
