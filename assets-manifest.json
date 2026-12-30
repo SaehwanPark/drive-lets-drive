@@ -3020,6 +3020,46 @@
       "lazy": true
     },
     {
+      "path": "assets/source/courses/hohe.blend",
+      "purpose": "Original clipped hornbeam, hay barn, field furnishings and split posts for the 1968 Südschleife landscape source",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/courses",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/venues/hohe.glb",
+      "purpose": "Original clipped hornbeam, hay barn, field furnishings and split posts for the 1968 Südschleife landscape",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/courses",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/av/venues/hohe-ground.bin",
+      "purpose": "Eifel 8 m median terrain and runoff proxy (hohe)",
+      "name": "Rheinland-Pfalz DGM1",
+      "sourceUrl": "https://geoshop.rlp.de/opendata-dgm1.html",
+      "author": "©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "license": "dl-de/by-2-0",
+      "licenseUrl": "https://www.govdata.de/dl-de/by-2-0",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/hohe-map.ts",
+      "purpose": "Interpreted 1960 woodland, field and valley edges for the historic south circuit",
+      "name": "Rheinland-Pfalz HKTK25 5607",
+      "sourceUrl": "https://geo4.service24.rlp.de/wms/hktk25.fcgi?SERVICE=WMS&REQUEST=GetCapabilities&VERSION=1.3.0",
+      "author": "©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "license": "dl-de/by-2-0",
+      "licenseUrl": "https://www.govdata.de/dl-de/by-2-0",
+      "modified": true,
+      "lazy": false
+    },
+    {
       "path": "assets/source/philadelphia/old.blend",
       "purpose": "Third Street granite archivolts, shutters, lamps and open iron stair landings source",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/philadelphia",

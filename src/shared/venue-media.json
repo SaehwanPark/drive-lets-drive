@@ -109,6 +109,16 @@
     "bytes": 432920,
     "sha256": "66b9a5cae45f9e83f1ef25f0d3aec1bd2990af9e5809f89f36ae9549efc5a9b0"
   },
+  "hohe": {
+    "path": "av/venues/hohe.glb",
+    "bytes": 220652,
+    "sha256": "47097e3188ae6ed6ad61cd4017a5761f6cd058b20a5917c1143254382061ca6b"
+  },
+  "hoheGround": {
+    "path": "av/venues/hohe-ground.bin",
+    "bytes": 599205,
+    "sha256": "324322cbf18083f6a48a8319579d4f3d62477a4f79b533c8c777e81fadacd9cf"
+  },
   "old": {
     "path": "av/venues/old.glb",
     "bytes": 125396,

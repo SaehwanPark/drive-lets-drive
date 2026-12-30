@@ -16,7 +16,7 @@ import zlib
 from pathlib import Path
 
 import numpy as np
-from courses import gp, north, smooth
+from courses import gp, north, smooth, south
 from PIL import Image
 from scipy.ndimage import maximum_filter
 from scipy.spatial import cKDTree
@@ -24,7 +24,7 @@ from scipy.spatial import cKDTree
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'haruna'))
 from runoff import runoff
 
-COMPILERS = {'eifel': ('gp', gp), 'ahr': ('north', north)}
+COMPILERS = {'eifel': ('gp', gp), 'ahr': ('north', north), 'hohe': ('south', south)}
 STEP = 8
 N = 1000 // STEP
 VOID = -(2**23)
@@ -58,17 +58,21 @@ def pixels(source, e, n):
   return data.reshape(N, STEP, N, STEP).transpose(0, 2, 1, 3).reshape(N, N, STEP * STEP)
 
 
-def lattice(tiles):
+def lattice(tiles, historical=False):
   left, right = min(e for e, _ in tiles), max(e for e, _ in tiles) + 1
   bottom, top = min(n for _, n in tiles), max(n for _, n in tiles) + 1
   shape = ((top - bottom) * N, (right - left) * N)
   cm = np.full(shape, VOID, dtype=np.int32)
-  canopy = np.zeros((*shape, 2), dtype=np.uint8)
+  canopy = None if historical else np.zeros((*shape, 2), dtype=np.uint8)
   for (e, n), items in tiles.items():
     x, z = (e - left) * N, (top - 1 - n) * N
     at = np.s_[z : z + N, x : x + N]
     bare = pixels(items['dgm1'], e, n)
     cm[at] = np.rint(np.median(bare, axis=2) * 100).astype(np.int32)
+    if canopy is None:
+      # A present-day tree line or paddock would contradict the historic map.
+      assert 'dom1' not in items
+      continue
     excess = pixels(items['dom1'], e, n) - bare
     # An upper order statistic resists isolated noise, e.g. wires over turf.
     canopy[at][..., 0] = np.clip(np.rint(np.partition(excess, 55, axis=2)[..., 55] * 4), 0, 255)
@@ -112,7 +116,7 @@ def drainage(cm, x, z, road, scale):
 
 def compile_layers(name, folder):
   road, scale, datum = georeference(*COMPILERS[name])
-  x, z, cm, surface = lattice(sources(name, folder))
+  x, z, cm, surface = lattice(sources(name, folder), historical=name == 'hohe')
   wet = drainage(cm, x, z, road, scale)
   # Zero elevation marks an empty cell. Little-endian heights in 2 cm steps.
   ground = np.zeros((*cm.shape, 3), dtype=np.uint8)
@@ -123,6 +127,8 @@ def compile_layers(name, folder):
   base = Path('public/av/venues')
   print(name, cm.shape, 'occupied', np.sum(cm != VOID), 'scale', scale, 'datum', datum)
   for key, band in [('ground', ground), ('surface', surface)]:
+    if band is None:
+      continue
     prefix = struct.pack('<4shhHHff', b'RLP1', x, z, cm.shape[1], cm.shape[0], scale, datum)
     output = prefix + zlib.compress(band.tobytes(), level=9)
     file = base / (name + '-' + key + '.bin')
