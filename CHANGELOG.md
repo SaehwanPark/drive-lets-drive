@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.6] - 2026-12-30
+
+- Behind 30th Street Station, low rail sheds frame gaps between brick lofts and stepped glass offices on the western skyline. The station, elevated freight line and playable streets are unchanged.
+
 ## [1.183.5] - 2026-12-30
 
 - North of 30th Street Station, the glass tower reflects the city sky across its folded faces. Gaps in the freight loads reveal the tower base and parking garage behind the elevated line. The driveable lot and road network are unchanged.
