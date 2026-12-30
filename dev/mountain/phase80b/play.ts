@@ -4,11 +4,12 @@ import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { chromium, type Browser } from 'playwright';
 import { createServer, type Plugin } from 'vite';
 import { DEFAULT_SETTINGS } from '../../../src/shared/driver-settings';
-import { parseTrack } from '../../../src/shared/circuit/track';
-import { replayMountainPractice } from '../../../src/mountain-simulation';
-import { parseReplayDocument, applyReplaySample } from '../../../src/core/replay';
-import { makeInput } from '../../headless/scenarios';
-import { sample } from './observe';
+import { compare } from './check';
+
+const file = 'artifacts/phase80b/drive.json';
+mkdirSync('artifacts/phase80b', { recursive: true });
+const source = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+type Capture = Window['drift80'] & { source: string; label: string; errors: string[] };
 
 const observer: Plugin = {
   name: 'drift-practice',
@@ -46,109 +47,87 @@ async function play() {
       (s) => localStorage.setItem('drive-lets-drive:settings:v1', JSON.stringify(s)),
       { ...DEFAULT_SETTINGS, graphics: 'quality', muted: true, driftEnabled: true },
     );
-    await page.goto(server.resolvedUrls!.local[0]!);
-    await page.locator('#loading').waitFor({ state: 'hidden' });
-    await page.locator('.title-pass').click();
-    await page.locator('.mp-car').selectOption('ae86');
-    await page.locator('.mp-mode').selectOption('switchbacks');
-    await page.locator('.mp-go').click();
-    await page.waitForFunction(
-      () => !!window.drift80 && document.getElementById('loading')?.hidden,
-      null,
-      { timeout: 120000 },
+    const origin = server.resolvedUrls!.local[0]!;
+    if (!existsSync(file)) {
+      await page.goto(server.resolvedUrls!.local[0]!);
+      await page.locator('#loading').waitFor({ state: 'hidden' });
+      await page.locator('.title-pass').click();
+      await page.locator('.mp-car').selectOption('ae86');
+      await page.locator('.mp-mode').selectOption('switchbacks');
+      await page.locator('.mp-go').click();
+      await page.waitForFunction(
+        () => !!window.drift80 && document.getElementById('loading')?.hidden,
+        null,
+        { timeout: 120000 },
+      );
+      const info = await page.evaluate(() => window.drift80.info);
+      assert.deepEqual(info, {
+        backend: 'WebGPU',
+        graphics: 'quality',
+        muted: true,
+        viewport: [1440, 900, 1],
+        canvas: [1440, 900],
+        start: 2118,
+        drill: 'switchbacks',
+        unranked: true,
+        time: 'midday',
+      });
+      const label = await page.locator('.mp-route small').innerText();
+      assert.match(label, /보조 연습/);
+      await page.keyboard.down('w');
+      await page.waitForFunction(() => !!window.drift80.tape, null, { timeout: 120000 });
+      const capture: Capture = {
+        source,
+        label,
+        errors,
+        ...(await page.evaluate(() => window.drift80)),
+      };
+      writeFileSync(file, JSON.stringify(capture), { flag: 'wx' });
+    }
+    const saved = JSON.parse(readFileSync(file, 'utf8')) as Capture;
+    // Replay the saved drive without opening another game or sampling devices.
+    await page.route('**/replay.html', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<title>Replay</title>' }),
     );
-    const info = await page.evaluate(() => window.drift80.info);
-    assert.deepEqual(info, {
-      backend: 'WebGPU',
-      graphics: 'quality',
-      muted: true,
-      viewport: [1440, 900, 1],
-      canvas: [1440, 900],
-      start: 2118,
-      drill: 'switchbacks',
-      unranked: true,
-      time: 'midday',
-    });
-    const label = await page.locator('.mp-route small').innerText();
-    assert.match(label, /보조 연습/);
-    await page.keyboard.down('w');
-    await page.waitForFunction(() => !!window.drift80.tape, null, { timeout: 120000 });
-    return { label, errors, ...(await page.evaluate(() => window.drift80)) };
+    await page.goto(origin + 'replay.html');
+    const chrome = await page.evaluate(async (capture) => {
+      const modulePath = '/dev/mountain/phase80b/check.ts';
+      const replay = (await import(modulePath)) as { compare: typeof compare };
+      return replay.compare(await (await fetch('/circuits/haruna.json')).json(), capture);
+    }, saved);
+    const node = await compare(
+      JSON.parse(readFileSync('public/circuits/haruna.json', 'utf8')),
+      saved,
+    );
+    const { trace, tape, ...details } = saved;
+    assert(tape);
+    const recovery = trace
+      .filter((row) => row[1] === 'recover')
+      .map((row) => (Math.abs(Number(row[3]) - Number(row[4])) * 180) / Math.PI);
+    const report = {
+      ...details,
+      replaySource: source,
+      practice: tape.driftPractice,
+      seed: tape.seed,
+      totalTicks: tape.totalTicks,
+      transitions: tape.samples.length,
+      press: trace.findIndex((row) => row[0] === 'entry'),
+      release: trace.findIndex((row) => row[0] === 'release'),
+      transfer: trace.filter((row) => row[1] === 'transfer').length,
+      peakSlipDeg: Math.max(...trace.map((row) => Math.abs(Number(row[8])))),
+      peakRecoveryDeg: Math.max(...recovery),
+      chrome,
+      node,
+    };
+    console.log(JSON.stringify(report, null, 2));
+    assert(
+      !errors.length && !saved.errors.length && !saved.collisions && saved.s >= 6240 && saved.badge,
+    );
+    assert(report.transfer && report.peakRecoveryDeg > 0 && chrome.differentTicks === 0);
+    assert(node.maxSlipErrorDeg < 1e-12 && node.maxSteerErrorRad < 1e-12);
   } finally {
     await browser?.close();
     await server.close();
   }
 }
-const file = 'artifacts/phase80b/drive.json';
-mkdirSync('artifacts/phase80b', { recursive: true });
-const source = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-if (!existsSync(file)) {
-  const capture = await play();
-  writeFileSync(file, JSON.stringify({ source, ...capture }), { flag: 'wx' });
-}
-const {
-  info,
-  label,
-  badge,
-  errors,
-  s,
-  offset,
-  collisions,
-  trace,
-  tape,
-  source: recorded,
-} = JSON.parse(readFileSync(file, 'utf8')) as Awaited<ReturnType<typeof play>> & { source: string };
-const doc = parseReplayDocument(tape);
-assert(doc?.driftPractice && doc.totalTicks === trace.length);
-const track = parseTrack(JSON.parse(readFileSync('public/circuits/haruna.json', 'utf8')), 'haruna');
-const sim = await replayMountainPractice(track, doc);
-try {
-  const frame = makeInput();
-  let cursor = 0,
-    mismatch = 0,
-    transfer = 0,
-    recovery = 0,
-    peakSlip = 0,
-    press = -1,
-    release = -1;
-  for (let t = 0; t < doc.totalTicks; t++) {
-    const row = doc.samples[cursor];
-    if (row?.tick === t) applyReplaySample(frame, doc.samples[cursor++]!);
-    sim.step(frame);
-    const point = sample(sim);
-    if (point.some((value, i) => value !== trace[t]![i])) mismatch++;
-    const d = sim.drift;
-    if (d.intent.phase === 'entry') press = t;
-    if (d.intent.phase === 'release' && release === -1) release = t;
-    if (d.action === 'transfer') transfer++;
-    if (d.action === 'recover')
-      recovery = Math.max(recovery, (Math.abs(d.afterRad - d.beforeRad) * 180) / Math.PI);
-    peakSlip = Math.max(peakSlip, Math.abs(sim.getSnapshot().slipAngleDeg));
-  }
-  const report = {
-    recorded,
-    info,
-    label,
-    badge,
-    errors,
-    practice: doc.driftPractice,
-    seed: doc.seed,
-    totalTicks: doc.totalTicks,
-    transitions: cursor,
-    mismatchedTicks: mismatch,
-    press,
-    release,
-    transfer,
-    peakSlipDeg: peakSlip,
-    peakRecoveryDeg: recovery,
-    s,
-    offset,
-    collisions,
-  };
-  console.log(JSON.stringify(report, null, 2));
-  assert(
-    !errors.length && !mismatch && !collisions && s >= 6240 && transfer && recovery > 0 && badge,
-  );
-} finally {
-  sim.dispose();
-}
+await play();
