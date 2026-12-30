@@ -48,7 +48,13 @@ export interface DrivetrainConfig {
   type: DrivetrainType;
   /** Front axle torque split (0 = pure RWD, 1 = pure FWD, 0.4-0.55 = AWD). */
   frontTorqueSplit: number;
+  /** Existing rear-demand controller. Absent or false keeps the fixed request. */
   activeCenter?: boolean;
+  rearVectoring?: 'yaw-demand';
+  /** Absent keeps the rear lift cue and the independent lift yaw assist. */
+  coastBraking?: 'driven';
+  /** New revisions can opt into both wheel requests for traction feedback. */
+  tractionFeedback?: 'axle';
   torqueCurve?: readonly (readonly [number, number])[];
   peakTorqueNm: number;
   idleRpm: number;
@@ -879,6 +885,12 @@ export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
   }
 
   if (
+    // The six-speed debug format cannot round-trip these fixed-spec capabilities.
+    'activeCenter' in drive ||
+    'rearVectoring' in drive ||
+    'coastBraking' in drive ||
+    'tractionFeedback' in drive ||
+    'torqueCurve' in drive ||
     !isDrivetrainType(drive.type) ||
     !isFiniteInRange(drive.frontTorqueSplit, 0, 1) ||
     !isFiniteInRange(drive.peakTorqueNm, 50, 1800) ||

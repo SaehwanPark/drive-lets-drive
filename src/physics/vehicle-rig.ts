@@ -75,6 +75,7 @@ import {
   type WeightTransferState,
 } from './suspension';
 import { computeTireForces, type TireForceOutput } from './tire-model';
+import { axlePedalLimit, wheelBrakeDemand } from './axle-drive';
 import { stepRigidWorld } from './rigid-step';
 import { fixture } from '../shared/street-layout';
 import { PoleContact, StreetContacts } from './street-contacts';
@@ -266,11 +267,13 @@ export class VehiclePhysicsRig {
 
   private readonly scratchRay: RAPIER.Ray;
   private readonly scratchProcessedInput: ProcessedInputFrame = { ...NEUTRAL_INPUT };
+  private readonly scratchBrakes = { serviceBrakeN: 0, handbrakeN: 0, engineBrakeN: 0 };
   private readonly scratchDriveOut: DrivetrainOutput = {
     frontLeftTorqueNm: 0,
     frontRightTorqueNm: 0,
     rearLeftTorqueNm: 0,
     rearRightTorqueNm: 0,
+    engineBrakeFrontExtraN: 0,
     engineBrakeRearExtraN: 0,
     tcsActive: false,
     shiftedFrom: 1,
@@ -983,7 +986,7 @@ export class VehiclePhysicsRig {
       input.traction = this.drivetrainState.tcsFactor;
       race.drive(this.preset, driveOut, dt);
     }
-    if (this.preset.mountain?.id === 'evo6' && !processed.brake)
+    if (this.preset.drivetrain.rearVectoring === 'yaw-demand' && !processed.brake)
       vectorRear(
         driveOut,
         forwardSpeed,
@@ -1060,6 +1063,7 @@ export class VehiclePhysicsRig {
     // Divide out TCS as well as the pedal. A torque cut is not extra grip.
     const drivePedal = processed.throttle * this.drivetrainState.tcsFactor;
     const brakePedal = serviceBrakeInput(this.drivetrainState.gear, processed);
+    const axleFeedback = this.preset.drivetrain.tractionFeedback === 'axle';
     let drivenSlipAccum = 0;
     let drivenCount = 0;
     let maxLockSlip = 0;
@@ -1080,6 +1084,7 @@ export class VehiclePhysicsRig {
       wheelSnap.driveTorqueNm = wheelTorqueNm;
       if ((this.wheelGrounded[idx] ?? 0) === 0) {
         this.wheelDriveLoads[idx] = 0;
+        if (axleFeedback) this.wheelSlipRatios[idx] = 0;
         wheelSnap.grounded = false;
         wheelSnap.compression = 0;
         wheelSnap.suspensionLength = this.preset.suspension.restLengthM;
@@ -1226,10 +1231,14 @@ export class VehiclePhysicsRig {
         modeParams,
       );
       if (requested - driveForceN > peakAvailableN * 0.02) processed.tcsActive = true;
-      const brakeBias = isFront ? this.preset.frontBrakeBias : 1.0 - this.preset.frontBrakeBias;
-      const serviceBrakeN = brakePedal * this.preset.brakeForceMaxN * brakeBias * 0.5;
-      const handbrakeN = !isFront ? processed.handbrake * this.preset.handbrakeForceN * 0.5 : 0;
-      const engineBrakeN = !isFront ? driveOut.engineBrakeRearExtraN * 0.5 : 0;
+      const { serviceBrakeN, handbrakeN, engineBrakeN } = wheelBrakeDemand(
+        this.scratchBrakes,
+        this.preset,
+        driveOut,
+        brakePedal,
+        processed.handbrake,
+        isFront,
+      );
       const totalBrakeMag = serviceBrakeN + handbrakeN + engineBrakeN;
 
       // Low-speed smooth brake clamp prevents reverse overshoot when stopping
@@ -1361,9 +1370,10 @@ export class VehiclePhysicsRig {
       this.wheelSpinAngles[idx] = (this.wheelSpinAngles[idx] ?? 0) + wheelOmega * dt;
 
       // Track TCS & ABS feedback ratios
-      const isDriven =
-        (this.drivetrainState.frontShare > 0.05 && isFront) ||
-        (this.drivetrainState.frontShare < 0.95 && !isFront);
+      const isDriven = axleFeedback
+        ? wheelTorqueNm > 0
+        : (this.drivetrainState.frontShare > 0.05 && isFront) ||
+          (this.drivetrainState.frontShare < 0.95 && !isFront);
       if (isDriven && slipRatio > 0) {
         drivenSlipAccum += slipRatio;
         drivenCount += 1;
@@ -1394,13 +1404,24 @@ export class VehiclePhysicsRig {
       wheelSnap.contactNormal.z = contactNormal.z;
     }
 
-    // Torque is split equally across each axle. Estimate its pedal budget
-    // from both loads so unloading an inside wheel cannot cut all power.
-    const perWheel = drivePedal * this.preset.wheelRadiusM * 0.94 * 0.5;
     this.snapshot.tractionThrottle = Math.min(
       1,
-      driveOut.frontLeftTorqueNm > 0 ? (perWheel * frontGripN) / driveOut.frontLeftTorqueNm : 1,
-      driveOut.rearLeftTorqueNm > 0 ? (perWheel * rearGripN) / driveOut.rearLeftTorqueNm : 1,
+      axlePedalLimit(
+        drivePedal,
+        axleFeedback ? wheelRadius(this.preset, 0) : this.preset.wheelRadiusM,
+        frontGripN,
+        driveOut.frontLeftTorqueNm,
+        driveOut.frontRightTorqueNm,
+        axleFeedback,
+      ),
+      axlePedalLimit(
+        drivePedal,
+        this.preset.wheelRadiusM,
+        rearGripN,
+        driveOut.rearLeftTorqueNm,
+        driveOut.rearRightTorqueNm,
+        axleFeedback,
+      ),
     );
     this.snapshot.wheelThrottleLimit = Number.isFinite(wheelThrottleLimit) ? wheelThrottleLimit : 1;
     this.avgDrivenSlipRatio = drivenCount > 0 ? drivenSlipAccum / drivenCount : 0;
@@ -1466,6 +1487,7 @@ export class VehiclePhysicsRig {
       }
       // Subtle lift-off rotation for RR classic personality when turning off-throttle
       if (
+        this.preset.drivetrain.coastBraking !== 'driven' &&
         this.preset.mountain?.position !== 'mid' &&
         this.preset.drivetrain.liftOffOversteerFactor > 0.35 &&
         processed.throttle < 0.08 &&
