@@ -1,53 +1,18 @@
 // Run once from the candidate, passing a clean checkout of the parent revision.
 // Only the bench and controller in that checkout generate the frozen 79A tape.
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
-import type { CircuitDriver as Driver } from '../../src/core/competition/driver';
 import { TrackPosition } from '../../src/shared/circuit/track';
 import { bench } from './bench';
 import { hairpin } from './hairpin';
 
-const root = process.argv[2];
-assert(root, 'Pass the 79B baseline worktree');
-const git = (...args: string[]) =>
-  execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim();
-assert.equal(git('rev-parse', 'HEAD'), '43b3629387337e5658f5a070d1054df0f780d5b6');
-assert.equal(git('status', '--porcelain'), '');
-const source = (file: string) => pathToFileURL(resolve(root, file)).href;
-const { bench: baseline }: { bench: typeof bench } = await import(source('dev/mountain/bench.ts'));
-const { CircuitDriver }: { CircuitDriver: typeof Driver } = await import(
-  source('src/core/competition/driver.ts')
-);
+import { frozen, type Pedals } from './frozen';
 
-type Pedals = [gas: number, steer: number, brake: number];
 type Rig = Awaited<ReturnType<typeof bench>>;
-const tape: Pedals[] = [];
-const ref = await baseline('gc8', hairpin(1));
-try {
-  ref.stage(34, 110);
-  const loc = new TrackPosition(ref.track, 110);
-  const driver = new CircuitDriver(ref.track, 731);
-  while (tape.length < 1600) {
-    loc.update(ref.v.position);
-    if (loc.s >= 170) break;
-    const { throttle, steer, brake } = driver.roll({ loc, state: ref.v, spec: ref.p }, 34 / 3.6);
-    tape.push([throttle, steer, brake]);
-    ref.drive(throttle, steer, brake);
-  }
-} finally {
-  ref.sim.dispose();
-}
-const digest = (rows: Pedals[]) =>
-  createHash('sha256').update(new Float64Array(rows.flat())).digest('hex');
-assert.equal(digest(tape), '1c65d9af1bcd43392e97a09dde454b1c8a849f642ad42b00310c232c803597ae');
-const k = 772;
-const entry = Array.from({ length: 1800 }, (_, i): Pedals =>
-  i < 60 ? [0, 0, 0.19] : i < k ? tape[i]! : [0.85, tape[i]?.[1] ?? 0, 0],
+const { baseline, entry, k, input } = await frozen(
+  process.argv[2],
+  '43b3629387337e5658f5a070d1054df0f780d5b6',
 );
-console.log(JSON.stringify({ tape: digest(tape), entry: digest(entry) }));
+console.log(JSON.stringify(input));
 
 function sample({ v, sim }: Rig) {
   const rig = sim['rig'],
