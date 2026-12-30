@@ -4,6 +4,7 @@ import { positionWorld, texture, vec2, vec3, transformNormalToView, mix } from '
 import { SeededRng } from '../shared/math';
 import { loganWear, mownGround } from './urban-ground';
 import { createCanvas } from './textures';
+import type { WorldLayout } from '../shared/world-layout';
 import type { Disposable } from './mesh-batch';
 
 type Finish = 'lawn' | 'plaza' | 'sidewalk';
@@ -109,9 +110,60 @@ export function lawnColor(resources: Disposable[], wear = loganWear()) {
   return mownGround(wear, fine, broad);
 }
 
-export function lawn(resources: Disposable[]) {
+type Trees = NonNullable<WorldLayout['street']>['trees'];
+
+// A local mask of exposed soil under the existing upright trees. The
+// radial strokes are shallow roots in the colour map, never raised edges.
+function loganRoots(trees: Trees) {
+  const { canvas, ctx } = createCanvas(768);
+  ctx.fillStyle = 'black';
+  ctx.fillRect(0, 0, 768, 768);
+  ctx.translate(384, 384);
+  ctx.scale(12, 12);
+  ctx.lineCap = 'round';
+  for (const { center, seed, district } of trees) {
+    const x = center[0] + 320,
+      z = center[2] + 315;
+    if (district !== 'parkway' || Math.hypot(x, z) >= 29) continue;
+    const rng = new SeededRng(seed);
+    ctx.save();
+    ctx.translate(x, z);
+    ctx.rotate(rng.range(0, Math.PI));
+    ctx.scale(1, rng.range(0.69, 0.94));
+    const soil = ctx.createRadialGradient(0, 0, 0.25, 0, 0, rng.range(2.1, 2.97));
+    soil.addColorStop(0, 'white');
+    soil.addColorStop(0.29, '#d6d6d6');
+    soil.addColorStop(0.63, '#676767');
+    soil.addColorStop(1, '#00000000');
+    ctx.fillStyle = soil;
+    ctx.fillRect(-3, -3, 6, 6);
+    for (let i = 0; i < 5; i++) {
+      ctx.rotate(rng.range(0.89, 1.55));
+      const end = rng.range(1.21, 2.18);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(0.86, rng.range(-0.52, 0.52), end, 0);
+      ctx.strokeStyle = '#bdbdbd91';
+      ctx.lineWidth = 0.26;
+      ctx.stroke();
+      ctx.lineWidth = 0.103;
+      ctx.strokeStyle = '#fcfcfc';
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  const map = new THREE.CanvasTexture(canvas);
+  map.anisotropy = 4;
+  return map;
+}
+export function lawn(resources: Disposable[], trees: Trees = []) {
   const grass = new MeshStandardNodeMaterial({ roughness: 0.97 });
-  grass.colorNode = lawnColor(resources);
+  const map = loganRoots(trees);
+  resources.push(map);
+  const delta = positionWorld.xz.add(vec2(320, 315));
+  const uv = delta.mul(vec2(1 / 64, -1 / 64)).add(0.5);
+  const roots = texture(map, uv).r.mul(delta.length().lessThan(32).select(1, 0));
+  grass.colorNode = lawnColor(resources, loganWear().max(roots));
   return grass;
 }
 // A 4.48 by 3.84 m running-bond patch. Wear, mortar and stone height go

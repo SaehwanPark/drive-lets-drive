@@ -1,7 +1,16 @@
 import { loganWalks } from './park-walks';
 import * as T from 'three';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
-import { attribute, cameraWorldMatrix, fract, positionLocal, uniform, vec3, vec4 } from 'three/tsl';
+import {
+  attribute,
+  cameraWorldMatrix,
+  fract,
+  smoothstep,
+  positionLocal,
+  uniform,
+  vec3,
+  vec4,
+} from 'three/tsl';
 import { SeededRng } from '../shared/math';
 import { loganAngles, loganRing } from './park-fittings';
 import { falloff } from './light-pools';
@@ -95,7 +104,45 @@ export function jets() {
   return g;
 }
 
-function inlay() {
+// CircleGeometry's +V points north after rotation. CanvasTexture flips Y,
+// so canvas rows grow south, just like the street's Z coordinate.
+export function sprayLandings(cloud: T.BufferGeometry) {
+  const source = cloud.getAttribute('outlet'),
+    flight = cloud.getAttribute('flight');
+  const points = [];
+  for (let i = 0; i < source.count; i += 4) {
+    const x = source.getX(i) + flight.getX(i),
+      z = source.getZ(i) + flight.getZ(i);
+    points.push({ u: 0.5 + x / 11.52, v: 0.5 + z / 11.52 });
+  }
+  return points;
+}
+
+function finish(cloud: T.BufferGeometry) {
+  const { canvas, ctx } = createCanvas(512);
+  ctx.fillStyle = '#dcdcdc';
+  ctx.fillRect(0, 0, 512, 512);
+  // Damp inlay between streams, polished film at overlapping impacts.
+  const film = ctx.createRadialGradient(256, 256, 152, 256, 256, 219);
+  film.addColorStop(0, '#696969');
+  film.addColorStop(1, '#dcdcdc');
+  ctx.fillStyle = film;
+  ctx.fillRect(0, 0, 512, 512);
+  for (const { u, v } of sprayLandings(cloud)) {
+    const x = u * 512,
+      y = v * 512;
+    const spot = ctx.createRadialGradient(x, y, 0, x, y, 14);
+    spot.addColorStop(0, '#212121a0');
+    spot.addColorStop(1, '#21212100');
+    ctx.fillStyle = spot;
+    ctx.fillRect(x - 14, y - 14, 28, 28);
+  }
+  const map = new T.CanvasTexture(canvas);
+  map.anisotropy = 4;
+  return map;
+}
+
+function inlay(cloud: T.BufferGeometry) {
   const { canvas, ctx } = createCanvas(768);
   ctx.translate(384, 384);
   const circle = (r: number, width: number, color: string) => {
@@ -145,6 +192,16 @@ function inlay() {
   }
   circle(32, 12, '#315248');
   circle(17, 11, '#6b543d');
+  ctx.resetTransform();
+  // Broken highlights on the return side of the falling water.
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#dafaf48c';
+  for (const { u, v } of sprayLandings(cloud)) {
+    const a = rng.range(0, Math.PI * 2);
+    ctx.beginPath();
+    ctx.arc(u * 768, v * 768, rng.range(3, 12), a, a + 0.74);
+    ctx.stroke();
+  }
   const map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 4;
@@ -155,10 +212,13 @@ export function loganWater(x: number, z: number, job: StreetJob) {
   const { group, owned } = job;
   loganWalks(x, z, job);
   const surface = new T.CircleGeometry(5.76, 96).rotateX(-Math.PI / 2);
-  const map = inlay();
+  const cloud = jets();
+  const map = inlay(cloud),
+    roughnessMap = finish(cloud);
   const stone = new T.MeshStandardMaterial({
     map,
-    roughness: 0.357,
+    roughness: 1,
+    roughnessMap,
     emissiveMap: map,
     emissive: 0x001615,
   });
@@ -170,23 +230,43 @@ export function loganWater(x: number, z: number, job: StreetJob) {
   spray.map = mist;
   spray.transparent = true;
   spray.depthWrite = false;
-  spray.opacity = 0.68;
+
   const time = uniform(0);
   const start = attribute('outlet', 'vec4');
   const launch = attribute('flight', 'vec4');
   const t = fract(time.div(launch.w).add(start.w));
   const sec = t.mul(launch.w);
   const y = launch.y.sub(sec.mul(gravity / 2)).mul(sec);
+  // Thin out the slow crown. Stretch each parcel along its actual velocity
+  // and flatten the last few centimetres into a translucent splash.
+  const rise = launch.y.sub(sec.mul(gravity));
+  const contact = smoothstep(0.0, 0.22, y.add(start.y))
+    .oneMinus()
+    .mul(smoothstep(0.7, 1, t));
+  spray.opacityNode = rise.abs().div(launch.y).mul(0.27).add(0.13).add(contact.mul(0.15));
+  const width = attribute('dropWidth', 'float');
+  const streak = vec3(launch.x.div(launch.w), rise, launch.z.div(launch.w)).mul(
+    positionLocal.y.mul(rise.sign()).mul(0.018),
+  );
   const corner = cameraWorldMatrix.mul(
-    vec4(positionLocal.xy.mul(attribute('dropWidth', 'float')), 0, 0),
+    vec4(
+      positionLocal.xy
+        .mul(width)
+        .mul(vec3(contact.mul(1.45).add(0.68), contact.mul(-0.45).add(0.72), 1).xy),
+      0,
+      0,
+    ),
   ).xyz;
-  spray.positionNode = start.xyz.add(vec3(t.mul(launch.x), y, t.mul(launch.z))).add(corner);
-  const cloud = jets();
+  spray.positionNode = start.xyz
+    .add(vec3(t.mul(launch.x), y, t.mul(launch.z)))
+    .add(corner)
+    .add(streak.mul(contact.oneMinus()));
+
   const water = new T.Mesh(cloud, spray);
   water.position.copy(pad.position);
   water.renderOrder = 1;
   group.add(pad, water);
-  owned.push(surface, map, stone, mist, spray, cloud);
+  owned.push(surface, map, roughnessMap, stone, mist, spray, cloud);
   return (night: number, seconds: number) => {
     time.value = seconds;
     spray.color.setRGB(0.712 - 0.432 * night, 0.919 - 0.212 * night, 0.94 + night * 0.123);

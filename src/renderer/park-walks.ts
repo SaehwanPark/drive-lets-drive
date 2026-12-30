@@ -68,19 +68,21 @@ export function paths() {
     for (let i = 0; i < count; i++) {
       const start = 5.55 + step * i;
       const end = start + step - 0.018;
+      const middle = start + step / 2;
+      const splash = Math.exp(-(middle - 5.55) * 0.95);
+      const entry = Math.max(0, 1 - (length - middle) / 3.9);
       for (let j = -2; j < 2; j++) {
-        stone(
-          tints[Math.floor(rng.next() * 5)]!,
-          0.591 * j + 0.009,
-          0.591 * (j + 1) - 0.009,
-          start,
-          end,
-          0.018,
-        );
+        const inside = j === -1 || j === 0;
+        const tint = new T.Color(tints[Math.floor(rng.next() * 5)]!)
+          .lerp(new T.Color(0x716657), inside ? 0.06 : 0.24 + entry * 0.32)
+          .lerp(new T.Color(0x496564), splash * 0.86);
+        stone(tint.getHex(), 0.591 * j + 0.009, 0.591 * (j + 1) - 0.009, start, end, 0.018);
       }
       for (const side of [-1, 1]) {
         stone(
-          i % 3 === 0 ? 0x92593b : 0xad7251,
+          new T.Color(i % 3 === 0 ? 0x92593b : 0xad7251)
+            .lerp(new T.Color(0x503d31), Math.max(entry, splash) * 0.82)
+            .getHex(),
           side * 1.324 - 0.122,
           side * 1.324 + 0.122,
           start,

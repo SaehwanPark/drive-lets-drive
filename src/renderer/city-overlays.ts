@@ -178,7 +178,7 @@ export class CityOverlays {
       pGeom.rotateX(-Math.PI * 0.5);
       const grass = layout.landmarks?.length && useNodes;
       const pMat = grass
-        ? lawn(this.disposables)
+        ? lawn(this.disposables, layout.street?.trees)
         : new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.94 });
       const pMesh = new THREE.InstancedMesh(pGeom, pMat, layout.parkZones.length);
       for (let i = 0; i < layout.parkZones.length; i += 1) {

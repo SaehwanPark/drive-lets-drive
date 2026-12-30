@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import { PHILLY_GRAPH as graph, PHILLY_WORLD_LAYOUT as layout } from '../src/data/philly-city';
 import { parkFittings, sortFlags, loganRing } from '../src/renderer/park-fittings';
 import { museumStairs } from '../src/renderer/museum-plan';
-import { jets } from '../src/renderer/logan-water';
+import { jets, sprayLandings } from '../src/renderer/logan-water';
 import { landmarkParts } from '../src/shared/landmark-parts';
 
 const street = layout.street!;
@@ -71,13 +71,21 @@ it('sends every spout towards the centre and returns each parcel to the flush pa
   const g = jets();
   const out = g.getAttribute('outlet'),
     travel = g.getAttribute('flight');
+  const hits = sprayLandings(g);
+  expect(hits.length).toBe(out.count / 4);
   let error = 0,
     height = 0,
     radius = 0;
   for (let i = 0; i < out.count; i += 4) {
     const sec = travel.getW(i),
       vy = travel.getY(i);
-    error = Math.max(error, Math.abs(out.getY(i) + sec * (vy - 4.905 * sec)));
+    const { u, v } = hits[i / 4]!;
+    error = Math.max(
+      error,
+      Math.abs(out.getY(i) + sec * (vy - 4.905 * sec)),
+      Math.abs((u - 0.5) * 11.52 - out.getX(i) - travel.getX(i)),
+      Math.abs((v - 0.5) * 11.52 - out.getZ(i) - travel.getZ(i)),
+    );
     height = Math.max(height, out.getY(i) + (vy * vy) / 19.62);
     radius = Math.max(
       radius,

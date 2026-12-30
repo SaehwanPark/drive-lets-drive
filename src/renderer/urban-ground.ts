@@ -8,12 +8,20 @@ import { furrow, promenade } from './urban-gardens';
 export function loganWear() {
   const dx = positionWorld.x.add(320),
     dz = positionWorld.z.add(315);
-  let pressure = smoothstep(5.7, 7.18, dx.mul(dx).add(dz.mul(dz)).sqrt()).oneMinus();
+  let pressure = smoothstep(5.7, 6.64, dx.mul(dx).add(dz.mul(dz)).sqrt()).oneMinus();
   for (const { sx, sz, length } of loganPaths) {
     const d = dx.mul(sx).add(dz.mul(sz));
     const side = dx.mul(sz).sub(dz.mul(sx)).abs().sub(1.456);
     const gap = side.max(d.sub(length)).max(d.negate().add(5.548));
-    pressure = pressure.max(smoothstep(-0.02, 1.18, gap).oneMinus());
+    // Feet cut corners at the spray apron and at the street. The long
+    // straight middle has a narrow clipped margin on either side.
+    const turn = smoothstep(5.6, 10.4, d)
+      .oneMinus()
+      .max(smoothstep(length - 5, length, d));
+    const spread = turn.mul(1.65).add(0.53);
+    pressure = pressure.max(
+      smoothstep(-0.02, spread, gap).oneMinus().mul(turn.mul(0.36).add(0.64)),
+    );
   }
   return pressure;
 }

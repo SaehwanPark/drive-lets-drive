@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.8] - 2026-12-30
+
+- Logan Circle uses spray landing positions to shade the fountain paving and distinguishes worn walk entrances from clipped turf beneath the existing trees.
+
 ## [1.183.7] - 2026-12-30
 
 - On Market Street approaching City Hall, a recessed office lobby faces shuttered arcade shops and lit display windows. The original walls, sidewalk clearance and routes are unchanged.
