@@ -40,21 +40,23 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it.each(['ff_exec', 'rr_targa'] as const)(
-  'isolates %s coast records from original P3 ghosts',
-  (car) => {
-    const setup = parseSetup({ car });
-    const key = recordKey(setup, 1, settings);
-    expect(key).toContain(':17:road:' + car + ':2:');
-    expect(boundRecord(key)).toBe(true);
-    const old = key.replace(':17:road:' + car + ':2:', ':3:' + car + ':');
-    expect(boundRecord(old)).toBe(false);
-    expect(activeRecord(old)).toBe(false);
-    expect(activeRecord(key)).toBe(true);
-    expect(mountainKey(hill, car, settings)).toContain(':' + car + ':stock:2:Sport:17:');
-    expect(referenceFor(setup, 1)).toBeUndefined();
-  },
-);
+it.each([
+  ['ff_exec', 17],
+  ['rr_targa', 17],
+  ['awd_hatch', 18],
+  ['awd_rally', 18],
+] as const)('isolates %s coast records from original P3 ghosts', (car, physics) => {
+  const setup = parseSetup({ car });
+  const key = recordKey(setup, 1, settings);
+  expect(key).toContain(':' + physics + ':road:' + car + ':2:');
+  expect(boundRecord(key)).toBe(true);
+  const old = key.replace(':' + physics + ':road:' + car + ':2:', ':3:' + car + ':');
+  expect(boundRecord(old)).toBe(false);
+  expect(activeRecord(old)).toBe(false);
+  expect(activeRecord(key)).toBe(true);
+  expect(mountainKey(hill, car, settings)).toContain(':' + car + ':stock:2:Sport:' + physics + ':');
+  expect(referenceFor(setup, 1)).toBeUndefined();
+});
 
 it('keeps the original addresses and isolates a change in either P or V across modes and AI', () => {
   const gc8 = parseSetup({ group: 'sports', sport: 'gc8' });

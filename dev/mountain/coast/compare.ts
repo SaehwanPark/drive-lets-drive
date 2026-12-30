@@ -7,6 +7,7 @@ import { parseTrack } from '../../../src/shared/circuit/track';
 import { makeInput } from '../../headless/scenarios';
 import { fork, hillInput } from '../phase79c/measure';
 import { STOCK_ASSISTS } from '../../../src/shared/driver-settings';
+import { evaluateTorqueCurve } from '../../../src/physics/drivetrain';
 import { computeEffectiveMu } from '../../../src/physics/tire-model';
 import { SURFACES } from '../../../src/shared/surfaces';
 
@@ -17,7 +18,9 @@ const course = readFileSync('public/circuits/haruna.json');
 const track = parseTrack(JSON.parse(course.toString()), 'haruna');
 const hash = (bytes: Buffer | string) => createHash('sha256').update(bytes).digest('hex');
 const resume = fork + 24;
-async function measure(id: 'ff_exec' | 'rr_targa', legacy: boolean, hill: boolean) {
+const fixed = process.argv.includes('--fixed-awd');
+const cars = fixed ? (['awd_hatch', 'awd_rally'] as const) : (['ff_exec', 'rr_targa'] as const);
+async function measure(id: (typeof cars)[number], legacy: boolean, hill: boolean) {
   const start = hill ? 1973 : 350;
   const sim = await mountainSimulation(hill ? track : flat, start, id, 731);
   try {
@@ -53,7 +56,7 @@ async function measure(id: 'ff_exec' | 'rr_targa', legacy: boolean, hill: boolea
       const raw =
         i < resume
           ? hillInput('lift', i)
-          : ([0.4, 0.42 * Math.max(0, 1 - (i - resume) / 36), 0] as const);
+          : ([fixed ? 0.85 : 0.4, 0.42 * Math.max(0, 1 - (i - resume) / 36), 0] as const);
       commands.push(raw);
       [input.throttle, input.steer, input.brake] = raw;
       direct = contact = 0;
@@ -66,13 +69,41 @@ async function measure(id: 'ff_exec' | 'rr_targa', legacy: boolean, hill: boolea
         const fx = w.longitudinalForceN,
           fy = w.lateralForceN;
         assert(Math.hypot(fx, fy) <= limit + 1e-6);
-        return { load, fx, fy, limit, slip: w.slipAngleRad };
+        if (fixed) assert(load > 0 && w.surface === 'asphalt');
+        return {
+          load,
+          fx,
+          fy,
+          limit,
+          slip: w.slipAngleRad,
+          ...(fixed && { requestNm: w.driveTorqueNm, ratio: w.slipRatio }),
+        };
       });
       assert(
         !v.totalCollisions && Number.isFinite(v.speedMs + v.yawRateRadS),
         JSON.stringify([id, legacy, i, v.totalCollisions, v.speedMs]),
       );
+      const drive = p.drivetrain,
+        tcs = rig['drivetrainState'].tcsFactor;
+      if (fixed) {
+        const total =
+          evaluateTorqueCurve(v.engineRpm, drive) *
+          drive.peakTorqueNm *
+          v.engineLoad *
+          tcs *
+          drive.gearRatios[v.gear - 1]! *
+          drive.finalDriveRatio *
+          drive.drivetrainEfficiency;
+        const share = drive.frontTorqueSplit;
+        for (const w of v.wheels)
+          assert(
+            Math.abs(w.driveTorqueNm! - total * (w.index < 2 ? share : 1 - share) * 0.5) < 1e-6,
+          );
+        const front = d.engineBrakeFrontExtraN ?? 0;
+        assert(Math.abs(front - (legacy ? 0 : share) * (front + d.engineBrakeRearExtraN)) < 1e-6);
+      }
       rows.push({
+        ...(fixed && { gear: v.gear, rpm: v.engineRpm, pedal: v.engineLoad, tcs }),
         i,
         coast: [d.engineBrakeFrontExtraN ?? 0, d.engineBrakeRearExtraN],
         direct,
@@ -90,8 +121,8 @@ async function measure(id: 'ff_exec' | 'rr_targa', legacy: boolean, hill: boolea
   }
 }
 const cases = [];
-for (const hill of [true, false])
-  for (const id of ['ff_exec', 'rr_targa'] as const) {
+for (const hill of fixed ? [false] : [true, false])
+  for (const id of cars) {
     const before = await measure(id, true, hill),
       after = await measure(id, false, hill);
     assert.equal(before.inputs, after.inputs);
@@ -101,10 +132,29 @@ for (const hill of [true, false])
       row.wheels[start]!.fx + row.wheels[start + 1]!.fx;
     for (const row of after.rows.slice(fork, resume)) {
       assert(row.wheels.every((w) => w.load > 0));
+      if (fixed) {
+        assert(row.coast.every((n) => n > 0) && fx(row, 0) < 0 && fx(row, 2) < 0);
+        continue;
+      }
       assert(row.coast[front ? 0 : 1]! > 0 && row.coast[front ? 1 : 0] === 0);
       assert(fx(row, front ? 0 : 2) < fx(row, front ? 2 : 0));
     }
-    if (front) assert(fx(before.rows[fork]!, 0) > fx(before.rows[fork]!, 2));
+    if (fixed) {
+      const old = before.rows[55]!,
+        next = after.rows[55]!;
+      const move = next.coast[0]!;
+      assert(move > 0 && Math.abs(old.coast[1]! - next.coast[1]! - move) < 1e-6);
+      assert(Math.abs(fx(old, 0) - fx(next, 0) - move) < 1e-6);
+      assert(Math.abs(fx(next, 2) - fx(old, 2) - move) < 1e-6);
+      for (const row of after.rows.slice(resume)) assert(fx(row, 0) > 0 && fx(row, 2) > 0);
+      const exit = after.rows[resume]!;
+      const inner = exit.wheels[2]!,
+        outer = exit.wheels[3]!;
+      assert(
+        inner.load < outer.load && Math.abs(inner.limit - Math.hypot(inner.fx, inner.fy)) < 1e-6,
+      );
+      assert(outer.limit > Math.hypot(outer.fx, outer.fy));
+    } else if (front) assert(fx(before.rows[fork]!, 0) > fx(before.rows[fork]!, 2));
     else assert(before.rows[fork]!.direct > 0 && after.rows[fork]!.direct === 0);
     const lift = after.rows[resume - 1]!,
       end = after.rows.at(-1)!;
@@ -112,4 +162,11 @@ for (const hill of [true, false])
     assert(Math.abs(end.yaw) < Math.abs(lift.yaw) && Math.abs(end.slip) < Math.abs(lift.slip));
     cases.push({ hill, id, inputs: before.inputs, before: before.rows, after: after.rows });
   }
-console.log(JSON.stringify({ course: hash(course), fork, resume, cases }));
+console.log(
+  JSON.stringify({
+    course: fixed ? hash(JSON.stringify(flat.points)) : hash(course),
+    fork,
+    resume,
+    cases,
+  }),
+);

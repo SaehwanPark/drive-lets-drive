@@ -19,7 +19,7 @@ describe('preset & replay schema guards', () => {
     }
   });
 
-  it.each(['ff_exec', 'rr_targa'] as const)(
+  it.each(['ff_exec', 'rr_targa', 'awd_hatch', 'awd_rally'] as const)(
     'round-trips %s six-speed coast selection independently of the five-speed model',
     (id) => {
       const legacy = cloneVehiclePreset(VEHICLE_PRESETS[id]);
@@ -43,7 +43,9 @@ describe('preset & replay schema guards', () => {
         { coastBraking: null },
         { coastBraking: undefined },
         { frontTorqueSplit: 0.5 },
-        { type: 'AWD' },
+        { type: drive.type === 'AWD' ? 'FR' : 'AWD' },
+        { activeCenter: true },
+        { rearVectoring: 'yaw-demand' },
         { overrunCc: 2400 },
         { tractionFeedback: 'axle' },
         { gearRatios: drive.gearRatios.slice(0, 5) },

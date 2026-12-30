@@ -13,6 +13,8 @@ export interface Revision {
 
 // Public identities only. The chassis donor may have an unrelated setup version.
 const versions: Readonly<Partial<Record<VehicleId | Legend, Revision>>> = {
+  awd_hatch: { physics: 18, version: 2 },
+  awd_rally: { physics: 18, version: 2 },
   ff_exec: { physics: 17, version: 2 },
   rr_targa: { physics: 17, version: 2 },
   ff_compact: { physics: 7, version: 2 },

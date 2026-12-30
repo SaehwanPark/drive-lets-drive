@@ -5,7 +5,9 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { chromium, type Browser } from 'playwright';
 import { createServer, type Plugin } from 'vite';
 import { DEFAULT_SETTINGS } from '../../../src/shared/driver-settings';
-import { awd, cars } from './line';
+import { recordRevision } from '../../../src/shared/circuit/revisions';
+import { isVehicleId } from '../../../src/shared/presets';
+import { awd, cars, shortCoastRun } from './line';
 import type {} from './observe';
 
 const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim();
@@ -29,14 +31,14 @@ assert.equal(hardware, 'Apple M1 Max');
 const ids = process.argv.slice(2);
 const allWheel = ids.every((id) => awd.some((c) => c === id));
 const rearEngine = ids.length === 1 && ids[0] === 'rr_classic';
-const targa = ids.length === 1 && ids[0] === 'rr_targa';
-const dir = targa
+const short = ids.length === 1 && shortCoastRun(ids[0]!);
+const dir = short
   ? 'artifacts/phase79e-coast'
   : 'artifacts/phase79c' + (rearEngine ? '-rr' : allWheel ? '-awd' : '');
 mkdirSync(dir, { recursive: true });
 assert(
   ids.length &&
-    (targa || rearEngine || allWheel || ids.every((id) => cars.some((c) => c === id))) &&
+    (short || rearEngine || allWheel || ids.every((id) => cars.some((c) => c === id))) &&
     new Set(ids).size === ids.length,
 );
 const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
@@ -112,7 +114,7 @@ try {
       const start = await page.evaluate(() => window.trial79.info());
       console.log('start', JSON.stringify(start), [...assets]);
       assert.equal(start.id, id);
-      if (targa) assert.deepEqual(start.revision, { physics: 17, version: 2 });
+      if (short && isVehicleId(id)) assert.deepEqual(start.revision, recordRevision(id));
       if (rearEngine) assert.deepEqual(start.revision, { physics: 9, version: 2 });
       if (allWheel)
         assert.deepEqual(start.revision, { physics: 8, version: id === 'evo6' ? 3 : 2 });
@@ -128,7 +130,7 @@ try {
       );
       await page.evaluate(() => window.trial79.start());
       const screens = [];
-      for (const point of targa
+      for (const point of short
         ? [20, 440, 485, 540]
         : [20, 450, 950, 1450, 1889, 1975, 1988, 2069]) {
         await page.waitForFunction(
