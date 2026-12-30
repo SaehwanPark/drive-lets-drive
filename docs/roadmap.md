@@ -46,6 +46,8 @@
 
 ### 확대 제작 순서 · 하루나산과 필라델피아
 
+**1.183.5 후보 · [30번가역 북쪽 주행 비교](data/av/station-north/README.md).** [#503](https://github.com/SaehwanPark/drive-lets-drive/pull/503)에서 경계 밖 시라 센터의 접힌 유리면과 고가 화차 여섯 칸의 적재만 다듬었다. 교량 정면에서 지붕과 구름 반사가 보인다. 측면에서는 화물 틈으로 기단이 보이지만 북쪽 주차동의 수평 띠와 원경 격자창이 남았다. 계기판은 모두 48 km/h였다. 촬영 시점·회전수·교통이 달라 동일 프레임 비교는 어렵다. 독립 검수 전 미병합이며 Phase 80L은 보류한다.
+
 **1.183.4 · [누마노하라 서쪽 군락 부분 병합](data/av/numanohara/README.md).** [#501](https://github.com/SaehwanPark/drive-lets-drive/pull/501) 첫 후보의 동쪽 조릿대 띠는 기각하고 원복했다. 서쪽 이삭 사이와 숲 앞을 열었다. 보관본과 보완판은 159→158 km/h, 결승선까지 9150→9155 m다. 동쪽 단조로움과 이탈부 반복은 미해결이다. [Dot 독립 검수](https://github.com/SaehwanPark/drive-lets-drive/pull/501#issuecomment-8230127227) 후 서쪽 국소 개선만 병합했다. 원속도 이탈 연계와 동쪽 중경은 미해결. 추가 반복 및 Phase 80L은 보류한다.
 
 **2026-12-30 · 3번가 북쪽 테라스 [#499 부분 병합](https://github.com/SaehwanPark/drive-lets-drive/pull/499).** 한 동과 그 바닥의 고정 충돌에 한정해 승인받았다. [필지와 보행로](data/av/third-hall/reference.md), [같은 경로의 세 장](data/av/third-hall/README.md)을 대조했다. 기준점 중경에는 전시관이 보이고 테라스 앞에서는 일부만 보인다. 기준점 속도와 호출 카드가 달라 체감은 미확인이다. Dot은 실제 전후 화면과 여섯 PNG 해시, 단일 footprint의 기존 물리 경로를 확인해 한 동의 중경만 부분 승인했다. 북측 공백·반복창·동속 체감은 미해결이다. 추가 필지·도로·차량 물리 변경은 범위 밖이다.
