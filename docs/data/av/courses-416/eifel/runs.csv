@@ -1,0 +1,4 @@
+run,commit,stage,length_m,lap_s,sector1_s,sector2_s,sector3_s,drive_steps,min_grounded,nonfour_samples,collisions,faults,peak_kmh,trace_points,ghost_samples,finish_tick,resume_tick,reset_pose,gas_kmh,uv_warnings,warnings
+day,7caa8321fe78382ffbb962881abec58bbe0dc135,midday,5148,207.078223,69.459137,68.676979,68.942107,25603,4,0,0,0,182.12,516,2072,25605,25701,1,2.5025788604181107,3,4
+schikane,3d0e3adcff98caf6d31f893d62af926d6141b6e9,midday,390,,,,,2970,4,0,0,0,149.222,,,2970,,,,3,3
+night,3d0e3adcff98caf6d31f893d62af926d6141b6e9,late_night,5148,207.084492,69.45146,68.683542,68.94949,25605,4,0,0,0,182.12,516,2072,25607,25707,1,2.5025788604181107,3,4
