@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.171.0] - 2026-12-30
+
+- Opened the old Südschleife pastures above Müllenbach, added foot-worn ground at Bränkekopf, a hay loft and field lanes near Bocksberg, and trimmed leafy hedges on the climb to Scharfer Kopf. The 7.747 km race route, contact edges, drive controls, records and audio remain unchanged.
+
 ## [1.170.0] - 2026-12-30
 
 - Opened Schwedenkreuz and the Adenau valley using the surveyed height and surface of the Nordschleife. Added path wear, two spectator poses, parking at Brünnchen and a separate road beside Döttinger Höhe. The 20.832 km course, bridges, driving controls, timing and sound are unchanged.

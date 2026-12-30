@@ -91,16 +91,22 @@ export function highlands(track: Track, village?: Venue) {
       r: 42 + 79 * meadow(p.s) + 21 * Math.cos(p.s * 0.019) + 8 * Math.sin(p.s * 0.047),
     }));
   const ridges = ridgeCrowd.map((i) => points[i]!);
-  const clear: NonNullable<Venue['landscape']> = (_, field, stands) => {
+  const clear = (
+    field: Field,
+    stands: Parameters<NonNullable<Venue['landscape']>>[2],
+    surveyed: boolean,
+  ) => {
     for (const kind of woodland)
       stands[kind] = stands[kind].filter(({ center: [x, , z] }) => {
         if (sites.some((p) => (x - p.x) ** 2 + (z - p.z) ** 2 < 7.4 ** 2)) return false;
         if (z < 495 || z > 2220) return true;
         if (z < 967 && ridges.some((p) => (x - p.x) ** 2 + (z - p.z) ** 2 < 29.6 ** 2))
           return false;
+        if (surveyed) return true;
         if (z < 1070 || x < -1310 || x > -250) return true;
         return !open.some((p) => (x - p.x) ** 2 + (z - p.z) ** 2 < p.r ** 2);
       });
+    if (surveyed) return;
     const rng = new SeededRng(42168);
     for (let i = 531; i < 781; i += 7) {
       const p = points[i]!;
@@ -148,11 +154,12 @@ export function hillsides(
   profile: Profile,
   field: Field,
   stands: Parameters<NonNullable<Venue['landscape']>>[2],
+  surveyed = false,
 ) {
   const rng = new SeededRng(192706),
     leaves = new SeededRng(1934);
   for (let i = 256; i < 1842; i++) {
-    if (!replacement(i)) continue;
+    if (!replacement(i) || (surveyed && hedge(i))) continue;
     const p = points[i]!,
       q = points[i + 1]!;
     for (const sign of [-1, 1]) {

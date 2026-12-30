@@ -38,6 +38,9 @@ function gates(track: Track, layer: Load, stands: Parameters<NonNullable<Venue['
         continue;
       }
       layer.add('Stake', at, 0xffffff, rng.range(0.87, 1.02));
+      // SU13 looks across wire into the valley. Retain the complete
+      // stake and its four strands on the outside of Bocksberg.
+      if (side > 0 && i >= 1092 && i < 1132 && !board) continue;
       const f = Math.cos(0.042 * p.s + side * 0.9) + Math.sin(0.013 * p.s);
       if (board || opening || f < -0.7) {
         layer.add('Paling', at, 0xffffff, rng.range(0.71, 1.1));

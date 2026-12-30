@@ -4,23 +4,27 @@ import type { Track } from '../shared/circuit/track';
 import { modules, type Venue } from './venue-kit';
 import { RoadLayer } from './haruna-mesh';
 import { parts, timekeeping, type Build } from './south-pits';
+import { highCountry } from './hohe-service';
 import { highlands, hillsides, replacement } from './south-highlands';
 
 export async function southCourse(track: Track, village?: Venue): Promise<Venue> {
   const file = await modules(sued, parts);
   const profile = highlands(track, village);
+  const hill = await highCountry(track, profile.contour).catch(() => undefined);
   const layers: Build = { shell: new RoadLayer(), glass: new RoadLayer(), glow: new RoadLayer() };
   let lighting: Venue['light'];
   return {
     ...village,
     southFacilities: true,
-    contour: profile.contour,
+    contour: hill?.contour ?? profile.contour,
+    ...(hill && { forest: hill.forest }),
     rail: (i) => replacement(i) || (village?.rail?.(i) ?? false),
     wire: (i, side) => !replacement(i) && (village?.wire?.(i, side) ?? true),
     landscape: (...args) => {
-      profile.clear(...args);
+      profile.clear(args[1], args[2], !!hill);
       village?.landscape?.(...args);
-      hillsides(track, layers, profile, args[1], args[2]);
+      hillsides(track, layers, profile, args[1], args[2], !!hill);
+      hill?.landscape(...args);
     },
     light: (n) => {
       village?.light?.(n);
@@ -28,6 +32,7 @@ export async function southCourse(track: Track, village?: Venue): Promise<Venue>
     },
     dispose: () => {
       village?.dispose();
+      hill?.dispose();
       file.dispose();
     },
     install(course, scene, resources, sky) {
