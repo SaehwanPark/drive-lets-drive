@@ -90,6 +90,7 @@ it('fits twelve tyres to the original apron triangles and checks the decoded kit
   const gaps: number[] = [];
   let clearance = Infinity;
   const parts = new Set();
+  const supports: number[] = [];
   function inspect(key: string, at: Local) {
     const part = scene.getObjectByName(key) as Mesh;
     parts.add(key);
@@ -100,6 +101,10 @@ it('fits twelve tyres to the original apron triangles and checks the decoded kit
         const [u, , v] = at(x, 0, z);
         clearance = Math.min(clearance, field.closest(u, v).d);
       }
+    if (key === 'Concourse') {
+      const [x, y, z] = at(-0.278, min.y, -2.976);
+      supports.push(field.ground(x, z) - y);
+    }
     if (key !== 'CrewVan') return;
     for (const x of [-0.905, 0.905])
       for (const z of [-1.584, 1.431]) {
@@ -114,7 +119,9 @@ it('fits twelve tyres to the original apron triangles and checks the decoded kit
   expect(gaps).toHaveLength(12);
   expect(Math.max(...gaps)).toBeLessThan(0.015);
   expect(clearance).toBeGreaterThan(3.5);
-  expect(parts.size).toBe(8);
+  expect(parts.size).toBe(12);
+  expect(supports).toHaveLength(54);
+  expect(Math.min(...supports)).toBeGreaterThan(0);
   lane.geometry.dispose();
   lane.material.dispose();
   scene.traverse((o) => {

@@ -5,6 +5,7 @@ import { eifel, eifelGround, eifelSurface } from '../shared/venue-media.json';
 import { loadSurvey } from './eifel-grid';
 import { eifelForest } from './eifel-forest';
 import { gpBanks, type Local } from './gp-bank';
+import { canopyFrame } from './gp-pitlane';
 import { visit } from './gp-grounds';
 import { raked } from './gp-shoulder';
 import { RoadLayer } from './haruna-mesh';
@@ -13,6 +14,10 @@ import { modules, type Venue } from './venue-kit';
 const names = [
   'Landing',
   'AisleLight',
+  'Concourse',
+  'Clerestory',
+  'Downpipe',
+  'WalkLight',
   'ServiceGate',
   'Catchpit',
   'CrewVan',
@@ -44,6 +49,19 @@ export function pavement(track: Track, i: number, s: number, d: number, e: numbe
 }
 
 export function access(track: Track, art: Art) {
+  // The infield no longer hides the back of the pit straight. Carry
+  // the concourse on the same graded steel bays as the canopy.
+  const { points } = track;
+  for (let j = -17; j <= 43; j++) {
+    const seat = canopyFrame(points[(points.length + 2 * j) % points.length]!, j);
+    if (!seat) continue;
+    const wrap: Local = (x, y, z) => seat(11.965 + x, y, z);
+    const pitch = (j + 16) % 6;
+    art('Concourse', wrap);
+    art('Clerestory', wrap, pitch < 2 ? 0.77 : 1);
+    if (!pitch) art('Downpipe', wrap);
+    if (pitch === 1 || pitch === 4) art('WalkLight', wrap, pitch === 1 ? 0.48 : 0.26);
+  }
   for (const bay of gpBays(track)) {
     if (!bay.aisle || bay.box) continue;
     const next = bay.index < 768 || bay.index > 1420;
@@ -86,9 +104,9 @@ export async function gpFields() {
       plants = new RoadLayer<Piece>();
     const add: Art = (key, at, shade = 1) => {
       const layer =
-        key === 'VanGlass'
+        key === 'VanGlass' || key === 'Clerestory'
           ? glass
-          : key === 'AisleLight'
+          : key === 'AisleLight' || key === 'WalkLight'
             ? lamp
             : key === 'Rush' || key === 'Hay'
               ? plants

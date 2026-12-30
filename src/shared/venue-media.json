@@ -71,8 +71,8 @@
   },
   "eifel": {
     "path": "av/venues/eifel.glb",
-    "bytes": 130436,
-    "sha256": "15176d4ab43405ece62df0f39d16d93b4a3d23d779150b0801a397db652cb21b"
+    "bytes": 147128,
+    "sha256": "1350d0929ce044018d046cd5fb985ebe5ebd5cb50ab5b64cb151f3ac86c67e6d"
   },
   "eifelGround": {
     "path": "av/venues/eifel-ground.bin",

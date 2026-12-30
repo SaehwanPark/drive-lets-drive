@@ -34,6 +34,11 @@ const fit =
   (x: number, h: number, z: number) =>
     offset(p, x + side, h + rise, z);
 
+// Share the cantilever frame with the outward-facing concourse on the
+// Schikane skyline. Its origin is the support line in pitlane.py.
+export const canopyFrame = (p: Station, j: number) =>
+  j >= -16 && j <= 37 ? fit(p, 34.14) : undefined;
+
 export const pitModules = () => modules(pitlane, parts);
 
 export const clearSeats = (track: Track, stands: ReturnType<typeof grove>) => {
@@ -63,8 +68,8 @@ function straight(
   const { points } = track;
   for (let j = -17; j <= 43; j++) {
     const p = points[(points.length + 2 * j) % points.length]!;
-    if (j >= -16 && j <= 37) {
-      const seat = fit(p, 34.14);
+    const seat = canopyFrame(p, j);
+    if (seat) {
       structure.add('Cantilever', seat);
       light.add('Underlight', seat, 0xffffff, j % 5 ? 0.39 : 0.15);
       skyline?.building(p, 34.39, 15.7, 0, 23.5, 0.42, 6.43);

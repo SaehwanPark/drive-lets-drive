@@ -189,11 +189,56 @@ def maintenance():
   return p, g
 
 
+def rear_gallery():
+  # Outer skin of the grandstand behind pitlane.Cantilever. The existing
+  # rear fascia sits 11.965 m outboard of the column. Tall feet descend
+  # past local grade. A discrete dropper belongs only at drainage bays.
+  p, glass = Part('Concourse'), Part('Clerestory')
+  drain, light = Part('Downpipe'), Part('WalkLight')
+  p.cuboid((-0.278, 4.264, -2.976), (0.794, 11.28, 0.565), 0x7C8788)
+  p.cuboid((-0.278, 1.3, -2.976), (0.943, 4.56, 0.763), iron)
+  p.cuboid((-0.403, 9.17, 0), (1.195, 0.61, 6.48), iron)
+  p.cuboid((0.098, 9.76, 0), (0.291, 0.741, 6.447), 0x697779)
+  p.cuboid((0.186, 10.231, 0), (0.448, 0.18, 6.448), zinc)
+  p.cuboid((0.108, 11.101, 0), (0.237, 1.574, 6.443), 0x97A4A5)
+  p.cuboid((0.12, 13.22, 0), (0.134, 3.671, 6.44), ink)
+  p.cuboid((0.111, 15.062, 0), (0.283, 0.52, 6.445), 0x536163)
+  for j in range(3):
+    p.cuboid((0.253, 14.857 + 0.179 * j, 0), (0.174, 0.051, 6.45), zinc)
+  p.cuboid((0.183, 15.639, 0), (0.486, 0.54, 6.447), zinc)
+  p.cuboid((0.395, 15.826, 0), (0.229, 0.09, 6.458), chalk)
+  for j in range(4):
+    a = -3.221 + j * 1.61
+    b = a + 1.61
+    glass.plate(
+      (0.21, 11.691, a),
+      (0.242, 14.66, a),
+      (0.242, 14.66, b),
+      (0.21, 11.691, b),
+      [0x385867, 0x425C63, 0x3D5860, 0x314B56][j],
+      [0.67, 1.44, 1.39, 0.64],
+    )
+    p.cuboid((0.316, 13.15, a), (0.253, 3.23, 0.112), 0x859597)
+  for y in [11.575, 14.738]:
+    p.cuboid((0.319, y, 0), (0.378, 0.177, 6.448), 0xB4BFC0)
+  p.cuboid((0.251, 13.963, 0), (0.117, 0.096, 6.458), iron)
+  p.cuboid((0.374, 12.9, -2.93), (0.539, 6.02, 0.295), 0x6B797C)
+  p.rod((-0.31, 6.34, -2.98), (-0.302, 9.039, -0.468), 0.133, 0.14, iron, 6)
+  drain.rod((0.27, 15.433, -2.649), (0.651, 14.712, -2.649), 0.109, 0.109, zinc, 7)
+  drain.rod((0.651, 14.712, -2.649), (0.651, 1.419, -2.649), 0.109, 0.131, zinc, 7)
+  drain.rod((0.651, 1.542, -2.649), (0.651, -0.962, -2.649), 0.148, 0.153, iron, 7)
+  for y in (1.67, 4.328, 8.89, 11.576, 14.573):
+    drain.cuboid((0.282, y, -2.687), (0.916, 0.11, 0.137), iron)
+  light.cuboid((0.286, 13.704, 0.886), (0.053, 0.123, 1.208), lamp)
+  return p, glass, drain, light
+
+
 def components():
   yield landing(), (0, 0, 0)
   yield fieldwork(), (0, 0, 5)
   yield meadow(), (0, 0, -6)
   yield maintenance(), (-5, 0, 0)
+  yield rear_gallery(), (-9, 0, 3)
 
 
 def exhibit(place):
@@ -203,4 +248,5 @@ def exhibit(place):
   place('Catchpit', -2.24, 0, -1.19)
   place('Rush', -2.58, 0, 2.058)
   place('Hay', -1.604, 0, 3.416)
-  return (-13, 16, 7.08), (-0.43, -0.51, 1.05)
+  place('Concourse Clerestory Downpipe WalkLight', 3.41, 0.41, 4.03, (-0.33, 0.33, -0.33))
+  return (-14, 18, 8.77), (-0.01, -0.76, 2.068)
