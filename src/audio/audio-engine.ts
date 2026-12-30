@@ -205,12 +205,14 @@ class Mixer {
     if (!this.live || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
     this.pass?.update(v, now, view ?? 'chase', back, cars);
-    // Keep the falling motor order and the One downshift audible through
-    // sustained regeneration. Angular slip, lock and spin retain priority.
+    // The record prototype can fill the pack before the first downshift.
+    // Keep straight braking continuous as mechanical force takes over.
+    // Angular slip, lock and spin still have priority.
     const recovering =
       (this.model === 'idr' || this.model === 'one') && (v.track?.electric?.regenKW ?? 0) > 0;
+    const service = this.model === 'evo' && (v.track?.electric?.serviceN ?? 0) > 0;
     const softRub =
-      ((this.ringBraking || recovering) && rollingBrake(v)) ||
+      ((this.ringBraking || recovering || service) && rollingBrake(v)) ||
       (this.ringBraking && this.course?.id === 'gp' && rollingDrive(v));
     this.engine.update(v, now, this.effects?.hasTyre, view, back, this.pass, softRub);
     const bend = this.pass?.rolling ?? 0;

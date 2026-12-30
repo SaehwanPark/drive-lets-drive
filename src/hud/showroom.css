@@ -68,6 +68,9 @@
 .ct-showroom.ct-legend-car[data-car='one'] {
   background-image: url('/av/cars/one.webp');
 }
+.ct-showroom.ct-legend-car[data-car='evo'] {
+  background-image: url('/av/cars/evo.webp');
+}
 
 .car-browse,
 .car-step,

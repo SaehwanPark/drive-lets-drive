@@ -3,6 +3,8 @@ import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { nightOptics, type MountainLight } from './haruna-optics';
 import { passengerDoor, type PassengerDoor } from './passenger-door';
 import { meuspathDriver } from './meuspath-driver';
+import { schwedenkreuzDriver } from './schwedenkreuz-driver';
+import { schwedenkreuzTrim } from './schwedenkreuz-trim';
 import { galgenkopfDriver } from './galgenkopf-driver';
 import { galgenkopfTrim } from './galgenkopf-trim';
 import { flugplatzDriver } from './flugplatz-driver';
@@ -57,6 +59,7 @@ const fitted: Partial<Record<CarId, Assembly>> = {
   gt3: ['hoheacht-2026', hoheachtDriver],
   idr: ['flugplatz-2019', flugplatzDriver],
   one: ['galgenkopf-2024', galgenkopfDriver],
+  evo: ['schwedenkreuz-2018', schwedenkreuzDriver],
   rr_classic: ['weissach-1992', weissachDriver],
   rr_targa: ['targa-2015', targaDriver],
 };
@@ -264,6 +267,7 @@ export function parts(
         releaseTwill ??= finishGt2Carbon(coupe);
       if (expected === 'gt3' && coupe.userData.build === 'hoheacht-2026')
         releaseTwill ??= hoheachtTrim(coupe);
+      if (makeDriver === schwedenkreuzDriver) releaseTwill ??= schwedenkreuzTrim(coupe);
       if (makeDriver === galgenkopfDriver) releaseTwill ??= galgenkopfTrim(coupe);
       if (makeDriver === flugplatzDriver) releaseTwill ??= flugplatzTrim(coupe);
       for (const [mesh, source] of borrowed) mesh.material = materials.get(source.name)!;

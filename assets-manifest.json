@@ -3433,9 +3433,36 @@
       "lazy": false
     },
     {
+      "path": "assets/source/cars/evo/schwedenkreuz/contract.json",
+      "purpose": "Proto 919 Evolution · 2018 Nordschleife axle centres, eye and near chase guide in metres",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/av/cars/guide.ts",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural data)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "assets/source/cars/evo/schwedenkreuz/evo.blend",
+      "purpose": "Original mint endurance prototype, monocoque and slicks, underfloor and active planes, V4 with two turbines, front machine, cockpit, yoke, monitor, driver and fittings",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/schwedenkreuz",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/cars/evo.webp",
+      "purpose": "Proto 919 Evolution · 2018 Nordschleife selection plate rendered from the assembled driving model",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/circuit/studio.ts",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "public/av/cars/evo.glb",
       "purpose": "2018 V4 record prototype body, running gear, cockpit and lighting for the driving and selection views",
-      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/cars/evo",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/cars/evo/schwedenkreuz",
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": true,

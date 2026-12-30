@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1440" viewBox="0 0 1600 1440">
+<title>Proto 919 Evolution · 29 June 2018 / body lofts, tunnels and controls</title>
+<defs>
+ <linearGradient id="m" x2=".06" y2="1"><stop stop-color="#e6fff2"/><stop offset=".22" stop-color="#7ce5bb"/><stop offset=".44" stop-color="#4ec69c"/><stop offset=".72" stop-color="#198984"/><stop offset=".94" stop-color="#09544f"/><stop offset="1" stop-color="#45827c"/></linearGradient>
+ <linearGradient id="w" x2=".2" y2="1"><stop stop-color="#dbfaff"/><stop offset=".42" stop-color="#506e7d"/><stop offset=".64" stop-color="#273e48"/><stop offset="1" stop-color="#10232b"/></linearGradient>
+ <linearGradient id="c" x2="0" y2="1"><stop stop-color="#566571"/><stop offset=".51" stop-color="#24303d"/><stop offset="1" stop-color="#09141c"/></linearGradient>
+ <pattern id="tw" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#101e2a"/><path stroke="#243343" stroke-width="3" d="M-3 3L3 -3M0 9L9 0M6 12L12 6"/></pattern>
+ <style>
+ text{font:20px Helvetica,Arial,sans-serif;fill:#cfe3e8;letter-spacing:.3px}
+ .big{font:700 48px Helvetica,Arial,sans-serif;letter-spacing:-1.2px;fill:white}
+ .cap{font:700 19px Helvetica,Arial,sans-serif;letter-spacing:2.7px;fill:#6cddbc}
+ .dim{font:18px monospace;fill:#b1c6d4}
+ .guide{fill:none;stroke:#5d8598;stroke-dasharray:7 5;stroke-width:1}
+ .measure{fill:none;stroke:#d69557;stroke-width:1.5}
+ .hot{fill:#ff7846}.mint{fill:url(#m)}.deep{fill:#07121b}.ash{fill:url(#c)}.crystal{fill:url(#w)}
+ </style>
+ <g id="wh">
+  <path d="M-243 256A353 353 0 1 1 243 256Q168 343 65 355H-64Q-155 352-243 256Z" fill="#131b21" stroke="#080f17" stroke-width="5"/>
+  <circle r="325" fill="none" stroke="#364046" stroke-width="11"/><circle r="272" stroke="#141c20" stroke-width="60" fill="#060d16"/>
+  <circle r="310" stroke="#967369" stroke-width="8" fill="none" stroke-dasharray="90 40 4 200 110 29 9 445"/>
+  <circle r="227" fill="url(#tw)" stroke="#93a6b1" stroke-width="9"/><circle r="177" fill="#12191e" stroke="#313c44" stroke-width="10"/>
+  <path d="M-112-74L-151-92Q-201-10 -153 82L-113 76Z" fill="#907f77"/>
+  <g transform="rotate(0.000)"><path d="M-8-48L-21-123L-53-205L-39-209L0-135L40-209L54-205L20-123L8-48Z" fill="#4d545d" stroke="#80868c" stroke-width="3"/></g>
+  <g transform="rotate(51.429)"><path d="M-8-48L-21-123L-53-205L-39-209L0-135L40-209L54-205L20-123L8-48Z" fill="#4d545d" stroke="#80868c" stroke-width="3"/></g>
+  <g transform="rotate(102.857)"><path d="M-8-48L-21-123L-53-205L-39-209L0-135L40-209L54-205L20-123L8-48Z" fill="#4d545d" stroke="#80868c" stroke-width="3"/></g>
+  <g transform="rotate(154.286)"><path d="M-8-48L-21-123L-53-205L-39-209L0-135L40-209L54-205L20-123L8-48Z" fill="#4d545d" stroke="#80868c" stroke-width="3"/></g>
+  <g transform="rotate(205.714)"><path d="M-8-48L-21-123L-53-205L-39-209L0-135L40-209L54-205L20-123L8-48Z" fill="#4d545d" stroke="#80868c" stroke-width="3"/></g>
+  <g transform="rotate(257.143)"><path d="M-8-48L-21-123L-53-205L-39-209L0-135L40-209L54-205L20-123L8-48Z" fill="#4d545d" stroke="#80868c" stroke-width="3"/></g>
+  <g transform="rotate(308.571)"><path d="M-8-48L-21-123L-53-205L-39-209L0-135L40-209L54-205L20-123L8-48Z" fill="#4d545d" stroke="#80868c" stroke-width="3"/></g>
+  <circle r="50" fill="#07101b" stroke="#854938" stroke-width="12"/><circle r="32" fill="#101820" stroke="#babec0" stroke-width="9"/><circle cy="-278" r="12" fill="#ffcf62"/>
+ </g>
+ <g id="plan">
+  <path d="M0 0L47-927L4690-947L4750-879L4940-878V0Z" fill="#07131f"/>
+  <path d="M88 0Q84-318 133-430L112-601L147-834L323-911Q826-980 1552-907L1780-924L2160-944L2160-860Q2220-815 2490-836L3220-917L3850-948L4240-946L4624-897L4744-694L4538-579L4534-438L4823-123V0Z" class="mint"/>
+  <path d="M477-522Q714-453 1304-511L1470-580Q869-521 477-522Z" fill="#1a676a"/>
+  <path d="M102-455Q405-468 517-919L170-863Z" class="ash"/>
+  <path d="M277-452Q430-570 502-907L569-922Q501-550 351-450L187-292L170 0H134L141-329Z" fill="#ecede6"/>
+  <path d="M569-922L628-937L446-525L340-426L245-299L234 0H209L213-327L394-518Z" class="hot"/>
+  <path d="M1075 0L1097-199L1232-190L1208 0Z" fill="#102930"/>
+  <path d="M1339 0Q1440-502 2098-483Q2930-477 3010-296L3150 0Z" class="crystal"/>
+  <path d="M1654-376L2022-354L2552-346L2871-258L2900-175L1912-203Z" fill="#0a1b27"/>
+  <path d="M2005 0Q2018-312 2263-320Q2930-334 3421-129L3988-66L4590-44L4735 0Z" class="mint"/>
+  <path d="M1900-431L1955-423L2180-239L2110-229Z" fill="#122632"/>
+  <path d="M2181-695L2798-725L2790-831L2145-873Z" fill="#153038"/>
+  <path d="M2110-863L2096-921L2362-908L3001-875L3320-916L3280-789L2848-781L2723-813Z" class="ash"/>
+  <path d="M3104-585L3182-465L3460-416L3551-622L3356-707L3109-690Z" fill="#11585d"/>
+  <path d="M3130-585L3220-490L3431-441L3380-642L3136-661Z" class="deep"/>
+  <path d="M3605-732L3843-930L4013-934L3678-621Z" fill="#e9f1eb"/>
+  <path d="M3720-622L4053-936L4111-939L3760-610Z" class="hot"/>
+  <path d="M3825-359L4438-500L4584-232L4280-240Z" fill="#98a5a8" stroke="#e2e7e8" stroke-width="7"/>
+  <path d="M4085-332L4331-446L4385-353L4110-298Z" fill="#464444"/><ellipse cx="4352" cy="-398" rx="39" ry="52" fill="#182027"/>
+  <path d="M2530 0L2615-102L3233-44L4611-14V0Z" class="ash"/>
+  <rect x="4540" y="-939" width="522" height="945" fill="url(#tw)"/><path d="M4557-925V0M4812-919V0M5012-928V0" stroke="#718893" stroke-width="7"/>
+  <path d="M4453-933L5078-933" stroke="#e6eef3" stroke-width="17"/>
+ </g>
+</defs>
+<rect width="1600" height="1440" fill="#0f1e2b"/>
+<path d="M40 113H1560M40 541H1560M40 1064H1560M1070 560V1046M551 1086V1408M1086 1086V1408" stroke="#375060" fill="none"/>
+<text class="big" x="48" y="72">Proto 919 Evolution</text><text x="548" y="70" class="cap">NORDSCHLEIFE   /   29 JUN 2018</text><text x="1552" y="70" text-anchor="end" class="dim">#417   16 / 16   ·   mm</text>
+<text x="48" y="147" class="cap">01  /  FIXED AXLES</text><text x="1552" y="147" text-anchor="end">S21 · P2 · P5   /   5078 × 1900 × 1050</text>
+<path d="M87 468H1513M394 188V505M1221 188V505M87 173H1513" class="guide"/>
+<g transform="translate(89 468) scale(.28 -.28)">
+ <path d="M0 61L40 126L303 156L1213 126L3191 152L4419 140L4730 100L4320 78L2051 43L1230 48L960 25Z" fill="url(#tw)"/>
+ <path d="M743 802L2366 813L2581 1050L4304 1042L4491 854L4450 778L3881 638L2900 600L2090 500Z" fill="#3aaf93"/>
+ <path d="M4048 1041L4118 1041L4053 800L3983 812Z" class="hot"/><path d="M4135 1041H4290L4482 859L4348 782L4075 813Z" class="ash"/>
+ <path d="M4270 829L5022 948L5040 805L4250 770Z" class="ash"/>
+ <path d="M53 160Q186 610 531 690Q770 809 1070 796L1353 767Q1954 1101 2662 951Q2955 891 3113 690Q3640 830 4020 790Q4470 767 4725 638L4729 200L4406 100L4426 363C4426 927 3650 916 3645 370L3667 158Q2962 68 1486 140L1479 395C1443 911 748 902 707 395L722 156Z" transform="translate(0 0)" fill="url(#m)"/>
+ <path d="M45 158Q111 520 426 623L734 507L707 167Z" class="ash"/>
+ <path d="M0 76L763 93L736 138L63 144Z" fill="#243342"/>
+ <path d="M434 617L587 693L751 595L731 524Z" fill="#f7f5ed"/><path d="M612 702L657 714L777 638L762 607Z" class="hot"/>
+ <path d="M1357 761Q1957 1086 2660 922Q3218 713 2770 686L1983 582L1701 654Z" class="crystal"/>
+ <path d="M1647 690L1871 904L2388 924L2642 918Q3125 675 2688 703L2502 671L1972 585Z" fill="#0d1d26"/>
+ <path d="M1906 700L1970 831L2335 829L2288 719Z" fill="#4d6770" stroke="#0c121b" stroke-width="17"/>
+ <circle cx="2331" cy="780" r="16" fill="#fc7e42"/><circle cx="2622" cy="810" r="13" fill="#fc7e42"/>
+ <path d="M1830 930Q2003 1010 2377 1000L2620 973L2741 908Z" fill="#b3f0db"/>
+ <path d="M1984 980Q1987 1050 2066 1050L2569 1041L2600 1001Z" class="mint"/>
+ <path d="M2160 474L2299 349Q2657 142 3655 361L3648 183L2267 145Z" class="ash"/>
+ <path d="M2174 487L2282 419L2720 466L2701 535Z" fill="#15343a"/>
+ <path d="M1512 403L1535 165L2238 153L2188 214L2135 515Z" fill="#dcece3"/>
+ <path d="M1510 446L2141 542L2180 496L1533 380Z" class="hot"/>
+ <text x="1733" y="-212" transform="scale(1 -1)" style="font:bold italic 199px Helvetica;fill:#142933">19</text>
+ <text transform="translate(2700 374) scale(1 -1)" style="font:bold italic 94px Helvetica;letter-spacing:11px;fill:#e8ffff">PROTO</text>
+ <path d="M4295 721L4717 638L4720 207L4412 136Q4512 458 4295 721Z" class="ash"/>
+ <path d="M4546 655L4586 848L4689 1044L5078 1048L5048 519L4632 503Z" fill="url(#tw)"/>
+ <text transform="translate(4681 874) scale(1 -1)" style="font:bold italic 92px Helvetica;fill:#aeebdf">EVO</text>
+ <g transform="translate(1099 355) scale(1 -1)"><use xlink:href="#wh"/></g><g transform="translate(4039 355) scale(1 -1)"><use xlink:href="#wh"/></g>
+</g>
+<path class="measure" d="M89 484V496H396V484M396 496H1220V484M1220 496H1511V484"/>
+<g text-anchor="middle"><text x="240" y="522" class="dim">1099</text><text x="809" y="522" class="dim">2940  ·  Δ ≈ −13 vs profile</text><text x="1366" y="522" class="dim">1039</text></g>
+<text x="48" y="583" class="cap">02  /  OPEN SIDES</text><text x="1041" y="583" text-anchor="end" class="dim">R9 · S18 · T9   /   X ±950</text>
+<g transform="translate(53 800) scale(.194)">
+ <use xlink:href="#plan"/><use xlink:href="#plan" transform="scale(1 -1)"/>
+ <text transform="translate(979 150) rotate(-90)" style="font:bold italic 309px Helvetica;fill:white">19</text>
+</g>
+<path class="guide" d="M263 603V994M838 603V994M42 800H1052"/>
+<path class="measure" d="M197 688L173 611H78M531 683L508 610H391M735 911L706 996H576M956 659L933 607H827"/>
+<text x="76" y="604" style="font:bold 20px monospace;fill:white">01</text><text x="391" y="604" style="font:bold 20px monospace;fill:white">02</text><text x="576" y="1010" style="font:bold 20px monospace;fill:white">03</text><text x="823" y="602" style="font:bold 20px monospace;fill:white">04</text>
+<text x="54" y="1041">01  twin slits</text><text x="285" y="1041">02  door trough</text><text x="540" y="1041">03  cooler inlet</text><text x="796" y="1041">04  heat shields</text>
+<text x="1094" y="582" class="cap">03  /  NOSE &amp; TAIL</text>
+<g transform="translate(1320 791) scale(.2 -.2)">
+ <path d="M-949 95L-906 369L-524 386L-424 245L424 245L524 386L906 369L949 95L949 44H-949Z" fill="#070e16"/>
+ <path d="M-490 477Q-472 1003-171 1003H171Q472 1003 490 477Z" class="crystal"/>
+ <path d="M-150 967Q-145 1050 0 1050T150 967Z" class="mint"/><ellipse cy="1005" rx="85" ry="26" class="deep"/>
+ <path d="M-934 135C-933 720-904 792-764 792Q-590 792-550 606Q-467 557-432 639Q0 748 432 639Q467 557 550 606Q590 792 764 792C904 792 933 720 934 135L617 115L563 270Q0 150-563 270L-617 115Z" class="mint"/>
+ <path d="M-928 116L-912 605L-478 340L0 268L478 340L912 605L928 116H612L531 266Q0 171-531 266L-612 116Z" class="ash"/>
+ <path d="M-925 673L-482 396L0 310L482 396L925 673L912 609L476 340L0 265L-476 340L-912 609Z" fill="#f1f4ef"/>
+ <path d="M-935 694L-478 419L0 335L478 419L935 694" fill="none" stroke="#fa8241" stroke-width="15"/>
+ <path d="M-950 79H950M-371 80V222M371 80V222" fill="none" stroke="#899fae" stroke-width="12"/>
+ <circle cx="-782" cy="286" r="72" class="deep"/><circle cx="782" cy="286" r="72" class="deep"/>
+ <path d="M-869 403L-640 323M869 403L640 323" stroke="#d9f6ff" stroke-width="13"/>
+</g>
+<g transform="translate(1320 1033) scale(.2 -.2)">
+ <path d="M-934 120V612Q-802 805-640 660V90L-756 0H-902ZM934 120V612Q802 805 640 660V90L756 0H902Z" fill="#0a111b"/>
+ <path d="M-950 202L-903 683Q-753 788-586 723L-536 588Q-246 697-156 979L-16 1048H16L156 979Q246 697 536 588L586 723Q753 788 903 683L950 202L898 209L872 537L648 497L566 227L155 282L0 363L-155 282L-566 227L-648 497L-872 537L-898 209Z" class="mint"/>
+ <path d="M-650 137V335L-136 278Q0 435 136 278L650 335V137L948 163V59H570L491 212L0 246L-491 212L-570 59H-948V163Z" class="ash"/>
+ <path d="M-570 60L-496 232H496L570 60Z" class="deep"/>
+ <path d="M-490 379L-350 439L-218 503L-278 324ZM490 379L350 439L218 503L278 324Z" fill="#96a9af" stroke="#c1d6d7" stroke-width="5"/>
+ <ellipse cx="-359" cy="414" rx="65" ry="45" class="deep"/><ellipse cx="359" cy="414" rx="65" ry="45" class="deep"/>
+ <path d="M-13 319V1038H13V319Z" fill="#0b1620"/>
+ <path d="M-939 491V1050M939 491V1050M-949 780H949M-310 756V919M310 756V919" fill="none" stroke="#8298a7" stroke-width="14"/>
+ <rect x="-940" y="801" width="1880" height="105" fill="url(#tw)"/>
+ <path d="M-908 113H-712M908 113H712" stroke="#ff5832" stroke-width="21"/>
+</g>
+<text x="45" y="1105" class="cap">04  /  PAIRED SPOKES</text>
+<g transform="translate(185 1260) scale(.38)"><use xlink:href="#wh"/></g>
+<text x="339" y="1196" class="dim">7 × 2  /  Mg</text><text x="339" y="1231">310/710-18</text><text x="339" y="1266">Single nut</text><text x="339" y="1301">Aero ring</text><text x="339" y="1345" class="dim">S21 · T7</text>
+<text x="579" y="1105" class="cap">05  /  STEERING   ·   B 62–64</text>
+<g transform="translate(819 1250)">
+ <path d="M-153 91L-153-62Q-154-96-124-96H124Q154-96 153-62L153 91" fill="none" stroke="#030e19" stroke-width="35" stroke-linecap="round"/>
+ <path d="M-133-108H133V-63L99-28L88 110H-88L-99-28L-133-63Z" fill="url(#tw)" stroke="#718596" stroke-width="3"/>
+ <rect x="-57" y="-73" width="114" height="87" fill="#041720" stroke="#486274" stroke-width="4"/>
+ <text x="0" y="-21" text-anchor="middle" style="font:bold 48px monospace;fill:#e0fafb">4</text>
+ <path d="M-49-65H23M-51 0H-11M53 0H26" stroke="#6ed7b6" stroke-width="5"/>
+ <circle cx="-49.5" cy="-90" r="3.4" fill="#4ddeb0"/><circle cx="-38.5" cy="-90" r="3.4" fill="#4ddeb0"/><circle cx="-27.5" cy="-90" r="3.4" fill="#4ddeb0"/><circle cx="-16.5" cy="-90" r="3.4" fill="#4ddeb0"/><circle cx="-5.5" cy="-90" r="3.4" fill="#ffc042"/><circle cx="5.5" cy="-90" r="3.4" fill="#ffc042"/><circle cx="16.5" cy="-90" r="3.4" fill="#ffc042"/><circle cx="27.5" cy="-90" r="3.4" fill="#eb5246"/><circle cx="38.5" cy="-90" r="3.4" fill="#eb5246"/><circle cx="49.5" cy="-90" r="3.4" fill="#eb5246"/>
+ <circle cx="-116" cy="-86" r="12" fill="#fa4640"/><circle cx="-79" cy="-88" r="8" fill="#fa4640"/><circle cx="-102" cy="-36" r="12" fill="#f7bc30"/><circle cx="-74" cy="-58" r="8" fill="#2e74db"/><circle cx="-74" cy="-30" r="8" fill="#f772ae"/><circle cx="-74" cy="-2" r="8" fill="#ffc543"/><circle cx="-74" cy="26" r="8" fill="#55c785"/><circle cx="-74" cy="54" r="8" fill="#fa5353"/><circle cx="-74" cy="82" r="8" fill="#fc8c36"/><circle cx="116" cy="-86" r="12" fill="#439bfc"/><circle cx="79" cy="-88" r="8" fill="#4fcb89"/><circle cx="102" cy="-36" r="12" fill="#478dff"/><circle cx="74" cy="-58" r="8" fill="#2e74db"/><circle cx="74" cy="-30" r="8" fill="#f772ae"/><circle cx="74" cy="-2" r="8" fill="#ffc543"/><circle cx="74" cy="26" r="8" fill="#55c785"/><circle cx="74" cy="54" r="8" fill="#fa5353"/><circle cx="74" cy="82" r="8" fill="#fc8c36"/>
+ <circle cx="-38" cy="44" r="13" stroke="#fc4c42" stroke-width="5" fill="#0e1927"/><circle cx="0" cy="44" r="13" stroke="#ff8f3f" stroke-width="5" fill="#0e1927"/><circle cx="38" cy="44" r="13" stroke="#44aa81" stroke-width="5" fill="#0e1927"/><circle cx="-38" cy="84" r="13" stroke="#f7be49" stroke-width="5" fill="#0e1927"/><circle cx="0" cy="84" r="13" stroke="#8795a4" stroke-width="5" fill="#0e1927"/><circle cx="38" cy="84" r="13" stroke="#359bdb" stroke-width="5" fill="#0e1927"/>
+</g>
+<text x="820" y="1395" text-anchor="middle">24 controls   ·   6 paddles   ·   R 155</text>
+<text x="1110" y="1105" class="cap">06  /  LINKED AERO</text>
+<text x="1112" y="1157">Front diffuser</text><text x="1552" y="1157" text-anchor="end" class="dim">−.105 → 0</text>
+<text x="1112" y="1290">Rear plane</text><text x="1552" y="1290" text-anchor="end" class="dim">−.370 → −.035</text>
+<path d="M1116 1231L1222 1210H1268L1222 1230ZM1116 1351L1234 1345L1304 1362H1186Z" fill="#7193a4"/>
+<path d="M1239 1210L1538 1179L1240 1226ZM1253 1351L1499 1256L1459 1289L1256 1369Z" fill="#65d6b5"/>
+<path d="M1240 1211H1537M1253 1354L1525 1344" stroke="#fc8746" stroke-width="4" stroke-dasharray="9 4" fill="none"/>
+<circle cx="1240" cy="1211" r="5" fill="white"/><circle cx="1253" cy="1354" r="5" fill="white"/>
+<text x="1112" y="1398" class="dim">inferred  /  radians  /  game pivots</text>
+</svg>

@@ -260,6 +260,12 @@ export class CabinDials {
         window(1, 3, -15, -3, 67, 38);
         window(4, 1, -85, -4, 24, 33);
         window(5, 5, 69, -4, 64, 24);
+      } else if (this.lcd && this.layout.id === 'evo') {
+        // The right third of the record car's LCD carries the battery,
+        // front machine and exhaust recovery bars, even under full lock.
+        window(1, 3, -28, 12, 48, 26);
+        window(4, 1, 10, 10, 22, 31);
+        window(5, 5, -22, -18, 57, 18);
       } else if (this.lcd) {
         window(1, 3, -7, 14, 53, 29);
         window(4, 1, 43, 14, 21, 29);

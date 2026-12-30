@@ -3,9 +3,11 @@ import type { MotorSpec } from './spec';
 const closed = { tailGain: 0.145, tailHz: 1130, behindHz: 6460, aheadHz: 4720 };
 // The closed lightweight has bare carpet over the wheel tubs. More of
 // the fan and crossover reach the driver than through an insulated seat.
-type Housing = MotorSpec['id'] | 'one';
+type Housing = MotorSpec['id'] | 'one' | 'evo';
 const partitions: Partial<Record<Housing, typeof closed>> = {
   // Thin rear bulkhead, a roof intake and a floor battery ahead of the seats.
+  // Short, high pipes behind a sealed seat and an exposed transaxle.
+  evo: { tailGain: 0.203, tailHz: 2110, behindHz: 6950, aheadHz: 5340 },
   one: { tailGain: 0.218, tailHz: 2430, behindHz: 7280, aheadHz: 5660 },
   ff_exec: { tailGain: 0.145, tailHz: 760, behindHz: 3150, aheadHz: 3150 },
   rr_targa: { tailGain: 0.37, tailHz: 3540, behindHz: 8250, aheadHz: 8250 },

@@ -120,6 +120,12 @@
 
 `DRIVE_VIEWS_DIR`에 새 경로를 정해 `python3 tools/av/cars.py one galgenkopf`로 제작한다. 현재 원본 재출력은 `python3 tools/av/cars.py one` → `pnpm run assets:pack --only=public/av/cars/one.glb` 순이다. [게임 스튜디오](../dev/circuit/studio.ts)의 `plates(['one'], 'tail')` 결과에서 [모델 목록](../src/shared/car-models.json)의 해시와 일치하는 행을 쓴다.
 
+### Proto 919 Evolution · 2018년 6월 29일 노르트슐라이페 · 1.165.0
+
+[실차 시트](data/av/cars-417/evo/reference.md) · [현재 원본과 가이드](../assets/source/cars/evo/schwedenkreuz) · [제작 코드](../tools/av/schwedenkreuz) · [선택 카드](../public/av/cars/evo.webp)
+
+`DRIVE_VIEWS_DIR`에 새 경로를 정해 `python3 tools/av/cars.py evo schwedenkreuz`로 제작한다. 현재 원본 재출력은 `python3 tools/av/cars.py evo` → `pnpm run assets:pack --only=public/av/cars/evo.glb` 순이다. [게임 스튜디오](../dev/circuit/studio.ts)의 `plates(['evo'], 'tail')` 결과에서 [모델 목록](../src/shared/car-models.json)의 해시와 일치하는 행을 쓴다.
+
 <a id="civic-dash"></a>
 
 ### Civic Hatch 원본과 차고 이미지

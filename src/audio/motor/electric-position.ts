@@ -4,7 +4,7 @@ import type { VehicleSnapshot } from '../../shared/types';
 import type { NpcRenderBuffer } from '../../shared/phase2-types';
 import { EngineAnchors, type ListeningPosition } from './anchors';
 import { Partition } from './partition';
-import { Sprint } from './sprint';
+import { RecordRun } from './record-run';
 import { RacePlus } from './one';
 import { TwinMotor } from './twin-motor';
 
@@ -13,6 +13,7 @@ import { TwinMotor } from './twin-motor';
 export class ElectricPosition {
   private readonly front;
   private readonly rear;
+  private readonly starboard;
   private readonly motor;
   private readonly anchors;
   private readonly bay;
@@ -26,14 +27,24 @@ export class ElectricPosition {
     private readonly listener?: ListeningPosition,
     private readonly model: 'idr' | 'one' | 'evo' = 'idr',
   ) {
-    const walls = model === 'one' ? model : undefined;
+    const walls = model === 'idr' ? undefined : model;
     this.front = new Partition(ctx, output, walls);
     this.rear = new Partition(ctx, output, walls);
     this.anchors = new EngineAnchors(model);
     if (model !== 'idr') {
       this.bay = new Partition(ctx, output, walls);
-      const Hybrid = model === 'evo' ? Sprint : RacePlus;
-      this.turbine = new Hybrid(ctx, this.front.input, this.bay.input, this.rear.input, noise);
+      if (model === 'evo') {
+        this.starboard = new Partition(ctx, output, walls);
+        this.turbine = new RecordRun(
+          ctx,
+          this.front.input,
+          this.bay.input,
+          this.rear.input,
+          this.starboard.input,
+          noise,
+        );
+      } else
+        this.turbine = new RacePlus(ctx, this.front.input, this.bay.input, this.rear.input, noise);
     } else this.motor = new TwinMotor(ctx, this.front.input, this.rear.input, noise);
   }
 
@@ -46,7 +57,36 @@ export class ElectricPosition {
     this.front.move(0, 0, 0, false, false, now);
     this.bay?.move(0, 0, 0, false, false, now);
     this.rear.move(0, 0, 0, false, false, now);
+    this.starboard?.move(0, 0, 0, false, false, now);
     this.audible = false;
+  }
+  private outlets(level: number, now: number, cabin: boolean, rival = false) {
+    const p = this.anchors;
+    // Rotate the deck tips with the car and camera, including a rival
+    // viewed from the side. The line joining the two lips runs across
+    // the front machine to exhaust centreline.
+    const x = p.lipX,
+      z = p.lipZ;
+    this.rear.move(
+      p.endX - x,
+      p.endZ - z,
+      level,
+      cabin && !rival,
+      true,
+      now,
+      rival,
+      rival && cabin,
+    );
+    this.starboard?.move(
+      p.endX + x,
+      p.endZ + z,
+      level,
+      cabin && !rival,
+      true,
+      now,
+      rival,
+      rival && cabin,
+    );
   }
   local(v: Readonly<VehicleSnapshot>, now: number, view: DriveView, back: boolean) {
     const e = v.track?.electric;
@@ -62,7 +102,7 @@ export class ElectricPosition {
       this.front.move(
         p.x,
         p.z,
-        cabin ? (sprint ? 2.01 : 1.68) : hood ? 0.98 : sprint ? 8.7 : 6.79,
+        cabin ? (sprint ? 2.03 : 1.68) : hood ? 0.98 : sprint ? 6.93 : 6.79,
         cabin,
         false,
         now,
@@ -70,19 +110,12 @@ export class ElectricPosition {
       this.bay.move(
         p.bayX,
         p.bayZ,
-        cabin ? (sprint ? 1.29 : 1.16) : hood ? 2.24 : sprint ? 6.95 : 4.87,
+        cabin ? (sprint ? 1.36 : 1.16) : hood ? 2.24 : sprint ? 4.82 : 4.87,
         cabin,
         false,
         now,
       );
-      this.rear.move(
-        p.endX,
-        p.endZ,
-        cabin ? (sprint ? 13.27 : 9.64) : hood ? 3.12 : sprint ? 5.49 : 3.61,
-        cabin,
-        true,
-        now,
-      );
+      this.outlets(cabin ? (sprint ? 8.63 : 9.64) : hood ? 3.12 : sprint ? 3.98 : 3.61, now, cabin);
       this.turbine.update(h, e, v.engineRpm, v.track!.boost, Math.abs(v.speedMs), 1, now, v.gear);
       return;
     }
@@ -128,7 +161,7 @@ export class ElectricPosition {
     const cabin = view === 'cockpit';
     const level = transmission * (cabin ? 1.85 : 2.96) * clamp((66 - Math.hypot(x, z)) / 22, 0, 1);
     this.front.move(p.x, p.z, level, false, false, now, true, cabin);
-    this.rear.move(p.endX, p.endZ, level, false, false, now, true, cabin);
+    this.outlets(level, now, cabin, true);
     const ratio = clamp(1 + closing / 343, 0.82, 1.23);
     this.motor?.update(e, Math.abs(speed), ratio, now);
     if (h && this.turbine && this.bay) {
@@ -152,5 +185,6 @@ export class ElectricPosition {
     this.bay?.dispose();
     this.front.dispose();
     this.rear.dispose();
+    this.starboard?.dispose();
   }
 }

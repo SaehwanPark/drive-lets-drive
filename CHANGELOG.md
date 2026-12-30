@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.165.0] - 2026-12-29
+
+- Rebuilt Proto 919 Evolution around the June 2018 record car with a movable front diffuser and rear wing, open wheel tunnels, a fitted driver, a live yoke and a rear camera. Split the V4 pulses, exhaust recovery, front boost and regeneration in the sound mix. Kept the existing seven-speed drive, energy limits, automatic aero and cameras.
+
 ## [1.164.0] - 2026-12-29
 
 - Rebuilt Apex One Hybrid from the 2024 Race Plus car with a central fin and intake, working rear wing and arch louvres, tail camera, two instrument screens, a fitted driver and separate V6, turbo and motor sounds. Kept the existing 7-speed drivetrain, energy flow, DRS logic and cameras.
