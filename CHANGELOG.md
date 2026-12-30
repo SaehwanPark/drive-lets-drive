@@ -5,6 +5,11 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.173.0] - 2026-12-30
+
+- The stock Lance Evo VI now uses the GSR's published front and rear axle weights, shares coasting drag across the driven wheels, and accounts for tire load when braking and turning.
+- Updated this car’s driving guide and mountain rival limits from a fresh measurement. Previous personal bests remain viewable. New times and ghosts use their own revision.
+
 ## [1.172.0] - 2026-12-30
 
 - Open Previous records in the trophy case to inspect older times, setups and verification status for the selected car and course. Only current times enter comparisons.
