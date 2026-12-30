@@ -47,10 +47,10 @@ describe('Legends record challenges', () => {
     }
   });
   it('keeps an unchanged road key byte-identical and isolates the five stock challenges from road tuning', () => {
-    const s = parseSetup({ id: 'north', car: 'ff_exec' });
+    const s = parseSetup({ id: 'north', car: 'fr_coupe' });
     const key = recordKey(s, 1, DEFAULT_SETTINGS);
     expect(key).toBe(
-      'drive-lets-drive:lap:north:1:3:ff_exec:Sport:0:0:0:0:100:100:100:keyboard:100:75',
+      'drive-lets-drive:lap:north:1:3:fr_coupe:Sport:0:0:0:0:100:100:100:keyboard:100:75',
     );
     const ids = new Set<string>();
     for (const { id } of courses)

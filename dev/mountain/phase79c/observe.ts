@@ -11,7 +11,7 @@ import { computeEffectiveMu } from '../../../src/physics/tire-model';
 import { SURFACES } from '../../../src/shared/surfaces';
 import { drivers, line } from './line';
 
-const stations = [
+const hairpin = [
   1889, 1895, 1904, 1921, 1935, 1949, 1954, 1957, 1959, 1960, 1962, 1963, 1965, 1969, 1973, 1976,
   1979, 1982, 1985, 1987, 1990, 1992, 1995, 2000, 2015, 2035, 2050, 2060, 2069,
 ];
@@ -23,7 +23,7 @@ function attach(
   settings: DriverSettings,
   setup: MountainSetup,
 ) {
-  const id = drivers.find((x) => x === setup.car),
+  const id = setup.car === 'rr_targa' ? setup.car : drivers.find((x) => x === setup.car),
     track = run.clock.track;
   const spec = sim.getPreset(),
     v = sim.getSnapshot();
@@ -37,7 +37,11 @@ function attach(
     track.id !== 'haruna'
   )
     throw Error('Expected the actual stock downhill start');
-  const pilot = line(track, id, spec);
+  const short = id === 'rr_targa';
+  const stations = short ? Array.from({ length: 101 }, (_, i) => 440 + i) : hairpin;
+  // The short route ends before the custom hairpin waypoints. The common
+  // approach driver uses the actual installed Targa and its own guide.
+  const pilot = line(track, short ? 'rr_classic' : id, spec);
   const pad = {
     connected: true,
     index: 0,
@@ -213,7 +217,7 @@ function attach(
       rows.push(sample('point ' + stations[idx++]!));
     } else if (gear && v.gear !== gear) rows.push(sample('shift'));
     gear = v.gear;
-    if (loc.index >= 1952 && loc.index <= 2002) {
+    if (short || (loc.index >= 1952 && loc.index <= 2002)) {
       const now = raw.brake > 0.02 ? 'brake' : raw.throttle > 0.02 ? 'gas' : 'coast';
       if (phase !== now || prevGear !== v.gear) events.push(stamp());
       phase = now;

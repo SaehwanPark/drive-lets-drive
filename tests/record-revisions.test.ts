@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { archived, currentKey } from '../dev/drive/previous';
 import { CircuitReplay } from '../src/circuit-replay';
 import {
+  activeRecord,
   boundRecord,
   parseLap,
   readLap,
@@ -39,6 +40,22 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it.each(['ff_exec', 'rr_targa'] as const)(
+  'isolates %s coast records from original P3 ghosts',
+  (car) => {
+    const setup = parseSetup({ car });
+    const key = recordKey(setup, 1, settings);
+    expect(key).toContain(':17:road:' + car + ':2:');
+    expect(boundRecord(key)).toBe(true);
+    const old = key.replace(':17:road:' + car + ':2:', ':3:' + car + ':');
+    expect(boundRecord(old)).toBe(false);
+    expect(activeRecord(old)).toBe(false);
+    expect(activeRecord(key)).toBe(true);
+    expect(mountainKey(hill, car, settings)).toContain(':' + car + ':stock:2:Sport:17:');
+    expect(referenceFor(setup, 1)).toBeUndefined();
+  },
+);
+
 it('keeps the original addresses and isolates a change in either P or V across modes and AI', () => {
   const gc8 = parseSetup({ group: 'sports', sport: 'gc8' });
   const idr = parseSetup({ group: 'legends', legend: 'idr' });
@@ -51,7 +68,7 @@ it('keeps the original addresses and isolates a change in either P or V across m
   expect(boundRecord(old)).toBe(false);
   expect(recordKey(gc8, 1, settings)).toContain(':8:sports:gc8:2:Sport:');
   expect(recordKey(idr, 1, settings)).toContain(':10:legends:idr:2:Sport:');
-  expect(referenceFor({ ...ff, car: 'ff_exec' }, 1)).toBeDefined();
+  expect(referenceFor({ ...ff, car: 'fr_coupe' }, 1)).toBeDefined();
   const changed = circuitPreset(ff);
   delete changed.drivetrain.overrunCc;
   expect(() => guideProfile(changed, 'Sport', settings.assists)).toThrow(/out of date/);
