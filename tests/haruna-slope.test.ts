@@ -329,22 +329,21 @@ it('beds Numanohara roots below the surveyed triangles without crossing the path
   });
   let highest = -Infinity,
     clearance = Infinity;
-  const sides = new Set<string>();
+  let plumes = false;
   plantMeadow(down, field, (part, at) => {
     const [x, , z] = at(0, 0, 0);
     const [a, , b] = at(1, 0, 0);
     const radius = radii.get(part)! * Math.hypot(a - x, b - z);
     const { path, cross, along, open } = grassland(x, z);
-    if (!open || along < 285 || along > 400) throw Error('Outside the opening');
+    if (cross >= 0 || !open || along < 285 || along > 400) throw Error('Outside the opening');
     clearance = Math.min(clearance, path - radius, field.closest(x, z).d - radius);
-    if (part.startsWith('Susuki') && cross < 0) sides.add('west');
-    if (part.startsWith('Sasa') && cross > 0) sides.add('east');
+    if (part.startsWith('Susuki')) plumes = true;
     for (const v of roots.get(part)!) {
       const [u, y, w] = at(v.x, v.y, v.z);
       highest = Math.max(highest, y - field.ground(u, w));
     }
   });
-  expect(sides.size).toBe(2);
+  expect(plumes).toBe(true);
   expect(Number.isFinite(highest)).toBe(true);
   expect(highest).toBeLessThan(0);
   expect(clearance).toBeGreaterThan(1.08);

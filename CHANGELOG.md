@@ -7,7 +7,7 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [1.183.4] - 2026-12-30
 
-- At the start of Haruna's downhill course, silver grass on the left and dwarf bamboo on the right now extend into the meadow. Shorter patches follow damp hollows and the mown walking trail. The road, terrain and fixed obstacles are unchanged.
+- At the start of Haruna's downhill course, patches of silver grass now extend into the western meadow, leaving gaps near the forest. The eastern meadow retains its original planting. The road, terrain and fixed obstacles are unchanged.
 
 ## [1.183.3] - 2026-12-30
 
