@@ -28,11 +28,12 @@ const hardware = execFileSync('sysctl', ['-n', 'machdep.cpu.brand_string'], {
 assert.equal(hardware, 'Apple M1 Max');
 const ids = process.argv.slice(2);
 const allWheel = ids.every((id) => awd.some((c) => c === id));
-const dir = allWheel ? 'artifacts/phase79c-awd' : 'artifacts/phase79c';
+const rearEngine = ids.length === 1 && ids[0] === 'rr_classic';
+const dir = 'artifacts/phase79c' + (rearEngine ? '-rr' : allWheel ? '-awd' : '');
 mkdirSync(dir, { recursive: true });
 assert(
   ids.length &&
-    (allWheel || ids.every((id) => cars.some((c) => c === id))) &&
+    (rearEngine || allWheel || ids.every((id) => cars.some((c) => c === id))) &&
     new Set(ids).size === ids.length,
 );
 const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
@@ -108,6 +109,7 @@ try {
       const start = await page.evaluate(() => window.trial79.info());
       console.log('start', JSON.stringify(start), [...assets]);
       assert.equal(start.id, id);
+      if (rearEngine) assert.deepEqual(start.revision, { physics: 9, version: 2 });
       if (allWheel)
         assert.deepEqual(start.revision, { physics: 8, version: id === 'evo6' ? 3 : 2 });
       assert.deepEqual(start.viewport, [1440, 900, 1]);

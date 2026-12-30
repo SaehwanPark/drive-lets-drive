@@ -122,7 +122,7 @@ function attach(
   const rows: ReturnType<typeof sample>[] = [];
   const events: ReturnType<typeof stamp>[] = [];
   const exit: Partial<
-    Record<'lock' | 'help' | 'peak' | 'return' | 'vector', ReturnType<typeof sample>>
+    Record<'lock' | 'help' | 'peak' | 'return' | 'vector' | 'drive', ReturnType<typeof sample>>
   > = {};
   const padState = () => {
     if (driving && lastTick !== v.tick) {
@@ -182,6 +182,12 @@ function attach(
     )
       exit.lock = sample('largest left steer');
     if (loc.index >= 1979 && loc.index <= 2015) {
+      if (
+        id === 'rr_classic' &&
+        !exit.drive &&
+        v.wheels[2].longitudinalForceN + v.wheels[3].longitudinalForceN > 0
+      )
+        exit.drive = sample('first net rear thrust from 1979');
       if (delta > Math.abs(exit.vector?.rearDeltaNm ?? 0) + 1e-6)
         exit.vector = sample('largest rear request difference');
       if (spec.drivetrain.activeCenter) {
