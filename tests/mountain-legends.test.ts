@@ -32,7 +32,10 @@ it.each(legends)('binds %s to its actual Haruna leg and fixed specification', (c
     mountainKey(reverseRoute(track), car, DEFAULT_SETTINGS),
     mountainKey(track, spec.id, DEFAULT_SETTINGS),
     key.replace(revision, revision.replace(/Sport:\d+/, 'Sport:5')),
-    key.replace(revision, revision.replace(/legends:\d+/, 'legends:3')),
+    key.replace(
+      revision,
+      revision.replace(/legends:\d+/, car === 'one' ? 'legends:2' : 'legends:3'),
+    ),
   ])
     expect(parseLap(other, 30, info)).toBeNull();
   expect(
