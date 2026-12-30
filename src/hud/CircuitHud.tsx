@@ -122,7 +122,9 @@ export function CircuitHud({
   const cameraLabel = t('시점 변경 · ', 'Change view · ') + viewLabel(view, en);
   const ghostLabel =
     source === 'ai'
-      ? t('게임 AI', 'Game AI')
+      ? referenceTime === undefined
+        ? t('AI 없음', 'No AI lap')
+        : t('게임 AI', 'Game AI')
       : source === 'personal'
         ? t('개인 최고', 'Best')
         : t('끄기', 'Off');
