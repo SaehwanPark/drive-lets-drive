@@ -78,3 +78,52 @@ export function verifySprint(v: Read, pack: number) {
   assert(Math.abs(v('exhaustKW') - Math.min(gen, room)) < 1e-7);
   assert(Math.abs(v('regenKW') - Math.min(kers, room)) < 1e-7);
 }
+
+// Two published operating points. Quasi-static estimates only, with no
+// vehicle steps, track model, lap target or fitted correction.
+export function sprintEnvelope() {
+  const mass = 949,
+    g = 9.81,
+    front = (1.5 - 0.052) / 2.94;
+  const axes = [
+    { share: front, area: 2.16, bias: 0.975, ratio: reduction, power: frontKW },
+    { share: 1 - front, area: 2.07, bias: 1.025, ratio: 0.808 * 3.85, power: rearKW },
+  ];
+  const peak = (load: number, bias: number) =>
+    load * 2.46 * bias * Math.min(1.18, Math.max(0.72, 1 - (load - 3000) * 0.000012));
+  const straight = 369.4 / 3.6;
+  for (const open of [true, false]) {
+    const pressure = 0.6125 * straight ** 2;
+    const resistanceKW = ((pressure * 1.595 * (open ? 0.73 : 1) + 138) * straight) / 1000;
+    const axles = axes.map(({ share, area, bias, ratio, power }) => {
+      const load = mass * g * share + pressure * area * (open ? 0.76 : 1);
+      const compliance = 0.12 / (0.95 * peak(load / 2, bias));
+      const ideal = (power * 1000 * eta) / (2 * straight);
+      const force = (2 * ideal) / (1 + Math.sqrt(1 + 4 * compliance * ideal));
+      const rpm = (straight * (1 + force * compliance) * ratio * 30) / (radius * Math.PI);
+      assert(force * compliance < 0.12);
+      return { rpm, roadKW: (2 * force * straight) / 1000 };
+    });
+    assert(axles[0]!.rpm < 50000 && axles[1]!.rpm < 9000);
+    const marginKW = axles.reduce((sum, a) => sum + a.roadKW, 0) - resistanceKW;
+    console.log('369.4 km/h', { open, resistanceKW, axles, marginKW });
+  }
+  // One feasible force budget to inspect. Split lateral transfer equally
+  // between axles and charge all drag and rolling resistance to the rear.
+  const pressure = 0.6125 * (260 / 3.6) ** 2;
+  const lateral = mass * g * 5.5;
+  const transfer = (lateral * 0.181) / (2 * 1.596);
+  console.log(
+    '260 km/h at 5.5 g',
+    axes.map(({ share, area, bias }, i) => {
+      const load = mass * g * share + pressure * area;
+      const fx = i ? (pressure * 1.595 + 138) / 2 : 0;
+      const available = (fz: number) => Math.sqrt(peak(fz, bias) ** 2 - fx ** 2);
+      return {
+        load,
+        demand: lateral * share,
+        upperN: available(load / 2 - transfer) + available(load / 2 + transfer),
+      };
+    }),
+  );
+}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { verifySprint, verifySprintWheel } from './sprint-check';
+import { sprintEnvelope, verifySprint, verifySprintWheel } from './sprint-check.ts';
 
 const evo = process.argv.includes('--evo');
 const launch = evo || process.argv.includes('--launch');
@@ -290,3 +290,4 @@ for (const [i, x] of browser.motion.entries()) {
 }
 assert(peak < 1e-9);
 console.log({ storedKWh, differences, peak, field, matchedControls: room.motionSha256 });
+if (evo) sprintEnvelope();
