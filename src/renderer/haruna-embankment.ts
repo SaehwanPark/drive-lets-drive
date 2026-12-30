@@ -5,6 +5,9 @@ import { cutFirst } from '../shared/haruna-section';
 import { SeededRng, lerp, smoothstep } from '../shared/math';
 import { habitat, patch, regrowth } from './haruna-ecotopes';
 import { bankCover } from './haruna-bank-cover';
+import { faceSteps, scarpEnd, scarpStart, scarpSurface } from './haruna-scarp';
+import { dressScarp } from './haruna-talus';
+import type { Furrow } from './haruna-undergrowth';
 import type { Disposable } from './mesh-batch';
 import { transform } from './haruna-bank';
 import type { Hillside } from './haruna-earth';
@@ -19,7 +22,13 @@ import { StripMesh, type Knot } from './haruna-sweep';
 type Field = ReturnType<typeof relief>;
 type Grade = { wet: number; cover: number; top: number; foot: number; knots: Knot[] };
 
-function profile(track: Track, field: Field, hill: Hillside, i: number, side: number): Grade {
+export function bankProfile(
+  track: Track,
+  field: Field,
+  hill: Hillside,
+  i: number,
+  side: number,
+): Grade {
   const end = i === track.points.length - 1;
   const along = transform(track, i - Number(end), side);
   const at = (r: number, y = 0) => along(r, y, end ? 3 : 0);
@@ -52,13 +61,24 @@ function profile(track: Track, field: Field, hill: Hillside, i: number, side: nu
   }
   // Gravel shelf, damp foot and a battered back with the same lean as
   // the ashlar facing. The last strip disappears into the actual triangle.
+  // The only accessible strip on this open cut is the shallow gravel shelf.
+  const scuff =
+    side < 0
+      ? smoothstep(0, 3, Math.min(i - scarpStart, scarpEnd - i)) * (0.67 + 0.31 * patch(x, z, 4.64))
+      : 0;
   add(0, -0.007, 0.51);
-  add(foot - 0.061, -0.034, 0.72 - 0.22 * site.runoff, 0, wet > 0.48 ? 0x756a55 : 0x907c62);
+  add(
+    foot - 0.061,
+    -0.034,
+    0.72 - 0.22 * site.runoff + 0.18 * scuff,
+    0,
+    wet > 0.48 ? 0x756a55 : 0x907c62,
+  );
   add(heel, top - 0.057, 0.64 - 0.23 * site.runoff, 0, wet > 0.47 ? 0x605a3f : 0x85704d);
   add(heel + 0.213, top - 0.048, 0.73, 0, meadow ? 0x8e7d56 : 0x6a593f);
   const g = at(run);
   const target = hill.ground(g[0], g[2]) - g[1];
-  for (const t of [0.21, 0.52, 0.79, 1]) {
+  for (const t of faceSteps) {
     const r = lerp(heel + 0.213, run, t);
     const f = (meadow ? 0.084 : 0.167) * Math.sin(i * 0.93 + side * 0.71 + t * 4.34);
     const amount = top > 0 ? t : smoothstep(0, 1, t);
@@ -137,11 +157,20 @@ export function embankments(
   resources.push(stems);
   const tufts = repeat(scene, resources);
   const { sow, growth, shrubs } = bankCover(hill, tufts, kit, stems, masonry);
+  const cutPlants: Furrow[] = [];
   const rng = new SeededRng(33150);
   for (const side of [-1, 1]) {
     const grades = track.points.map((_, i) =>
-      routeEdge(i) || i === cutFirst ? profile(track, field, hill, i, side) : undefined,
+      routeEdge(i) || i === cutFirst ? bankProfile(track, field, hill, i, side) : undefined,
     );
+    if (side < 0) {
+      const cut = scarpSurface((i) => grades[i]!.knots, hill);
+      const cover = dressScarp(cut, kit);
+      attach(scene, resources, 'valley cut', cut.geometry, bed);
+      attach(scene, resources, 'valley scree', cover.stone, masonry);
+      attach(scene, resources, 'valley litter', cover.litter, bed);
+      cutPlants.push(...cover.growth);
+    }
     for (let start = 0; start < grades.length - 1; start += 64) {
       const earth = new StripMesh();
       const modules = new RoadLayer<keyof WaysideKit>();
@@ -167,8 +196,9 @@ export function embankments(
             continue;
           }
           const color = k === 1 ? 0x766552 : tint;
-          if (side < 0) earth.face(color, l, u, v, r);
-          else earth.face(color, l, r, v, u);
+          const detailed = side < 0 && i >= scarpStart && i < scarpEnd && k >= 4;
+          if (side > 0) earth.face(color, l, r, v, u);
+          else if (!detailed) earth.face(color, l, u, v, r);
           if (k < 4 || (i >= villageStart && !(side > 0 && i >= 3140 && i < 3162))) continue;
           // The gravel shelf and inlet slots are kept bare. On the face
           // vary the number of viable roots with local exposure and seepage.
@@ -190,7 +220,17 @@ export function embankments(
                   ? l[0][j] * (1 - t) + u[0][j] * (t - f) + v[0][j] * f
                   : l[0][j] * (1 - f) + r[0][j] * (f - t) + v[0][j] * t;
             }
-            sow(p, field.closest(p[0], p[2]).d, meadow, side, k, l[0], t > f ? u[0] : r[0], v[0]);
+            sow(
+              p,
+              field.closest(p[0], p[2]).d,
+              meadow,
+              side,
+              k,
+              l[0],
+              t > f ? u[0] : r[0],
+              v[0],
+              !detailed,
+            );
           }
         }
       }
@@ -199,5 +239,5 @@ export function embankments(
     }
   }
   tufts.finish();
-  return { growth, shrubs };
+  return { growth: growth.concat(cutPlants), shrubs };
 }

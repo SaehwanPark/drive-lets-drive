@@ -19,7 +19,7 @@ export function bankCover(
   const growth: Furrow[] = [],
     shrubs: Tree[] = [];
   const rng = new SeededRng(519321);
-  function stone(p: Point, normal: T.Vector3, size: number, wet: number) {
+  function stone(p: Point, normal: T.Vector3, size: number, wet: number, keep: boolean) {
     const type = rng.next() < 0.5 ? 'Talus0' : 'Talus1';
     const [x, y, z] = p;
     const rotation = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), normal);
@@ -27,6 +27,8 @@ export function bankCover(
     const c = Math.cos(angle) * size,
       s = Math.sin(angle) * size;
     const depth = rng.range(0.43, 0.94) * size;
+    const light = rng.range(0.71, 1.09) - 0.16 * wet;
+    if (!keep) return;
     tufts.place(
       type,
       kit[type],
@@ -40,7 +42,7 @@ export function bankCover(
         return [x + a.x, y + a.y, z + a.z];
       },
       wet > 0.54 ? 0xb0b796 : 0xd9cdbb,
-      rng.range(0.71, 1.09) - 0.16 * wet,
+      light,
     );
   }
   function seat(p: Point, q: Point, r: Point) {
@@ -59,6 +61,7 @@ export function bankCover(
     a: Point,
     b: Point,
     c: Point,
+    keep: boolean,
   ) {
     if (gap < 0.64) return;
     const [x, , z] = p;
@@ -89,6 +92,7 @@ export function bankCover(
           normal(),
           Math.min(gap - 0.73, rng.range(0.31, 1.11) + 0.43 * site.cliff),
           site.wet,
+          keep,
         );
         if (rng.next() > site.wet * 0.33) return;
       }
@@ -135,7 +139,7 @@ export function bankCover(
     const value = light * (1 - 0.11 * site.wet);
     if (gap > 2.56 && k >= 5 && rng.next() < 0.045 + site.cover * 0.196 + band * 0.105) {
       const wide = rng.range(0.52, 1.29);
-      shrubs.push({
+      const shrub: Tree = {
         x,
         z,
         y: p[1] - 0.044,
@@ -147,7 +151,8 @@ export function bankCover(
         warm: site.warmth - 0.34,
         light: value,
         gold: smoothstep(0.61, 1, site.warmth) * 0.32,
-      });
+      };
+      if (keep) shrubs.push(shrub);
     } else {
       const kind =
         gap < 1.46
@@ -159,7 +164,8 @@ export function bankCover(
               : 'bamboo';
       const scale =
         Math.min(gap * 0.55, rng.range(0.69, 1.53)) * (0.88 + 0.31 * site.wet + 0.21 * band);
-      growth.push([kind, p, scale * wear.height, value]);
+      // Keep both seeded sequences in step outside the replaced bank.
+      growth.push([keep ? kind : null, p, scale * wear.height, value]);
     }
   }
   return { sow, growth, shrubs };
