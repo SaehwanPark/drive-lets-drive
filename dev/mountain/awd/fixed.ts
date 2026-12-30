@@ -25,7 +25,7 @@ assert.equal(
   execFileSync('sysctl', ['-n', 'machdep.cpu.brand_string'], { encoding: 'utf8' }).trim(),
   'Apple M1 Max',
 );
-const { tape, k, input } = await frozen(root, base);
+const { tape, entry, k, input } = await frozen(root, base);
 const previous: typeof mountainSimulation = (
   await import(pathToFileURL(resolve(root, 'src/mountain-simulation.ts')).href)
 ).mountainSimulation;
@@ -40,6 +40,7 @@ const output = 'artifacts/phase79c-awd';
 mkdirSync(output, { recursive: true });
 type Trial =
   | 'T'
+  | 'entry'
   | 'P'
   | 'even'
   | 'pulse'
@@ -54,7 +55,8 @@ type Trial =
   | 'noClutch';
 
 async function trial(id: Awd, live: boolean, name: Trial) {
-  const hairpin = ['T', 'P', 'even'].includes(name);
+  const timed = name === 'T' || name === 'entry';
+  const hairpin = timed || name === 'P' || name === 'even';
   const pulse = name === 'pulse' || name === 'rear';
   const onHill = !hairpin && !pulse && name !== 'steer' && name !== 'brake';
   const start = hairpin ? 110 : onHill ? 1973 : 350;
@@ -84,27 +86,40 @@ async function trial(id: Awd, live: boolean, name: Trial) {
       returnAt = -1,
       positionTick = -1;
     let pre: ReturnType<typeof run.boundary> | undefined;
-    const horizon = hairpin
-      ? 1200
-      : onHill
-        ? fork + 60
-        : pulse
-          ? 210
-          : name === 'brake'
-            ? 360
-            : 136;
+    const phase = () => {
+      if (hairpin) return { trigger: timed ? k : null, horizon: 1200 };
+      if (onHill) return { trigger: fork, horizon: fork + 60 };
+      if (pulse) return { trigger: 60, horizon: 210 };
+      if (name === 'brake') return { trigger: 0, horizon: 360 };
+      return { trigger: 120, horizon: 136 };
+    };
+    const { trigger, horizon } = phase();
+    function command(i: number): Pedals {
+      if (name === 'entry') return entry[i]!;
+      if (hairpin) return change < 0 ? tape[i]! : [0.85, tape[i]?.[1] ?? 0, 0];
+      if (pulse) return [i < 60 || i >= 180 ? 0.14 : i < 120 ? 0.92 : 0, 0, 0];
+      if (name === 'brake') return [0, 0, 1];
+      if (name === 'steer') return [0.22, i < 120 ? 0.25 : -0.3, 0];
+      return hillInput(name === 'lift' || name === 'hold' ? name : 'exit', i);
+    }
+    function checkpoint(i: number) {
+      if (name === 'entry') return i === 59 || i === k - 1 || i === k + 11;
+      if (hairpin) {
+        if (change < 0) return timed ? i === k - 1 : loc.s >= 152;
+        return i === change || i === change + 11;
+      }
+      if (onHill) {
+        const prefix = name === 'hold' || (!live && name === 'lift');
+        return (prefix && [54, 94, fork - 1].includes(i)) || i === fork + 11;
+      }
+      if (pulse) return [59, 60, 71, 89, 119, 120, 131, 179].includes(i) || i === returnAt;
+      return name === 'steer' ? [119, 131].includes(i) : [11, 59].includes(i);
+    }
     let maxVector = 0,
       peakAt = -1;
     for (let i = 0; i < horizon; i++) {
       if (hairpin && loc.s >= 152 && positionTick < 0) positionTick = i;
-      if (
-        change < 0 &&
-        (hairpin
-          ? name === 'T'
-            ? i === k
-            : loc.s >= 152
-          : i === (onHill ? fork : pulse ? 60 : name === 'steer' ? 120 : 0))
-      ) {
+      if (change < 0 && (trigger === null ? loc.s >= 152 : i === trigger)) {
         change = i;
         pre = run.boundary();
         // Mutate only the installed lab copy, after hashing the entire prefix.
@@ -117,22 +132,11 @@ async function trial(id: Awd, live: boolean, name: Trial) {
           p.drivetrain.activeCenter = false;
         }
       }
-      const raw: Pedals = hairpin
-        ? change < 0
-          ? tape[i]!
-          : [0.85, tape[i]?.[1] ?? 0, 0]
-        : pulse
-          ? [i < 60 ? 0.14 : i < 120 ? 0.92 : i < 180 ? 0 : 0.14, 0, 0]
-          : name === 'brake'
-            ? [0, 0, 1]
-            : name === 'steer'
-              ? [0.22, i < 120 ? 0.25 : -0.3, 0]
-              : hillInput(name === 'lift' || name === 'hold' ? name : 'exit', i);
       const s = loc.s,
         offset = loc.lateral,
         speed = v.speedKmh,
         previousPeak = stats.peakFront;
-      step(raw, name === 'second' && i === fork ? 1 : 0);
+      step(command(i), name === 'second' && i === fork ? 1 : 0);
       if (stats.peakFront > previousPeak) peakAt = i;
       if (change >= 0)
         maxVector = Math.max(
@@ -158,19 +162,7 @@ async function trial(id: Awd, live: boolean, name: Trial) {
         stats.penalty ||
         (name === 'brake' && v.speedMs <= 1) ||
         i === horizon - 1;
-      const capture = hairpin
-        ? (change < 0 && ((name === 'T' && i === k - 1) || (name !== 'T' && loc.s >= 152))) ||
-          i === change ||
-          (i === change + 11 && change >= 0)
-        : onHill
-          ? ((name === 'hold' || (!live && name === 'lift')) && [54, 94, fork - 1].includes(i)) ||
-            i === fork + 11
-          : pulse
-            ? [59, 60, 71, 89, 119, 120, 131, 179].includes(i) || i === returnAt
-            : name === 'steer'
-              ? [119, 131].includes(i)
-              : [11, 59].includes(i);
-      if (capture || end) samples.push(row());
+      if (end || checkpoint(i)) samples.push(row());
       if (end) break;
     }
     assert(pre && change >= 0);
@@ -203,7 +195,25 @@ function match(a: Pass, b: Pass, sameCommands = true) {
   if (sameCommands) assert.equal(a.commands, b.commands);
 }
 let common: string | undefined;
+// The 79B brake-first entry replaces only the first half second of T.
+// Allow just this comparison, without driving the other conditions again.
+const brakeFirst = process.argv[3] === '--entry';
+assert(process.argv.length === (brakeFirst ? 4 : 3));
+const entries = [];
 for (const id of awd) {
+  if (brakeFirst) {
+    const before = await trial(id, false, 'entry');
+    const after = await trial(id, true, 'entry');
+    for (const pass of [before, after]) {
+      assert.equal(pass.change, k);
+      if (pass.stats.ticks === 1200) {
+        common ??= pass.commands;
+        assert.equal(pass.commands, common);
+      }
+    }
+    entries.push({ id, before, after });
+    continue;
+  }
   const before: Pass[] = [],
     after: Pass[] = [];
   for (const live of [false, true]) {
@@ -247,12 +257,7 @@ for (const id of awd) {
     } else passes.push(lift, exit);
   }
   const data = { id, base, source, course, input, revision: recordRevision(id), before, after };
-  writeFileSync(
-    output + '/' + id + '-fixed.json',
-    JSON.stringify(data, (key, n: unknown) =>
-      typeof n === 'number' && !['residualNm', 'excessN'].includes(key) ? +n.toFixed(7) : n,
-    ) + '\n',
-  );
+  save(id + '-fixed', data);
   console.log(
     id,
     after.map((r) => [
@@ -263,5 +268,14 @@ for (const id of awd) {
       r.stats.penalty,
       r.stats.edge,
     ]),
+  );
+}
+if (brakeFirst) save('entry', { base, source, input, entries });
+function save(file: string, data: unknown) {
+  writeFileSync(
+    output + '/' + file + '.json',
+    JSON.stringify(data, (key, n: unknown) =>
+      typeof n === 'number' && !['residualNm', 'excessN'].includes(key) ? +n.toFixed(7) : n,
+    ) + '\n',
   );
 }
