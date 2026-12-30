@@ -143,9 +143,11 @@ export async function grandPrix(): Promise<Venue> {
         addition.dispose();
         file.dispose();
       },
+      ...(course.contour && { contour: course.contour }),
+      ...(course.forest && { forest: course.forest }),
       light: (night) => course.light?.(night),
       landscape: (...args) => {
-        clearSeats(...args);
+        clearSeats(args[0], args[2]);
         course.landscape?.(...args);
       },
       install: (track, scene, resources, skyline) => {

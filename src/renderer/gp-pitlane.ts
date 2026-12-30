@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { access, arcCount, arenaAxis } from '../shared/circuit/gp-arena';
 import type { Track, Station } from '../shared/circuit/track';
 import { pitlane } from '../shared/venue-media.json';
-import { modules, type Venue } from './venue-kit';
-import { woodland } from './circuit-grove';
+import { modules } from './venue-kit';
+import { woodland, type grove } from './circuit-grove';
 import { offset } from './circuit-location';
 import type { CircuitReflection } from './circuit-reflection';
 import { RoadLayer } from './haruna-mesh';
@@ -36,7 +36,7 @@ const fit =
 
 export const pitModules = () => modules(pitlane, parts);
 
-export const clearSeats: NonNullable<Venue['landscape']> = (track, _, stands) => {
+export const clearSeats = (track: Track, stands: ReturnType<typeof grove>) => {
   // Clear only the occupied footprint after planting, keeping the same
   // deterministic woodland everywhere else.
   const bays = Array.from({ length: arcCount }, (_, i) => arenaAxis(track, i));

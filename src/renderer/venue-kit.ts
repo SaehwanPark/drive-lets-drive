@@ -16,6 +16,7 @@ export interface Venue {
   light?(night: number): void;
   rail?(index: number): boolean;
   wire?(index: number, sign: number): boolean;
+  forest?: typeof grove;
   contour?: NonNullable<Parameters<typeof relief>[1]>;
   landscape?(
     track: Track,

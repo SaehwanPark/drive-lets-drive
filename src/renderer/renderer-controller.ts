@@ -629,8 +629,11 @@ export class RendererController {
     this.currentSkyColor.lerp(this.targetSkyColor, blend);
     this.built.scene.background = this.currentSkyColor;
     this.built.fog.color.lerp(this.targetFogColor, blend);
-    this.built.fog.near +=
-      ((this.built.training ? 284 : stageLighting.fogNear) - this.built.fog.near) * blend;
+    // Keep the far pit wall and ridge separated across the broad GP infield.
+    // The far limit, night lighting and existing canopy fade stay aligned.
+    const gpDay = road?.track.id === 'gp' && timeOfDay === 'midday';
+    const near = this.built.training ? 284 : gpDay ? 242 : stageLighting.fogNear;
+    this.built.fog.near += (near - this.built.fog.near) * blend;
     this.built.fog.far +=
       ((this.built.training ? 1180 : stageLighting.fogFar) - this.built.fog.far) * blend;
     this.built.sunLight.color.lerp(this.targetSunColor, blend);
