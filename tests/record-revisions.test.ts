@@ -3,7 +3,14 @@ import { gunzipSync } from 'node:zlib';
 import { afterEach, expect, it, vi } from 'vitest';
 import { archived, currentKey } from '../dev/drive/previous';
 import { CircuitReplay } from '../src/circuit-replay';
-import { boundRecord, parseLap, readLap, storedLap, writeLap } from '../src/circuit-store';
+import {
+  boundRecord,
+  parseLap,
+  readLap,
+  replayBinding,
+  storedLap,
+  writeLap,
+} from '../src/circuit-store';
 import { referenceFor } from '../src/data/circuit-references';
 import { guideProfile } from '../src/data/guide-profile';
 import {
@@ -54,6 +61,7 @@ it('keeps the original addresses and isolates a change in either P or V across m
   expect(key).toBe(old.replace(':3:ff_compact:', ':6:road:ff_compact:1:'));
   expect(mountainKey(hill, ff.car, settings)).toContain(':ff_compact:stock:1:Sport:6:');
   expect(parseLap(old.replace(':3:', ':6:'), gp.length, road.record)).toBeNull();
+  expect(parseLap(old.replace(':3:', ':03:'), gp.length, road.record)).toBeNull();
   expect(parseLap(key, gp.length, road.record)).toBeNull();
   expect(parseLap(old, gp.length, storedLap(key, road.record))).toBeNull();
   expect(referenceFor(ff, 1)).toBeUndefined();
@@ -184,17 +192,26 @@ it('views 61A without writes, rejects misaddressed bytes and restarts on the new
   const restored = await loadBoundBest(key, gp.length);
   expect(restored.lap).toEqual(lap);
   expect(restored.ghost?.samples).toEqual(samples);
+  const encoded = encodeGhost(ghost, replayBinding(key, lap));
+  expect(
+    decodeGhost(encoded, time, replayBinding(key.replace(productId, previousId), lap)),
+  ).toBeTruthy();
   for (const other of [
     key.replace(':6:road:', ':7:road:'),
     key.replace('ff_compact:1:', 'ff_compact:2:'),
   ]) {
     expect(parseLap(other, gp.length, storedLap(key, lap))).toBeNull();
-    expect(decodeGhost(encodeGhost(ghost, key), time, other)).toBeNull();
+    expect(decodeGhost(encoded, time, replayBinding(other, lap))).toBeNull();
+    expect(writeLap(key, gp.length, storedLap(other, lap))).toBe(false);
+    expect(await saveBoundBest(key, gp.length, storedLap(other, lap), ghost)).toBe(false);
   }
   const tie = { ...lap, splits: [74, 76, 75] };
   local.set(key, JSON.stringify(storedLap(key, tie)));
   expect(await loadBoundBest(key, gp.length)).toEqual({ lap: tie, ghost: null });
   expect(await saveBoundBest(key, gp.length, lap, ghost)).toBe(false);
+  // The local and IDB records now match, but the samples came from a different trace.
+  db.set(slot, { record: storedLap(key, tie), ghost: encoded });
+  expect(await loadBoundBest(key, gp.length)).toEqual({ lap: tie, ghost: null });
   expect(new Set(writes)).toEqual(new Set([key]));
   expect(new Map([...local].filter(([k]) => k !== key))).toEqual(before.local);
   expect(new Map([...db].filter(([k]) => k !== slot))).toEqual(before.db);

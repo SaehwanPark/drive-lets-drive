@@ -1,6 +1,6 @@
 import { findStored, saveValue, jsonValidator, type Validator } from './migrate-storage';
-import { productId, recordBinding } from './shared/storage-keys';
-import { recordAddress, recordRevision } from './shared/circuit/revisions';
+import { productId, recordBinding, storageKeys } from './shared/storage-keys';
+import { originalRevision, recordAddress, recordRevision } from './shared/circuit/revisions';
 import { battleChoice, raceChoice, type Contest } from './shared/circuit/contest';
 import { formats, gridSizes } from './shared/circuit/grid';
 import { isDrivingMode } from './shared/presets';
@@ -136,6 +136,14 @@ function stamp(k: string, lap: Lap) {
   for (let i = 0; i < text.length; i++) value = Math.imul(value ^ text.charCodeAt(i), 16777619);
   return value >>> 0;
 }
+// Existing byte streams keep their old binding. Revised records also bind
+// the samples to this exact split and distance trace, even in a time tie.
+export function replayBinding(k: string, lap: Lap) {
+  const address = recordAddress(k);
+  if (!address) throw RangeError('Invalid lap key');
+  if (!address.bound) return '';
+  return originalRevision(address.car, address) ? k : k + ':trace:' + stamp(k, lap);
+}
 export function storedLap(k: string, lap: Lap) {
   return boundRecord(k) ? { ...lap, stamp: stamp(k, lap) } : lap;
 }
@@ -154,15 +162,19 @@ export function readLap(
   if (access === 'current' && !activeRecord(k)) return null;
   let found: Lap | null = null;
   try {
-    findStored(
-      localStorage,
-      k,
-      jsonValidator((data) => {
-        found = parseLap(k, length, data);
-        return found !== null;
-      }),
-      access === 'current',
-    );
+    const valid = jsonValidator((data) => {
+      found = parseLap(k, length, data);
+      return found !== null;
+    });
+    if (access === 'archive') {
+      // Do not copy or report a migration issue in the live session.
+      for (const name of storageKeys(k)) {
+        for (const source of [name, name + ':repair']) {
+          const raw = localStorage.getItem(source);
+          if (raw !== null && valid(raw)) return found;
+        }
+      }
+    } else findStored(localStorage, k, valid);
   } catch {
     return null;
   }
@@ -195,12 +207,14 @@ export function parseLap(k: string, length: number, data: unknown): Lap | null {
     return null;
   const lap = { time, splits, trace };
   const address = recordAddress(k);
-  if (!address || address.bound !== 'stamp' in data) return null;
-  if ('stamp' in data && data.stamp !== stamp(k, lap)) return null;
+  if (!address) return null;
+  if ('stamp' in data) {
+    if (!address.bound || data.stamp !== stamp(k, lap)) return null;
+  } else if (address.bound) return null;
   return lap;
 }
 export function writeLap(k: string, length: number, lap: Lap) {
-  if (!activeRecord(k)) return false;
+  if (!activeRecord(k) || ('stamp' in lap && !parseLap(k, length, lap))) return false;
   const other = readLap(k, length);
   return other && other.time <= lap.time
     ? true

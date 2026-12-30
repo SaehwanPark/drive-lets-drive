@@ -1,4 +1,12 @@
-import { activeRecord, parseLap, readLap, sameLap, storedLap, writeLap } from './circuit-store';
+import {
+  activeRecord,
+  parseLap,
+  readLap,
+  replayBinding,
+  sameLap,
+  storedLap,
+  writeLap,
+} from './circuit-store';
 import type { Lap } from './shared/circuit/timing';
 import { encodeGhost, decodeGhost, type GhostLap } from './shared/circuit/ghost';
 
@@ -31,7 +39,7 @@ function backup(key: string, length: number, data: unknown) {
   if (!data || typeof data !== 'object' || !('record' in data)) return null;
   const lap = parseLap(key, length, data.record);
   if (!lap) return null;
-  const ghost = 'ghost' in data ? decodeGhost(data.ghost, lap.time, key) : null;
+  const ghost = 'ghost' in data ? decodeGhost(data.ghost, lap.time, replayBinding(key, lap)) : null;
   return { lap, ghost };
 }
 // A reload can interrupt indexedDB.open after the finishing tick. Keep only
@@ -59,7 +67,12 @@ function stageCopy(key: string, length: number, record: Lap, bytes: Uint8Array |
     const old = sessionStorage.getItem(key);
     if (old !== null) {
       const pending = pendingCopy(key, length);
-      if (!pending || pending.name !== key || pending.lap.time < record.time) return null;
+      if (
+        !pending ||
+        pending.name !== key ||
+        (pending.lap.time <= record.time && !sameLap(pending.lap, record))
+      )
+        return null;
     }
     let data = '';
     for (let i = 0; i < bytes.length; i += 8192)
@@ -123,11 +136,19 @@ async function resolveBoundBest(key: string, length: number, local: Lap | null, 
   return saved;
 }
 export async function saveBoundBest(key: string, length: number, lap: Lap, ghost: GhostLap | null) {
-  if (!activeRecord(key, true) || (ghost && ghost.time !== lap.time)) return false;
+  if (
+    !activeRecord(key, true) ||
+    (ghost && ghost.time !== lap.time) ||
+    ('stamp' in lap && !parseLap(key, length, lap))
+  )
+    return false;
   const local = readLap(key, length);
   if (local && local.time <= lap.time && !sameLap(local, lap)) return false;
   try {
-    const copy = { record: storedLap(key, lap), ghost: ghost ? encodeGhost(ghost, key) : null };
+    const copy = {
+      record: storedLap(key, lap),
+      ghost: ghost ? encodeGhost(ghost, replayBinding(key, lap)) : null,
+    };
     const staged = stageCopy(key, length, copy.record, copy.ghost);
     const written = await storeReplay(key, copy, (data) => {
       const prior = backup(key, length, data);

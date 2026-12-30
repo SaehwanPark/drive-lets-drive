@@ -28,6 +28,12 @@ export function legacyRoad({ physics, version }: Revision) {
   return physics === 3 && version === 1;
 }
 
+// Fixed identity of the shipped guide tables and key-only replay formats.
+export function originalRevision(car: CarId, revision: Revision) {
+  if (isVehicleId(car)) return legacyRoad(revision);
+  return revision.version === 1 && revision.physics === (isSport(car) ? 5 : 4);
+}
+
 // Decode the identity separately from deciding whether it may be played or written.
 // An untagged road address with a changed physics number is not a new record.
 export function recordAddress(key: string) {
@@ -38,9 +44,19 @@ export function recordAddress(key: string) {
   const bare = kind === 'lap' && isVehicleId(group);
   const car = bare ? group : id;
   if (!isCar(car)) return null;
-  const physics = Number(mountain ? fields[10] : p);
-  const version = bare ? 1 : Number(mountain ? fields[8] : v);
-  if (![physics, version].every((n) => Number.isSafeInteger(n) && n > 0)) return null;
+  const physicsField = mountain ? fields[10] : p;
+  const versionField = bare ? '1' : mountain ? fields[8] : v;
+  const physics = Number(physicsField),
+    version = Number(versionField);
+  if (
+    !Number.isSafeInteger(physics) ||
+    physics <= 0 ||
+    String(physics) !== physicsField ||
+    !Number.isSafeInteger(version) ||
+    version <= 0 ||
+    String(version) !== versionField
+  )
+    return null;
   if (mountain) {
     if (
       fields.length !== 17 ||
