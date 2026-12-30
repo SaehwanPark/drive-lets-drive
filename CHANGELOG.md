@@ -5,6 +5,12 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.172.0] - 2026-12-30
+
+- Open Previous records in the trophy case to inspect older times, setups and verification status for the selected car and course. Only current times enter comparisons.
+- Kept all-time clean finish counts while separating first and best times by version. New backups preserve versioned trophies. The 1.82 export includes progress and unversioned trophies only.
+- Preserved verified mountain rival scores and roles across revisions. New legs record both cars, direction and controls. Driving physics and vehicle specifications are unchanged.
+
 ## [1.171.1] - 2026-12-30
 
 - Isolated personal laps and replays by physics and vehicle revision. An older record can be inspected without copying it or attaching a replay from a different run.
