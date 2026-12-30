@@ -1,9 +1,16 @@
+import { DriftIntent, type DriftFeedback } from '../shared/drift-intent';
 import { clamp, clamp01, degToRad, expDamp, sign, smoothstep } from '../shared/math';
 export { applyMouseSteerCurve } from '../shared/mouse-curve';
 import type { AssistConfig, DrivingModeParams } from '../shared/presets';
-import type { ProcessedInputFrame, RawInputFrame } from '../shared/types';
+import type { ProcessedInputFrame, RawInputFrame, VehicleSnapshot } from '../shared/types';
 
 export interface InputAssistState {
+  readonly drift: {
+    intent: DriftIntent;
+    action: DriftFeedback['action'];
+    beforeRad: number;
+    afterRad: number;
+  };
   smoothedSteerNorm: number;
   smoothedFreelookYaw: number;
   smoothedFreelookPitch: number;
@@ -14,6 +21,7 @@ export interface InputAssistState {
 
 export function createInputAssistState(): InputAssistState {
   return {
+    drift: { intent: new DriftIntent(), action: 'input', beforeRad: 0, afterRad: 0 },
     smoothedSteerNorm: 0,
     smoothedFreelookYaw: 0,
     smoothedFreelookPitch: 0,
@@ -76,6 +84,7 @@ export function stepInputAssist(
   out: ProcessedInputFrame,
   frontSlipRad = 0,
   yawRateRadS = 0,
+  car?: Readonly<VehicleSnapshot>,
 ): ProcessedInputFrame {
   const absSpeed = Math.abs(forwardSpeedMs);
   const rawSteer = clamp(raw.steer, -1, 1);
@@ -150,6 +159,12 @@ export function stepInputAssist(
   }
 
   const totalSteerRad = clamp(baseSteerRad + countersteerRad, -degToRad(40), degToRad(40));
+
+  // Only the simulation consumes edges, once per tick for live input and replay.
+  const drift = state.drift;
+  if (car && raw.driftInput) drift.intent.step(raw.driftInput, car);
+  else if (drift.intent.phase !== 'idle') drift.intent.reset();
+  drift.beforeRad = drift.afterRad = totalSteerRad;
 
   // Smoothed ABS modulates service brake when wheels approach lockup without chatter
   let targetAbsFactor = 1.0;

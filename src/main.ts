@@ -785,13 +785,7 @@ async function bootstrap(): Promise<void> {
     if (switching || !hud.shouldRender(force)) return;
     const snap = getSim().getSnapshot();
     if (title || panel || !input) hideDrift();
-    else
-      showDrift(
-        input.drift,
-        settings.current.language === 'en',
-        input.steerBeforeDrift,
-        rawInput.steer,
-      );
+    else showDrift(getSim().drift, settings.current.language === 'en');
     const surf = SURFACES[snap.dominantSurface];
     const preset = VEHICLE_PRESETS[snap.presetId];
     hudSnapshot.license = savedProgression.license;

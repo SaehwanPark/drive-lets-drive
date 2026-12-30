@@ -2,7 +2,7 @@ import { expect, it, onTestFinished, vi } from 'vitest';
 import { makeInput } from '../dev/headless/scenarios';
 import { ReplayRecorder, applyReplaySample, parseReplayDocument } from '../src/core/replay';
 import { InputAdapter } from '../src/input/input-adapter';
-import { DriftIntent } from '../src/input/drift-intent';
+import { DriftIntent } from '../src/shared/drift-intent';
 import { Drift } from '../src/shared/drift-input';
 import { DEFAULT_SETTINGS, parseDriverSettings } from '../src/shared/driver-settings';
 import { FIXED_DT, type VehicleSnapshot } from '../src/shared/types';
@@ -32,12 +32,14 @@ function controls() {
   function key(code: string, type = 'keydown', repeat = false) {
     target.dispatchEvent(Object.assign(new Event(type), { code, repeat }));
   }
-  function tick() {
-    input.readInto(frame, FIXED_DT);
+  const drift = new DriftIntent();
+  function tick(read = true) {
+    if (read) input.readInto(frame, FIXED_DT);
     input.advanceTick(frame, car);
-    return input.drift.phase;
+    drift.step(frame.driftInput!, car);
+    return drift.phase;
   }
-  return { target, input, car, frame, trigger, key, tick };
+  return { target, input, car, frame, trigger, key, tick, drift };
 }
 
 const enabled = { driftEnabled: true, driftKey: 'KeyJ' } as const;
@@ -93,25 +95,24 @@ it('round trips only the logical key changes while A stays down, including an om
 });
 
 it('waits for one direction, fades once and yields immediately to manual input', () => {
-  const { target, input, trigger, key, tick, frame, car } = controls();
+  const { target, input, trigger, key, tick, frame, drift } = controls();
   input.setDrift(enabled);
   key('KeyJ');
   expect(tick()).toBe('waiting');
   key('ArrowRight');
   expect(tick()).toBe('entry');
-  input.advanceTick(frame, car);
-  expect(input.drift.phase).toBe('held');
+  expect(tick(false)).toBe('held');
   key('KeyJ', 'keyup');
   for (let i = 1; i <= 16; i++) {
     tick();
-    expect(input.drift.weight).toBe(1 - i / 16);
+    expect(drift.weight).toBe(1 - i / 16);
   }
   key('KeyJ');
   expect(tick()).toBe('entry');
   key('ArrowRight', 'keyup');
   key('KeyA');
   expect(tick()).toBe('blocked');
-  expect(input.drift.weight).toBe(0);
+  expect(drift.weight).toBe(0);
   expect(frame.steer).toBe(1);
   key('KeyJ', 'keyup');
   key('KeyJ');
@@ -128,11 +129,11 @@ it('waits for one direction, fades once and yields immediately to manual input',
   target.dispatchEvent(Object.assign(new Event('mousedown'), { button: 0 }));
   target.dispatchEvent(Object.assign(new Event('mousemove'), { buttons: 1, movementX: 10 }));
   expect(tick()).toBe('blocked');
-  expect(input.drift.source).toBe('mouse');
+  expect(drift.source).toBe('mouse');
 });
 
 it('clears pending and held requests across interruptions and requires a fresh press', () => {
-  const { target, input, car, key, tick, frame } = controls();
+  const { target, input, car, key, tick, frame, drift } = controls();
   input.setDrift(enabled);
   for (const interrupt of [
     () => target.dispatchEvent(new Event('blur')),
@@ -150,7 +151,7 @@ it('clears pending and held requests across interruptions and requires a fresh p
     interrupt();
     tick();
     if (frame.driftInput! & Drift.Right) expect(frame.driftInput! & Drift.Left).toBeTruthy();
-    expect(input.drift.weight).toBe(0);
+    expect(drift.weight).toBe(0);
     car.groundedWheels = 4;
     car.gear = 2;
     car.forwardSpeedMs = 14;

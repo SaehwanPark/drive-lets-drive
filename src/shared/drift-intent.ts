@@ -1,7 +1,14 @@
-import { Drift } from '../shared/drift-input';
-import { AUTO_REVERSE_SPEED_MS, type VehicleSnapshot } from '../shared/types';
+import { Drift } from './drift-input';
+import { AUTO_REVERSE_SPEED_MS, type VehicleSnapshot } from './types';
 
-// One authorization per physical press. This envelope never feeds steering in 80A.
+export interface DriftFeedback {
+  readonly intent: Readonly<DriftIntent>;
+  readonly action: 'input' | 'transfer' | 'turn' | 'recover' | 'release';
+  readonly beforeRad: number;
+  readonly afterRad: number;
+}
+
+// One authorization per physical press, including a press between two held ticks.
 export class DriftIntent {
   phase: 'idle' | 'waiting' | 'entry' | 'held' | 'release' | 'blocked' = 'idle';
   direction = 0;

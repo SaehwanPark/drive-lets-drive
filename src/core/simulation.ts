@@ -1,3 +1,4 @@
+import type { DriftFeedback } from '../shared/drift-intent';
 import { SimEventBus } from '../shared/events';
 import { SeededRng } from '../shared/math';
 import {
@@ -121,6 +122,10 @@ export class HeadlessSimulation {
 
   getSeed(): number {
     return this.seed;
+  }
+
+  get drift(): DriftFeedback {
+    return this.rig.drift;
   }
 
   getSnapshot(): Readonly<VehicleSnapshot> {

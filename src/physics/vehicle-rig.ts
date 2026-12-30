@@ -418,6 +418,10 @@ export class VehiclePhysicsRig {
     return this.preset;
   }
 
+  get drift() {
+    return this.inputAssistState.drift;
+  }
+
   getDrivingMode(): DrivingMode {
     return this.drivingMode;
   }
@@ -975,6 +979,7 @@ export class VehiclePhysicsRig {
         0.5 *
         stiffness,
       this.snapshot.yawRateRadS,
+      this.snapshot,
     );
 
     this.penalty?.apply(processed, horizSpeed, forwardSpeed);
