@@ -371,6 +371,8 @@ function sprintPrototype(): VehiclePreset {
   Object.assign(p.suspension, {
     restLengthM: 0.159,
     maxTravelM: 0.139,
+    // Estimated rolling slick rate. Keep the 919 wheel spring and both dampers.
+    radialTireRateNm: 320000,
     springRateNm: 248000,
     bumpDampingNsM: 7350,
     reboundDampingNsM: 8960,

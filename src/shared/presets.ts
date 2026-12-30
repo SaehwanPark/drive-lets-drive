@@ -33,6 +33,8 @@ export interface TireConfig {
 }
 
 export interface SuspensionConfig {
+  /** Optional vertical tire rate in series with the wheel spring (N/m). */
+  radialTireRateNm?: number;
   restLengthM: number;
   maxTravelM: number;
   springRateNm: number;
@@ -219,6 +221,11 @@ export interface VehiclePreset {
 }
 
 // Static spring equilibrium used for both staging and CG placement.
+export function staticTireDeflection(p: Readonly<VehiclePreset>) {
+  const k = p.suspension.radialTireRateNm;
+  return k ? (p.massKg * 9.81 * 0.25) / k : 0;
+}
+
 export function equilibriumY(p: Readonly<VehiclePreset>) {
   const compression = Math.min(
     p.suspension.maxTravelM * 0.85,
@@ -226,7 +233,9 @@ export function equilibriumY(p: Readonly<VehiclePreset>) {
   );
   const mount =
     -p.halfHeightM + (p.track ? 0.28 + (p.track.frontDropM + p.track.rearDropM) * 0.5 : 0.08);
-  return p.wheelRadiusM + (p.suspension.restLengthM - compression) - mount;
+  return (
+    p.wheelRadiusM + (p.suspension.restLengthM - compression - staticTireDeflection(p)) - mount
+  );
 }
 
 // Equal suspension travel on staggered tyres needs the smaller wheel's

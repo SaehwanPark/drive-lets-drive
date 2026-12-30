@@ -1,3 +1,4 @@
+import { RadialSuspension } from './radial-suspension';
 import { TrackDynamics, aerodynamicLoads, bumpForce, trackBudget } from './track-dynamics';
 import { inRoad } from '../shared/street-border';
 import { DrivingPenalty } from './driving-penalty';
@@ -27,6 +28,7 @@ import {
 } from '../shared/math';
 import {
   DRIVING_MODES,
+  staticTireDeflection,
   wheelRadius,
   wheelHalfTrack,
   wheelMount,
@@ -183,6 +185,7 @@ function createZeroWheelSnapshot(index: WheelIndex): WheelSnapshot {
 export class VehiclePhysicsRig {
   private readonly masonry?: MasonryContact;
   private dynamics: TrackDynamics | undefined;
+  private radial: RadialSuspension | undefined;
   private readonly terrain?: CircuitTerrain;
   private readonly penalty?: DrivingPenalty;
   private readonly circuitGrip?: CircuitGrip;
@@ -1738,6 +1741,8 @@ export class VehiclePhysicsRig {
     speed: number,
   ): void {
     const susp = this.preset.suspension;
+    const radial = this.radial;
+    radial?.travelM.fill(0);
     const track = this.preset.track;
     const rayDirX = -this.scratchUp.x;
     const rayDirY = -this.scratchUp.y;
@@ -1822,15 +1827,19 @@ export class VehiclePhysicsRig {
       if (surfDef.bumpAmplitudeM > 0.003) bump *= smoothstep(0, 2, speed);
       bump += this.evaluatePotholeBump(cx, cy, cz);
 
-      const suspOut = computeSuspensionForce(susp, suspLen, prevLen, dt, bump, this.scratchSuspOut);
-
       this.wheelGrounded[idx] = 1;
       this.wheelPrevLengths[idx] = suspLen;
+      if (radial) {
+        radial.travelM[idx] = clamp(susp.restLengthM - suspLen + bump, 0, susp.maxTravelM);
+        continue;
+      }
+      const suspOut = computeSuspensionForce(susp, suspLen, prevLen, dt, bump, this.scratchSuspOut);
       this.wheelCompressions[idx] = suspOut.compression;
       this.wheelSpringForces[idx] =
         suspOut.springForceN +
         (track ? bumpForce(suspOut.compression, susp.maxTravelM, track.bumpStopRate) : 0);
     }
+    radial?.step(dt, this.wheelCompressions, this.wheelSpringForces);
   }
 
   private applyAxleLoad(pos: Readonly<Vec3>, arm: number, impulse: number) {
@@ -2368,7 +2377,9 @@ export class VehiclePhysicsRig {
       correction = this.rollingCorrection;
     const com = this.preset.comOffsetZM;
     const arbDelta = i === 0 ? frontArb : i === 1 ? -frontArb : i === 2 ? rearArb : -rearArb;
-    const staticSuspN = Math.max(0, (this.wheelSpringForces[idx] ?? 0) + arbDelta);
+    // The radial solver already balances the bar against both tire loads.
+    const staticSuspN =
+      this.radial?.supportN[idx] ?? Math.max(0, (this.wheelSpringForces[idx] ?? 0) + arbDelta);
     const tireNormalLoadN = tireLoadN(
       this.preset,
       i,
@@ -2457,6 +2468,14 @@ export class VehiclePhysicsRig {
 
   private updateWheelAnchorCoords(): void {
     const p = this.preset;
+    const kt = p.suspension.radialTireRateNm;
+    this.radial = kt
+      ? new RadialSuspension(
+          p.suspension,
+          kt,
+          (p.massKg * GRAVITY * 0.25) / p.suspension.springRateNm,
+        )
+      : undefined;
     // 0: FL, 1: FR, 2: RL, 3: RR (negative Z is forward)
     this.wheelLocalX[0] = -wheelHalfTrack(p, 0);
     this.wheelLocalZ[0] = -p.frontAxleZM;
@@ -2503,7 +2522,11 @@ export class VehiclePhysicsRig {
       this.preset.suspension.maxTravelM * 0.85,
       (this.preset.massKg * GRAVITY * 0.25) / Math.max(this.preset.suspension.springRateNm, 1),
     );
-    const eqLen = Math.max(0.05, this.preset.suspension.restLengthM - eqComp);
+    this.radial?.reset(eqComp);
+    const eqLen = Math.max(
+      0.05,
+      this.preset.suspension.restLengthM - eqComp - staticTireDeflection(this.preset),
+    );
     for (let i = 0; i < WHEEL_COUNT; i += 1) {
       this.wheelPrevLengths[i] = eqLen;
       this.wheelCurrLengths[i] = eqLen;
