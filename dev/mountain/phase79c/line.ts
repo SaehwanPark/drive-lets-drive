@@ -7,12 +7,15 @@ import type { Track } from '../../../src/shared/circuit/track';
 
 export const cars = ['ff_compact', 'ae86', 'nsx'] as const;
 export type Car = (typeof cars)[number];
+export const awd = ['r32', 'gc8', 'evo6'] as const;
+export type Awd = (typeof awd)[number];
+export const drivers = [...cars, ...awd];
 type Point = [station: number, kmh: number, rightM: number, throttleCap: number];
 type Plan = { lift: [number, number]; brakeRise: number; waypoints: Point[] };
 
 // Left hairpin. FF takes a late apex, FR keeps momentum on a longer exit
 // arc, MR settles on maintenance throttle before progressively opening.
-const plans: Record<Car, Plan> = {
+const plans: Record<Car | Awd, Plan> = {
   ff_compact: {
     lift: [1957, 1962],
     brakeRise: 2.3,
@@ -67,6 +70,66 @@ const plans: Record<Car, Plan> = {
       [2000, 80, 0.3, 0.85],
     ],
   },
+  // Leave room outside, ease off before the rear takes the downshift.
+  // Unwind from a later apex before asking the front clutch to help.
+  r32: {
+    lift: [1954, 1961],
+    brakeRise: 1.8,
+    waypoints: [
+      [1940, 66, -0.22, 0.52],
+      [1949, 61, 0.58, 0.43],
+      [1954, 67, 0.78, 0.47],
+      [1961, 59, 0.93, 0.2],
+      [1967, 47, 0.97, 0.15],
+      [1974, 36, 0.58, 0.11],
+      [1979, 31.5, 0.09, 0.09],
+      [1983, 31, -0.45, 0.12],
+      [1986, 34, -0.75, 0.24],
+      [1989, 45, -0.41, 0.56],
+      [1994, 65, 0.3, 0.96],
+      [2000, 80, 0.55, 1],
+    ],
+  },
+  // Carry momentum on a rounder arc. Feed the short first gear gradually
+  // while asking all four contact patches to turn.
+  gc8: {
+    lift: [1959, 1964],
+    brakeRise: 2.05,
+    waypoints: [
+      [1940, 68, -0.25, 0.61],
+      [1949, 61, 0.21, 0.5],
+      [1959, 66, 0.5, 0.52],
+      [1964, 56, 0.65, 0.18],
+      [1969, 45, 0.5, 0.14],
+      [1974, 37.5, 0.19, 0.12],
+      [1978, 33.5, -0.34, 0.1],
+      [1981, 33.5, -0.6, 0.12],
+      [1985, 36, -0.33, 0.23],
+      [1989, 44, 0.14, 0.4],
+      [1994, 61, 0.73, 0.65],
+      [2000, 78, 0.62, 0.9],
+    ],
+  },
+  // A short lift followed by progressive brake release. Start opening
+  // with some steering still in, then let the car run back out.
+  evo6: {
+    lift: [1957, 1961],
+    brakeRise: 1.55,
+    waypoints: [
+      [1940, 67, -0.22, 0.56],
+      [1949, 62, 0.37, 0.51],
+      [1957, 68, 0.65, 0.54],
+      [1961, 61, 0.78, 0.24],
+      [1967, 48.5, 0.72, 0.18],
+      [1973, 37.5, 0.34, 0.13],
+      [1978, 32.5, -0.08, 0.13],
+      [1982, 33, -0.51, 0.18],
+      [1985, 38, -0.59, 0.36],
+      [1989, 48, -0.12, 0.61],
+      [1994, 65, 0.45, 0.84],
+      [2000, 79, 0.47, 0.94],
+    ],
+  },
 };
 const approach: Point[] = [
   [1875, 66, 0, 0.75],
@@ -85,7 +148,7 @@ const recovery: Point[] = [
   [2073, 67, 0, 0.86],
 ];
 
-export function line(track: Track, id: Car, spec: VehiclePreset) {
+export function line(track: Track, id: Car | Awd, spec: VehiclePreset) {
   const driver = new CircuitDriver(track, 71, 0.82, undefined, spec);
   const plan = plans[id],
     points = track.points;

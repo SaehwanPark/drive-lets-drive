@@ -5,24 +5,35 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { createServer, type Plugin } from 'vite';
 import { DEFAULT_SETTINGS } from '../../../src/shared/driver-settings';
-import { cars } from './line';
+import { awd, cars } from './line';
 import type {} from './observe';
 
 const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const source = git('rev-parse', 'HEAD');
 assert.equal(
-  git('status', '--porcelain', '--', 'src', 'public/circuits', 'dev/mountain/phase79c'),
+  git(
+    'status',
+    '--porcelain',
+    '--',
+    'src',
+    'public/circuits',
+    'dev/mountain/phase79c',
+    'package.json',
+  ),
   '',
 );
 const hardware = execFileSync('sysctl', ['-n', 'machdep.cpu.brand_string'], {
   encoding: 'utf8',
 }).trim();
 assert.equal(hardware, 'Apple M1 Max');
-const dir = 'artifacts/phase79c';
-mkdirSync(dir, { recursive: true });
 const ids = process.argv.slice(2);
+const allWheel = ids.every((id) => awd.some((c) => c === id));
+const dir = allWheel ? 'artifacts/phase79c-awd' : 'artifacts/phase79c';
+mkdirSync(dir, { recursive: true });
 assert(
-  ids.length && ids.every((id) => cars.some((c) => c === id)) && new Set(ids).size === ids.length,
+  ids.length &&
+    (allWheel || ids.every((id) => cars.some((c) => c === id))) &&
+    new Set(ids).size === ids.length,
 );
 const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 const course = hash(readFileSync('public/circuits/haruna.json'));
@@ -96,6 +107,8 @@ try {
       const start = await page.evaluate(() => window.trial79.info());
       console.log('start', JSON.stringify(start), [...assets]);
       assert.equal(start.id, id);
+      if (allWheel)
+        assert.deepEqual(start.revision, { physics: 8, version: id === 'evo6' ? 3 : 2 });
       assert.deepEqual(start.viewport, [1440, 900, 1]);
       assert.deepEqual(start.canvas, [1440, 900]);
       assert(
@@ -162,6 +175,8 @@ try {
       );
       console.log(id, 'end', trace.windowStats, digest, errors, [...warnings].slice(0, 4));
       assert(!end.collisions && !end.cleanFault && !errors.length);
+      assert([...assets].some((path) => path.endsWith('/' + id + '.glb')));
+      assert(trace.windowStats.maxExcessN < 1e-6);
     } catch (e) {
       console.error(
         await page.evaluate(() => window.trial79?.info() ?? document.body.innerText.slice(-300)),
@@ -173,5 +188,7 @@ try {
   }
 } finally {
   await browser.close();
+  const http = server.httpServer;
+  if (http && 'closeAllConnections' in http) http.closeAllConnections();
   await server.close();
 }
