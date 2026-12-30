@@ -69,6 +69,21 @@
     "bytes": 96244,
     "sha256": "152d44c309549a0c7dc5029ed983cb9ca71e37cc6108967e821fd14a896dd80a"
   },
+  "eifel": {
+    "path": "av/venues/eifel.glb",
+    "bytes": 130436,
+    "sha256": "15176d4ab43405ece62df0f39d16d93b4a3d23d779150b0801a397db652cb21b"
+  },
+  "eifelGround": {
+    "path": "av/venues/eifel-ground.bin",
+    "bytes": 377697,
+    "sha256": "45566e089369382ff37b82745a139dbf692e16448d2b5b50fc3de5568e55d15c"
+  },
+  "eifelSurface": {
+    "path": "av/venues/eifel-surface.bin",
+    "bytes": 157829,
+    "sha256": "2856668f66e69b4c3e8802cc2d0ccb501a80e0f2092d7c2d039147e0dc7ebff2"
+  },
   "nordschleife": {
     "path": "av/venues/nordschleife.glb",
     "bytes": 643612,

@@ -2904,6 +2904,46 @@
       "lazy": true
     },
     {
+      "path": "assets/source/courses/eifel.blend",
+      "purpose": "Original Eifel terrace exits, wayfinding, lamps, access barriers, swales and field-edge vegetation source",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/courses",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/venues/eifel.glb",
+      "purpose": "Original Eifel terrace exits, wayfinding, lamps, access barriers, swales and field-edge vegetation",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/courses",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/av/venues/eifel-ground.bin",
+      "purpose": "Eifel 8 m median terrain and runoff proxy (eifel)",
+      "name": "Rheinland-Pfalz DGM1",
+      "sourceUrl": "https://geoshop.rlp.de/opendata-dgm1.html",
+      "author": "©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "license": "dl-de/by-2-0",
+      "licenseUrl": "https://www.govdata.de/dl-de/by-2-0",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/av/venues/eifel-surface.bin",
+      "purpose": "Eifel 8 m surface excess and cover from DOM1 and DGM1 (eifel)",
+      "name": "Rheinland-Pfalz DOM1 and DGM1",
+      "sourceUrl": "https://geoshop.rlp.de/opendata-dom1.html",
+      "author": "©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "license": "dl-de/by-2-0",
+      "licenseUrl": "https://www.govdata.de/dl-de/by-2-0",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "assets/source/courses/nordschleife.blend",
       "purpose": "Original T13 photovoltaic bays, Eifel village, corner posts, two spans and spectator meadow source",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/courses",
