@@ -1,6 +1,8 @@
 # Phase 78 · 대표 기준점 현재 결과 장부
 
 
+**1.183.9 후보 · 78Q 후속 #515/#516 검수 대기.** [도심 운전석 배차](data/av/city-mirror/README.md) Broad St 심야 F 수락 전후 룸미러·신호 시야 확인. Esc 메뉴 대기 실패로 일시정지 상세 미확인. 80L 보류.
+
 **1.183.8 유지 · 하루나 심야 난간 #513/#514 기각.** [보관 후보 및 원본](https://github.com/SaehwanPark/drive-lets-drive/blob/95385d4c6d8aa1eb90b92577d44cd54abecdb32e/docs/data/av/haruna-rail/README.md) 53km/h 표시, 실제 시점 차이 0.268m. Dot 원본 두 장과 근거 13개 해시를 확인했지만 오른쪽 하향등 중심의 난간은 여전히 밝은 띠; 반사판·차선과 기존 굽이 가독성은 보존됐으나 새 미감 개선 미입증. 0회 충돌과 종료 응답 timeout을 시각 합격으로 보지 않는다. 같은 재질 미세 변주 중지, 실제 차량 광원/도로/형상 변경은 별도 승인 전 보류.
 
 **1.183.8 부분 병합 · Logan Circle 분수 입자만 분리.** #510의 낙수와 보행 동선 구분 목표는 미달로 #511 전체 후보를 기각하고 미병합으로 보존했다. [조합 후보의 43 km/h 측면 비교](https://github.com/SaehwanPark/drive-lets-drive/blob/9cfb330a3a24971eea2188c58a0d2f8827b8ba85/docs/data/av/logan-footpaths/README.md)에서 흰 뭉침이 줄고 가늘어진 분사만 확인했다. 시점 차이는 1.183 m다. 입자 투명도·속도 방향 늘림·착지 직전 납작해지는 표현만 옮겼다. 궤적, 바닥 무늬와 거칠기, 잔디·보행로는 1.183.7 그대로다. 분리본은 별도로 주행하거나 촬영하지 않았다. 80L 보류.
