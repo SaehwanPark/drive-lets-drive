@@ -255,9 +255,12 @@ export function buildWhiteboxScene(
     [perimeter(layout.walls), 0.85, !!layout.street],
   ] as const) {
     if (!segments.length) continue;
-    const material = quayBeam
-      ? cutStone(disposables, roughness, quayBeam)
-      : new THREE.MeshStandardMaterial({ roughness });
+    const wall = course && useNodes && segments !== kerbs;
+    const material = wall
+      ? course.yardWall(disposables)
+      : quayBeam
+        ? cutStone(disposables, roughness, quayBeam)
+        : new THREE.MeshStandardMaterial({ roughness });
     const mesh = new THREE.InstancedMesh(barrierGeom, material, segments.length);
     for (const [i, segment] of segments.entries()) {
       dummy.position.set(...segment.center);
@@ -265,7 +268,7 @@ export function buildWhiteboxScene(
       dummy.scale.set(...segment.size);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
-      mesh.setColorAt(i, color.setHex(segment.color));
+      if (!wall) mesh.setColorAt(i, color.setHex(segment.color));
     }
     mesh.receiveShadow = true;
     mesh.castShadow = castShadow;

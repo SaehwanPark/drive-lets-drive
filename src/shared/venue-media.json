@@ -59,6 +59,11 @@
     "bytes": 172332,
     "sha256": "1fa9f748171640975f274dcffe4f0443647c33b9933c9734c1cd28f353f8035f"
   },
+  "campus": {
+    "path": "av/venues/campus.glb",
+    "bytes": 367572,
+    "sha256": "5c309c9014b7b07929561603a54f5fcb95d9808dcbb3e652668a3f7468d1b24b"
+  },
   "grandprix": {
     "path": "av/venues/grandprix.glb",
     "bytes": 96244,

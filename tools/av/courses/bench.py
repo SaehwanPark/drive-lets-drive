@@ -37,6 +37,7 @@ if __name__ == '__main__':
     'foxhole',
     'muellenbach',
     'skills',
+    'campus',
     'grandprix',
     'nordschleife',
     'sued',
@@ -48,4 +49,16 @@ if __name__ == '__main__':
     build(module, source)
   export(source, ROOT / ('assets/normalized/av/venues/' + name + '.glb'))
   if '--inspect' in sys.argv:
-    study(module, source, ROOT / 'artifacts/av/416' / name / 'study')
+    folder = ROOT / 'artifacts/av'
+    if name in (
+      'yard',
+      'skills',
+      'pitlane',
+      'foxhole',
+      'muellenbach',
+      'grandprix',
+      'nordschleife',
+      'sued',
+    ):
+      folder /= '416'
+    study(module, source, folder / name / 'study')

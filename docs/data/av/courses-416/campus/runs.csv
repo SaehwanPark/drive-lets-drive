@@ -1,0 +1,4 @@
+run,commit,subject,ticks,observations,distance_m,sim_s,min_grounded,collisions,cones,done,score,peak_kmh,acceleration_s,brake_start_z,braking_m,x,z,speed_kmh,warnings,section_ticks,surfaces,restart_tick,resume_tick,gas_tick,gas_kmh
+day,1cfc00b2d774f0a7a75730b94c0569aa20f0d68a,all,16650,8321,1087.537,138.75,4,0,0,True,100,56.961,3.0833,165.76268005371094,20.6078,-280,-331,0,9,1.launch 1086.brake 1626.slalom 5765.turns 8503.bends 11758.mixed 14829.platform,asphalt cobblestone trolley_rail,9,13,43,2.2795
+review,75491932b2e6ea02b98b14758d16cb7834938bc2,slalom,1922,961,98.011,16.0167,4,0,0,False,100,25.414,0,waiting,0,207.34848022460938,48.837345123291016,25.40274606239207,9,1.slalom,asphalt,,,,
+night,75491932b2e6ea02b98b14758d16cb7834938bc2,all,16806,8397,1087.525,140.05,4,0,0,True,100,56.961,3.075,165.7891082763672,20.63289,-280,-331,0,9,1.launch 1241.brake 1781.slalom 5920.turns 8658.bends 11912.mixed 14984.platform,asphalt cobblestone trolley_rail,9,18,50,2.5648

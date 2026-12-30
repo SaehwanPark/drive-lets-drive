@@ -5,13 +5,13 @@ import { river } from '../shared/venue-media.json';
 import type { WorldLayout } from '../shared/world-layout';
 import type { Span } from '../shared/river-span';
 import { yardPaint, yardSurface, shoulder } from './training-yard';
-import { occupied } from './skills-centre';
+import { locate, workshops } from './campus-site';
+import { practiceLights, yardWall } from './campus-finish';
 import { padMaterial } from './skills-surfaces';
 import { loadRange, yardMarkers } from './braking-range';
 import { modules } from './venue-kit';
 import { MeshBatch, type Disposable } from './mesh-batch';
 import { crossing } from './city-skyline';
-import { SeededRng } from '../shared/math';
 
 const pieces = [
   'Pier',
@@ -98,31 +98,17 @@ function bridge(deck: Span, places: Instances, backup?: MeshBatch) {
   }
 }
 
-function yards(places: Instances, edge: number, hasLookout: boolean, hasSchool: boolean) {
-  const rng = new SeededRng(75211);
-  for (let i = 0; i < 4; i++) {
-    const angle = (i * Math.PI) / 2,
-      c = Math.cos(angle),
-      s = Math.sin(angle);
-    const site = (name: Piece, x: number, d: number, size = 1) =>
-      places.add(name, c * x - s * d, 0, -s * x - c * d, angle, 1, size, 1);
-    for (let j = -31; j <= 31; j++) site('Fence', j * 12, edge + 0.32);
-    for (let j = -5; j <= 5; j++) {
-      const mast = rng.range(0.96, 1.36);
-      if (
-        (!hasLookout || i !== 0 || (j !== 2 && j !== 3)) &&
-        !(hasSchool && occupied(i, j * 71 + 24, 2))
-      )
-        site('Tower', j * 71 + 24, edge + 4.1, mast);
-      const h = rng.range(0.9, 1.57);
-      const k = rng.range(394, 421);
-      if ((i + j) % 3 !== 1 && !(hasLookout && i === 0 && j === 3)) {
-        for (const x of [j * 70 - 16, j * 70 + 16])
-          if (!hasSchool || !occupied(i, x, 17)) site('Hall', x, k, h);
-      }
+function yards(places: Instances, edge: number) {
+  for (let side = 0; side < 4; side++) {
+    for (let j = -31; j <= 31; j++) {
+      const [x, z, yaw] = locate(side, j * 12, edge, 0.32);
+      places.add('Fence', x, 0, z, yaw);
     }
-    for (let j = -1; j <= 1; j++)
-      site('Stack', j * 216 + rng.range(-50, 50), edge + 68, rng.range(1.1, 1.68));
+  }
+  for (const row of workshops()) {
+    if (row.name !== 'Hall' && row.name !== 'Tower') continue;
+    const [x, z, angle] = locate(row.side, row.x, edge, row.depth);
+    places.add(row.name, x, 0, z, angle, 1, row.height, 1);
   }
 }
 
@@ -136,7 +122,7 @@ function install(
   const places = new Instances();
   const lights = range?.install(layout, scene, owned);
   if (layout.training) {
-    if (kit) yards(places, layout.halfExtentM, !!range?.lookout, !!range?.school);
+    if (kit) yards(places, layout.halfExtentM);
   } else {
     const backup = kit ? undefined : new MeshBatch();
     for (const span of layout.street?.spans ?? []) bridge(span, places, backup);
@@ -171,12 +157,14 @@ function install(
   }
   if (!kit) return lights;
   const { lenses, iron } = places.install(kit, scene, owned);
+  const yard = layout.training ? practiceLights(layout.halfExtentM, scene, owned) : undefined;
   const cast = layout.street?.spans.length
     ? poolLight(layout.street.spans, scene, owned)
     : undefined;
   return (night: number) => {
     lenses.color.setScalar(0.62 + night * 4.55);
     iron.emissive.setHex(0x254659).multiplyScalar(0.236 * night);
+    yard?.(night);
     cast?.(night);
     lights?.(night);
   };
@@ -190,6 +178,7 @@ export async function loadRiver(training = false) {
   return {
     padMaterial,
     yardPaint,
+    yardWall,
     yardMarkers,
     yardSurface,
     shoulder,

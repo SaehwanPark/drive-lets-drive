@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { skills } from '../shared/venue-media.json';
+import { frontage, locate, workshops, type Site } from './campus-site';
+import { skills, campus } from '../shared/venue-media.json';
 import type { WorldLayout } from '../shared/world-layout';
 import { modules } from './venue-kit';
 import type { Disposable } from './mesh-batch';
@@ -14,21 +15,29 @@ const names = [
   'DrainCap',
   'Inlay',
 ] as const;
+const extra = [
+  'Screen',
+  'Gallery',
+  'StormGlass',
+  'Downlight',
+  'Repair',
+  'BenchLight',
+  'Reservoir',
+] as const;
 type Part = (typeof names)[number];
-type Site = [x: number, z: number, yaw?: number];
+type Detail = (typeof extra)[number];
+type Surfaces = Record<Part, THREE.BufferGeometry> & Partial<Record<Detail, THREE.BufferGeometry>>;
 
-// Local x runs along each perimeter fence. The west face runs north.
-export function occupied(side: number, x: number, margin = 0) {
-  if (side === 0) return Math.abs(x - 76) < 34 + margin || Math.abs(x + 135) < 24 + margin;
-  return side === 1 && Math.abs(x - 331) < 34 + margin;
+// The panes of each seminar wing occupy eight bays on two levels.
+// Do not stretch the illumination of the late classroom over the entire block.
+export function glassTransmission(x: number, y: number) {
+  const bay = Math.floor((x + 7) / 1.75);
+  const open = y < 4 ? bay === 4 || bay === 5 : bay === 1 || bay === 2 || bay === 6;
+  const transom = y > (y < 4 ? 2.8 : 7.12);
+  return open ? (transom ? 0.71 : 1) : transom ? 0.42 : 0.25;
 }
 
-function build(
-  kit: Record<Part, THREE.BufferGeometry>,
-  layout: WorldLayout,
-  scene: THREE.Scene,
-  owned: Disposable[],
-) {
+function build(kit: Surfaces, layout: WorldLayout, scene: THREE.Scene, owned: Disposable[]) {
   const frame = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.69 });
   const metal = new THREE.MeshStandardMaterial({
     vertexColors: true,
@@ -40,9 +49,19 @@ function build(
     lights = glass.clone();
   owned.push(frame, metal, glass, tubes, lights);
   const matrix = new THREE.Matrix4();
-  function place(key: Part, mat: THREE.Material, sites: Site[]) {
-    if (!sites.length) return;
-    const geometry = kit[key].clone();
+  function place(key: Part | Detail, mat: THREE.Material, sites: Site[]) {
+    const src = kit[key];
+    if (!sites.length || !src) return;
+    const geometry = src.clone();
+    if (key === 'Office') {
+      const color = geometry.getAttribute('color'),
+        v = geometry.getAttribute('position');
+      for (let i = 0; i < v.count; i++) {
+        const a = glassTransmission(v.getX(i), v.getY(i));
+        color.setXYZ(i, color.getX(i) * a, color.getY(i) * a, color.getZ(i) * a);
+      }
+    }
+
     const mesh = new THREE.InstancedMesh(geometry, mat, sites.length);
     for (const [i, [x, z, yaw = 0]] of sites.entries())
       mesh.setMatrixAt(i, matrix.makeRotationY(yaw).setPosition(x, 0, z));
@@ -51,25 +70,39 @@ function build(
     mesh.castShadow = mat === frame;
     scene.add(mesh);
     owned.push(geometry, mesh);
+    return mesh;
   }
-  const back = -(layout.halfExtentM + 11.5);
-  const wings: Site[] = [],
-    services: Site[] = [],
-    entrances: Site[] = [];
-  const west = Math.PI / 2;
-  // The longest stair extends 9.25 m. Keep the whole stair and its supports beyond the barrier.
-  for (const s of [-1, 1]) {
-    wings.push([76 + s * 13, back], [76 + s * 27, back], [back, -331 - s * 13, west]);
-    for (const i of [24, 32]) services.push([back, -331 - s * i, west]);
-    for (const i of [4, 12, 20]) services.push([-135 + s * i, back]);
-  }
-  entrances.push([76, back], [back, -331, west]);
+  const { Seminar: wings, Landing: entrances, Bay: services } = frontage(layout.halfExtentM);
   place('Seminar', frame, wings);
-  place('Office', glass, wings);
+  const rooms = place('Office', glass, wings)!;
   place('Landing', frame, entrances);
   place('Skylight', glass, entrances);
   place('Bay', frame, services);
-  place('Strip', tubes, services);
+  const stalls = place('Strip', tubes, services)!;
+  place('Screen', frame, wings);
+  place('Gallery', metal, entrances);
+  place('StormGlass', glass, entrances);
+  place('Downlight', tubes, entrances);
+  const shops: Site[] = [],
+    tanks: Site[] = [];
+  for (const lot of workshops()) {
+    const at = locate(lot.side, lot.x, layout.halfExtentM, lot.depth);
+    if (lot.name === 'Repair') shops.push(at);
+    if (lot.name === 'Reservoir') tanks.push(at);
+  }
+  place('Repair', frame, shops);
+  place('BenchLight', tubes, shops);
+  place('Reservoir', frame, tanks);
+  const colour = new THREE.Color();
+  const dim = (mesh: THREE.InstancedMesh, night: number, open: number) => {
+    for (let i = 0; i < mesh.count; i++) {
+      const value = (open & (1 << i)) === 0 ? 1 - night * 0.91 : 1;
+      mesh.setColorAt(i, colour.setScalar(value));
+    }
+    mesh.instanceColor!.needsUpdate = true;
+  };
+  dim(rooms, 0, 0);
+  dim(stalls, 0, 0);
 
   const drains: Site[] = [],
     guides: Site[] = [];
@@ -94,14 +127,30 @@ function build(
   place('DrainCap', metal, drains);
   place('Inlay', lights, guides);
   return (night: number) => {
-    glass.color.setScalar(0.52 + night * 1.89);
-    tubes.color.setScalar(0.73 + night * 3.8);
+    dim(rooms, night, 0b010101);
+    dim(stalls, night, 0b0010100110);
+    glass.color.setScalar(0.63 + night * 1.18);
+    tubes.color.setScalar(0.66 + night * 3.09);
     lights.color.setScalar(0.58 + night * 2.6);
     frame.emissive.setHex(0x172930).multiplyScalar(night * 0.48);
   };
 }
 
 export async function loadSchool() {
-  const file = await modules(skills, names);
-  return { dispose: file.dispose, install: build.bind(undefined, file.pieces) };
+  const [school, additions] = await Promise.all([
+    modules(skills, names).catch(() => undefined),
+    modules(campus, extra).catch(() => undefined),
+  ]);
+  if (!school) {
+    additions?.dispose();
+    throw Error('School frontage unavailable');
+  }
+  const parts = { ...school.pieces, ...additions?.pieces };
+  return {
+    dispose() {
+      school.dispose();
+      additions?.dispose();
+    },
+    install: build.bind(undefined, parts),
+  };
 }

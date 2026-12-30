@@ -117,8 +117,6 @@ export async function loadRange() {
     loadSchool().catch(() => undefined),
   ]);
   return {
-    school,
-    lookout: !!file,
     dispose() {
       file?.dispose();
       school?.dispose();
