@@ -5,7 +5,7 @@ import type { grove } from './circuit-grove';
 import type { relief } from './circuit-relief';
 import { transform } from './haruna-bank';
 import type { Tree } from './haruna-coppice';
-import { habitat, patch } from './haruna-ecotopes';
+import { exposure, habitat, patch } from './haruna-ecotopes';
 import { scarpEnd, scarpStart } from './haruna-scarp';
 
 // Inferred cohorts on the descending flank [station, metres right of
@@ -58,9 +58,9 @@ export function outlookTrees(
   return trees;
 }
 
-// Keep the surveyed fall and all existing root and crown heights. On the
-// flank behind the first trunks, the colour of the open leaf tips gives
-// way to shaded groups. Leave the opposite ridge and the global fog alone.
+// Preserve the root anchors and the first 27 m of canopy. The back rows
+// follow the same drainage field as summitWood, with room between crowns
+// on steep, exposed shoulders and fuller leaders in sheltered folds.
 export function shadeFlank(track: Track, stands: ReturnType<typeof grove>) {
   const start = track.points[scarpStart]!,
     end = track.points[scarpEnd]!;
@@ -76,12 +76,30 @@ export function shadeFlank(track: Track, stands: ReturnType<typeof grove>) {
       const reach =
         smoothstep(5, 24, Math.min(s, length - s)) * smoothstep(21, 30, r) * smoothstep(74, 53, r);
       if (!reach) continue;
-      const { wet, light } = habitat(x, z);
+      const { wet, light, opening } = habitat(x, z);
       const cool = smoothstep(0.12, 0.53, wet + 0.19 * patch(x, z, 17));
       const tint = new Color(0x58684b)
         .lerp(new Color(0x354e4b), cool)
         .multiplyScalar(0.71 + 0.23 * light);
-      row[i] = { ...tree, color: new Color(tree.color).lerp(tint, 0.89 * reach).getHex() };
+      const color = new Color(tree.color).lerp(tint, 0.89 * reach).getHex();
+      const site = exposure(x, z);
+      const blend = reach * smoothstep(27, 36, r);
+      if (!site || !blend) {
+        row[i] = { ...tree, color };
+        continue;
+      }
+      const hollow = smoothstep(-0.14, -0.72, site.relief);
+      const shelter = hollow * smoothstep(0.08, 0.39, site.runoff);
+      const exposed = smoothstep(21, 39, site.slope) * (1 - shelter);
+      const gap = smoothstep(0.16, 0.86, exposed + 0.26 * opening + 0.24 * site.relief);
+      const [width, height, depth] = tree.size;
+      const spread = 1 - 0.42 * blend * gap;
+      // Limit growth to the stand's existing mature height. The buried
+      // silhouettes in the last row retain their original vertical scale.
+      const limit = kind === 'spruce' ? 18.7 : 18.1;
+      const leader = Math.min(Math.max(0, limit - height), height * 0.09 * shelter);
+      const tall = kind === 'beech' ? height : height + blend * (leader - 0.29 * height * gap);
+      row[i] = { ...tree, color, size: [width * spread, tall, depth * spread] };
     }
   }
 }

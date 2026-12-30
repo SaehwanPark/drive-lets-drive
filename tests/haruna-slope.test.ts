@@ -403,7 +403,7 @@ it('keeps the 1368 crowns outside the pole corridor and preserves the distant ri
   }
   const stands = emptyGrove();
   const at = transform(down, 1379, 1);
-  for (const offset of [28, 92]) {
+  for (const offset of [28, 92, 18]) {
     const [x, , z] = at(offset, 0, 0);
     stands.birch.push({
       center: [x, field.ground(x, z), z],
@@ -412,9 +412,27 @@ it('keeps the 1368 crowns outside the pole corridor and preserves the distant ri
       color: 0x607141,
     });
   }
-  const [near, far] = stands.birch;
+  const [near, far, foreground] = stands.birch;
+  for (const [x, z] of [
+    [416, -168],
+    [440, -160],
+  ] as const)
+    stands.spruce.push({
+      center: [x, field.ground(x, z) - 0.36, z],
+      size: [14, 16, 14],
+      yaw: 0,
+      color: 0x607141,
+    });
+  const roots = stands.spruce.map((t) => t.center);
   shadeFlank(down, stands);
   expect(stands.birch[0]!.color).not.toBe(near!.color);
-  expect(stands.birch[0]).toEqual({ ...near, color: stands.birch[0]!.color });
+  expect(stands.birch[0]!.center).toEqual(near!.center);
+  expect(stands.birch[2]).toEqual(foreground);
+  expect(stands.spruce.map((t) => t.center)).toEqual(roots);
+  const [shoulder, fold] = stands.spruce;
+  expect(shoulder!.size[0]).toBeLessThan(fold!.size[0]);
+  expect(shoulder!.size[1]).toBeLessThan(16);
+  expect(fold!.size[1]).toBeGreaterThan(16);
+  expect(fold!.size[1]).toBeLessThanOrEqual(18.7);
   expect(stands.birch[1]).toEqual(far);
 });

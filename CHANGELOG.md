@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.7] - 2026-12-30
+
+- On the downhill flank at Haruna station 1368, existing trees have narrower crowns on steep shoulders and retain fuller growth in sheltered folds. Roots, terrain and the roadside are unchanged.
+
 ## [1.183.6] - 2026-12-30
 
 - Behind 30th Street Station, low rail sheds frame gaps between brick lofts and stepped glass offices on the western skyline. The station, elevated freight line and playable streets are unchanged.
