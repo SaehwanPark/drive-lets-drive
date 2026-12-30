@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import { SeededRng } from '../shared/math';
+import { understory } from './campus-bank';
+import { MeshLambertNodeMaterial } from 'three/webgpu';
+import { normalViewGeometry } from 'three/tsl';
 import { AvenueCrown } from './avenue-leaves';
 import { polar, opaqueCoverage } from './foliage';
 import { streetLeaves } from './circuit-leaves';
@@ -175,12 +178,14 @@ export function nursery(edge: number) {
 
 export function windbreak(edge: number, scene: THREE.Scene, owned: Disposable[]) {
   const map = streetLeaves(true);
-  const leaves = new THREE.MeshLambertMaterial({
+  understory(edge, map, scene, owned);
+  const leaves = new MeshLambertNodeMaterial({
     map,
     side: THREE.DoubleSide,
     alphaTest: 0.296,
     vertexColors: true,
   });
+  leaves.normalNode = normalViewGeometry;
   opaqueCoverage(leaves);
   owned.push(map, leaves);
   const trees = nursery(edge);

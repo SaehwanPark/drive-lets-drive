@@ -15,6 +15,7 @@ import {
 } from '../src/renderer/campus-site';
 import { forms, nursery, shelterTree } from '../src/renderer/campus-grove';
 import { glassTransmission } from '../src/renderer/skills-centre';
+import { apronEarth, rearRise } from '../src/renderer/campus-bank';
 import { circles } from '../src/renderer/campus-apron';
 
 const layout = skillsLayout();
@@ -135,4 +136,37 @@ it('distinguishes two floors and avoids a uniformly lit clerestory', () => {
   expect(panes(2).filter((v) => v === 1)).toHaveLength(2);
   expect(panes(6).filter((v) => v === 1)).toHaveLength(3);
   expect(Math.max(...panes(7.35))).toBeLessThan(1);
+});
+
+it('joins all four rear aprons without raising a root or entering the course', () => {
+  const g = apronEarth(edge),
+    p = g.getAttribute('position');
+  const normals = g.getAttribute('normal');
+  let minimum = Infinity,
+    peak = 0,
+    minUp = 1;
+  const corners = new Map<string, number[]>();
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i),
+      y = p.getY(i),
+      z = p.getZ(i);
+    minimum = Math.min(minimum, Math.max(Math.abs(x), Math.abs(z)));
+    peak = Math.max(peak, y);
+    minUp = Math.min(minUp, normals.getY(i));
+    if (Math.abs(x) !== Math.abs(z)) continue;
+    const key = x + ',' + z;
+    const a = corners.get(key) ?? [];
+    a.push(y);
+    corners.set(key, a);
+  }
+  expect(minimum).toBe(edge);
+  expect(minUp).toBeGreaterThan(0.82);
+  expect(peak).toBeGreaterThan(10);
+  expect(peak).toBeLessThan(12.2);
+  expect([...corners.values()].every((a) => a.length === 2 && a[0] === a[1])).toBe(true);
+  for (const t of nursery(edge)) {
+    const [x, z] = locate(t.side, t.along, edge, t.depth);
+    expect(rearRise(x, z, t.depth)).toBe(0);
+  }
+  g.dispose();
 });
