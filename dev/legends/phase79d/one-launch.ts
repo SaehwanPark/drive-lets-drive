@@ -29,6 +29,7 @@ export function observeLaunch(sim: HeadlessSimulation, road: Track, index: numbe
     position: { ...v.position },
     velocity: { ...v.linearVelocity },
     revision: recordRevision(car),
+    ...(car === 'evo' ? { suspension: p.suspension } : {}),
     grade: road.points[index]!.grade,
   };
   assert(

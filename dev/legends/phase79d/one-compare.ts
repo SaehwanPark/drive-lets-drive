@@ -22,19 +22,19 @@ const evo = car === 'evo';
 const base = evo
   ? '96e7fafb53a4f9d97ea7ff2dff123a8ceaa8cf35'
   : 'd79e828cd28ca85a132ce4956e3486af2e306ca0';
-const held = evo ? undefined : '9697014dec73a8826abfdafa724417d9ab3d6dc8';
-const archive = 'docs/data/drive/79d-one/';
-const saved = evo ? 'docs/data/drive/79d-evo/' : 'docs/data/drive/79d-one-launch/';
+const held = evo
+  ? '4101b08f0503182fb8a5d96570e901ec89e68c89'
+  : '9697014dec73a8826abfdafa724417d9ab3d6dc8';
+const archive = evo ? 'docs/data/drive/79d-evo/' : 'docs/data/drive/79d-one/';
+const saved = evo ? 'docs/data/drive/79d-evo-contact/' : 'docs/data/drive/79d-one-launch/';
 const input = existsSync(dir + 'game.json') ? dir : saved;
-const archived = JSON.parse(
-  readFileSync(evo ? input + 'baseline.json' : archive + 'comparison.json', 'utf8'),
-);
+const archived = JSON.parse(readFileSync(archive + 'comparison.json', 'utf8'));
 assert.equal(archived.base, base);
 assert.equal(
   git('diff', '--name-only', base, source, '--', 'public/circuits', 'public/av/cars'),
   '',
 );
-if (held) assert.equal(git('diff', '--name-only', held, source, '--', archive), '');
+assert.equal(git('diff', '--name-only', held, source, '--', archive), '');
 const unchanged = fleet
   .filter((id) => id !== car)
   .map((id) => {
@@ -146,15 +146,14 @@ async function replay(fill: boolean) {
     sim.dispose();
   }
 }
-const old = evo ? archived.old : archived.current;
+const old = archived.current;
 const current = setup(p, recordRevision(car));
 if (evo) {
-  assert.deepEqual(old.revision, { physics: 4, version: 1 });
-  assert.deepEqual(current.revision, { physics: 13, version: 2 });
-  for (const k of ['mass', 'centerZM', 'tireHeightM', 'gearRatios', 'final'] as const)
-    assert.deepEqual(current[k], old[k]);
+  assert.deepEqual(old.revision, { physics: 13, version: 2 });
+  assert.deepEqual(current.revision, { physics: 14, version: 3 });
   assert(Math.abs(current.cgHeightM - current.tireHeightM) < 1e-9);
-} else assert.deepEqual({ ...current, revision: old.revision }, old);
+}
+assert.deepEqual({ ...current, revision: old.revision }, old);
 const full = await replay(true);
 const room = await replay(false);
 assert.equal(full.motionSha256, room.motionSha256);

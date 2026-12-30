@@ -208,6 +208,12 @@ export function instrumentHybrid(sim: HeadlessSimulation, clock: LapClock) {
       body[key + 'Length'] = w.suspensionLength;
       body[key + 'Compression'] = w.compression;
       body[key + 'Spring'] = rig['wheelSpringForces'][i]!;
+      const radial = rig['radial'];
+      if (radial) {
+        body[key + 'Hit'] = +w.grounded;
+        body[key + 'Travel'] = radial.travelM[i]!;
+        body[key + 'Stroke'] = radial.strokeM[i]!;
+      }
       body[key + 'Load'] = w.normalLoadN;
       body[key + 'Grip'] = c.gripN;
       body[key + 'Nm'] = w.driveTorqueNm!;
