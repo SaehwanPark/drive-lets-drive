@@ -46,6 +46,8 @@
 
 ### 확대 제작 순서 · 하루나산과 필라델피아
 
+**2026-12-30 · [누마노하라 #500](https://github.com/SaehwanPark/drive-lets-drive/issues/500) 국소 후보.** 출발 직선의 서쪽 억새와 동쪽 조릿대, 숲 가장자리와 예초 탐방로를 [같은 159 km/h의 두 화면](data/av/numanohara/README.md)에서 대조했다. 기준점 위치 차와 오른쪽 띠 모양, 이탈부의 기존 반복을 기록했다. [#501](https://github.com/SaehwanPark/drive-lets-drive/pull/501) 검수 전 미병합이며 다른 구간과 Phase 80L은 보류한다.
+
 **2026-12-30 · 3번가 북쪽 테라스 [#499 부분 병합](https://github.com/SaehwanPark/drive-lets-drive/pull/499).** 한 동과 그 바닥의 고정 충돌에 한정해 승인받았다. [필지와 보행로](data/av/third-hall/reference.md), [같은 경로의 세 장](data/av/third-hall/README.md)을 대조했다. 기준점 중경에는 전시관이 보이고 테라스 앞에서는 일부만 보인다. 기준점 속도와 호출 카드가 달라 체감은 미확인이다. Dot은 실제 전후 화면과 여섯 PNG 해시, 단일 footprint의 기존 물리 경로를 확인해 한 동의 중경만 부분 승인했다. 북측 공백·반복창·동속 체감은 미해결이다. 추가 필지·도로·차량 물리 변경은 범위 밖이다.
 
 **2026-12-30 · 필라델피아 3번가 근거리 검토 당시.** [#497](https://github.com/SaehwanPark/drive-lets-drive/issues/497)과 [#498 부분 병합](https://github.com/SaehwanPark/drive-lets-drive/pull/498)에서 월넛가와 체스트넛가 사이 동쪽 보행로와 서쪽 두 건물의 상점만 다뤘다. [현지 자료와 가정](data/av/third-497/reference.md), [FF Compact 한낮 주행과 이전 화면](data/av/third-497/README.md)을 함께 기록했다. 앞차 때문에 기준점 속도가 HUD 42 km/h에서 26 km/h로 달라졌다. 화단 뒤 공백과 점포 반복이 남아 있다. Dot은 실제 화면과 해시 네 개를 비교해 근거리만 부분 승인했다. 동쪽 약 150 m의 주행 가능 빈 땅에 실제 규모·용도를 부여하려면 지도/충돌을 포함한 구조 검토가 필요하다. 동조건 속도 체감과 중경·입면 반복은 미해결이다. 물리 변경은 별도 승인 전 하지 않으며 도시 전체로 확대하지 않는다.
