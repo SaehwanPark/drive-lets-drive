@@ -21,6 +21,7 @@ import type { WaysideKit } from './haruna-wayside';
 import { embankments } from './haruna-embankment';
 import { summitWood, apron } from './haruna-summit';
 import { treebelt } from './haruna-treebelt';
+import { outlookTrees, shadeFlank } from './haruna-outlook';
 import { layTrail } from './haruna-trail';
 import { onsen } from './haruna-onsen';
 
@@ -44,6 +45,7 @@ export function installPass(
   plantRavine(stands, east.ground);
   const hill = fitHillside(track, field, east.ground);
   clearBend(hill, stands);
+  shadeFlank(track, stands);
   const base = { vertexColors: true, side: T.DoubleSide };
   const rooms = new T.MeshBasicMaterial(base);
   attach(
@@ -100,7 +102,7 @@ export function installPass(
       hardware.poles,
       scene,
       resources,
-      treebelt(track, field, hill).concat(basin, bank.shrubs),
+      treebelt(track, field, hill).concat(basin, bank.shrubs, outlookTrees(track, field)),
       canopy,
     ),
     land: [east.geo],

@@ -1,4 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { expect, it } from 'vitest';
 import { parseTrack } from '../src/shared/circuit/track';
 import { cutFirst, cutLast } from '../src/shared/haruna-section';
@@ -20,6 +23,10 @@ import { openingEnd, beyondBend } from '../src/renderer/haruna-opening';
 import { trailBed } from '../src/renderer/haruna-trail';
 import { exposure, grassland, habitat, regrowth } from '../src/renderer/haruna-ecotopes';
 import { groundCover } from '../src/renderer/haruna-coppice';
+import { emptyGrove } from '../src/renderer/circuit-grove';
+import { bankProfile } from '../src/renderer/haruna-embankment';
+import { scarpStart, scarpEnd, scarpSurface, weathering } from '../src/renderer/haruna-scarp';
+import { outlookTrees, shadeFlank } from '../src/renderer/haruna-outlook';
 
 const down = parseTrack(JSON.parse(readFileSync('public/circuits/haruna.json', 'utf8')), 'haruna');
 const field = relief(down, shoulders, 4);
@@ -297,4 +304,73 @@ it('anchors the worn path to the same triangles and keeps the drain, path and un
   expect(regrowth(34, 0.15, 0).height).toBe(0);
   expect(regrowth(2, Infinity, 1).height).toBeLessThan(regrowth(2, Infinity, 0).height);
   expect(regrowth(12, 12, 0)).toEqual({ height: 1, density: 1 });
+});
+
+it('seats debris at 1368 on the exposed triangles and keeps the gravel shelf clear', () => {
+  const sections = down.points
+    .slice(scarpStart, scarpEnd + 1)
+    .map((_, j) => bankProfile(down, field, hill, scarpStart + j, -1).knots);
+  const { geometry, seat } = scarpSurface((i) => sections[i - scarpStart]!, hill);
+  const skin = new Mesh(geometry, new MeshBasicMaterial({ side: DoubleSide }));
+  const points = geometry.getAttribute('position');
+  let gap = Infinity;
+  for (let i = 0; i < points.count; i++)
+    gap = Math.min(gap, field.closest(points.getX(i), points.getZ(i)).d);
+  expect(gap).toBeGreaterThan(0.63);
+  for (const [i, section] of sections.entries()) {
+    const edge = new Vector3(...section[3]![0]);
+    expect(edge.distanceTo(new Vector3(...seat(i * 3, 0)))).toBeLessThan(0.0001);
+  }
+  for (const [s, r] of [
+    [51.58, 1.19],
+    [55.97, 2.15],
+    [79.36, 1.74],
+  ] as const) {
+    const [x, y, z] = seat(s, r);
+    const ray = new Raycaster(new Vector3(x, y + 2, z), new Vector3(0, -1, 0));
+    const face = ray.intersectObject(skin)[0]!;
+    expect(Math.max(face.point.y, hill.ground(x, z))).toBeCloseTo(y, 5);
+  }
+  const dry = weathering(seat(51.6, 1.16));
+  const wash = weathering(seat(56, 2));
+  expect(wash.wash).toBeGreaterThan(dry.wash);
+  expect(weathering(seat(55.5, 2)).damp).toBeGreaterThan(dry.damp);
+  skin.material.dispose();
+  geometry.dispose();
+});
+
+it('keeps the 1368 crowns outside the pole corridor and preserves the distant ridge', async () => {
+  const kit = Uint8Array.from(readFileSync('public/av/haruna/coppice.glb'));
+  const { scene } = await new GLTFLoader()
+    .setMeshoptDecoder(MeshoptDecoder)
+    .parseAsync(kit.buffer, '');
+  const trees = outlookTrees(down, field);
+  expect(trees.length).toBeGreaterThan(0);
+  for (const tree of trees) {
+    const { x, y, z, wide, deep, form } = tree;
+    expect(y).toBe(hill.ground(x, z));
+    const crown = scene.getObjectByName('Leaf' + form);
+    if (!(crown instanceof Mesh)) throw Error('Missing crown ' + form);
+    const points = crown.geometry.getAttribute('position');
+    let radius = 0;
+    for (let i = 0; i < points.count; i++)
+      radius = Math.max(radius, Math.hypot(wide * points.getX(i), deep * points.getZ(i)));
+    expect(field.closest(x, z).d - radius).toBeGreaterThan(4);
+  }
+  const stands = emptyGrove();
+  const at = transform(down, 1379, 1);
+  for (const offset of [28, 92]) {
+    const [x, , z] = at(offset, 0, 0);
+    stands.birch.push({
+      center: [x, field.ground(x, z), z],
+      size: [14, 16, 14],
+      yaw: 0,
+      color: 0x607141,
+    });
+  }
+  const [near, far] = stands.birch;
+  shadeFlank(down, stands);
+  expect(stands.birch[0]!.color).not.toBe(near!.color);
+  expect(stands.birch[0]).toEqual({ ...near, color: stands.birch[0]!.color });
+  expect(stands.birch[1]).toEqual(far);
 });

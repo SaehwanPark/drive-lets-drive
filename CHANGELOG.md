@@ -5,6 +5,11 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.1] - 2026-12-30
+
+- On the Haruna descent near station 1368, stones and ferns follow the cut behind the left rail. Shallow grooves end at the gravel shelf. A few groups of trees on the right frame the view across the valley.
+- The road, rail, power line, track collisions, driving controls and records are unchanged.
+
 ## [1.183.0] - 2026-12-30
 
 - In Haruna solo practice sections, enable Experimental steering under Controls and hold the assigned key with one steering direction. A short opposite steering input on a settled approach can shift load. Steering eases back if the rear starts to slide. You still control both pedals and the handbrake. Turn-in is experimental. The measured corner did not show a sustained inertia drift.

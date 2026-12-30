@@ -27,7 +27,13 @@ import { retaining, signClearance } from './haruna-contours';
 import { hasDrain, inset } from './haruna-drain';
 import { herb, plants, type Herb } from './haruna-herbs';
 
-export type Furrow = readonly [Herb, Point, number, number];
+export type Furrow = readonly [
+  kind: Herb | null,
+  base: Point,
+  scale: number,
+  value: number,
+  normal?: T.Vector3,
+];
 type Clump = { matrix: T.Matrix4; tint: T.Color };
 
 export function undergrowth(
@@ -42,15 +48,18 @@ export function undergrowth(
 ) {
   const rng = new SeededRng(188901);
   const clump = new T.Object3D();
+  const up = new T.Vector3(0, 1, 0);
+  const slope = new T.Quaternion();
   const patch = plants.flatMap((kind) =>
     [0, 1, 2].map((seed) => ({ kind, seed, cells: new Map<number, Clump[]>() })),
   );
-  function place(kind: Herb, base: Point, scale: number, value: number) {
+  function place(kind: Herb | null, base: Point, scale: number, value: number, normal?: T.Vector3) {
     const [x, y, z] = base;
     const r = scale * rng.range(0.72, 1.16);
     clump.position.set(x, y, z);
     clump.scale.set(r, scale * rng.range(0.71, 1.12), r * rng.range(0.83, 1.14));
     clump.rotation.set(0, rng.range(-Math.PI, Math.PI), 0);
+    if (normal) clump.quaternion.premultiply(slope.setFromUnitVectors(up, normal));
     clump.updateMatrix();
     const factor = rng.range(-1, 1);
     const tint = new T.Color(
@@ -59,7 +68,10 @@ export function undergrowth(
       0.92 - 0.21 * factor,
     ).multiplyScalar(value * rng.range(0.63, 1.21));
     const k = Math.floor(x / 47) * 1024 + Math.floor(z / 47);
-    const { cells } = patch[plants.indexOf(kind) * 3 + Math.floor(rng.next() * 3)]!;
+    const variant = Math.floor(rng.next() * 3);
+    // A replaced sample still owns its random draws on the rest of the route.
+    if (kind === null) return;
+    const { cells } = patch[plants.indexOf(kind) * 3 + variant]!;
     if (!cells.has(k)) cells.set(k, []);
     cells.get(k)!.push({ matrix: clump.matrix.clone(), tint });
   }
