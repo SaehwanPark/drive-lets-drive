@@ -12,9 +12,10 @@ import type { NpcProxyTransform } from '../shared/phase2-types';
 import type { WorldLayout } from '../shared/world-layout';
 import { ensureRapierReady, VehiclePhysicsRig } from '../physics/index';
 import { FixedTimestepLoop } from './fixed-loop';
-import { ReplayRecorder, type ReplayDocument } from './replay';
+import { ReplayRecorder, type DriftPractice, type ReplayDocument } from './replay';
 
 export interface SimulationOptions {
+  readonly driftPractice?: DriftPractice;
   readonly layout: WorldLayout;
   readonly seed?: number;
   readonly presetId?: VehicleId;
@@ -35,13 +36,19 @@ export class HeadlessSimulation {
   private seed: number;
   private readonly stepBuffer: SimEvent[] = [];
 
-  private constructor(layout: WorldLayout, seed: number, preset: VehiclePreset, mode: DrivingMode) {
+  private constructor(
+    layout: WorldLayout,
+    seed: number,
+    preset: VehiclePreset,
+    mode: DrivingMode,
+    practice?: DriftPractice,
+  ) {
     this.layout = layout;
     this.seed = seed;
     this.eventBus = new SimEventBus(256);
     this.rng = new SeededRng(seed);
     this.loop = new FixedTimestepLoop(FIXED_DT);
-    this.replay = new ReplayRecorder(16384);
+    this.replay = new ReplayRecorder(16384, practice);
     this.rig = new VehiclePhysicsRig(layout, preset, this.eventBus);
     this.rig.setDrivingMode(mode);
     this.replay.reset(seed, preset.id, mode, FIXED_DT);
@@ -52,15 +59,26 @@ export class HeadlessSimulation {
     const presetId = options.presetId ?? 'ff_compact';
     const mode = options.drivingMode ?? 'Comfort';
     const seed = options.seed ?? 42;
-    return new HeadlessSimulation(options.layout, seed, VEHICLE_PRESETS[presetId], mode);
+    const practice = options.driftPractice;
+    if (
+      practice &&
+      (options.layout.circuit?.id !== 'haruna' ||
+        options.layout.circuit.version !== 1 ||
+        options.layout.circuit.closed ||
+        mode !== 'Sport' ||
+        (options.layout.circuit.direction === 'reverse') !== practice.uphill)
+    )
+      throw Error('Expected a solo Haruna drill');
+    return new HeadlessSimulation(options.layout, seed, VEHICLE_PRESETS[presetId], mode, practice);
   }
 
   step(input: Readonly<RawInputFrame>, dt = FIXED_DT): void {
     this.replay.record(this.rig.snapshot.tick, input);
-    this.rig.step(input, dt);
+    this.rig.step(input, dt, !!this.replay.driftPractice);
   }
 
   createCircuitField(entries: readonly { preset: VehiclePreset; mode: DrivingMode }[]) {
+    if (this.replay.driftPractice) throw Error('Solo practice cannot enter a field');
     const rigs = [this.rig];
     for (let i = 1; i < entries.length; i++) {
       const entry = entries[i]!;

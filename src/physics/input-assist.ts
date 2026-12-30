@@ -1,16 +1,11 @@
-import { DriftIntent, type DriftFeedback } from '../shared/drift-intent';
+import { digitalStep, DriftSteering } from './drift-steering';
 import { clamp, clamp01, degToRad, expDamp, sign, smoothstep } from '../shared/math';
 export { applyMouseSteerCurve } from '../shared/mouse-curve';
 import type { AssistConfig, DrivingModeParams } from '../shared/presets';
 import type { ProcessedInputFrame, RawInputFrame, VehicleSnapshot } from '../shared/types';
 
 export interface InputAssistState {
-  readonly drift: {
-    intent: DriftIntent;
-    action: DriftFeedback['action'];
-    beforeRad: number;
-    afterRad: number;
-  };
+  readonly drift: DriftSteering;
   smoothedSteerNorm: number;
   smoothedFreelookYaw: number;
   smoothedFreelookPitch: number;
@@ -21,7 +16,7 @@ export interface InputAssistState {
 
 export function createInputAssistState(): InputAssistState {
   return {
-    drift: { intent: new DriftIntent(), action: 'input', beforeRad: 0, afterRad: 0 },
+    drift: new DriftSteering(),
     smoothedSteerNorm: 0,
     smoothedFreelookYaw: 0,
     smoothedFreelookPitch: 0,
@@ -85,22 +80,14 @@ export function stepInputAssist(
   frontSlipRad = 0,
   yawRateRadS = 0,
   car?: Readonly<VehicleSnapshot>,
+  driftPractice = false,
 ): ProcessedInputFrame {
   const absSpeed = Math.abs(forwardSpeedMs);
   const rawSteer = clamp(raw.steer, -1, 1);
 
   const response = (raw.assists?.response ?? 100) / 100;
   if (raw.isDigitalSteer) {
-    const rate =
-      Math.abs(rawSteer) < Math.abs(state.smoothedSteerNorm) ||
-      sign(rawSteer) !== sign(state.smoothedSteerNorm)
-        ? config.steerReturnRate
-        : config.steerRiseRate;
-    // The driver can alter the response time without changing steering
-    // lock, the speed curve or a vehicle's stock assist values.
-    const maxDelta = rate * dt * ((raw.keyboardResponse ?? 100) / 100) * response;
-    const delta = rawSteer - state.smoothedSteerNorm;
-    state.smoothedSteerNorm += clamp(delta, -maxDelta, maxDelta);
+    state.smoothedSteerNorm = digitalStep(state.smoothedSteerNorm, rawSteer, raw, config, dt);
   } else {
     state.smoothedSteerNorm = expDamp(state.smoothedSteerNorm, rawSteer, 24 * response, dt);
   }
@@ -158,13 +145,19 @@ export function stepInputAssist(
     }
   }
 
-  const totalSteerRad = clamp(baseSteerRad + countersteerRad, -degToRad(40), degToRad(40));
-
-  // Only the simulation consumes edges, once per tick for live input and replay.
-  const drift = state.drift;
-  if (car && raw.driftInput) drift.intent.step(raw.driftInput, car);
-  else if (drift.intent.phase !== 'idle') drift.intent.reset();
-  drift.beforeRad = drift.afterRad = totalSteerRad;
+  const stock = clamp(baseSteerRad + countersteerRad, -degToRad(40), degToRad(40));
+  const totalSteerRad = state.drift.step(
+    raw,
+    car,
+    driftPractice,
+    config,
+    dt,
+    maxSteerRad,
+    stock,
+    countersteerRad,
+    chassisSlipAngleRad,
+  );
+  if (state.drift.action === 'recover') countersteerRad = totalSteerRad - baseSteerRad;
 
   // Smoothed ABS modulates service brake when wheels approach lockup without chatter
   let targetAbsFactor = 1.0;

@@ -1,3 +1,6 @@
+import { isCar, type CarId } from '../shared/fleet';
+import { drills, type Drill } from '../shared/mountain';
+import { FIXED_DT } from '../shared/types';
 import { isDriftInput } from '../shared/drift-input';
 import {
   isResponsePercent,
@@ -8,7 +11,17 @@ import {
 import type { DrivingMode, RawInputFrame, VehicleId } from '../shared/types';
 import { isDrivingMode, isVehicleId } from '../shared/presets';
 
+// A donor preset alone cannot identify a mountain car. Only a tagged solo
+// drill opts into steering. Old 80A tapes may already contain logical bits.
+export interface DriftPractice {
+  readonly version: 1;
+  readonly car: CarId;
+  readonly drill: Drill;
+  readonly uphill: boolean;
+}
+
 export interface ReplayHeader {
+  readonly driftPractice?: DriftPractice;
   readonly schemaVersion: 1;
   readonly seed: number;
   readonly presetId: VehicleId;
@@ -25,6 +38,7 @@ export interface ReplayInputSample {
   readonly handbrake: number;
   readonly isDigitalSteer: boolean;
   readonly driftInput?: number;
+  readonly gearShiftRequest?: -1 | 1;
   readonly keyboardResponse?: number;
   readonly assists?: DriverAssists;
 }
@@ -43,6 +57,7 @@ export function applyReplaySample(frame: RawInputFrame, sample: ReplayInputSampl
   frame.keyboardResponse = sample.keyboardResponse ?? 100;
   frame.assists = sample.assists ?? STOCK_ASSISTS;
   frame.driftInput = sample.driftInput ?? 0;
+  frame.gearShiftRequest = sample.gearShiftRequest ?? 0;
 }
 
 const QUANT = 1000;
@@ -52,20 +67,22 @@ function quantize(v: number): number {
 }
 
 /**
- * Zero-allocation ring buffer recorder storing RLE input transitions in pre-allocated typed arrays.
+ * Bounded recorder storing RLE input transitions in pre-allocated typed arrays.
  * JSON serialization happens only when captureReplay() is explicitly called outside the hot loop.
  */
 export class ReplayRecorder {
   private readonly maxSamples: number;
   private readonly ticks: Int32Array;
-  private readonly throttle: Float32Array;
-  private readonly brake: Float32Array;
-  private readonly steer: Float32Array;
-  private readonly handbrake: Float32Array;
+  private readonly throttle: Float32Array | Float64Array;
+  private readonly brake: Float32Array | Float64Array;
+  private readonly steer: Float32Array | Float64Array;
+  private readonly handbrake: Float32Array | Float64Array;
   private readonly keyboardRates: Uint8Array;
   private readonly assists: Uint8Array;
   private readonly drift: Uint8Array;
   private readonly flags: Uint8Array;
+  private readonly shift?: Int8Array;
+  private truncated = false;
   private sampleCount = 0;
 
   private lastThrottle = Number.NaN;
@@ -80,13 +97,20 @@ export class ReplayRecorder {
   private dtSec = 1 / 120;
   private totalTicks = 0;
 
-  constructor(maxSamples = 8192) {
+  constructor(
+    maxSamples = 8192,
+    readonly driftPractice?: DriftPractice,
+  ) {
+    // Preserve continuous keyThrottle and override values exactly without
+    // changing the analog values sent to the live physics step.
+    const Channel = driftPractice ? Float64Array : Float32Array;
+    if (driftPractice) this.shift = new Int8Array(maxSamples);
     this.maxSamples = maxSamples;
     this.ticks = new Int32Array(maxSamples);
-    this.throttle = new Float32Array(maxSamples);
-    this.brake = new Float32Array(maxSamples);
-    this.steer = new Float32Array(maxSamples);
-    this.handbrake = new Float32Array(maxSamples);
+    this.throttle = new Channel(maxSamples);
+    this.brake = new Channel(maxSamples);
+    this.steer = new Channel(maxSamples);
+    this.handbrake = new Channel(maxSamples);
     this.assists = new Uint8Array(maxSamples * 3);
     this.drift = new Uint8Array(maxSamples);
     this.flags = new Uint8Array(maxSamples);
@@ -100,6 +124,7 @@ export class ReplayRecorder {
     this.dtSec = dtSec;
     this.totalTicks = 0;
     this.sampleCount = 0;
+    this.truncated = false;
     this.lastThrottle = Number.NaN;
     this.lastBrake = Number.NaN;
     this.lastSteer = Number.NaN;
@@ -109,10 +134,10 @@ export class ReplayRecorder {
 
   record(tick: number, input: Readonly<RawInputFrame>): void {
     this.totalTicks = tick + 1;
-    const t = quantize(input.throttle);
-    const b = quantize(input.brake);
-    const s = quantize(input.steer);
-    const h = quantize(input.handbrake);
+    const t = this.driftPractice ? input.throttle : quantize(input.throttle);
+    const b = this.driftPractice ? input.brake : quantize(input.brake);
+    const s = this.driftPractice ? input.steer : quantize(input.steer);
+    const h = this.driftPractice ? input.handbrake : quantize(input.handbrake);
     const d = input.isDigitalSteer ? 1 : 0;
     const drift = input.driftInput ?? 0;
     const rate = input.keyboardResponse ?? 100;
@@ -125,6 +150,7 @@ export class ReplayRecorder {
       s === this.lastSteer &&
       h === this.lastHandbrake &&
       d === this.lastDigital &&
+      (!this.shift || this.shift[this.sampleCount - 1] === input.gearShiftRequest) &&
       drift === this.drift[this.sampleCount - 1] &&
       levels.response === this.assists[prev] &&
       levels.countersteer === this.assists[prev + 1] &&
@@ -134,7 +160,10 @@ export class ReplayRecorder {
       return;
     }
 
-    if (this.sampleCount >= this.maxSamples) return;
+    if (this.sampleCount >= this.maxSamples) {
+      this.truncated = true;
+      return;
+    }
     const idx = this.sampleCount;
     this.ticks[idx] = tick;
     this.throttle[idx] = t;
@@ -145,6 +174,7 @@ export class ReplayRecorder {
     this.assists[idx * 3 + 1] = levels.countersteer;
     this.assists[idx * 3 + 2] = levels.stability;
     this.drift[idx] = drift;
+    if (this.shift) this.shift[idx] = input.gearShiftRequest;
     this.flags[idx] = d;
     this.keyboardRates[idx] = rate;
     this.sampleCount += 1;
@@ -157,8 +187,10 @@ export class ReplayRecorder {
   }
 
   export(): ReplayDocument {
+    if (this.driftPractice && this.truncated) throw Error('Incomplete practice recording');
     const samples: ReplayInputSample[] = [];
     for (let i = 0; i < this.sampleCount; i += 1) {
+      const shift = this.shift?.[i];
       const rate = this.keyboardRates[i] ?? 100;
       const response = this.assists[i * 3]!,
         countersteer = this.assists[i * 3 + 1]!,
@@ -173,11 +205,13 @@ export class ReplayRecorder {
         steer: this.steer[i] ?? 0,
         handbrake: this.handbrake[i] ?? 0,
         isDigitalSteer: (this.flags[i] ?? 1) === 1,
+        ...(shift === -1 || shift === 1 ? { gearShiftRequest: shift } : {}),
         ...(this.drift[i] ? { driftInput: this.drift[i]! } : {}),
         ...(rate === 100 ? {} : { keyboardResponse: rate }),
       });
     }
     return {
+      ...(this.driftPractice && { driftPractice: this.driftPractice }),
       schemaVersion: 1,
       seed: this.seed,
       presetId: this.presetId,
@@ -211,6 +245,22 @@ export function parseReplayDocument(raw: unknown): ReplayDocument | null {
   ) {
     return null;
   }
+  const practice = raw.driftPractice;
+  let driftPractice: DriftPractice | undefined;
+  if (practice !== undefined) {
+    if (
+      !isRecord(practice) ||
+      practice.version !== 1 ||
+      !isCar(practice.car) ||
+      typeof practice.uphill !== 'boolean' ||
+      raw.dtSec !== FIXED_DT ||
+      raw.drivingMode !== 'Sport'
+    )
+      return null;
+    const drill = drills.find((id) => id === practice.drill);
+    if (!drill) return null;
+    driftPractice = { version: 1, car: practice.car, uphill: practice.uphill, drill };
+  }
   const samples: ReplayInputSample[] = [];
   for (const item of raw.samples) {
     if (
@@ -227,6 +277,10 @@ export function parseReplayDocument(raw: unknown): ReplayDocument | null {
       typeof item.handbrake !== 'number' ||
       !Number.isFinite(item.handbrake) ||
       typeof item.isDigitalSteer !== 'boolean' ||
+      (driftPractice &&
+        (item.tick >= raw.totalTicks || item.tick <= (samples.at(-1)?.tick ?? -1))) ||
+      (item.gearShiftRequest !== undefined &&
+        (!driftPractice || (item.gearShiftRequest !== 1 && item.gearShiftRequest !== -1))) ||
       (item.driftInput !== undefined && !isDriftInput(item.driftInput)) ||
       (item.assists !== undefined && !isDriverAssists(item.assists)) ||
       (item.keyboardResponse !== undefined && !isResponsePercent(item.keyboardResponse))
@@ -240,12 +294,15 @@ export function parseReplayDocument(raw: unknown): ReplayDocument | null {
       steer: item.steer,
       handbrake: item.handbrake,
       isDigitalSteer: item.isDigitalSteer,
+      ...(item.gearShiftRequest === undefined ? {} : { gearShiftRequest: item.gearShiftRequest }),
       ...(item.driftInput === undefined ? {} : { driftInput: item.driftInput }),
       ...(item.assists === undefined ? {} : { assists: { ...item.assists } }),
       ...(item.keyboardResponse === undefined ? {} : { keyboardResponse: item.keyboardResponse }),
     });
   }
+  if (driftPractice && raw.totalTicks && samples[0]?.tick !== 0) return null;
   return {
+    ...(driftPractice && { driftPractice }),
     schemaVersion: 1,
     seed: raw.seed,
     presetId: raw.presetId,

@@ -34,6 +34,11 @@ export async function mountainRun(
   let clock = fresh();
   clock.best = prior?.lap ?? null;
   return {
+    // No best, ghost or trophy path may share a run with assisted steering.
+    driftDrill:
+      settings.driftEnabled && !setup.duel && !trip && !clean && !replay
+        ? (setup.drill ?? undefined)
+        : undefined,
     trip,
     section,
     start,

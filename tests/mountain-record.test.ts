@@ -38,13 +38,21 @@ it('never writes invalid or practice runs and handles full storage', async () =>
     throw new DOMException('quota', 'QuotaExceededError');
   });
   vi.stubGlobal('localStorage', { getItem: () => null, setItem });
-  const run = await mountainRun(track, setup, DEFAULT_SETTINGS);
+  const enabled = { ...DEFAULT_SETTINGS, driftEnabled: true };
+  expect(mountainKey(track, setup.car, enabled)).toBe(key);
+  const run = await mountainRun(track, setup, enabled);
+  expect(run.driftDrill).toBeUndefined();
   let tick = 0;
   for (let s = track.points[run.start]!.s; s < track.length + 2; s++)
     run.clock.advance(++tick, s, s < 50 || s > 60, 1);
   expect(run.done).toBe(true);
   expect(run.clock.best).toBeNull();
-  const drill = await mountainRun(track, { ...setup, drill: 'entry' }, DEFAULT_SETTINGS);
+  const drill = await mountainRun(track, { ...setup, drill: 'entry' }, enabled);
+  expect(drill.driftDrill).toBe('entry');
+  expect(drill.clock.clean).toBeUndefined();
+  expect(
+    (await mountainRun(track, { ...setup, drill: 'entry' }, DEFAULT_SETTINGS)).driftDrill,
+  ).toBeUndefined();
   expect(drill.replay).toBeNull();
   expect(drill.clock.save).toBeUndefined();
   expect(setItem).not.toHaveBeenCalled();

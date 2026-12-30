@@ -5,6 +5,11 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.0] - 2026-12-30
+
+- In Haruna solo practice sections, enable Drift assist under Controls and hold the assigned key with one steering direction. A short opposite steering input on a settled approach can shift load. Steering eases back if the rear starts to slide. You still control both pedals and the handbrake.
+- Assistance defaults to off. Full runs, round trips, races and other modes keep their existing handling and records. Assisted practice recordings identify the car and drill and replay the same steering logic.
+
 ## [1.182.1] - 2026-12-30
 
 - Controls now lets you enable and rebind a keyboard drift request. Hold X and steer left or right to see the request. It defaults to off and does not change vehicle handling.
