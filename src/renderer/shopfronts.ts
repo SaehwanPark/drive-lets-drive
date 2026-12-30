@@ -1,3 +1,4 @@
+import { marketFace, MarketRooms } from './market-rooms';
 import { onThird, ThirdShops, thirdReveals } from './third-shops';
 import { type StreetRange, streetRanges } from './street-range';
 import { upperStoreys, roofline } from './urban-masonry';
@@ -19,7 +20,12 @@ export function shopRow(
   trim: Placement[],
   labels: Awnings,
   glass: DisplayWindows,
-  details?: { blocks: readonly BlockDesign[]; carving: MeshBatch; third: ThirdShops },
+  details?: {
+    blocks: readonly BlockDesign[];
+    carving: MeshBatch;
+    third: ThirdShops;
+    market: MarketRooms;
+  },
 ) {
   const yaw = (b.yawRad ?? 0) + (side * Math.PI) / 2;
   const w = side % 2 === 0 ? b.halfWidthX : b.halfLengthZ;
@@ -56,6 +62,10 @@ export function shopRow(
   });
   function piece(offset: number, height: number, depth: number, size: Point, color: number) {
     trim.push({ center: at(offset, height, depth), size, color, yaw });
+  }
+  if (details && marketFace(b, side)) {
+    details.market.add(b, side, at, labels, glass);
+    return;
   }
   const row = onThird(b, side) ? details : undefined;
   if (row) thirdReveals(b, at, row.carving);
@@ -95,7 +105,7 @@ export function buildShopfronts(
 ) {
   const roofs = new MeshBatch();
   const carving = new MeshBatch();
-  const details = { blocks, carving, third: new ThirdShops() };
+  const details = { blocks, carving, third: new ThirdShops(), market: new MarketRooms() };
   const trim: Placement[] = [],
     labels = new Awnings(),
     glass = new DisplayWindows(),
@@ -107,12 +117,15 @@ export function buildShopfronts(
         side,
         trim,
         labels,
-        b.frontage || b.east || b.old?.faces.includes(side) ? gallery : glass,
+        !marketFace(b, side) && (b.frontage || b.east || b.old?.faces.includes(side))
+          ? gallery
+          : glass,
         details,
       );
     if (b.east === 'bank' || b.east === 'terminal') marketRoof(b, roofs);
     else roofline(b, roofs);
   }
+  details.market.install(group, disposables, night);
   details.third.install(group, disposables);
   if (carving.vertexCount) {
     const relief = new THREE.Mesh(
