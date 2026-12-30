@@ -1,5 +1,9 @@
 import { it, expect } from 'vitest';
 import { evaluateTorqueCurve } from '../src/physics/drivetrain';
+import { CircuitDriver } from '../src/core/competition/driver';
+import { prepareChassis } from '../src/physics/chassis-load';
+import { guideBinding } from '../src/shared/circuit/guide-binding';
+import limits from '../src/data/generated/mountain-limits.json';
 import { guideProfile } from '../src/data/guide-profile';
 import {
   VEHICLE_PRESET_ORDER,
@@ -166,4 +170,31 @@ it('keeps the mid-engine axle layout and staggered tyres independent of the RR r
       6,
     );
   }
+});
+
+it('uses the Evo contact setup for both stock guidance and live mountain opponents', () => {
+  const stock = mountainPreset('evo6');
+  const p = prepareChassis(stock);
+  expect(p.mountain).toMatchObject({ physics: 6, version: 2 });
+  expect(p.massDistribution!.frontFraction * p.massKg).toBeCloseTo(820, 9);
+  expect(p.comOffsetZM).toBeCloseTo(2.51 * (0.5 - 820 / 1360), 9);
+  expect(p.drivetrain).toMatchObject({ coastBraking: 'driven', tractionFeedback: 'axle' });
+  expect(p.tire.combinedDemand).toBe('contact');
+  expect(mountainPreset('gc8').tire.combinedDemand).toBeUndefined();
+  expect(mountainPreset(stock.id).massDistribution).toBeUndefined();
+
+  const measured = limits.evo6;
+  expect(guideProfile(p, 'Sport', STOCK_ASSISTS)).toEqual(
+    guideProfile(stock, 'Sport', STOCK_ASSISTS),
+  );
+  expect(guideBinding(p, 'Sport', STOCK_ASSISTS, { ...measured, launch: 1227 })).not.toBe(
+    measured.binding,
+  );
+  expect(() => guideProfile(p, 'Sport', { ...STOCK_ASSISTS, stability: 50 })).toThrow();
+  const track = slope();
+  expect(() => new CircuitDriver(track, 71, 1, undefined, p)).not.toThrow();
+  delete p.tire.combinedDemand;
+  expect(() => guideProfile(p, 'Sport', STOCK_ASSISTS)).toThrow();
+  expect(() => new CircuitDriver(track, 71, 1, undefined, p)).toThrow();
+  expect(stock.tire.combinedDemand).toBe('contact');
 });

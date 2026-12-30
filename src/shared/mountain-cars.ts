@@ -39,6 +39,8 @@ interface Stock {
   mu: number;
   drag: number;
   version: number;
+  /** Opt into the axle feedback, driven coast and contact demand together. */
+  contactPhysics?: number;
 }
 const specs: Record<MountainModel, Stock> = {
   gc8: {
@@ -85,7 +87,8 @@ const specs: Record<MountainModel, Stock> = {
     position: 'front',
     driven: 'all',
     rearVectoring: 'yaw-demand',
-    frontWeight: 0.6,
+    // 1999.01 GSR without sunroof, 820/540 kg at vehicle weight (79A, M 8-5).
+    frontWeight: 820 / 1360,
     cg: 0.53,
     curve: [
       [850, 158],
@@ -105,7 +108,8 @@ const specs: Record<MountainModel, Stock> = {
     spring: 43200,
     mu: 1.12,
     drag: 0.73,
-    version: 1,
+    contactPhysics: 6,
+    version: 2,
   },
   r32: {
     base: 'fr_coupe',
@@ -222,7 +226,7 @@ function build(id: MountainModel): VehiclePreset {
   p.mountain = {
     id,
     version: s.version,
-    physics: 5,
+    physics: s.contactPhysics ?? 5,
     engine: s.engine,
     induction: id === 'r32' ? 'twin-turbo' : id === 'evo6' || id === 'gc8' ? 'turbo' : 'natural',
     position: s.position,
@@ -286,6 +290,12 @@ function build(id: MountainModel): VehiclePreset {
     drivetrainEfficiency: s.efficiency,
     liftOffOversteerFactor: 0.14,
   };
+  if (s.contactPhysics !== undefined) {
+    p.massDistribution = { frontFraction: s.frontWeight, cgHeightM: s.cg };
+    p.drivetrain.coastBraking = 'driven';
+    p.drivetrain.tractionFeedback = 'axle';
+    p.tire.combinedDemand = 'contact';
+  }
   return p;
 }
 
