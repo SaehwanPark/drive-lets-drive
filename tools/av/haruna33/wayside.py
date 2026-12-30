@@ -9,6 +9,7 @@ from mathutils import Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import assemble
 import highland
+import numanohara
 import onsen
 
 source = assemble.SOURCE.with_name('wayside.blend')
@@ -37,6 +38,10 @@ def prepare():
     for part in group:
       obj = part.finish((x, 0, 0))
       obj['anchor'] = 'Road shoulder' if x < 8 else 'Entry landing'
+  for k, form in enumerate((numanohara.silver_grass, numanohara.sasa, numanohara.talus)):
+    for index in (0, 1):
+      piece = form(index).finish((k * 3 + index * 1.4, 0, -4))
+      piece['anchor'] = 'Local soil surface'
   bpy.context.preferences.filepaths.save_version = 0
   bpy.context.view_layer.update()
   assert 'FINISHED' in bpy.ops.wm.save_as_mainfile(filepath=str(source), compress=True)
@@ -55,7 +60,16 @@ def study(name):
       clone.hide_render = False
       clone.location = (x, -z, y)
 
-  if name == 'steps':
+  if name == 'field':
+    place('Susuki0', -1.48, 0, 0.16)
+    place('Susuki1', -0.93, 0, -0.52)
+    place('Sedge1', -0.69, 0, 0.46)
+    place('Talus0', 0.15, 0, 0.61)
+    place('Talus1', 0.31, 0, -0.43)
+    place('Sasa0', 1.06, 0, 0.17)
+    place('Sasa1', 1.68, 0, -0.44)
+    eye, aim = (-1.76, -5.93, 2.04), (0, 0, 0.68)
+  elif name == 'steps':
     place('Balcony Shoji Lamps Rails', 12.62, 3.4)
     place('Stairs Runlet StepLight')
     eye, aim = (-31.6, 28.2, 12.4), (11.4, 0, 9.77)
@@ -95,7 +109,8 @@ def study(name):
   scene.collection.objects.link(scene.camera)
   scene.camera.location = eye
   scene.camera.rotation_euler = (Vector(aim) - Vector(eye)).to_track_quat('-Z', 'Y').to_euler()
-  scene.render.filepath = str(assemble.ROOT / 'artifacts/av/415/studies' / name)
+  root = 'ecotopes' if name == 'field' else '415'
+  scene.render.filepath = str(assemble.ROOT / 'artifacts/av' / root / 'studies' / name)
   bpy.ops.render.render(write_still=True)
 
 
@@ -103,6 +118,8 @@ if __name__ == '__main__':
   if '--generate' in sys.argv:
     prepare()
   assemble.export(source, target)
+  if '--field' in sys.argv:
+    study('field')
   if '--inspect' in sys.argv:
     study('cable')
     study('steps')

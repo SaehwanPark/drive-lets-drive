@@ -2284,7 +2284,7 @@
     },
     {
       "path": "assets/source/haruna33/wayside.blend",
-      "purpose": "White cable posts, highland vegetation, battered walls, stone steps, lamps and a hill hotel",
+      "purpose": "Cable posts, Numanohara silver grass, dwarf bamboo, talus, battered walls, stone steps, lamps and a hill hotel",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av/haruna33",
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
@@ -2293,7 +2293,7 @@
     },
     {
       "path": "public/av/haruna/wayside.glb",
-      "purpose": "Gunma 33 highland, forest cuts and Ikaho approach components",
+      "purpose": "Gunma 33 highland grasses, fractured bank stones, forest cuts and Ikaho approach components",
       "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/haruna33",
       "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
