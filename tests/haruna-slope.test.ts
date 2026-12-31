@@ -19,6 +19,8 @@ import { StripMesh } from '../src/renderer/haruna-sweep';
 import { eastSlope } from '../src/renderer/haruna-hills';
 import { linePoles } from '../src/renderer/haruna-feeders';
 import { woodland } from '../src/renderer/haruna-woodland';
+import { treebelt } from '../src/renderer/haruna-treebelt';
+import { woodline } from '../src/renderer/haruna-woodline';
 import { openingEnd, beyondBend } from '../src/renderer/haruna-opening';
 import { trailBed } from '../src/renderer/haruna-trail';
 import { meadowShare, plantMeadow } from '../src/renderer/haruna-grassland';
@@ -417,4 +419,39 @@ it('keeps the 1368 crowns outside the pole corridor and preserves the distant ri
   expect(stands.birch[0]!.color).not.toBe(near!.color);
   expect(stands.birch[0]).toEqual({ ...near, color: stands.birch[0]!.color });
   expect(stands.birch[1]).toEqual(far);
+});
+
+it('keeps roots, mature silhouettes and the adjoining forest at the first wooded bend', () => {
+  const planted = treebelt(down, field, hill);
+  const { trees, herbs } = woodline(down, planted);
+  const at = new Map(planted.map((t) => [t.x, t]));
+  expect(herbs.length).toBeGreaterThan(0);
+  expect(herbs.length + trees.length).toBe(planted.length);
+  const local = (x: number, z: number) => {
+    const start = down.points[465]!,
+      end = down.points[520]!;
+    return (
+      (x - start.x) * start.rz > (z - start.z) * start.rx &&
+      (x - end.x) * end.rz < (z - end.z) * end.rx &&
+      x >= start.x - 30 &&
+      x <= end.x + 30
+    );
+  };
+  for (const t of trees) {
+    const old = at.get(t.x)!;
+    if (old === t) continue;
+    expect(local(t.x, t.z)).toBe(true);
+    expect([t.y, t.z, t.form, t.yaw]).toEqual([old.y, old.z, old.form, old.yaw]);
+    if (t.form < 10) expect([t.wide, t.deep, t.tall]).toEqual([old.wide, old.deep, old.tall]);
+    expect(t.wide).toBeLessThanOrEqual(old.wide);
+    expect(t.deep).toBeLessThanOrEqual(old.deep);
+    expect(t.tall).toBeLessThanOrEqual(old.tall);
+  }
+  for (const [, [x, y, z], scale] of herbs) {
+    expect(local(x, z)).toBe(true);
+    const old = at.get(x)!;
+    expect(old.form).toBeGreaterThanOrEqual(14);
+    expect([y, z]).toEqual([hill.ground(x, z), old.z]);
+    expect(field.closest(x, z).d).toBeGreaterThan(2 * scale);
+  }
 });
