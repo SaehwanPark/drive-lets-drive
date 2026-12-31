@@ -4,7 +4,7 @@ import { edge } from '../shared/circuit/ribbon';
 import { SeededRng, lerp } from '../shared/math';
 import { verge } from './eifel';
 import type { Home } from './ahr-gardens';
-import { railSlot, tracks, walk } from './ahr-banks';
+import { campFrame, passage, pitch, railSlot, tracks, walk } from './ahr-banks';
 import { adenau } from './north-ground';
 import type { MeshBatch, Point } from './mesh-batch';
 import type { RoadLayer } from './haruna-mesh';
@@ -143,7 +143,13 @@ export function facilities(
 }
 const outfits = [0xffe8dd, 0xd88263, 0x96aebf, 0xbecbb7, 0xdebc5d, 0x838e9e];
 const pose = ['Reader', 'Watcher', 'Photographer'] as const;
-export function spectatorBanks(track: Track, casting: Layer, earth: MeshBatch, surveyed = false) {
+export function spectatorBanks(
+  track: Track,
+  casting: Pick<Layer, 'add'>,
+  earth: MeshBatch,
+  fabric?: MeshBatch,
+) {
+  const surveyed = !!fabric;
   const rng = new SeededRng(8419),
     tufts = new SeededRng(69148);
   for (const [j, { i, p, side, camp, first, last }] of Array.from(visitors(track)).entries()) {
@@ -217,25 +223,63 @@ export function spectatorBanks(track: Track, casting: Layer, earth: MeshBatch, s
         );
       }
     }
+    const site = surveyed && camp ? pitch(i) : undefined;
     const yaw = Math.atan2(p.rx * side, p.rz * side);
     for (let row = 0; row < (camp ? 2 : 1); row++) {
       for (let k = 0; k < 9; k++) {
         const group = Math.sin(3.7 * j + Math.floor(k / 3) * 2.15 + 0.7 * row);
         if (rng.next() < (row ? 0.66 : camp ? 0.2 : 0.37) + 0.25 * group) continue;
         const d = rng.range(7.76, 8.58) + row * 1.68;
-        const at = pos(d, height + (d - 6.86) * 0.06 - 0.03, (k + rng.range(0.25, 0.73)) / 9);
+        const t = (k + rng.range(0.25, 0.73)) / 9;
         const a = yaw + rng.range(-0.83, 0.37);
         const cloth = outfits[Math.floor(rng.next() * outfits.length)]!;
         if (surveyed && !row && j % 4 !== 1 && k === railSlot(j)) continue;
+        // Consume the existing draws even where the access aisle is empty,
+        // so the other spectator banks retain their original occupants.
+        const size = rng.range(0.89, 1.08),
+          shade = rng.range(0.79, 1.28);
+        if (camp && surveyed && passage(i, t)) continue;
+        const groupAt =
+          site && row && Math.abs(t - site.t) < 0.24
+            ? campFrame(pos, d + 1.13, t)(0, -0.03, 0)
+            : pos(d, height + (d - 6.86) * 0.06 - 0.03, t);
         casting.add(
           pose[(k + 2 * j + row) % 3]!,
-          fixed(at, Math.cos(a), -Math.sin(a), rng.range(0.89, 1.08)),
+          fixed(groupAt, Math.cos(a), -Math.sin(a), size),
           cloth,
-          rng.range(0.79, 1.28),
+          shade,
         );
       }
     }
-    if (camp && j % 3 !== 1) {
+    if (site?.kind === 'caravan') {
+      const park = campFrame(pos, 18.04, site.t);
+      casting.add('Caravan', (x, h, z) => park(-x, h, -z), 0xfaf7f1);
+    } else if (site?.kind === 'canopy' && fabric) {
+      const place = campFrame(pos, site.depth, site.t);
+      const roof = (x: number, h: number, z: number) =>
+        place(x * site.span, h > 2.39 ? 2.39 + (h - 2.39) * site.span ** 2 : h, z * site.span);
+      casting.add('Gazebo', roof, site.tint);
+      if (site.rear) {
+        // A pleated windbreak hangs between the two uphill uprights.
+        // The two open sides and the low hem reveal the legs and chairs.
+        const hem = (n: number, top: boolean) => {
+          const slack = Math.sin((Math.PI * n) / 12);
+          return roof(
+            2.35 + (n % 2 ? 0.047 : -0.047) * slack,
+            top ? 2.19 : 0.38 - 0.1 * slack,
+            (4.7 * n) / 12 - 2.35,
+          );
+        };
+        for (let n = 0; n < 12; n++)
+          fabric.quad(
+            n === 0 || n === 11 ? 0xbbb8ab : site.tint,
+            hem(n, false),
+            hem(n, true),
+            hem(n + 1, true),
+            hem(n + 1, false),
+          );
+      }
+    } else if (camp && !surveyed && j % 3 !== 1) {
       const unit = j % 2 ? 'Gazebo' : 'Caravan';
       // Follow the measured descent of the terrace along the trailer axle.
       const a = pos(15.64, height + 0.61, 0.5);

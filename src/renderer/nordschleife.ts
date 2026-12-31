@@ -49,9 +49,17 @@ export async function northCourse(track: Track, fox?: Venue): Promise<Venue> {
       const banks = new MeshBatch();
       t13(course, layers, sky);
       facilities(course, layers, sky, fields?.homes);
-      spectatorBanks(course, layers.casting, banks, !!fields);
+      const fabric = fields ? new MeshBatch() : undefined;
+      spectatorBanks(course, layers.casting, banks, fabric);
       const props = { side: THREE.DoubleSide, vertexColors: true } as const;
       const frame = new THREE.MeshStandardMaterial({ ...props, roughness: 0.82, metalness: 0.07 });
+      if (fabric) {
+        const cloth = new THREE.Mesh(fabric.build(), frame);
+        cloth.name = 'Nordschleife windbreaks';
+        cloth.castShadow = cloth.receiveShadow = true;
+        scene.add(cloth);
+        resources.push(cloth.geometry);
+      }
       const glass = new THREE.MeshStandardMaterial({ ...props, roughness: 0.17, metalness: 0.48 });
       // Dark antireflective cover. A smooth metallic surface turned all of the
       // bank white when the roofs caught the midday sun along the grid.
