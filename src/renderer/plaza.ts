@@ -147,7 +147,7 @@ export function forecourt(layout: WorldLayout, stone: THREE.Texture, resources: 
     const stone = surface.mul(squareInlay(hall, resources)).mul(border);
     const bank = bankFinish();
     mat.colorNode = mix(
-      stone.mul(bank.tint),
+      stone.mul(bank.tint).mul(park.trim),
       lawnColor(resources, wear.max(park.wear)).mul(field.r).mul(border),
       grass.max(bank.grass).max(park.grass),
     );

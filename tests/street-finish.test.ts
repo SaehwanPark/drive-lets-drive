@@ -5,13 +5,28 @@ import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { expect, it } from 'vitest';
 import { PHILLY_GRAPH as graph, PHILLY_WORLD_LAYOUT as layout } from '../src/data/philly-city';
+import { pennWalk } from '../src/renderer/park-walks';
 import { forecourtField } from '../src/renderer/plaza';
 import { TrafficSignals } from '../src/renderer/traffic-signals';
 import { GuideMarks } from '../src/renderer/circuit-guide';
 import { CornerGuide } from '../src/shared/circuit/guide';
 import { parseTrack, TrackPosition } from '../src/shared/circuit/track';
-import { streets } from '../src/shared/street-border';
+import { inRoad, streets } from '../src/shared/street-border';
 import { lanePaint, throughNodes } from '../src/shared/street-paint';
+
+it('keeps the Broad St lawn and its brick edge clear of streets, sidewalks and shops', () => {
+  const p = pennWalk;
+  const edges = streets(graph);
+  const bench = layout.street!.benches.find(
+    (b) => Math.abs(b.center[2] - p.benchZ) < 0.02 && Math.abs(b.center[0] + 10.43) < 0.02,
+  )!;
+  expect(bench.center[0] - p.east).toBeGreaterThan(2);
+  const shop = layout.buildings!.find((b) => b.centerX === -55 && b.centerZ === 157.5)!;
+  expect(shop.centerZ - shop.halfLengthZ - p.south).toBeGreaterThan(5);
+  for (const x of [p.east, p.west]) {
+    for (const z of [p.north + p.slope * x, p.south]) expect(inRoad(edges, x, z, 4.2)).toBe(false);
+  }
+});
 
 it('retains the unpainted gap between wider expressway stripes and ordinary double lines', () => {
   const roads = streets(graph);
