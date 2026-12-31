@@ -97,3 +97,19 @@ it('keeps the south gate closed beneath the recessed balcony window and set-back
   mesh.geometry.dispose();
   mesh.material.dispose();
 });
+
+it('seats the Independence Hall rail on the roof and leaves daylight between the posts', () => {
+  const hall = halls.find((lm) => lm.kind === 'independence_hall')!;
+  const wall = new MeshBatch();
+  civicHall(hall, wall, new MeshBatch());
+  const roof = new Mesh(wall.build(), new MeshBasicMaterial());
+  const top = hallProfile(hall, false).top;
+  const hits = (x: number, h: number) =>
+    new Raycaster(new Vector3(x, top + h, -24), new Vector3(0, 0, 1), 0, 6).intersectObject(roof);
+  expect(hits(0, 2.54)).not.toHaveLength(0);
+  expect(hits(0, 3.02)).not.toHaveLength(0);
+  expect(hits(0.18, 3.02)).toHaveLength(0);
+  expect(hits(0.18, 3.46)).not.toHaveLength(0);
+  roof.geometry.dispose();
+  roof.material.dispose();
+});

@@ -157,28 +157,56 @@ export function stateHouse(lm: LandmarkDef, batch: MeshBatch, finish: HallFinish
     batch.box(brick, [width - 0.034, high - datum, 2 * d - 0.129], [x, (high + datum) / 2, 0]);
   };
   fill(0, 2 * core, top);
-  roof(0, core + 0.327, top, 2.38, 0.871);
+  const rise = 2.38,
+    taper = 0.871;
+  roof(0, core + 0.327, top, rise, taper);
+  // Follow the actual flat cap, not a fraction of the footprint on the slope.
+  // North and south are visible in the NPS views. The short return behind
+  // the chimney stacks on each end follows the compressed game plan.
+  const deck = top + rise + 0.0725;
+  const rx = (core + 0.327) * taper - 0.064;
+  const rz = (d + 0.329) * taper - 0.064;
+  function railing(side: number, end: boolean) {
+    const span = end ? rz : rx;
+    const place = (a: number, h: number, width: number, height: number, depth: number) => {
+      batch.box(
+        white,
+        end ? [depth, height, width] : [width, height, depth],
+        end ? [side * rx, deck + h, a] : [a, deck + h, side * rz],
+      );
+    };
+    place(0, 0.07, 2 * span + 0.18, 0.16, 0.232);
+    place(0, 1.012, 2 * span + 0.16, 0.144, 0.181);
+    const count = 9 * Math.round((2 * span) / 3.1);
+    for (let i = 0; i < count + (end ? 0 : 1); i++) {
+      if (end && i === 0) continue;
+      const pier = i % 9 === 0;
+      const size = pier ? 0.201 : 0.084;
+      place(span * ((2 * i) / count - 1), pier ? 0.601 : 0.55, size, pier ? 1.21 : 0.86, size);
+    }
+  }
   for (const s of [-1, 1]) {
     const x = s * (w - wing / 2);
     fill(x, wing, eaves);
     fill((s * (gallery + core)) / 2, gallery - core, sill);
     roof(x, wing / 2 + 0.338, eaves, 2.695, 0.36);
     roof((s * (gallery + core)) / 2, (gallery - core) / 2 + 0.088, sill, 0.632, 0.63);
-    const width = core - 1.089;
-    const z = s * d * 0.903;
-    for (let i = -37; i <= 37; i++) {
-      const large = i % 9 === 0;
-      const span = large ? 0.159 : 0.081;
-      batch.box(white, [span, large ? 1.22 : 0.832, span], [(i * width) / 37, top + 1.941, z]);
-    }
-    for (const y of [1.494, 2.369])
-      batch.box(white, [2 * width + 0.114, 0.155, 0.183], [0, top + y, z]);
+    railing(s, false);
+    railing(s, true);
+    // Carry the cornice around the exposed end above the lower arcade.
+    batch.box(0x674437, [0.45, 0.39, 2 * d], [core * s, top - 0.33, 0]);
+    batch.box(stone, [0.67, 0.23, 2 * d + 0.55], [core * s, top - 0.07, 0]);
     for (const side of [-1, 1]) {
       const x = (core - 0.66) * side;
       const z = s * (d - 4.982);
-      batch.box(brick, [1.103, 4.04, 3.118], [x, top + 1.893, z]);
-      batch.box(0x875343, [1.285, 0.213, 3.24], [x, top + 3.827, z]);
-      batch.box(0x60473d, [1.313, 0.135, 3.31], [x, top + 3.985, z]);
+      // A bonded shoulder emerges from the pitched roof below two flues.
+      batch.box(brick, [1.103, 3.42, 3.118], [x, top + 1.66, z]);
+      batch.box(0x804739, [1.24, 0.204, 3.22], [x, top + 3.31, z]);
+      for (const offset of [-0.835, 0.835]) {
+        batch.box(brick, [1.016, 1.59, 1.31], [x, top + 4.14, z + offset]);
+        batch.box(0xad674c, [1.161, 0.219, 1.45], [x, top + 4.85, z + offset]);
+        batch.box(0x58453e, [1.232, 0.141, 1.51], [x, top + 5.01, z + offset]);
+      }
     }
   }
 }

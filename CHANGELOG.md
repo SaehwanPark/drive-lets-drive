@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.21] - 2026-12-31
+
+- Independence Hall's central roof now supports its white balustrade above the slope, with a returning cornice and divided chimney stacks visible from Fifth Street.
+
 ## [1.183.20] - 2026-12-31
 
 - On the west side of Broad Street approaching City Hall, a paved diagonal separates two flush lawn panels behind the bench. Vehicle access and sidewalks are unchanged.
