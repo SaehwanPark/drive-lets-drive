@@ -3,7 +3,7 @@ import { frontage, locate, workshops, type Site } from './campus-site';
 import { skills, campus } from '../shared/venue-media.json';
 import type { WorldLayout } from '../shared/world-layout';
 import { modules } from './venue-kit';
-import type { Disposable } from './mesh-batch';
+import { MeshBatch, type Disposable } from './mesh-batch';
 
 const names = [
   'Seminar',
@@ -35,6 +35,38 @@ export function glassTransmission(x: number, y: number) {
   const open = y < 4 ? bay === 4 || bay === 5 : bay === 1 || bay === 2 || bay === 6;
   const transom = y > (y < 4 ? 2.8 : 7.12);
   return open ? (transom ? 0.71 : 1) : transom ? 0.42 : 0.25;
+}
+
+// North stair head, in the Landing mesh's coordinates. The existing emblem
+// starts at z=3.6. Keep the ribs behind it and the stair open between the piers.
+export function entranceCover() {
+  const b = new MeshBatch();
+  const zinc = 0xbec4bd,
+    seam = 0x789098,
+    steel = 0x364950;
+  // A set-back sheet-metal enclosure and its folded coping.
+  b.box(0x4b646d, [9.42, 3.12, 6.9], [0, 10.46, 0.04]);
+  for (let i = -10; i <= 10; i++) b.box(seam, [0.068, 2.78, 0.084], [i * 0.45, 10.66, 3.53]);
+  b.box(steel, [9.74, 0.21, 7.26], [0, 12.03, 0.04]);
+  b.box(zinc, [9.86, 0.13, 7.38], [0, 12.19, 0.04]);
+  for (const side of [-1, 1]) {
+    const x = side * 5.36;
+    // Step the returns down to the classroom roof. Support the deep eave
+    // outside the handrails on the existing 1.24 m stair piers.
+    b.box(zinc, [1.22, 2.15, 8.48], [x, 10.125, 0.86]);
+    b.box(steel, [1.24, 0.14, 8.62], [x, 11.24, 0.86]);
+    b.box(steel, [0.38, 8.52, 0.4], [x, 4.26, 8.81]);
+    b.box(zinc, [0.55, 1.02, 0.58], [x, 0.51, 8.81]);
+    b.box(steel, [0.55, 0.44, 3.42], [x, 8.26, 7.56]);
+    b.add(
+      new THREE.BoxGeometry(0.19, 2.34, 0.2).rotateX(-Math.PI / 4).translate(x, 7.31, 7.99),
+      seam,
+    );
+  }
+  b.box(steel, [11.92, 0.19, 2.04], [0, 8.46, 8.25]);
+  b.box(zinc, [11.98, 0.32, 2.05], [0, 8.7, 8.26]);
+  b.box(0x93513b, [11.96, 0.11, 0.08], [0, 8.64, 9.29]);
+  return b.build();
 }
 
 function build(kit: Surfaces, layout: WorldLayout, scene: THREE.Scene, owned: Disposable[]) {
@@ -77,6 +109,13 @@ function build(kit: Surfaces, layout: WorldLayout, scene: THREE.Scene, owned: Di
   const rooms = place('Office', glass, wings)!;
   place('Landing', frame, entrances);
   place('Skylight', glass, entrances);
+  const [x, z] = entrances.find(([, , yaw]) => yaw === 0)!;
+  const cover = new THREE.Mesh(entranceCover(), frame);
+  cover.position.set(x, 0, z);
+  cover.name = 'Practice North entrance';
+  cover.castShadow = cover.receiveShadow = true;
+  scene.add(cover);
+  owned.push(cover.geometry);
   place('Bay', frame, services);
   const stalls = place('Strip', tubes, services)!;
   place('Screen', frame, wings);

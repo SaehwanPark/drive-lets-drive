@@ -1,0 +1,105 @@
+{
+  "origin": {
+    "rev": "af32de534aa3f9e1fd6ff47247ef3828cd5f87b8",
+    "changes": "",
+    "chrome": "159.0.8154.113",
+    "appearance": [
+      1440,
+      900,
+      1
+    ],
+    "visible": "visible",
+    "title": "도심 주행\n필라델피아\nEnter\n서킷 주행\n뉘르부르크링\nC\n산길 주행\n하루나산\nH\n운전 연습\n자유 연습\n설정\n백업\n제작 정보",
+    "stage": "midday",
+    "subject": "bends",
+    "entry": "/?seed=20261219",
+    "helper": "433e59d3966f9175941c202c0fe13bf0f9580f9c9a701a3626656d348c651956"
+  },
+  "graphics": "quality",
+  "selectors": [
+    "ff_compact",
+    "Comfort",
+    "course",
+    "bends"
+  ],
+  "notes": [
+    [
+      "gesture",
+      48000,
+      2
+    ],
+    [
+      "drive",
+      167,
+      1.256
+    ]
+  ],
+  "ticks": 2895,
+  "distance": 154.26369127561514,
+  "minGrounded": 4,
+  "maxCollisions": 0,
+  "maxCones": 0,
+  "pause": {
+    "surface": "asphalt",
+    "media": "ff_compact",
+    "cabin": false,
+    "load": 0.17755112123549177,
+    "tick": 2895,
+    "t": 24.12499999999927,
+    "stage": "midday",
+    "glow": 0,
+    "beam": 0,
+    "view": "chase",
+    "car": "ff_compact",
+    "cam": [
+      58.64767658269695,
+      86.95978725294177,
+      1.8387997901973847,
+      -298.77739854400454,
+      -0.046089550976471896,
+      -0.07668106063642176,
+      -0.003548447914954806,
+      0.9959835223274808
+    ],
+    "x": 87.73263549804688,
+    "z": -303.55426025390625,
+    "speed": 24.91554779544798,
+    "rpm": 2905.2695639595145,
+    "gear": 1,
+    "collisions": 0,
+    "contact": 4,
+    "audio": 24.010666666666665,
+    "phase": "drive",
+    "subject": "bends",
+    "section": "bends",
+    "score": 100,
+    "done": false,
+    "fault": null,
+    "braking": 0,
+    "start": "waiting",
+    "acceleration": 0,
+    "peak": 25.40636732331198,
+    "index": 22,
+    "aligning": false,
+    "hazards": false,
+    "cones": 0,
+    "issue": "",
+    "polls": 2732,
+    "maxGap": 2,
+    "sink": "none",
+    "backend": "WebGPU",
+    "ready": true,
+    "context": "running"
+  },
+  "warnings": [
+    "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+    "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+    "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+    "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+    "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+    "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+    "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+    "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+    "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry."
+  ]
+}

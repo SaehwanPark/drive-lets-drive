@@ -14,7 +14,7 @@ import {
   schoolLots,
 } from '../src/renderer/campus-site';
 import { forms, nursery, shelterTree } from '../src/renderer/campus-grove';
-import { glassTransmission } from '../src/renderer/skills-centre';
+import { entranceCover, glassTransmission } from '../src/renderer/skills-centre';
 import { apronEarth, rearRise } from '../src/renderer/campus-bank';
 import { circles } from '../src/renderer/campus-apron';
 
@@ -77,6 +77,16 @@ it('uses the packed stair projection, shade and ramp faces to reserve the whole 
   ]);
   const landing = school('Landing'),
     seminar = school('Seminar');
+  const cover = entranceCover();
+  cover.computeBoundingBox();
+  const limits = cover.boundingBox!;
+  const north = schoolLots[0]!;
+  expect(limits.intersectsBox(landing)).toBe(true);
+  expect(limits.max.z).toBeLessThan(north.front);
+  expect(limits.min.z).toBeGreaterThan(-north.back);
+  expect(Math.max(-limits.min.x, limits.max.x)).toBeLessThan(6);
+  expect(limits.min.y).toBeCloseTo(0);
+  cover.dispose();
   expect(11.5 - landing.max.z).toBeCloseTo(2.2, 1);
   expect(seminar.intersectsBox(extra('Screen'))).toBe(true);
   expect(extra('Screen').max.x).toBeLessThan(7);

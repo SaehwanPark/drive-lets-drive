@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.19] - 2026-12-31
+
+- A raised, ribbed stair enclosure and a supported canopy mark the north school's entrance from the practice S-bends. The pad and its boundary are unchanged.
+
 ## [1.183.18] - 2026-12-31
 
 - At Brünnchen on the Nordschleife, caravans share pitches with low awnings and folding chairs. Gaps between the groups open up the view across the spectator bank. The course, fencing and parking area are unchanged.
