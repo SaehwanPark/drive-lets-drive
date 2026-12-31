@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.15] - 2026-12-31
+
+- On the northbound approach along Broad Street, City Hall’s south entrance now has a fanlight over the closed doors, a balcony window and three arches above it. The recessed wings carry the upper stonework out to the corners.
+
 ## [1.183.14] - 2026-12-31
 
 - On the descent toward Ikaho, the retaining wall before the sharp left now follows the slope with fitted stone courses, a cap set into the bank and a sloped footing behind the drain covers.

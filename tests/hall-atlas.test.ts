@@ -1,3 +1,4 @@
+import { Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { it, expect } from 'vitest';
 import { PHILLY_WORLD_LAYOUT } from '../src/data/philly-city';
 import { MeshBatch } from '../src/renderer/mesh-batch';
@@ -75,4 +76,24 @@ it('keeps all sixteen ground light pools outside the wall and independent of fal
     }
   expect(k).toBe(pos.count);
   geo.dispose();
+});
+
+it('keeps the south gate closed beneath the recessed balcony window and set-back wings', () => {
+  const hall = halls.find((lm) => lm.kind === 'city_hall')!;
+  const wall = new MeshBatch();
+  civicHall(hall, wall, new MeshBatch());
+  const mesh = new Mesh(wall.build(), new MeshBasicMaterial());
+  const front = hall.halfLengthZ;
+  const depth = (x: number, y: number) => {
+    const ray = new Raycaster(new Vector3(x, y, front + 3), new Vector3(0, 0, -1), 0, 5);
+    return ray.intersectObject(mesh)[0]!.point.z - front;
+  };
+  for (const y of [0.25, 1.36, 2.65])
+    for (const x of [-3, 0, 3]) expect(depth(x, y)).toBeCloseTo(0, 4);
+  expect(depth(0.56, 10.45)).toBeLessThan(-0.3);
+  expect(depth(0.56, 8.77)).toBeGreaterThan(0.8);
+  expect(depth(2.24, 15.1)).toBeLessThan(-0.3);
+  expect(depth(10.13, 16.8)).toBeLessThan(-0.9);
+  mesh.geometry.dispose();
+  mesh.material.dispose();
 });

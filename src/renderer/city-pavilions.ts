@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { LandmarkDef } from '../shared/city-pack';
 import type { HallFinish } from './hall-atlas';
 import { cityFloors, hallProfile, pavilionProfile } from './hall-profile';
+import { southPortal, southWing } from './city-hall-south';
 import type { MeshBatch } from './mesh-batch';
 
 const stone = 0xd9d4c5,
@@ -120,7 +121,7 @@ function front(lm: LandmarkDef, wall: MeshBatch, finish: HallFinish, side: numbe
   };
 }
 
-type Elevation = ReturnType<typeof front>;
+export type Elevation = ReturnType<typeof front>;
 
 function entrance({
   h,
@@ -133,21 +134,10 @@ function entrance({
   piece,
   belt,
   pier,
-  hood,
   sash,
 }: Elevation) {
   const p = roof.portal;
   face(0, base, 0.23 * h, -0.035, 2 * p);
-  // Only the returns need stone. A solid core directly behind the doors
-  // alternates with the atlas at the cockpit's long viewing distance.
-  for (const s of [-1, 1])
-    piece(
-      new THREE.PlaneGeometry(4.12, h * 0.229 - base).rotateY((s * Math.PI) / 2),
-      s * p,
-      (base + h * 0.229) / 2,
-      -2.095,
-      granite,
-    );
   arch(0, spring, 0.057, r, r * 0.24, joint);
   for (let i = 0; i < 15; i++)
     piece(
@@ -177,6 +167,20 @@ function entrance({
   arch(0, 0.178 * h, 0.47, 3.59, 0.23, white);
   for (let i = -7; i <= 7; i++) block((i * p) / 7.3, 0.219 * h, 0.255, 0.37, 0.662, 0.68, granite);
   belt(0, h * 0.227, 0.148, 2 * p);
+}
+
+function centreRoof({ h, roof, piece, block, sash, belt, pier, hood }: Elevation) {
+  const p = roof.portal;
+  // Only the returns need stone. A solid core directly behind the doors
+  // alternates with the atlas at the cockpit's long viewing distance.
+  for (const s of [-1, 1])
+    piece(
+      new THREE.PlaneGeometry(4.12, h * 0.229 - base).rotateY((s * Math.PI) / 2),
+      s * p,
+      (base + h * 0.229) / 2,
+      -2.095,
+      granite,
+    );
   // Convex outer slopes and recessed oculi around the high central dormer.
   const top = roof.centreTop;
   const profile = [
@@ -225,20 +229,8 @@ function entrance({
   hood(0, h * 0.303, 0.74, p * 0.897, h * 0.016);
 }
 
-function wings({
-  w,
-  h,
-  roof,
-  paneWidth,
-  paneHeight,
-  face,
-  block,
-  pier,
-  belt,
-  sash,
-  hood,
-  piece,
-}: Elevation) {
+function wings(e: Elevation, south: boolean) {
+  const { w, h, roof, paneWidth, paneHeight, face, block, pier, belt, sash, hood, piece } = e;
   const { portal, corner, pier: edge, lights, step, wingTop, cornerTop } = roof;
   face(0, 0, base, 0, w * 2);
   block(0, base + 0.134, -0.564, w * 2, 0.26, 1.394, granite);
@@ -260,6 +252,7 @@ function wings({
     belt(x, h * 0.175, -setback, width);
     belt(cornerX, h * 0.103, -0.085, corner - 0.28);
     belt(cornerX, h * 0.201, -0.085, corner - 0.28);
+    if (south) southWing(e, s, -setback);
     for (const [i, u] of lights.entries()) {
       const a = u * s,
         z = i < 6 ? -setback : -0.085;
@@ -280,14 +273,14 @@ function wings({
             granite,
           );
       }
-      if (i < 6) {
+      if (i < 6 && !south) {
         const y = h * 0.194;
         block(a, y, z - 0.142, 1.543, 2.873, 0.682, granite);
         sash(a, y - 0.298, z + 0.257, 1.026, 1.696);
         hood(a, y + 1.207, z + 0.313, 2.017, 0.443);
-        if (i > 0)
-          pier(a - (s * step) / 2, base + 0.391, 0.169 * h, z + 0.16, i % 3 === 0 ? 0.294 : 0.19);
       }
+      if (i > 0 && i < 6)
+        pier(a - (s * step) / 2, base + 0.391, 0.169 * h, z + 0.16, i % 3 === 0 ? 0.294 : 0.19);
     }
     for (const u of [edge + 0.212, w - 0.463]) {
       pier(s * u, base + 0.317, h * 0.193, 0.107, 0.236);
@@ -325,7 +318,10 @@ export function cityPavilions(lm: LandmarkDef, wall: MeshBatch, finish: HallFini
     }
   for (let i = 0; i < 4; i++) {
     const elevation = front(lm, wall, finish, i);
-    wings(elevation);
-    entrance(elevation);
+    const south = i === 0;
+    wings(elevation, south);
+    if (south) southPortal(elevation, base);
+    else entrance(elevation);
+    centreRoof(elevation);
   }
 }
