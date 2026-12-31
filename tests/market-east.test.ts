@@ -1,3 +1,6 @@
+import { buildFacades } from '../src/renderer/facades';
+import { MeshBatch } from '../src/renderer/mesh-batch';
+import { roofline } from '../src/renderer/urban-masonry';
 import { MarketRooms, marketFace } from '../src/renderer/market-rooms';
 import { Awnings } from '../src/renderer/shop-awning';
 import { DisplayWindows } from '../src/renderer/shop-glass';
@@ -89,4 +92,31 @@ it('confines both Market interiors to the existing walls and keeps the apron fla
       }
     }
   expect(fronts.sort()).toEqual(['b_4_3_1_1/0', 'b_4_4_1_0/2']);
+});
+
+it('limits the Broad night treatment to four walls and keeps both plants inside their roofs', () => {
+  const facade = buildFacades(blocks, false, true);
+  const walls = facade.walls.geometry.getAttribute('broadOffice');
+  const fronts: string[] = [];
+  for (const [i, block] of blocks.entries()) {
+    for (let side = 0; side < 4; side++) {
+      if (walls.getX(i * 16 + side * 4)) fronts.push(block.id + '/' + side);
+    }
+    if (block.id !== 'b_3_3_1_0' && block.id !== 'b_4_3_0_0') continue;
+    const batch = new MeshBatch();
+    roofline(block, batch);
+    const geometry = batch.build();
+    geometry.computeBoundingBox();
+    const limits = geometry.boundingBox;
+    if (!limits) throw Error('Missing roof plant');
+    expect(limits.min.y).toBeGreaterThan(block.heightM);
+    expect(limits.max.y).toBeCloseTo(block.id === 'b_3_3_1_0' ? 93.55 : 121);
+    expect(limits.min.x).toBeGreaterThan(block.centerX - block.halfWidthX);
+    expect(limits.max.x).toBeLessThan(block.centerX + block.halfWidthX);
+    expect(limits.min.z).toBeGreaterThan(block.centerZ - block.halfLengthZ);
+    expect(limits.max.z).toBeLessThan(block.centerZ + block.halfLengthZ);
+    geometry.dispose();
+  }
+  facade.dispose();
+  expect(fronts.sort()).toEqual(['b_3_3_1_0/0', 'b_3_3_1_0/1', 'b_4_3_0_0/0', 'b_4_3_0_0/3']);
 });

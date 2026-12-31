@@ -114,27 +114,37 @@ export function roofline(b: BlockDesign, roofs: MeshBatch) {
   // Distinct service floors in the two long views past City Hall.
   // Both stay inset from the original walls, away from the roof edge.
   if (b.id === 'b_3_4_0_0' || b.id === 'b_4_3_0_0') {
-    box(-w * 0.119, 0.38, d * 0.09, w * 0.598, 3.81, d * 0.648, slate);
-    box(-w * 0.119, 4.19, d * 0.09, w * 0.603, 0.45, d * 0.655, edge);
-    box(w * 0.2, 0.38, -d * 0.17, w * 0.281, 13.53, d * 0.282, main);
-    box(w * 0.2, 13.91, -d * 0.17, w * 0.299, 0.47, d * 0.299, edge);
+    // On the east side of Broad, group the mast and its service riser
+    // over the inner corner. Keep the lower plant clear of the riser.
+    const broad = b.id === 'b_4_3_0_0';
+    const x = w * (broad ? -0.216 : 0.2);
+    const z = d * (broad ? 0.197 : -0.17);
+    const plant = w * (broad ? 0.164 : -0.119);
+    box(plant, 0.38, d * 0.09, w * (broad ? 0.438 : 0.598), 3.81, d * 0.648, slate);
+    box(plant, 4.19, d * 0.09, w * (broad ? 0.443 : 0.603), 0.45, d * 0.655, edge);
+    box(x, 0.38, z, w * 0.281, 13.53, d * 0.282, main);
+    box(x, 13.91, z, w * 0.299, 0.47, d * 0.299, edge);
     for (let i = 0; i < 5; i++)
-      box(w * 0.339, 0.38, d * (i * 0.056 - 0.282), 0.64, 15.1, 0.55, edge);
+      box(x + w * 0.139, 0.38, z + d * (i - 2) * 0.056, 0.64, 15.1, 0.55, edge);
     piece(
-      new THREE.CylinderGeometry(0.125, 0.37, 12, 8).translate(w * 0.156, 20, -d * 0.23),
+      new THREE.CylinderGeometry(0.125, 0.37, 12, 8).translate(x - w * 0.044, 20, z - d * 0.06),
       slate,
     );
   } else if (b.id === 'b_3_3_0_1' || b.id === 'b_3_3_1_0') {
     box(0, 0.38, 0, w * 0.956, 0.87, d * 0.96, edge);
+    // The west tower steps back from a taller fan room facing the square.
+    const broad = b.id === 'b_3_3_1_0';
     for (let i = 0; i < 3; i++) {
-      const z = d * (i * 0.246 - 0.301);
+      const z = d * (broad ? 0.318 - i * 0.246 : i * 0.246 - 0.301);
+      const x = w * (broad ? 0.153 - i * 0.142 : -0.05);
+      const width = w * (broad ? 0.349 + i * 0.09 : 0.558);
       const height = i === 0 ? 6.17 : 3.55;
-      box(-w * 0.05, 1.25, z, w * 0.558, height, d * 0.17, slate);
-      box(-w * 0.05, 1.25 + height, z, w * 0.573, 0.27, d * 0.186, main);
+      box(x, 1.25, z, width, height, d * 0.17, slate);
+      box(x, 1.25 + height, z, width + w * 0.015, 0.27, d * 0.186, main);
       for (const j of [-1, 0, 1])
         piece(
           new THREE.CylinderGeometry(1.52, 1.73, 0.86, 12).translate(
-            w * (j * 0.168 - 0.05),
+            broad ? x + j * width * 0.31 : w * (j * 0.168 - 0.05),
             1.95 + height,
             z,
           ),
