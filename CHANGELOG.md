@@ -7,7 +7,7 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [1.183.12] - 2026-12-31
 
-- At the first wooded bend below Numanohara, gaps in the shrubs reveal the slope between the trunks. Low plants follow the shelter of existing crowns and moisture on each bank.
+- At the first wooded bend below Numanohara, gaps in the shrubs reveal the slope between the trunks. Low ferns, fallen leaves and gravel follow the shade of existing crowns and moisture on each bank.
 
 ## [1.183.11] - 2026-12-31
 

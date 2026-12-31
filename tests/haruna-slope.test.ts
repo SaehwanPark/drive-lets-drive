@@ -21,6 +21,7 @@ import { linePoles } from '../src/renderer/haruna-feeders';
 import { woodland } from '../src/renderer/haruna-woodland';
 import { treebelt } from '../src/renderer/haruna-treebelt';
 import { woodline } from '../src/renderer/haruna-woodline';
+import { forestBed } from '../src/renderer/haruna-forest-bed';
 import { openingEnd, beyondBend } from '../src/renderer/haruna-opening';
 import { trailBed } from '../src/renderer/haruna-trail';
 import { meadowShare, plantMeadow } from '../src/renderer/haruna-grassland';
@@ -423,7 +424,8 @@ it('keeps the 1368 crowns outside the pole corridor and preserves the distant ri
 
 it('keeps roots, mature silhouettes and the adjoining forest at the first wooded bend', () => {
   const planted = treebelt(down, field, hill);
-  const { trees, herbs } = woodline(down, planted);
+  const edge = woodline(down, planted);
+  const { trees, herbs } = edge;
   const at = new Map(planted.map((t) => [t.x, t]));
   expect(herbs.length).toBeGreaterThan(0);
   expect(herbs.length + trees.length).toBe(planted.length);
@@ -454,4 +456,29 @@ it('keeps roots, mature silhouettes and the adjoining forest at the first wooded
     expect([y, z]).toEqual([hill.ground(x, z), old.z]);
     expect(field.closest(x, z).d).toBeGreaterThan(2 * scale);
   }
+  const geometry = field.geometry.clone();
+  const bed = forestBed(down, { ...field, geometry }, hill, edge);
+  expect(geometry.getAttribute('position').array).toEqual(
+    field.geometry.getAttribute('position').array,
+  );
+  expect(bed.herbs.length).toBeGreaterThan(0);
+  for (const [, [x, y, z], size] of bed.herbs) {
+    expect(y).toBeCloseTo(field.ground(x, z) - 0.017, 5);
+    expect(field.closest(x, z).d - 2 * size).toBeGreaterThan(2.5);
+  }
+  const points = bed.litter.getAttribute('position');
+  let buried = false,
+    exposed = false;
+  for (let i = 0; i < points.count; i++) {
+    const x = points.getX(i),
+      z = points.getZ(i);
+    const h = points.getY(i) - field.ground(x, z);
+    if (Math.abs(h) > 0.11 || !Number.isFinite(h) || field.closest(x, z).d < 5.7)
+      throw Error('Detached litter or gravel on the maintained verge');
+    buried ||= h < 0;
+    exposed ||= h > 0;
+  }
+  expect(buried && exposed).toBe(true);
+  geometry.dispose();
+  bed.litter.dispose();
 });
