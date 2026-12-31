@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { landmarkParts } from '../shared/landmark-parts';
 import type { LandmarkDef } from '../shared/city-pack';
 import { clubMap } from './boat-bays';
+import { clubShell, recess, streetClub } from './club-fronts';
 import { MeshBatch, type Disposable } from './mesh-batch';
 
 type House = ReturnType<typeof landmarkParts>[number];
@@ -64,11 +65,13 @@ function windows(wall: MeshBatch, glow: MeshBatch, h: House, i: number) {
         sconce(glow, 0xffc574, 0.246, 0.384, 0.253, 0.219, 0);
       }
     }
-    // Six banks of inset sash windows. The warm rooms vary along the row.
+    const inset = side > 0 ? recess(i) : 0;
+    // The centre bay replaces two sashes. The timber hall has its own tall windows.
     for (let k = 0; k < 6; k++) {
+      if (side > 0 && (i === 4 || (i === 3 && (k === 2 || k === 3)))) continue;
       const center = z + sashOffset(l, k);
-      wall.box(fascia, [0.29, 0.14, 2.22], [x, sill, center]);
-      wall.box(0x473b37, [0.165, 0.098, 2.11], [x, sill - 0.135, center]);
+      wall.box(fascia, [0.29, 0.14, 2.22], [x - inset, sill, center]);
+      wall.box(0x473b37, [0.165, 0.098, 2.11], [x - inset, sill - 0.135, center]);
       if (!roomLit(i, k, side)) continue;
       for (const half of [-1, 1])
         for (let j = 0; j < 3; j++) {
@@ -76,11 +79,11 @@ function windows(wall: MeshBatch, glow: MeshBatch, h: House, i: number) {
           glow.box(
             j === 2 ? 0xa96233 : 0xb67f4c,
             [0.021, 0.056 * b, 0.55],
-            [x + side * 0.008, y, center + half * 0.359],
+            [x - inset + side * 0.008, y, center + half * 0.359],
           );
         }
     }
-    if (i % 2 === 0) {
+    if (i % 2 === 0 && !inset) {
       const floor = level(203);
       wall.box(0x433c33, [1.46, 0.218, 15.91], [x, floor, z]);
       for (let k = -12; k <= 12; k++)
@@ -116,13 +119,20 @@ function roof(
     peak = base + rise;
   const slope = Math.hypot(run, rise);
   const pitch = Math.atan2(rise, run);
+  // The stone club has a hip over the street bay. Its far gable, the
+  // profile reflected in the Schuylkill, stays at the original station.
+  const hip = i === 3 ? 5.35 : 0;
   for (const side of [-1, 1]) {
-    wall.add(
-      new THREE.BoxGeometry(x * 2, 0.249, slope + 0.23)
-        .rotateX(side * pitch)
-        .translate(0, base + rise / 2, z + (side * run) / 2),
-      slate[i]!,
-    );
+    const panel = new THREE.BoxGeometry(x * 2, 0.249, slope + 0.23)
+      .rotateX(side * pitch)
+      .translate(0, base + rise / 2, z + (side * run) / 2);
+    if (hip) {
+      const p = panel.getAttribute('position');
+      for (let j = 0; j < p.count; j++)
+        if (p.getX(j) > 0) p.setX(j, x - (hip * (p.getY(j) - base)) / rise);
+      panel.computeVertexNormals();
+    }
+    wall.add(panel, slate[i]!);
     wall.box(0x28313a, [x * 2, 0.18, 0.19], [0, base - 0.14, z + side * run]);
     const count = Math.ceil((2 * x) / 0.362);
     for (let j = 1; j < count; j++)
@@ -131,12 +141,34 @@ function roof(
         [0.136, 0.124, 0.113],
         [((2 * j) / count - 1) * x, base - 0.095, z + side * (run + 0.156)],
       );
+    if (side > 0 && hip) {
+      wall.quad(
+        slate[i]!,
+        [x, base, z - run],
+        [x - hip, peak, z - 0.04],
+        [x - hip, peak, z + 0.04],
+        [x, base, z + run],
+      );
+      wall.box(fascia, [0.23, 0.31, 2 * run], [x, base, z]);
+      const bulbs = Math.ceil((2 * run) / 0.34);
+      for (let j = 0; j <= bulbs; j++) {
+        const offset = run * ((2 * j) / bulbs - 1);
+        glow.box(lights[i]!, [0.132, 0.118, 0.119], [x + 0.162, base, z + offset]);
+      }
+      continue;
+    }
     const plane = (side * h.width) / 2;
     const a = [plane, base, z - side * span] as const;
     // Close the end of the roof without adding a box above the pitch.
     const b = [plane, peak, z - side * 0.047] as const;
     const d = [plane, base, z + side * span] as const;
-    wall.quad(planks[i]!, a, b, [plane, peak, z + side * 0.047], d);
+    wall.quad(
+      side > 0 && i === 4 ? 0xdccba9 : planks[i]!,
+      a,
+      b,
+      [plane, peak, z + side * 0.047],
+      d,
+    );
     for (const k of [-1, 1]) {
       const brace = (
         batch: MeshBatch,
@@ -163,6 +195,16 @@ function roof(
         );
       }
     }
+    if (side > 0 && i === 4) continue;
+    if (side > 0 && i === 2) {
+      for (let j = 0; j < 5; j++)
+        wall.box(
+          0x5a3830,
+          [0.19, 0.16, 3.1 - 0.37 * j],
+          [plane + 0.052, base + 0.63 + j * 0.26, z],
+        );
+      continue;
+    }
     const y = base + rise * 0.38;
     for (const [r, color, shift] of [
       [0.222, fascia, 0.094],
@@ -177,7 +219,7 @@ function roof(
     wall.box(fascia, [0.069, rise * 0.35, 0.066], [plane + side * 0.254, y, z]);
     wall.box(fascia, [0.069, 0.066, rise * 0.35], [plane + side * 0.254, y, z]);
   }
-  wall.box(0x354451, [x * 2 + 0.416, 0.211, 0.284], [0, peak + 0.073, z]);
+  wall.box(0x354451, [x * 2 + 0.416 - hip, 0.211, 0.284], [-hip / 2, peak + 0.073, z]);
 }
 
 function tower(wall: MeshBatch, glow: MeshBatch, h: House, i: number) {
@@ -202,8 +244,8 @@ function tower(wall: MeshBatch, glow: MeshBatch, h: House, i: number) {
 export function clubGeometry(lm: LandmarkDef, glow: MeshBatch) {
   const wall = new MeshBatch();
   const houses = landmarkParts(lm);
-  const ends = houses.map(({ width, height, length, z }) => {
-    wall.box(0xffffff, [width, height, length], [0, height / 2, z]);
+  const ends = houses.map((h, i) => {
+    clubShell(wall, h, i);
     return wall.vertexCount;
   });
   for (const [i, h] of houses.entries()) {
@@ -214,6 +256,7 @@ export function clubGeometry(lm: LandmarkDef, glow: MeshBatch) {
     }
     if (i === 1 || i === 4) tower(wall, glow, h, i);
     windows(wall, glow, h, i);
+    streetClub(wall, h, i, rise);
     const x = -h.width * 0.326;
     wall.box(0x874633, [1.02, 4.6, 1.17], [x, h.height + 2, h.z - h.length * 0.28]);
     wall.box(0x462c2a, [1.31, 0.24, 1.44], [x, h.height + 4.31, h.z - h.length * 0.28]);

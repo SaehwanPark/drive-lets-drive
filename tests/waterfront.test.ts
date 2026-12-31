@@ -106,6 +106,26 @@ it('keeps the Chinatown crossing and five boathouse gaps open', () => {
   }
 });
 
+it('recesses the gallery behind the drive facade without opening a gap on either bank', () => {
+  const row = city.landmarks!.find((l) => l.kind === 'boathouse_row')!;
+  const gallery = city.walls.find((w) => w.id === row.id + '_2')!;
+  const mesh = new THREE.Mesh(clubGeometry(row, new MeshBatch()), new THREE.MeshBasicMaterial());
+  // Between the central pier and the next post, above the balustrade.
+  const z = gallery.centerZ - row.z + 2.3;
+  const depth = (side: number, height: number) => {
+    const ray = new THREE.Raycaster(
+      new THREE.Vector3(side * (gallery.halfWidthX + 1), height, z),
+      new THREE.Vector3(-side, 0, 0),
+    );
+    return ray.intersectObject(mesh)[0]!.distance - 1;
+  };
+  expect(depth(1, 1.7)).toBeCloseTo(0, 4);
+  expect(depth(1, 6.55)).toBeCloseTo(2.15, 4);
+  expect(depth(-1, 6.55)).toBeCloseTo(0, 4);
+  mesh.geometry.dispose();
+  mesh.material.dispose();
+});
+
 it('puts the visible triangles on each solid face at bumper, sill and roof height', () => {
   for (const type of ['chinatown_gate', 'boathouse_row', 'art_museum', 'station_30th']) {
     const lm = city.landmarks!.find((l) => l.kind === type)!;
