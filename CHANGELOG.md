@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.16] - 2026-12-31
+
+- At the first GP right-hander, a lower service apron and a grass bank now lead up to the grandstand walkway, with steps near the far end. The track and crash barriers are unchanged.
+
 ## [1.183.15] - 2026-12-31
 
 - On the northbound approach along Broad Street, City Hall’s south entrance now has a fanlight over the closed doors, a balcony window and three arches above it. The recessed wings carry the upper stonework out to the corners.
