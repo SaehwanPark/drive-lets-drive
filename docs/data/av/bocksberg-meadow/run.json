@@ -1,0 +1,149 @@
+{
+  "origin": {
+    "rev": "725e7f85d7dacfae2631bcaf0f927b5f11c70dbb",
+    "changes": "",
+    "chrome": "159.0.8154.113",
+    "appearance": [
+      1440,
+      900,
+      1
+    ],
+    "visible": "visible",
+    "title": "도심 주행\n필라델피아\nEnter\n서킷 주행\n뉘르부르크링\nC\n산길 주행\n하루나산\nH\n운전 연습\n자유 연습\n설정\n백업\n제작 정보",
+    "stage": "midday",
+    "subject": "south",
+    "entry": "/?seed=20261219",
+    "helper": "15d3d37d551145cb52ed0056363b5fc06db255feccd612abae49dfaec58b1f3f",
+    "driver": "0434476c57040d00422f490636867205a76cef04a5513f58d1ea71e9270d80b2"
+  },
+  "graphics": "quality",
+  "selectors": [
+    [
+      "2",
+      "Bocksberg · 390 m"
+    ],
+    [
+      "r32",
+      "Skycrest GT-32"
+    ],
+    [
+      "midday",
+      "낮"
+    ]
+  ],
+  "plan": {
+    "section": 2,
+    "mesh": [
+      "Hocheifel meadow",
+      "Hocheifel joinery"
+    ],
+    "shots": [
+      [
+        3491.95,
+        "bocksberg"
+      ],
+      [
+        3568.8,
+        "bales"
+      ]
+    ],
+    "stop": 3590
+  },
+  "notes": [
+    [
+      "initialized",
+      994,
+      3189.283,
+      "r32",
+      "Sport",
+      7747
+    ],
+    [
+      "gesture",
+      48000,
+      2
+    ],
+    [
+      "drive",
+      0,
+      0.84
+    ]
+  ],
+  "ticks": 2154,
+  "maxCollisions": 0,
+  "minGrounded": 4,
+  "surface": [
+    "asphalt"
+  ],
+  "end": {
+    "surface": "asphalt",
+    "media": "r32",
+    "cabin": false,
+    "load": 0.05916827757604722,
+    "tick": 2154,
+    "t": 17.949999999999623,
+    "stage": "midday",
+    "glow": 0,
+    "beam": 0,
+    "view": "chase",
+    "car": "r32",
+    "cam": [
+      62.44881440327809,
+      -2004.2833408519725,
+      26.34997305317628,
+      1955.8844767784672,
+      -0.07500722622882723,
+      0.783094155408991,
+      0.09632248617532395,
+      0.609802786509492
+    ],
+    "x": -2008.927734375,
+    "y": 24.84381866455078,
+    "z": 1957.0494384765625,
+    "speed": 81.9376531663316,
+    "rpm": 5461.848338357671,
+    "gear": 2,
+    "collisions": 0,
+    "contact": 4,
+    "audio": 18.810666666666666,
+    "phase": "drive",
+    "subject": "south",
+    "section": 1119,
+    "s": 3590.368559979212,
+    "lateral": -0.07218294594970351,
+    "distance": 3590.368559979212,
+    "lap": 0,
+    "elapsed": 0,
+    "sector": 0,
+    "fault": null,
+    "lastFault": null,
+    "valid": 0,
+    "done": 0,
+    "splits": [
+      0,
+      0,
+      0
+    ],
+    "ghost": false,
+    "playback": false,
+    "pose": 0,
+    "issue": "",
+    "practice": {
+      "name": "Bocksberg",
+      "elapsed": 8.739322747756802,
+      "done": false,
+      "fault": null
+    },
+    "sink": "none",
+    "polls": 1420,
+    "maxGap": 2,
+    "backend": "WebGPU",
+    "ready": true,
+    "context": "running"
+  },
+  "warnings": [
+    "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+    "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+    "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry."
+  ]
+}
