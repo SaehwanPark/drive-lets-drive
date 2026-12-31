@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { Mesh } from 'three';
+import { DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { parseTrack } from '../src/shared/circuit/track';
@@ -14,6 +14,8 @@ import { eifelForest } from '../src/renderer/eifel-forest';
 import { northGround } from '../src/renderer/north-ground';
 import { foxProfile } from '../src/renderer/fox-profile';
 import { valley, northSite } from '../src/renderer/ahr-lands';
+import { MeshBatch, type Point } from '../src/renderer/mesh-batch';
+import { spectatorBanks } from '../src/renderer/north-parks';
 import { crowd, walk } from '../src/renderer/ahr-banks';
 import { scrub, roofs } from '../src/renderer/ahr-gardens';
 import { ways, type Local } from '../src/renderer/ahr-paths';
@@ -70,6 +72,42 @@ it('keeps all four spectator areas above terrain and the far-side homes beyond t
   for (const [, x, h, z] of houses) {
     expect(field.closest(x, z).d).toBeGreaterThan(54);
     expect(Math.abs(h - field.ground(x, z))).toBeLessThan(1);
+  }
+});
+
+it('keeps Brünnchen supports on the rendered terrace, behind the viewing path', () => {
+  const bank = new MeshBatch(),
+    cloth = new MeshBatch();
+  const feet: Point[] = [];
+  spectatorBanks(
+    track,
+    {
+      add(key, at) {
+        if (key === 'Caravan') for (const x of [-1.11, 1.11]) feet.push(at(x, -0.002, 0.4));
+        if (key === 'Gazebo')
+          for (const x of [-2.35, 2.35]) for (const z of [-2.35, 2.35]) feet.push(at(x, 0, z));
+      },
+    },
+    bank,
+    cloth,
+  );
+  crowd(track, (key, at) => {
+    if (key === 'Flysheet')
+      for (const x of [-1.604, 1.604]) for (const z of [-1.834, 1.834]) feet.push(at(x, 0, z));
+  });
+  const mesh = new Mesh(bank.build(), new MeshBasicMaterial({ side: DoubleSide }));
+  const down = new Raycaster(new Vector3(), new Vector3(0, -1, 0), 0, 2);
+  try {
+    expect(feet).toHaveLength(5 * (2 + 4 + 4));
+    for (const [x, y, z] of feet) {
+      down.ray.origin.set(x, y + 1, z);
+      const hit = down.intersectObject(mesh)[0];
+      expect(hit?.distance).toBeCloseTo(1, 1);
+      expect(field.closest(x, z).d).toBeGreaterThan(11);
+    }
+  } finally {
+    mesh.geometry.dispose();
+    mesh.material.dispose();
   }
 });
 

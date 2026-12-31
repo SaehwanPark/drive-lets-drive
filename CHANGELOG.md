@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.18] - 2026-12-31
+
+- At Brünnchen on the Nordschleife, caravans share pitches with low awnings and folding chairs. Gaps between the groups open up the view across the spectator bank. The course, fencing and parking area are unchanged.
+
 ## [1.183.17] - 2026-12-31
 
 - On the 1968 Südschleife, the slope outside Bocksberg now shows cut hay on the higher ground and patches of long grass and shrubs in the damp folds. The course and fences are unchanged.
