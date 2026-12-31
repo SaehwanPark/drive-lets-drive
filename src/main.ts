@@ -536,7 +536,11 @@ async function bootstrap(): Promise<void> {
         changeView(renderer, settings.current.language, command);
     },
     onReset: resetVehicle,
-    onPauseToggle: togglePause,
+    onPauseToggle: (event) => {
+      // Chrome can send the opening Escape to the new modal as a native cancel.
+      if (activeScene === 'philly' && !panel && event.code === 'Escape') event.preventDefault();
+      togglePause();
+    },
     canQuietPause: () => !title && !panel && !switching && !hudRoot.inert,
     onQuietChange: (quiet) => {
       if (quiet) hideDrift();

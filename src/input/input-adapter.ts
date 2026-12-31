@@ -16,7 +16,7 @@ import {
 export interface InputAdapterCallbacks {
   deferUntilReady?: boolean;
   onReset?: () => void;
-  onPauseToggle?: () => void;
+  onPauseToggle?: (event: KeyboardEvent) => void;
   canQuietPause?: () => boolean;
   onQuietChange?: (quiet: boolean) => void;
   onPointerLockLost?: () => void;
@@ -349,7 +349,7 @@ export class InputAdapter {
       if (!event.repeat && (event.code === 'Escape' || event.code === 'KeyP')) {
         // The menu takes over the stopped clock and audio directly.
         this.away = false;
-        this.callbacks.onPauseToggle?.();
+        this.callbacks.onPauseToggle?.(event);
       }
       return;
     }
@@ -400,7 +400,7 @@ export class InputAdapter {
         break;
       case 'KeyP':
       case 'Escape':
-        this.callbacks.onPauseToggle?.();
+        this.callbacks.onPauseToggle?.(event);
         break;
       case 'Digit1':
         this.callbacks.onDrivingModeKey?.(0);
