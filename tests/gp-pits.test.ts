@@ -2,6 +2,7 @@ import { it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { parseTrack, trackRotation } from '../src/shared/circuit/track';
 import { edge } from '../src/shared/circuit/ribbon';
+import { shoulder } from '../src/renderer/gp-shoulder';
 import { mounts } from '../src/renderer/gp-marker';
 import { boardPositions } from '../src/renderer/circuit-boards';
 import { access, arcCount, arenaAxis } from '../src/shared/circuit/gp-arena';
@@ -54,4 +55,29 @@ it('keeps both Arena terraces and their audience outside every return road', () 
       }
     }
   }
+});
+
+it('keeps the Arena service bank and its access outside the swept runoff', () => {
+  const apron = shoulder(track);
+  const positions = apron.getAttribute('position');
+  const center = arenaAxis(track, 0);
+  // Project onto the centre segments, including the returning arm. A
+  // 45 m fan and the widest runoff are both inside this search radius.
+  let gap = Infinity;
+  for (const [i, a] of track.points.entries()) {
+    if (Math.hypot(a.x - center.x, a.z - center.z) > 100) continue;
+    const b = track.points[(i + 1) % track.points.length]!;
+    const dx = b.x - a.x,
+      dz = b.z - a.z;
+    const width = Math.max(a.left, a.right, b.left, b.right) + Math.max(a.runoff, b.runoff);
+    for (let n = 0; n < positions.count; n++) {
+      const x = positions.getX(n) - a.x,
+        z = positions.getZ(n) - a.z;
+      const t = Math.max(0, Math.min(1, (x * dx + z * dz) / (dx * dx + dz * dz)));
+      gap = Math.min(gap, Math.hypot(x - t * dx, z - t * dz) - width);
+    }
+  }
+  expect(gap).toBeGreaterThan(0.5);
+  expect(gap).toBeLessThan(3);
+  apron.dispose();
 });
