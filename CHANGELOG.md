@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.10] - 2026-12-31
+
+- In Philadelphia, pressing Escape once keeps the pause menu open. Press Escape again to resume driving.
+
 ## [1.183.9] - 2026-12-30
 
 - In the Philadelphia cockpit, ride requests and passenger details sit below the rear-view mirror. The pause button shows current request or trip details. An Escape-key menu cancellation remains unresolved.

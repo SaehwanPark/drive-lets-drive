@@ -62,6 +62,11 @@ async function check(browser: Browser, url: string, engine: string) {
   assert.equal(await button('Tune').count(), 0);
   await page.keyboard.press('f');
   await page.locator('.hud-ride-card').waitFor();
+  // One Escape opens pause. Only the next press should dismiss the native dialog.
+  await page.keyboard.press('Escape');
+  await button('Resume').waitFor();
+  await page.keyboard.press('Escape');
+  await button('Resume').waitFor({ state: 'hidden' });
   for (const [width, height] of [
     [800, 600],
     [960, 540],
