@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.20] - 2026-12-31
+
+- On the west side of Broad Street approaching City Hall, a paved diagonal separates two flush lawn panels behind the bench. Vehicle access and sidewalks are unchanged.
+
 ## [1.183.19] - 2026-12-31
 
 - A raised, ribbed stair enclosure and a supported canopy mark the north school's entrance from the practice S-bends. The pad and its boundary are unchanged.

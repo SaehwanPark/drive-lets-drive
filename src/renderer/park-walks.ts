@@ -1,8 +1,40 @@
 import * as T from 'three';
-import { positionWorld, smoothstep } from 'three/tsl';
+import { mix, positionWorld, smoothstep, vec3 } from 'three/tsl';
 import { SeededRng } from '../shared/math';
 import { MeshBatch, type Point } from './mesh-batch';
 import type { StreetJob } from './street-kit';
+
+// Compressed south-west forecourt. The north cut parallels the ring road.
+// The paved shortcut starts beside the Broad St bench and misses the ring tree.
+export const pennWalk = {
+  east: -13,
+  west: -45,
+  south: 120,
+  north: 85,
+  slope: 20 / 52,
+  benchZ: 105.64,
+  run: 39,
+  westward: 15,
+  halfWidth: 2.2,
+} as const;
+
+function pennEdge() {
+  const p = pennWalk;
+  const x = positionWorld.x,
+    z = positionWorld.z;
+  const across = x
+    .sub(p.east)
+    .mul(p.run)
+    .sub(z.sub(p.benchZ).mul(p.westward))
+    .abs()
+    .div(Math.hypot(p.run, p.westward));
+  const plot = x
+    .sub(p.west)
+    .min(x.negate().add(p.east))
+    .min(z.negate().add(p.south))
+    .min(z.sub(p.north).sub(x.mul(p.slope)));
+  return plot.min(across.sub(p.halfWidth));
+}
 
 // The side lawn begins outside the concrete walk. The cut ends clear
 // the junctions at both ends of each diagonal.
@@ -33,11 +65,15 @@ export function parkGrass() {
     .add(38)
     .min(gallery.sub(13.75))
     .min(z.add(673).abs().negate().add(19));
+  const penn = pennEdge();
+  const brick = smoothstep(0.14, 0.25, penn.add(0.26).abs()).oneMinus();
   const edge = strip(-52, -52, -220, -210, 15.92)
     .max(strip(-420, -420, -620, -620, 25.87))
     .max(bays)
-    .max(east);
+    .max(east)
+    .max(penn);
   return {
+    trim: mix(vec3(1), vec3(0.81, 0.423, 0.297), brick),
     grass: smoothstep(-0.08, 0.04, edge),
     wear: smoothstep(0.01, 1.64, edge.abs()).oneMinus(),
   };
