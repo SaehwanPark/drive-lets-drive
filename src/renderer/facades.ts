@@ -1,3 +1,4 @@
+import { broadOffice, broadOfficeLight, officeSuites } from './broad-offices';
 import { bankFront } from './old-addresses';
 import { oppositeWalls, reflectedWalls } from './opposite-wall';
 import { masonryStride } from './urban-masonry';
@@ -34,6 +35,7 @@ function wallGeometry(blocks: readonly BlockDesign[], retail: boolean) {
     tints: number[] = [],
     indices: number[] = [],
     styles: number[] = [],
+    offices: number[] = [],
     masonry: number[] = [];
   const reflected: number[] = [];
 
@@ -51,6 +53,7 @@ function wallGeometry(blocks: readonly BlockDesign[], retail: boolean) {
       [-w, -l, 0, l * 2],
     ] as const) {
       const n = pos.length / 3;
+      const office = broadOffice(b.id, dx, dz);
       const width = Math.hypot(dx, dz);
       const bays = windowCount(b, width);
       const spans = oppositeWalls(
@@ -86,6 +89,7 @@ function wallGeometry(blocks: readonly BlockDesign[], retail: boolean) {
           Number(lightStone),
           Number(b.district === 'highway'),
         );
+        offices.push(office, floors + Number(retail));
         styles.push(
           Number(brick || historic),
           Number(curtain),
@@ -101,6 +105,7 @@ function wallGeometry(blocks: readonly BlockDesign[], retail: boolean) {
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(tints, 3));
   geo.setAttribute('masonry', new THREE.Float32BufferAttribute(masonry, 4));
+  geo.setAttribute('broadOffice', new THREE.Float32BufferAttribute(offices, 2));
   geo.setAttribute('styleData', new THREE.Float32BufferAttribute(styles, 4));
   // WebGPU's default limit is eight bound vertex buffers. All three
   // reflection attributes share a single 48 byte row.
@@ -173,7 +178,8 @@ function facadeShader() {
   const aa = fwidth(units).length().mul(0.89).clamp(0.008, 0.34);
   const fade = smoothstep(265, 500, distance).oneMinus();
   const frame = smoothstep(float(1.136).sub(aa), float(1.136).add(aa), edge).oneMinus().mul(fade);
-  const aperture = smoothstep(float(1).sub(aa), float(1).add(aa), edge).oneMinus().mul(fade);
+  const opening = smoothstep(float(1).sub(aa), float(1).add(aa), edge).oneMinus();
+  const aperture = opening.mul(fade);
   const vertical = point.x.abs().sub(wide.mul(0.43)).abs().mul(1.6).add(narrow).add(column);
   const horizontal = point.y.sub(float(0.318).sub(narrow.mul(0.29)).add(wide.mul(0.18))).abs();
   const mullion = mix(0.345, 1, smoothstep(0.021, aa.add(0.076), min(vertical, horizontal)));
@@ -214,7 +220,8 @@ function facadeShader() {
     .sub(curtain.mul(0.286));
   const seed = dot(floor(units), vec2(1, 73)).add(style.z.round());
   const variation = hash(seed);
-  const lit = step(0.66, variation)
+  const suites = officeSuites(distance);
+  const lit = mix(step(0.66, variation), suites.occupied, suites.weight)
     .mul(0.785)
     .add(0.035)
     .add(ground.mul(step(0.265, variation)).mul(0.318));
@@ -262,7 +269,8 @@ function facadeShader() {
     .add(lintel.mul(0.086))
     .add(sill.mul(0.074))
     .add(rib.mul(0.174));
-  const glow = mix(vec3(0.85, 0.66, 0.38), vec3(0.58, 0.775, 1), step(0.885, variation));
+  const cool = mix(step(0.885, variation), suites.cool, suites.weight);
+  const glow = mix(vec3(0.85, 0.66, 0.38), vec3(0.58, 0.775, 1), cool);
 
   const rim = smoothstep(0.979, 1.065, edge).mul(smoothstep(1.124, 1.21, edge).oneMinus());
   const bevel = point.x.mul(-0.37).add(point.y.mul(-0.58)).mul(rim).mul(0.681);
@@ -308,6 +316,7 @@ function facadeShader() {
   material.emissiveNode = illuminated.add(mirror).mul(pane);
   material.roughnessNode = mix(0.903, 0.239, pane);
   material.metalnessNode = pane.mul(0.236);
+  material.outputNode = broadOfficeLight(suites, night, distance, opening, aa, illuminated);
   return { material, night, horizon };
 }
 

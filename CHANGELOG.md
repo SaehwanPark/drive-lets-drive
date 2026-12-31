@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.11] - 2026-12-31
+
+- On the night approach up Broad Street, two offices behind City Hall have grouped upper windows, distinct stone piers and staggered rooftop equipment.
+
 ## [1.183.10] - 2026-12-31
 
 - In Philadelphia, pressing Escape once keeps the pause menu open. Press Escape again to resume driving.
