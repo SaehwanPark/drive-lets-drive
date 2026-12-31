@@ -1,0 +1,136 @@
+{
+  "archive": {
+    "rev": "7a6f449198b86d6614a7785110cdfd060d272a66",
+    "entry": "/?seed=20261219",
+    "appearance": [
+      1440,
+      900,
+      1
+    ],
+    "chrome": "159.0.8154.113",
+    "stage": "midday",
+    "cameras": [
+      [
+        152.918,
+        "broad",
+        "chase"
+      ],
+      [
+        201,
+        "near",
+        "chase"
+      ]
+    ],
+    "helper": "5e0e88a8615c4c88b63a03f185d6637eaba2edd63d0bcbe19cb2294a13d56c1b",
+    "pilot": "7d178c6edb0a98dfd82a642817574ec72c0f0429fc2894e8b3a591b58f793f48",
+    "pathsHash": "6ea79f7bfb97274e604fbff9843c3a89b375305a586af2d499dbb8b0ea9ce09b",
+    "graphics": "quality",
+    "notes": [
+      [
+        "gesture",
+        48000,
+        2
+      ],
+      [
+        "tour",
+        188,
+        1.6
+      ],
+      [
+        "link",
+        2451,
+        20.424999999999482,
+        0,
+        "ns_4_5_0_r",
+        "ns_4_4_0_r",
+        1.490492343902588,
+        210.19488525390625,
+        0.19488525390625,
+        -0.19488525390625
+      ]
+    ],
+    "ticks": 3383,
+    "polls": 1601,
+    "maxGap": 3,
+    "minGrounded": 4,
+    "collisions": 0,
+    "end": [
+      3383,
+      1.4900641441345215,
+      107.8296127319336,
+      48.249937869564384
+    ],
+    "warnings": [
+      "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+      "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+      "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry."
+    ]
+  },
+  "candidate": {
+    "rev": "692b5a41013625d3dc90e47f69f7ee7a2eae05b1",
+    "entry": "/?seed=20261219",
+    "appearance": [
+      1440,
+      900,
+      1
+    ],
+    "chrome": "159.0.8154.113",
+    "stage": "midday",
+    "cameras": [
+      [
+        152.918,
+        "broad",
+        "chase"
+      ],
+      [
+        201,
+        "near",
+        "chase"
+      ]
+    ],
+    "helper": "11c6daefba713320cd553d93536f9e4487df6fb3ab6f5951b37598491bc774d5",
+    "pilot": "7d178c6edb0a98dfd82a642817574ec72c0f0429fc2894e8b3a591b58f793f48",
+    "pathsHash": "6ea79f7bfb97274e604fbff9843c3a89b375305a586af2d499dbb8b0ea9ce09b",
+    "graphics": "quality",
+    "notes": [
+      [
+        "gesture",
+        48000,
+        2
+      ],
+      [
+        "tour",
+        190,
+        1.6106666666666667
+      ],
+      [
+        "link",
+        2451,
+        20.424999999999482,
+        0,
+        "ns_4_5_0_r",
+        "ns_4_4_0_r",
+        1.4904975891113281,
+        210.19873046875,
+        0.19873046875,
+        -0.19873046875
+      ]
+    ],
+    "ticks": 3383,
+    "polls": 1600,
+    "maxGap": 3,
+    "minGrounded": 4,
+    "collisions": 0,
+    "end": [
+      3383,
+      1.4900637865066528,
+      107.83424377441406,
+      48.249934326629116
+    ],
+    "warnings": [
+      "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+      "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+      "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry."
+    ]
+  }
+}
