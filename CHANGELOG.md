@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.13] - 2026-12-31
+
+- On Kelly Drive, a recessed gallery, a stone clubhouse with a bay window and a timber-framed hall distinguish three entrances along Boathouse Row. The riverside boat doors and paths between the clubs stay in place.
+
 ## [1.183.12] - 2026-12-31
 
 - At the first wooded bend below Numanohara, gaps in the shrubs reveal the slope between the trunks. Low ferns, fallen leaves and gravel follow the shade of existing crowns and moisture on each bank.
