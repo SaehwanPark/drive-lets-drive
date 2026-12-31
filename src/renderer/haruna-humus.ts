@@ -68,7 +68,14 @@ export function mulch(field: Uint8ClampedArray<ArrayBuffer>, w: number, h: numbe
 
 // A weathered block breaks through the actual ground. Its broken lower
 // rim follows the hill on all sides even when the surface is concave.
-function rock(mesh: StripMesh, hill: Hillside, x: number, z: number, size: number, rng: SeededRng) {
+export function rock(
+  mesh: StripMesh,
+  hill: Hillside,
+  x: number,
+  z: number,
+  size: number,
+  rng: SeededRng,
+) {
   const waist = rng.range(0.43, 1.26) * size,
     h = rng.range(0.27, 0.91) * size;
   const yaw = rng.next() * 6.28,

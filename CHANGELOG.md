@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.12] - 2026-12-31
+
+- At the first wooded bend below Numanohara, gaps in the shrubs reveal the slope between the trunks. Low ferns, fallen leaves and gravel follow the shade of existing crowns and moisture on each bank.
+
 ## [1.183.11] - 2026-12-31
 
 - On the night approach up Broad Street, two offices behind City Hall have grouped upper windows, distinct stone piers and staggered rooftop equipment.

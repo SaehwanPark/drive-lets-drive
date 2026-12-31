@@ -21,6 +21,8 @@ import type { WaysideKit } from './haruna-wayside';
 import { embankments } from './haruna-embankment';
 import { summitWood, apron } from './haruna-summit';
 import { treebelt } from './haruna-treebelt';
+import { woodline } from './haruna-woodline';
+import { forestBed } from './haruna-forest-bed';
 import { outlookTrees, shadeFlank } from './haruna-outlook';
 import { layTrail } from './haruna-trail';
 import { onsen } from './haruna-onsen';
@@ -91,20 +93,19 @@ export function installPass(
     soil,
     canopy,
   );
+  const edge = woodline(
+    track,
+    treebelt(track, field, hill).concat(basin, bank.shrubs, outlookTrees(track, field)),
+  );
+  // Existing furrows keep their random variants on the rest of the pass.
+  const floor = forestBed(track, field, hill, edge);
+  bank.growth.push(...edge.herbs, ...floor.herbs);
+  attach(scene, resources, 'woodland litter', floor.litter, earth, false);
   undergrowth(track, hill, scene, resources, coping, hardware.power, canopy, bank.growth);
   layVerge(track, hill, soil, scene, resources, hardware.power, canopy);
   outcrops(track, hill, scene, resources, hardware.grit, canopy);
   return {
-    crowns: plantForest(
-      trees,
-      track,
-      hill,
-      hardware.poles,
-      scene,
-      resources,
-      treebelt(track, field, hill).concat(basin, bank.shrubs, outlookTrees(track, field)),
-      canopy,
-    ),
+    crowns: plantForest(trees, track, hill, hardware.poles, scene, resources, edge.trees, canopy),
     land: [east.geo],
     illuminate: hardware.illuminate,
     light(night: number) {
