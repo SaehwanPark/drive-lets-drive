@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.14] - 2026-12-31
+
+- On the descent toward Ikaho, the retaining wall before the sharp left now follows the slope with fitted stone courses, a cap set into the bank and a sloped footing behind the drain covers.
+
 ## [1.183.13] - 2026-12-31
 
 - On Kelly Drive, a recessed gallery, a stone clubhouse with a bay window and a timber-framed hall distinguish three entrances along Boathouse Row. The riverside boat doors and paths between the clubs stay in place.

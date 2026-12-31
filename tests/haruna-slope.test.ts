@@ -28,6 +28,7 @@ import { meadowShare, plantMeadow } from '../src/renderer/haruna-grassland';
 import { exposure, grassland, habitat, regrowth } from '../src/renderer/haruna-ecotopes';
 import { groundCover } from '../src/renderer/haruna-coppice';
 import { emptyGrove } from '../src/renderer/circuit-grove';
+import { footwall, lowerWall } from '../src/renderer/haruna-footwall';
 import { bankProfile } from '../src/renderer/haruna-embankment';
 import { scarpStart, scarpEnd, scarpSurface, weathering } from '../src/renderer/haruna-scarp';
 import { outlookTrees, shadeFlank } from '../src/renderer/haruna-outlook';
@@ -183,6 +184,52 @@ it('joins the inner drain at the apex without crossing the edge stripe or coveri
   const seam = ends(1982, 3);
   expect(seam.size).toBeGreaterThan(0);
   expect(seam).toEqual(ends(1983, 0));
+});
+
+it('seats the lower Ikaho wall from the drain lip to the existing earth return', () => {
+  const stone = new StripMesh(),
+    seat = new StripMesh();
+  const key = (p: readonly number[]) => p.map(Math.fround).join(',');
+  const seams = new Set<string>();
+  for (let i = 2807; i <= 2833; i++) {
+    expect(lowerWall(i, -1)).toBe(false);
+    expect(lowerWall(i, 1)).toBe(i >= 2808 && i < 2833);
+    if (!lowerWall(i, 1)) continue;
+    const at = transform(down, i, 1);
+    const a = bankProfile(down, field, hill, i, 1);
+    const b = bankProfile(down, field, hill, i + 1, 1);
+    footwall(
+      stone,
+      seat,
+      (r, h, z) => {
+        if (!(r >= 0.064 && z >= 0 && z <= 3 && Number.isFinite(h)))
+          throw Error('Outside wall seat at ' + i);
+        const point = at(r, h, z);
+        if (z === 0 || z === 3) seams.add(key(point));
+        return point;
+      },
+      i,
+      a,
+      b,
+    );
+    for (const [z, grade] of [
+      [0, a],
+      [3, b],
+    ] as const) {
+      expect(seams.has(key(at(0.064, 0.021, z)))).toBe(true);
+      expect(seams.has(key(grade.knots[3]![0]))).toBe(true);
+    }
+  }
+  const mesh = new Mesh(stone.geometry(), new MeshBasicMaterial());
+  for (const i of [2816, 2828]) {
+    const at = transform(down, i, 1);
+    const from = new Vector3(...at(0, 0.91, 1.36));
+    const dir = new Vector3(...at(1, 0.91, 1.36)).sub(from).normalize();
+    const hit = new Raycaster(from, dir, 0.47, 0.69).intersectObject(mesh);
+    expect(hit.length).toBeGreaterThan(0);
+  }
+  mesh.geometry.dispose();
+  mesh.material.dispose();
 });
 
 it('keeps the whole swept route clear and recovers the measured crossfalls in all eight sectors', () => {
