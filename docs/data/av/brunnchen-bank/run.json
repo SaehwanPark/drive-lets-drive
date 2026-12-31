@@ -1,0 +1,152 @@
+{
+  "origin": {
+    "rev": "a040dd807212f8a90b6c79f6f481dd1c1d5d3504",
+    "changes": "",
+    "chrome": "159.0.8154.113",
+    "appearance": [
+      1440,
+      900,
+      1
+    ],
+    "visible": "visible",
+    "title": "도심 주행\n필라델피아\nEnter\n서킷 주행\n뉘르부르크링\nC\n산길 주행\n하루나산\nH\n운전 연습\n자유 연습\n설정\n백업\n제작 정보",
+    "stage": "midday",
+    "subject": "north",
+    "entry": "/?seed=20261219",
+    "helper": "c322c1905ed5e11ab8b20ecf6568b2e2e1f4235c60f4e28206c3717522d41d2b",
+    "driver": "0434476c57040d00422f490636867205a76cef04a5513f58d1ea71e9270d80b2"
+  },
+  "graphics": "quality",
+  "selectors": [
+    [
+      "8",
+      "섹터 3 · 6941 m"
+    ],
+    [
+      "r32",
+      "Skycrest GT-32"
+    ],
+    [
+      "midday",
+      "낮"
+    ]
+  ],
+  "plan": {
+    "section": 8,
+    "mesh": [
+      "Nordschleife grounds",
+      "Nordschleife windbreaks",
+      "Nordschleife meadow",
+      "Ahr terraces",
+      "Ahr paths"
+    ],
+    "shots": [
+      [
+        14230.35,
+        "fan"
+      ],
+      [
+        14321.75,
+        "trailers"
+      ]
+    ],
+    "stop": 14346
+  },
+  "notes": [
+    [
+      "initialized",
+      4273,
+      13708.406,
+      "r32",
+      "Sport",
+      20832
+    ],
+    [
+      "gesture",
+      48000,
+      2
+    ],
+    [
+      "drive",
+      0,
+      0.752
+    ]
+  ],
+  "ticks": 3753,
+  "maxCollisions": 0,
+  "minGrounded": 4,
+  "surface": [
+    "asphalt"
+  ],
+  "end": {
+    "surface": "asphalt",
+    "media": "r32",
+    "cabin": false,
+    "load": 1,
+    "tick": 3753,
+    "t": 31.274999999998865,
+    "stage": "midday",
+    "glow": 0,
+    "beam": 0,
+    "view": "chase",
+    "car": "r32",
+    "cam": [
+      63.95132099757139,
+      4164.542286635799,
+      217.05008406884645,
+      -3686.8934302885764,
+      0.0030740298758386284,
+      0.9915335645842162,
+      0.12759749612905696,
+      -0.023887645862155343
+    ],
+    "x": 4164.77734375,
+    "y": 215.44789123535156,
+    "z": -3682.137451171875,
+    "speed": 106.54644753263048,
+    "rpm": 7023.667225564412,
+    "gear": 2,
+    "collisions": 0,
+    "contact": 4,
+    "audio": 32.032,
+    "phase": "drive",
+    "subject": "north",
+    "section": 4471,
+    "s": 14346.816667598536,
+    "lateral": -0.003167275486758537,
+    "distance": 14346.816667598536,
+    "lap": 0,
+    "elapsed": 0,
+    "sector": 0,
+    "fault": null,
+    "lastFault": null,
+    "valid": 0,
+    "done": 0,
+    "splits": [
+      0,
+      0,
+      0
+    ],
+    "ghost": false,
+    "playback": false,
+    "pose": 0,
+    "issue": "",
+    "practice": {
+      "name": "S3",
+      "elapsed": 21.265666517179124,
+      "done": false,
+      "fault": null
+    },
+    "sink": "none",
+    "polls": 2468,
+    "maxGap": 3,
+    "backend": "WebGPU",
+    "ready": true,
+    "context": "running"
+  },
+  "warnings": [
+    "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+    "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+    "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry."
+  ]
+}
