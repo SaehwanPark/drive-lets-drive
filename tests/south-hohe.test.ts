@@ -14,6 +14,8 @@ import { villageProfile, farmsteads } from '../src/renderer/south-farm';
 import { pastures } from '../src/renderer/hohe-pastures';
 import { loft } from '../src/renderer/hohe-map';
 import { villageGround, yards, footing } from '../src/renderer/hohe-orchard';
+import { meadow } from '../src/renderer/bocksberg-meadow';
+import { emptyGrove } from '../src/renderer/circuit-grove';
 import { harvest } from '../src/renderer/hohe-harvest';
 import { parts, type Give } from '../src/renderer/hohe-fence';
 
@@ -104,6 +106,41 @@ it('seats the hay loft, wire posts and worn strips on the slope outside the raci
     expect(field.closest(x, z).d).toBeGreaterThan(9);
   }
   lanes.dispose();
+});
+
+it('seats the Bocksberg meadow beyond the wall and gathers hay away from the wet fold', () => {
+  const { hazel } = emptyGrove();
+  let clearance = Infinity,
+    driestFold = Infinity,
+    wettestHay = 0;
+  function seat(x: number, y: number, z: number) {
+    clearance = Math.min(clearance, field.closest(x, z).d);
+    expect(y).toBeCloseTo(field.ground(x, z), 4);
+  }
+  meadow(
+    field,
+    source,
+    (key, place) => {
+      const [x, y, z] = place(0, 0, 0);
+      seat(x, y, z);
+      if (key === 'Windrow') {
+        wettestHay = Math.max(wettestHay, source.sample(x, z)!.wet);
+        for (const a of [-1, 1]) for (const b of [-1, 1]) seat(...place(a, 0, b));
+      }
+    },
+    hazel,
+  );
+  for (const {
+    center: [x, y, z],
+  } of hazel) {
+    seat(x, y + 0.12, z);
+    if (Math.abs(x + 2058) < 6 && z > 1995)
+      driestFold = Math.min(driestFold, source.sample(x, z)!.wet);
+  }
+  expect(clearance).toBeGreaterThan(8);
+  expect(wettestHay).toBeGreaterThan(0);
+  expect(driestFold).toBeLessThanOrEqual(1);
+  expect(wettestHay).toBeLessThan(driestFold);
 });
 
 it('roots both hedge variants in the narrow shoulder and keeps every leaf outside the wall', async () => {

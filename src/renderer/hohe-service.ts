@@ -6,6 +6,7 @@ import { loadSurvey } from './eifel-grid';
 import { crops, pastures } from './hohe-pastures';
 import { clumps, parts, type Give } from './hohe-fence';
 import { harvest } from './hohe-harvest';
+import { meadow } from './bocksberg-meadow';
 import { opaqueCoverage } from './foliage';
 import { raked } from './gp-shoulder';
 import { RoadLayer } from './haruna-mesh';
@@ -19,7 +20,7 @@ export async function highCountry(track: Track, previous: NonNullable<Venue['con
   const landscape: NonNullable<Venue['landscape']> = (
     route,
     field,
-    _stands,
+    stands,
     scene,
     resources,
     maps,
@@ -42,6 +43,7 @@ export async function highCountry(track: Track, previous: NonNullable<Venue['con
     crops(field, atlas);
     const way = harvest(route, field, give);
     clumps(field, route, give);
+    meadow(field, source, give, stands.hazel);
     const skin = { side: THREE.DoubleSide, vertexColors: true } as const;
     const matte = new THREE.MeshStandardMaterial({ ...skin, roughness: 0.841, metalness: 0.027 });
     const iron = new THREE.MeshStandardMaterial({ ...skin, roughness: 0.61, metalness: 0.442 });

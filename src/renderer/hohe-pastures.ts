@@ -1,4 +1,5 @@
 import { Color } from 'three';
+import { meadowTint } from './bocksberg-meadow';
 import { clamp01, lerp, smoothstep } from '../shared/math';
 import { passages } from '../shared/circuit/south-fields';
 import type { Track } from '../shared/circuit/track';
@@ -140,6 +141,7 @@ export function crops(field: Field, survey: Survey) {
       .lerp(low, wet)
       .multiplyScalar(0.974 + 0.082 * grain + 0.047 * Math.sin(0.11 * z + 0.22 * x))
       .lerp(distant, 0.225 * smoothstep(25, 64, d));
+    meadowTint(pigment, x, z, q.wet);
     const t = smoothstep(9, 26, d) * 0.881;
     colors.setXYZ(
       i,
