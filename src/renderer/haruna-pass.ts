@@ -80,6 +80,7 @@ export function installPass(
     resources,
     soil,
     hardware.grit,
+    hardware.face,
     blades(hardware.power, 2.8, canopy),
   );
   const windows = onsen(track, path, scene, resources, hardware.grit);

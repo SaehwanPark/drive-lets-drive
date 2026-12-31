@@ -4,6 +4,7 @@ import { meadowEnd, faces, villageStart, openingEnd } from '../shared/haruna-dis
 import { cutFirst } from '../shared/haruna-section';
 import { SeededRng, lerp, smoothstep } from '../shared/math';
 import { habitat, patch, regrowth } from './haruna-ecotopes';
+import { lowerWall, footwall } from './haruna-footwall';
 import { bankCover } from './haruna-bank-cover';
 import { plantMeadow } from './haruna-grassland';
 import { faceSteps, scarpEnd, scarpStart, scarpSurface } from './haruna-scarp';
@@ -131,8 +132,6 @@ function course(
       i,
     );
   }
-  if (n || (side < 0 && i < meadowEnd) || i >= villageStart)
-    c.add('Ditch', at, 0xe2dfda, 0.92 - 0.14 * (a.wet + b.wet), i);
 }
 
 export function embankments(
@@ -144,6 +143,7 @@ export function embankments(
   resources: Disposable[],
   soil: T.Texture,
   grit: T.Texture,
+  stoneMap: T.Texture,
   stems: T.Material,
 ) {
   const shared = { vertexColors: true, side: T.DoubleSide, roughness: 0.93 };
@@ -159,6 +159,8 @@ export function embankments(
   const tufts = repeat(scene, resources);
   const { sow, growth, shrubs } = bankCover(hill, tufts, kit, stems, masonry);
   const cutPlants: Furrow[] = [];
+  const stone = new StripMesh(),
+    seat = new StripMesh();
   const rng = new SeededRng(33150);
   for (const side of [-1, 1]) {
     const grades = track.points.map((_, i) =>
@@ -183,8 +185,12 @@ export function embankments(
         const a = grades[i]!,
           b = grades[i + 1]!;
         const at = transform(track, i, side);
-        course(modules, a, b, i, side, at);
-        faces ||= a.top + b.top > 0 || (side < 0 && i < meadowEnd) || i >= villageStart;
+        if (a.top + b.top > 0 || (side < 0 && i < meadowEnd) || i >= villageStart) {
+          if (lowerWall(i, side)) footwall(stone, seat, at, i, a, b);
+          else course(modules, a, b, i, side, at);
+          modules.add('Ditch', at, 0xe2dfda, 0.92 - 0.14 * (a.wet + b.wet), i);
+          faces = true;
+        }
         const meadow = i < meadowEnd;
         const tint = meadow ? 0x958550 : i >= villageStart ? 0x71665b : 0x685939;
         for (let k = 1; k < a.knots.length; k++) {
@@ -239,6 +245,14 @@ export function embankments(
       if (faces) attach(scene, resources, 'battered face ' + start, modules.build(kit), masonry);
     }
   }
+  attach(scene, resources, 'lower wall seat', seat.geometry(), masonry);
+  attach(
+    scene,
+    resources,
+    'lower wall stones',
+    stone.geometry(),
+    new T.MeshStandardMaterial({ ...shared, map: stoneMap, bumpMap: stoneMap, bumpScale: 0.009 }),
+  );
   plantMeadow(track, field, (kind, at, tint, value) =>
     tufts.place(kind, kit[kind], stems, at, tint, value),
   );
