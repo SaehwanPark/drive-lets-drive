@@ -1,3 +1,5 @@
+import { isValidElement, type ComponentChildren } from 'preact';
+import { CornerAdvice } from '../src/hud/CornerAdvice';
 import { describe, expect, it } from 'vitest';
 import { guideProfile } from '../src/data/guide-profile';
 import { eventSetup } from '../src/shared/circuit/events';
@@ -24,6 +26,40 @@ const turn = at(642);
 const guide = (pace: GuidePace = 'sport') => new CornerGuide(gp, true, stock, pace);
 
 describe('corner advice', () => {
+  it('keeps the distance and target distinct from an immediate brake cue', () => {
+    function text(node: ComponentChildren): string {
+      if (Array.isArray(node)) return node.map(text).join('');
+      if (isValidElement(node))
+        return (
+          text(node.props.children) + (node.type === 'div' || node.type === 'strong' ? '|' : '')
+        );
+      return typeof node === 'string' || typeof node === 'number' ? String(node) : '';
+    }
+    const g = Object.assign(guide(), {
+      direction: -1,
+      severity: 3,
+      distance: 35,
+      targetKmh: 28,
+      nextDirection: 1,
+      nextDistance: 90,
+    });
+    for (const en of [false, true]) {
+      const card = () => CornerAdvice({ guide: g, en, detail: true, top: 9, left: 200 });
+      const cue = en ? 'Brake now' : '지금 감속';
+      g.enabled = true;
+      g.brake = true;
+      const lines = text(card()).split('|');
+      expect(lines).toContain(en ? '35 m ahead' : '35 m 뒤');
+      expect(lines).toContain(cue);
+      expect(lines).toContain(en ? 'Target 28km/h' : '목표 28km/h');
+      expect(lines).toContain(en ? 'Next+90 m' : '다음+90 m');
+      g.brake = false;
+      expect(text(card())).not.toContain(cue);
+      expect(text(card())).toContain(en ? 'Target 28' : '목표 28');
+      g.enabled = false;
+      expect(card()).toBeNull();
+    }
+  });
   it('interpolates at actual speeds and stops at the measured endpoints', () => {
     expect([0, 15, 20, 105].map((speed) => acceleration([10, 8, 20, 12], speed))).toEqual([
       8, 10, 12, 12,

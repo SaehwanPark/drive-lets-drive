@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.25] - 2026-12-31
+
+- Separate immediate braking advice from corner distance and target speed in Korean and English (#550, #551).
+
 ## [1.183.24] - 2026-12-31
 
 - Separate shop windows, brick piers and upper-floor doors on the south side of Arch Street just west of the gate (#545). The wider storefront proposal in #546 was rejected.
