@@ -1,0 +1,689 @@
+{
+  "crown": {
+    "name": "Futatsudake crowns",
+    "vertices": 50622,
+    "triangles": 94208,
+    "fog": true,
+    "depth": true
+  },
+  "fog": [
+    177,
+    707
+  ],
+  "eye": [
+    -122.6071746203095,
+    435.5786526291313,
+    374.33777590996067
+  ],
+  "q": [
+    -0.0628718570442644,
+    -0.8494136726315649,
+    -0.10399112385407852,
+    0.513545897167846
+  ],
+  "far": 960,
+  "fov": 60.02695224830948,
+  "out": [
+    {
+      "x": 655,
+      "y": 172,
+      "hits": [
+        {
+          "mesh": "beech",
+          "parent": "",
+          "id": 15064,
+          "instance": 5797,
+          "face": 1,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0.33,
+          "range": 785.0999549074063,
+          "depth": 737.1531572711191,
+          "xyz": [
+            595.6394296778842,
+            513.0461088109238,
+            681.7504429268672
+          ]
+        },
+        {
+          "mesh": "Futatsudake crowns",
+          "parent": "",
+          "id": 15013,
+          "face": 78942,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0,
+          "range": 788.4647240655703,
+          "depth": 740.3124367907843,
+          "xyz": [
+            598.7176797873033,
+            513.3781176280083,
+            683.0679473469629
+          ]
+        },
+        {
+          "mesh": "",
+          "parent": "",
+          "id": 15108,
+          "face": 1051,
+          "material": "MeshBasicNodeMaterial",
+          "alpha": 0,
+          "range": 867.20625904848,
+          "depth": 814.2451516740399,
+          "xyz": [
+            670.754163505319,
+            521.147709732615,
+            713.8998753362546
+          ]
+        }
+      ]
+    },
+    {
+      "x": 713,
+      "y": 133,
+      "hits": [
+        {
+          "mesh": "Futatsudake crowns",
+          "parent": "",
+          "id": 15013,
+          "face": 44770,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0,
+          "range": 672.7748667253747,
+          "depth": 623.1335133559272,
+          "xyz": [
+            469.6515115084785,
+            531.3390998403781,
+            678.7808851311247
+          ]
+        },
+        {
+          "mesh": "beech",
+          "parent": "",
+          "id": 15064,
+          "instance": 4495,
+          "face": 0,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0.33,
+          "range": 680.3008670274006,
+          "depth": 630.1042003444967,
+          "xyz": [
+            476.27681704698364,
+            532.410324688806,
+            682.1865398980757
+          ]
+        },
+        {
+          "mesh": "",
+          "parent": "",
+          "id": 15037,
+          "face": 11335,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0,
+          "range": 800.892750975639,
+          "depth": 741.7980938643775,
+          "xyz": [
+            582.436535962484,
+            549.574956288583,
+            736.7566047322988
+          ]
+        },
+        {
+          "mesh": "",
+          "parent": "",
+          "id": 15108,
+          "face": 953,
+          "material": "MeshBasicNodeMaterial",
+          "alpha": 0,
+          "range": 868.4894948461287,
+          "depth": 804.4071456924581,
+          "xyz": [
+            641.943453791004,
+            559.1964429748633,
+            767.3453854596844
+          ]
+        }
+      ]
+    },
+    {
+      "x": 757,
+      "y": 100,
+      "hits": [
+        {
+          "mesh": "Futatsudake crowns",
+          "parent": "",
+          "id": 15013,
+          "face": 45022,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0,
+          "range": 674.840206710232,
+          "depth": 614.9868802798045,
+          "xyz": [
+            451.3340583885579,
+            555.3698239265611,
+            708.4797231781231
+          ]
+        },
+        {
+          "mesh": "beech",
+          "parent": "",
+          "id": 15064,
+          "instance": 4497,
+          "face": 3,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0.33,
+          "range": 677.4461881393497,
+          "depth": 617.3617304639287,
+          "xyz": [
+            453.5504055767571,
+            555.832412795258,
+            709.7700548753332
+          ]
+        },
+        {
+          "mesh": "",
+          "parent": "",
+          "id": 15037,
+          "face": 9742,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0,
+          "range": 759.9381644450463,
+          "depth": 692.5372796560345,
+          "xyz": [
+            523.708564683835,
+            570.4755984946876,
+            750.6153236111071
+          ]
+        },
+        {
+          "mesh": "",
+          "parent": "",
+          "id": 15108,
+          "face": 953,
+          "material": "MeshBasicNodeMaterial",
+          "alpha": 0,
+          "range": 869.2811171988967,
+          "depth": 792.1823226247716,
+          "xyz": [
+            616.7030669383844,
+            589.8851124111095,
+            804.7556471868635
+          ]
+        }
+      ]
+    },
+    {
+      "x": 803,
+      "y": 55,
+      "hits": [
+        {
+          "mesh": "beech",
+          "parent": "",
+          "id": 15064,
+          "instance": 4212,
+          "face": 3,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0.33,
+          "range": 701.2654304856363,
+          "depth": 622.6494230814332,
+          "xyz": [
+            449.08511459500363,
+            591.7683076843596,
+            749.2323238827051
+          ]
+        },
+        {
+          "mesh": "Futatsudake crowns",
+          "parent": "",
+          "id": 15013,
+          "face": 46434,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0,
+          "range": 721.1095362452319,
+          "depth": 640.2688870755766,
+          "xyz": [
+            465.26261566086623,
+            596.1880949699303,
+            759.8409276085654
+          ]
+        },
+        {
+          "mesh": "",
+          "parent": "",
+          "id": 15037,
+          "face": 5719,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0,
+          "range": 735.8284678611828,
+          "depth": 653.3377392970532,
+          "xyz": [
+            477.2619234044397,
+            599.4663755637488,
+            767.7096274972541
+          ]
+        },
+        {
+          "mesh": "",
+          "parent": "",
+          "id": 15108,
+          "face": 950,
+          "material": "MeshBasicNodeMaterial",
+          "alpha": 0,
+          "range": 870.7361599750642,
+          "depth": 773.1214802491553,
+          "xyz": [
+            587.2426582082769,
+            629.5137513212733,
+            839.8309043411093
+          ]
+        }
+      ]
+    },
+    {
+      "x": 865,
+      "y": 25,
+      "hits": [
+        {
+          "mesh": "",
+          "parent": "",
+          "id": 15037,
+          "face": 5105,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0,
+          "range": 718.5919551532629,
+          "depth": 622.5613681399112,
+          "xyz": [
+            431.10350599368746,
+            615.0135441190381,
+            795.7425693105324
+          ]
+        },
+        {
+          "mesh": "beech",
+          "parent": "",
+          "id": 15064,
+          "instance": 4219,
+          "face": 0,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0.33,
+          "range": 724.4180164755403,
+          "depth": 627.6088511817863,
+          "xyz": [
+            435.5927747044247,
+            616.4683317404127,
+            799.1591538551364
+          ]
+        },
+        {
+          "mesh": "Futatsudake crowns",
+          "parent": "",
+          "id": 15013,
+          "face": 40003,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0,
+          "range": 735.473084725755,
+          "depth": 637.1865515239311,
+          "xyz": [
+            444.111252153501,
+            619.2288204401057,
+            805.6421915771734
+          ]
+        },
+        {
+          "mesh": "",
+          "parent": "",
+          "id": 15108,
+          "face": 855,
+          "material": "MeshBasicNodeMaterial",
+          "alpha": 0,
+          "range": 872.8799922507607,
+          "depth": 756.2307903679308,
+          "xyz": [
+            549.9900777388891,
+            653.5397995220443,
+            886.2218989648475
+          ]
+        }
+      ]
+    },
+    {
+      "x": 713,
+      "y": 175,
+      "hits": [
+        {
+          "mesh": "",
+          "parent": "",
+          "id": 15037,
+          "face": 4491,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0,
+          "range": 589.245953394727,
+          "depth": 555.6200967737735,
+          "xyz": [
+            399.0840317495149,
+            491.8922426592852,
+            642.4382391068262
+          ]
+        },
+        {
+          "mesh": "",
+          "parent": "",
+          "id": 15108,
+          "face": 1048,
+          "material": "MeshBasicNodeMaterial",
+          "alpha": 0,
+          "range": 868.4741246583047,
+          "depth": 818.9138583102293,
+          "xyz": [
+            646.299783813158,
+            518.5777729897299,
+            769.484002632385
+          ]
+        },
+        {
+          "mesh": "beech",
+          "parent": "",
+          "id": 15064,
+          "instance": 6328,
+          "face": 2,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0.33,
+          "range": 892.8127929404988,
+          "depth": 841.8636183355451,
+          "xyz": [
+            667.848118841039,
+            520.9037928454915,
+            780.5578304668545
+          ]
+        }
+      ]
+    },
+    {
+      "x": 757,
+      "y": 160,
+      "hits": [
+        {
+          "mesh": "",
+          "parent": "",
+          "id": 15037,
+          "face": 4127,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0,
+          "range": 576.5248414767537,
+          "depth": 539.7655437677026,
+          "xyz": [
+            372.2523153351326,
+            500.371816777211,
+            662.9496674191564
+          ]
+        },
+        {
+          "mesh": "",
+          "parent": "",
+          "id": 15108,
+          "face": 1048,
+          "material": "MeshBasicNodeMaterial",
+          "alpha": 0,
+          "range": 871.0346993127786,
+          "depth": 815.497415359953,
+          "xyz": [
+            625.0445413600739,
+            533.4705216189981,
+            810.3831187175194
+          ]
+        }
+      ]
+    },
+    {
+      "x": 803,
+      "y": 133,
+      "hits": [
+        {
+          "mesh": "beech",
+          "parent": "",
+          "id": 15064,
+          "instance": 3366,
+          "face": 3,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0.33,
+          "range": 569.8005348263073,
+          "depth": 525.2240243088751,
+          "xyz": [
+            348.39885492760243,
+            516.2927955469733,
+            684.678228882008
+          ]
+        },
+        {
+          "mesh": "Futatsudake crowns",
+          "parent": "",
+          "id": 15013,
+          "face": 10505,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0,
+          "range": 572.968886405109,
+          "depth": 528.1445101015934,
+          "xyz": [
+            351.0178638721941,
+            516.7416030971862,
+            686.4038637384929
+          ]
+        },
+        {
+          "mesh": "",
+          "parent": "",
+          "id": 15037,
+          "face": 4129,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0,
+          "range": 587.9823563838088,
+          "depth": 541.9834495884736,
+          "xyz": [
+            363.4282328560698,
+            518.8683111072496,
+            694.5809130550441
+          ]
+        },
+        {
+          "mesh": "",
+          "parent": "",
+          "id": 15108,
+          "face": 951,
+          "material": "MeshBasicNodeMaterial",
+          "alpha": 0,
+          "range": 871.6264304427149,
+          "depth": 803.4375426317453,
+          "xyz": [
+            597.8928585658439,
+            559.0474385950263,
+            849.0669569354891
+          ]
+        }
+      ]
+    },
+    {
+      "x": 865,
+      "y": 110,
+      "hits": [
+        {
+          "mesh": "Futatsudake crowns",
+          "parent": "",
+          "id": 15013,
+          "face": 11828,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0,
+          "range": 580.4794797868558,
+          "depth": 524.4375014776964,
+          "xyz": [
+            331.60748219843873,
+            531.1986603377676,
+            722.9095563375304
+          ]
+        },
+        {
+          "mesh": "beech",
+          "parent": "",
+          "id": 15064,
+          "instance": 3374,
+          "face": 3,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0.33,
+          "range": 581.6074506665716,
+          "depth": 525.4565732114896,
+          "xyz": [
+            332.4900989383446,
+            531.3844663618722,
+            723.5868909057691
+          ]
+        },
+        {
+          "mesh": "",
+          "parent": "",
+          "id": 15037,
+          "face": 3786,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0,
+          "range": 595.9546202950759,
+          "depth": 538.4186055575981,
+          "xyz": [
+            343.71649876133955,
+            533.7478168647676,
+            732.2022143334646
+          ]
+        },
+        {
+          "mesh": "",
+          "parent": "",
+          "id": 15108,
+          "face": 951,
+          "material": "MeshBasicNodeMaterial",
+          "alpha": 0,
+          "range": 872.5626145893193,
+          "depth": 788.3216778758397,
+          "xyz": [
+            560.1572336652075,
+            579.3123190869612,
+            898.3023856729352
+          ]
+        }
+      ]
+    },
+    {
+      "x": 713,
+      "y": 220,
+      "hits": [
+        {
+          "mesh": "beech",
+          "parent": "",
+          "id": 15064,
+          "instance": 3349,
+          "face": 1,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0.33,
+          "range": 505.09478546013463,
+          "depth": 484.40371301399875,
+          "xyz": [
+            326.238988599443,
+            457.5184454838973,
+            604.9381001755971
+          ]
+        },
+        {
+          "mesh": "",
+          "parent": "",
+          "id": 15037,
+          "face": 3779,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0,
+          "range": 519.6339893565087,
+          "depth": 498.3473223214186,
+          "xyz": [
+            339.1590702811657,
+            458.14998461465484,
+            611.575953563875
+          ]
+        },
+        {
+          "mesh": "",
+          "parent": "",
+          "id": 15108,
+          "face": 1049,
+          "material": "MeshBasicNodeMaterial",
+          "alpha": 0,
+          "range": 868.2789338242953,
+          "depth": 832.7101201275837,
+          "xyz": [
+            648.978039225324,
+            473.29406861963287,
+            770.7493197561339
+          ]
+        }
+      ]
+    },
+    {
+      "x": 803,
+      "y": 199,
+      "hits": [
+        {
+          "mesh": "Futatsudake crowns",
+          "parent": "",
+          "id": 15013,
+          "face": 134,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0,
+          "range": 500.89044072166695,
+          "depth": 474.320774542854,
+          "xyz": [
+            294.16577547081073,
+            469.4706991562703,
+            650.0964944682188
+          ]
+        },
+        {
+          "mesh": "beech",
+          "parent": "",
+          "id": 15064,
+          "instance": 3141,
+          "face": 0,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0.33,
+          "range": 504.19885291381775,
+          "depth": 477.4536924544577,
+          "xyz": [
+            296.91858645968387,
+            469.6945582097307,
+            651.9178977780036
+          ]
+        },
+        {
+          "mesh": "",
+          "parent": "",
+          "id": 15037,
+          "face": 3729,
+          "material": "MeshLambertNodeMaterial",
+          "alpha": 0,
+          "range": 507.5936986480016,
+          "depth": 480.66845905246186,
+          "xyz": [
+            299.74331569528584,
+            469.9242656671333,
+            653.7868859503726
+          ]
+        },
+        {
+          "mesh": "",
+          "parent": "",
+          "id": 15108,
+          "face": 1046,
+          "material": "MeshBasicNodeMaterial",
+          "alpha": 0,
+          "range": 871.2211549114014,
+          "depth": 825.0073457187868,
+          "xyz": [
+            602.3046651645998,
+            494.5286055871929,
+            853.9772533834653
+          ]
+        }
+      ]
+    }
+  ]
+}
