@@ -1,5 +1,10 @@
 import * as THREE from 'three';
-import { evaluateSignalAspect, type RoadEdge, type RoadGraph } from '../shared/road-graph';
+import {
+  evaluateSignalAspect,
+  type RoadEdge,
+  type RoadGraph,
+  type SignalAspect,
+} from '../shared/road-graph';
 import type { PoleSnapshot } from '../shared/types';
 import { fixture, signalMasts } from '../shared/street-layout';
 import { fallenPole, bendPole, FALL_SEC } from './fallen-pole';
@@ -100,13 +105,15 @@ export function signalHousing() {
   return body.build();
 }
 
-type Signal = { id: string; edge: RoadEdge; transform: THREE.Matrix4 };
+type Signal = { id: string; edge: RoadEdge; transform: THREE.Matrix4; aspect?: SignalAspect };
 export class TrafficSignals {
   private readonly names?: StreetNames;
   private readonly poles;
   private readonly lights;
   private readonly bloom;
   private readonly signals: Signal[] = [];
+  // Dense lens slots exclude broken masts. Rebuild only with the visibility list.
+  private readonly active: Signal[] = [];
   private lastUpdate = -1;
   private revision = -1;
   private falling = false;
@@ -182,15 +189,17 @@ export class TrafficSignals {
   update(x: number, z: number, time: number, poles?: PoleSnapshot, night = 0) {
     this.bloom.material.opacity = 0.2 + night * 0.42;
     const revision = poles?.revision ?? 0;
-    if (!this.falling && this.revision === revision && Math.abs(time - this.lastUpdate) < 0.125)
+    if (!this.falling && this.revision === revision && Math.abs(time - this.lastUpdate) < 0.125) {
+      this.updateLenses(time, false);
       return;
+    }
     this.revision = revision;
     this.falling = false;
     this.poles.count = 0;
     this.lastUpdate = time;
     let visible = 0;
     for (let i = 0; i < this.signals.length; i++) {
-      const { id, edge, transform } = this.signals[i]!;
+      const { id, transform } = this.signals[i]!;
       // The render pivot is beside the lane, offset from its graph node.
       // Reserve the sweep of the mast and motion until the next update.
       const dx = transform.elements[12] - x,
@@ -206,17 +215,32 @@ export class TrafficSignals {
         if (time - broken.at < FALL_SEC) this.falling = true;
         continue;
       }
-      const aspect = evaluateSignalAspect(this.graph.nodes[edge.toNodeIndex]!, edge, time);
-      const slot = aspect === 'red' ? 1 : aspect === 'yellow' ? 0 : -1;
-      this.circle.makeTranslation(-4.05, 5.463 + slot * 0.525, 0.258).premultiply(transform);
-      this.lights.setMatrixAt(visible, this.circle);
-      this.lights.setColorAt(visible, slot === 1 ? this.red : slot === 0 ? this.amber : this.green);
+      this.active[visible] = this.signals[i]!;
       this.names?.show(i, visible);
       visible++;
     }
     this.names?.draw(visible);
     this.bloom.count = this.lights.count = visible;
-    this.poles.instanceMatrix.needsUpdate = this.lights.instanceMatrix.needsUpdate = true;
+    this.poles.instanceMatrix.needsUpdate = true;
+    this.updateLenses(time, true);
+  }
+
+  private updateLenses(time: number, remapped: boolean) {
+    let changed = false;
+    for (let i = 0; i < this.lights.count; i++) {
+      const signal = this.active[i]!;
+      const { edge, transform } = signal;
+      const aspect = evaluateSignalAspect(this.graph.nodes[edge.toNodeIndex]!, edge, time);
+      if (!remapped && aspect === signal.aspect) continue;
+      signal.aspect = aspect;
+      const slot = aspect === 'red' ? 1 : aspect === 'yellow' ? 0 : -1;
+      this.circle.makeTranslation(-4.05, 5.463 + slot * 0.525, 0.258).premultiply(transform);
+      this.lights.setMatrixAt(i, this.circle);
+      this.lights.setColorAt(i, slot === 1 ? this.red : slot === 0 ? this.amber : this.green);
+      changed = true;
+    }
+    if (!changed) return;
+    this.lights.instanceMatrix.needsUpdate = true;
     if (this.lights.instanceColor) this.lights.instanceColor.needsUpdate = true;
   }
 
