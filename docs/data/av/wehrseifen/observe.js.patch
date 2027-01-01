@@ -1,0 +1,73 @@
+--- observe.js
++++ observe.js
+@@ -1 +1 @@
+-import {Raycaster, Vector2, Vector3, Matrix4, DataUtils} from 'three'
++import {Raycaster, Vector2, Matrix4, DataUtils} from 'three'
+@@ -7 +7 @@
+- const inspect=[2580,2655,2720,2850,2938,3057.64,3628,3780,3830,3895,3930,3990]
++ const inspect=[2938.05,6880,6960,7030,7160.78,7228.96,7320,7375,7440]
+@@ -9,2 +9,2 @@
+- const calls={main:0,far:0,otherTarget:0,otherScene:0,otherWithWeight:0,nonzeroAtFrameStart:0,failedRestore:0}
+- const options={resolution:[api.domElement.width,api.domElement.height],weightGroup:air.weight.getGroup().name,shared:air.weight.getGroup().shared}
++ const calls={main:0,far:0,east:0,otherTarget:0,otherScene:0,otherWithWeight:0,nonzeroAtFrameStart:0,failedRestore:0}
++ const options={resolution:[api.domElement.width,api.domElement.height],weightGroup:air.weight.getGroup().name,shared:air.weight.getGroup().shared,wehrGroup:air.wehr.getGroup().name,wehrShared:air.wehr.getGroup().shared}
+@@ -14 +13,0 @@
+- const witness=new Vector3(-1928.3345,217.8603,-2560.56946)
+@@ -53,2 +52,2 @@
+-    const m=ro.object, name=m===sky.dome?'sky':m===air.outer?'outer':m.name
+-    if(['sky','outer','spruce','birch','Foxhole Bough','Foxhole Beech'].includes(name) && !entry.groups[name]){
++    const m=ro.object, name=m===sky.dome?'sky':m===air.north?.edge?'north':m===air.east?.edge?'east':m.material?.backdropNode&&m.geometry?.hasAttribute('wehrSample')?'ground':m.name
++    if(['sky','north','east','ground','spruce','birch','Foxhole Bough','Foxhole Beech'].includes(name) && !entry.groups[name]){
+@@ -56,5 +55,8 @@
+-      const u=b.uniforms?.find(item=>item.nodeUniform?.node?.id===air.weight.id)
+-      if(!u)continue
+-      const buffer=backend.get(b).buffer
+-      const row=entry.groups[name]={type:ro.material.type,group:group.name,offset:u.offset,uniform:u.name,bytes:buffer.size,label:buffer.label,cpu:b.buffer[u.offset],source:air.weight.value}
+-      readers.push(()=>later(read(buffer,u.offset).then(v=>row.gpu=v)))
++      for(const [id,node] of [['north',air.weight],['east',air.wehr]]) {
++       const u=b.uniforms?.find(item=>item.nodeUniform?.node?.id===node.id)
++       if(!u)continue
++       const buffer=backend.get(b).buffer
++       const pair=entry.groups[name]??={}
++       const row=pair[id]={type:ro.material.type,group:group.name,offset:u.offset,uniform:u.name,bytes:buffer.size,label:buffer.label,cpu:b.buffer[u.offset],source:node.value}
++       readers.push(()=>later(read(buffer,u.offset).then(v=>row.gpu=v)))
++      }
+@@ -73,4 +75,13 @@
+-  const p=witness.clone().project(cam)
+-  const px=Math.floor((p.x+1)*720),py=Math.floor((1-p.y)*450)
+-  const cross=row.target===2938
+-  const coords=row.target===3628?[[70,279],[180,268]]:cross?[[380,282],[400,282],[px,py],[px+20,py]]:[[px,py],[px+20,py],[511,258]]
++  const cross=row.target===2938.05
++  const coords=cross?[[380,282],[400,282]]:[[160,223],[160,241],[160,277],[225,236],[320,228],[580,243]]
++  if(!cross){
++   row.columns=[]
++   for(const x of [30,160,225,320,580]){
++    const col={x,y:165}
++    row.columns.push(col)
++    later(gpu.readRenderTargetPixelsAsync(air.target,x,col.y,1,176).then(bytes=>{
++     const rgba=new Uint16Array(bytes.buffer,bytes.byteOffset,4*176)
++     col.range=Array.from({length:176},(_,i)=>DataUtils.fromHalfFloat(rgba[4*i+3]))
++    }))
++   }
++  }
+@@ -85 +96 @@
+-   if(bough)result.hits=rc.intersectObject(bough,false).slice(0,10).map(h=>({id:h.instanceId,range:h.distance,point:h.point.toArray(),z:-h.point.clone().applyMatrix4(cam.matrixWorldInverse).z,uv:h.uv?.toArray(),face:h.faceIndex}))
++   if(cross&&bough)result.hits=rc.intersectObject(bough,false).slice(0,10).map(h=>({id:h.instanceId,range:h.distance,point:h.point.toArray(),z:-h.point.clone().applyMatrix4(cam.matrixWorldInverse).z,uv:h.uv?.toArray(),face:h.faceIndex}))
+@@ -92 +103 @@
+-  else {calls.otherScene++;if(air.weight.value)calls.otherWithWeight++}
++  else {calls.otherScene++;if(air.weight.value||air.wehr.value)calls.otherWithWeight++}
+@@ -98 +109 @@
+-    item.weight=air.weight.value;item.pose=[c.fov,...c.position.toArray(),...c.quaternion.toArray()]
++    item.weight=air.weight.value;item.east=air.wehr.value;item.pose=[c.fov,...c.position.toArray(),...c.quaternion.toArray()]
+@@ -101 +112 @@
+-    if([2938,3057.64,3628].includes(item.target))sight(item,c)
++    if([2938.05,7160.78,7228.96].includes(item.target))sight(item,c)
+@@ -107 +118 @@
+-  target(s){if(s===air.farScene)calls.far++;else{calls.otherTarget++;if(air.weight.value)calls.otherWithWeight++}},
++  target(s){if(s===air.north?.far)calls.far++;else if(s===air.east?.far)calls.east++;else{calls.otherTarget++;if(air.weight.value||air.wehr.value)calls.otherWithWeight++}},
+@@ -109 +120 @@
+-   if(air.weight.value)calls.nonzeroAtFrameStart++
++   if(air.weight.value||air.wehr.value)calls.nonzeroAtFrameStart++
+@@ -116 +127 @@
+-  end(){if(air.weight.value||air.relief.value||air.hidden.length||air.outer?.visible||sky.dome.renderOrder!==100)calls.failedRestore++},
++  end(){if(air.weight.value||air.relief.value||air.hidden.length||air.north?.edge.visible||air.east?.edge.visible||air.wehr.value||sky.dome.renderOrder!==100)calls.failedRestore++},
