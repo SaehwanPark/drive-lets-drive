@@ -1,0 +1,307 @@
+import { chromium } from 'playwright'
+import { createServer } from 'vite'
+import { writeFileSync,readFileSync,mkdirSync,appendFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { SETTINGS_KEY } from '../../../src/settings-store'
+import { DEFAULT_SETTINGS } from '../../../src/shared/driver-settings'
+import { SAVE_KEY } from '../../../src/progression-store'
+const stage='midday', subject='north',car='r32'
+const path='artifacts/av/ahr-air-559.ftZ0d8/day/'
+const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trimEnd()
+const rev=git('rev-parse','HEAD')
+if(rev!=='22993679b557afb5b79ef5a79eab5762aa643671'||process.cwd()!=='/Volumes/research/gitrepos/drive-lets-drive'||execFileSync('hostname',{encoding:'utf8'}).trim()!=='Sae-Hwans-Mac-Studio-M1Max.local')throw Error('target')
+if(git('status','--short','-uall','--','src','dev','public','assets'))throw Error('uncommitted runtime')
+mkdirSync(path)
+const digest=b=>createHash('sha256').update(b).digest('hex')
+const json=(n,v)=>writeFileSync(path+n+'.json',JSON.stringify(v),{flag:'wx'})
+const log=(...args)=>{console.log(...args);appendFileSync(path+'notes.log',JSON.stringify(args)+'\n')}
+const server=await createServer({server:{host:'127.0.0.1',port:58559,strictPort:true,hmr:false,watch:null},logLevel:'error',cacheDir:'artifacts/av/ahr-air-559.ftZ0d8/ui-cache',optimizeDeps:{entries:['index.html']}})
+await server.listen()
+const root=server.resolvedUrls.local[0]
+const browser=await chromium.launch({channel:'chrome', headless:true,args:['--mute-audio']})
+const candidates=execFileSync('pgrep',['-P',String(process.pid)],{encoding:'utf8'}).trim().split(/\s+/).filter(Boolean)
+const workers=candidates.filter(pid=>{
+ try{
+  const comm=execFileSync('ps',['-p',pid,'-o','comm='],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()
+  return /(^|\/)Google Chrome$/.test(comm)
+ }catch{return false}
+}).map(Number)
+console.log('owned chrome',workers)
+const stillOpen=pid=>{try{process.kill(pid,0);return true}catch(e){return e.code!=='ESRCH'}}
+const p=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1,locale:'ko-KR',acceptDownloads:false})
+p.setDefaultTimeout(75000)
+p.on('pageerror',e=>log('error',e.stack?.slice(0,1600)))
+p.on('console',m=>{if(m.text().startsWith('route '))log('progress',m.text());if(m.text().startsWith('Test output muted'))log('sink',m.text());if(['warning','error'].includes(m.type()))appendFileSync(path+'browser.log',m.type()+' '+m.text().slice(0,360)+'\n')})
+p.on('response',r=>{const uri=r.url().replace(root,'');if(r.status()>=400||uri.includes('civic.webp')||uri.includes('ff_compact')||uri.includes('.glb')||uri.includes('.bin')||uri.includes('pulse-processor'))appendFileSync(path+'media.log',JSON.stringify([r.status(),uri])+'\n')})
+const state=()=>p.evaluate(()=>window.road?.read())
+const shot=async id=>{
+ const pre=await state()
+ const png=await p.screenshot({path:path+id+'.png',timeout:4500})
+ const post=await state()
+ json(id,{rev,pre,post,sha256:digest(png)})
+ log(id,pre?.tick,pre?.view,pre?.distance?.toFixed(2),post?.distance?.toFixed(2),pre?.speed?.toFixed(2),pre?.phase,pre?.collisions,pre?.stage,pre?.section)
+}
+const until=async(f,arg)=>p.waitForFunction(f,arg,{polling:38,timeout:75000})
+const key=async (code)=>p.keyboard.press(code)
+try{
+await p.addInitScript(`
+  const WebAudio = window.AudioContext
+  window.AudioContext = class extends WebAudio {
+    constructor(options) {
+      super({...options, sinkId:{type:'none'}})
+      if(this.sinkId?.type !== 'none') {
+        this.close()
+        throw Error('Silent destination required')
+      }
+      console.info('Test output muted',this.sinkId.type,this.sampleRate)
+    }
+  }
+`)
+
+await p.addInitScript(({key,settings})=>{if(location.protocol==='http:'&&!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(settings))},{key:SETTINGS_KEY,settings:{...DEFAULT_SETTINGS,graphics:'quality'}})
+await p.goto(root+'?seed=20261219')
+await p.locator('.title-track').waitFor()
+await p.locator('#loading').waitFor({state:'hidden'})
+const data=await p.evaluate(k=>({appearance:[innerWidth,innerHeight,devicePixelRatio],visible:document.visibilityState,settings:JSON.parse(localStorage.getItem(k)),title:document.querySelector('.title-menu')?.innerText}),SETTINGS_KEY)
+json('origin',{rev,changes:git('status','--short','--','src','dev','public'),chrome:browser.version(),...data,stage,subject,entry:'/?seed=20261219',helper:digest(readFileSync(new URL(import.meta.url))),driver:digest(readFileSync('dev/circuit/driver.ts'))})
+log('menu',rev,browser.version(),data.appearance,data.title)
+await p.evaluate("globalThis.__name = (fn) => fn")
+const save=()=>p.evaluate(k=>{const {license,activeVehicleId,ownedVehicleIds,upgradesByVehicle}=JSON.parse(localStorage.getItem(k)??'{}'); return {license,activeVehicleId,ownedVehicleIds,upgradesByVehicle}},SAVE_KEY)
+const before=await save()
+
+if(data.settings.graphics!=='quality'||data.appearance.join(',')!=='1440,900,1')throw Error('wrong viewport')
+const plan={mesh:['Nordschleife grounds','Nordschleife windbreaks','Nordschleife meadow','Ahr terraces','Ahr paths','Ahr adjoining ground'],shots:[[2938,'cross'],[3628,'brake']],stop:3830,film:2550}
+await p.locator('.title-track').click()
+const panel=p.locator('.ct-setup')
+const routes=p.locator('.ct-routes button')
+await panel.waitFor()
+await p.locator('#loading').waitFor({state:'hidden'})
+const menus=panel.locator('.ct-selects select')
+const game=panel.locator('.ct-choice button').first()
+await game.click()
+const routeIndex=['gp','north','south'].indexOf(subject)
+const course=routes.nth(routeIndex)
+await course.click()
+const selectOption=async v=>{
+ const select=menus.filter({has:p.locator('option[value="'+v+'"]')}).first()
+ await select.waitFor();if(await select.inputValue()!==v)await select.selectOption(v)
+}
+log('original',await menus.evaluateAll(els=>els.map(e=>e.value)))
+await selectOption(car)
+await selectOption(stage)
+if((await game.getAttribute('aria-pressed'))!=='true'||(await course.getAttribute('aria-pressed'))!=='true')throw Error('setup')
+await p.locator('.ct-showroom[data-car="'+car+'"]').waitFor()
+json('setup',{track:await course.innerText(),selects:await menus.evaluateAll(els=>els.map(e=>[e.value,e.options[e.selectedIndex]?.text])),text:await panel.innerText()})
+
+
+
+await p.evaluate(async ({subject,car,plan})=>{
+ const {RendererController}=await import('/src/renderer/index.ts')
+ const {HeadlessSimulation}=await import('/src/core/simulation.ts')
+ const {LapClock}=await import('/src/shared/circuit/timing.ts')
+ const {Driver}=await import('/dev/circuit/driver.ts')
+ const {TrackPosition}=await import('/src/shared/circuit/track.ts')
+ const {carId}=await import('/src/shared/fleet.ts')
+ const {ProceduralAudioEngine}=await import('/src/audio/index.ts')
+
+ let sim,track,runner,loc,clock,renderer,audio,issue='',last,phase='stand',frames=[],inputs=[],notes=[],origin,distance=0
+ let lastPad=0,polls=0,maxGap=0,lost=0
+ const stamp=()=>audio?.mixer?.ctx.currentTime??-1
+ const axis={connected:true,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,touched:false,value:0}))}
+ if(navigator.getGamepads().some(p=>p?.connected))throw Error('Use an isolated browser')
+ const pad=()=>{
+   let gas=0,brake=0,steer=0
+   if(phase==='drive'&&runner){
+     const v=sim.getSnapshot(),driver=runner.drive(v,loc)
+     gas=driver.throttle; brake=driver.brake;steer=driver.steer
+     if(polls)maxGap=Math.max(maxGap,v.tick-lastPad)
+     lastPad=v.tick;polls++
+     if(issue){gas=0;brake=1}
+   }
+   axis.axes[0]=steer===0?0:-.12*Math.sign(steer)-.88*steer
+   axis.buttons[6].value=brake;axis.buttons[7].value=gas
+   return [axis]
+ }
+ Object.defineProperty(navigator,'getGamepads',{configurable:true,value:pad})
+ const load=HeadlessSimulation.prototype.loadPreset
+ HeadlessSimulation.prototype.loadPreset=function(...args){
+   const out=load.apply(this,args)
+   if(this.layout.circuit?.id===subject&&carId(this.getPreset())===car){
+     sim=this;track=this.layout.circuit
+     const start=track.points.indexOf(this.layout.spawnPos)
+     runner=new Driver(track,this.getPreset(),71)
+     loc=new TrackPosition(track,start)
+     loc.update(this.getSnapshot().position)
+     origin=loc.s;distance=origin-track.length
+     notes.push(['initialized',start,origin,car,this.getDrivingMode(),track.length])
+   }
+   return out
+ }
+ let observed,farPass=null
+ let initialPose,ridge,best=-1e6,advanceTick=0,progress=0
+ const tick=LapClock.prototype.tick
+ LapClock.prototype.tick=function(...args){
+   const out=tick.apply(this,args)
+   if(this.track===track)clock=this
+   return out
+ }
+ const step=HeadlessSimulation.prototype.step
+ HeadlessSimulation.prototype.step=function(input,...args){
+   step.call(this,input,...args)
+   if(this!==sim)return
+   const v=this.getSnapshot()
+   loc.update(v.position,clock?.loc.index??loc.index)
+   const s=loc.s
+   distance=s>origin-3&&clock?.lap!==1?s-track.length:s
+
+   if(phase==='drive'){
+     if(v.totalCollisions||clock?.fault||this.getPoseRevision()!==initialPose)issue ||= 'impact, invalid line or reset at '+v.tick
+     if(navigator.getGamepads!==pad||!axis.connected||v.tick-lastPad>24)issue ||= 'pad disconnected at '+v.tick
+     const demand=axis.buttons[7].value>.12||axis.buttons[6].value>.12
+     lost=demand && !(input.throttle||input.brake)?lost+1:0
+     if(lost>=24)issue ||= 'input not received at '+v.tick
+     if(distance>best+.10){best=distance;advanceTick=v.tick}
+     if(v.tick-advanceTick>240)issue ||= 'no progress at '+v.tick
+     if(distance>progress){console.info('route',progress,v.tick,v.totalCollisions,polls,issue);progress+=500}
+     if(distance>plan.stop+22)issue ||= 'missed planned stop at '+v.tick
+   }
+    inputs.push([v.tick,v.position.x,v.position.z,v.speedKmh,input.throttle,input.brake,input.handbrake,v.gear,v.engineRpm,v.totalCollisions,stamp(),input.steer,v.groundedWheels,loc.index,s,loc.lateral,clock?.lap,clock?.fault,v.dominantSurface,clock?.elapsed,distance,axis.buttons[7].value,axis.buttons[6].value,axis.axes[0],phase,axis.connected])
+ }
+ const render=RendererController.prototype.renderFrame
+ RendererController.prototype.renderFrame=function(...args){
+   const air=this.built?.horizon
+   if(air && !observed) {
+     const api=this.renderer
+     const draw=api.renderTo
+     api.renderTo=function(scene,camera,target) {
+       const result=draw.call(this,scene,camera,target)
+       if(scene===air.farScene)farPass={from:camera.near,to:camera.far,width:target.width,height:target.height,weight:air.weight.value,relief:air.relief.value,hidden:air.hidden.length,visible:air.outer.visible,proj:[camera.projectionMatrix.elements[0],camera.projectionMatrix.elements[5]],pose:[...camera.position.toArray(),...camera.quaternion.toArray()]}
+       return result
+     }
+     observed=air
+   }
+   farPass=null
+   const out=render.apply(this,args)
+   if(sim&&this.built?.scene){
+    renderer=this
+    const v=args[0],cam=this.cameraRig.camera
+    const c=this.view.cabin?.group
+    ridge ??= this.built.scene.getObjectByName('Ahr adjoining ground')
+    last={at:Date.now(),farPass,restored:!!air&&!ridge?.visible&&air.weight.value===0&&air.relief.value===0&&air.hidden.length===0,proj:[cam.projectionMatrix.elements[0],cam.projectionMatrix.elements[5]],near:cam.near,far:cam.far,fogFar:this.built.fog.far,surface:v.dominantSurface,media:this.media.current?.id,cabin:!!c,load:v.engineLoad,tick:v.tick,t:v.simTimeSec,stage:this.circuitTime,glow:this.glow,beam:this.headlights?.intensity,view:this.view.mode,car:carId(sim.getPreset()),cam:[cam.fov,...cam.position.toArray(),...cam.quaternion.toArray()],x:v.position.x,y:v.position.y,z:v.position.z,speed:v.speedKmh,rpm:v.engineRpm,gear:v.gear,collisions:v.totalCollisions,contact:v.groundedWheels,audio:stamp(),phase,subject,section:loc.index,s:loc.s,lateral:loc.lateral,distance,lap:clock?.lap,elapsed:clock?.elapsed,sector:clock?.sector,fault:clock?.fault,lastFault:clock?.lastFault,valid:clock?.valid,best:clock?.best?.time,done:clock?.last,splits:clock?.lastSplits?.slice(),ghost:!!this.ghostCar?.mesh.visible,playback:!!this.playback?.lap,pose:sim.getPoseRevision()}
+    if(v.tick!==frames.at(-1)?.tick||last.view!==frames.at(-1)?.view)frames.push(last)
+   }
+   return out
+ }
+ const unlock=ProceduralAudioEngine.prototype.unlock
+ ProceduralAudioEngine.prototype.unlock=function(...args){
+    const out=unlock.apply(this,args)
+    if(audio||!this.mixer||!sim)return out
+    audio=this
+    const ctx=this.mixer.ctx
+    notes.push(['gesture',ctx.sampleRate,ctx.destination.channelCount])
+    if(ctx.sinkId?.type!=='none'||ctx.sampleRate!==48000||ctx.destination.channelCount!==2)issue='audio guard'
+    return out
+ }
+ window.road={
+  read:()=>({...last,issue,phase,sink:audio?.mixer?.ctx.sinkId?.type,polls,maxGap,backend:renderer?.renderer.backendName,ready:!!audio,context:audio?.mixer?.ctx.state}),
+  mounted:()=>{const parts={};renderer.built.scene.traverse(o=>{if(o.name&&o.isMesh)parts[o.name]=(parts[o.name]??0)+(o.isInstancedMesh?o.count:1)});return parts},
+  drive:()=>{phase='drive';initialPose=last.pose;lastPad=last.tick;notes.push(['drive',last.tick,stamp()]);distance=origin-track.length},
+  finish:()=>({frames,inputs,notes,polls,maxGap,issue,plan})
+ }
+}, {subject,car,plan})
+
+
+await p.locator('.ct-go').click()
+await until(()=>window.road?.read().backend)
+await p.locator('#loading').waitFor({state:'hidden'})
+const grid=await state()
+log('grid',grid)
+if(grid.car!==car||grid.backend!=='WebGPU'||grid.stage!==stage||grid.subject!==subject||grid.view!=='chase')throw Error('unexpected entry')
+const parts=await p.evaluate(()=>window.road.mounted())
+json('mounted',parts)
+if(plan.mesh.some(n=>!(parts[n]>0)))throw Error('missing kit')
+await p.locator('#canvas-root canvas').first().click()
+await until(()=>{const s=window.road.read();return (s.context==='running'&&s.ready)||s.issue})
+const start=await state()
+log('ready',start.view,start.stage,start.ready,start.media,start.sink);json('ready',start)
+if(start.issue||start.sink!=='none'||start.distance < -121 || start.distance > -105 || start.media!=='r32')throw Error(start.issue||'unexpected initial state')
+
+await p.evaluate(()=>window.road.drive())
+const verify=(r)=>{
+ if(!r.restored||r.issue||r.collisions||r.pose!==start.pose||r.fault||r.phase!=='drive'||r.sink!=='none'||r.view!=='chase'||r.stage!=='midday'||r.contact!==4||r.backend!=='WebGPU')throw Error('guard '+JSON.stringify(r))
+}
+const pass=async d=>{
+ const handle=await p.waitForFunction(n=>{
+   const r=window.road.read()
+   if(window.roadTick!==r.tick){window.roadTick=r.tick;window.roadSeen=Date.now()}
+   if(Date.now()-window.roadSeen>(r.tick?2200:6500))throw Error('tick stalled')
+   return r.distance>=n||r.issue||r.collisions||r.fault||r.phase!=='drive'||document.querySelector('.ct-stop [role="dialog"]')
+ },d,{polling:32,timeout:420000})
+ await handle.dispose()
+ verify(await state())
+}
+// One real pass. Browser compositor frames have their own timestamps.
+// The two PNGs bracket page.screenshot separately and are never reconstructed.
+await pass(plan.film)
+const session=await p.context().newCDPSession(p)
+const seq=path+'frames/'
+mkdirSync(seq)
+let recorded=0
+const mark=async(label)=>{ const r=await state();verify(r);appendFileSync(path+'marks.jsonl',JSON.stringify({label,recorded,now:Date.now(),tick:r.tick,distance:r.distance})+'\n') }
+session.on('Page.screencastFrame',({data,metadata,sessionId})=>{
+  const received=Date.now()
+  void session.send('Page.screencastFrameAck',{sessionId}).catch(()=>{})
+  const bytes=Buffer.from(data,'base64')
+  const id=String(++recorded).padStart(5,'0')
+  writeFileSync(seq+id+'.jpg',bytes,{flag:'wx'})
+  appendFileSync(path+'frames.jsonl',JSON.stringify({id,received,metadata,sha256:digest(bytes)})+'\n')
+})
+await mark('start')
+await session.send('Page.startScreencast',{format:'jpeg',quality:87,maxWidth:1440,maxHeight:900,everyNthFrame:3})
+for(const d of [2580,2617,2655,2720,2780,2850,2910]){await pass(d);await mark('approach')}
+for(const [d,id] of plan.shots){
+ await pass(d);await shot(id);verify(await state());await mark(id)
+ if(id==='cross')for(const m of [2970,3060,3200,3320,3450,3530,3600]){await pass(m);await mark('passage')}
+}
+for(const m of [3670,3730,3780]){await pass(m);await mark('turn')}
+await pass(plan.stop)
+await mark('end')
+await session.send('Page.stopScreencast')
+await session.detach()
+log('captured',recorded)
+await key('Escape')
+await p.locator('.ct-stop [role="dialog"]').waitFor({timeout:2500})
+const end=await state()
+log('end',end)
+verify(end)
+const result=await p.evaluate(()=>window.road.finish())
+json('road',result);json('end',end)
+if(result.issue||result.inputs.some(row=>row[9]))throw Error('incident')
+const after=await save()
+json('saved',{before,after})
+if(JSON.stringify(after)!==JSON.stringify(before))throw Error('garage changed')
+}catch(e){
+ log('failed',String(e).slice(0,1000),await state().catch(()=>{}))
+ if(!(await p.locator('.ct-stop [role="dialog"]').count().catch(()=>1)))await key('Escape').catch(()=>{})
+ await p.evaluate(()=>window.road?.finish()).then(r=>r&&json('trouble',r)).catch(()=>{})
+ await shot('failure').catch(()=>{})
+ process.exitCode=1
+}
+finally{
+ console.log('close harness')
+ const closeLimit=setTimeout(()=>{console.warn('Test harness teardown timeout');process.exit(2)},40000)
+ closeLimit.unref()
+ if(p&&!p.isClosed())await p.close({runBeforeUnload:false}).catch(()=>{})
+ await server.close()
+ console.log('closed server')
+ const closed=browser.close({reason:'Observation saved'}).then(()=>true)
+ const clean=await Promise.race([closed,new Promise(res=>setTimeout(()=>res(false),3900).unref())])
+ if(!clean && workers.length===1 && !stillOpen(workers[0]) && p.isClosed()){
+   console.warn('Observer detached after Chrome exited',workers[0])
+   process.exit(process.exitCode||0)
+ }
+ if(!clean)await closed
+ console.log('closed browser')
+ clearTimeout(closeLimit)
+}

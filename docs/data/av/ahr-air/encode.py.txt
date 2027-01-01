@@ -1,0 +1,33 @@
+"""Repack the captured Chrome frames without audio, cropping or rescaling."""
+from hashlib import sha256
+from pathlib import Path
+from subprocess import Popen, PIPE
+from sys import argv
+import csv
+import json
+
+day, ffmpeg = Path(argv[1]), argv[2]
+rows = [json.loads(line) for line in (day/'frames.jsonl').read_text().splitlines()]
+def stamp(row):
+    return row['metadata']['timestamp']
+assert all(stamp(a)<=stamp(b) for a,b in zip(rows,rows[1:]))
+assert all((row['metadata']['deviceWidth'],row['metadata']['deviceHeight'])==(1440,900) for row in rows)
+# Retain every actual sample in receive order. Hold it to the next sample,
+# quantized to 40 ms presentation slots. Do not invent in-between images.
+args=[ffmpeg, '-hide_banner','-loglevel','error','-f','image2pipe','-framerate','25','-c:v','mjpeg','-i','pipe:0','-an','-c:v','libvpx-vp9','-threads','4','-deadline','realtime','-cpu-used','5','-row-mt','1','-pix_fmt','yuv420p','-b:v','1600k','-minrate','1600k','-maxrate','1600k','-bufsize','3200k','-f','webm','-n',str(day/'passage.webm')]
+slot=0
+with (day/'index.csv').open('x',newline='') as f, Popen(args,stdin=PIPE) as proc:
+    index=csv.writer(f,lineterminator='\n')
+    index.writerow(['id','browser_ms','video_ms','hold_ms','sha256'])
+    for i,row in enumerate(rows):
+        jpg=(day/'frames'/(row['id']+'.jpg')).read_bytes()
+        assert sha256(jpg).hexdigest()==row['sha256']
+        end=slot+1 if i+1==len(rows) else max(slot+1,round((stamp(rows[i+1])-stamp(rows[0]))*25))
+        index.writerow([row['id'],round((stamp(row)-stamp(rows[0]))*1000),slot*40,(end-slot)*40,row['sha256']])
+        for _ in range(end-slot):
+            proc.stdin.write(jpg)
+        slot=end
+    proc.stdin.close()
+    if proc.wait()!=0:
+        raise RuntimeError('Could not encode native sequence')
+print('Recorded span',round(stamp(rows[-1])-stamp(rows[0]),3),'video',slot*.04)
