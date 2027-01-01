@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.24] - 2026-12-31
+
+- Separate shop windows, brick piers and upper-floor doors on the south side of Arch Street just west of the gate (#545). The wider storefront proposal in #546 was rejected.
+
 ## [1.183.23] - 2026-12-31
 
 - A brick walk beside the Fifth Street bench leads into the Independence Mall grove. Low planting frames the opening and a second path returns around a small lawn. The existing street and collision boundaries are unchanged (#543, #544).
