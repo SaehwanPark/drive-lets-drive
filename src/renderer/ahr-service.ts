@@ -104,6 +104,7 @@ export async function ahrFields(track: Track) {
     illumination(0);
   };
   return {
+    survey,
     dispose: kit.dispose,
     contour: valley(track, survey),
     forest: eifelForest(survey, northSite),
