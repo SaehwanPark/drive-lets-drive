@@ -25,10 +25,9 @@ export async function northCourse(track: Track, fox?: Venue): Promise<Venue> {
   return {
     ...fox,
     ...(fields && { forest: fields.forest }),
-    ...(fields &&
-      ridge && {
-        horizon: () => new AhrAir(outerSurvey(ground.contour, fields.survey, ridge)),
-      }),
+    ...(fields && {
+      horizon: () => new AhrAir(outerSurvey(ground.contour, fields.survey, ridge)),
+    }),
     northFacilities: true,
     contour: ground.contour,
     wire: (i, side) =>

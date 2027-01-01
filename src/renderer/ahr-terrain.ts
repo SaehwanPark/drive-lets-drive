@@ -3,9 +3,15 @@ import { lerp, smoothstep } from '../shared/math';
 import { readMedia } from '../shared/vehicle-media';
 import { ahrRidge } from '../shared/venue-media.json';
 import type { Survey } from './eifel-grid';
+import { valleyBounds } from './wehrseifen';
 import type { Venue } from './venue-kit';
 
 type Height = (x: number, z: number) => number | undefined;
+export type SurveyLayer = {
+  readonly attribute: 'ridgeSample' | 'wehrSample';
+  readonly shifts: ReadonlyMap<number, number>;
+  readonly ridge: Height;
+};
 
 // Pixel centres, not tile corners. Same local scaled ETRS89/DHHN2016
 // transform as the existing 8 m ground. No extrapolation across a void.
@@ -48,28 +54,47 @@ const step = 32; // circuit-relief outer cell. Resampling does not add survey de
 // Record a visual correction only where the old 8 m surface was being
 // rolled back up into the synthetic uplands. Never move a planted root,
 // the field used for road placement or the inactive scene.
-export function outerSurvey(base: NonNullable<Venue['contour']>, survey: Survey, ridge: Height) {
+export function outerSurvey(base: NonNullable<Venue['contour']>, survey: Survey, ridge?: Height) {
   const shifts = new Map<number, number>();
+  const eastShifts = new Map<number, number>();
+  const eastHeight: Height = (x, z) => survey.sample(x, z)?.y;
   const contour: typeof base = (x, z, y, d) => {
     const original = base(x, z, y, d);
     if (d <= 671) return original;
-    const wide = ridge(x, z);
+    const fine = eastHeight(x, z);
+    if (fine !== undefined && inValley(x, z)) eastShifts.set(key(x, z), fine - original);
+    const wide = ridge?.(x, z);
     if (wide === undefined) return original;
-    const fine = survey.sample(x, z)?.y;
     const measured = fine === undefined ? wide : lerp(fine, wide, smoothstep(710, 820, d));
     shifts.set(key(x, z), measured - original);
     return original;
   };
-  return { contour, shifts, ridge };
+  const north: SurveyLayer | undefined = ridge && { attribute: 'ridgeSample', shifts, ridge };
+  const east: SurveyLayer = { attribute: 'wehrSample', shifts: eastShifts, ridge: eastHeight };
+  return { contour, survey, north, east };
 }
+
+function inValley(x: number, z: number) {
+  const { west, east, north, south } = valleyBounds;
+  return x >= west && x <= east && z >= north && z <= south;
+}
+
+const northBounds = {
+  west: -1600 - 10048,
+  east: -1600 + 10048,
+  north: -2016 - 10048,
+  south: -2016 + 10048,
+};
 
 // The coarse edges of relief() are a subset of this lattice. Reuse the
 // same vertices at the perimeter and only add cells not already present.
 // Keep all existing fine triangles for the far pass across other valleys.
 export function joinTerrain(
   field: T.BufferGeometry,
-  { shifts, ridge }: ReturnType<typeof outerSurvey>,
+  { attribute: name, shifts, ridge }: SurveyLayer,
 ) {
+  const valley = name === 'wehrSample';
+  const bounds = valley ? valleyBounds : northBounds;
   const p = field.getAttribute('position');
   const vertices = new Map<number, number>();
   const positions: number[] = [];
@@ -93,15 +118,27 @@ export function joinTerrain(
     if (y !== undefined) return add(x, y, z, 0);
     return;
   };
-  const indices = Array.from(field.index!.array);
+  // Cut only along existing cell edges. A steep off-axis ray can cross the
+  // 960 m depth plane inside the field or outside its ragged perimeter.
+  const inside = (i: number) => inValley(p.getX(i), p.getZ(i));
+  const base = field.index!.array;
+  const indices: number[] = [];
+  for (let i = 0; i < base.length; i += 3) {
+    const a = base[i]!,
+      b = base[i + 1]!,
+      c = base[i + 2]!;
+    if (valley && (!inside(a) || !inside(b) || !inside(c))) continue;
+    indices.push(a, b, c);
+  }
   const start = indices.length;
-  for (let x = -1600 - 10048; x < -1600 + 10048; x += step) {
-    for (let z = -2016 - 10048; z < -2016 + 10048; z += step) {
+  for (let x = bounds.west; x < bounds.east; x += step) {
+    for (let z = bounds.north; z < bounds.south; z += step) {
       const east = x + 1600,
         north = -z - 2000;
       if (
-        east * east + north * north > 10048 ** 2 ||
-        Math.min(north - 0.32 * east, north - 0.84 * east) < -880
+        !valley &&
+        (east * east + north * north > 10048 ** 2 ||
+          Math.min(north - 0.32 * east, north - 0.84 * east) < -880)
       )
         continue;
       const a = vertex(x, z),
@@ -121,14 +158,15 @@ export function joinTerrain(
   const normal = all.getAttribute('normal');
   const patch = new T.BufferAttribute(new Float32Array(change.length * 4), 4);
   for (let i = 0; i < change.length; i++) {
-    patch.setXYZW(i, normal.getX(i), normal.getY(i), normal.getZ(i), change[i]!);
+    if (valley && !normal.getY(i)) patch.setXYZW(i, 0, 1, 0, 0);
+    else patch.setXYZW(i, normal.getX(i), normal.getY(i), normal.getZ(i), change[i]!);
     if (i < p.count) position.setY(i, p.getY(i));
   }
-  all.setAttribute('ridgeSample', patch);
+  all.setAttribute(name, patch);
   const outer = new T.BufferGeometry();
   outer.setAttribute('position', position);
   outer.setAttribute('normal', normal);
-  outer.setAttribute('ridgeSample', patch);
+  outer.setAttribute(name, patch);
   outer.setIndex(indices.slice(start));
   // terrainPlanes changes vertex order. Match by lattice location instead.
   function register(ground: T.BufferGeometry) {
@@ -139,7 +177,7 @@ export function joinTerrain(
       if (index === undefined) out.setXYZW(i, 0, 1, 0, 0);
       else out.copyAt(i, patch, index);
     }
-    ground.setAttribute('ridgeSample', out);
+    ground.setAttribute(name, out);
   }
   return { all, outer, register };
 }
