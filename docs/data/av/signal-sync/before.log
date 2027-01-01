@@ -1,0 +1,25 @@
+RUN  v5.1.2 /Volumes/research/gitrepos/drive-lets-drive
+
+ ❯ tests/signal-sync.test.ts (1 test | 1 failed) 13ms
+   × switches the Broad northbound lens and glow inside the mast refresh interval 12ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/signal-sync.test.ts > switches the Broad northbound lens and glow inside the mast refresh interval
+AssertionError: expected 5.98799991607666 to be close to 4.938, received difference is 1.0499999160766604, but expected 0.000005
+ ❯ check tests/signal-sync.test.ts:26:37
+     24|         mesh.getMatrixAt(0, matrix);
+     25|         mesh.getColorAt(0, color);
+     26|         expect(matrix.elements[13]).toBeCloseTo(5.463 + slot * 0.525, …
+       |                                     ^
+     27|         expect(color.getHex()).toBe({ red: 0xff4339, yellow: 0xffce22,…
+     28|       }
+ ❯ tests/signal-sync.test.ts:33:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  22:30:17
+   Duration  296ms (import 73%, transform 19%, tests 7%, worker 1%)
