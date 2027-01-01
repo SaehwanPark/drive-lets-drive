@@ -1,6 +1,6 @@
 # Broad St 북행 × Chestnut St · #552
 
-v1.183.26 검수 후보. 기준 main `f2245e510b3e2c91e2d99cc6e4e8d073843ab389`, 실행 `51df4ed182275be43496f3f4b73f0933cdf62c5f`. [해시](SHA256SUMS) · [해당 신호 기록 발췌](signal.csv) · [실행 환경](origin.json) · [입력과 종료](notes.log).
+v1.183.26 국소 채택. 기준 main `f2245e510b3e2c91e2d99cc6e4e8d073843ab389`, 실행 `51df4ed182275be43496f3f4b73f0933cdf62c5f`. [해시](SHA256SUMS) · [해당 신호 기록 발췌](signal.csv) · [실행 환경](origin.json) · [입력과 종료](notes.log).
 
 ## 같은 신호 확인
 
@@ -29,4 +29,8 @@ M1 Max 격리 Chrome 159.0.8154.113 WebGPU quality, 1440×900 DPR1, --mute-audio
 
 [적색](red.png) [1995–2029](red.json) → [정지 중 녹색](boundary.png) [2131–2159](boundary.json) → [출발](green.png) [2201–2233](green.json). 숫자는 PNG 요청 전후에 읽은 틱이다. 녹색 전환 직후 화면의 아래쪽 등은 예상 위치 (848, 224)에서 켜졌다. 첫 녹색 PNG는 목록 갱신 후 요청했다. 2125틱 자체의 픽셀, 디스플레이 지연, 다른 교차로와 파손 주행은 미검증이다. 보관판과의 배경 차이는 이번 변경에 포함하지 않는다.
 
-M1 로컬 원기록은 artifacts/av/sync552 아래에 보존했다. run/road.json SHA-256 `eadd8b01add360df5e0df8a938cc7389bc65a07a62c1ca0b7752a8cc33168af5`, drive.mts `4f6a345bfd556539b0169d06c37b02eb634f9c5087e18b0b38ad77d57e6836e8`, map.mts `14317fe3f6ce84fae3ee6f0c752441eec5fad9913516b4df705a8a46b019b25d`. 독립 검수 전 미병합. 기각하면 main을 유지하고 채택 후에는 해당 병합을 revert한다.
+M1 로컬 원기록은 artifacts/av/sync552 아래에 보존했다. run/road.json SHA-256 `eadd8b01add360df5e0df8a938cc7389bc65a07a62c1ca0b7752a8cc33168af5`, drive.mts `4f6a345bfd556539b0169d06c37b02eb634f9c5087e18b0b38ad77d57e6836e8`, map.mts `14317fe3f6ce84fae3ee6f0c752441eec5fad9913516b4df705a8a46b019b25d`. 채택 후 회귀가 확인되면 해당 병합을 revert한다.
+
+## Dot 독립 판정
+
+채택. 저장된 15/15 해시 및 로컬 원기록 3개 해시 일치를 확인했다. 기존 413 화면과 새 적색·정지 중 녹색·출발 화면을 직접 판독했다. 원기록 1,280개 관찰과 2,575개 입력 중 모든 관찰에서 동일 틱/시간의 이 신호 판정과 두 렌더 인스턴스의 슬롯 높이·색이 맞으며, 충돌 0건이었다. 2125틱의 렌즈/발광 갱신은 목록 갱신(2129틱)보다 먼저 발생했다. 이전 코드의 동일 계약 실패와 후보 통과 기록 및 변경 소스를 검토했다. 주기·교통·물리 변경은 없다. 별도 게임 재실행 없음. 정확한 전환 틱의 표시 픽셀, 다른 교차로와 파손 주행, 기존 PNG 지연의 유일한 원인 및 체감 개선은 검증하지 않았다.
