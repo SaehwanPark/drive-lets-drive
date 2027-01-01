@@ -18,6 +18,7 @@ export interface Venue {
   wire?(index: number, sign: number): boolean;
   forest?: typeof grove;
   contour?: NonNullable<Parameters<typeof relief>[1]>;
+  horizon?(scene: THREE.Scene, resources: Disposable[]): NonNullable<Venue['contour']>;
   landscape?(
     track: Track,
     field: ReturnType<typeof relief>,

@@ -50,7 +50,8 @@ export function landscape(
   bend?: Bend,
   venue?: Venue,
 ) {
-  const field = relief(track, bend?.landform ?? venue?.contour, bend?.surveyed ? 4 : 8);
+  const outer = nodes && corner === 0 ? venue?.horizon?.(scene, resources) : undefined;
+  const field = relief(track, bend?.landform ?? outer ?? venue?.contour, bend?.surveyed ? 4 : 8);
   const stands = (venue?.forest ?? grove)(track, field);
   const maps = foliageMaps(
     track.id === 'haruna' && bend?.surveyed,

@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.27] - 2026-12-31
+
+- Extend the midday WebGPU view from Schwedenkreuz to Aremberg with surveyed Eifel relief and distance-dependent haze on the distant ground (#556).
+
 ## [1.183.26] - 2026-12-31
 
 - Update visible city signal lenses and their glow on the first rendered change of traffic phase, independently of mast visibility refreshes (#552).
