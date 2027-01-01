@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.25] - 2026-12-31
+
+- Shape branches along the lower Benjamin Franklin Parkway and around Logan Circle according to neighboring trees, daylight and paths. Tree positions and collision boundaries are unchanged (#548, #549).
+
 ## [1.183.24] - 2026-12-31
 
 - Separate shop windows, brick piers and upper-floor doors on the south side of Arch Street just west of the gate (#545). The wider storefront proposal in #546 was rejected.
