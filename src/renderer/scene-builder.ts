@@ -28,6 +28,7 @@ import type { buildCoachwork } from './vehicle-coachwork';
 import { buildVehicleMeshes, type BuiltVehicleMeshes } from './vehicle-rig';
 
 export interface BuiltWhiteboxScene {
+  readonly horizon: ReturnType<NonNullable<Venue['horizon']>> | undefined;
   readonly training: boolean;
   readonly siteLights: ((night: number) => void) | undefined;
   readonly quayBeam: QuayBeam | undefined;
@@ -327,6 +328,7 @@ export function buildWhiteboxScene(
   // The two driving directions share the same physical treeline and buildings.
   const country =
     track?.id === 'haruna' && track.direction === 'reverse' ? reverseRoute(track) : track;
+  const horizon = groundCorner === 0 ? venue?.horizon?.() : undefined;
   const forest =
     country && country.id !== 'lab'
       ? landscape(
@@ -339,12 +341,14 @@ export function buildWhiteboxScene(
           groundCorner,
           bend,
           venue,
+          horizon,
         )
       : undefined;
   const clearance = new ChaseClearance(layout);
   if (track?.closed && track.id !== 'lab')
     trackSide(track, scene, disposables, batches!, skyline, clearance, venue);
   return {
+    horizon,
     training: !!layout.training,
     siteLights: river?.install(layout, scene, disposables) ?? venue?.light,
     quayBeam,

@@ -6,6 +6,8 @@ import { modules, type Venue } from './venue-kit';
 import { RoadLayer } from './haruna-mesh';
 import { MeshBatch } from './mesh-batch';
 import { grassTexture } from './circuit-verge';
+import { AhrAir } from './ahr-air';
+import { loadRidge, outerSurvey } from './ahr-terrain';
 import { ahrFields } from './ahr-service';
 import { breidscheid } from './breidscheid';
 import { northGround } from './north-ground';
@@ -14,12 +16,19 @@ import { parts, facilities, t13, spectatorBanks, type Works } from './north-park
 export async function northCourse(track: Track, fox?: Venue): Promise<Venue> {
   const file = await modules(nordschleife, parts);
   // A failed survey download retains the previous 20.832 km scenery.
-  const fields = await ahrFields(track).catch(() => undefined);
+  const [fields, ridge] = await Promise.all([
+    ahrFields(track).catch(() => undefined),
+    loadRidge().catch(() => undefined),
+  ]);
   const ground = northGround(track, fox, fields?.contour);
   let lighting: Venue['light'];
   return {
     ...fox,
     ...(fields && { forest: fields.forest }),
+    ...(fields &&
+      ridge && {
+        horizon: () => new AhrAir(outerSurvey(ground.contour, fields.survey, ridge)),
+      }),
     northFacilities: true,
     contour: ground.contour,
     wire: (i, side) =>

@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.27] - 2026-12-31
+
+- Join the daytime chase view from Schwedenkreuz to Aremberg to the surveyed Eifel hills, sharing atmospheric attenuation across the treeline and the two terrain passes (#559).
+
 ## [1.183.26] - 2026-12-31
 
 - Update visible city signal lenses and their glow on the first rendered change of traffic phase, independently of mast visibility refreshes (#552).
