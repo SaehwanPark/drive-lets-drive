@@ -66,6 +66,7 @@ export function landscape(
   const works = bend?.installBend(track, field, stands, scene, resources, maps);
   if (track.id === 'haruna') {
     if (works && 'illuminate' in works) batches.illuminate = works.illuminate;
+    if (nodes) bend?.distantForest?.(stands.beech, scene, resources);
     const ridge = bend?.landscape;
     const windows = ridge?.installRidge(
       ridge.pieces,

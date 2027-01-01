@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.29] - 2027-01-01
+
+- Carry the existing forest across the northwest slope of Futatsudake as individual leaves fade on the Haruna downhill approach. The surveyed ground and the road are unchanged (#565).
+
 ## [1.183.28] - 2027-01-01
 
 - Show the surveyed eastern slopes across the valley on the midday chase approach to Wehrseifen. Keep the Schwedenkreuz view on its own terrain and haze settings (#563).

@@ -8,6 +8,7 @@ import { installPass } from './haruna-pass';
 import { forestParts } from './haruna-forest';
 import { passSurface } from './haruna-paving';
 import { Canopy } from './haruna-canopy';
+import { installFutatsudake } from './haruna-futatsudake';
 import { shoulders } from './haruna-shoulders';
 import { waysideNames } from './haruna-wayside';
 
@@ -75,6 +76,7 @@ export async function loadBend(gt32 = false) {
       : undefined,
     landform: bend.surveyed ? shoulders : landform,
     installBend: bend.install,
+    distantForest: bend.surveyed ? installFutatsudake : undefined,
     landscape: land && { pieces: land.pieces, installRidge },
     dispose() {
       land?.dispose();
