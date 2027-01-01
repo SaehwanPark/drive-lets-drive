@@ -43,7 +43,7 @@ export function CornerAdvice({ guide: g, detail, en, top, left }: Props) {
   const limit = left === undefined ? Infinity : left + 5;
   if (!g.visible || !g.direction || g.distance > limit) return null;
   const next = detail && !!g.nextDirection && g.distance + g.nextDistance <= limit;
-  const action = g.brake ? (en ? 'Brake' : '감속') : en ? 'Target' : '권장';
+  const target = en ? 'Target' : '목표';
   return (
     <div
       class={
@@ -62,16 +62,13 @@ export function CornerAdvice({ guide: g, detail, en, top, left }: Props) {
           {en ? (g.direction > 0 ? 'right' : 'left') : g.direction > 0 ? '우' : '좌'}
         </div>
         <div>
-          <i class="corner-action">
-            {g.brake ? '! ' : ''}
-            {action} ·{' '}
-          </i>
-          {g.distance} m<i class="corner-ahead">{en ? ' ahead' : ' 뒤'}</i>
+          {g.distance} m{en ? ' ahead' : ' 뒤'}
         </div>
+        {g.brake && <strong>{en ? 'Brake now' : '지금 감속'}</strong>}
       </div>
       <div class="corner-target">
-        <i class="corner-label">{action} </i>
-        {g.targetKmh}
+        <i class="corner-label">{target} </i>
+        <span>{g.targetKmh}</span>
         <div>km/h</div>
       </div>
       {next && (

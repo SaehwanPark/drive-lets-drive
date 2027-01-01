@@ -46,16 +46,9 @@
   background: linear-gradient(115deg, #07172dad, #07172dc9);
   box-shadow: none;
 }
-.mp-turn .corner-action {
-  display: none;
-}
-.mp-turn .corner-label,
-.mp-turn .corner-ahead {
-  display: inline;
-  font-style: normal;
-}
 .mp-turn .corner-label {
-  font-size: 0.5em;
+  font-style: normal;
+  font-size: 0.46em;
   color: #d3eee9;
 }
 .mp-turn .corner-cue {
@@ -76,16 +69,22 @@
 .corner-cue {
   min-width: 7.45em;
 }
-.corner-action {
-  font-style: normal;
-}
-.corner-label,
-.corner-ahead {
-  display: none;
-}
-.corner-cue div:last-child {
+.corner-cue div + div {
   color: #79f5dd;
   margin-top: 0.18em;
+}
+/* Fit the immediate instruction within the existing speed column height. */
+.ct-brake .corner-cue {
+  line-height: 1.04;
+}
+.ct-brake .corner-cue div {
+  font-size: 0.86em;
+  margin: 0;
+}
+.ct-brake .corner-cue strong {
+  display: block;
+  color: #fff0a0;
+  font-weight: 900;
 }
 .corner-target {
   font-size: 2em;
@@ -97,6 +96,16 @@
 .corner-target div {
   font-size: 0.46em;
   color: #d5e6f8;
+}
+.ct-coach .corner-label,
+.ct-coach .corner-target div {
+  display: block;
+  font-size: 0.36em;
+  font-style: normal;
+}
+.ct-coach .corner-target span {
+  display: block;
+  font-size: 0.74em;
 }
 .corner-next {
   display: flex;
@@ -117,7 +126,7 @@
   background: #8b2617f5;
   border-color: #ffbd76;
 }
-.ct-brake .corner-cue div:last-child,
+.ct-brake .corner-cue div + div,
 .ct-brake > svg {
   color: #fff0a0;
   font-weight: 900;
