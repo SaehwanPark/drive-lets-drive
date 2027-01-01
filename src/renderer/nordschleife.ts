@@ -7,6 +7,7 @@ import { RoadLayer } from './haruna-mesh';
 import { MeshBatch } from './mesh-batch';
 import { grassTexture } from './circuit-verge';
 import { ahrFields } from './ahr-service';
+import { breidscheid } from './breidscheid';
 import { northGround } from './north-ground';
 import { parts, facilities, t13, spectatorBanks, type Works } from './north-parks';
 
@@ -25,7 +26,9 @@ export async function northCourse(track: Track, fox?: Venue): Promise<Venue> {
       !noiseScreens.some(([a, b, s]) => s === side && i >= a && i < b) &&
       (fox?.wire?.(i, side) ?? true),
     landscape: (...args) => {
-      ground.clear(args[0], args[1], args[2]);
+      const [course, field, stands] = args;
+      ground.clear(course, field, stands);
+      if (fields && fox?.crowns) breidscheid(field, fields.survey, fox.crowns, stands.bracken);
       fox?.landscape?.(...args);
       fields?.landscape(...args);
     },

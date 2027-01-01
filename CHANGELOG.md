@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.22] - 2026-12-31
+
+- A wooded slope now rises behind the Breidscheid roofs on the approach to Ex-Mühle. The trees and lower coppice follow the existing hillside, leaving the yards and circuit clear.
+
 ## [1.183.21] - 2026-12-31
 
 - Independence Hall's central roof now supports its white balustrade above the slope, with a returning cornice and divided chimney stacks visible from Fifth Street.

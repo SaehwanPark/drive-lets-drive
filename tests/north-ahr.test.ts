@@ -6,12 +6,14 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { parseTrack } from '../src/shared/circuit/track';
 import { edge } from '../src/shared/circuit/ribbon';
 import { visitors } from '../src/shared/circuit/north-sectors';
-import { ahr, ahrGround, ahrSurface } from '../src/shared/venue-media.json';
+import { ahr, ahrGround, ahrSurface, foxhole } from '../src/shared/venue-media.json';
 import { offset } from '../src/renderer/circuit-location';
 import { relief } from '../src/renderer/circuit-relief';
 import { decodeSurvey } from '../src/renderer/eifel-grid';
 import { eifelForest } from '../src/renderer/eifel-forest';
-import { northGround } from '../src/renderer/north-ground';
+import { emptyGrove } from '../src/renderer/circuit-grove';
+import { breidscheid } from '../src/renderer/breidscheid';
+import { adenau, northGround } from '../src/renderer/north-ground';
 import { foxProfile } from '../src/renderer/fox-profile';
 import { valley, northSite } from '../src/renderer/ahr-lands';
 import { MeshBatch, type Point } from '../src/renderer/mesh-batch';
@@ -72,6 +74,54 @@ it('keeps all four spectator areas above terrain and the far-side homes beyond t
   for (const [, x, h, z] of houses) {
     expect(field.closest(x, z).d).toBeGreaterThan(54);
     expect(Math.abs(h - field.ground(x, z))).toBeLessThan(1);
+  }
+});
+
+it('roots the Breidscheid edge above the bend without overhanging the course or roofs', async () => {
+  const grove = emptyGrove();
+  breidscheid(field, survey, grove, grove.bracken);
+  const { scene } = await new GLTFLoader()
+    .setMeshoptDecoder(MeshoptDecoder)
+    .parseAsync(data(foxhole.path), '');
+  try {
+    for (const [kind, mesh, height] of [
+      ['birch', 'Beech', 18.65],
+      ['hazel', 'Hedge', 3.7],
+    ] as const) {
+      const crown = scene.getObjectByName(mesh) as Mesh;
+      const pos = crown.geometry.getAttribute('position');
+      let reach = 0;
+      for (let i = 0; i < pos.count; i++)
+        reach = Math.max(reach, Math.hypot(pos.getX(i), pos.getZ(i)));
+      expect(grove[kind].length).toBeGreaterThan(0);
+      for (const {
+        center: [x, y, z],
+        size,
+      } of grove[kind]) {
+        const radius = (reach * size[1]) / height;
+        expect(field.ground(x, z) - y).toBeGreaterThan(0);
+        expect(field.ground(x, z) - y).toBeLessThan(size[1] * 0.15);
+        expect(field.closest(x, z).d - radius).toBeGreaterThan(6);
+        for (const [home, u, , v, , scale] of adenau) {
+          expect(Math.hypot(x - u, z - v) - radius).toBeGreaterThan(
+            (home === 'Inn' ? 12.8 : 8) * scale,
+          );
+        }
+      }
+    }
+    expect(grove.bracken.length).toBeGreaterThan(0);
+    for (const {
+      center: [x, y, z],
+      grade,
+    } of grove.bracken) {
+      expect(grade?.every(Number.isFinite)).toBe(true);
+      expect(y).toBeLessThan(field.ground(x, z));
+      expect(field.closest(x, z).d).toBeGreaterThan(8);
+    }
+  } finally {
+    scene.traverse((o) => {
+      if (o instanceof Mesh) o.geometry.dispose();
+    });
   }
 });
 

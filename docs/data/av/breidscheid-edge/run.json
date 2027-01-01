@@ -1,0 +1,158 @@
+{
+  "archive": {
+    "rev": "4c50e4bc123b19ff7cf4430e33166f8fb36ac9e1",
+    "entry": "/?seed=20261219",
+    "chrome": "159.0.8154.113",
+    "appearance": [
+      1440,
+      900,
+      1
+    ],
+    "stage": "midday",
+    "subject": "north",
+    "helper": "2c21cf798afd6ed3577de0b5695d1126409b0d47ea8891e90dc3e4ac95659896",
+    "quality": "quality",
+    "selection": [
+      [
+        "r32",
+        "Skycrest GT-32"
+      ],
+      [
+        "midday",
+        "낮"
+      ]
+    ],
+    "setup": [
+      [
+        "initialized",
+        6459,
+        20716.894000196025,
+        "r32",
+        "Sport",
+        20832
+      ],
+      [
+        "gesture",
+        48000,
+        2
+      ],
+      [
+        "drive",
+        0,
+        1.4106666666666667
+      ]
+    ],
+    "cameraSwitches": [
+      [
+        36775,
+        7817.415065389754,
+        "hood"
+      ],
+      [
+        36781,
+        7818.904626463283,
+        "cockpit"
+      ]
+    ],
+    "warnings": [
+      "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+      "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+      "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry."
+    ],
+    "archivedInputStride": 10
+  },
+  "candidate": {
+    "rev": "01c8a30092380e0b6340ac0042118613d8b5bdba",
+    "entry": "/?seed=20261219",
+    "chrome": "159.0.8154.113",
+    "appearance": [
+      1440,
+      900,
+      1
+    ],
+    "stage": "midday",
+    "subject": "north",
+    "helper": "c31963195d90482bbe53279b131116a144adb856820052c002a3c6c34f76544b",
+    "quality": "quality",
+    "selection": [
+      [
+        "7",
+        "섹터 2 · 6947 m"
+      ],
+      [
+        "r32",
+        "Skycrest GT-32"
+      ],
+      [
+        "midday",
+        "낮"
+      ]
+    ],
+    "setup": [
+      [
+        "initialized",
+        2108,
+        6761.569,
+        "r32",
+        "Sport",
+        20832
+      ],
+      [
+        "gesture",
+        48000,
+        2
+      ],
+      [
+        "drive",
+        0,
+        0.8506666666666667
+      ]
+    ],
+    "cameraSwitches": [
+      [
+        5745,
+        7816.720935354633,
+        "hood"
+      ],
+      [
+        5749,
+        7817.70925546182,
+        "cockpit"
+      ]
+    ],
+    "warnings": [
+      "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+      "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+      "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry."
+    ],
+    "guard": {
+      "ticks": 7153,
+      "polls": 4597,
+      "maxPollGapTicks": 6,
+      "lostControl": "",
+      "allInputZero": 0,
+      "inactivePhase": 0,
+      "unmatchedAfterDeadzone": 0,
+      "backwards": 0,
+      "collisions": 0,
+      "minGrounded": 4,
+      "poseRevisions": [
+        0
+      ],
+      "from_m": 6761.569,
+      "to_m": 8068.639799641246,
+      "practice": {
+        "name": "S2",
+        "elapsed": 49.650000000000034,
+        "done": false,
+        "fault": null
+      },
+      "sink": "none",
+      "backend": "WebGPU",
+      "saveFields": {
+        "before": {},
+        "after": {}
+      }
+    }
+  }
+}
