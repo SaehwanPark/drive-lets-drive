@@ -1,0 +1,47 @@
+{
+  "rev": "4021d4637c1cd3f36fa6e938aa876f90ac68d222",
+  "chrome": "159.0.8154.113",
+  "appearance": [
+    1440,
+    900,
+    1
+  ],
+  "visible": "visible",
+  "language": "ko",
+  "settings": {
+    "driftEnabled": false,
+    "driftKey": "KeyX",
+    "language": "ko",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "graphics": "quality",
+    "guide": true,
+    "waitForFinish": false,
+    "scheme": "keyboard",
+    "keyboard": 100,
+    "mouse": 75,
+    "freelook": 100,
+    "muted": false,
+    "mix": {
+      "master": 0.65,
+      "drive": 0.78,
+      "traffic": 0.65,
+      "guidance": 0.88,
+      "radio": 0.45
+    }
+  },
+  "car": "r32",
+  "mode": "full",
+  "stage": "midday",
+  "entry": "/?seed=71",
+  "helper": "0c0b51041f52d5a44e5db3eeb64c34c8f5d0735702afaafcb6e55559cb96cede",
+  "targets": [
+    [
+      "brake",
+      928
+    ]
+  ]
+}

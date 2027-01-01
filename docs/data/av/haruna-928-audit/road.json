@@ -1,0 +1,96 @@
+{
+  "state": {
+    "stage": "midday",
+    "problem": "",
+    "recording": false,
+    "controls": true,
+    "time": 101.48,
+    "tick": 11836,
+    "index": 933,
+    "distance": 2616.8983382594397,
+    "gear": 1,
+    "speed": 36.35721227030374,
+    "ground": 4,
+    "crashes": 0,
+    "fault": null,
+    "accepted": [
+      11836,
+      0.17382033024380944,
+      0,
+      -0.26596915344710437
+    ],
+    "valid": 0,
+    "last": 0,
+    "way": "forward",
+    "elapsed": 91.18985829703294,
+    "lateral": 0.32719472153006274,
+    "rpm": 3991.2847770157014,
+    "clean": null,
+    "revision": 0,
+    "car": "r32",
+    "view": "chase",
+    "backend": "WebGPU",
+    "actual": "midday",
+    "audio": "running",
+    "voices": 1,
+    "track": "after-hours.ogg",
+    "tap": true,
+    "connected": false,
+    "blocks": 0,
+    "paused": true
+  },
+  "shots": [],
+  "notes": [
+    [
+      "car",
+      0,
+      10,
+      -1,
+      71,
+      "Sport",
+      "haruna",
+      "forward",
+      0
+    ],
+    [
+      "road",
+      0,
+      10,
+      -1,
+      "WebGPU",
+      10,
+      "r32"
+    ],
+    [
+      "gesture",
+      0,
+      10,
+      0.050666666666666665,
+      "running",
+      48000,
+      2
+    ],
+    [
+      "armed",
+      0,
+      10,
+      0.32,
+      "chase",
+      "r32"
+    ]
+  ],
+  "marks": [],
+  "inputs": [],
+  "views": [],
+  "span": {
+    "start": -1,
+    "end": -1,
+    "gaps": [],
+    "parts": [],
+    "rate": 48000,
+    "channels": 2,
+    "master": 0.6499999761581421
+  },
+  "stage": "midday",
+  "startTime": 3373
+}
