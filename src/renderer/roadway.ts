@@ -12,6 +12,7 @@ import { addHoles } from './street-damage';
 import { buildTracks } from './embedded-track';
 import { addPaint, laneStamps } from './paint-film';
 import type { WorldLayout } from '../shared/world-layout';
+import { junctionWear, wearSpan } from './junction-wear';
 import { roadGeometry } from './road-deck';
 import { surfaceGrain } from './surface-grain';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
@@ -95,7 +96,7 @@ export function buildRoadway(
   const noise = useNodes ? surfaceGrain() : null;
   if (noise) disposables.push(noise);
   const material = noise
-    ? pavement(maps, noise)
+    ? pavement(maps, noise, graph, disposables)
     : new THREE.MeshStandardMaterial({
         ...maps,
         vertexColors: true,
@@ -151,7 +152,12 @@ export function buildRoadway(
 
 // Interpolate the lane coordinates already used by NPCs. Fade the
 // rubber before intersections, without drawing a new line across them.
-function pavement(maps: ReturnType<typeof createRoadMaps>, noise: THREE.DataTexture) {
+function pavement(
+  maps: ReturnType<typeof createRoadMaps>,
+  noise: THREE.DataTexture,
+  graph: RoadGraph,
+  disposables: Disposable[],
+) {
   const mat = new MeshStandardNodeMaterial();
   const deck = attribute('deck', 'vec4');
   const color = attribute('color', 'vec3');
@@ -168,7 +174,7 @@ function pavement(maps: ReturnType<typeof createRoadMaps>, noise: THREE.DataText
   const shift = weather.b.sub(0.5).mul(0.45);
   const track = smoothstep(0.039, 0.645, wheel.add(shift).sub(0.808).abs()).oneMinus().mul(along);
   const grit = grain.r.sub(0.5);
-  const polished = track.mul(grain.g.mul(0.65).add(0.562)).mul(weather.a);
+  let polished = track.mul(grain.g.mul(0.65).add(0.562)).mul(weather.a);
   const soot = weather.a.sub(0.5).mul(0.38).add(grain.a.sub(0.5).mul(0.235));
   const mottled = base.mul(color).mul(grit.mul(0.34).add(soot).add(1));
   // Sand along the gutter and tar at its cut line fade out before
@@ -180,7 +186,25 @@ function pavement(maps: ReturnType<typeof createRoadMaps>, noise: THREE.DataText
     .oneMinus()
     .mul(margin);
   const gutter = vec3(0.309, 0.256, 0.205).mul(dirt).add(1).mul(lip.mul(-0.39).add(1));
-  mat.colorNode = mottled.mul(polished.mul(-0.421).add(0.956)).mul(gutter);
+  let surface = mottled.mul(gutter);
+  const crossing = graph.nodeById.get('n_0_210');
+  if (crossing) {
+    const wear = junctionWear(graph, crossing);
+    disposables.push(wear);
+    const local = positionWorld.xz.sub(vec2(crossing.x, crossing.z));
+    const field = texture(wear, local.add(weather.rg.sub(0.5).mul(0.55)).div(wearSpan).add(0.5));
+    const swept = field.g.mul(field.a);
+    const dust = field.b.mul(field.a).mul(weather.g.mul(0.8).add(0.6));
+    const burnish = field.r
+      .mul(field.a)
+      .mul(grain.g.mul(0.38).add(0.26))
+      .mul(weather.b.mul(0.6).add(0.7));
+    polished = polished.max(burnish);
+    surface = surface
+      .mul(swept.mul(grit.mul(0.36).sub(0.105)).add(1))
+      .mul(vec3(0.32, 0.215, 0.103).mul(dust).add(1));
+  }
+  mat.colorNode = surface.mul(polished.mul(-0.421).add(0.956));
   mat.roughnessNode = paving(
     patch.mul(0.462).add(0.413).sub(polished.mul(0.256)).add(grit.mul(0.236)).clamp(0.388, 0.937),
     polished,
