@@ -1,6 +1,6 @@
 # Schwedenkreuz에서 Aremberg 이탈까지 · #561 / #562
 
-**v1.183.27 검수 후보** · 기준 main `dbb361bd73fa98f8fec2879b4506f54888401f18` · 실제 실행 [`0eaf688f6f8b20b788c521509a6940b8ec41b6d6`](https://github.com/SaehwanPark/drive-lets-drive/commit/0eaf688f6f8b20b788c521509a6940b8ec41b6d6). 독립 판정 전 병합 보류.
+**v1.183.27 검수 후보** · 기준 main `dbb361bd73fa98f8fec2879b4506f54888401f18` · 실제 실행 [`0eaf688f6f8b20b788c521509a6940b8ec41b6d6`](https://github.com/SaehwanPark/drive-lets-drive/commit/0eaf688f6f8b20b788c521509a6940b8ec41b6d6). Dot 독립 판정: 한낮 추적 국소 통합 채택.
 
 916번과 다음 굽이에서 앞쪽 수목의 흰 윤곽이 줄고 뒤의 낮은 능선은 보인다. Aremberg의 변화는 작다. #560과 같은 지형·광학식을 사용하되 정적 수목이 장면 안개 가중치의 첫 값을 계속 쓰는 경로를 고쳤다. [고정 시점의 진단과 재현 방법, 수치 정정, 지형 출처, 계약](diagnosis.md)을 함께 읽는다.
 
@@ -97,3 +97,9 @@ shasum -a 256 "$fresh/drive.mts" "$fresh/observe.js" "$fresh/encode.py"
 [archive]: https://github.com/SaehwanPark/drive-lets-drive/blob/117b661c664765fcd635121b3b2dd78be30e2af2/docs/data/av/ahr-air/archive.csv
 [driver]: https://github.com/SaehwanPark/drive-lets-drive/blob/117b661c664765fcd635121b3b2dd78be30e2af2/docs/data/av/ahr-air/drive.mts.txt
 [encoder]: https://github.com/SaehwanPark/drive-lets-drive/blob/117b661c664765fcd635121b3b2dd78be30e2af2/docs/data/av/ahr-air/encode.py.txt
+
+## Dot 독립 판정
+
+2027-01-01 EST, #562 런타임 0eaf688f6 및 검수 후보 8159ac5a. #560 원본 비교 화면, 후보 cross/move/brake/exit PNG 및 주행 진입 00029·감쇠 00718 JPEG를 직접 대조했다. 기존 흰 종이 같은 수관이 사라져 푸르스름한 수목 뒤 낮은 구릉이 이어진다. Aremberg의 차이는 작고 이탈 후 교량·도로가 정상적으로 보인다. 원본 JPEG 926개와 SHA256SUMS 26개를 직접 확인했고, 비압축 원기록 52b8c702…의 1–18893 연속 틱, 연결·drive 18893건, 충돌 0, 9444 렌더 기록/2360 원경 패스, 마지막 3910.236 m 양수 가중치 및 4040.516 m 종료 복원을 확인했다. 12개 시점의 69개 기록(33 시점별 공유 버퍼 라벨)에 대해 CPU 값과 GPU 되읽기 float32 일치를 계산으로 확인했다. #560에서만 변경된 런타임 가중치 그룹과 렌더 상태 복구를 소스에서 직접 대조했다. 이전 진단의 버퍼 수치는 CPU 업로드용이며 GPU 되읽기라고 해석하지 않는다. 과거 보관판과 동일 틱/카메라가 아니고 alpha/MSAA 이후 최종 삼각형 및 GPU 깊이 버퍼, 모든 움직임의 순간 변화, 반사·거울·타 시간/시점/코스 실화면은 증명되지 않았다. 육안으로도 대기층이 다소 단조롭고 먼 수목 반복 및 지형 피복은 남는다. 따라서 이 주행에서 실제 확인한 원경·수관 통합만 수락한다. 전역 품질 합격, FH6 동등 또는 범위 자동 확대는 주장하지 않는다. #557/#560은 역사적 기각 상태로 보존한다.
+
+검수 후 생성된 원본 JPEG 926장은 저장소의 4개 무손실 PNG·압축 주행 영상·원기록·해시 색인으로 필요한 증거를 보존했으므로 로컬 반복 캡처만 정리한다. 원본 JPEG 사후 해시 재검증에는 원본 재생성이 필요하며 정확한 기존 JPEG 재생성은 보장하지 않는다.
