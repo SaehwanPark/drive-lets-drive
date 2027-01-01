@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.24] - 2026-12-31
+
+- On Arch Street, recessed lobbies and display cases give way to narrower shops with separate upper-floor doors by the Chinatown gate. Building boundaries and driving rules are unchanged (#545, #546).
+
 ## [1.183.23] - 2026-12-31
 
 - A brick walk beside the Fifth Street bench leads into the Independence Mall grove. Low planting frames the opening and a second path returns around a small lawn. The existing street and collision boundaries are unchanged (#543, #544).

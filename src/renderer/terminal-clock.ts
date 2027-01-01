@@ -1,3 +1,4 @@
+import { archPlan } from './arch-plan';
 import * as T from 'three';
 import { streetRanges } from './street-range';
 import { center } from '../shared/venue-media.json';
@@ -63,7 +64,9 @@ export function centerDetails(blocks: readonly BlockDesign[]) {
         b.centerZ < -110 &&
         (side === (b.centerZ < -210 ? 0 : 2) || (side === 1 && b.centerX === 370))
       ) {
-        const shops = shopBays(b, side, stores.length);
+        const shops =
+          archPlan(b, side)?.flatMap((bay) => (bay.kind === 'store' ? [bay.shop] : [])) ??
+          shopBays(b, side, stores.length);
         const tea = shops.find((s) => s.sign === 14 || s.sign === 4 || s.sign === 0);
         if (tea) {
           const anchor = at(tea.offset + tea.width / 2, 4.57);

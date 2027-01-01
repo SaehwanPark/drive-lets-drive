@@ -3,6 +3,9 @@ import type { Front } from './shop-glass';
 import type { MeshBatch } from './mesh-batch';
 import type { Placement } from './nearby-instances';
 
+// Number of upper windows sharing a pier or a parapet on these elevations.
+export const pierStride = { cafe: 3, garment: 4, exhibition: 3, theatre: 5, exchange: 3 } as const;
+
 export function section(b: BlockDesign, side: number) {
   const width = 2 * (side % 2 ? b.halfLengthZ : b.halfWidthX);
   const floors = storeys(b, shopHeight);
@@ -111,7 +114,7 @@ export function marketEast(
   if (b.east === 'garment' || b.east === 'cafe') {
     // Individual parapets and family groups of lintels break up a long
     // cadastral rectangle without inventing another collision volume.
-    const n = b.east === 'cafe' ? 3 : 4;
+    const n = pierStride[b.east];
     for (let i = 0; i < columns; i += n) {
       const end = Math.min(i + n, columns),
         span = (end - i) * pitch,
@@ -146,7 +149,7 @@ export function marketEast(
   }
   if (b.east === 'exhibition' || b.east === 'theatre') {
     const truss = b.east === 'exhibition';
-    const span = truss ? 3 : 5;
+    const span = pierStride[b.east];
     const colour = truss ? 0x848278 : 0x4b5358;
     for (let i = 0; i <= columns; i++) {
       const major = i % span === 0 || i === columns;
@@ -170,7 +173,7 @@ export function marketEast(
     }
     return;
   }
-  const split = b.east === 'exchange' ? 3 : 2;
+  const split = b.east === 'exchange' ? pierStride.exchange : 2;
   const field = b.east === 'exchange' ? 0x9e8a75 : 0xc1b7a3;
   for (let i = 0; i <= columns; i++) {
     const broad = i % split === 0 || i === columns;

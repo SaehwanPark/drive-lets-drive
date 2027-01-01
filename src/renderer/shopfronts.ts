@@ -1,3 +1,5 @@
+import { archPlan, onArch } from './arch-plan';
+import { archFronts } from './arch-fronts';
 import { marketFace, MarketRooms } from './market-rooms';
 import { onThird, ThirdShops, thirdReveals } from './third-shops';
 import { type StreetRange, streetRanges } from './street-range';
@@ -67,6 +69,11 @@ export function shopRow(
     details.market.add(b, side, at, labels, glass);
     return;
   }
+  const arch = archPlan(b, side);
+  if (details && arch) {
+    archFronts(b, arch, details.market, at, labels, glass);
+    return;
+  }
   const row = onThird(b, side) ? details : undefined;
   if (row) thirdReveals(b, at, row.carving);
   for (const shop of shopBays(b, side, stores.length)) {
@@ -117,7 +124,9 @@ export function buildShopfronts(
         side,
         trim,
         labels,
-        !marketFace(b, side) && (b.frontage || b.east || b.old?.faces.includes(side))
+        !marketFace(b, side) &&
+          !onArch(b, side) &&
+          (b.frontage || b.east || b.old?.faces.includes(side))
           ? gallery
           : glass,
         details,
