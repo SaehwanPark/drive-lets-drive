@@ -1,3 +1,4 @@
+import { parkwayCrown, type ParkShape } from './parkway-crowns';
 import { eastGarden } from './independence-walk';
 import { buildGallery } from './third-gallery';
 import { thirdPaving } from './third-paving';
@@ -95,14 +96,17 @@ export function buildStreetscape(
       owned: disposables,
     });
   }
+  const avenue = graph.edges.find((e) => e.id === 'parkway_0_0_f');
   const stems: Placement[] = [];
-  const crowns = new Map<ReturnType<typeof canopyForm>, Placement[]>();
+  const crowns = new Map<ReturnType<typeof canopyForm> | ParkShape, Placement[]>();
   for (const tree of details.trees) {
-    const { form, placement, light } = streetCrown(tree, survey);
+    const site = streetCrown(tree, survey);
+    const { form, placement } = parkwayCrown(site, details.trees, survey, avenue);
+    const { light } = site;
     const group = crowns.get(form);
     if (group) group.push(placement);
     else crowns.set(form, [placement]);
-    const pale = form === 'plane' || form === 'mature';
+    const pale = site.form === 'plane' || site.form === 'mature';
     const color = pale ? (light > 0.6 ? 0xdbc9ad : 0xbda889) : light > 0.6 ? 0x997553 : 0x83684d;
     stems.push({ ...tree, color });
   }

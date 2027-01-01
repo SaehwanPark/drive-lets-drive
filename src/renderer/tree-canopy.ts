@@ -1,3 +1,4 @@
+import { parkBranches, type ParkShape } from './parkway-crowns';
 import { AvenueCrown, lateralSprays } from './avenue-leaves';
 import { grove, boulevardTree } from './park-grove';
 import { avenueTree } from './avenue-trees';
@@ -45,7 +46,9 @@ export function canopyForm(district: DistrictTag, seed: number, x = 0, z = 0) {
 
 // Branches emerge above the traffic envelope. Attach the heel of
 // every spray to a real fork and retain that volume at all distances.
-export function crown(form: Form, street = false) {
+export function crown(form: Form | ParkShape, street = false) {
+  if (form === 'arching' || form === 'ascending' || form === 'lawn' || form === 'sheltered')
+    return parkBranches(form);
   if (form === 'mature' || form === 'plane' || form === 'locust') return avenueTree(form);
   if (form === 'oak' || form === 'upright') return grove(form);
   const { spread, rise, height, radius } = forms[form];
