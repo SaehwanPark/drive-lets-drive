@@ -99,6 +99,11 @@
     "bytes": 1996083,
     "sha256": "afa2d28397d48e6eaf141c6a21144c0072522e1c52b03bbbf845037ddd7f892f"
   },
+  "ahrRidge": {
+    "path": "av/venues/ahr-ridge.bin",
+    "bytes": 200533,
+    "sha256": "a63da699c6e5bea34c3177b9b12e1d265d6c600553d426c03b455b99b4897e6a"
+  },
   "ahrSurface": {
     "path": "av/venues/ahr-surface.bin",
     "bytes": 844435,

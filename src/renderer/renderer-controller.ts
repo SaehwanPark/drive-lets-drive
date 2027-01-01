@@ -133,7 +133,7 @@ export class RendererController {
     this.lights = cityOverlays ? new VehicleLights(cityOverlays.group, built.quayBeam) : null;
     this.sky =
       (cityOverlays || road || built.training) && renderer.backendName !== 'WebGL2'
-        ? new CitySky(built.scene, renderer, !!road, road?.track.id === 'haruna')
+        ? new CitySky(built.scene, renderer, !!road, road?.track.id === 'haruna', built.horizon)
         : null;
     this.view = new DriverView(built, preset);
     const { skyline, vehicle } = built;
@@ -827,7 +827,15 @@ export class RendererController {
     this.reflection?.capture(this.built.scene, cabin?.group);
     this.built.batches?.reflectBend?.(this.renderer, this.cameraRig.camera);
     if (cabin) this.media.current?.reflect(this.renderer, this.built.scene, this.cameraRig.camera);
-    this.renderer.render(this.built.scene, this.cameraRig.camera);
+    const valley =
+      this.built.horizon &&
+      driver &&
+      !report &&
+      !rear &&
+      this.view.mode === 'chase' &&
+      timeOfDay === 'midday' &&
+      this.sky?.renderValley(this.renderer, this.cameraRig.camera);
+    if (!valley) this.renderer.render(this.built.scene, this.cameraRig.camera);
 
     return this.perf.record(
       frameMs,

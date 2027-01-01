@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.27] - 2026-12-31
+
+- Show surveyed hills beyond Schwedenkreuz and Aremberg in the midday chase view. Share atmospheric weight per render so static trees and the land behind them fade together (#561).
+
 ## [1.183.26] - 2026-12-31
 
 - Update visible city signal lenses and their glow on the first rendered change of traffic phase, independently of mast visibility refreshes (#552).

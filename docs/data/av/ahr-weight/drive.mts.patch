@@ -1,0 +1,50 @@
+--- drive.mts
++++ drive.mts
+@@ -10 +10 @@
+-const path='artifacts/av/ahr-air-559.ftZ0d8/day/'
++const path='artifacts/av/ahr-weight-561.rKap9U/day/'
+@@ -13 +13 @@
+-if(rev!=='22993679b557afb5b79ef5a79eab5762aa643671'||process.cwd()!=='/Volumes/research/gitrepos/drive-lets-drive'||execFileSync('hostname',{encoding:'utf8'}).trim()!=='Sae-Hwans-Mac-Studio-M1Max.local')throw Error('target')
++if(rev!=='0eaf688f6f8b20b788c521509a6940b8ec41b6d6'||process.cwd()!=='/Volumes/research/gitrepos/drive-lets-drive'||execFileSync('hostname',{encoding:'utf8'}).trim()!=='Sae-Hwans-Mac-Studio-M1Max.local')throw Error('target')
+@@ -19 +19 @@
+-const server=await createServer({server:{host:'127.0.0.1',port:58559,strictPort:true,hmr:false,watch:null},logLevel:'error',cacheDir:'artifacts/av/ahr-air-559.ftZ0d8/ui-cache',optimizeDeps:{entries:['index.html']}})
++const server=await createServer({server:{host:'127.0.0.1',port:58561,strictPort:true,hmr:false,watch:null},logLevel:'error',cacheDir:'artifacts/av/ahr-weight-561.rKap9U/ui-cache',optimizeDeps:{entries:['index.html']}})
+@@ -67 +67 @@
+-json('origin',{rev,changes:git('status','--short','--','src','dev','public'),chrome:browser.version(),...data,stage,subject,entry:'/?seed=20261219',helper:digest(readFileSync(new URL(import.meta.url))),driver:digest(readFileSync('dev/circuit/driver.ts'))})
++json('origin',{rev,changes:git('status','--short','--','src','dev','public'),chrome:browser.version(),...data,stage,subject,entry:'/?seed=20261219',helper:digest(readFileSync(new URL(import.meta.url))),observer:digest(readFileSync(new URL('./observe.js',import.meta.url))),driver:digest(readFileSync('dev/circuit/driver.ts'))})
+@@ -74 +74 @@
+-const plan={mesh:['Nordschleife grounds','Nordschleife windbreaks','Nordschleife meadow','Ahr terraces','Ahr paths','Ahr adjoining ground'],shots:[[2938,'cross'],[3628,'brake']],stop:3830,film:2550}
++const plan={mesh:['Nordschleife grounds','Nordschleife windbreaks','Nordschleife meadow','Ahr terraces','Ahr paths','Ahr adjoining ground'],shots:[[2938,'cross'],[3057.3,'move'],[3628,'brake'],[3970,'exit']],stop:4040,film:2570}
+@@ -141 +141,2 @@
+- let observed,farPass=null
++ const {observer}=await import('/artifacts/av/ahr-weight-561.rKap9U/observe.js')
++ let observed,farPass=null,watch
+@@ -167,0 +169 @@
++     if(issue && phase==='drive'){phase='halt';console.error(issue);window.dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape',bubbles:true}))}
+@@ -175,0 +178 @@
++     if(api.gpu?.backend?.isWebGPUBackend&&this.sky)watch=observer(this,air)
+@@ -177,0 +181 @@
++       watch?.target(scene)
+@@ -184,0 +189 @@
++   if(phase==='drive')watch?.start(distance,args[0].tick)
+@@ -185,0 +191 @@
++   watch?.end()
+@@ -209,0 +216 @@
++  readback:()=>watch?.finish(),
+@@ -245 +252 @@
+-// The two PNGs bracket page.screenshot separately and are never reconstructed.
++// The PNGs bracket page.screenshot separately and are never reconstructed.
+@@ -265,3 +272,5 @@
+- if(id==='cross')for(const m of [2970,3060,3200,3320,3450,3530,3600]){await pass(m);await mark('passage')}
+-}
+-for(const m of [3670,3730,3780]){await pass(m);await mark('turn')}
++ if(id==='cross'){await pass(2970);await mark('passage')}
++ if(id==='move')for(const m of [3200,3320,3450,3530,3600]){await pass(m);await mark('passage')}
++ if(id==='brake')for(const m of [3670,3730,3780,3830,3895,3915,3930]){await pass(m);await mark('turn')}
++}
++
+@@ -279,0 +289,2 @@
++json('ubo',await p.evaluate(()=>window.road.readback()))
++if(end.farPass||!end.restored||end.distance<plan.stop)throw Error('exit not observed')
+@@ -287,0 +299 @@
++ await p.evaluate(()=>window.road?.readback()).then(r=>r&&json('failed-ubo',r)).catch(()=>{})
