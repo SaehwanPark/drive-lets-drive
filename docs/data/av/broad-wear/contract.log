@@ -1,0 +1,7 @@
+RUN  v5.1.2 /Volumes/research/gitrepos/drive-lets-drive
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  22:37:15
+   Duration  295ms (import 51%, tests 32%, transform 16%, worker 1%)
