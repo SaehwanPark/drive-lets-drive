@@ -1,3 +1,4 @@
+import { onArchSouth } from './arch-south';
 import { oldModules, thirdStreet } from './third-street';
 import { centerModules, hangClocks } from './terminal-clock';
 import * as THREE from 'three';
@@ -29,7 +30,7 @@ export function frontages(blocks: readonly BlockDesign[], center = false, old = 
       continue;
     const historic = b.district === 'old_city';
     for (let side = 0; side < 4; side++) {
-      if (old && b.old?.faces.includes(side)) continue;
+      if (onArchSouth(b, side) || (old && b.old?.faces.includes(side))) continue;
       const yaw = (b.yawRad ?? 0) + (side * Math.PI) / 2;
       const d = side % 2 ? b.halfWidthX : b.halfLengthZ;
       const cx = Math.cos(yaw),
