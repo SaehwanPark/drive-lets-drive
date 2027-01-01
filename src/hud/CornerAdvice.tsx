@@ -68,7 +68,7 @@ export function CornerAdvice({ guide: g, detail, en, top, left }: Props) {
       </div>
       <div class="corner-target">
         <i class="corner-label">{target} </i>
-        <span>{g.targetKmh}</span>
+        {left === undefined ? <span>{g.targetKmh}</span> : g.targetKmh}
         <div>km/h</div>
       </div>
       {next && (
