@@ -1,3 +1,4 @@
+import { eastGarden } from './independence-walk';
 import { buildGallery } from './third-gallery';
 import { thirdPaving } from './third-paving';
 import { thirdPlanting } from './third-garden';
@@ -59,6 +60,8 @@ export function buildStreetscape(
   if (gallery) buildGallery(gallery, group, disposables);
   if (planting && wells) {
     urbanGardens(wells.parts, graph, layout, survey);
+    if (layout.parkZones?.some((park) => park.id === 'park_independence'))
+      eastGarden(group, disposables, wells.parts, nodes);
     if (graph.edges.some((e) => e.id === 'ns_8_5_1_r')) {
       thirdPaving(group, disposables, gallery);
       const seats = new THREE.Mesh(

@@ -38,7 +38,7 @@ export function splitWalks(graph: RoadGraph, entries: readonly Placement[]) {
   return { brick, other };
 }
 
-function brickMap() {
+export function brickMap() {
   const { canvas, ctx } = createCanvas(512);
   const rng = new SeededRng(81944);
   ctx.fillStyle = '#66574b';
