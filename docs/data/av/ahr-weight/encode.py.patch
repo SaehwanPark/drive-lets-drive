@@ -1,0 +1,10 @@
+--- encode.py
++++ encode.py
+@@ -10,6 +10,7 @@
+ rows = [json.loads(line) for line in (day/'frames.jsonl').read_text().splitlines()]
+ def stamp(row):
+     return row['metadata']['timestamp']
++rows.sort(key=stamp)  # CDP may deliver images out of order. Retain original receive IDs.
+ assert all(stamp(a)<=stamp(b) for a,b in zip(rows,rows[1:]))
+ assert all((row['metadata']['deviceWidth'],row['metadata']['deviceHeight'])==(1440,900) for row in rows)
+ # Retain every actual sample in receive order. Hold it to the next sample,

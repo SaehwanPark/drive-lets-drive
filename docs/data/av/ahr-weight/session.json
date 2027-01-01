@@ -1,0 +1,715 @@
+{
+  "origin": {
+    "rev": "0eaf688f6f8b20b788c521509a6940b8ec41b6d6",
+    "changes": "",
+    "chrome": "159.0.8154.113",
+    "appearance": [
+      1440,
+      900,
+      1
+    ],
+    "visible": "visible",
+    "settings": {
+      "driftEnabled": false,
+      "driftKey": "KeyX",
+      "language": "ko",
+      "assists": {
+        "response": 100,
+        "countersteer": 100,
+        "stability": 100
+      },
+      "graphics": "quality",
+      "guide": true,
+      "waitForFinish": false,
+      "scheme": "keyboard",
+      "keyboard": 100,
+      "mouse": 75,
+      "freelook": 100,
+      "muted": false,
+      "mix": {
+        "master": 0.65,
+        "drive": 0.78,
+        "traffic": 0.65,
+        "guidance": 0.88,
+        "radio": 0.45
+      }
+    },
+    "title": "도심 주행\n필라델피아\nEnter\n서킷 주행\n뉘르부르크링\nC\n산길 주행\n하루나산\nH\n운전 연습\n자유 연습\n설정\n백업\n제작 정보",
+    "stage": "midday",
+    "subject": "north",
+    "entry": "/?seed=20261219",
+    "helper": "906dec1070c20a5fec9930391ac939c7413e360f25c22a0e26d0cdfa7fb9a69e",
+    "observer": "a48ba261b11266a27cde42a307a9b9cdb7a9ffeb8a3aa0fd602ec55ca11b8964",
+    "driver": "0434476c57040d00422f490636867205a76cef04a5513f58d1ea71e9270d80b2"
+  },
+  "setup": {
+    "track": "02 Nordschleife",
+    "selects": [
+      [
+        "r32",
+        "Skycrest GT-32"
+      ],
+      [
+        "midday",
+        "낮"
+      ]
+    ],
+    "text": "타임 어택\n자유 주행\n구간 연습\n차량\nCivic Hatch (FF)\nCenter City Sedan (FF)\nBroad St Coupe (FR)\nParkway GT (FR)\nSchuylkill AWD\nFairmount Turbo (AWD)\nRittenhouse S (RR)\n911 Heritage (RR)\nFlat Six GT2-R\nFlat Six GT3-R\nVolt ID-X\nApex One Hybrid\nProto 919 Evolution\nImpulse WR-6\nLance Evo VI\nSkycrest GT-32\nThunder Apex 86\nNexis NA-1\n시간대\n아침\n낮\n노을\n심야\n고정 세팅\nSport · AWD · 5단\n353 Nm\n1430 kg\n고스트 G · AI 기록 없음\n첫 유효 랩부터\n끄기\n개인 최고\n면허·구매 불필요\n안내\nN\n끄기\n간결\n자세히\n안전 주행\n스포츠\n한계 주행\n\n고정 세팅으로 주행합니다. 차고와 잔액은 그대로 유지됩니다.\n\n주행 시작\nEnter / Start ❯❯"
+  },
+  "ready": {
+    "at": 1798779508448,
+    "farPass": null,
+    "restored": true,
+    "proj": [
+      1.574848164996735,
+      2.5197570639947764
+    ],
+    "near": 0.2,
+    "far": 960,
+    "fogFar": 707,
+    "surface": "asphalt",
+    "media": "r32",
+    "cabin": false,
+    "load": 0,
+    "tick": 0,
+    "t": 0,
+    "stage": "midday",
+    "glow": 0,
+    "beam": 0,
+    "view": "chase",
+    "car": "r32",
+    "cam": [
+      43.29265793031321,
+      243.74728951811107,
+      294.92308533613914,
+      -216.97505335304697,
+      -0.008201708433258422,
+      0.9712584405452176,
+      0.03383037757267132,
+      0.2354682127203975
+    ],
+    "x": 240.6439971923828,
+    "y": 293.9853515625,
+    "z": -210.9510040283203,
+    "speed": 0,
+    "rpm": 850,
+    "gear": 1,
+    "collisions": 0,
+    "contact": 0,
+    "audio": 23.050666666666668,
+    "phase": "stand",
+    "subject": "north",
+    "section": 6459,
+    "s": 20716.894000196025,
+    "lateral": 4.906275509727124e-06,
+    "distance": -115.10599980397456,
+    "ghost": false,
+    "playback": false,
+    "pose": 0,
+    "issue": "",
+    "sink": "none",
+    "polls": 0,
+    "maxGap": 0,
+    "backend": "WebGPU",
+    "ready": true,
+    "context": "running"
+  },
+  "end": {
+    "at": 1798779666347,
+    "farPass": null,
+    "restored": true,
+    "proj": [
+      0.982462284249485,
+      1.5719396547991762
+    ],
+    "near": 0.2,
+    "far": 960,
+    "fogFar": 707,
+    "surface": "asphalt",
+    "media": "r32",
+    "cabin": false,
+    "load": 1,
+    "tick": 18893,
+    "t": 157.4416666666878,
+    "stage": "midday",
+    "glow": 0,
+    "beam": 0,
+    "view": "chase",
+    "car": "r32",
+    "cam": [
+      64.92550774646556,
+      -1846.9945126372106,
+      196.53183209545404,
+      -2573.470876682453,
+      -0.11387193839354788,
+      -0.5686531607847581,
+      -0.07987051707253805,
+      0.8107326716486547
+    ],
+    "x": -1842.5887451171875,
+    "y": 194.71270751953125,
+    "z": -2575.06787109375,
+    "speed": 120.86305362004337,
+    "rpm": 5398.449923750179,
+    "gear": 3,
+    "collisions": 0,
+    "contact": 4,
+    "audio": 180.952,
+    "phase": "drive",
+    "subject": "north",
+    "section": 1260,
+    "s": 4040.5158921250013,
+    "lateral": -0.15241601405732674,
+    "distance": 4040.5158921250013,
+    "lap": 1,
+    "elapsed": 148.8018855274166,
+    "sector": 0,
+    "fault": null,
+    "lastFault": null,
+    "valid": 0,
+    "done": 0,
+    "splits": [
+      0,
+      0,
+      0
+    ],
+    "ghost": false,
+    "playback": false,
+    "pose": 0,
+    "issue": "",
+    "sink": "none",
+    "polls": 12422,
+    "maxGap": 6,
+    "backend": "WebGPU",
+    "ready": true,
+    "context": "running"
+  },
+  "saved": {
+    "before": {},
+    "after": {}
+  },
+  "browser": [
+    "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+    "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+    "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry."
+  ],
+  "media": [
+    [
+      200,
+      "av/venues/river.glb"
+    ],
+    [
+      200,
+      "av/venues/market.glb"
+    ],
+    [
+      200,
+      "av/venues/center.glb"
+    ],
+    [
+      200,
+      "av/venues/old.glb"
+    ],
+    [
+      200,
+      "av/venues/banks.glb"
+    ],
+    [
+      200,
+      "av/venues/park.glb"
+    ],
+    [
+      200,
+      "av/venues/planting.glb"
+    ],
+    [
+      200,
+      "av/cars/ff_compact.glb"
+    ],
+    [
+      200,
+      "av/cars/civic.webp"
+    ],
+    [
+      200,
+      "av/venues/ring.glb"
+    ],
+    [
+      200,
+      "av/venues/foxhole.glb"
+    ],
+    [
+      200,
+      "av/venues/nordschleife.glb"
+    ],
+    [
+      200,
+      "av/venues/ahr-ground.bin"
+    ],
+    [
+      200,
+      "av/venues/ahr-surface.bin"
+    ],
+    [
+      200,
+      "av/venues/ahr-ridge.bin"
+    ],
+    [
+      200,
+      "av/venues/ahr.glb"
+    ],
+    [
+      200,
+      "av/cars/r32.glb"
+    ],
+    [
+      200,
+      "src/audio/motor/pulse-processor.ts?worker&url"
+    ]
+  ],
+  "notes": [
+    [
+      "menu",
+      "0eaf688f6f8b20b788c521509a6940b8ec41b6d6",
+      "159.0.8154.113",
+      [
+        1440,
+        900,
+        1
+      ],
+      "도심 주행\n필라델피아\nEnter\n서킷 주행\n뉘르부르크링\nC\n산길 주행\n하루나산\nH\n운전 연습\n자유 연습\n설정\n백업\n제작 정보"
+    ],
+    [
+      "original",
+      [
+        "ff_compact",
+        "midday"
+      ]
+    ],
+    [
+      "sink",
+      "Test output muted none 48000"
+    ],
+    [
+      "grid",
+      {
+        "at": 1798779508114,
+        "farPass": null,
+        "restored": true,
+        "proj": [
+          1.6165726660004205,
+          2.586516265600673
+        ],
+        "near": 0.2,
+        "far": 960,
+        "fogFar": 707,
+        "surface": "asphalt",
+        "media": "r32",
+        "cabin": false,
+        "load": 0,
+        "tick": 0,
+        "t": 0,
+        "stage": "midday",
+        "glow": 0,
+        "beam": 0,
+        "view": "chase",
+        "car": "r32",
+        "cam": [
+          42.27503915375831,
+          243.46618963905337,
+          294.89385975852946,
+          -217.16182132225342,
+          -0.007064153607484353,
+          0.9768029823194612,
+          0.03262197108040023,
+          0.2115226665595106
+        ],
+        "x": 240.6439971923828,
+        "y": 293.9853515625,
+        "z": -210.9510040283203,
+        "speed": 0,
+        "rpm": 850,
+        "gear": 1,
+        "collisions": 0,
+        "contact": 0,
+        "audio": 22.72,
+        "phase": "stand",
+        "subject": "north",
+        "section": 6459,
+        "s": 20716.894000196025,
+        "lateral": 4.906275509727124e-06,
+        "distance": -115.10599980397456,
+        "ghost": false,
+        "playback": false,
+        "pose": 0,
+        "issue": "",
+        "sink": "none",
+        "polls": 0,
+        "maxGap": 0,
+        "backend": "WebGPU",
+        "ready": true,
+        "context": "running"
+      }
+    ],
+    [
+      "ready",
+      "chase",
+      "midday",
+      true,
+      "r32",
+      "none"
+    ],
+    [
+      "progress",
+      "route 0 1037 0 680 "
+    ],
+    [
+      "progress",
+      "route 500 3523 0 2315 "
+    ],
+    [
+      "progress",
+      "route 1000 5952 0 3914 "
+    ],
+    [
+      "progress",
+      "route 1500 8997 0 5915 "
+    ],
+    [
+      "progress",
+      "route 2000 11036 0 7256 "
+    ],
+    [
+      "progress",
+      "route 2500 13032 0 8563 "
+    ],
+    [
+      "cross",
+      14635,
+      "chase",
+      "2938.53",
+      "2946.35",
+      "99.83",
+      "drive",
+      0,
+      "midday",
+      916
+    ],
+    [
+      "progress",
+      "route 3000 14876 0 9772 "
+    ],
+    [
+      "move",
+      15075,
+      "chase",
+      "3057.33",
+      "3065.82",
+      "115.23",
+      "drive",
+      0,
+      "midday",
+      953
+    ],
+    [
+      "progress",
+      "route 3500 16355 0 10744 "
+    ],
+    [
+      "brake",
+      16819,
+      "chase",
+      "3628.72",
+      "3636.97",
+      "106.84",
+      "drive",
+      0,
+      "midday",
+      1131
+    ],
+    [
+      "exit",
+      18591,
+      "chase",
+      "3970.12",
+      "3975.26",
+      "76.72",
+      "drive",
+      0,
+      "midday",
+      1238
+    ],
+    [
+      "progress",
+      "route 4000 18736 0 12315 "
+    ],
+    [
+      "captured",
+      926
+    ],
+    [
+      "end",
+      {
+        "at": 1798779666347,
+        "farPass": null,
+        "restored": true,
+        "proj": [
+          0.982462284249485,
+          1.5719396547991762
+        ],
+        "near": 0.2,
+        "far": 960,
+        "fogFar": 707,
+        "surface": "asphalt",
+        "media": "r32",
+        "cabin": false,
+        "load": 1,
+        "tick": 18893,
+        "t": 157.4416666666878,
+        "stage": "midday",
+        "glow": 0,
+        "beam": 0,
+        "view": "chase",
+        "car": "r32",
+        "cam": [
+          64.92550774646556,
+          -1846.9945126372106,
+          196.53183209545404,
+          -2573.470876682453,
+          -0.11387193839354788,
+          -0.5686531607847581,
+          -0.07987051707253805,
+          0.8107326716486547
+        ],
+        "x": -1842.5887451171875,
+        "y": 194.71270751953125,
+        "z": -2575.06787109375,
+        "speed": 120.86305362004337,
+        "rpm": 5398.449923750179,
+        "gear": 3,
+        "collisions": 0,
+        "contact": 4,
+        "audio": 180.952,
+        "phase": "drive",
+        "subject": "north",
+        "section": 1260,
+        "s": 4040.5158921250013,
+        "lateral": -0.15241601405732674,
+        "distance": 4040.5158921250013,
+        "lap": 1,
+        "elapsed": 148.8018855274166,
+        "sector": 0,
+        "fault": null,
+        "lastFault": null,
+        "valid": 0,
+        "done": 0,
+        "splits": [
+          0,
+          0,
+          0
+        ],
+        "ghost": false,
+        "playback": false,
+        "pose": 0,
+        "issue": "",
+        "sink": "none",
+        "polls": 12422,
+        "maxGap": 6,
+        "backend": "WebGPU",
+        "ready": true,
+        "context": "running"
+      }
+    ]
+  ],
+  "marks": [
+    {
+      "label": "start",
+      "recorded": 0,
+      "now": 1798779619615,
+      "tick": 13295,
+      "distance": 2571.0024276830313
+    },
+    {
+      "label": "approach",
+      "recorded": 5,
+      "now": 1798779619885,
+      "tick": 13327,
+      "distance": 2580.0946947374487
+    },
+    {
+      "label": "approach",
+      "recorded": 29,
+      "now": 1798779621100,
+      "tick": 13473,
+      "distance": 2618.4014882119777
+    },
+    {
+      "label": "approach",
+      "recorded": 51,
+      "now": 1798779622304,
+      "tick": 13609,
+      "distance": 2655.8964127505315
+    },
+    {
+      "label": "approach",
+      "recorded": 89,
+      "now": 1798779624175,
+      "tick": 13833,
+      "distance": 2720.700113608629
+    },
+    {
+      "label": "approach",
+      "recorded": 126,
+      "now": 1798779626048,
+      "tick": 14059,
+      "distance": 2781.052617195262
+    },
+    {
+      "label": "approach",
+      "recorded": 169,
+      "now": 1798779628180,
+      "tick": 14315,
+      "distance": 2851.1445749043073
+    },
+    {
+      "label": "approach",
+      "recorded": 203,
+      "now": 1798779629913,
+      "tick": 14523,
+      "distance": 2910.9445203837467
+    },
+    {
+      "label": "cross",
+      "recorded": 226,
+      "now": 1798779631147,
+      "tick": 14671,
+      "distance": 2946.81403729135
+    },
+    {
+      "label": "passage",
+      "recorded": 242,
+      "now": 1798779631945,
+      "tick": 14767,
+      "distance": 2970.3648873857674
+    },
+    {
+      "label": "move",
+      "recorded": 298,
+      "now": 1798779634797,
+      "tick": 15109,
+      "distance": 3066.3587963843374
+    },
+    {
+      "label": "passage",
+      "recorded": 368,
+      "now": 1798779638329,
+      "tick": 15533,
+      "distance": 3201.170411373095
+    },
+    {
+      "label": "passage",
+      "recorded": 421,
+      "now": 1798779640962,
+      "tick": 15849,
+      "distance": 3321.156213632282
+    },
+    {
+      "label": "passage",
+      "recorded": 478,
+      "now": 1798779643829,
+      "tick": 16193,
+      "distance": 3450.699990487394
+    },
+    {
+      "label": "passage",
+      "recorded": 524,
+      "now": 1798779646130,
+      "tick": 16469,
+      "distance": 3531.004808884985
+    },
+    {
+      "label": "passage",
+      "recorded": 565,
+      "now": 1798779648162,
+      "tick": 16713,
+      "distance": 3601.008344601465
+    },
+    {
+      "label": "brake",
+      "recorded": 587,
+      "now": 1798779649338,
+      "tick": 16853,
+      "distance": 3636.970989699545
+    },
+    {
+      "label": "turn",
+      "recorded": 610,
+      "now": 1798779650479,
+      "tick": 16991,
+      "distance": 3670.4096123362447
+    },
+    {
+      "label": "turn",
+      "recorded": 646,
+      "now": 1798779652311,
+      "tick": 17211,
+      "distance": 3730.694412210021
+    },
+    {
+      "label": "turn",
+      "recorded": 678,
+      "now": 1798779653878,
+      "tick": 17399,
+      "distance": 3780.8083008996023
+    },
+    {
+      "label": "turn",
+      "recorded": 718,
+      "now": 1798779655912,
+      "tick": 17643,
+      "distance": 3830.5945435386457
+    },
+    {
+      "label": "turn",
+      "recorded": 792,
+      "now": 1798779659612,
+      "tick": 18087,
+      "distance": 3895.511
+    },
+    {
+      "label": "turn",
+      "recorded": 816,
+      "now": 1798779660777,
+      "tick": 18227,
+      "distance": 3915.458457789037
+    },
+    {
+      "label": "turn",
+      "recorded": 833,
+      "now": 1798779661646,
+      "tick": 18331,
+      "distance": 3930.4867111161793
+    },
+    {
+      "label": "exit",
+      "recorded": 878,
+      "now": 1798779664054,
+      "tick": 18619,
+      "distance": 3975.257282780483
+    },
+    {
+      "label": "end",
+      "recorded": 926,
+      "now": 1798779666330,
+      "tick": 18893,
+      "distance": 4040.5158921250013
+    }
+  ],
+  "kit": {
+    "Foxhole Beech": 1392,
+    "Foxhole Bough": 947,
+    "Ahr adjoining ground": 1,
+    "spruce": 11758,
+    "birch": 13679
+  }
+}

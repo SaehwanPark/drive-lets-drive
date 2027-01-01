@@ -1,0 +1,119 @@
+import {Raycaster, Vector2, Vector3, Matrix4, DataUtils} from 'three'
+
+// Observe existing submissions only. No second scene pass, visibility changes or control writes.
+export function observer(controller,air) {
+ const {renderer:api,built,sky,cameraRig}=controller
+ const {gpu}=api, backend=gpu.backend, device=backend.device
+ const inspect=[2580,2655,2720,2850,2938,3057.64,3628,3780,3830,3895,3930,3990]
+ const samples=[],errors=[],pending=[],pipes=new Map()
+ const calls={main:0,far:0,otherTarget:0,otherScene:0,otherWithWeight:0,nonzeroAtFrameStart:0,failedRestore:0}
+ const options={resolution:[api.domElement.width,api.domElement.height],weightGroup:air.weight.getGroup().name,shared:air.weight.getGroup().shared}
+ const bough=built.scene.getObjectByName('Foxhole Bough')
+ const matrix=new Matrix4()
+ bough?.getMatrixAt(868,matrix)
+ const witness=new Vector3(-1928.3345,217.8603,-2560.56946)
+ // Three's UBO lacks COPY_SRC. Read the bound UNIFORM as vec4 words on the same queue
+ // into our own staging buffer. Never write to the game UBO or alter its flags.
+ async function read(buffer,offset) {
+  const size=buffer.size, n=size/16
+  if(!Number.isInteger(n)||offset*4>=size)throw Error('invalid layout')
+  if(!pipes.has(n)){
+   const module=device.createShaderModule({code:`
+    @group(0) @binding(0) var<uniform> src: array<vec4<f32>, ${n}>;
+    @group(0) @binding(1) var<storage,read_write> dst: array<vec4<f32>>;
+    @compute @workgroup_size(1) fn main(@builtin(global_invocation_id) idx: vec3<u32>) {
+     dst[idx.x] = src[idx.x];
+    }`})
+   pipes.set(n,device.createComputePipeline({layout:'auto',compute:{module,entryPoint:'main'}}))
+  }
+  const pipe=pipes.get(n)
+  const copy=device.createBuffer({size,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC})
+  const host=device.createBuffer({size,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ})
+  try {
+   const group=device.createBindGroup({layout:pipe.getBindGroupLayout(0),entries:[
+    {binding:0,resource:{buffer}},{binding:1,resource:{buffer:copy}}
+   ]})
+   const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass()
+   pass.setPipeline(pipe);pass.setBindGroup(0,group);pass.dispatchWorkgroups(n);pass.end()
+   encoder.copyBufferToBuffer(copy,0,host,0,size)
+   device.queue.submit([encoder.finish()])
+   await host.mapAsync(GPUMapMode.READ)
+   const value=new Float32Array(host.getMappedRange())[offset]
+   host.unmap()
+   return value
+  }finally{copy.destroy();host.destroy()}
+ }
+ function later(promise){pending.push(promise.catch(e=>errors.push(String(e))))}
+ let entry=null, cursor=0, readers
+ const fail=e=>{if(errors.length<10)errors.push(String(e))}
+ const draw=backend.draw
+ backend.draw=function(ro,...args) {
+  if(entry && ro.camera===cameraRig.camera && ro.scene===built.scene){
+   try{
+    const m=ro.object, name=m===sky.dome?'sky':m===air.outer?'outer':m.name
+    if(['sky','outer','spruce','birch','Foxhole Bough','Foxhole Beech'].includes(name) && !entry.groups[name]){
+     for(const group of ro.getBindings())for(const b of group.bindings) {
+      const u=b.uniforms?.find(item=>item.nodeUniform?.node?.id===air.weight.id)
+      if(!u)continue
+      const buffer=backend.get(b).buffer
+      const row=entry.groups[name]={type:ro.material.type,group:group.name,offset:u.offset,uniform:u.name,bytes:buffer.size,label:buffer.label,cpu:b.buffer[u.offset],source:air.weight.value}
+      readers.push(()=>later(read(buffer,u.offset).then(v=>row.gpu=v)))
+     }
+    }
+   }catch(e){fail(e)}
+  }
+  return draw.call(this,ro,...args)
+ }
+ const rc=new Raycaster(), eye=new Vector2()
+ function sight(row,cam) {
+  const canvas=document.createElement('canvas')
+  canvas.width=1440;canvas.height=900
+  const ctx=canvas.getContext('2d',{willReadFrequently:true})
+  ctx.drawImage(api.domElement,0,0)
+  const p=witness.clone().project(cam)
+  const px=Math.floor((p.x+1)*720),py=Math.floor((1-p.y)*450)
+  const cross=row.target===2938
+  const coords=row.target===3628?[[70,279],[180,268]]:cross?[[380,282],[400,282],[px,py],[px+20,py]]:[[px,py],[px+20,py],[511,258]]
+  row.rays=[]
+  for(const [x,y] of coords){
+   if(x<1||y<1||x>1438||y>898||row.rays.some(t=>t.x===x&&t.y===y))continue
+   const rgb=ctx.getImageData(x-1,y-1,3,3).data
+   rc.setFromCamera(eye.set((x+.5)/720-1,1-(y+.5)/450),cam)
+   const result={x,y,dir:rc.ray.direction.toArray(),rgb:[0,1,2].map(c=>Math.round(rgb.reduce((a,v,i)=>a+(i%4===c?v:0),0)/9)),center:Array.from(rgb.slice(16,20)),hits:[]}
+   row.rays.push(result)
+   later(gpu.readRenderTargetPixelsAsync(air.target,x,y,1,1).then(bytes=>{result.far=Array.from(new Uint16Array(bytes.buffer,bytes.byteOffset,4),v=>DataUtils.fromHalfFloat(v))}))
+   if(bough)result.hits=rc.intersectObject(bough,false).slice(0,10).map(h=>({id:h.instanceId,range:h.distance,point:h.point.toArray(),z:-h.point.clone().applyMatrix4(cam.matrixWorldInverse).z,uv:h.uv?.toArray(),face:h.faceIndex}))
+  }
+ }
+ const main=api.render
+ api.render=function(s,c){
+  const isMain=s===built.scene&&c===cameraRig.camera
+  if(isMain)calls.main++
+  else {calls.otherScene++;if(air.weight.value)calls.otherWithWeight++}
+  const ret=main.call(this,s,c)
+  if(isMain&&entry){
+   const item=entry
+   entry=null
+   try{
+    item.weight=air.weight.value;item.pose=[c.fov,...c.position.toArray(),...c.quaternion.toArray()]
+    item.sky=sky.dome.position.toArray()
+    for(const run of readers)run()
+    if([2938,3057.64,3628].includes(item.target))sight(item,c)
+   }catch(e){fail(e)}
+  }
+  return ret
+ }
+ return {
+  target(s){if(s===air.farScene)calls.far++;else{calls.otherTarget++;if(air.weight.value)calls.otherWithWeight++}},
+  start(d,tick){
+   if(air.weight.value)calls.nonzeroAtFrameStart++
+   if(cursor<inspect.length&&d>=inspect[cursor]){
+    readers=[]
+    entry={target:inspect[cursor++],distance:d,tick,groups:{}}
+    samples.push(entry)
+   }
+  },
+  end(){if(air.weight.value||air.relief.value||air.hidden.length||air.outer?.visible||sky.dome.renderOrder!==100)calls.failedRestore++},
+  async finish(){await Promise.all(pending);return {samples,calls,options,errors,matrix868:matrix.elements}}
+ }
+}
