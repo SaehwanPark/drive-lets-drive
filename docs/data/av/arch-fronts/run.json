@@ -1,0 +1,698 @@
+{
+  "archive": {
+    "rev": "86872c1d39e439efce3035259bc7c61c17dba0cd",
+    "changes": "",
+    "entry": "/?seed=20261219",
+    "appearance": [
+      1440,
+      900,
+      1
+    ],
+    "chrome": "159.0.8154.113",
+    "stage": "midday",
+    "pathsHash": "6ea79f7bfb97274e604fbff9843c3a89b375305a586af2d499dbb8b0ea9ce09b",
+    "helper": "2762dcc2b7b2e1aafce06b3f99d551c5fb73bf9e23bacdcf80c39c11f9cc57b8",
+    "graphics": "quality",
+    "scheme": "keyboard",
+    "audio": [
+      "gesture",
+      48000,
+      2
+    ],
+    "tourAfterTick": 186,
+    "links": [
+      "ns_4_4_0_r",
+      "ch_loop_4",
+      "ch_loop_5",
+      "ch_loop_6",
+      "ch_loop_7",
+      "ns_4_3_0_r",
+      "ew_4_3_0_f",
+      "ew_4_3_1_f",
+      "ew_5_3_0_f",
+      "ew_5_3_1_f",
+      "ns_6_3_0_f",
+      "ns_6_3_1_f",
+      "ew_5_4_1_r",
+      "ew_5_4_0_r",
+      "ew_4_4_0_r"
+    ],
+    "tickRange": [
+      1,
+      19837
+    ],
+    "missingTicks": 0,
+    "maxCollisions": 0,
+    "minGrounded": 4,
+    "maxPoseRevision": 0,
+    "endProgress": 1565.4062830526218,
+    "warnings": [
+      "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+      "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+      "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry."
+    ],
+    "shots": {
+      "terminal": {
+        "sha256": "65348d072bd41393b5aef66594ef1d410ca95518f33544140d8c1aa2e553498e",
+        "pre": {
+          "tick": 9851,
+          "t": 82.09166666667807,
+          "car": "ff_compact",
+          "view": "cockpit",
+          "stage": "midday",
+          "progress": 773.9044443685398,
+          "x": 170.05023193359375,
+          "z": -209.29969787597656,
+          "speed": 47.97859294990847,
+          "edge": "ew_4_3_1_f",
+          "light": "green",
+          "contact": 4,
+          "revision": 0,
+          "collisions": 0,
+          "cam": [
+            64,
+            169.85105599257184,
+            1.2496828281611851,
+            -209.65161161985193,
+            -0.04678608998706202,
+            -0.7055306884786927,
+            -0.04713386812173092,
+            0.7055607045991066
+          ],
+          "accepted": {
+            "tick": 9851,
+            "x": 170.05023193359375,
+            "z": -209.29969787597656,
+            "speed": 47.97859294990847,
+            "throttle": 0,
+            "brake": 0.020239742449911127,
+            "handbrake": 0,
+            "gear": 1,
+            "rpm": 5270.465104048507,
+            "collisions": 0,
+            "audioTime": 82.20266666666667,
+            "steer": -5.121017026310263e-07,
+            "grounded": 4
+          }
+        },
+        "post": {
+          "tick": 9881,
+          "t": 82.34166666667826,
+          "car": "ff_compact",
+          "view": "cockpit",
+          "stage": "midday",
+          "progress": 777.2341410238132,
+          "x": 173.3799285888672,
+          "z": -209.30001831054688,
+          "speed": 47.88305387611517,
+          "edge": "ew_4_3_1_f",
+          "light": "green",
+          "contact": 4,
+          "revision": 0,
+          "collisions": 0,
+          "cam": [
+            64,
+            173.17947758834012,
+            1.2494941323968036,
+            -209.65198318706302,
+            -0.046873702217347074,
+            -0.7055404726384616,
+            -0.04700281134415244,
+            0.7055538485723694
+          ],
+          "accepted": {
+            "tick": 9881,
+            "x": 173.3799285888672,
+            "z": -209.30001831054688,
+            "speed": 47.88305387611517,
+            "throttle": 0,
+            "brake": 0.0066655236277231205,
+            "handbrake": 0,
+            "gear": 1,
+            "rpm": 5270.227357301605,
+            "collisions": 0,
+            "audioTime": 82.45333333333333,
+            "steer": -1.7317382177855928e-05,
+            "grounded": 4
+          }
+        }
+      },
+      "gate": {
+        "sha256": "1d118d2f9b58de4d9094cda74ea727507a9a40cd376fb46d49fe6006bc849655",
+        "pre": {
+          "tick": 10823,
+          "t": 90.19166666668451,
+          "car": "ff_compact",
+          "view": "chase",
+          "stage": "midday",
+          "progress": 881.8214365560398,
+          "x": 277.96722412109375,
+          "z": -209.30006408691406,
+          "speed": 47.88768446201874,
+          "edge": "ew_5_3_0_f",
+          "light": "green",
+          "contact": 4,
+          "revision": 0,
+          "collisions": 0,
+          "cam": [
+            60.20245062838139,
+            273.1430386670876,
+            1.8578034369539203,
+            -209.29995711823284,
+            -0.03407997659523369,
+            -0.7062762422285443,
+            -0.03407912577538853,
+            0.706293875129312
+          ],
+          "accepted": {
+            "tick": 10823,
+            "x": 277.96722412109375,
+            "z": -209.30006408691406,
+            "speed": 47.88768446201874,
+            "throttle": 0,
+            "brake": 0.007322516472337251,
+            "handbrake": 0,
+            "gear": 1,
+            "rpm": 5270.948957700137,
+            "collisions": 0,
+            "audioTime": 90.304,
+            "steer": -2.4992420754176645e-05,
+            "grounded": 4
+          }
+        },
+        "post": {
+          "tick": 10853,
+          "t": 90.44166666668471,
+          "car": "ff_compact",
+          "view": "chase",
+          "stage": "midday",
+          "progress": 885.1517588216648,
+          "x": 281.29754638671875,
+          "z": -209.3001251220703,
+          "speed": 48.01770314747944,
+          "edge": "ew_5_3_0_f",
+          "light": "green",
+          "contact": 4,
+          "revision": 0,
+          "collisions": 0,
+          "cam": [
+            60.20245062838139,
+            276.46652424371524,
+            1.861974047132404,
+            -209.30002416390244,
+            -0.03418457313043474,
+            -0.7062710953184106,
+            -0.03418371074401151,
+            0.7062889131208222
+          ],
+          "accepted": {
+            "tick": 10853,
+            "x": 281.29754638671875,
+            "z": -209.3001251220703,
+            "speed": 48.01770314747944,
+            "throttle": 0.4551172948886467,
+            "brake": 0,
+            "handbrake": 0,
+            "gear": 1,
+            "rpm": 5267.407254705366,
+            "collisions": 0,
+            "audioTime": 90.54933333333334,
+            "steer": -7.914259029379034e-06,
+            "grounded": 4
+          }
+        }
+      }
+    }
+  },
+  "candidate": {
+    "rev": "b3d682162b44e9a83de9bec76446626f0ccd9589",
+    "changes": "",
+    "entry": "/?seed=20261219",
+    "appearance": [
+      1440,
+      900,
+      1
+    ],
+    "chrome": "159.0.8154.113",
+    "stage": "midday",
+    "pathsHash": "6ea79f7bfb97274e604fbff9843c3a89b375305a586af2d499dbb8b0ea9ce09b",
+    "helper": "21fa29546e33ef703a5b1ef4c4c94e5b061986ae53c75464a40fe682048f8c5e",
+    "graphics": "quality",
+    "scheme": "keyboard",
+    "audio": [
+      "gesture",
+      48000,
+      2
+    ],
+    "tourAfterTick": 192,
+    "links": [
+      "ns_4_4_0_r",
+      "ch_loop_4",
+      "ch_loop_5",
+      "ch_loop_6",
+      "ch_loop_7",
+      "ns_4_3_0_r",
+      "ew_4_3_0_f",
+      "ew_4_3_1_f",
+      "ew_5_3_0_f"
+    ],
+    "tickRange": [
+      1,
+      11393
+    ],
+    "missingTicks": 0,
+    "maxCollisions": 0,
+    "minGrounded": 4,
+    "maxPoseRevision": 0,
+    "endProgress": 890.4901377279148,
+    "warnings": [
+      "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+      "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+      "warning THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+      "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+    ],
+    "polls": 5553,
+    "maxGap": 6,
+    "issue": "",
+    "sameTestGarage": true,
+    "controls": {
+      "columns": [
+        "tick",
+        "x",
+        "z",
+        "speed",
+        "throttle",
+        "brake",
+        "handbrake",
+        "gear",
+        "rpm",
+        "collisions",
+        "audioTime",
+        "steer",
+        "grounded",
+        "requestedGas",
+        "requestedBrake",
+        "requestedHold",
+        "ticksSincePadPoll",
+        "missedTicks",
+        "rawSteer",
+        "connected",
+        "phase"
+      ],
+      "tourTicks": 11201,
+      "disconnected": 0,
+      "maxMiss": 0,
+      "throttleTicks": 5515,
+      "brakingTicks": 4702,
+      "steerTicks": 11201
+    },
+    "shots": {
+      "terminal": {
+        "sha256": "995155db544fe57f5d8642b395fedbdb21daf10ee2e0f433aed95ac5fb12f241",
+        "pre": {
+          "tick": 10351,
+          "t": 86.25833333334805,
+          "car": "ff_compact",
+          "view": "cockpit",
+          "stage": "midday",
+          "progress": 774.9278360921726,
+          "x": 171.07362365722656,
+          "z": -209.2994842529297,
+          "speed": 47.868949904199575,
+          "edge": "ew_4_3_1_f",
+          "light": "green",
+          "contact": 4,
+          "revision": 0,
+          "collisions": 0,
+          "cam": [
+            64,
+            170.87097310994807,
+            1.249673637185404,
+            -209.6514476892969,
+            -0.04688279147534334,
+            -0.7055328908509211,
+            -0.04691660673368689,
+            0.7055665636944671
+          ],
+          "accepted": {
+            "tick": 10351,
+            "x": 171.07362365722656,
+            "z": -209.2994842529297,
+            "speed": 47.868949904199575,
+            "throttle": 0,
+            "brake": 0.008924723208327042,
+            "handbrake": 0,
+            "gear": 1,
+            "rpm": 5642.503267451702,
+            "collisions": 0,
+            "audioTime": 86.62133333333334,
+            "steer": 2.6690993692539537e-06,
+            "grounded": 4
+          }
+        },
+        "post": {
+          "tick": 10389,
+          "t": 86.57500000001497,
+          "car": "ff_compact",
+          "view": "cockpit",
+          "stage": "midday",
+          "progress": 779.1414286214695,
+          "x": 175.28721618652344,
+          "z": -209.299560546875,
+          "speed": 47.87738900260444,
+          "edge": "ew_4_3_1_f",
+          "light": "green",
+          "contact": 4,
+          "revision": 0,
+          "collisions": 0,
+          "cam": [
+            64,
+            175.08497001341192,
+            1.249640570124868,
+            -209.65155844145474,
+            -0.04692636947717256,
+            -0.7055369235786308,
+            -0.04684820898700152,
+            0.7055641789586566
+          ],
+          "accepted": {
+            "tick": 10389,
+            "x": 175.28721618652344,
+            "z": -209.299560546875,
+            "speed": 47.87738900260444,
+            "throttle": 0,
+            "brake": 0.010078632022030335,
+            "handbrake": 0,
+            "gear": 1,
+            "rpm": 5640.83097200239,
+            "collisions": 0,
+            "audioTime": 86.94133333333333,
+            "steer": -6.145199266495048e-06,
+            "grounded": 4
+          }
+        },
+        "pixelCheck": {
+          "coords": [
+            [
+              387,
+              598
+            ],
+            [
+              1024,
+              552
+            ]
+          ],
+          "w": 32,
+          "h": 4,
+          "hash": "24198671e8de753d921fda9b26c057281d7a91ba2f9a8eeb447890066aac081b",
+          "n": 117,
+          "matchError": "",
+          "matches": [
+            {
+              "tick": 10363,
+              "alpha": 0.5840000000011926,
+              "simTime": 86.35833333334813,
+              "position": [
+                172.3585739746095,
+                1.031993999481201,
+                -209.2997042236328
+              ],
+              "frame": 5165
+            }
+          ]
+        },
+        "matchedRender": {
+          "surface": "asphalt",
+          "glance": [
+            0,
+            0
+          ],
+          "media": "ff_compact",
+          "grip": [
+            0,
+            0,
+            0
+          ],
+          "mirror": true,
+          "load": 0,
+          "tick": 10363,
+          "t": 86.35833333334813,
+          "stage": "midday",
+          "view": "cockpit",
+          "car": "ff_compact",
+          "cam": [
+            64,
+            172.2006471503338,
+            1.249366316285844,
+            -209.6517956805885,
+            -0.047020634658379606,
+            -0.7055472101128386,
+            -0.0466988946250769,
+            0.7055575153445033
+          ],
+          "x": 172.40463256835938,
+          "z": -209.29969787597656,
+          "speed": 47.819170133188145,
+          "rpm": 5644.069615388512,
+          "gear": 1,
+          "collisions": 0,
+          "contact": 4,
+          "next": 8,
+          "progress": 776.2588450033054,
+          "left": 47.595367431640625,
+          "light": "green",
+          "edge": "ew_4_3_1_f",
+          "yaw": -1.5707562388125245,
+          "goal": "ew_4_3_1_f",
+          "side": 0.7003021240234375,
+          "audio": 86.73066666666666,
+          "traffic": [],
+          "guides": 0,
+          "revision": 0,
+          "phase": "tour"
+        },
+        "acceptedAtTick": {
+          "tick": 10363,
+          "x": 172.40463256835938,
+          "z": -209.29969787597656,
+          "speed": 47.819170133188145,
+          "throttle": 0,
+          "brake": 0.013326146217336438,
+          "handbrake": 0,
+          "gear": 1,
+          "rpm": 5644.069615388512,
+          "collisions": 0,
+          "audioTime": 86.712,
+          "steer": -3.453643078522735e-05,
+          "grounded": 4,
+          "requestedGas": 0,
+          "requestedBrake": 0.013326146217336438,
+          "requestedHold": false,
+          "ticksSincePadPoll": 4,
+          "missedTicks": 0,
+          "rawSteer": 0.120030392059091,
+          "connected": true,
+          "phase": "tour"
+        },
+        "beforeRequestDelta": {
+          "progress": 1.0233917236328125,
+          "t": 4.1666666666699825,
+          "x": 1.0233917236328125,
+          "z": 0.000213623046875,
+          "speed": -0.10964304570889283,
+          "cameraDistance": 1.0199171305918568
+        }
+      },
+      "gate": {
+        "sha256": "c6c8a47f624415ca65b7db9eb40ea5ec8fdd0aafe1e29fd930597e29f25adfe6",
+        "pre": {
+          "tick": 11319,
+          "t": 94.32500000002113,
+          "car": "ff_compact",
+          "view": "chase",
+          "stage": "midday",
+          "progress": 882.2833506185398,
+          "x": 278.42913818359375,
+          "z": -209.2992706298828,
+          "speed": 47.960010621050955,
+          "edge": "ew_5_3_0_f",
+          "light": "green",
+          "contact": 4,
+          "revision": 0,
+          "collisions": 0,
+          "cam": [
+            60.198190986228525,
+            273.60094752376926,
+            1.8616903067340058,
+            -209.29905533258946,
+            -0.034193984241388975,
+            -0.7062633920955723,
+            -0.03419241822549121,
+            0.7062957390238516
+          ],
+          "accepted": {
+            "tick": 11319,
+            "x": 278.42913818359375,
+            "z": -209.2992706298828,
+            "speed": 47.960010621050955,
+            "throttle": 0.4583051173763447,
+            "brake": 0,
+            "handbrake": 0,
+            "gear": 1,
+            "rpm": 5642.126444424839,
+            "collisions": 0,
+            "audioTime": 94.672,
+            "steer": 2.098405587405768e-05,
+            "grounded": 4
+          }
+        },
+        "post": {
+          "tick": 11351,
+          "t": 94.59166666668801,
+          "car": "ff_compact",
+          "view": "chase",
+          "stage": "midday",
+          "progress": 885.8328806478366,
+          "x": 281.9786682128906,
+          "z": -209.29937744140625,
+          "speed": 47.98572583043093,
+          "edge": "ew_5_3_0_f",
+          "light": "green",
+          "contact": 4,
+          "revision": 0,
+          "collisions": 0,
+          "cam": [
+            60.198190986228525,
+            277.1465071405901,
+            1.862248006066716,
+            -209.29912605529654,
+            -0.03419974924272345,
+            -0.7062593924902464,
+            -0.03419782183328798,
+            0.706299197686718
+          ],
+          "accepted": {
+            "tick": 11351,
+            "x": 281.9786682128906,
+            "z": -209.29937744140625,
+            "speed": 47.98572583043093,
+            "throttle": 0.4545640557839489,
+            "brake": 0,
+            "handbrake": 0,
+            "gear": 1,
+            "rpm": 5644.084237180736,
+            "collisions": 0,
+            "audioTime": 94.94133333333333,
+            "steer": 4.558830266870241e-06,
+            "grounded": 4
+          }
+        },
+        "pixelCheck": {
+          "coords": [
+            [
+              387,
+              598
+            ],
+            [
+              1024,
+              552
+            ]
+          ],
+          "w": 32,
+          "h": 4,
+          "hash": "e086a21cf31ec38b520c4c725f74ad0d64c0ef3b03979fc5ff006a2d81c19c2f",
+          "n": 117,
+          "matchError": "",
+          "matches": [
+            {
+              "tick": 11323,
+              "alpha": 0.5480000000008594,
+              "simTime": 94.3583333333545,
+              "position": [
+                278.82284277343757,
+                1.0319554719924926,
+                -209.29925537109375
+              ],
+              "frame": 5608
+            }
+          ]
+        },
+        "matchedRender": {
+          "surface": "asphalt",
+          "glance": [
+            0,
+            0
+          ],
+          "media": "ff_compact",
+          "load": 0.45009758057409266,
+          "tick": 11323,
+          "t": 94.3583333333545,
+          "stage": "midday",
+          "view": "chase",
+          "car": "ff_compact",
+          "cam": [
+            60.198190986228525,
+            274.0443103354525,
+            1.8578998806389797,
+            -209.2990834607905,
+            -0.034077236241775666,
+            -0.7062731611375185,
+            -0.03407607470561422,
+            0.7062972355599281
+          ],
+          "x": 278.87310791015625,
+          "z": -209.29925537109375,
+          "speed": 48.01644506633272,
+          "rpm": 5643.804888196067,
+          "gear": 1,
+          "collisions": 0,
+          "contact": 4,
+          "next": 9,
+          "progress": 882.7273203451023,
+          "left": 41.12689208984375,
+          "light": "green",
+          "edge": "ew_5_3_0_f",
+          "yaw": -1.5707513368464212,
+          "goal": "ew_5_3_0_f",
+          "side": 0.70074462890625,
+          "audio": 94.72,
+          "traffic": [],
+          "guides": 0,
+          "revision": 0,
+          "phase": "tour"
+        },
+        "acceptedAtTick": {
+          "tick": 11323,
+          "x": 278.87310791015625,
+          "z": -209.29925537109375,
+          "speed": 48.01644506633272,
+          "throttle": 0.45009758057409266,
+          "brake": 0,
+          "handbrake": 0,
+          "gear": 1,
+          "rpm": 5643.804888196067,
+          "collisions": 0,
+          "audioTime": 94.712,
+          "steer": 2.7261359913128355e-05,
+          "grounded": 4,
+          "requestedGas": 0.45009758057409266,
+          "requestedBrake": 0,
+          "requestedHold": false,
+          "ticksSincePadPoll": 2,
+          "missedTicks": 0,
+          "rawSteer": -0.12002398999672355,
+          "connected": true,
+          "phase": "tour"
+        },
+        "beforeRequestDelta": {
+          "progress": 0.4619140625,
+          "t": 4.133333333336623,
+          "x": 0.4619140625,
+          "z": 0.00079345703125,
+          "speed": 0.07232615903221529,
+          "cameraDistance": 0.4579262407872698
+        }
+      }
+    }
+  }
+}
