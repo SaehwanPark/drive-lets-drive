@@ -22,6 +22,7 @@ import {
   vec3,
 } from 'three/tsl';
 import type { TimeOfDay } from '../shared/phase2-types';
+import type { AhrAir } from './ahr-air';
 import type { ActiveRenderer } from './create-renderer';
 
 const palettes = {
@@ -226,6 +227,7 @@ export class CitySky {
     renderer: ActiveRenderer,
     forest = false,
     haruna = false,
+    private readonly range?: AhrAir,
   ) {
     const input = cityProbe(forest);
     this.environment = renderer.filterEnvironment(input);
@@ -261,7 +263,7 @@ export class CitySky {
           .add(slate.mul(mid).mul(transmission))
           .div(strength.max(0.00001));
         scene.fogNode = fog(colour, strength);
-      } else scene.fogNode = fog(valley, amount);
+      } else scene.fogNode = fog(valley, range?.fogAmount(amount, high) ?? amount);
     }
     const sky = new MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, fog: false });
     const dir = positionLocal.normalize();
@@ -288,13 +290,27 @@ export class CitySky {
     const water = mix(shade, bright, mask.g.mul(0.9).add(0.1)).mul(dusk.mul(-0.24).add(1));
     const diffuse = mix(aerial, water, layer.mul(0.94));
     const transmission = layer.mul(-0.79).add(1);
-    sky.colorNode = diffuse
+    const skyLight = diffuse
       .add(this.light.mul(halo.add(sun).mul(transmission).add(rim)))
       .add(stars.mul(layer.oneMinus()));
+    sky.colorNode = range?.background(skyLight, dir, base) ?? skyLight;
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(840, 48, 24), sky);
     this.dome.frustumCulled = false;
     this.dome.renderOrder = 100;
     scene.add(this.dome);
+  }
+
+  // Limit the two-pass state to the main chase submission. Mirror and
+  // reflection captures have already completed with the ordinary sky.
+  renderValley(renderer: ActiveRenderer, camera: THREE.PerspectiveCamera) {
+    if (!this.range) return false;
+    try {
+      if (!this.range.draw(renderer, camera, this.direction.value, this.dome)) return false;
+      renderer.render(this.scene, camera);
+      return true;
+    } finally {
+      this.range.restore(this.dome);
+    }
   }
 
   // The player receives the local silhouette separately, so give its

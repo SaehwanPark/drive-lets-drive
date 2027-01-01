@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { readMedia } from '../shared/vehicle-media';
 import { decodeModel, releaseModel } from './vehicle-decoder';
+import type { AhrAir } from './ahr-air';
 import type { relief } from './circuit-relief';
 import type { grove } from './circuit-grove';
 import type { foliageMaps } from './circuit-leaves';
@@ -10,6 +11,7 @@ import type { Disposable } from './mesh-batch';
 
 export interface Venue {
   // Optional visual replacements take effect only after the whole kit decodes.
+  horizon?(): AhrAir;
   northFacilities?: boolean;
   southFacilities?: boolean;
   crowns?: Partial<ReturnType<typeof grove>>;

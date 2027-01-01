@@ -49,8 +49,13 @@ export function landscape(
   corner: 0 | 2 = 0,
   bend?: Bend,
   venue?: Venue,
+  horizon?: ReturnType<NonNullable<Venue['horizon']>>,
 ) {
-  const field = relief(track, bend?.landform ?? venue?.contour, bend?.surveyed ? 4 : 8);
+  const field = relief(
+    track,
+    bend?.landform ?? horizon?.land.contour ?? venue?.contour,
+    bend?.surveyed ? 4 : 8,
+  );
   const stands = (venue?.forest ?? grove)(track, field);
   const maps = foliageMaps(
     track.id === 'haruna' && bend?.surveyed,
@@ -98,9 +103,12 @@ export function landscape(
   if (works?.crowns) skyline?.canopy(works.crowns);
   const side = cuttings(track, field, bend?.surveyed);
   const valley = hillside(field.geometry, shade, resources, nodes);
+  const register = horizon?.install(field.geometry, valley, scene, resources);
   for (const source of [field.geometry, side, ...(works?.land ?? [])]) {
     const ground = nodes ? terrainPlanes(source, corner) : source;
+    register?.(ground);
     batches.surfaces.surface(scene, ground, valley, resources);
+    if (source === field.geometry) horizon?.keepField(scene, valley);
     resources.push(ground);
   }
   const layers = forestRegions();
@@ -121,7 +129,9 @@ export function landscape(
       if (!rock) material.normalNode = normalViewGeometry;
       // Linear fog measures view depth. At the edge of a wide viewport
       // the corner can still be visible after crossing a 720 m boundary.
-      material.opacityNode = smoothstep(528, canopyFadeEnd, positionView.length()).oneMinus();
+      const coverage = smoothstep(528, canopyFadeEnd, positionView.length()).oneMinus();
+      material.opacityNode = coverage;
+      if (!rock) horizon?.foliage(material, coverage);
       // Never submit off-range cutouts to rasterisation. Every vertex of
       // an instance uses the same root, so no triangle can stretch from
       // the horizon into a nearer cell. The widest crown fits within 15 m.
