@@ -1,0 +1,4 @@
+warning THREE.AttributeNode: Vertex attribute "uv" not found on geometry.
+warning THREE.AttributeNode: Vertex attribute "uv" not found on geometry.
+warning THREE.AttributeNode: Vertex attribute "uv" not found on geometry.
+warning Calling [RenderPassEncoder (unlabeled)].Draw with an index count of 0 is unusual.

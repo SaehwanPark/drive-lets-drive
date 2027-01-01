@@ -1,0 +1,7 @@
+role,url,sha256,retention
+DGM1 county 07131,https://geobasis-rlp.de/data/dgm1/current/meta4/dgm1_tif_07131.meta4,3f6a529391dabffb80008584fd01a3f063a593122ee4a2bafa8bb8663ec594cc,selected entries in tiles.csv
+DGM1 county 07233,https://geobasis-rlp.de/data/dgm1/current/meta4/dgm1_tif_07233.meta4,548b37ba8b23bf9b43f082e7deda66e6f049a036f2abc1e375dd32fff201c27b,selected entries in tiles.csv
+DGM product,https://lvermgeo.rlp.de/fileadmin/lvermgeo/pdf/produktblaetter/DGM.pdf,62c95687af6ae071a89c677d0ad7f21d613ad086fa435f4ad27600acb7c7b0d1,publisher
+NS2,https://commons.wikimedia.org/wiki/File:Schwedenkreuz.jpg,77a31a0bea12498c688a6f3e06613cd8b3d59272f04acc7b6ab1088ed817e265,observation only · artifacts/av/416/nordschleife/refs/ring50.jpg
+NS3,https://commons.wikimedia.org/wiki/File:ArembergTrap.jpg,ab68fdabbaef65d685b093efe79c555e89d97e613016ed9d7b1e951d7c0c79e7,observation only · artifacts/av/416/nordschleife/refs/ring13.jpg
+FH-C07,https://corriente.jp/wp-content/uploads/2026/05/forza-horizon-6-review1-800x450.webp,f29f81161a0978ea17071f8d4acdca8f756508dbc0365d672d0bbf79b14fb166,observation only · artifacts/av/78a/refs/cor-7.jpg
