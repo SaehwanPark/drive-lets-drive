@@ -5,7 +5,9 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
-- Separate immediate braking advice from corner distance and target speed in Korean and English (#550, pending review).
+## [1.183.25] - 2026-12-31
+
+- Separate immediate braking advice from corner distance and target speed in Korean and English (#550, #551).
 
 ## [1.183.24] - 2026-12-31
 
