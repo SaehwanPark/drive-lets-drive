@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.183.28] - 2027-01-01
+
+- Show the surveyed eastern slopes across the valley on the midday chase approach to Wehrseifen. Keep the Schwedenkreuz view on its own terrain and haze settings (#563).
+
 ## [1.183.27] - 2026-12-31
 
 - Show surveyed hills beyond Schwedenkreuz and Aremberg in the midday chase view. Share atmospheric weight per render so static trees and the land behind them fade together (#561).

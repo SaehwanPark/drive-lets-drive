@@ -11,6 +11,7 @@ import {
   positionWorld,
   renderGroup,
   screenUV,
+  select,
   smoothstep,
   step,
   texture,
@@ -23,7 +24,8 @@ import { TIME_STAGE_META } from '../shared/time-cycle';
 import { smoothstep as ramp } from '../shared/math';
 import type { ActiveRenderer } from './create-renderer';
 import type { Disposable } from './mesh-batch';
-import { joinTerrain, type outerSurvey } from './ahr-terrain';
+import { joinTerrain, type outerSurvey, type SurveyLayer } from './ahr-terrain';
+import { eastWindow, valleyCover, valleyEarth, wehrApproach } from './wehrseifen';
 
 const start = 250;
 const { fogNear, fogFar } = TIME_STAGE_META.midday.lighting;
@@ -67,13 +69,15 @@ export function splitCamera(far: T.PerspectiveCamera, view: T.PerspectiveCamera)
   far.updateProjectionMatrix();
 }
 
+type View = { readonly edge: T.Mesh; readonly far: T.Scene };
+
 export class AhrAir {
   // Scene fog also runs on static Lambert trees. Their object buffers can
   // stay cached when only the sky changes, even across different views.
   private readonly weight = uniform(0).setGroup(renderGroup);
+  private readonly wehr = uniform(0).setGroup(renderGroup);
   private readonly relief = uniform(0);
   private readonly sun = uniform(new T.Vector3());
-  private readonly farScene = new T.Scene();
   private readonly camera = new T.PerspectiveCamera();
   private readonly target = new T.WebGLRenderTarget(1, 1, {
     type: T.HalfFloatType,
@@ -81,7 +85,8 @@ export class AhrAir {
     magFilter: T.NearestFilter,
     colorSpace: T.LinearSRGBColorSpace,
   });
-  private outer?: T.Mesh;
+  private north: View | undefined;
+  private east: View | undefined;
   private readonly tiles: T.Mesh[] = [];
   private readonly hidden: T.Mesh[] = [];
   constructor(readonly land: ReturnType<typeof outerSurvey>) {}
@@ -94,7 +99,8 @@ export class AhrAir {
     const end = cameraPosition.xz.add(ray.xz.mul(r)).add(vec2(1600, 2000));
     return this.weight
       .mul(smoothstep(0.03, 0.17, fan))
-      .mul(smoothstep(8650, 10000, end.length()).oneMinus());
+      .mul(smoothstep(8650, 10000, end.length()).oneMinus())
+      .add(this.wehr.mul(eastWindow(ray, r)));
   }
 
   fogAmount(existing: Scalar, high: Scalar) {
@@ -125,31 +131,27 @@ export class AhrAir {
     return mix(sky, colour, this.reach(ray, r).mul(step(2, r)));
   }
 
-  install(field: T.BufferGeometry, ground: T.Material, scene: T.Scene, owned: Disposable[]) {
-    if (!(ground instanceof MeshLambertNodeMaterial)) throw Error('Expected WebGPU ground');
-    const { all, outer, register } = joinTerrain(field, this.land);
-    const sample = attribute('ridgeSample', 'vec4');
+  private installView(
+    field: T.BufferGeometry,
+    scene: T.Scene,
+    owned: Disposable[],
+    data: SurveyLayer,
+    cover?: T.DataTexture,
+  ) {
+    const { all, outer, register } = joinTerrain(field, data);
+    const sample = attribute(data.attribute, 'vec4');
     const shifted = positionLocal.add(vec3(0, sample.w.mul(this.relief), 0));
     const light = sample.xyz.normalize().dot(this.sun).max(0);
-    const earth = vec3(0.035, 0.058, 0.041).add(vec3(0.165, 0.195, 0.107).mul(light.pow(2.3)));
-
-    // Keep existing grass, AO and lighting up close. Reach the same
-    // slope shading on both sides of the cut, before fog is applied.
-    const depth = positionView.z.negate();
-    ground.positionNode = shifted;
-    ground.backdropNode = earth;
-    ground.backdropAlphaNode = smoothstep(
-      float(fogFar).sub(this.weight.mul(225)).sub(0.001),
-      fogFar,
-      depth,
-    ).mul(step(0.000001, this.weight));
+    const earth = cover
+      ? valleyEarth(cover, light)
+      : vec3(0.035, 0.058, 0.041).add(vec3(0.165, 0.195, 0.107).mul(light.pow(2.3)));
     const extension = new MeshBasicNodeMaterial({ side: T.DoubleSide });
     extension.positionNode = shifted;
     extension.colorNode = earth;
-    this.outer = new T.Mesh(outer, extension);
-    this.outer.name = 'Ahr adjoining ground';
-    this.outer.visible = false;
-    scene.add(this.outer);
+    const edge = new T.Mesh(outer, extension);
+    edge.name = cover ? 'Wehrseifen adjoining ground' : 'Ahr adjoining ground';
+    edge.visible = false;
+    scene.add(edge);
 
     const distant = new MeshBasicNodeMaterial({
       fog: false,
@@ -158,11 +160,47 @@ export class AhrAir {
     });
     distant.positionNode = shifted;
     distant.fragmentNode = vec4(earth, positionView.length());
+    const far = new T.Scene();
     const mesh = new T.Mesh(all, distant);
-    mesh.name = 'Ahr distant survey';
-    this.farScene.add(mesh);
-    owned.push(all, outer, distant, extension, this.target);
-    return register;
+    mesh.name = cover ? 'Wehrseifen distant survey' : 'Ahr distant survey';
+    far.add(mesh);
+    owned.push(all, outer, distant, extension);
+    return { edge, far, register, earth, shifted };
+  }
+
+  install(field: T.BufferGeometry, ground: T.Material, scene: T.Scene, owned: Disposable[]) {
+    if (!(ground instanceof MeshLambertNodeMaterial)) throw Error('Expected WebGPU ground');
+    const cover = valleyCover(this.land.survey);
+    const north = this.land.north && this.installView(field, scene, owned, this.land.north);
+    const east = cover && this.installView(field, scene, owned, this.land.east, cover);
+    if (cover) owned.push(cover);
+    owned.push(this.target);
+    this.north = north;
+    this.east = east;
+    const first = north ?? east;
+    if (!first) return;
+
+    // A single main surface owns the depth on the near side of both cuts.
+    // Select only the matching survey and keep the old northern blend.
+    const active = this.wehr.greaterThan(0);
+    ground.positionNode =
+      north && east ? select(active, east.shifted, north.shifted) : first.shifted;
+    ground.backdropNode = north && east ? select(active, east.earth, north.earth) : first.earth;
+    const depth = positionView.z.negate();
+    const w = this.weight.add(
+      this.wehr.mul(
+        eastWindow(positionWorld.sub(cameraPosition).normalize(), positionView.length()),
+      ),
+    );
+    ground.backdropAlphaNode = smoothstep(
+      float(fogFar).sub(w.mul(225)).sub(0.001),
+      fogFar,
+      depth,
+    ).mul(step(0.000001, w));
+    return (mesh: T.BufferGeometry) => {
+      north?.register(mesh);
+      east?.register(mesh);
+    };
   }
 
   // CircuitRegions limits the old ground by axis-aligned car cells, but
@@ -181,30 +219,37 @@ export class AhrAir {
     light: T.Vector3,
     dome: T.Mesh,
   ) {
-    const weight = approach(view.position.x, view.position.z);
-    if (!this.outer || !renderer.renderTo || !weight || view.far !== 960) return false;
+    const { x, z } = view.position;
+    const north = approach(x, z);
+    const east = north ? 0 : wehrApproach(x, z);
+    const weight = north || east;
+    const active = north ? this.north : this.east;
+    if (!active || !renderer.renderTo || !weight || view.far !== 960) return false;
     this.sun.value.copy(light).normalize();
-    this.weight.value = weight;
+    this.weight.value = north;
+    this.wehr.value = east;
     this.relief.value = ramp(0, 0.18, weight);
     for (const tile of this.tiles) {
       if (tile.visible) continue;
       this.hidden.push(tile);
       tile.visible = true;
     }
-    this.outer.visible = true;
+    active.edge.visible = true;
     dome.renderOrder = -100;
     splitCamera(this.camera, view);
     const { width, height } = renderer.domElement;
     this.target.setSize(width, height);
-    renderer.renderTo(this.farScene, this.camera, this.target);
+    renderer.renderTo(active.far, this.camera, this.target);
     return true;
   }
   restore(dome: T.Mesh) {
     this.weight.value = 0;
+    this.wehr.value = 0;
     this.relief.value = 0;
     for (const tile of this.hidden) tile.visible = false;
     this.hidden.length = 0;
-    if (this.outer) this.outer.visible = false;
+    if (this.north) this.north.edge.visible = false;
+    if (this.east) this.east.edge.visible = false;
     dome.renderOrder = 100;
   }
 }

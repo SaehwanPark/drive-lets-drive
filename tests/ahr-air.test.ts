@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { Mesh, PerspectiveCamera, Vector3, WebGPUCoordinateSystem } from 'three';
+import { Mesh, PerspectiveCamera, Scene, Vector3, WebGPUCoordinateSystem } from 'three';
 import { renderGroup } from 'three/tsl';
 import { AhrAir, approach, optics, splitCamera } from '../src/renderer/ahr-air';
 import { joinTerrain, outerSurvey, ridgeHeights } from '../src/renderer/ahr-terrain';
-import { ahrGround, ahrRidge } from '../src/shared/venue-media.json';
+import { valleyBounds, valleyCover, wehrApproach } from '../src/renderer/wehrseifen';
+import { ahrGround, ahrRidge, ahrSurface } from '../src/shared/venue-media.json';
 import { smoothstep } from '../src/shared/math';
 import { parseTrack } from '../src/shared/circuit/track';
 import { northGround } from '../src/renderer/north-ground';
@@ -69,17 +70,28 @@ it('continues midday optical depth along the viewing ray and partitions the frus
 });
 
 it('shares fog weight per render and clears it between the chase and other views', () => {
-  const air = new AhrAir({ shifts: new Map(), contour: (_x, _z, y) => y, ridge: () => undefined });
+  const survey = { contour: (_x: number, _z: number, y: number) => y, sample: () => undefined };
+  expect(valleyCover(survey)).toBeUndefined();
+  const air = new AhrAir(outerSurvey(survey.contour, survey, () => undefined));
   const dome = new Mesh();
   const view = new PerspectiveCamera(64, 1.6, 0.2, 960);
   const weight = air['weight'];
   expect(weight.getGroup()).toBe(renderGroup);
-  air['outer'] = new Mesh();
+  const wehr = air['wehr'];
+  expect(wehr.getGroup()).toBe(renderGroup);
+  const north = { edge: new Mesh(), far: new Scene() },
+    east = { edge: new Mesh(), far: new Scene() };
+  north.edge.visible = east.edge.visible = false;
+  air['north'] = north;
+  air['east'] = east;
   const submissions: number[] = [];
   const renderer = {
     domElement: { width: 1440, height: 900 },
-    renderTo: () => {
-      submissions.push(weight.value);
+    renderTo: (scene: Scene) => {
+      expect(scene).toBe(wehr.value ? east.far : north.far);
+      expect(east.edge.visible).toBe(wehr.value > 0);
+      expect(north.edge.visible).toBe(weight.value > 0);
+      submissions.push(weight.value - wehr.value);
     },
   };
   const light = new Vector3(0, 1, 0);
@@ -96,16 +108,34 @@ it('shares fog weight per render and clears it between the chase and other views
     expect(weight.value).toBe(expected);
     air.restore(dome);
     expect(weight.value).toBe(0);
-    expect(air['outer'].visible).toBe(false);
+    expect(wehr.value).toBe(0);
+    expect(north.edge.visible).toBe(false);
     expect(dome.renderOrder).toBe(100);
   }
-  expect(submissions).toEqual([0.5, 1, 0.5]);
+  for (const [x, z, expected] of [
+    [-698, -4660, 0],
+    [-634, -4660, 0.5],
+    [-471.73, -4662.17, 1],
+    [-414.78, -4624.86, 1],
+    [-306, -4660, 0.5],
+    [-242, -4660, 0],
+  ] as const) {
+    view.position.set(x, 70, z);
+    expect(air.draw(renderer, view, light, dome)).toBe(expected > 0);
+    expect(weight.value).toBe(0);
+    expect(wehr.value).toBe(expected);
+    air.restore(dome);
+    expect(wehr.value).toBe(0);
+    expect(east.edge.visible).toBe(false);
+    expect(dome.renderOrder).toBe(100);
+  }
+  expect(submissions).toEqual([0.5, 1, 0.5, -0.5, -1, -1, -0.5]);
   air['target'].dispose();
 });
 
 it('keeps the inner Ahr field intact and welds the 32 m perimeter to valid DGM samples', async () => {
   const route = parseTrack(JSON.parse(readFileSync('public/circuits/north.json', 'utf8')), 'north');
-  const survey = await decodeSurvey(bytes(ahrGround.path));
+  const survey = await decodeSurvey(bytes(ahrGround.path), bytes(ahrSurface.path));
   const ridge = await ridgeHeights(bytes(ahrRidge.path));
   expect(ridge(0, 8200)).toBeUndefined();
   expect(ridge(-3980 * 1.00077057, -4980 * 1.00077057)).toBeCloseTo(
@@ -117,13 +147,18 @@ it('keeps the inner Ahr field intact and welds the 32 m perimeter to valid DGM s
     survey,
     ridge,
   );
+  expect(route.points.some((p) => approach(p.x, p.z) * wehrApproach(p.x, p.z) > 0)).toBe(false);
+  const cover = valleyCover(survey);
+  expect(cover).toBeDefined();
+  cover?.dispose();
   let inner = 0;
   const field = relief(route, (x, z, y, d) => {
     const result = land.contour(x, z, y, d);
-    if (d <= 671 && land.shifts.has(x * 65536 + z)) inner++;
+    if (d <= 671 && (land.north!.shifts.has(x * 65536 + z) || land.east.shifts.has(x * 65536 + z)))
+      inner++;
     return result;
   }).geometry;
-  const { all, outer, register } = joinTerrain(field, land);
+  const { all, outer, register } = joinTerrain(field, land.north!);
   const p = field.getAttribute('position');
   const corrected = all.getAttribute('ridgeSample');
   expect(inner).toBe(0);
@@ -176,5 +211,40 @@ it('keeps the inner Ahr field intact and welds the 32 m perimeter to valid DGM s
     joins++;
   }
   expect(joins).toBeGreaterThan(0);
-  for (const g of [all, outer, near, field]) g.dispose();
+  // East and north may share world coordinates. They cannot share the
+  // coarse 40 m samples or overwrite the inactive ground attributes.
+  const east = joinTerrain(field, land.east);
+  east.register(near);
+  expect(near.getAttribute('ridgeSample')).toBe(delta);
+  const eastDelta = near.getAttribute('wehrSample');
+  const ep = east.all.getAttribute('position'),
+    patch = east.all.getAttribute('wehrSample');
+  const { west, east: right, north, south } = valleyBounds;
+  let area = 0;
+  const faces = east.all.index!.array;
+  for (let i = 0; i < faces.length; i += 3) {
+    const a = faces[i]!,
+      b = faces[i + 1]!,
+      c = faces[i + 2]!;
+    const x = ep.getX(a),
+      z = ep.getZ(a);
+    if (x < west || x > right || z < north || z > south) throw Error('outside survey');
+    area += ((ep.getZ(b) - z) * (ep.getX(c) - x) - (ep.getX(b) - x) * (ep.getZ(c) - z)) / 2;
+  }
+  expect(area).toBe((right - west) * (south - north));
+  let sampled = 0;
+  for (let i = 0; i < ep.count; i++) {
+    if (i < p.count && !patch.getW(i)) continue;
+    const h = survey.sample(ep.getX(i), ep.getZ(i));
+    if (!h || Math.abs(ep.getY(i) + patch.getW(i) - h.y) > 0.001)
+      throw Error('unmeasured elevation');
+    sampled++;
+  }
+  expect(sampled).toBeGreaterThan(0);
+  for (let i = 0; i < field.index!.count; i++) {
+    const j = field.index!.getX(i),
+      k = near.index!.getX(i);
+    if (eastDelta.getW(k) !== patch.getW(j)) throw Error('east seam');
+  }
+  for (const g of [all, outer, near, field, east.all, east.outer]) g.dispose();
 });

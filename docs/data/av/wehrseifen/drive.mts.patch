@@ -1,0 +1,40 @@
+--- drive.mts
++++ drive.mts
+@@ -10 +10 @@
+-const path='artifacts/av/ahr-weight-561.rKap9U/day/'
++const path='artifacts/av/wehr-563.db0iE7/day/'
+@@ -13 +13 @@
+-if(rev!=='0eaf688f6f8b20b788c521509a6940b8ec41b6d6'||process.cwd()!=='/Volumes/research/gitrepos/drive-lets-drive'||execFileSync('hostname',{encoding:'utf8'}).trim()!=='Sae-Hwans-Mac-Studio-M1Max.local')throw Error('target')
++if(rev!=='276f488269b4766357b797c1465d1a3e1e638122'||process.cwd()!=='/Volumes/research/gitrepos/drive-lets-drive'||execFileSync('hostname',{encoding:'utf8'}).trim()!=='Sae-Hwans-Mac-Studio-M1Max.local')throw Error('target')
+@@ -19 +19 @@
+-const server=await createServer({server:{host:'127.0.0.1',port:58561,strictPort:true,hmr:false,watch:null},logLevel:'error',cacheDir:'artifacts/av/ahr-weight-561.rKap9U/ui-cache',optimizeDeps:{entries:['index.html']}})
++const server=await createServer({server:{host:'127.0.0.1',port:58563,strictPort:true,hmr:false,watch:null},logLevel:'error',cacheDir:'artifacts/av/wehr-563.db0iE7/ui-cache',optimizeDeps:{entries:['index.html']}})
+@@ -74 +74 @@
+-const plan={mesh:['Nordschleife grounds','Nordschleife windbreaks','Nordschleife meadow','Ahr terraces','Ahr paths','Ahr adjoining ground'],shots:[[2938,'cross'],[3057.3,'move'],[3628,'brake'],[3970,'exit']],stop:4040,film:2570}
++const plan={mesh:['Nordschleife grounds','Nordschleife windbreaks','Nordschleife meadow','Ahr terraces','Ahr paths','Ahr adjoining ground','Wehrseifen adjoining ground'],shots:[[7160.38,'wehr'],[7228.5,'voices']],stop:7470,film:6860}
+@@ -141 +141 @@
+- const {observer}=await import('/artifacts/av/ahr-weight-561.rKap9U/observe.js')
++ const {observer}=await import('/artifacts/av/wehr-563.db0iE7/observe.js')
+@@ -183 +183,2 @@
+-       if(scene===air.farScene)farPass={from:camera.near,to:camera.far,width:target.width,height:target.height,weight:air.weight.value,relief:air.relief.value,hidden:air.hidden.length,visible:air.outer.visible,proj:[camera.projectionMatrix.elements[0],camera.projectionMatrix.elements[5]],pose:[...camera.position.toArray(),...camera.quaternion.toArray()]}
++       const north=scene===air.north?.far, east=scene===air.east?.far
++       if(north||east)farPass={region:north?'north':'east',east:air.wehr.value,from:camera.near,to:camera.far,width:target.width,height:target.height,weight:air.weight.value,relief:air.relief.value,hidden:air.hidden.length,visible:north?air.north.edge.visible:air.east.edge.visible,other:north?air.east.edge.visible:air.north.edge.visible,proj:[camera.projectionMatrix.elements[0],camera.projectionMatrix.elements[5]],pose:[...camera.position.toArray(),...camera.quaternion.toArray()]}
+@@ -197 +198,3 @@
+-    last={at:Date.now(),farPass,restored:!!air&&!ridge?.visible&&air.weight.value===0&&air.relief.value===0&&air.hidden.length===0,proj:[cam.projectionMatrix.elements[0],cam.projectionMatrix.elements[5]],near:cam.near,far:cam.far,fogFar:this.built.fog.far,surface:v.dominantSurface,media:this.media.current?.id,cabin:!!c,load:v.engineLoad,tick:v.tick,t:v.simTimeSec,stage:this.circuitTime,glow:this.glow,beam:this.headlights?.intensity,view:this.view.mode,car:carId(sim.getPreset()),cam:[cam.fov,...cam.position.toArray(),...cam.quaternion.toArray()],x:v.position.x,y:v.position.y,z:v.position.z,speed:v.speedKmh,rpm:v.engineRpm,gear:v.gear,collisions:v.totalCollisions,contact:v.groundedWheels,audio:stamp(),phase,subject,section:loc.index,s:loc.s,lateral:loc.lateral,distance,lap:clock?.lap,elapsed:clock?.elapsed,sector:clock?.sector,fault:clock?.fault,lastFault:clock?.lastFault,valid:clock?.valid,best:clock?.best?.time,done:clock?.last,splits:clock?.lastSplits?.slice(),ghost:!!this.ghostCar?.mesh.visible,playback:!!this.playback?.lap,pose:sim.getPoseRevision()}
++    const g=this.guide
++    const guide=(distance>=6850||distance>2935&&distance<2950)&&g?[g.visible,g.direction,g.distance,g.targetKmh,g.brake]:undefined
++    last={at:Date.now(),guide,farPass,restored:!!air&&!ridge?.visible&&!air.east?.edge.visible&&air.wehr.value===0&&air.weight.value===0&&air.relief.value===0&&air.hidden.length===0,proj:[cam.projectionMatrix.elements[0],cam.projectionMatrix.elements[5]],near:cam.near,far:cam.far,fogFar:this.built.fog.far,surface:v.dominantSurface,media:this.media.current?.id,cabin:!!c,load:v.engineLoad,tick:v.tick,t:v.simTimeSec,stage:this.circuitTime,glow:this.glow,beam:this.headlights?.intensity,view:this.view.mode,car:carId(sim.getPreset()),cam:[cam.fov,...cam.position.toArray(),...cam.quaternion.toArray()],x:v.position.x,y:v.position.y,z:v.position.z,speed:v.speedKmh,rpm:v.engineRpm,gear:v.gear,collisions:v.totalCollisions,contact:v.groundedWheels,audio:stamp(),phase,subject,section:loc.index,s:loc.s,lateral:loc.lateral,distance,lap:clock?.lap,elapsed:clock?.elapsed,sector:clock?.sector,fault:clock?.fault,lastFault:clock?.lastFault,valid:clock?.valid,best:clock?.best?.time,done:clock?.last,splits:clock?.lastSplits?.slice(),ghost:!!this.ghostCar?.mesh.visible,playback:!!this.playback?.lap,pose:sim.getPoseRevision()}
+@@ -252,0 +256,3 @@
++await pass(2938.1)
++await shot('cross')
++verify(await state())
+@@ -269 +275 @@
+-for(const d of [2580,2617,2655,2720,2780,2850,2910]){await pass(d);await mark('approach')}
++for(const d of [6890,6940,7000,7080,7140]){await pass(d);await mark('approach')}
+@@ -272,4 +278,2 @@
+- if(id==='cross'){await pass(2970);await mark('passage')}
+- if(id==='move')for(const m of [3200,3320,3450,3530,3600]){await pass(m);await mark('passage')}
+- if(id==='brake')for(const m of [3670,3730,3780,3830,3895,3915,3930]){await pass(m);await mark('turn')}
+-}
++}
++for(const d of [7280,7350,7390,7420,7440]){await pass(d);await mark('departure')}
