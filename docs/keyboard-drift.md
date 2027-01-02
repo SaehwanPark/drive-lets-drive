@@ -1,6 +1,6 @@
 # Phase 80 · 키보드 관성 드리프트 보조
 
-**현행 상태 · 2027-01-02 01:45 EST:** 사용자 결정으로 Phase 79 후속은 이연하고 [80L 실험실과 첫 진단](data/drive/80l-lab/README.md)을 재개했다. 80B·80C 제품 물리, 기록 인수는 별도 승인 대상이다.
+**현행 상태 · 2027-01-02 01:45 EST:** 사용자 결정으로 Phase 79 후속은 이연하고 [80L 실험실과 첫 진단](data/drive/80l-lab/README.md)을 재개했다. [80L-2 보정 전이](data/drive/80l-gain/README.md)에서 NSX 수동 슬립·회복의 실험실 증거를 확보하였으나 FR/FF/AWD와 실제 코스는 미인수다. 80B·80C 제품 물리, 기록 인수는 별도 승인 대상이다.
 
 
 [로드맵](roadmap.md#keyboard-drift) · [차량 리밸런싱](vehicle-handling-rebalance.md) · [79E 선행 조건](phase79e-plan.md)
