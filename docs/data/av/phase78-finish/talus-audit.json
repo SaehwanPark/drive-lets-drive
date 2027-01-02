@@ -1,0 +1,10 @@
+{
+  "sample": 40,
+  "skipped": 0,
+  "candidate": 3396,
+  "buried": 32,
+  "visible": 8,
+  "min": -0.11029400121435629,
+  "max": 0.020395082201218884,
+  "limit": "sampled geometry vertices vs actual rendered cut triangle; does not establish every rock or raster visibility"
+}

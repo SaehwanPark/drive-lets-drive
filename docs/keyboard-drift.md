@@ -1,5 +1,8 @@
 # Phase 80 · 키보드 관성 드리프트 보조
 
+**현행 상태 · 2027-01-02:** [Phase 78 잔여 배경 작업 마감](data/av/phase78-finish/README.md) 이후에도 80L·80B·80C 구현 및 제품 물리 변경은 별도 사용자의 재개 승인 전까지 보류한다.
+
+
 [로드맵](roadmap.md#keyboard-drift) · [차량 리밸런싱](vehicle-handling-rebalance.md) · [79E 선행 조건](phase79e-plan.md)
 
 **2026-12-30 11:12 EST · 사용자 결정으로 보류.** [80A 입력과 기록 호환](https://github.com/SaehwanPark/drive-lets-drive/pull/487) 및 [#488 · 1.183.0](https://github.com/SaehwanPark/drive-lets-drive/pull/488)의 기본 OFF, 하루나 단독 미기록 연습의 실험적 조향·복귀와 고정 틱 재생 기반을 보존한다. 지속 관성 드리프트는 미달성이다. 80C와 경쟁 기록 적용은 진행하지 않는다. [Phase 78 두 지역 배경](roadmap.md#world-art) 분석으로 복귀한다.

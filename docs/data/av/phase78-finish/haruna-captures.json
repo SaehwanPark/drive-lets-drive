@@ -1,0 +1,1085 @@
+{
+  "origin": {
+    "rev": "7b7c72e55dccfcb2d63d1b246bc01af082b3b255",
+    "chrome": "159.0.8154.113",
+    "appearance": [
+      1440,
+      900,
+      1
+    ],
+    "visible": "visible",
+    "language": "ko",
+    "settings": {
+      "driftEnabled": false,
+      "driftKey": "KeyX",
+      "language": "ko",
+      "assists": {
+        "response": 100,
+        "countersteer": 100,
+        "stability": 100
+      },
+      "graphics": "quality",
+      "guide": true,
+      "waitForFinish": false,
+      "scheme": "keyboard",
+      "keyboard": 100,
+      "mouse": 75,
+      "freelook": 100,
+      "muted": false,
+      "mix": {
+        "master": 0.65,
+        "drive": 0.78,
+        "traffic": 0.65,
+        "guidance": 0.88,
+        "radio": 0.45
+      }
+    },
+    "car": "r32",
+    "mode": "full",
+    "stage": "midday",
+    "entry": "/?seed=71",
+    "helper": "c493eea7a3486a632170e7682759039e4ae5f5b204a100cdfa00d9b433b0081f",
+    "targets": [
+      [
+        "meadow-entry",
+        97
+      ],
+      [
+        "meadow",
+        110
+      ],
+      [
+        "meadow-exit",
+        126
+      ],
+      [
+        "entry",
+        1355
+      ],
+      [
+        "valley",
+        1368
+      ],
+      [
+        "exit",
+        1396
+      ]
+    ]
+  },
+  "captures": {
+    "meadow-entry": {
+      "source_png_sha256": "a7995a1e1ea1489e677ff4f740849c32715c6986ec5f89b590a0f6e1732682c8",
+      "jpeg_sha256": "287a7d4a0352c761481551e13ecec55d07a4fcdb03e90d527aee9b1e3852aafa",
+      "capture": {
+        "rev": "7b7c72e55dccfcb2d63d1b246bc01af082b3b255",
+        "before": {
+          "tick": 1238,
+          "index": 97,
+          "s": 111.88787473458268,
+          "view": "chase",
+          "gear": 3,
+          "speed": 151.75523154475977,
+          "rpm": 6804.199064284251,
+          "ground": 4,
+          "crashes": 0,
+          "eye": [
+            -1172.1666306849038,
+            422.93788717038075,
+            1753.6199201215172
+          ],
+          "q": [
+            -0.10373556549425039,
+            -0.37810162544969045,
+            -0.04268228181622875,
+            0.9189430429046461
+          ],
+          "fov": 66.95294668580664,
+          "state": {
+            "stage": "midday",
+            "problem": "",
+            "recording": false,
+            "controls": true,
+            "time": 10.672,
+            "tick": 1238,
+            "index": 97,
+            "distance": 112.22498793964117,
+            "gear": 3,
+            "speed": 151.75523154475977,
+            "ground": 4,
+            "crashes": 0,
+            "fault": null,
+            "valid": 0,
+            "last": 0,
+            "way": "forward",
+            "elapsed": 2.8881941471918706,
+            "lateral": 0.08048186770708673,
+            "rpm": 6804.199064284251,
+            "clean": null,
+            "revision": 0,
+            "car": "r32",
+            "view": "chase",
+            "backend": "WebGPU",
+            "actual": "midday",
+            "audio": "running",
+            "voices": 1,
+            "track": "after-hours.ogg",
+            "tap": true,
+            "connected": false,
+            "blocks": 0,
+            "paused": false
+          },
+          "route": "0:02.855",
+          "remaining": "결승선 9197 m",
+          "hud": "152",
+          "hudRPM": "6793 RPM"
+        },
+        "after": {
+          "stage": "midday",
+          "problem": "",
+          "recording": false,
+          "controls": true,
+          "time": 10.992,
+          "tick": 1276,
+          "index": 101,
+          "distance": 125.674621691706,
+          "gear": 3,
+          "speed": 154.02872794616204,
+          "ground": 4,
+          "crashes": 0,
+          "fault": null,
+          "valid": 0,
+          "last": 0,
+          "way": "forward",
+          "elapsed": 3.2048608138585375,
+          "lateral": 0.18311368124820948,
+          "rpm": 6907.515095080013,
+          "clean": null,
+          "revision": 0,
+          "car": "r32",
+          "view": "chase",
+          "backend": "WebGPU",
+          "actual": "midday",
+          "audio": "running",
+          "voices": 1,
+          "track": "after-hours.ogg",
+          "tap": true,
+          "connected": false,
+          "blocks": 0,
+          "paused": false
+        },
+        "hash": "a7995a1e1ea1489e677ff4f740849c32715c6986ec5f89b590a0f6e1732682c8"
+      },
+      "observed_hud": [
+        "0:02.922",
+        "152",
+        "6815 RPM"
+      ],
+      "matching_render_samples": [
+        {
+          "tick": 1242,
+          "index": 97,
+          "s": 113.29191642911297,
+          "speed": 152.00105979524577,
+          "eye": [
+            -1171.1661510348347,
+            422.9757872281761,
+            1752.6237917210167
+          ],
+          "q": [
+            -0.10378249740140201,
+            -0.377330154552325,
+            -0.04259983549196278,
+            0.9192586152518258
+          ],
+          "fov": 66.95294668580664,
+          "hud": "152",
+          "hudRPM": "6815 RPM",
+          "route": "0:02.922",
+          "ground": 4,
+          "crashes": 0
+        },
+        {
+          "tick": 1244,
+          "index": 98,
+          "s": 113.9981,
+          "speed": 152.1233920636646,
+          "eye": [
+            -1170.6805536211818,
+            422.98785259713316,
+            1752.123047823601
+          ],
+          "q": [
+            -0.10348766783319654,
+            -0.37735171333996304,
+            -0.042479859589026815,
+            0.9192885556641814
+          ],
+          "fov": 66.95294668580664,
+          "hud": "152",
+          "hudRPM": "6815 RPM",
+          "route": "0:02.922",
+          "ground": 4,
+          "crashes": 0
+        }
+      ]
+    },
+    "meadow": {
+      "source_png_sha256": "917124fead5c66365cc32e436f10f226f3f0f25e6dd5be4841cb83898fbeeff9",
+      "jpeg_sha256": "533ac8215bd6ba7e7d80038c06e4d2f4982714ad24ccbddc7e5466ffb956831e",
+      "capture": {
+        "rev": "7b7c72e55dccfcb2d63d1b246bc01af082b3b255",
+        "before": {
+          "tick": 1346,
+          "index": 110,
+          "s": 150.60883700339977,
+          "view": "chase",
+          "gear": 3,
+          "speed": 157.9285278712944,
+          "rpm": 7084.692409196577,
+          "ground": 4,
+          "crashes": 0,
+          "eye": [
+            -1145.2206432206883,
+            424.0716456829544,
+            1725.8356180879252
+          ],
+          "q": [
+            -0.10276442023267104,
+            -0.3708105451202014,
+            -0.04132628305343968,
+            0.9220797969215511
+          ],
+          "fov": 66.95294668580664,
+          "state": {
+            "stage": "midday",
+            "problem": "",
+            "recording": false,
+            "controls": true,
+            "time": 11.581333333333333,
+            "tick": 1346,
+            "index": 110,
+            "distance": 150.9597718368927,
+            "gear": 3,
+            "speed": 157.9285278712944,
+            "ground": 4,
+            "crashes": 0,
+            "fault": null,
+            "valid": 0,
+            "last": 0,
+            "way": "forward",
+            "elapsed": 3.7881941471918705,
+            "lateral": 0.01593783481904459,
+            "rpm": 7084.692409196577,
+            "clean": null,
+            "revision": 0,
+            "car": "r32",
+            "view": "chase",
+            "backend": "WebGPU",
+            "actual": "midday",
+            "audio": "running",
+            "voices": 1,
+            "track": "after-hours.ogg",
+            "tap": true,
+            "connected": false,
+            "blocks": 0,
+            "paused": false
+          },
+          "route": "0:03.788",
+          "remaining": "결승선 9157 m",
+          "hud": "158",
+          "hudRPM": "7085 RPM"
+        },
+        "after": {
+          "stage": "midday",
+          "problem": "",
+          "recording": false,
+          "controls": true,
+          "time": 11.901333333333334,
+          "tick": 1386,
+          "index": 115,
+          "distance": 165.68020915305274,
+          "gear": 3,
+          "speed": 160.00268894459313,
+          "ground": 4,
+          "crashes": 0,
+          "fault": null,
+          "valid": 0,
+          "last": 0,
+          "way": "forward",
+          "elapsed": 4.121527480525204,
+          "lateral": -0.21120650302287597,
+          "rpm": 7178.7273427177015,
+          "clean": null,
+          "revision": 0,
+          "car": "r32",
+          "view": "chase",
+          "backend": "WebGPU",
+          "actual": "midday",
+          "audio": "running",
+          "voices": 1,
+          "track": "after-hours.ogg",
+          "tap": true,
+          "connected": false,
+          "blocks": 0,
+          "paused": false
+        },
+        "hash": "917124fead5c66365cc32e436f10f226f3f0f25e6dd5be4841cb83898fbeeff9"
+      },
+      "observed_hud": [
+        "0:03.855",
+        "158",
+        "7104 RPM"
+      ],
+      "matching_render_samples": [
+        {
+          "tick": 1354,
+          "index": 111,
+          "s": 153.5379073791276,
+          "speed": 158.3522217738089,
+          "eye": [
+            -1143.1864402456918,
+            424.16373950082044,
+            1723.7216398181006
+          ],
+          "q": [
+            -0.10283700706998433,
+            -0.37117464530335503,
+            -0.0414031773337595,
+            0.9219217480716494
+          ],
+          "fov": 66.95294668580664,
+          "hud": "158",
+          "hudRPM": "7104 RPM",
+          "route": "0:03.855",
+          "ground": 4,
+          "crashes": 0
+        },
+        {
+          "tick": 1356,
+          "index": 111,
+          "s": 154.26798903126237,
+          "speed": 158.4575209981175,
+          "eye": [
+            -1142.690415330922,
+            424.1773680796489,
+            1723.1953567154796
+          ],
+          "q": [
+            -0.10249895204398417,
+            -0.37155359187148246,
+            -0.04131417907667355,
+            0.921810735348914
+          ],
+          "fov": 66.95294668580664,
+          "hud": "158",
+          "hudRPM": "7104 RPM",
+          "route": "0:03.855",
+          "ground": 4,
+          "crashes": 0
+        },
+        {
+          "tick": 1360,
+          "index": 111,
+          "s": 155.7346451123904,
+          "speed": 158.6671939206634,
+          "eye": [
+            -1141.665340086304,
+            424.22132008813867,
+            1722.137730471849
+          ],
+          "q": [
+            -0.10249884747897346,
+            -0.37166832977429803,
+            -0.041328998089405995,
+            0.9217638270322782
+          ],
+          "fov": 66.95294668580664,
+          "hud": "158",
+          "hudRPM": "7104 RPM",
+          "route": "0:03.855",
+          "ground": 4,
+          "crashes": 0
+        }
+      ]
+    },
+    "meadow-exit": {
+      "source_png_sha256": "91057f5101bf0746512b041d1f1d4d1b21e79383ea430e7c49a81e2cd1677b1a",
+      "jpeg_sha256": "b41cdf1c853da63eb72d7bff42674280f342d8ed16ee6b255dc5ab13a22548b4",
+      "capture": {
+        "rev": "7b7c72e55dccfcb2d63d1b246bc01af082b3b255",
+        "before": {
+          "tick": 1474,
+          "index": 126,
+          "s": 198.33483762457163,
+          "view": "chase",
+          "gear": 4,
+          "speed": 164.08691276066287,
+          "rpm": 5657.537079998543,
+          "ground": 4,
+          "crashes": 0,
+          "eye": [
+            -1111.7889463126858,
+            425.56695593555287,
+            1691.803444973713
+          ],
+          "q": [
+            -0.10181409245950172,
+            -0.3825943830847291,
+            -0.04246506300691851,
+            0.9173070080580885
+          ],
+          "fov": 66.95294668580664,
+          "state": {
+            "stage": "midday",
+            "problem": "",
+            "recording": false,
+            "controls": true,
+            "time": 12.64,
+            "tick": 1474,
+            "index": 126,
+            "distance": 198.70267392156154,
+            "gear": 4,
+            "speed": 164.08691276066287,
+            "ground": 4,
+            "crashes": 0,
+            "fault": null,
+            "valid": 0,
+            "last": 0,
+            "way": "forward",
+            "elapsed": 4.854860813858537,
+            "lateral": -0.2558811233967946,
+            "rpm": 5657.537079998543,
+            "clean": null,
+            "revision": 0,
+            "car": "r32",
+            "view": "chase",
+            "backend": "WebGPU",
+            "actual": "midday",
+            "audio": "running",
+            "voices": 1,
+            "track": "after-hours.ogg",
+            "tap": true,
+            "connected": false,
+            "blocks": 0,
+            "paused": false
+          },
+          "route": "0:04.855",
+          "remaining": "결승선 9109 m",
+          "hud": "164",
+          "hudRPM": "5658 RPM"
+        },
+        "after": {
+          "stage": "midday",
+          "problem": "",
+          "recording": false,
+          "controls": true,
+          "time": 12.941333333333333,
+          "tick": 1510,
+          "index": 130,
+          "distance": 212.4457394135139,
+          "gear": 4,
+          "speed": 165.71074131998122,
+          "ground": 4,
+          "crashes": 0,
+          "fault": null,
+          "valid": 0,
+          "last": 0,
+          "way": "forward",
+          "elapsed": 5.154860813858537,
+          "lateral": -0.16122685564616507,
+          "rpm": 5712.399612305628,
+          "clean": null,
+          "revision": 0,
+          "car": "r32",
+          "view": "chase",
+          "backend": "WebGPU",
+          "actual": "midday",
+          "audio": "running",
+          "voices": 1,
+          "track": "after-hours.ogg",
+          "tap": true,
+          "connected": false,
+          "blocks": 0,
+          "paused": false
+        },
+        "hash": "91057f5101bf0746512b041d1f1d4d1b21e79383ea430e7c49a81e2cd1677b1a"
+      },
+      "observed_hud": [
+        "0:04.922",
+        "164",
+        "5669 RPM"
+      ],
+      "matching_render_samples": [
+        {
+          "tick": 1482,
+          "index": 127,
+          "s": 201.37341507936088,
+          "speed": 164.4500239454837,
+          "eye": [
+            -1109.631058689119,
+            425.6679165078888,
+            1689.6653297206626
+          ],
+          "q": [
+            -0.101817527583362,
+            -0.38290792165126913,
+            -0.042507468823226126,
+            0.9171738274219121
+          ],
+          "fov": 66.95294668580664,
+          "hud": "164",
+          "hudRPM": "5669 RPM",
+          "route": "0:04.922",
+          "ground": 4,
+          "crashes": 0
+        },
+        {
+          "tick": 1484,
+          "index": 127,
+          "s": 202.13631433528482,
+          "speed": 164.54058490041731,
+          "eye": [
+            -1109.099484803126,
+            425.68283138971617,
+            1689.1285910370318
+          ],
+          "q": [
+            -0.10143595124199757,
+            -0.3832202694527066,
+            -0.042386526636630284,
+            0.917091246951964
+          ],
+          "fov": 66.95294668580664,
+          "hud": "164",
+          "hudRPM": "5669 RPM",
+          "route": "0:04.922",
+          "ground": 4,
+          "crashes": 0
+        }
+      ]
+    },
+    "entry": {
+      "source_png_sha256": "84d9b3e77f004c062f91ff4c0d7be41e12062dd8819086657e0cf0b8480db666",
+      "jpeg_sha256": "52e41919f7a6ba270143fdb9a0865092e4e40f716d29cfd7b7e701d5f060dfee",
+      "capture": {
+        "rev": "7b7c72e55dccfcb2d63d1b246bc01af082b3b255",
+        "before": {
+          "tick": 20137,
+          "index": 1355,
+          "s": 3877.3328379760487,
+          "view": "chase",
+          "gear": 2,
+          "speed": 88.03420415052716,
+          "rpm": 5780.521709808218,
+          "ground": 4,
+          "crashes": 0,
+          "eye": [
+            325.57956848312165,
+            358.07750253788475,
+            -179.13071651110062
+          ],
+          "q": [
+            -0.10367333087699007,
+            -0.5867937748915317,
+            -0.0760950552669403,
+            0.7994588474570394
+          ],
+          "fov": 62.709846872174325,
+          "state": {
+            "stage": "midday",
+            "problem": "",
+            "recording": false,
+            "controls": true,
+            "time": 188.12,
+            "tick": 20137,
+            "index": 1355,
+            "distance": 3877.468880383979,
+            "gear": 2,
+            "speed": 88.03420415052716,
+            "ground": 4,
+            "crashes": 0,
+            "fault": null,
+            "valid": 0,
+            "last": 0,
+            "way": "forward",
+            "elapsed": 160.37986081385856,
+            "lateral": 0.03952515872466552,
+            "rpm": 5780.521709808218,
+            "clean": null,
+            "revision": 0,
+            "car": "r32",
+            "view": "chase",
+            "backend": "WebGPU",
+            "actual": "midday",
+            "audio": "running",
+            "voices": 1,
+            "track": "after-hours.ogg",
+            "tap": true,
+            "connected": false,
+            "blocks": 0,
+            "paused": false
+          },
+          "route": "2:40.380",
+          "remaining": "결승선 5430 m",
+          "hud": "88",
+          "hudRPM": "5781 RPM",
+          "turn": "급커브 좌160 m 뒤목표 67km/h"
+        },
+        "after": {
+          "stage": "midday",
+          "problem": "",
+          "recording": false,
+          "controls": true,
+          "time": 188.6,
+          "tick": 20183,
+          "index": 1358,
+          "distance": 3887.2126382719175,
+          "gear": 2,
+          "speed": 94.78423447284729,
+          "ground": 4,
+          "crashes": 0,
+          "fault": null,
+          "valid": 0,
+          "last": 0,
+          "way": "forward",
+          "elapsed": 160.76319414719188,
+          "lateral": 0.05390856646885768,
+          "rpm": 6233.510246542226,
+          "clean": null,
+          "revision": 0,
+          "car": "r32",
+          "view": "chase",
+          "backend": "WebGPU",
+          "actual": "midday",
+          "audio": "running",
+          "voices": 1,
+          "track": "after-hours.ogg",
+          "tap": true,
+          "connected": false,
+          "blocks": 0,
+          "paused": false
+        },
+        "hash": "84d9b3e77f004c062f91ff4c0d7be41e12062dd8819086657e0cf0b8480db666"
+      },
+      "observed_hud": [
+        "2:40.430",
+        "89",
+        "5841 RPM"
+      ],
+      "matching_render_samples": [
+        {
+          "tick": 20143,
+          "index": 1355,
+          "s": 3878.560994773956,
+          "speed": 88.9376090210622,
+          "eye": [
+            326.7454720245884,
+            358.0164059416744,
+            -179.5034439776649
+          ],
+          "q": [
+            -0.1034247146636623,
+            -0.5883526352489719,
+            -0.07622162947450567,
+            0.798332492256567
+          ],
+          "fov": 62.77070413264163,
+          "hud": "89",
+          "hudRPM": "5841 RPM",
+          "route": "2:40.430",
+          "ground": 4,
+          "crashes": 0
+        }
+      ]
+    },
+    "valley": {
+      "source_png_sha256": "aa23b5652eaa2074122306cfea7a20f40765fce6c2c806527076c2b6846f3f52",
+      "jpeg_sha256": "b11407ed12971c3730a06a8829e602c1a68a19636d84260068c83ad06217b67b",
+      "capture": {
+        "rev": "7b7c72e55dccfcb2d63d1b246bc01af082b3b255",
+        "before": {
+          "tick": 20303,
+          "index": 1368,
+          "s": 3915.686480567284,
+          "view": "chase",
+          "gear": 3,
+          "speed": 110.73025663171519,
+          "rpm": 6058.523477454516,
+          "ground": 4,
+          "crashes": 0,
+          "eye": [
+            362.610145190652,
+            356.06658329305196,
+            -189.04678805029022
+          ],
+          "q": [
+            -0.10278649812019124,
+            -0.6147086031643223,
+            -0.08123416120594393,
+            0.7777977115247398
+          ],
+          "fov": 64.26045908294866,
+          "state": {
+            "stage": "midday",
+            "problem": "",
+            "recording": false,
+            "controls": true,
+            "time": 189.69066666666666,
+            "tick": 20303,
+            "index": 1368,
+            "distance": 3915.868034967866,
+            "gear": 3,
+            "speed": 110.73025663171519,
+            "ground": 4,
+            "crashes": 0,
+            "fault": null,
+            "valid": 0,
+            "last": 0,
+            "way": "forward",
+            "elapsed": 161.76319414719188,
+            "lateral": -0.09362127254344296,
+            "rpm": 6058.523477454516,
+            "clean": null,
+            "revision": 0,
+            "car": "r32",
+            "view": "chase",
+            "backend": "WebGPU",
+            "actual": "midday",
+            "audio": "running",
+            "voices": 1,
+            "track": "after-hours.ogg",
+            "tap": true,
+            "connected": false,
+            "blocks": 0,
+            "paused": false
+          },
+          "route": "2:41.763",
+          "remaining": "결승선 5392 m",
+          "hud": "111",
+          "hudRPM": "6059 RPM",
+          "turn": "급커브 좌120 m 뒤목표 67km/h"
+        },
+        "after": {
+          "stage": "midday",
+          "problem": "",
+          "recording": false,
+          "controls": true,
+          "time": 190.152,
+          "tick": 20349,
+          "index": 1372,
+          "distance": 3927.7477210727734,
+          "gear": 3,
+          "speed": 113.46762613203076,
+          "ground": 4,
+          "crashes": 0,
+          "fault": null,
+          "valid": 0,
+          "last": 0,
+          "way": "forward",
+          "elapsed": 162.1465274805252,
+          "lateral": -0.04911802042435425,
+          "rpm": 5069.3351577826625,
+          "clean": null,
+          "revision": 0,
+          "car": "r32",
+          "view": "chase",
+          "backend": "WebGPU",
+          "actual": "midday",
+          "audio": "running",
+          "voices": 1,
+          "track": "after-hours.ogg",
+          "tap": true,
+          "connected": false,
+          "blocks": 0,
+          "paused": false
+        },
+        "hash": "aa23b5652eaa2074122306cfea7a20f40765fce6c2c806527076c2b6846f3f52"
+      },
+      "observed_hud": [
+        "2:41.813",
+        "111",
+        "5420 RPM"
+      ],
+      "matching_render_samples": [
+        {
+          "tick": 20309,
+          "index": 1368,
+          "s": 3917.2259403435805,
+          "speed": 110.87972216696626,
+          "eye": [
+            364.10069939855777,
+            355.972562139468,
+            -189.40305820382773
+          ],
+          "q": [
+            -0.10292964542415024,
+            -0.6149031744488747,
+            -0.08139285551906375,
+            0.7776083700784145
+          ],
+          "fov": 64.29695294990277,
+          "hud": "111",
+          "hudRPM": "5420 RPM",
+          "route": "2:41.813",
+          "ground": 4,
+          "crashes": 0
+        },
+        {
+          "tick": 20315,
+          "index": 1369,
+          "s": 3918.7638021558714,
+          "speed": 110.98976684188443,
+          "eye": [
+            365.6015973737967,
+            355.86792684561357,
+            -189.75792913485347
+          ],
+          "q": [
+            -0.10291397549166202,
+            -0.615001071657384,
+            -0.08140140205695015,
+            0.7775321261863933
+          ],
+          "fov": 64.3253083022929,
+          "hud": "111",
+          "hudRPM": "5420 RPM",
+          "route": "2:41.813",
+          "ground": 4,
+          "crashes": 0
+        }
+      ]
+    },
+    "exit": {
+      "source_png_sha256": "35052c5fbe0743ab81d09a8c178f1be1c06074b2e885b8db8619fd099fff4b32",
+      "jpeg_sha256": "626857ec418fa071ce3726e967edc321b2c46b60d5801ba2acdb5ab76e317362",
+      "capture": {
+        "rev": "7b7c72e55dccfcb2d63d1b246bc01af082b3b255",
+        "before": {
+          "tick": 20645,
+          "index": 1396,
+          "s": 3999.790927497291,
+          "view": "chase",
+          "gear": 3,
+          "speed": 87.79593725037566,
+          "rpm": 3996.618068614088,
+          "ground": 4,
+          "crashes": 0,
+          "eye": [
+            444.21079564100967,
+            351.2285946455533,
+            -208.60531492376535
+          ],
+          "q": [
+            -0.1022339828024408,
+            -0.6140752287449094,
+            -0.08064852751983292,
+            0.7784315263471285
+          ],
+          "fov": 62.99685360307671,
+          "state": {
+            "stage": "midday",
+            "problem": "",
+            "recording": false,
+            "controls": true,
+            "time": 192.65066666666667,
+            "tick": 20645,
+            "index": 1396,
+            "distance": 3999.951917731114,
+            "gear": 3,
+            "speed": 87.79593725037566,
+            "ground": 4,
+            "crashes": 0,
+            "fault": null,
+            "valid": 0,
+            "last": 0,
+            "way": "forward",
+            "elapsed": 164.61319414719188,
+            "lateral": -0.07951263390931841,
+            "rpm": 3996.618068614088,
+            "clean": null,
+            "revision": 0,
+            "car": "r32",
+            "view": "chase",
+            "backend": "WebGPU",
+            "actual": "midday",
+            "audio": "running",
+            "voices": 1,
+            "track": "after-hours.ogg",
+            "tap": true,
+            "connected": false,
+            "blocks": 0,
+            "paused": false
+          },
+          "route": "2:44.580",
+          "remaining": "결승선 5309 m",
+          "hud": "89",
+          "hudRPM": "4021 RPM",
+          "turn": "급커브 좌40 m 뒤지금 감속목표 67km/h"
+        },
+        "after": {
+          "stage": "midday",
+          "problem": "",
+          "recording": false,
+          "controls": true,
+          "time": 193.072,
+          "tick": 20693,
+          "index": 1399,
+          "distance": 4009.385349950156,
+          "gear": 3,
+          "speed": 81.93341496502987,
+          "ground": 4,
+          "crashes": 0,
+          "fault": null,
+          "valid": 0,
+          "last": 0,
+          "way": "forward",
+          "elapsed": 165.01319414719188,
+          "lateral": -0.07675743566850561,
+          "rpm": 3727.1450920615753,
+          "clean": null,
+          "revision": 0,
+          "car": "r32",
+          "view": "chase",
+          "backend": "WebGPU",
+          "actual": "midday",
+          "audio": "running",
+          "voices": 1,
+          "track": "after-hours.ogg",
+          "tap": true,
+          "connected": false,
+          "blocks": 0,
+          "paused": false
+        },
+        "hash": "35052c5fbe0743ab81d09a8c178f1be1c06074b2e885b8db8619fd099fff4b32"
+      },
+      "observed_hud": [
+        "2:44.663",
+        "87",
+        "3957 RPM"
+      ],
+      "matching_render_samples": [
+        {
+          "tick": 20651,
+          "index": 1396,
+          "s": 4001.005216124386,
+          "speed": 86.98170477588603,
+          "eye": [
+            445.3892919686817,
+            351.1538087054041,
+            -208.88718450247995
+          ],
+          "q": [
+            -0.10224665969748101,
+            -0.6140626722291209,
+            -0.08065610610935721,
+            0.7784389813612977
+          ],
+          "fov": 62.94189368460255,
+          "hud": "87",
+          "hudRPM": "3957 RPM",
+          "route": "2:44.663",
+          "ground": 4,
+          "crashes": 0
+        },
+        {
+          "tick": 20655,
+          "index": 1396,
+          "s": 4001.8108539343934,
+          "speed": 86.6453509779235,
+          "eye": [
+            446.1710869870758,
+            351.10781670363576,
+            -209.07422846396042
+          ],
+          "q": [
+            -0.10236516031285112,
+            -0.6140413792061493,
+            -0.08074764146117742,
+            0.7784307143061554
+          ],
+          "fov": 62.90958906225099,
+          "hud": "87",
+          "hudRPM": "3957 RPM",
+          "route": "2:44.663",
+          "ground": 4,
+          "crashes": 0
+        }
+      ]
+    }
+  },
+  "end": {
+    "stage": "midday",
+    "problem": "",
+    "recording": false,
+    "controls": true,
+    "time": 194.152,
+    "tick": 20817,
+    "index": 1406,
+    "distance": 4030.8149122614627,
+    "gear": 2,
+    "speed": 67.79214866000132,
+    "ground": 4,
+    "crashes": 0,
+    "fault": null,
+    "valid": 0,
+    "last": 0,
+    "way": "forward",
+    "elapsed": 166.0465274805252,
+    "lateral": -0.4500740667723899,
+    "rpm": 4551.701697172307,
+    "clean": null,
+    "revision": 0,
+    "car": "r32",
+    "view": "chase",
+    "backend": "WebGPU",
+    "actual": "midday",
+    "audio": "running",
+    "voices": 1,
+    "track": "after-hours.ogg",
+    "tap": true,
+    "connected": false,
+    "blocks": 0,
+    "paused": true
+  },
+  "notes": [
+    [
+      "car",
+      0,
+      10,
+      -1,
+      71,
+      "Sport",
+      "haruna",
+      "forward",
+      0
+    ],
+    [
+      "road",
+      0,
+      10,
+      -1,
+      "WebGPU",
+      10,
+      "r32"
+    ],
+    [
+      "gesture",
+      0,
+      10,
+      0.04,
+      "running",
+      48000,
+      2
+    ],
+    [
+      "armed",
+      0,
+      10,
+      0.328,
+      "chase",
+      "r32"
+    ]
+  ],
+  "render_samples": 158,
+  "runner_sha256": "c493eea7a3486a632170e7682759039e4ae5f5b204a100cdfa00d9b433b0081f"
+}

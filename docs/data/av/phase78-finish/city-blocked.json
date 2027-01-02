@@ -1,0 +1,361 @@
+{
+  "origin": {
+    "district": "old",
+    "rev": "8bd86b03f67024d84d01fe0a0b00fbfa0d80853b",
+    "changes": "",
+    "chrome": "159.0.8154.113",
+    "appearance": [
+      1440,
+      900,
+      1
+    ],
+    "visible": "visible",
+    "settings": {
+      "driftEnabled": false,
+      "driftKey": "KeyX",
+      "language": "ko",
+      "assists": {
+        "response": 100,
+        "countersteer": 100,
+        "stability": 100
+      },
+      "graphics": "quality",
+      "guide": true,
+      "waitForFinish": false,
+      "scheme": "keyboard",
+      "keyboard": 100,
+      "mouse": 75,
+      "freelook": 100,
+      "muted": false,
+      "mix": {
+        "master": 0.65,
+        "drive": 0.78,
+        "traffic": 0.65,
+        "guidance": 0.88,
+        "radio": 0.45
+      }
+    },
+    "title": "도심 주행\n필라델피아\n영업 면허 · 면허 보유\n운행 시작\n승객 운송\nEnter\n차고\n차량 선택 · 구매 · 튜닝\nG\n메인 메뉴\nEsc\n설정\n백업\n제작 정보",
+    "stage": "midday",
+    "route": [
+      {
+        "id": "ns_4_5_0_r",
+        "x": 0,
+        "z": 315,
+        "ex": 0,
+        "ez": 210,
+        "district": "center_city",
+        "name": "Broad St",
+        "start": 0,
+        "length": 105,
+        "signal": true
+      },
+      {
+        "id": "ns_4_4_0_r",
+        "x": 0,
+        "z": 210,
+        "ex": 0,
+        "ez": 72,
+        "district": "center_city",
+        "name": "Broad St",
+        "start": 105,
+        "length": 138,
+        "signal": false
+      },
+      {
+        "id": "ch_loop_4",
+        "x": 0,
+        "z": 72,
+        "ex": 52,
+        "ez": 52,
+        "district": "center_city",
+        "name": "City Hall Apron",
+        "start": 243,
+        "length": 55.71355310873648,
+        "signal": false
+      },
+      {
+        "id": "ch_loop_5",
+        "x": 52,
+        "z": 52,
+        "ex": 72,
+        "ez": 0,
+        "district": "center_city",
+        "name": "City Hall Apron",
+        "start": 298.7135531087365,
+        "length": 55.71355310873648,
+        "signal": false
+      },
+      {
+        "id": "ew_4_4_0_f",
+        "x": 72,
+        "z": 0,
+        "ex": 220,
+        "ez": 0,
+        "district": "center_city",
+        "name": "Market St",
+        "start": 354.427106217473,
+        "length": 148,
+        "signal": true
+      },
+      {
+        "id": "ew_5_4_0_f",
+        "x": 220,
+        "z": 0,
+        "ex": 320,
+        "ez": 0,
+        "district": "center_city",
+        "name": "Market St",
+        "start": 502.427106217473,
+        "length": 100,
+        "signal": false
+      },
+      {
+        "id": "ew_5_4_1_f",
+        "x": 320,
+        "z": 0,
+        "ex": 420,
+        "ez": 0,
+        "district": "center_city",
+        "name": "Market St",
+        "start": 602.427106217473,
+        "length": 100,
+        "signal": true
+      },
+      {
+        "id": "ew_6_4_0_f",
+        "x": 420,
+        "z": 0,
+        "ex": 520,
+        "ez": 0,
+        "district": "center_city",
+        "name": "Market St",
+        "start": 702.427106217473,
+        "length": 100,
+        "signal": false
+      },
+      {
+        "id": "ew_6_4_1_f",
+        "x": 520,
+        "z": 0,
+        "ex": 620,
+        "ez": 0,
+        "district": "center_city",
+        "name": "Market St",
+        "start": 802.427106217473,
+        "length": 100,
+        "signal": true
+      },
+      {
+        "id": "ns_7_4_0_f",
+        "x": 620,
+        "z": 0,
+        "ex": 620,
+        "ez": 105,
+        "district": "old_city",
+        "name": "5th St",
+        "start": 902.427106217473,
+        "length": 105,
+        "signal": false
+      },
+      {
+        "id": "ns_7_4_1_f",
+        "x": 620,
+        "z": 105,
+        "ex": 620,
+        "ez": 210,
+        "district": "old_city",
+        "name": "5th St",
+        "start": 1007.427106217473,
+        "length": 105,
+        "signal": false
+      },
+      {
+        "id": "ns_7_5_0_f",
+        "x": 620,
+        "z": 210,
+        "ex": 620,
+        "ez": 315,
+        "district": "old_city",
+        "name": "5th St",
+        "start": 1112.427106217473,
+        "length": 105,
+        "signal": false
+      },
+      {
+        "id": "ns_7_5_1_f",
+        "x": 620,
+        "z": 315,
+        "ex": 620,
+        "ez": 420,
+        "district": "old_city",
+        "name": "5th St",
+        "start": 1217.427106217473,
+        "length": 105,
+        "signal": false
+      },
+      {
+        "id": "ew_7_6_0_f",
+        "x": 620,
+        "z": 420,
+        "ex": 730,
+        "ez": 420,
+        "district": "center_city",
+        "name": "Walnut St",
+        "start": 1322.427106217473,
+        "length": 110,
+        "signal": false
+      },
+      {
+        "id": "ew_7_6_1_f",
+        "x": 730,
+        "z": 420,
+        "ex": 840,
+        "ez": 420,
+        "district": "center_city",
+        "name": "Walnut St",
+        "start": 1432.427106217473,
+        "length": 110,
+        "signal": false
+      },
+      {
+        "id": "ns_8_5_1_r",
+        "x": 840,
+        "z": 420,
+        "ex": 840,
+        "ez": 315,
+        "district": "old_city",
+        "name": "3rd St (Old City)",
+        "start": 1542.427106217473,
+        "length": 105,
+        "signal": false
+      },
+      {
+        "id": "ns_8_5_0_r",
+        "x": 840,
+        "z": 315,
+        "ex": 840,
+        "ez": 210,
+        "district": "old_city",
+        "name": "3rd St (Old City)",
+        "start": 1647.427106217473,
+        "length": 105,
+        "signal": false
+      },
+      {
+        "id": "ns_8_4_1_r",
+        "x": 840,
+        "z": 210,
+        "ex": 840,
+        "ez": 105,
+        "district": "old_city",
+        "name": "3rd St (Old City)",
+        "start": 1752.427106217473,
+        "length": 105,
+        "signal": false
+      },
+      {
+        "id": "ns_8_4_0_r",
+        "x": 840,
+        "z": 105,
+        "ex": 840,
+        "ez": 0,
+        "district": "old_city",
+        "name": "3rd St (Old City)",
+        "start": 1857.427106217473,
+        "length": 105,
+        "signal": true
+      }
+    ],
+    "cameras": [
+      [
+        1576.427106217473,
+        "approach",
+        "chase"
+      ],
+      [
+        1595.55,
+        "third",
+        "chase"
+      ],
+      [
+        1666.427106217473,
+        "terrace",
+        "chase"
+      ]
+    ],
+    "pathsHash": "6ea79f7bfb97274e604fbff9843c3a89b375305a586af2d499dbb8b0ea9ce09b",
+    "entry": "/?seed=20261219",
+    "pilot": "81d56ed3edfe8057ad9042c9ea66b0d622fdc5597c0410f0121b03e83b2543c5",
+    "helper": "c25de65101eff3d142279a63662d2ceff0821d6ea9b1d1042b6f9b8292aed061"
+  },
+  "last_frame": {
+    "surface": "asphalt",
+    "glance": [
+      0,
+      0
+    ],
+    "media": "ff_compact",
+    "load": 1,
+    "tick": 24211,
+    "t": 201.75833333331417,
+    "stage": "evening_rush",
+    "view": "chase",
+    "car": "ff_compact",
+    "cam": [
+      57.05600939986816,
+      749.0695513261143,
+      1.8121688925797241,
+      421.48626310469837,
+      -0.030930421273293537,
+      -0.7064805772484981,
+      -0.030934861448728576,
+      0.7063791739268886
+    ],
+    "x": 753.9864501953125,
+    "z": 421.4869689941406,
+    "speed": 0.33973618422636864,
+    "rpm": 850.0000000000003,
+    "gear": -1,
+    "collisions": 0,
+    "contact": 4,
+    "next": 14,
+    "progress": 1456.4135564127855,
+    "left": 86.0135498046875,
+    "light": "green",
+    "edge": "ew_7_6_1_f",
+    "yaw": -1.5709397955154505,
+    "goal": "ew_7_6_1_f",
+    "side": 1.486968994140625,
+    "audio": 201.78133333333332,
+    "traffic": [
+      [
+        35,
+        761.92626953125,
+        422.25,
+        0
+      ],
+      [
+        36,
+        746.89501953125,
+        421.79998779296875,
+        0
+      ],
+      [
+        38,
+        739.8018188476562,
+        421.79998779296875,
+        0
+      ]
+    ],
+    "guides": 0,
+    "revision": 0,
+    "phase": "tour"
+  },
+  "input_count": 24211,
+  "tick_gaps": 0,
+  "max_collisions": 0,
+  "input_log_sha256": "a7002d2898e3641b4ed861cd3b8665b28750dfbff9c04731806422ca3f0d53ba",
+  "candidate_images": 0,
+  "decision": "blocked on the upstream Walnut link ew_7_6_1_f; no forced movement, physics change or visual verdict"
+}
