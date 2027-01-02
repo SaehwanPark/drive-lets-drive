@@ -28,7 +28,8 @@ type Variant =
   | 'rear-selective'
   | 'rear-coherent'
   | 'rear-steering'
-  | 'rear-directional';
+  | 'rear-directional'
+  | 'rear-onset';
 const control = vi.hoisted(() => ({
   variant: 'stock' as Variant,
   grip: 0,
@@ -98,7 +99,8 @@ vi.mock('../../src/physics/rolling-grip', async (original) => {
         control.variant === 'rear-selective' ||
         control.variant === 'rear-coherent' ||
         control.variant === 'rear-steering' ||
-        control.variant === 'rear-directional'
+        control.variant === 'rear-directional' ||
+        control.variant === 'rear-onset'
       ) {
         // Attenuate only real correction deltas, never add new impulses.
         out.yaw *= 1 - control.gain;
@@ -116,7 +118,8 @@ vi.mock('../../src/physics/rolling-grip', async (original) => {
             (control.variant === 'rear-selective' ||
             control.variant === 'rear-coherent' ||
             control.variant === 'rear-steering' ||
-            control.variant === 'rear-directional'
+            control.variant === 'rear-directional' ||
+            control.variant === 'rear-onset'
               ? 1 - control.gain
               : 1);
       control.rollingAcceleration = value;
@@ -145,11 +148,17 @@ const isGate = (variant: Variant) =>
   variant === 'rear-selective' ||
   variant === 'rear-coherent' ||
   variant === 'rear-steering' ||
-  variant === 'rear-directional';
+  variant === 'rear-directional' ||
+  variant === 'rear-onset';
 function onTick(variant: Variant, active: boolean, previous?: TrialRow, elasticDeg = 0) {
   gate =
     active && isGate(variant)
-      ? advanceRearSlideGate(gate, previous, elasticDeg, variant === 'rear-directional')
+      ? advanceRearSlideGate(
+          gate,
+          previous,
+          elasticDeg,
+          variant === 'rear-onset' ? 'onset' : variant === 'rear-directional' ? 'actual' : false,
+        )
       : clearGate;
   Object.assign(control, {
     variant: active ? variant : 'stock',
@@ -303,6 +312,7 @@ it('runs the selected physical diagnosis with no product changes', async () => {
       'rear-coherent',
       'rear-steering',
       'rear-directional',
+      'rear-onset',
     ];
     const selected = process.env.DRIFT_LAB_ONLY?.split(',') ?? variants;
     if (selected.some((v) => !variants.some((x) => x === v)))

@@ -10,6 +10,8 @@ export interface RearSlideGate {
   readonly gain: number; // attenuation fraction (0 = stock, 1 = full relaxation)
   readonly alphaRatio: number;
   readonly utilization: number;
+  readonly signedBeta?: number;
+  readonly betaTrend?: number;
 }
 export const clearGate: RearSlideGate = { memory: 0, gain: 0, alphaRatio: 0, utilization: 0 };
 
@@ -17,7 +19,7 @@ export function advanceRearSlideGate(
   previous: RearSlideGate,
   row: TrialRow | undefined,
   elasticDeg: number,
-  directional = false,
+  directional: false | 'actual' | 'onset' = false,
 ): RearSlideGate {
   // Parking/reverse/airborne and collision states retain the original
   // protection. The speed transition is continuous above this floor.
@@ -54,6 +56,24 @@ export function advanceRearSlideGate(
   // trials. Only relax full recovery when the body is rotating into
   // oversteer; the soft zero around onset gives a continuous transition.
   const signedOversteer = row.betaDeg * clamp(row.yawRadS / 0.25, -1, 1);
-  const direction = directional ? smoothstep(-0.15, 0.85, signedOversteer) : 1;
-  return { memory, gain: memory * speed * excessive * direction, alphaRatio, utilization };
+  // Estimate *measured* onset over the gain's 50 ms attack horizon. A
+  // filtered, capped rate is used only to anticipate a crossing, never
+  // to write motion. Steady understeer remains protected.
+  const derivative =
+    previous.signedBeta === undefined
+      ? 0
+      : clamp((signedOversteer - previous.signedBeta) / FIXED_DT, -25, 25);
+  const betaTrend =
+    (previous.betaTrend ?? 0) +
+    ((derivative - (previous.betaTrend ?? 0)) * FIXED_DT) / (0.025 + FIXED_DT);
+  const projected = signedOversteer + (directional === 'onset' ? Math.max(0, betaTrend) * 0.05 : 0);
+  const direction = directional ? smoothstep(-0.15, 0.85, projected) : 1;
+  return {
+    memory,
+    gain: memory * speed * excessive * direction,
+    alphaRatio,
+    utilization,
+    signedBeta: signedOversteer,
+    betaTrend,
+  };
 }
