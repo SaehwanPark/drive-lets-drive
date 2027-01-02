@@ -17,7 +17,9 @@ type Variant =
   | 'recovery-yaw'
   | 'front-steer'
   | 'stability'
-  | 'combined-axle-recovery';
+  | 'combined-axle-recovery'
+  | 'band-half'
+  | 'band-off';
 const control = vi.hoisted(() => ({
   variant: 'stock' as Variant,
   grip: 0,
@@ -34,8 +36,13 @@ vi.mock('../../src/shared/tire-feedback', async (original) => {
     ...mod,
     rollingGrip(speed: number) {
       const originalGrip = mod.rollingGrip(speed);
-      control.grip = originalGrip;
-      return originalGrip;
+      // Isolate the shared low-speed assistance factor, NOT a tire-mu change.
+      // Fade out the diagnostic intervention below normal maneuver speeds.
+      const level = control.variant === 'band-off' ? 1 : control.variant === 'band-half' ? 0.5 : 0;
+      const x = Math.max(0, Math.min(1, (speed * 3.6 - 35) / 10));
+      const actual = originalGrip * (1 - level * x * x * (3 - 2 * x));
+      control.grip = actual;
+      return actual;
     },
   };
 });
@@ -222,7 +229,20 @@ it('runs the selected physical diagnosis with no product changes', async () => {
     if (metric.maxFrontClamp > 0.1) variants.push('front-steer');
     if (metric.sumOtherYawNsM > 1e-7) variants.push('stability');
     if (process.env.DRIFT_LAB_INTERACTION === '1') variants.push('combined-axle-recovery');
-    for (const variant of variants) {
+    const selected = process.env.DRIFT_LAB_ONLY?.split(',');
+    const available: readonly Variant[] = [
+      'stock',
+      'axle-side',
+      'axle-yaw',
+      'recovery-yaw',
+      'front-steer',
+      'stability',
+      'combined-axle-recovery',
+      'band-half',
+      'band-off',
+    ];
+    if (selected?.some((x) => !available.some((v) => v === x))) throw Error('Unknown intervention');
+    for (const variant of selected ? available.filter((v) => selected.includes(v)) : variants) {
       const trial = await runTrial({
         car: primary.car,
         name: variant,
