@@ -21,7 +21,8 @@ type Variant =
   | 'band-half'
   | 'band-off'
   | 'band-support-off'
-  | 'band-support-stability-off';
+  | 'band-support-stability-off'
+  | 'band-support-stability-recovery-off';
 const control = vi.hoisted(() => ({
   variant: 'stock' as Variant,
   grip: 0,
@@ -41,7 +42,12 @@ vi.mock('../../src/shared/tire-feedback', async (original) => {
       // Isolate the shared low-speed assistance factor, NOT a tire-mu change.
       // Fade out the diagnostic intervention below normal maneuver speeds.
       const level = (
-        ['band-off', 'band-support-off', 'band-support-stability-off'] as readonly string[]
+        [
+          'band-off',
+          'band-support-off',
+          'band-support-stability-off',
+          'band-support-stability-recovery-off',
+        ] as readonly string[]
       ).includes(control.variant)
         ? 1
         : control.variant === 'band-half'
@@ -61,7 +67,9 @@ vi.mock('../../src/physics/rolling-grip', async (original) => {
     cornerSupport(...args: Parameters<typeof mod.cornerSupport>) {
       const r = mod.cornerSupport(...args);
       const actual =
-        control.variant === 'band-support-off' || control.variant === 'band-support-stability-off'
+        control.variant === 'band-support-off' ||
+        control.variant === 'band-support-stability-off' ||
+        control.variant === 'band-support-stability-recovery-off'
           ? 0
           : r;
       control.support = actual;
@@ -80,7 +88,9 @@ vi.mock('../../src/physics/rolling-grip', async (original) => {
     rollingYawAcceleration(...args: Parameters<typeof mod.rollingYawAcceleration>) {
       const value = mod.rollingYawAcceleration(...args);
       const actual =
-        control.variant === 'recovery-yaw' || control.variant === 'combined-axle-recovery'
+        control.variant === 'recovery-yaw' ||
+        control.variant === 'combined-axle-recovery' ||
+        control.variant === 'band-support-stability-recovery-off'
           ? 0
           : value;
       control.rollingAcceleration = value;
@@ -254,6 +264,7 @@ it('runs the selected physical diagnosis with no product changes', async () => {
       'band-off',
       'band-support-off',
       'band-support-stability-off',
+      'band-support-stability-recovery-off',
     ];
     if (selected?.some((x) => !available.some((v) => v === x))) throw Error('Unknown intervention');
     for (const variant of selected ? available.filter((v) => selected.includes(v)) : variants) {
@@ -266,7 +277,10 @@ it('runs the selected physical diagnosis with no product changes', async () => {
         tape: primary.tape,
         assists,
         onTick: (active) => onTick(variant, active),
-        stabilityOff: variant === 'stability' || variant === 'band-support-stability-off',
+        stabilityOff:
+          variant === 'stability' ||
+          variant === 'band-support-stability-off' ||
+          variant === 'band-support-stability-recovery-off',
       });
       // Same actual trajectory, inputs, forces and correction histories on
       // the common approach, and on every tick of the baseline replay.
