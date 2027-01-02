@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { makeCourse } from './course';
 import type * as TireFeedback from '../../src/shared/tire-feedback';
 import type * as RollingGrip from '../../src/physics/rolling-grip';
-import { runTrial, type Trial, type TrialRow } from './trial';
+import { runTrial, type Trial, type TrialRow, type Input } from './trial';
 
 type Variant =
   | 'stock'
@@ -243,6 +243,24 @@ it('runs the selected physical diagnosis with no product changes', async () => {
     const wanted = process.env.DRIFT_LAB_PRIMARY ?? 'trail';
     const primary = baseline.trials.find((x) => x.name === wanted);
     if (!primary) throw Error('Missing primary');
+    // One bounded second input hypothesis, after observing both axles at
+    // saturation and continuous inward steer while the slide decayed.
+    // A fixed earlier unwind tests the driver input separately from physics.
+    const alternative = process.env.DRIFT_LAB_TAPE === 'early-unwind';
+    const tape = alternative
+      ? {
+          entryTick: primary.tape.entryTick,
+          frames: primary.tape.frames.map((input, t): Input => {
+            const i = t - primary.tape.entryTick;
+            if (i < 85) return input;
+            if (i < 126) return [0.22, 0, 0.4];
+            if (i < 155) return [0.32, 0, 0.05];
+            if (i < 315) return [0.32, 0, 0.37];
+            if (i < 365) return [0.28, 0, 0.28];
+            return input;
+          }),
+        }
+      : primary.tape;
     const metric = summarize(primary);
     const variants: Variant[] = ['stock'];
     if (metric.maxAxleSideDelta > 1e-7) variants.push('axle-side');
@@ -270,11 +288,11 @@ it('runs the selected physical diagnosis with no product changes', async () => {
     for (const variant of selected ? available.filter((v) => selected.includes(v)) : variants) {
       const trial = await runTrial({
         car: primary.car,
-        name: variant,
+        name: alternative ? 'early-unwind-' + variant : variant,
         maneuver: primary.maneuver,
         targetKmh: primary.targetKmh,
         course,
-        tape: primary.tape,
+        tape,
         assists,
         onTick: (active) => onTick(variant, active),
         stabilityOff:
@@ -288,10 +306,8 @@ it('runs the selected physical diagnosis with no product changes', async () => {
       expect(hash(trial.rows.slice(0, primary.tape.entryTick))).toBe(
         hash(primary.rows.slice(0, primary.tape.entryTick)),
       );
-      if (variant === 'stock') expect(hash(trial.rows)).toBe(hash(primary.rows));
-      expect(hash(trial.tape.frames)).toBe(
-        hash(primary.tape.frames.slice(0, trial.tape.frames.length)),
-      );
+      if (variant === 'stock' && !alternative) expect(hash(trial.rows)).toBe(hash(primary.rows));
+      expect(hash(trial.tape.frames)).toBe(hash(tape.frames.slice(0, trial.tape.frames.length)));
       trials.push(trial);
     }
   }
