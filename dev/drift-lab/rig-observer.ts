@@ -11,6 +11,9 @@ export interface AssistTrace {
   readonly rollingAcceleration: number;
   readonly appliedRollingAcceleration: number;
   readonly frontChanges: number;
+  readonly rearGate?: number;
+  readonly rearAlphaRatio?: number;
+  readonly rearUtilization?: number;
 }
 
 export interface WheelBrakeRequest {

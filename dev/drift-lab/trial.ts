@@ -86,7 +86,14 @@ export async function runTrial(args: {
   course?: LabCourse;
   tape?: Tape;
   assists: () => AssistTrace;
-  onTick: (afterEntry: boolean, i: number) => void;
+  onTick: (
+    afterEntry: boolean,
+    i: number,
+    previous: TrialRow | undefined,
+    elasticDeg: number,
+  ) => void;
+  stabilityPercent?: () => number;
+  maxManeuverTicks?: number;
   digital?: boolean;
   stabilityOff?: boolean;
 }): Promise<Trial> {
@@ -104,8 +111,10 @@ export async function runTrial(args: {
     stop = 'time',
     previousYaw = 0;
   const target = args.targetKmh / 3.6;
+  const elasticDeg = radToDeg(preset.tire.slipAnglePlateauStartRad / preset.tire.lateralStiffness);
+  const maxManeuverTicks = args.maxManeuverTicks ?? 661;
   try {
-    for (let t = 0; t < 3200; t++) {
+    for (let t = 0; t < 3200 + Math.max(0, maxManeuverTicks - 661); t++) {
       loc.update(v.position);
       if (enter < 0 && (args.tape ? t === args.tape.entryTick : loc.s >= course.entry - 7.5)) {
         enter = t;
@@ -113,7 +122,7 @@ export async function runTrial(args: {
           throw Error('Missed actual target entry speed: ' + v.speedKmh);
       }
       const i = enter < 0 ? -1 : t - enter;
-      args.onTick(i >= 0, i);
+      args.onTick(i >= 0, i, rows.at(-1), elasticDeg);
       const phase =
         i < 0
           ? 'approach'
@@ -158,8 +167,8 @@ export async function runTrial(args: {
       } else input = manualManeuver(args.maneuver, i);
       frames.push(input);
       const raw: RawInputFrame = makeInput(input[0], input[1], input[2], 0, !!args.digital);
-      if (args.stabilityOff && i >= 0)
-        raw.assists = { response: 100, countersteer: 100, stability: 0 };
+      const stability = args.stabilityOff && i >= 0 ? 0 : (args.stabilityPercent?.() ?? 100);
+      if (stability < 100) raw.assists = { response: 100, countersteer: 100, stability };
       const obs = monitor.step(raw);
       loc.update(v.position);
       const { brakes, ...rest } = obs;
@@ -225,7 +234,7 @@ export async function runTrial(args: {
         stop = 'exit';
         break;
       }
-      if (i >= 0 && i >= 660) break;
+      if (i >= 0 && i >= maxManeuverTicks - 1) break;
     }
     if (enter < 0)
       throw Error(
