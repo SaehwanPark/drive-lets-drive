@@ -4,7 +4,7 @@ import { makeInput } from '../dev/headless/scenarios';
 import { CitySimulation } from '../src/core';
 import { PHILLY_GRAPH as graph, PHILLY_WORLD_LAYOUT as layout } from '../src/data/philly-city';
 import { galleryGeometry } from '../src/renderer/third-gallery';
-import { eastWalk, terraceAxis } from '../src/renderer/third-garden';
+import { eastWalk, terraceAxis, thirdLawnBeds, thirdLawnWalks } from '../src/renderer/third-garden';
 
 const plots = layout.buildings!;
 const hall = plots.find((b) => b.id === 'third_gallery')!;
@@ -63,4 +63,22 @@ it('stops a Compact at the terrace glass and resets it back onto the ordinary st
   } finally {
     city.dispose();
   }
+});
+
+it('keeps the linked lawn rooms off the existing street and gallery, with the soft planting clear of walks', () => {
+  const rectangles = [...thirdLawnWalks, ...thirdLawnBeds];
+  const intersects = (a: readonly number[], b: readonly number[]) =>
+    a[0]! < b[2]! && a[2]! > b[0]! && a[1]! < b[3]! && a[3]! > b[1]!;
+  const building = [west, north, hall.centerX + hall.halfWidthX, south];
+  for (const rect of rectangles) {
+    expect(rect[0]).toBeGreaterThan(850);
+    expect(rect[2]).toBeLessThan(998);
+    expect(rect[1]).toBeGreaterThan(south + 10);
+    expect(rect[3]).toBeLessThan(405);
+    expect(intersects(rect, building)).toBe(false);
+    for (const edge of graph.edges)
+      expect(rect[0]).toBeGreaterThan(Math.max(edge.startX, edge.endX) + edge.roadHalfWidthM);
+  }
+  for (const bed of thirdLawnBeds)
+    for (const walk of thirdLawnWalks) expect(intersects(bed, walk)).toBe(false);
 });

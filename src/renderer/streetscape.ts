@@ -73,7 +73,7 @@ export function buildStreetscape(
       disposables.push(seats.geometry, seats.material);
       const fabric = { vertexColors: true, roughness: 0.88, side: THREE.DoubleSide };
       layer(
-        thirdPlanting(wells.parts),
+        thirdPlanting(wells.parts, !!gallery),
         summerBorder(),
         bands.trim,
         true,
