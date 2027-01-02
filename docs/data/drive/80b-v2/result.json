@@ -1,0 +1,16 @@
+{
+  "fullUnranked": true,
+  "realKeyboardActivation": "드리프트 보조 → · keyboard held  transfer -0.142 → 0.122 rad",
+  "speed": 43,
+  "returnedToMenu": true,
+  "errors": [],
+  "state": {
+    "webGPU": true,
+    "dpr": 1
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "muted": true
+}

@@ -24,9 +24,9 @@
 
 <a id="keyboard-drift"></a>
 
-## Phase 80 · 키보드 관성 드리프트 보조 (80L 개발 전용 진단 재개)
+## Phase 80 · 키보드 관성 드리프트 보조 (v1.184.0 미기록 솔로 기능 부분 인수)
 
-**2027-01-02:** [80L 첫 실험실 및 원인분리](data/drive/80l-lab/README.md). L0·L1 장치와 L2 초기 진단을 병합했다. [80L-2 실제 뒤축 슬립·회두 방향에 따른 보정 전이](data/drive/80l-gain/README.md)는 같은 NSX 입력에서 최대 7.11°/79틱·정상 탈출, 5종 52km/h 그립 및 AE86 30km/h 동등 관측을 확보했다. FR 지속 및 FF/AWD 차량별 제어·실제 코스는 미달. [80L-3 실제 하루나](data/drive/80l-haruna/README.md)가 완료되었다. 요청 시에만 corner support를 감쇠한 최소 후보를 제품 v2 미기록 솔로 조작 검증으로 전달한다. Phase 79 후속은 이연, 80B·80C 및 공용 물리·기록 변경은 별도 결정.
+**2027-01-02:** [80L 첫 실험실 및 원인분리](data/drive/80l-lab/README.md). L0·L1 장치와 L2 초기 진단을 병합했다. [80L-2 실제 뒤축 슬립·회두 방향에 따른 보정 전이](data/drive/80l-gain/README.md)는 같은 NSX 입력에서 최대 7.11°/79틱·정상 탈출, 5종 52km/h 그립 및 AE86 30km/h 동등 관측을 확보했다. FR 지속 및 FF/AWD 차량별 제어·실제 코스는 미달. [80L-3 실제 하루나](data/drive/80l-haruna/README.md)가 완료되었다. 요청 시에만 corner support를 감쇠한 최소 후보를 제품 v2 미기록 솔로 조작 검증으로 전달한다. [80B v2](data/drive/80b-v2/README.md) 제품에 기본 OFF·하루나 미기록 구간 및 전 구간 자유주행을 탑재하였다. 실제 키보드 적용 5종 정상 탈출, FR/MR 최대 6.70°/6.64°의 실측 일시 슬립과 회복, OFF·기록·v1 재생 보호. 전 코스/직접 체감/경쟁 기록은 미인수. Phase 79 후속·다른 모드·공개 배포는 이연.
 
 **2026-12-30 11:12 EST · 사용자 결정으로 보류.** [80A 입력과 기록 호환](https://github.com/SaehwanPark/drive-lets-drive/pull/487) 및 [#488 · 1.183.0](https://github.com/SaehwanPark/drive-lets-drive/pull/488)의 기본 OFF, 하루나 단독 미기록 연습의 실험적 조향·복귀와 고정 틱 재생 기반을 보존한다. 지속 관성 드리프트는 미달성이다. 80C와 경쟁 기록 적용은 진행하지 않는다. [Phase 78 두 지역 배경](roadmap.md#world-art) 분석으로 복귀한다.
 

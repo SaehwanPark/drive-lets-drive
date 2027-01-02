@@ -14,7 +14,7 @@ description: >-
 
 - 주행 물리·강성 정책·어시스트·자동 정차·튜닝: [`docs/project-proposal.md`](../../../docs/project-proposal.md) §3, §4, §7
 - Phase 1 Pass Gate & 튜닝 전략: [`docs/roadmap.md`](../../../docs/roadmap.md) §1(Phase 1), §2
-- 관성 드리프트 재개 시에만: [80L 실험실 설계](../../../docs/drift-lab.md). 실제 물리·120Hz 공유, 개발 전용 격리, 수동 OFF → 원인 분리 → 대표 차 → 보조 → 실전. 2027-01-02 사용자 결정으로 Phase 79 후속 이연 및 80L 실험실 재개. [첫 진단 결과](../../../docs/data/drive/80l-lab/README.md)와 [80L-2 게인 전이](../../../docs/data/drive/80l-gain/README.md); 제품 공용 물리·기록·80B/C 변경은 별도 승인.
+- 관성 드리프트 재개 시에만: [80L 실험실 설계](../../../docs/drift-lab.md). 실제 물리·120Hz 공유, 개발 전용 격리, 수동 OFF → 원인 분리 → 대표 차 → 보조 → 실전. 2027-01-02 사용자 결정으로 Phase 79 후속 이연 및 80L 실험실 재개. [첫 진단 결과](../../../docs/data/drive/80l-lab/README.md)와 [80L-2 게인 전이](../../../docs/data/drive/80l-gain/README.md); 2027-01-02 사용자 조건부 승인에 따라 [v2 미기록 솔로 제품](../../../docs/data/drive/80b-v2/README.md) 부분 인수. 기존 OFF와 v1 재생/경쟁 기록 유지, 전 코스/실제 체감·기록 확대 미인수.
 - 고정 타임스텝·제로 할당: [`docs/technological-considerations.md`](../../../docs/technological-considerations.md) §1.1
 
 ## 필수 불변식
