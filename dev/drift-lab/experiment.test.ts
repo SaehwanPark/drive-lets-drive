@@ -303,31 +303,33 @@ it('runs the selected physical diagnosis with no product changes', async () => {
       'haruna',
     );
     const segment = process.env.DRIFT_LAB_SEGMENT ?? 'switchbacks';
-    if (segment !== 'switchbacks' && segment !== 'hairpin') throw Error('Unknown actual segment');
+    if (segment !== 'switchbacks' && segment !== 'hairpin' && segment !== 'medium')
+      throw Error('Unknown actual segment');
     const practiceStart = new PracticeTimer(track, mountainSection(track, 'switchbacks')).start;
     expect(practiceStart).toBe(2118);
     // Real unmodified downhill segment before the switchbacks practice.
     // The hairpin is much tighter and starts at a real centreline spawn.
-    const start = segment === 'hairpin' ? 1955 : practiceStart;
+    const start = segment === 'hairpin' ? 1955 : segment === 'medium' ? 2072 : practiceStart;
     const entryIndex = Number(
-      process.env.DRIFT_LAB_TRIGGER_INDEX ?? (segment === 'hairpin' ? 1970 : 2133),
+      process.env.DRIFT_LAB_TRIGGER_INDEX ??
+        (segment === 'hairpin' ? 1970 : segment === 'medium' ? 2091 : 2133),
     );
     if (
       !Number.isInteger(entryIndex) ||
       entryIndex <= start ||
-      entryIndex >= (segment === 'hairpin' ? 1995 : 2178)
+      entryIndex >= (segment === 'hairpin' ? 1995 : segment === 'medium' ? 2115 : 2178)
     )
       throw Error('Invalid actual trigger marker');
     const entry = track.points[entryIndex]!.s,
-      apex = track.points[segment === 'hairpin' ? 1979 : 2155]!.s,
-      exit = track.points[segment === 'hairpin' ? 1995 : 2178]!.s;
+      apex = track.points[segment === 'hairpin' ? 1979 : segment === 'medium' ? 2100 : 2155]!.s,
+      exit = track.points[segment === 'hairpin' ? 1995 : segment === 'medium' ? 2115 : 2178]!.s;
     const actual: LabCourse = {
       track,
       entry,
       apex,
       exit,
       spec: {
-        radiusM: segment === 'hairpin' ? 12 : 50,
+        radiusM: segment === 'hairpin' ? 12 : segment === 'medium' ? 30 : 50,
         approachM: entry - track.points[start]!.s,
         halfWidthM: 3,
         recoveryM: 12,
@@ -344,7 +346,7 @@ it('runs the selected physical diagnosis with no product changes', async () => {
       });
     const pilotMethod = process.env.DRIFT_LAB_PILOT ?? 'short';
     if (!['short', 'long', 'trail'].includes(pilotMethod)) throw Error('Unknown driver hypothesis');
-    const direction = segment === 'hairpin' ? 1 : -1; // actual geometric direction
+    const direction = segment === 'switchbacks' ? -1 : 1; // actual geometric direction
     for (const car of cars) {
       if (!isCar(car)) throw Error('Unknown car: ' + car);
       const common = {
