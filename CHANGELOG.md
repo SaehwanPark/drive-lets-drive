@@ -7,7 +7,7 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [1.183.30] - 2027-01-02
 
-- Break up the eastern Numanohara meadow into sheltered sedge and bamboo colonies, bed the lower Haruna scree into its existing slope, and extend the Third Street garden into connected lawn rooms with a clearer merchant/print-work frontage. Road, handling, and recorded-run contracts are unchanged (#493, #497, #500).
+- Break up the eastern Numanohara meadow into sheltered sedge and bamboo colonies, bed the lower Haruna scree into its existing slope, and open the Third Street gallery approach through its existing garden with a clearer merchant/print-work frontage. Road, handling, and recorded-run contracts are unchanged (#493, #497, #500).
 
 ## [1.183.29] - 2027-01-01
 

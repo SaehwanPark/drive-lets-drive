@@ -9,10 +9,9 @@ import {
   eastWalk,
   gardenAxis,
   gardenCircle,
+  galleryWalks,
   terraceAxis,
   thirdBeds,
-  thirdLawnBeds,
-  thirdLawnWalks,
   walkBack,
 } from './third-garden';
 
@@ -24,7 +23,7 @@ const north = 210,
 function courtMap(width: number, gallery?: BuildingBlockDef) {
   const rng = new SeededRng(31497);
   const { canvas, ctx: c } = createCanvas();
-  canvas.width = gallery ? 2560 : 1024;
+  canvas.width = 1024;
   canvas.height = 4096;
   c.scale(canvas.width / width, canvas.height / length);
   c.translate(-walkBack, -north);
@@ -41,7 +40,7 @@ function courtMap(width: number, gallery?: BuildingBlockDef) {
   if (gallery) {
     // A flush apron along the west windows, joined to both existing paths.
     c.rect(
-      gallery.centerX - gallery.halfWidthX - 2.4,
+      walkBack + width - 2.4,
       gallery.centerZ - gallery.halfLengthZ,
       2.4,
       2 * gallery.halfLengthZ,
@@ -58,20 +57,37 @@ function courtMap(width: number, gallery?: BuildingBlockDef) {
     for (const sign of [-1, 1]) {
       const z = axis + sign * half;
       const entry = gallery && (axis === terraceAxis || axis === 251.5);
-      c.lineTo(entry ? gallery.centerX - gallery.halfWidthX : eastWalk(z), z);
+      c.lineTo(entry ? walkBack + width : eastWalk(z), z);
     }
     c.lineTo(walkBack, axis + half);
     c.closePath();
   }
   if (gallery) {
-    for (const [x, a, e, b] of [...thirdLawnWalks, ...thirdLawnBeds]) c.rect(x, a, e - x, b - a);
+    // Build a single clip from the measured-width approach segments.
+    // The texture plane still ends at the existing gallery's west wall.
+    for (const { width, points } of galleryWalks) {
+      for (let i = 1; i < points.length; i++) {
+        const [a, b] = [points[i - 1]!, points[i]!];
+        const h = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const nx = ((a[1] - b[1]) * width) / (2 * h),
+          nz = ((b[0] - a[0]) * width) / (2 * h);
+        c.moveTo(a[0] - nx, a[1] - nz);
+        c.lineTo(b[0] - nx, b[1] - nz);
+        c.lineTo(b[0] + nx, b[1] + nz);
+        c.lineTo(a[0] + nx, a[1] + nz);
+        c.closePath();
+      }
+      for (const [x, z] of points) {
+        c.moveTo(x + width / 2, z);
+        c.arc(x, z, width / 2, 0, Math.PI * 2);
+      }
+    }
   }
   c.clip();
   rect('#524940', walkBack, north, width, length);
   for (let row = 0; row < length / 0.68; row++) {
     const z = north + row * 0.68;
-    const existingEast = gallery ? gallery.centerX - gallery.halfWidthX : walkBack + width;
-    for (let x = walkBack - (row % 2) * 0.62; x < existingEast; x += 1.24) {
+    for (let x = walkBack - (row % 2) * 0.62; x < walkBack + width; x += 1.24) {
       const light = rng.range(49, 66);
       rect('hsl(' + rng.range(26, 47) + ' 9% ' + light + '%)', x, z, 1.217, 0.65);
       rect('#f7e2b469', x, z, 1.217, 0.042);
@@ -119,55 +135,45 @@ function courtMap(width: number, gallery?: BuildingBlockDef) {
     if (w > 4) c.clearRect(x + 1.8, z + 1.8, w - 3.6, d - 3.6);
   }
   if (gallery) {
-    // The lawn walk is brick and stone instead of the patio's broad
-    // flagstones; the soil strips sit below a flush header course.
-    for (const [x, z, e, b] of thirdLawnWalks) {
-      const width = e - x,
-        depth = b - z;
-      const horizontal = width > depth;
-      rect('#897c6f', x, z, width, depth);
-      if (horizontal) {
-        band(x, z, width, 0.2);
-        band(x, b - 0.2, width, 0.2);
-      } else {
-        band(x, z, 0.2, depth);
-        band(e - 0.2, z, 0.2, depth);
-      }
-      c.strokeStyle = '#57534c77';
-      c.lineWidth = 0.025;
-      for (let along = 0.68; along < Math.max(width, depth); along += 0.68) {
+    // Distinct arrival walks, in stone with a darker brick header.
+    // Paint after the beds so the openings continue cleanly across them.
+    const finish = new SeededRng(497567);
+    for (const { width, points } of galleryWalks) {
+      c.lineJoin = 'round';
+      c.lineCap = 'round';
+      const stroke = (color: string, measure: number) => {
         c.beginPath();
-        if (horizontal) {
-          c.moveTo(x + along, z + 0.2);
-          c.lineTo(x + along, b - 0.2);
-        } else {
-          c.moveTo(x + 0.2, z + along);
-          c.lineTo(e - 0.2, z + along);
-        }
+        c.moveTo(points[0][0], points[0][1]);
+        for (const [x, z] of points.slice(1)) c.lineTo(x, z);
+        c.strokeStyle = color;
+        c.lineWidth = measure;
         c.stroke();
+      };
+      stroke('#665343', width);
+      stroke('#aa8f77', width - 0.36);
+      stroke('#c0a98f', width - 0.84);
+      for (let i = 1; i < points.length; i++) {
+        const [a, b] = [points[i - 1]!, points[i]!],
+          h = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        c.save();
+        c.translate(a[0], a[1]);
+        c.rotate(Math.atan2(b[1] - a[1], b[0] - a[0]));
+        // Transverse seams recede towards the gallery entrance.
+        for (let row = 0; row < h - 0.03; row += 0.68) {
+          const len = Math.min(0.65, h - row);
+          for (let u = -width / 2 + 0.44; u < width / 2 - 0.48; u += 0.78) {
+            const shade = finish.range(52, 64);
+            rect(
+              'hsl(' + finish.range(26, 39) + ' 15% ' + shade + '%)',
+              row,
+              u,
+              len,
+              Math.min(0.75, width / 2 - 0.44 - u),
+            );
+          }
+        }
+        c.restore();
       }
-      for (let i = 0; i < width * depth * 25; i++)
-        rect(
-          i % 2 ? '#e0ccb936' : '#453d3428',
-          x + rng.next() * width,
-          z + rng.next() * depth,
-          0.075,
-          0.055,
-        );
-    }
-    for (const [x, z, e, b] of thirdLawnBeds) {
-      rect('#786951', x, z, e - x, b - z);
-      for (let i = 0; i < (e - x) * (b - z) * 30; i++)
-        rect(
-          i % 2 === 0 ? '#51453277' : '#aa90627a',
-          x + rng.next() * (e - x),
-          z + rng.next() * (b - z),
-          0.11,
-          0.085,
-        );
-      c.strokeStyle = '#6a6051';
-      c.lineWidth = 0.21;
-      c.strokeRect(x + 0.11, z + 0.11, e - x - 0.22, b - z - 0.22);
     }
   }
   // A flush circular border echoes the gathering space at Third
@@ -197,7 +203,7 @@ function courtMap(width: number, gallery?: BuildingBlockDef) {
 }
 
 export function thirdPaving(group: T.Group, owned: Disposable[], gallery?: BuildingBlockDef) {
-  const width = gallery ? 933 - walkBack : 34;
+  const width = gallery ? gallery.centerX - gallery.halfWidthX - walkBack : 34;
   const map = courtMap(width, gallery);
   const surface = new T.MeshStandardMaterial({ map, roughness: 0.91, alphaTest: 0.46 });
   const slab = new T.PlaneGeometry(width, length).rotateX(-Math.PI / 2);

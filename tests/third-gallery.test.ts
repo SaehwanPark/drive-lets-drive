@@ -4,7 +4,14 @@ import { makeInput } from '../dev/headless/scenarios';
 import { CitySimulation } from '../src/core';
 import { PHILLY_GRAPH as graph, PHILLY_WORLD_LAYOUT as layout } from '../src/data/philly-city';
 import { galleryGeometry } from '../src/renderer/third-gallery';
-import { eastWalk, terraceAxis, thirdLawnBeds, thirdLawnWalks } from '../src/renderer/third-garden';
+import {
+  eastWalk,
+  terraceAxis,
+  galleryWalks,
+  galleryWalkMargin,
+  gardenCircle,
+  walkBack,
+} from '../src/renderer/third-garden';
 
 const plots = layout.buildings!;
 const hall = plots.find((b) => b.id === 'third_gallery')!;
@@ -65,20 +72,17 @@ it('stops a Compact at the terrace glass and resets it back onto the ordinary st
   }
 });
 
-it('keeps the linked lawn rooms off the existing street and gallery, with the soft planting clear of walks', () => {
-  const rectangles = [...thirdLawnWalks, ...thirdLawnBeds];
-  const intersects = (a: readonly number[], b: readonly number[]) =>
-    a[0]! < b[2]! && a[2]! > b[0]! && a[1]! < b[3]! && a[3]! > b[1]!;
-  const building = [west, north, hall.centerX + hall.halfWidthX, south];
-  for (const rect of rectangles) {
-    expect(rect[0]).toBeGreaterThan(850);
-    expect(rect[2]).toBeLessThan(998);
-    expect(rect[1]).toBeGreaterThan(south + 10);
-    expect(rect[3]).toBeLessThan(405);
-    expect(intersects(rect, building)).toBe(false);
-    for (const edge of graph.edges)
-      expect(rect[0]).toBeGreaterThan(Math.max(edge.startX, edge.endX) + edge.roadHalfWidthM);
+it('opens the visible gallery approaches without adding a physical obstacle or crossing the road', () => {
+  for (const { width, points } of galleryWalks) {
+    expect(points[0][0]).toBe(walkBack);
+    expect(points.at(-1)![0]).toBeLessThan(west);
+    for (const [x, z] of points) {
+      expect(x).toBeGreaterThanOrEqual(walkBack);
+      expect(z).toBeGreaterThan(210);
+      expect(z).toBeLessThan(405);
+      expect(galleryWalkMargin(x, z)).toBeCloseTo(-width / 2);
+    }
   }
-  for (const bed of thirdLawnBeds)
-    for (const walk of thirdLawnWalks) expect(intersects(bed, walk)).toBe(false);
+  expect(galleryWalkMargin(848, 315)).toBeGreaterThan(10);
+  expect(galleryWalkMargin(gardenCircle.x, gardenCircle.z)).toBeGreaterThan(gardenCircle.radius);
 });
