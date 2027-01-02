@@ -57,11 +57,16 @@ try {
   await page.locator('.mp-go').click();
   await page.getByText('드리프트 보조 · 미기록', { exact: false }).waitFor({ timeout: 120000 });
   await page.locator('.mp-speed .meter-digits').waitFor();
-  console.log('unranked full drive loaded');
+  // InputAdapter attaches only after the first GPU frame is submitted.
+  await page.locator('#loading').waitFor({ state: 'hidden', timeout: 120000 });
+  await page.bringToFront();
+  await page.mouse.move(710, 440);
+  console.log('unranked full drive loaded and input unlocked');
   // Accelerate from the real full-course spawn, not injected state.
   await page.keyboard.down('w');
   await page.waitForFunction(
     () => Number(document.querySelector('.mp-speed .meter-digits')?.textContent) > 42,
+    undefined,
     { timeout: 60000 },
   );
   await page.keyboard.up('w');

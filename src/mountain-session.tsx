@@ -349,9 +349,13 @@ export function visitMountain(
                         ? en
                           ? 'Full'
                           : '전 구간'
-                        : en
-                          ? 'Time attack · Full'
-                          : '타임 어택 · 전 구간'}
+                        : setup.driftFree && settings.driftEnabled && !isLegend(setup.car)
+                          ? en
+                            ? 'Free drive · Full · Unranked'
+                            : '자유주행 · 전 구간 · 미기록'
+                          : en
+                            ? 'Time attack · Full'
+                            : '타임 어택 · 전 구간'}
                     </option>
                     {drills.map((id) => (
                       <option value={id}>
