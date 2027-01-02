@@ -5,7 +5,10 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { makeCourse } from './course';
+import { makeCourse, type LabCourse } from './course';
+import { parseTrack } from '../../src/shared/circuit/track';
+import { PracticeTimer } from '../../src/shared/circuit/practice';
+import { mountainSection } from '../../src/shared/mountain';
 import type * as TireFeedback from '../../src/shared/tire-feedback';
 import type * as RollingGrip from '../../src/physics/rolling-grip';
 import { runTrial, manualManeuver, type Trial, type TrialRow, type Input } from './trial';
@@ -281,6 +284,7 @@ if (!out.startsWith(root + '/'))
   throw Error('Output must stay in the owned lab artifacts directory');
 const sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 const course = makeCourse();
+let outputCourse: LabCourse = course;
 
 it('runs the selected physical diagnosis with no product changes', async () => {
   expect(course.track.closed).toBe(false);
@@ -293,7 +297,125 @@ it('runs the selected physical diagnosis with no product changes', async () => {
       ? Number(process.env.DRIFT_LAB_SPEED_KMH ?? 52)
       : 52;
   if (!Number.isFinite(target) || target < 25 || target > 75) throw Error('Invalid target speed');
-  if (process.env.DRIFT_LAB_STAGE === 'gain-transition') {
+  if (process.env.DRIFT_LAB_STAGE === 'haruna') {
+    const track = parseTrack(
+      JSON.parse(readFileSync('public/circuits/haruna.json', 'utf8')),
+      'haruna',
+    );
+    const start = new PracticeTimer(track, mountainSection(track, 'switchbacks')).start;
+    expect(start).toBe(2118);
+    const entry = track.points[2133]!.s,
+      apex = track.points[2155]!.s,
+      exit = track.points[2178]!.s;
+    const actual: LabCourse = {
+      track,
+      entry,
+      apex,
+      exit,
+      spec: {
+        radiusM: 50,
+        approachM: entry - track.points[start]!.s,
+        halfWidthM: 3,
+        recoveryM: 12,
+      },
+    };
+    outputCourse = actual;
+    const cars = (process.env.DRIFT_LAB_CARS ?? 'ae86,nsx').split(',');
+    const kmh = Number(process.env.DRIFT_LAB_SPEED_KMH ?? 62);
+    if (!Number.isFinite(kmh) || kmh < 35 || kmh > 85) throw Error('Invalid real-course speed');
+    const normalized = (rows: readonly TrialRow[]) =>
+      rows.map((r) => {
+        const { rearGate: _g, rearAlphaRatio: _a, rearUtilization: _u, ...obs } = r.obs;
+        return { ...r, obs };
+      });
+    const pilotMethod = process.env.DRIFT_LAB_PILOT ?? 'short';
+    const direction = -1; // right-hand turn, real downhill circuit
+    for (const car of cars) {
+      if (!isCar(car)) throw Error('Unknown car: ' + car);
+      const common = {
+        car,
+        targetKmh: kmh,
+        course: actual,
+        startIndex: start,
+        trackApproach: true,
+        entryLeadM: 7.5,
+        recoveryM: 12,
+        maxManeuverTicks: 1600,
+        assists,
+      };
+      const grip = await runTrial({
+        ...common,
+        name: car + '-haruna-grip-stock',
+        maneuver: 'grip',
+        onTick: (active) => onTick('stock', active),
+      });
+      trials.push(grip);
+      const selected = process.env.DRIFT_LAB_ONLY?.split(',') ?? [
+        'stock',
+        'rear-directional',
+        'rear-onset',
+      ];
+      const candidates: Variant[] = ['stock', 'rear-directional', 'rear-onset'];
+      for (const variant of candidates.filter((v) => v !== 'stock' && selected.includes(v))) {
+        const g = await runTrial({
+          ...common,
+          name: car + '-haruna-grip-' + variant,
+          maneuver: 'grip',
+          tape: grip.tape,
+          onTick: (active, _i, p, e) => onTick(variant, active, p, e),
+          stabilityPercent: () => 100 * (1 - control.gain),
+        });
+        expect(JSON.stringify(normalized(g.rows.slice(0, grip.tape.entryTick)))).toBe(
+          JSON.stringify(normalized(grip.rows.slice(0, grip.tape.entryTick))),
+        );
+        if (summarize(g).maxRearGate === 0)
+          expect(JSON.stringify(normalized(g.rows))).toBe(JSON.stringify(normalized(grip.rows)));
+        trials.push(g);
+      }
+      if (process.env.DRIFT_LAB_CASES === 'grip') continue;
+      // A genuine simulated driver: short transfer/lift/turn, followed
+      // by ordinary pursuit and pace feedback. It emits raw controls,
+      // never edits the car. The exact tape is then replayed unchanged.
+      const pilot = await runTrial({
+        ...common,
+        name: car + '-haruna-pilot-onset',
+        maneuver: 'flick',
+        onTick: (active, _i, p, e) => onTick('rear-onset', active, p, e),
+        stabilityPercent: () => 100 * (1 - control.gain),
+        driver: (i, ordinary) => {
+          const outside = pilotMethod === 'long' ? 22 : 16,
+            turn = pilotMethod === 'long' ? 80 : 60;
+          if (i < outside) return [0.14, 0, -direction * 0.72];
+          if (i < turn) return [0, 0, direction * 0.95];
+          if (i < turn + 22) return [Math.max(ordinary[0], 0.18), 0, ordinary[2]];
+          return ordinary;
+        },
+      });
+      trials.push(pilot);
+      expect(JSON.stringify(normalized(pilot.rows.slice(0, grip.tape.entryTick)))).toBe(
+        JSON.stringify(normalized(grip.rows.slice(0, grip.tape.entryTick))),
+      );
+      for (const variant of candidates.filter((v) => selected.includes(v))) {
+        const t = await runTrial({
+          ...common,
+          name: car + '-haruna-paired-' + variant,
+          maneuver: 'flick',
+          tape: pilot.tape,
+          onTick: (active, _i, p, e) => onTick(variant, active, p, e),
+          stabilityPercent: () => 100 * (1 - control.gain),
+        });
+        expect(JSON.stringify(normalized(t.rows.slice(0, pilot.tape.entryTick)))).toBe(
+          JSON.stringify(normalized(pilot.rows.slice(0, pilot.tape.entryTick))),
+        );
+        expect(JSON.stringify(t.tape.frames)).toBe(
+          JSON.stringify(pilot.tape.frames.slice(0, t.tape.frames.length)),
+        );
+        if (variant === 'rear-onset')
+          expect(JSON.stringify(t.rows)).toBe(JSON.stringify(pilot.rows));
+        trials.push(t);
+      }
+    }
+  } else if (process.env.DRIFT_LAB_STAGE === 'gain-transition') {
     const cars = (process.env.DRIFT_LAB_CARS ?? 'ae86,nsx').split(',');
     const cases = process.env.DRIFT_LAB_CASES?.split(',') ?? ['grip', 'late-counter', 'low'];
     const variants: Variant[] = [
@@ -523,7 +645,7 @@ it('runs the selected physical diagnosis with no product changes', async () => {
     out,
     JSON.stringify({
       sha,
-      course,
+      course: outputCourse,
       stage: process.env.DRIFT_LAB_STAGE ?? 'baseline',
       trials,
       summaries: trials.map(summarize),
