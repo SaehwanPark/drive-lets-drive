@@ -95,13 +95,7 @@ vi.mock('../../src/physics/rolling-grip', async (original) => {
         out.side = 0;
       if (control.variant === 'axle-yaw' || control.variant === 'combined-axle-recovery')
         out.yaw = 0;
-      if (
-        control.variant === 'rear-selective' ||
-        control.variant === 'rear-coherent' ||
-        control.variant === 'rear-steering' ||
-        control.variant === 'rear-directional' ||
-        control.variant === 'rear-onset'
-      ) {
+      if (isGate(control.variant)) {
         // Attenuate only real correction deltas, never add new impulses.
         out.yaw *= 1 - control.gain;
         out.side *= 1 - control.gain;
@@ -114,14 +108,7 @@ vi.mock('../../src/physics/rolling-grip', async (original) => {
         control.variant === 'combined-axle-recovery' ||
         control.variant === 'band-support-stability-recovery-off'
           ? 0
-          : value *
-            (control.variant === 'rear-selective' ||
-            control.variant === 'rear-coherent' ||
-            control.variant === 'rear-steering' ||
-            control.variant === 'rear-directional' ||
-            control.variant === 'rear-onset'
-              ? 1 - control.gain
-              : 1);
+          : value * (isGate(control.variant) ? 1 - control.gain : 1);
       control.rollingAcceleration = value;
       control.appliedRollingAcceleration = actual;
       return actual;
@@ -144,12 +131,15 @@ vi.mock('../../src/physics/rolling-grip', async (original) => {
 });
 
 let gate: RearSlideGate = clearGate;
-const isGate = (variant: Variant) =>
-  variant === 'rear-selective' ||
-  variant === 'rear-coherent' ||
-  variant === 'rear-steering' ||
-  variant === 'rear-directional' ||
-  variant === 'rear-onset';
+function isGate(variant: Variant) {
+  return (
+    variant === 'rear-selective' ||
+    variant === 'rear-coherent' ||
+    variant === 'rear-steering' ||
+    variant === 'rear-directional' ||
+    variant === 'rear-onset'
+  );
+}
 function onTick(variant: Variant, active: boolean, previous?: TrialRow, elasticDeg = 0) {
   gate =
     active && isGate(variant)
@@ -305,7 +295,7 @@ it('runs the selected physical diagnosis with no product changes', async () => {
   if (!Number.isFinite(target) || target < 25 || target > 75) throw Error('Invalid target speed');
   if (process.env.DRIFT_LAB_STAGE === 'gain-transition') {
     const cars = (process.env.DRIFT_LAB_CARS ?? 'ae86,nsx').split(',');
-    const cases = process.env.DRIFT_LAB_CASES?.split(',') ?? ['grip', 'unwind', 'low'];
+    const cases = process.env.DRIFT_LAB_CASES?.split(',') ?? ['grip', 'late-counter', 'low'];
     const variants: Variant[] = [
       'stock',
       'rear-selective',
@@ -314,7 +304,7 @@ it('runs the selected physical diagnosis with no product changes', async () => {
       'rear-directional',
       'rear-onset',
     ];
-    const selected = process.env.DRIFT_LAB_ONLY?.split(',') ?? variants;
+    const selected = process.env.DRIFT_LAB_ONLY?.split(',') ?? ['stock', 'rear-onset'];
     if (selected.some((v) => !variants.some((x) => x === v)))
       throw Error('Unknown transition variant');
     for (const car of cars) {
@@ -385,7 +375,7 @@ it('runs the selected physical diagnosis with no product changes', async () => {
             JSON.stringify(tape.frames.slice(0, t.tape.frames.length)),
           );
           if (variant === 'stock') ordinary = t;
-          if (!manual && ordinary && summarize(t).gateTicks === 0)
+          if (ordinary && summarize(t).maxRearGate === 0)
             expect(JSON.stringify(normalized(t.rows))).toBe(
               JSON.stringify(normalized(ordinary.rows)),
             );
