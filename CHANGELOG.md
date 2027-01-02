@@ -5,6 +5,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [Unreleased]
 
+## [1.184.0] - 2027-01-02
+
+- Add optional versioned inertia drift assistance to unranked Haruna solo practice and explicitly selected full-course free drive. Directional keyboard request briefly transfers steering and eases measured rear recovery only while assistance is armed. Direct steering/driver pedals, stock OFF handling, v1 practice replay, and ranked records remain protected. (#574)
+
 ## [1.183.30] - 2027-01-02
 
 - Break up the eastern Numanohara meadow into sheltered sedge and bamboo colonies, bed the lower Haruna scree into its existing slope, and open the Third Street gallery approach through its existing garden with a clearer merchant/print-work frontage. Road, handling, and recorded-run contracts are unchanged (#493, #497, #500).
