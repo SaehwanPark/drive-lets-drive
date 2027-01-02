@@ -14,7 +14,7 @@ import { isDrivingMode, isVehicleId } from '../shared/presets';
 // A donor preset alone cannot identify a mountain car. Only a tagged solo
 // drill opts into steering. Old 80A tapes may already contain logical bits.
 export interface DriftPractice {
-  readonly version: 1;
+  readonly version: 1 | 2;
   readonly car: CarId;
   readonly drill: Drill;
   readonly uphill: boolean;
@@ -250,7 +250,7 @@ export function parseReplayDocument(raw: unknown): ReplayDocument | null {
   if (practice !== undefined) {
     if (
       !isRecord(practice) ||
-      practice.version !== 1 ||
+      (practice.version !== 1 && practice.version !== 2) ||
       !isCar(practice.car) ||
       typeof practice.uphill !== 'boolean' ||
       raw.dtSec !== FIXED_DT ||
@@ -259,7 +259,12 @@ export function parseReplayDocument(raw: unknown): ReplayDocument | null {
       return null;
     const drill = drills.find((id) => id === practice.drill);
     if (!drill) return null;
-    driftPractice = { version: 1, car: practice.car, uphill: practice.uphill, drill };
+    driftPractice = {
+      version: practice.version,
+      car: practice.car,
+      uphill: practice.uphill,
+      drill,
+    };
   }
   const samples: ReplayInputSample[] = [];
   for (const item of raw.samples) {

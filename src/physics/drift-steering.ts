@@ -46,6 +46,7 @@ export class DriftSteering implements DriftFeedback {
     stock: number,
     autoCounter: number,
     slip: number,
+    v2 = false,
   ): number {
     const intent = this.intent;
     const offset = this.afterRad - this.beforeRad;
@@ -73,16 +74,18 @@ export class DriftSteering implements DriftFeedback {
     if (intent.phase === 'entry') {
       this.transferTicks =
         this.action === 'input' &&
-        speed >= 8 &&
+        speed >= (v2 ? 35 / 3.6 : 8) &&
         speed <= 22 &&
-        Math.abs(this.afterRad) < 0.012 &&
-        Math.abs(yaw) < 0.16 &&
-        Math.abs(slip) < 0.025 &&
+        Math.abs(this.afterRad) < (v2 ? 0.055 : 0.012) &&
+        Math.abs(yaw) < (v2 ? 0.28 : 0.16) &&
+        Math.abs(slip) < (v2 ? 0.035 : 0.025) &&
         Math.max(front, rear) < 0.78
-          ? 8
+          ? v2
+            ? 22
+            : 8
           : 0;
     }
-    if (releasing || raw.brake || raw.handbrake || front > 0.95 || rear > 0.95)
+    if (releasing || raw.brake || raw.handbrake || front > (v2 ? 1.12 : 0.95) || rear > 0.95)
       this.transferTicks = 0;
 
     // Never drive back through centre toward an earlier key after neutral.
@@ -98,7 +101,7 @@ export class DriftSteering implements DriftFeedback {
     if (this.transferTicks > 0) {
       this.transferTicks--;
       this.action = 'transfer';
-      target = -side * Math.min(0.17 * lock, degToRad(2));
+      target = -side * Math.min((v2 ? 0.72 : 0.17) * lock, degToRad(v2 ? 7 : 2));
     } else if (!releasing && side * slip > 0 && side * yaw > 0) {
       // Only unwind a developing slide into the requested turn. Use the
       // stronger of stock rescue and the measured request, never their sum.
@@ -116,7 +119,14 @@ export class DriftSteering implements DriftFeedback {
       }
     }
 
-    const next = digitalStep(this.afterRad, target, raw, config, dt, lock);
+    const next = digitalStep(
+      this.afterRad,
+      target,
+      raw,
+      config,
+      dt,
+      lock * (v2 && !releasing ? 1.35 : 1),
+    );
     // Sport can give a long-held key slightly more lock. Hand that stock
     // command back during release so a held key cannot prolong the assist.
     const limit = releasing && raw.steer ? Math.max(lock, Math.abs(stock)) : lock;

@@ -421,6 +421,9 @@ export class VehiclePhysicsRig {
   get drift() {
     return this.inputAssistState.drift;
   }
+  get driftPhysics() {
+    return this.inputAssistState.driftPhysics;
+  }
 
   getDrivingMode(): DrivingMode {
     return this.drivingMode;
@@ -774,8 +777,13 @@ export class VehiclePhysicsRig {
   }
 
   /** Advances one 120 Hz tick. Rapier queries can still allocate JS wrappers. */
-  step(rawInput: Readonly<RawInputFrame>, dt = FIXED_DT, driftPractice = false): void {
-    this.prepare(rawInput, dt, driftPractice);
+  step(
+    rawInput: Readonly<RawInputFrame>,
+    dt = FIXED_DT,
+    driftPractice = false,
+    driftV2 = false,
+  ): void {
+    this.prepare(rawInput, dt, driftPractice, driftV2);
     if (this.kinematicOverride) return;
     stepRigidWorld(this.world, this.eventQueue);
     this.drainCollisionEvents();
@@ -872,7 +880,12 @@ export class VehiclePhysicsRig {
     Object.assign(this.snapshot.prevRotation, this.snapshot.rotation);
   }
 
-  private prepare(rawInput: Readonly<RawInputFrame>, dt: number, driftPractice = false): void {
+  private prepare(
+    rawInput: Readonly<RawInputFrame>,
+    dt: number,
+    driftPractice = false,
+    driftV2 = false,
+  ): void {
     // Store previous pose for smooth render interpolation
     const prevPos = this.snapshot.prevPosition;
     const currPos = this.snapshot.position;
@@ -953,7 +966,17 @@ export class VehiclePhysicsRig {
       chassisSlipRad,
       dt,
     );
-    const support = race
+    const driftPhysics = this.inputAssistState.driftPhysics;
+    // The v1 and unassisted paths keep the original arithmetic and forces.
+    driftPhysics.step(
+      driftV2 && !race,
+      rawInput,
+      this.snapshot,
+      this.drift.intent,
+      this.preset.tire,
+      dt,
+    );
+    const originalSupport = race
       ? 0
       : cornerSupport(
           forwardSpeed,
@@ -961,6 +984,9 @@ export class VehiclePhysicsRig {
           rawInput.handbrake,
           chassisSlipRad,
         );
+    const support = driftPhysics.arm ? originalSupport * (1 - driftPhysics.arm) : originalSupport;
+    driftPhysics.support = support;
+    const driftGain = driftPhysics.gain;
     const steeringGrip = Math.max(grip, support);
     const stiffness = 1 + 1.85 * support;
     const processed = stepInputAssist(
@@ -981,6 +1007,7 @@ export class VehiclePhysicsRig {
       this.snapshot.yawRateRadS,
       this.snapshot,
       driftPractice,
+      driftV2 && !race,
     );
 
     this.penalty?.apply(processed, horizSpeed, forwardSpeed);
@@ -1067,6 +1094,10 @@ export class VehiclePhysicsRig {
         dt,
         correction,
       );
+      if (driftGain) {
+        correction.yaw *= 1 - driftGain;
+        correction.side *= 1 - driftGain;
+      }
       if (correction.yaw) this.applyYawImpulse(correction.yaw * this.yawInertia);
       if (correction.side) {
         const impulse = correction.side * this.preset.massKg;
@@ -1612,7 +1643,7 @@ export class VehiclePhysicsRig {
       if (sliding) stability = Math.max(modeParams.stabilityStrength, recoveryAssist * 1.6);
       else if (grip < 1 && !rawInput.steer && !rawInput.handbrake && !rawInput.brake)
         stability = straightStability(processed.steerAngleRad, chassisSlipRad, yawRate, grip);
-      const stabil = stability * ((rawInput.assists?.stability ?? 100) / 100);
+      const stabil = stability * ((rawInput.assists?.stability ?? 100) / 100) * (1 - driftGain);
       if (stabil > 0.01) {
         // When velocity points right of nose (+lateralSpeed), rear is sliding right (oversteer left),
         // so apply a restoring negative yaw torque (right) to realign the nose with travel.
@@ -1660,7 +1691,8 @@ export class VehiclePhysicsRig {
         grip,
         support,
       );
-      if (acceleration) this.applyYawImpulse(acceleration * this.yawInertia * dt);
+      if (acceleration && driftGain !== 1)
+        this.applyYawImpulse(acceleration * (1 - driftGain) * this.yawInertia * dt);
     }
 
     // Step 6: Anti-flip pitch/roll damping & restoring torque (prevents unfair curb flips)

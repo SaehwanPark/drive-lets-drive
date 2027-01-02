@@ -15,6 +15,7 @@ export async function mountainSimulation(
   car: MountainCar,
   seed: number,
   driftDrill?: Drill,
+  practiceVersion: 1 | 2 = 1,
 ) {
   if (driftDrill && start !== practiceStart(track, driftDrill))
     throw Error('Drift assistance requires a practice start');
@@ -25,7 +26,12 @@ export async function mountainSimulation(
     drivingMode: 'Sport',
     seed,
     ...(driftDrill && {
-      driftPractice: { version: 1, car, drill: driftDrill, uphill: track.direction === 'reverse' },
+      driftPractice: {
+        version: practiceVersion,
+        car,
+        drill: driftDrill,
+        uphill: track.direction === 'reverse',
+      },
     }),
   });
   if (preset.mountain || preset.track) sim.loadPreset(preset, true);
@@ -42,7 +48,14 @@ export async function replayMountainPractice(track: Track, tape: ReplayDocument)
   )
     throw Error('Expected a matching practice recording');
   const start = practiceStart(track, practice.drill);
-  const sim = await mountainSimulation(track, start, practice.car, tape.seed, practice.drill);
+  const sim = await mountainSimulation(
+    track,
+    start,
+    practice.car,
+    tape.seed,
+    practice.drill,
+    practice.version,
+  );
   sim.reset();
   return sim;
 }

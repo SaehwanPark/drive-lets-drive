@@ -72,9 +72,13 @@ export class HeadlessSimulation {
     return new HeadlessSimulation(options.layout, seed, VEHICLE_PRESETS[presetId], mode, practice);
   }
 
+  get driftPhysics() {
+    return this.rig.driftPhysics;
+  }
+
   step(input: Readonly<RawInputFrame>, dt = FIXED_DT): void {
     this.replay.record(this.rig.snapshot.tick, input);
-    this.rig.step(input, dt, !!this.replay.driftPractice);
+    this.rig.step(input, dt, !!this.replay.driftPractice, this.replay.driftPractice?.version === 2);
   }
 
   createCircuitField(entries: readonly { preset: VehiclePreset; mode: DrivingMode }[]) {

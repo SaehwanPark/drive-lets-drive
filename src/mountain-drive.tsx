@@ -48,7 +48,7 @@ export async function driveMountain(
   const en = settings.language === 'en',
     run = await mountainRun(track, setup, settings, trip),
     start = run.start;
-  const sim = await mountainSimulation(track, start, setup.car, 71, run.driftDrill);
+  const sim = await mountainSimulation(track, start, setup.car, 71, run.driftDrill, 2);
   let renderer: RendererController;
   try {
     renderer = await RendererController.create(canvas, sim.layout, sim.getPreset());

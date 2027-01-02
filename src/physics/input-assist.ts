@@ -1,3 +1,4 @@
+import { DriftPhysics } from './drift-physics';
 import { digitalStep, DriftSteering } from './drift-steering';
 import { clamp, clamp01, degToRad, expDamp, sign, smoothstep } from '../shared/math';
 export { applyMouseSteerCurve } from '../shared/mouse-curve';
@@ -6,6 +7,7 @@ import type { ProcessedInputFrame, RawInputFrame, VehicleSnapshot } from '../sha
 
 export interface InputAssistState {
   readonly drift: DriftSteering;
+  readonly driftPhysics: DriftPhysics;
   smoothedSteerNorm: number;
   smoothedFreelookYaw: number;
   smoothedFreelookPitch: number;
@@ -17,6 +19,7 @@ export interface InputAssistState {
 export function createInputAssistState(): InputAssistState {
   return {
     drift: new DriftSteering(),
+    driftPhysics: new DriftPhysics(),
     smoothedSteerNorm: 0,
     smoothedFreelookYaw: 0,
     smoothedFreelookPitch: 0,
@@ -81,6 +84,7 @@ export function stepInputAssist(
   yawRateRadS = 0,
   car?: Readonly<VehicleSnapshot>,
   driftPractice = false,
+  driftV2 = false,
 ): ProcessedInputFrame {
   const absSpeed = Math.abs(forwardSpeedMs);
   const rawSteer = clamp(raw.steer, -1, 1);
@@ -156,6 +160,7 @@ export function stepInputAssist(
     stock,
     countersteerRad,
     chassisSlipAngleRad,
+    driftV2,
   );
   if (state.drift.action === 'recover') countersteerRad = totalSteerRad - baseSteerRad;
 
