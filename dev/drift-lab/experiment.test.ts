@@ -258,6 +258,15 @@ function counterEarlier(input: Input, i: number): Input {
   if (i < 235) return [0.32, 0, 0.16];
   return unwind(input, i);
 }
+// The early sustained counter over-corrected onto the outside edge.
+// Preserve the original slide until the real inside divergence begins,
+// then use a brief counter and gentler inward steer through the apex.
+function counterLater(input: Input, i: number): Input {
+  if (i < 180) return unwind(input, i);
+  if (i < 194) return [0.32, 0, -0.08];
+  if (i < 260) return [0.32, 0, 0.3];
+  return unwind(input, i);
+}
 const root = resolve('artifacts/drift-lab80');
 const out = resolve(process.env.DRIFT_LAB_OUT ?? root + '/baseline.json');
 if (!out.startsWith(root + '/'))
@@ -283,7 +292,13 @@ it('runs the selected physical diagnosis with no product changes', async () => {
       // the fixed control input; the manual pair shares the exact same
       // approach, then uses a full early-unwind tape.
       for (const test of cases) {
-        if (test !== 'grip' && test !== 'unwind' && test !== 'counter' && test !== 'low')
+        if (
+          test !== 'grip' &&
+          test !== 'unwind' &&
+          test !== 'counter' &&
+          test !== 'late-counter' &&
+          test !== 'low'
+        )
           throw Error('Unknown transition case');
         if (test === 'low' && car !== 'ae86') continue;
         const kmh = test === 'low' ? 30 : target;
@@ -298,12 +313,16 @@ it('runs the selected physical diagnosis with no product changes', async () => {
           maxManeuverTicks,
           onTick: (active) => onTick('stock', active),
         });
-        const manual = test === 'unwind' || test === 'counter';
+        const manual = test === 'unwind' || test === 'counter' || test === 'late-counter';
         const frames = manual
           ? [
               ...base.tape.frames.slice(0, base.tape.entryTick),
               ...Array.from({ length: maxManeuverTicks }, (_, i) =>
-                (test === 'counter' ? counterEarlier : unwind)(manualManeuver('flick', i), i),
+                (test === 'counter'
+                  ? counterEarlier
+                  : test === 'late-counter'
+                    ? counterLater
+                    : unwind)(manualManeuver('flick', i), i),
               ),
             ]
           : base.tape.frames;
