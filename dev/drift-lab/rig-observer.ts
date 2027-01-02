@@ -12,6 +12,7 @@ export interface AssistTrace {
   readonly appliedRollingAcceleration: number;
   readonly frontChanges: number;
   readonly rearGate?: number;
+  readonly intentArm?: number;
   readonly rearAlphaRatio?: number;
   readonly rearUtilization?: number;
 }

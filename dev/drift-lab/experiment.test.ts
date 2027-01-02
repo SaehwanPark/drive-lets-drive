@@ -218,7 +218,12 @@ const assists = () => ({
   appliedRollingAcceleration: control.appliedRollingAcceleration,
   frontChanges: control.frontChanges,
   ...(isGate(control.variant)
-    ? { rearGate: gate.gain, rearAlphaRatio: gate.alphaRatio, rearUtilization: gate.utilization }
+    ? {
+        rearGate: control.gain,
+        ...(isIntent(control.variant) ? { intentArm: control.arm } : {}),
+        rearAlphaRatio: gate.alphaRatio,
+        rearUtilization: gate.utilization,
+      }
     : {}),
 });
 function longest(rows: readonly TrialRow[], f: (row: TrialRow) => boolean) {
@@ -269,6 +274,8 @@ export function summarize(t: Trial) {
     jointTicks: longest(rows, joint),
     maxRearGate: max((r) => r.obs.rearGate ?? 0),
     gateTicks: rows.filter((r) => (r.obs.rearGate ?? 0) > 1e-6).length,
+    maxIntentArm: max((r) => r.obs.intentArm ?? 0),
+    armTicks: rows.filter((r) => (r.obs.intentArm ?? 0) > 1e-6).length,
     maxOffset: max((r) => Math.abs(r.lateral)),
     peakYaw: max((r) => Math.abs(r.yawRadS)),
     minRearLoad: Math.min(...rows.map((r) => r.wheel[2]!.loadN + r.wheel[3]!.loadN)),
@@ -385,7 +392,13 @@ it('runs the selected physical diagnosis with no product changes', async () => {
     if (!Number.isFinite(kmh) || kmh < 35 || kmh > 85) throw Error('Invalid real-course speed');
     const normalized = (rows: readonly TrialRow[]) =>
       rows.map((r) => {
-        const { rearGate: _g, rearAlphaRatio: _a, rearUtilization: _u, ...obs } = r.obs;
+        const {
+          rearGate: _g,
+          rearAlphaRatio: _a,
+          rearUtilization: _u,
+          intentArm: _arm,
+          ...obs
+        } = r.obs;
         return { ...r, obs };
       });
     const pilotMethod = process.env.DRIFT_LAB_PILOT ?? 'short';
@@ -546,7 +559,13 @@ it('runs the selected physical diagnosis with no product changes', async () => {
         let ordinary: Trial | undefined;
         const normalized = (rows: readonly TrialRow[]) =>
           rows.map((r) => {
-            const { rearGate: _g, rearAlphaRatio: _a, rearUtilization: _u, ...obs } = r.obs;
+            const {
+              rearGate: _g,
+              rearAlphaRatio: _a,
+              rearUtilization: _u,
+              intentArm: _arm,
+              ...obs
+            } = r.obs;
             return { ...r, obs };
           });
         for (const variant of variants.filter((v) => selected.includes(v))) {
