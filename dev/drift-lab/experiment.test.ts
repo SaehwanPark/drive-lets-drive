@@ -278,7 +278,13 @@ it('runs the selected physical diagnosis with no product changes', async () => {
   expect(course.track.closed).toBe(false);
   expect(course.exit - course.entry).toBeCloseTo((Math.PI * course.spec.radiusM) / 2, 1);
   const trials: Trial[] = [];
-  const target = 52;
+  // The alternative speed is only for gain-transition cases, not the
+  // pinned original 80L diagnostic. Use the actual accelerated state.
+  const target =
+    process.env.DRIFT_LAB_STAGE === 'gain-transition'
+      ? Number(process.env.DRIFT_LAB_SPEED_KMH ?? 52)
+      : 52;
+  if (!Number.isFinite(target) || target < 25 || target > 75) throw Error('Invalid target speed');
   if (process.env.DRIFT_LAB_STAGE === 'gain-transition') {
     const cars = (process.env.DRIFT_LAB_CARS ?? 'ae86,nsx').split(',');
     const cases = process.env.DRIFT_LAB_CASES?.split(',') ?? ['grip', 'unwind', 'low'];
