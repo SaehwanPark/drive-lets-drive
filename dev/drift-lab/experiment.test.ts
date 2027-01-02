@@ -8,7 +8,8 @@ import { createHash } from 'node:crypto';
 import { makeCourse } from './course';
 import type * as TireFeedback from '../../src/shared/tire-feedback';
 import type * as RollingGrip from '../../src/physics/rolling-grip';
-import { runTrial, type Trial, type TrialRow, type Input } from './trial';
+import { runTrial, manualManeuver, type Trial, type TrialRow, type Input } from './trial';
+import { isCar } from '../../src/shared/fleet';
 
 type Variant =
   | 'stock'
@@ -200,6 +201,14 @@ export function summarize(t: Trial) {
     },
   };
 }
+function unwind(input: Input, i: number): Input {
+  if (i < 85) return input;
+  if (i < 126) return [0.22, 0, 0.4];
+  if (i < 155) return [0.32, 0, 0.05];
+  if (i < 315) return [0.32, 0, 0.37];
+  if (i < 365) return [0.28, 0, 0.28];
+  return input;
+}
 const root = resolve('artifacts/drift-lab80');
 const out = resolve(process.env.DRIFT_LAB_OUT ?? root + '/baseline.json');
 if (!out.startsWith(root + '/'))
@@ -212,7 +221,49 @@ it('runs the selected physical diagnosis with no product changes', async () => {
   expect(course.exit - course.entry).toBeCloseTo((Math.PI * course.spec.radiusM) / 2, 1);
   const trials: Trial[] = [];
   const target = 52;
-  if (process.env.DRIFT_LAB_STAGE !== 'variants') {
+  if (process.env.DRIFT_LAB_STAGE === 'representative') {
+    const cars = (process.env.DRIFT_LAB_CARS ?? 'ff_compact,nsx,gc8,evo6').split(',');
+    for (const car of cars) {
+      if (!isCar(car)) throw Error('Unknown car: ' + car);
+      const approach = await runTrial({
+        car,
+        name: car + '-approach',
+        maneuver: 'flick',
+        targetKmh: target,
+        course,
+        assists,
+        onTick: (active) => onTick('stock', active),
+      });
+      // The actual approach is identical for the pair; complete the fixed
+      // maneuver schedule even if the stock vehicle leaves the road early.
+      const frames = [...approach.tape.frames.slice(0, approach.tape.entryTick)];
+      for (let i = 0; i <= 660; i++) {
+        const raw = manualManeuver('flick', i);
+        frames.push(unwind(raw, i));
+      }
+      const tape = { entryTick: approach.tape.entryTick, frames };
+      for (const variant of ['stock', 'band-support-stability-off'] as const) {
+        const t = await runTrial({
+          car,
+          name: car + '-' + variant,
+          maneuver: 'flick',
+          targetKmh: target,
+          course,
+          tape,
+          assists,
+          onTick: (active) => onTick(variant, active),
+          stabilityOff: variant !== 'stock',
+        });
+        expect(JSON.stringify(t.rows.slice(0, tape.entryTick))).toBe(
+          JSON.stringify(approach.rows.slice(0, tape.entryTick)),
+        );
+        expect(JSON.stringify(t.tape.frames)).toBe(
+          JSON.stringify(tape.frames.slice(0, t.tape.frames.length)),
+        );
+        trials.push(t);
+      }
+    }
+  } else if (process.env.DRIFT_LAB_STAGE !== 'variants') {
     for (const maneuver of ['grip', 'flick', 'trail'] as const) {
       trials.push(
         await runTrial({
@@ -250,15 +301,7 @@ it('runs the selected physical diagnosis with no product changes', async () => {
     const tape = alternative
       ? {
           entryTick: primary.tape.entryTick,
-          frames: primary.tape.frames.map((input, t): Input => {
-            const i = t - primary.tape.entryTick;
-            if (i < 85) return input;
-            if (i < 126) return [0.22, 0, 0.4];
-            if (i < 155) return [0.32, 0, 0.05];
-            if (i < 315) return [0.32, 0, 0.37];
-            if (i < 365) return [0.28, 0, 0.28];
-            return input;
-          }),
+          frames: primary.tape.frames.map((input, t) => unwind(input, t - primary.tape.entryTick)),
         }
       : primary.tape;
     const metric = summarize(primary);
