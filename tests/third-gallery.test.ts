@@ -4,7 +4,14 @@ import { makeInput } from '../dev/headless/scenarios';
 import { CitySimulation } from '../src/core';
 import { PHILLY_GRAPH as graph, PHILLY_WORLD_LAYOUT as layout } from '../src/data/philly-city';
 import { galleryGeometry } from '../src/renderer/third-gallery';
-import { eastWalk, terraceAxis } from '../src/renderer/third-garden';
+import {
+  eastWalk,
+  terraceAxis,
+  galleryWalks,
+  galleryWalkMargin,
+  gardenCircle,
+  walkBack,
+} from '../src/renderer/third-garden';
 
 const plots = layout.buildings!;
 const hall = plots.find((b) => b.id === 'third_gallery')!;
@@ -63,4 +70,19 @@ it('stops a Compact at the terrace glass and resets it back onto the ordinary st
   } finally {
     city.dispose();
   }
+});
+
+it('opens the visible gallery approaches without adding a physical obstacle or crossing the road', () => {
+  for (const { width, points } of galleryWalks) {
+    expect(points[0][0]).toBe(walkBack);
+    expect(points.at(-1)![0]).toBeLessThan(west);
+    for (const [x, z] of points) {
+      expect(x).toBeGreaterThanOrEqual(walkBack);
+      expect(z).toBeGreaterThan(210);
+      expect(z).toBeLessThan(405);
+      expect(galleryWalkMargin(x, z)).toBeCloseTo(-width / 2);
+    }
+  }
+  expect(galleryWalkMargin(848, 315)).toBeGreaterThan(10);
+  expect(galleryWalkMargin(gardenCircle.x, gardenCircle.z)).toBeGreaterThan(gardenCircle.radius);
 });

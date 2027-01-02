@@ -192,6 +192,23 @@ export class ThirdShops {
 export function thirdReveals(b: BlockDesign, at: Front, trim: MeshBatch) {
   const { pitch, level, axis, rise, columns, floors } = section(b, 1);
   const iron = b.old?.kind === 'press';
+  // The print works reads as a cast-iron structure supporting three-bay
+  // groups. The adjoining merchants keep their masonry and narrower
+  // independent window bays. Break the warehouse-like rhythmic equality.
+  if (iron) {
+    for (let i = 0; i <= columns; i += 3) {
+      const x = axis(i);
+      const width = pitch * 0.12;
+      const height = level(floors) - level(0) - 0.56;
+      trim.box(0x444b45, [0.18, height, width], at(x, level(0) + 0.22 + height / 2, 0.09));
+      trim.box(0x98917b, [0.24, 0.23, width + 0.16], at(x, level(0) + 0.26, 0.12));
+      trim.box(0x7d7c6d, [0.24, 0.29, width + 0.13], at(x, level(floors) - 0.5, 0.12));
+    }
+    for (let j = 1; j < floors; j++) {
+      trim.box(0x414b49, [0.12, 0.15, pitch * columns - 0.1], at(0, level(j), 0.06));
+      trim.box(0x8b846e, [0.19, 0.05, pitch * columns - 0.1], at(0, level(j) + 0.08, 0.09));
+    }
+  }
   for (let i = 0; i < columns; i++) {
     const pattern = Math.floor(i / 2) % 3;
     const w = pitch * ([0.248, 0.287, 0.348] as const)[pattern]!;
@@ -200,6 +217,12 @@ export function thirdReveals(b: BlockDesign, at: Front, trim: MeshBatch) {
     for (let j = 0; j < floors; j++) {
       const centre = level(j + 0.501);
       const spring = centre + h * 0.686;
+      if (!iron) {
+        // A masonry sill and the shadow below it make the upper storeys
+        // readable independently of glass/specular reflections.
+        trim.box(0x9e735c, [0.17, 0.105, 2 * w + 0.26], at(x, centre - h - 0.046, 0.085));
+        trim.box(0x593a2d, [0.1, 0.045, 2 * w + 0.19], at(x, centre - h - 0.12, 0.051));
+      }
       for (const s of [-1, 1]) {
         const edge = x + s * (w + 0.07);
         trim.box(

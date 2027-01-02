@@ -5,7 +5,7 @@ description: 대표 차량·트랙의 신규 참조 기반의 Blender 제작, �
 
 # 차량과 주행 시청각 연출
 
-- **직접 플레이 피드백 우선** · [78P 조작표 → 78Q 전체 화면 HUD → 78R 추적 시점](../../../docs/av-reference-rebuild.md#play-feedback)을 1.130.0에서 교정했다. 1.132.0 후 사용자 직접 플레이와 13:17 EST 확대 승인에 따라 [두 지역 배경](../../../docs/roadmap.md#world-art)부터 순차 제작한다. 첨부 사진은 관찰만 기록한다.
+- **직접 플레이 피드백 우선 · Phase 78 작업 범위 종료** · [2027-01-02 잔여 배경 마무리 및 미달 항목](../../../docs/data/av/phase78-finish/README.md)을 현행 판정으로 삼는다. 사람 체감 및 FH6 절대 품질은 미입증이다. 별도 사용자 요청 전 배경 추가 제작, 동일 실패 후보 반복, Phase 80L·제품 물리·공개 배포는 금지한다.
 
 [Phase 78 후속 순서](../../../docs/av-reference-rebuild.md)에서 첫 미통과 작업을 확인하고 [독립 감사](../../../docs/av-independent-audit-1200.md), [공통 판정](../../../docs/av-direction.md#criteria)을 읽는다. 종전 시청각 목표 실패. 이전 구현, 게임 계약, 1.114.2 후보 ZIP은 유지한다.
 

@@ -34,14 +34,25 @@ export function dressScarp({ seat, contact }: Scarp, kit: WaysideKit) {
     const relief = span * rng.range(0.38, 0.76);
     const lean = rng.range(-0.13, 0.13) * depth;
     if (span > 0.42) ledges.push({ s, r, span, depth });
-    contact(s, r, span * 0.86, depth * 0.89);
+    const bedded = smoothstep((1388 - scarpStart) * 3, (1396 - scarpStart) * 3, s);
+    contact(s, r, span * 0.86, depth * (0.89 - 0.19 * bedded));
     stone.add(
       rng.next() > 0.5 ? 'Talus1' : 'Talus0',
       (u, v, w) => {
         const a = c * u - t * w;
         const [x, y, z] = seat(s + a * span, r - (t * u + c * w) * depth + lean * a);
+        // Translate the toe and lip against the actual seat of each
+        // vertex, not the tangent normal of the whole boulder. A local
+        // normal offset on this steep cut can move a rock out of the
+        // substrate and expose a black underside. The exit's bedrock
+        // ribs are low, exposed surfaces; preserve the smaller chips.
         const h = (v - 0.041) * relief;
-        return [x + h * n.x, y + h * n.y, z + h * n.z];
+        const exposed = (v - 0.135) * relief * (span > 0.42 ? 0.59 : 0.8);
+        return [
+          x + (1 - bedded) * h * n.x,
+          y + (1 - bedded) * h * n.y + bedded * exposed,
+          z + (1 - bedded) * h * n.z,
+        ];
       },
       damp > 0.44 ? 0xced6b5 : 0xfff5e7,
       rng.range(0.92, 1.39) - 0.31 * damp,

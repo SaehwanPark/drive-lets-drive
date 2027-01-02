@@ -24,7 +24,12 @@ import { woodline } from '../src/renderer/haruna-woodline';
 import { forestBed } from '../src/renderer/haruna-forest-bed';
 import { openingEnd, beyondBend } from '../src/renderer/haruna-opening';
 import { trailBed } from '../src/renderer/haruna-trail';
-import { meadowShare, plantMeadow } from '../src/renderer/haruna-grassland';
+import {
+  eastMeadowShare,
+  meadowShare,
+  plantEastMeadow,
+  plantMeadow,
+} from '../src/renderer/haruna-grassland';
 import { exposure, grassland, habitat, regrowth } from '../src/renderer/haruna-ecotopes';
 import { groundCover } from '../src/renderer/haruna-coppice';
 import { emptyGrove } from '../src/renderer/circuit-grove';
@@ -398,6 +403,46 @@ it('beds Numanohara roots below the surveyed triangles without crossing the path
   expect(highest).toBeLessThan(0);
   expect(clearance).toBeGreaterThan(1.08);
   expect([96, 110, 117, 131].map(meadowShare)).toEqual([0, 1, 1, 0]);
+});
+
+it('breaks the eastern meadow into actual root-seated colonies without crossing the trail', async () => {
+  const kit = Uint8Array.from(readFileSync('public/av/haruna/wayside.glb'));
+  const { scene } = await new GLTFLoader()
+    .setMeshoptDecoder(MeshoptDecoder)
+    .parseAsync(kit.buffer, '');
+  let count = 0,
+    highest = -Infinity,
+    clearance = Infinity;
+  const types = new Set<string>();
+  const shares = new Set<number>();
+  plantEastMeadow(down, field, (part, at) => {
+    count++;
+    types.add(part.slice(0, -1));
+    const [x, , z] = at(0, 0, 0);
+    const { cross, along, path, open } = grassland(x, z);
+    expect(cross).toBeGreaterThan(8);
+    expect(open).toBeGreaterThan(0);
+    expect(eastMeadowShare(along / 3, x, z)).toBeGreaterThan(0);
+    expect(eastMeadowShare(64, x, z)).toBe(0);
+    expect(eastMeadowShare(170, x, z)).toBe(0);
+    shares.add(Math.round(eastMeadowShare(along / 3, x, z) * 10));
+    const geometry = scene.getObjectByName(part);
+    if (!(geometry instanceof Mesh)) throw Error('Missing meadow kit ' + part);
+    const points = geometry.geometry.getAttribute('position');
+    let radius = 0;
+    for (let i = 0; i < points.count; i++) {
+      const [u, y, w] = at(points.getX(i), points.getY(i), points.getZ(i));
+      radius = Math.max(radius, Math.hypot(u - x, w - z));
+      if (points.getY(i) < -0.1) highest = Math.max(highest, y - field.ground(u, w));
+    }
+    clearance = Math.min(clearance, path - radius, field.closest(x, z).d - radius);
+  });
+  expect(count).toBeGreaterThan(50);
+  expect(types).toEqual(new Set(['Sasa', 'Sedge']));
+  expect(shares.size).toBeGreaterThan(3);
+  expect(Number.isFinite(highest)).toBe(true);
+  expect(highest).toBeLessThan(0);
+  expect(clearance).toBeGreaterThan(1.02);
 });
 
 it('seats debris at 1368 on the exposed triangles and keeps the gravel shelf clear', () => {

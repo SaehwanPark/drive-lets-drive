@@ -6,7 +6,7 @@ import type { relief } from './circuit-relief';
 import type { Tree } from './haruna-coppice';
 import { boundary, grassland, habitat, patch } from './haruna-ecotopes';
 import { transform } from './haruna-bank';
-import { westDrift } from './haruna-grassland';
+import { eastMeadowShare, westDrift } from './haruna-grassland';
 
 type Field = ReturnType<typeof relief>;
 type Stands = ReturnType<typeof grove>;
@@ -132,7 +132,10 @@ export function apron(track: Track, field: Field, stands: Stands) {
         const spread = 0.77 + patch(x, z, 3) * 0.23;
         // Keep a broken layer below the stems. Preserve every draw so
         // the oak islands and the rest of the pass stay in place.
-        const share = side < 0 ? westDrift(i + along / 3, x, z, margin, wet) : 0;
+        const share =
+          side < 0
+            ? westDrift(i + along / 3, x, z, margin, wet)
+            : eastMeadowShare(i + along / 3, x, z);
         const base = width * (1 - 0.58 * share);
         stands.bracken.push({
           center: [x, y - 0.056, z],

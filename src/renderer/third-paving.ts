@@ -9,6 +9,7 @@ import {
   eastWalk,
   gardenAxis,
   gardenCircle,
+  galleryWalks,
   terraceAxis,
   thirdBeds,
   walkBack,
@@ -61,6 +62,27 @@ function courtMap(width: number, gallery?: BuildingBlockDef) {
     c.lineTo(walkBack, axis + half);
     c.closePath();
   }
+  if (gallery) {
+    // Build a single clip from the measured-width approach segments.
+    // The texture plane still ends at the existing gallery's west wall.
+    for (const { width, points } of galleryWalks) {
+      for (let i = 1; i < points.length; i++) {
+        const [a, b] = [points[i - 1]!, points[i]!];
+        const h = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const nx = ((a[1] - b[1]) * width) / (2 * h),
+          nz = ((b[0] - a[0]) * width) / (2 * h);
+        c.moveTo(a[0] - nx, a[1] - nz);
+        c.lineTo(b[0] - nx, b[1] - nz);
+        c.lineTo(b[0] + nx, b[1] + nz);
+        c.lineTo(a[0] + nx, a[1] + nz);
+        c.closePath();
+      }
+      for (const [x, z] of points) {
+        c.moveTo(x + width / 2, z);
+        c.arc(x, z, width / 2, 0, Math.PI * 2);
+      }
+    }
+  }
   c.clip();
   rect('#524940', walkBack, north, width, length);
   for (let row = 0; row < length / 0.68; row++) {
@@ -111,6 +133,48 @@ function courtMap(width: number, gallery?: BuildingBlockDef) {
     for (const u of [x - 0.275, e]) band(u, z - 0.275, 0.275, d + 0.55);
     for (const v of [z - 0.275, s]) band(x, v, w, 0.275);
     if (w > 4) c.clearRect(x + 1.8, z + 1.8, w - 3.6, d - 3.6);
+  }
+  if (gallery) {
+    // Distinct arrival walks, in stone with a darker brick header.
+    // Paint after the beds so the openings continue cleanly across them.
+    const finish = new SeededRng(497567);
+    for (const { width, points } of galleryWalks) {
+      c.lineJoin = 'round';
+      c.lineCap = 'round';
+      const stroke = (color: string, measure: number) => {
+        c.beginPath();
+        c.moveTo(points[0][0], points[0][1]);
+        for (const [x, z] of points.slice(1)) c.lineTo(x, z);
+        c.strokeStyle = color;
+        c.lineWidth = measure;
+        c.stroke();
+      };
+      stroke('#665343', width);
+      stroke('#aa8f77', width - 0.36);
+      stroke('#c0a98f', width - 0.84);
+      for (let i = 1; i < points.length; i++) {
+        const [a, b] = [points[i - 1]!, points[i]!],
+          h = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        c.save();
+        c.translate(a[0], a[1]);
+        c.rotate(Math.atan2(b[1] - a[1], b[0] - a[0]));
+        // Transverse seams recede towards the gallery entrance.
+        for (let row = 0; row < h - 0.03; row += 0.68) {
+          const len = Math.min(0.65, h - row);
+          for (let u = -width / 2 + 0.44; u < width / 2 - 0.48; u += 0.78) {
+            const shade = finish.range(52, 64);
+            rect(
+              'hsl(' + finish.range(26, 39) + ' 15% ' + shade + '%)',
+              row,
+              u,
+              len,
+              Math.min(0.75, width / 2 - 0.44 - u),
+            );
+          }
+        }
+        c.restore();
+      }
+    }
   }
   // A flush circular border echoes the gathering space at Third
   // and Walnut. No solid monument stands in the drivable lawn.

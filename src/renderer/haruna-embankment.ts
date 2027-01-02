@@ -6,7 +6,7 @@ import { SeededRng, lerp, smoothstep } from '../shared/math';
 import { habitat, patch, regrowth } from './haruna-ecotopes';
 import { lowerWall, footwall } from './haruna-footwall';
 import { bankCover } from './haruna-bank-cover';
-import { plantMeadow } from './haruna-grassland';
+import { plantEastMeadow, plantMeadow } from './haruna-grassland';
 import { faceSteps, scarpEnd, scarpStart, scarpSurface } from './haruna-scarp';
 import { dressScarp } from './haruna-talus';
 import type { Furrow } from './haruna-undergrowth';
@@ -254,6 +254,9 @@ export function embankments(
     new T.MeshStandardMaterial({ ...shared, map: stoneMap, bumpMap: stoneMap, bumpScale: 0.009 }),
   );
   plantMeadow(track, field, (kind, at, tint, value) =>
+    tufts.place(kind, kit[kind], stems, at, tint, value),
+  );
+  plantEastMeadow(track, field, (kind, at, tint, value) =>
     tufts.place(kind, kit[kind], stems, at, tint, value),
   );
   tufts.finish();

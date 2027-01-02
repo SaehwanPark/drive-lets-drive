@@ -1,0 +1,846 @@
+{
+  "origin": {
+    "district": "old",
+    "rev": "8bd86b03f67024d84d01fe0a0b00fbfa0d80853b",
+    "changes": "",
+    "chrome": "159.0.8154.113",
+    "appearance": [
+      1440,
+      900,
+      1
+    ],
+    "visible": "visible",
+    "settings": {
+      "driftEnabled": false,
+      "driftKey": "KeyX",
+      "language": "ko",
+      "assists": {
+        "response": 100,
+        "countersteer": 100,
+        "stability": 100
+      },
+      "graphics": "quality",
+      "guide": true,
+      "waitForFinish": false,
+      "scheme": "keyboard",
+      "keyboard": 100,
+      "mouse": 75,
+      "freelook": 100,
+      "muted": false,
+      "mix": {
+        "master": 0.65,
+        "drive": 0.78,
+        "traffic": 0.65,
+        "guidance": 0.88,
+        "radio": 0.45
+      }
+    },
+    "title": "도심 주행\n필라델피아\n영업 면허 · 면허 보유\n운행 시작\n승객 운송\nEnter\n차고\n차량 선택 · 구매 · 튜닝\nG\n메인 메뉴\nEsc\n설정\n백업\n제작 정보",
+    "stage": "midday",
+    "route": [
+      {
+        "id": "ns_4_5_0_r",
+        "x": 0,
+        "z": 315,
+        "ex": 0,
+        "ez": 210,
+        "district": "center_city",
+        "name": "Broad St",
+        "start": 0,
+        "length": 105,
+        "signal": true
+      },
+      {
+        "id": "ns_4_4_0_r",
+        "x": 0,
+        "z": 210,
+        "ex": 0,
+        "ez": 72,
+        "district": "center_city",
+        "name": "Broad St",
+        "start": 105,
+        "length": 138,
+        "signal": false
+      },
+      {
+        "id": "ch_loop_4",
+        "x": 0,
+        "z": 72,
+        "ex": 52,
+        "ez": 52,
+        "district": "center_city",
+        "name": "City Hall Apron",
+        "start": 243,
+        "length": 55.71355310873648,
+        "signal": false
+      },
+      {
+        "id": "ch_loop_5",
+        "x": 52,
+        "z": 52,
+        "ex": 72,
+        "ez": 0,
+        "district": "center_city",
+        "name": "City Hall Apron",
+        "start": 298.7135531087365,
+        "length": 55.71355310873648,
+        "signal": false
+      },
+      {
+        "id": "ew_4_4_0_f",
+        "x": 72,
+        "z": 0,
+        "ex": 220,
+        "ez": 0,
+        "district": "center_city",
+        "name": "Market St",
+        "start": 354.427106217473,
+        "length": 148,
+        "signal": true
+      },
+      {
+        "id": "ew_5_4_0_f",
+        "x": 220,
+        "z": 0,
+        "ex": 320,
+        "ez": 0,
+        "district": "center_city",
+        "name": "Market St",
+        "start": 502.427106217473,
+        "length": 100,
+        "signal": false
+      },
+      {
+        "id": "ew_5_4_1_f",
+        "x": 320,
+        "z": 0,
+        "ex": 420,
+        "ez": 0,
+        "district": "center_city",
+        "name": "Market St",
+        "start": 602.427106217473,
+        "length": 100,
+        "signal": true
+      },
+      {
+        "id": "ew_6_4_0_f",
+        "x": 420,
+        "z": 0,
+        "ex": 520,
+        "ez": 0,
+        "district": "center_city",
+        "name": "Market St",
+        "start": 702.427106217473,
+        "length": 100,
+        "signal": false
+      },
+      {
+        "id": "ew_6_4_1_f",
+        "x": 520,
+        "z": 0,
+        "ex": 620,
+        "ez": 0,
+        "district": "center_city",
+        "name": "Market St",
+        "start": 802.427106217473,
+        "length": 100,
+        "signal": true
+      },
+      {
+        "id": "ns_7_4_0_f",
+        "x": 620,
+        "z": 0,
+        "ex": 620,
+        "ez": 105,
+        "district": "old_city",
+        "name": "5th St",
+        "start": 902.427106217473,
+        "length": 105,
+        "signal": false
+      },
+      {
+        "id": "ns_7_4_1_f",
+        "x": 620,
+        "z": 105,
+        "ex": 620,
+        "ez": 210,
+        "district": "old_city",
+        "name": "5th St",
+        "start": 1007.427106217473,
+        "length": 105,
+        "signal": false
+      },
+      {
+        "id": "ns_7_5_0_f",
+        "x": 620,
+        "z": 210,
+        "ex": 620,
+        "ez": 315,
+        "district": "old_city",
+        "name": "5th St",
+        "start": 1112.427106217473,
+        "length": 105,
+        "signal": false
+      },
+      {
+        "id": "ns_7_5_1_f",
+        "x": 620,
+        "z": 315,
+        "ex": 620,
+        "ez": 420,
+        "district": "old_city",
+        "name": "5th St",
+        "start": 1217.427106217473,
+        "length": 105,
+        "signal": false
+      },
+      {
+        "id": "ew_7_6_0_f",
+        "x": 620,
+        "z": 420,
+        "ex": 730,
+        "ez": 420,
+        "district": "center_city",
+        "name": "Walnut St",
+        "start": 1322.427106217473,
+        "length": 110,
+        "signal": false
+      },
+      {
+        "id": "ew_7_6_1_f",
+        "x": 730,
+        "z": 420,
+        "ex": 840,
+        "ez": 420,
+        "district": "center_city",
+        "name": "Walnut St",
+        "start": 1432.427106217473,
+        "length": 110,
+        "signal": false
+      },
+      {
+        "id": "ns_8_5_1_r",
+        "x": 840,
+        "z": 420,
+        "ex": 840,
+        "ez": 315,
+        "district": "old_city",
+        "name": "3rd St (Old City)",
+        "start": 1542.427106217473,
+        "length": 105,
+        "signal": false
+      },
+      {
+        "id": "ns_8_5_0_r",
+        "x": 840,
+        "z": 315,
+        "ex": 840,
+        "ez": 210,
+        "district": "old_city",
+        "name": "3rd St (Old City)",
+        "start": 1647.427106217473,
+        "length": 105,
+        "signal": false
+      },
+      {
+        "id": "ns_8_4_1_r",
+        "x": 840,
+        "z": 210,
+        "ex": 840,
+        "ez": 105,
+        "district": "old_city",
+        "name": "3rd St (Old City)",
+        "start": 1752.427106217473,
+        "length": 105,
+        "signal": false
+      },
+      {
+        "id": "ns_8_4_0_r",
+        "x": 840,
+        "z": 105,
+        "ex": 840,
+        "ez": 0,
+        "district": "old_city",
+        "name": "3rd St (Old City)",
+        "start": 1857.427106217473,
+        "length": 105,
+        "signal": true
+      }
+    ],
+    "cameras": [
+      [
+        1576.427106217473,
+        "approach",
+        "chase"
+      ],
+      [
+        1595.55,
+        "third",
+        "chase"
+      ],
+      [
+        1666.427106217473,
+        "terrace",
+        "chase"
+      ]
+    ],
+    "pathsHash": "6ea79f7bfb97274e604fbff9843c3a89b375305a586af2d499dbb8b0ea9ce09b",
+    "entry": "/?seed=20261219",
+    "pilot": "81d56ed3edfe8057ad9042c9ea66b0d622fdc5597c0410f0121b03e83b2543c5",
+    "helper": "60662aa347429d51fea77df714e113a379655c8bc1ef4045a50dfc3226c065f0"
+  },
+  "approach": {
+    "rev": "8bd86b03f67024d84d01fe0a0b00fbfa0d80853b",
+    "pre": {
+      "surface": "cobblestone",
+      "glance": [
+        0,
+        0
+      ],
+      "media": "ff_compact",
+      "load": 0,
+      "tick": 18911,
+      "t": 157.59166666668767,
+      "stage": "midday",
+      "view": "chase",
+      "car": "ff_compact",
+      "cam": [
+        58.761308468721694,
+        841.4372031876982,
+        1.8316204805840894,
+        390.784614410832,
+        -0.04591816497285621,
+        -0.002815027805817371,
+        -0.0001293979138195097,
+        0.9989412300031258
+      ],
+      "x": 841.4698486328125,
+      "z": 385.8989562988281,
+      "speed": 25.544699813064305,
+      "rpm": 3051.1411690876885,
+      "gear": 1,
+      "collisions": 0,
+      "contact": 4,
+      "next": 15,
+      "progress": 1576.5281499186449,
+      "left": 70.89895629882812,
+      "light": "green",
+      "edge": "ns_8_5_1_r",
+      "yaw": -0.004035200352097411,
+      "goal": "ns_8_5_1_r",
+      "side": 1.4698486328125,
+      "audio": 157.61066666666667,
+      "traffic": [
+        [
+          39,
+          842.7000122070312,
+          372.6003112792969,
+          3.515470266342163
+        ]
+      ],
+      "guides": 0,
+      "revision": 0,
+      "phase": "tour",
+      "issue": "",
+      "backend": "WebGPU",
+      "ready": true,
+      "context": "running"
+    },
+    "post": {
+      "surface": "cobblestone",
+      "glance": [
+        0,
+        0
+      ],
+      "media": "ff_compact",
+      "load": 0,
+      "tick": 18945,
+      "t": 157.87500000002075,
+      "stage": "midday",
+      "view": "chase",
+      "car": "ff_compact",
+      "cam": [
+        58.65001754303759,
+        841.4523769169076,
+        1.8363665411705739,
+        388.84304648232103,
+        -0.04605350229415839,
+        -0.0020971425681508547,
+        -9.668355707157288e-05,
+        0.9989367685553379
+      ],
+      "x": 841.477294921875,
+      "z": 383.9552001953125,
+      "speed": 23.907394776963777,
+      "rpm": 2856.6878446623323,
+      "gear": 1,
+      "collisions": 0,
+      "contact": 4,
+      "next": 15,
+      "progress": 1578.4719060221605,
+      "left": 68.9552001953125,
+      "light": "green",
+      "edge": "ns_8_5_1_r",
+      "yaw": -0.0028415563764334966,
+      "goal": "ns_8_5_1_r",
+      "side": 1.477294921875,
+      "audio": 157.89066666666668,
+      "traffic": [
+        [
+          39,
+          842.7000122070312,
+          371.55859375,
+          3.8282084465026855
+        ]
+      ],
+      "guides": 0,
+      "revision": 0,
+      "phase": "tour",
+      "issue": "",
+      "backend": "WebGPU",
+      "ready": true,
+      "context": "running"
+    },
+    "sha256": "864c0e8fec1b61df4e1d7c48f394b2467ac5782d3c17acf9c485df8cb9f45774",
+    "jpeg_sha256": "b1373909d7f62066d334ed7e7b95041f47217a0d0ea0e32551433badbd378880"
+  },
+  "third": {
+    "rev": "8bd86b03f67024d84d01fe0a0b00fbfa0d80853b",
+    "pre": {
+      "surface": "cobblestone",
+      "glance": [
+        0,
+        0
+      ],
+      "media": "ff_compact",
+      "load": 0.15882345132770395,
+      "tick": 19305,
+      "t": 160.87500000001802,
+      "stage": "midday",
+      "view": "chase",
+      "car": "ff_compact",
+      "cam": [
+        58.42724143087359,
+        841.4829056787235,
+        1.8398613057662914,
+        371.7690627804397,
+        -0.04610241647340439,
+        -0.00022458044436489275,
+        -1.0364722059256922e-05,
+        0.9989366930148822
+      ],
+      "x": 841.4818115234375,
+      "z": 366.8768005371094,
+      "speed": 22.15150109531405,
+      "rpm": 2595.1104190284195,
+      "gear": 1,
+      "collisions": 0,
+      "contact": 4,
+      "next": 15,
+      "progress": 1595.5503056803636,
+      "left": 51.876800537109375,
+      "light": "green",
+      "edge": "ns_8_5_1_r",
+      "yaw": -0.0010701129151079534,
+      "goal": "ns_8_5_1_r",
+      "side": 1.4818115234375,
+      "audio": 160.89066666666668,
+      "traffic": [
+        [
+          2,
+          837.2999877929688,
+          384.7752990722656,
+          9.55169677734375
+        ],
+        [
+          37,
+          837.2999877929688,
+          355.17962646484375,
+          9.090350151062012
+        ],
+        [
+          39,
+          842.7000122070312,
+          355.79595947265625,
+          6.35165548324585
+        ]
+      ],
+      "guides": 0,
+      "revision": 0,
+      "phase": "tour",
+      "issue": "",
+      "backend": "WebGPU",
+      "ready": true,
+      "context": "running"
+    },
+    "post": {
+      "surface": "cobblestone",
+      "glance": [
+        0,
+        0
+      ],
+      "media": "ff_compact",
+      "load": 0.14635549475888557,
+      "tick": 19337,
+      "t": 161.14166666668444,
+      "stage": "midday",
+      "view": "chase",
+      "car": "ff_compact",
+      "cam": [
+        58.46378065002688,
+        841.4839611035861,
+        1.8407132578784127,
+        370.108150030086,
+        -0.046171828548121394,
+        -0.0001999930141916093,
+        -9.243901853993812e-06,
+        0.9989334923636644
+      ],
+      "x": 841.4816284179688,
+      "z": 365.2160339355469,
+      "speed": 22.664219177583504,
+      "rpm": 2656.837885525759,
+      "gear": 1,
+      "collisions": 0,
+      "contact": 4,
+      "next": 15,
+      "progress": 1597.2110722819261,
+      "left": 50.216033935546875,
+      "light": "green",
+      "edge": "ns_8_5_1_r",
+      "yaw": -0.0010514480607124795,
+      "goal": "ns_8_5_1_r",
+      "side": 1.48162841796875,
+      "audio": 161.16,
+      "traffic": [
+        [
+          2,
+          837.2999877929688,
+          387.3227233886719,
+          9.553866386413574
+        ],
+        [
+          37,
+          837.2999877929688,
+          357.60516357421875,
+          9.100750923156738
+        ],
+        [
+          39,
+          842.7000122070312,
+          354.08477783203125,
+          6.475772380828857
+        ]
+      ],
+      "guides": 0,
+      "revision": 0,
+      "phase": "tour",
+      "issue": "",
+      "backend": "WebGPU",
+      "ready": true,
+      "context": "running"
+    },
+    "sha256": "3956cd9555854a8e352d31b2df57818e8d9b5700facc8e011f8f25853aee86a6",
+    "jpeg_sha256": "55ef2aed60eb780781fb4b0e676ea0d81a22aa0c569fa573226d1c183e112284"
+  },
+  "terrace": {
+    "rev": "8bd86b03f67024d84d01fe0a0b00fbfa0d80853b",
+    "pre": {
+      "surface": "cobblestone",
+      "glance": [
+        0,
+        0
+      ],
+      "media": "ff_compact",
+      "load": 0.06963398587887051,
+      "tick": 20495,
+      "t": 170.79166666667567,
+      "stage": "midday",
+      "view": "chase",
+      "car": "ff_compact",
+      "cam": [
+        58.60737523443944,
+        841.4815019589748,
+        1.8298271855878614,
+        300.7499020639784,
+        -0.04579140313448643,
+        -0.00031563052911906466,
+        -1.446834247430939e-05,
+        0.9989509735552649
+      ],
+      "x": 841.48193359375,
+      "z": 295.8576965332031,
+      "speed": 24.78775846103493,
+      "rpm": 2916.942216044198,
+      "gear": 1,
+      "collisions": 0,
+      "contact": 4,
+      "next": 16,
+      "progress": 1666.5694096842699,
+      "left": 85.85769653320312,
+      "light": "green",
+      "edge": "ns_8_5_0_r",
+      "yaw": -0.0010253001389260983,
+      "goal": "ns_8_5_0_r",
+      "side": 1.48193359375,
+      "audio": 170.81066666666666,
+      "traffic": [
+        [
+          39,
+          842.7000122070312,
+          284.51202392578125,
+          6.935394763946533
+        ]
+      ],
+      "guides": 0,
+      "revision": 0,
+      "phase": "tour",
+      "issue": "",
+      "backend": "WebGPU",
+      "ready": true,
+      "context": "running"
+    },
+    "post": {
+      "surface": "cobblestone",
+      "glance": [
+        0,
+        0
+      ],
+      "media": "ff_compact",
+      "load": 0.06890548284593204,
+      "tick": 20527,
+      "t": 171.0583333333421,
+      "stage": "midday",
+      "view": "chase",
+      "car": "ff_compact",
+      "cam": [
+        58.61251997656862,
+        841.4785739089707,
+        1.8309142562565104,
+        298.90907352034424,
+        -0.04583847200038181,
+        -0.0004213231038072082,
+        -1.9333130752611235e-05,
+        0.9989487757626727
+      ],
+      "x": 841.4818115234375,
+      "z": 294.0172119140625,
+      "speed": 24.903249581285483,
+      "rpm": 2930.76655040536,
+      "gear": 1,
+      "collisions": 0,
+      "contact": 4,
+      "next": 16,
+      "progress": 1668.4098943034105,
+      "left": 84.0172119140625,
+      "light": "green",
+      "edge": "ns_8_5_0_r",
+      "yaw": -0.0009370470409457796,
+      "goal": "ns_8_5_0_r",
+      "side": 1.4818115234375,
+      "audio": 171.08,
+      "traffic": [
+        [
+          39,
+          842.7000122070312,
+          282.6583557128906,
+          6.965734481811523
+        ]
+      ],
+      "guides": 0,
+      "revision": 0,
+      "phase": "tour",
+      "issue": "",
+      "backend": "WebGPU",
+      "ready": true,
+      "context": "running"
+    },
+    "sha256": "8bc457d7c27bdc835dfe510cabe83a7d657ef398bc531368e7bd495402252107",
+    "jpeg_sha256": "aedd81795f6f260e0102cc43de2f4f4b19d35099edaf980ce8dd61722a4c4af6"
+  },
+  "paused": {
+    "surface": "cobblestone",
+    "glance": [
+      0,
+      0
+    ],
+    "media": "ff_compact",
+    "load": 0.06888963051353639,
+    "tick": 20529,
+    "t": 171.07500000000874,
+    "stage": "midday",
+    "view": "chase",
+    "car": "ff_compact",
+    "cam": [
+      58.61251997656862,
+      841.4837268209644,
+      1.838275808045947,
+      298.79359413067436,
+      -0.04617487996740061,
+      -0.00018286141906931154,
+      -8.452620024385478e-06,
+      0.9989333546089302
+    ],
+    "x": 841.481689453125,
+    "z": 293.9020080566406,
+    "speed": 24.910217714065958,
+    "rpm": 2931.602064136951,
+    "gear": 1,
+    "collisions": 0,
+    "contact": 4,
+    "next": 16,
+    "progress": 1668.5250981608324,
+    "left": 83.90200805664062,
+    "light": "green",
+    "edge": "ns_8_5_0_r",
+    "yaw": -0.0009365381030348004,
+    "goal": "ns_8_5_0_r",
+    "side": 1.481689453125,
+    "audio": 171.10133333333334,
+    "traffic": [
+      [
+        39,
+        842.7000122070312,
+        282.542236328125,
+        6.96754264831543
+      ]
+    ],
+    "guides": 0,
+    "revision": 0,
+    "phase": "tour",
+    "issue": "",
+    "backend": "WebGPU",
+    "ready": true,
+    "context": "running"
+  },
+  "saved": {
+    "before": {
+      "license": "issued",
+      "activeVehicleId": "ff_compact",
+      "ownedVehicleIds": [
+        "ff_compact"
+      ],
+      "upgradesByVehicle": {
+        "ff_compact": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        },
+        "ff_exec": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        },
+        "fr_coupe": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        },
+        "fr_grand": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        },
+        "awd_hatch": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        },
+        "awd_rally": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        },
+        "rr_targa": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        },
+        "rr_classic": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        }
+      }
+    },
+    "after": {
+      "license": "issued",
+      "activeVehicleId": "ff_compact",
+      "ownedVehicleIds": [
+        "ff_compact"
+      ],
+      "upgradesByVehicle": {
+        "ff_compact": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        },
+        "ff_exec": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        },
+        "fr_coupe": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        },
+        "fr_grand": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        },
+        "awd_hatch": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        },
+        "awd_rally": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        },
+        "rr_targa": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        },
+        "rr_classic": {
+          "suspension": 0,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0
+        }
+      }
+    }
+  },
+  "replay_comparison": {
+    "first_ticks": 20531,
+    "replay_ticks": 20529,
+    "matched_input_ticks": 20529,
+    "input_differences": 0,
+    "replay_tick_gaps": 0,
+    "maximum_position_difference_m": 0.0,
+    "maximum_speed_difference_kmh": 0.0,
+    "max_collisions": 0,
+    "source_input_log_sha256": "d443733a3956e942288238d7b54b606ae31535e5c1e43b7819bbc7418c5e349d",
+    "replay_log_sha256": "d0437f9aa4a15b75db34436061649a0c425f1f3f63ba0ac41c75ca1567abac9c",
+    "same_save": true
+  },
+  "runner_sha256": "60662aa347429d51fea77df714e113a379655c8bc1ef4045a50dfc3226c065f0"
+}

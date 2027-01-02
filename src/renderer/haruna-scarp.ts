@@ -94,13 +94,27 @@ export function scarpSurface(
       const fade = reach * smoothstep(0, 0.065, v) * smoothstep(1, 0.85, v);
       const toe = smoothstep(0.28, 0.04, v);
       const seam = patch(x * 0.48, y + 0.19 * x + 0.12 * pocket, 0.34);
+      // Exposed rock/soil on the approach to the next bend shares the
+      // cut's existing triangles. The bands follow interrupted fractures
+      // and the weathered ribs, not a row of detached polygonal stones.
+      const exit =
+        smoothstep(1388, 1396, scarpStart + i / along) *
+        smoothstep(scarpEnd, 1403, scarpStart + i / along);
+      const strata = patch(x * 0.32, y + 0.13 * x + 0.3 * pocket, 0.21);
+      const exposed =
+        exit *
+        smoothstep(0.32, 0.76, rib) *
+        smoothstep(-0.16, 0.38, strata) *
+        (1 - wash) *
+        (1 - 0.55 * damp);
       const rise =
         fade *
         (0.095 * pocket +
           0.044 * fissure +
           0.086 * rib * seam +
           toe * (0.085 + 0.092 * damp) -
-          wash * (0.24 - toe * 0.12));
+          wash * (0.24 - toe * 0.12) +
+          0.055 * exposed);
       const m = i * stride + j;
       xyz.setXYZ(m, x, y + rise, z);
       uv.setXY(
@@ -112,7 +126,8 @@ export function scarpSurface(
         .copy(soil)
         .lerp(stone, rib)
         .lerp(moss, smoothstep(0.23, 0.91, damp + 0.24 * pocket + 0.21 * fissure))
-        .lerp(stain, Math.min(1, wash + 0.21 * damp));
+        .lerp(stain, Math.min(1, wash + 0.21 * damp))
+        .lerp(blend.setHex(0x827d6b), 0.67 * exposed);
       tint.multiplyScalar(
         Math.max(0.31, 0.93 + 0.23 * pocket + 0.19 * seam + 0.15 * fissure - 0.22 * damp),
       );
