@@ -4,6 +4,7 @@ import { it, vi, expect } from 'vitest';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { makeCourse } from './course';
 import type * as TireFeedback from '../../src/shared/tire-feedback';
 import type * as RollingGrip from '../../src/physics/rolling-grip';
@@ -199,7 +200,17 @@ it('runs the selected physical diagnosis with no product changes', async () => {
   } else {
     const file = resolve(root, 'baseline.json');
     const baseline = JSON.parse(readFileSync(file, 'utf8')) as { sha: string; trials: Trial[] };
-    expect(baseline.sha).toBe(sha);
+    // A reporting-only fix may change the experiment commit. Require the
+    // exact same runtime tree and course/step/observer blobs as the tape.
+    const object = (rev: string, path: string) =>
+      execFileSync('git', ['rev-parse', rev + ':' + path], { encoding: 'utf8' }).trim();
+    for (const path of [
+      'src',
+      'dev/drift-lab/course.ts',
+      'dev/drift-lab/trial.ts',
+      'dev/drift-lab/rig-observer.ts',
+    ])
+      expect(object(baseline.sha, path)).toBe(object(sha, path));
     const wanted = process.env.DRIFT_LAB_PRIMARY ?? 'trail';
     const primary = baseline.trials.find((x) => x.name === wanted);
     if (!primary) throw Error('Missing primary');
@@ -225,11 +236,14 @@ it('runs the selected physical diagnosis with no product changes', async () => {
       });
       // Same actual trajectory, inputs, forces and correction histories on
       // the common approach, and on every tick of the baseline replay.
-      expect(trial.rows.slice(0, primary.tape.entryTick)).toEqual(
-        primary.rows.slice(0, primary.tape.entryTick),
+      const hash = (v: unknown) => createHash('sha256').update(JSON.stringify(v)).digest('hex');
+      expect(hash(trial.rows.slice(0, primary.tape.entryTick))).toBe(
+        hash(primary.rows.slice(0, primary.tape.entryTick)),
       );
-      if (variant === 'stock') expect(trial.rows).toEqual(primary.rows);
-      expect(trial.tape.frames).toEqual(primary.tape.frames.slice(0, trial.tape.frames.length));
+      if (variant === 'stock') expect(hash(trial.rows)).toBe(hash(primary.rows));
+      expect(hash(trial.tape.frames)).toBe(
+        hash(primary.tape.frames.slice(0, trial.tape.frames.length)),
+      );
       trials.push(trial);
     }
   }
