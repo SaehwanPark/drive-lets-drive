@@ -27,7 +27,8 @@ type Variant =
   | 'band-support-stability-recovery-off'
   | 'rear-selective'
   | 'rear-coherent'
-  | 'rear-steering';
+  | 'rear-steering'
+  | 'rear-directional';
 const control = vi.hoisted(() => ({
   variant: 'stock' as Variant,
   grip: 0,
@@ -96,7 +97,8 @@ vi.mock('../../src/physics/rolling-grip', async (original) => {
       if (
         control.variant === 'rear-selective' ||
         control.variant === 'rear-coherent' ||
-        control.variant === 'rear-steering'
+        control.variant === 'rear-steering' ||
+        control.variant === 'rear-directional'
       ) {
         // Attenuate only real correction deltas, never add new impulses.
         out.yaw *= 1 - control.gain;
@@ -113,7 +115,8 @@ vi.mock('../../src/physics/rolling-grip', async (original) => {
           : value *
             (control.variant === 'rear-selective' ||
             control.variant === 'rear-coherent' ||
-            control.variant === 'rear-steering'
+            control.variant === 'rear-steering' ||
+            control.variant === 'rear-directional'
               ? 1 - control.gain
               : 1);
       control.rollingAcceleration = value;
@@ -139,9 +142,15 @@ vi.mock('../../src/physics/rolling-grip', async (original) => {
 
 let gate: RearSlideGate = clearGate;
 const isGate = (variant: Variant) =>
-  variant === 'rear-selective' || variant === 'rear-coherent' || variant === 'rear-steering';
+  variant === 'rear-selective' ||
+  variant === 'rear-coherent' ||
+  variant === 'rear-steering' ||
+  variant === 'rear-directional';
 function onTick(variant: Variant, active: boolean, previous?: TrialRow, elasticDeg = 0) {
-  gate = active && isGate(variant) ? advanceRearSlideGate(gate, previous, elasticDeg) : clearGate;
+  gate =
+    active && isGate(variant)
+      ? advanceRearSlideGate(gate, previous, elasticDeg, variant === 'rear-directional')
+      : clearGate;
   Object.assign(control, {
     variant: active ? variant : 'stock',
     grip: 0,
@@ -288,7 +297,13 @@ it('runs the selected physical diagnosis with no product changes', async () => {
   if (process.env.DRIFT_LAB_STAGE === 'gain-transition') {
     const cars = (process.env.DRIFT_LAB_CARS ?? 'ae86,nsx').split(',');
     const cases = process.env.DRIFT_LAB_CASES?.split(',') ?? ['grip', 'unwind', 'low'];
-    const variants: Variant[] = ['stock', 'rear-selective', 'rear-coherent', 'rear-steering'];
+    const variants: Variant[] = [
+      'stock',
+      'rear-selective',
+      'rear-coherent',
+      'rear-steering',
+      'rear-directional',
+    ];
     const selected = process.env.DRIFT_LAB_ONLY?.split(',') ?? variants;
     if (selected.some((v) => !variants.some((x) => x === v)))
       throw Error('Unknown transition variant');

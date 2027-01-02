@@ -17,6 +17,7 @@ export function advanceRearSlideGate(
   previous: RearSlideGate,
   row: TrialRow | undefined,
   elasticDeg: number,
+  directional = false,
 ): RearSlideGate {
   // Parking/reverse/airborne and collision states retain the original
   // protection. The speed transition is continuous above this floor.
@@ -48,5 +49,11 @@ export function advanceRearSlideGate(
   // Bring stock protection back progressively if a slide becomes broadside.
   // This is a safety guard, not a target slip angle or yaw request.
   const excessive = 1 - smoothstep(16, 28, Math.abs(row.betaDeg));
-  return { memory, gain: memory * speed * excessive, alphaRatio, utilization };
+  // A large rear tire alpha can also accompany ordinary understeer:
+  // body slip points *against* the existing yaw in the FF/AWD failed
+  // trials. Only relax full recovery when the body is rotating into
+  // oversteer; the soft zero around onset gives a continuous transition.
+  const signedOversteer = row.betaDeg * clamp(row.yawRadS / 0.25, -1, 1);
+  const direction = directional ? smoothstep(-0.15, 0.85, signedOversteer) : 1;
+  return { memory, gain: memory * speed * excessive * direction, alphaRatio, utilization };
 }
