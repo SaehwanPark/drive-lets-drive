@@ -143,8 +143,8 @@ export async function driveMountain(
           <small>
             {run.driftDrill
               ? en
-                ? 'ASSIST · UNRANKED'
-                : '보조 연습 · 미기록'
+                ? 'DRIFT ASSIST · UNRANKED'
+                : '드리프트 보조 · 미기록'
               : trip
                 ? setup.uphill
                   ? '2 / 2'

@@ -16,6 +16,8 @@ export interface MountainSetup {
   guidance?: GuideOptions;
   duel?: MountainDuel | null;
   drill: Drill | null;
+  /** Explicit unranked full-course drift support selection. */
+  driftFree?: boolean;
   uphill: boolean;
   car: MountainCar;
   time: TimeOfDay;

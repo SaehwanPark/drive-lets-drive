@@ -216,6 +216,10 @@ it('keeps precise pedals and shift edges only on a versioned practice recording'
   expect(
     parseReplayDocument({ ...saved, driftPractice: { ...practice, drill: 'full' } }),
   ).toBeNull();
+  expect(
+    parseReplayDocument({ ...saved, driftPractice: { ...practice, version: 2, drill: 'full' } })
+      ?.driftPractice?.drill,
+  ).toBe('full');
   raw.steer = 1;
   recorder.record(4, raw);
   expect(() => recorder.export()).toThrow(/Incomplete/);

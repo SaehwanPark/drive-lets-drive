@@ -270,8 +270,8 @@ function ControlSettings({ value, change }: PreferencesProps) {
             onChange={() => change({ driftEnabled: !value.driftEnabled })}
           />
           {en
-            ? 'Experimental steering · Haruna solo drills'
-            : '실험적 조향 보조 · 산길 솔로 구간 연습'}
+            ? 'Inertia drift assist · Haruna unranked solo'
+            : '관성 드리프트 보조 · 하루나 미기록 솔로'}
         </label>
         <button
           type="button"

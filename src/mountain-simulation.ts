@@ -1,11 +1,12 @@
 import { PracticeTimer } from './shared/circuit/practice';
 import { mountainSection, type Drill } from './shared/mountain';
-import type { ReplayDocument } from './core/replay';
+import type { DriftPractice, ReplayDocument } from './core/replay';
 import { HeadlessSimulation } from './core';
 import { circuitLayout, type Track } from './shared/circuit/track';
 import { mountainPreset, type MountainCar } from './shared/mountain-cars';
 
-function practiceStart(track: Track, drill: Drill) {
+function practiceStart(track: Track, drill: Drill | 'full') {
+  if (drill === 'full') return 10;
   return new PracticeTimer(track, mountainSection(track, drill)).start;
 }
 
@@ -14,25 +15,26 @@ export async function mountainSimulation(
   start: number,
   car: MountainCar,
   seed: number,
-  driftDrill?: Drill,
+  driftDrill?: Drill | 'full',
   practiceVersion: 1 | 2 = 1,
 ) {
+  if (driftDrill === 'full' && practiceVersion !== 2) throw Error('Full-course assist requires v2');
   if (driftDrill && start !== practiceStart(track, driftDrill))
     throw Error('Drift assistance requires a practice start');
   const preset = mountainPreset(car);
+  let practice: DriftPractice | undefined;
+  if (driftDrill) {
+    const identity = { car, uphill: track.direction === 'reverse' };
+    if (practiceVersion === 2) practice = { ...identity, version: 2, drill: driftDrill };
+    else if (driftDrill !== 'full') practice = { ...identity, version: 1, drill: driftDrill };
+    else throw Error('Full-course assist requires v2');
+  }
   const sim = await HeadlessSimulation.create({
     layout: circuitLayout(track, start),
     presetId: preset.id,
     drivingMode: 'Sport',
     seed,
-    ...(driftDrill && {
-      driftPractice: {
-        version: practiceVersion,
-        car,
-        drill: driftDrill,
-        uphill: track.direction === 'reverse',
-      },
-    }),
+    ...(practice && { driftPractice: practice }),
   });
   if (preset.mountain || preset.track) sim.loadPreset(preset, true);
   return sim;

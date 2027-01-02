@@ -11,7 +11,7 @@ import { MountainSelection } from './mountain-selection';
 import { SkycrestGallery } from './skycrest-gallery';
 import { Browse, Showroom } from './hud/CircuitCar';
 import { audition } from './audio/ignition';
-import { carName, fleet, carGroup, type CarId } from './shared/fleet';
+import { carName, fleet, carGroup, isLegend, type CarId } from './shared/fleet';
 import { CarFilters } from './hud/CarFilters';
 import type { DriverSettings } from './shared/driver-settings';
 import { drillLabel, drills, type MountainSetup } from './shared/mountain';
@@ -362,6 +362,36 @@ export function visitMountain(
                   </select>
                 </label>
               )}
+              {!fixed && !duel && !setup.drill && settings.driftEnabled && !isLegend(setup.car) && (
+                <label class="menu-check">
+                  <input
+                    type="checkbox"
+                    checked={!!setup.driftFree}
+                    onChange={(e) => {
+                      setup.driftFree = e.currentTarget.checked;
+                      draw();
+                    }}
+                  />
+                  {en
+                    ? 'Drift free drive · No best / ghost / trophy'
+                    : '드리프트 자유주행 · 기록/고스트/트로피 없음'}
+                </label>
+              )}
+              {!fixed &&
+                !duel &&
+                settings.driftEnabled &&
+                !isLegend(setup.car) &&
+                (setup.drill || setup.driftFree) && (
+                  <small>
+                    {en
+                      ? 'Before a bend: lift W, hold ' +
+                        settings.driftKey.slice(3) +
+                        ' + turn. Release to steer freely. Unranked.'
+                      : '코너 전 W를 놓고 ' +
+                        settings.driftKey.slice(3) +
+                        '+회전 방향을 누르세요. 놓으면 직접 조향으로 복귀. 미기록.'}
+                  </small>
+                )}
               <CarFilters
                 kind="mp"
                 en={en}

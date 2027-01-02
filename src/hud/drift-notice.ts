@@ -23,8 +23,8 @@ export function showDrift(feedback: DriftFeedback, en: boolean) {
         ? 'Drift input'
         : '드리프트 입력'
       : en
-        ? 'Practice assist'
-        : '연습 보조';
+        ? 'Drift assist'
+        : '드리프트 보조';
   const detail = import.meta.env.DEV
     ? ' · ' +
       intent.source +

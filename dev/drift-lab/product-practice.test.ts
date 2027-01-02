@@ -266,3 +266,62 @@ it('runs product keyboard practice and versioned replay on the real downhill ben
     { flag: 'wx' },
   );
 });
+
+it('keeps the explicit full-course mode versioned, unarmed at rest, and cancels an accepted request', async () => {
+  const sim = await mountainSimulation(track, 10, 'nsx', 71, 'full', 2);
+  sim.reset();
+  const raw = makeInput(0, 0, 1, 0, true);
+  try {
+    raw.driftInput = Drift.Enabled | Drift.Held | Drift.Pressed | Drift.Left;
+    sim.step(raw);
+    expect(sim.driftPhysics.arm).toBe(0);
+    expect(sim.drift.action).toBe('input');
+    let pedal = 0;
+    raw.driftInput = 0;
+    raw.steer = 0;
+    // Real start; accelerate with the actual W-key pedal contract.
+    for (let i = 0; i < 850 && sim.getSnapshot().speedKmh < 50; i++) {
+      pedal = keyThrottle(pedal, sim.getSnapshot(), 0);
+      raw.throttle = pedal;
+      sim.step(raw);
+    }
+    const v = sim.getSnapshot();
+    expect(v.speedKmh).toBeGreaterThan(45);
+    expect(v.groundedWheels).toBe(4);
+    raw.steer = 1;
+    raw.throttle = 0;
+    raw.driftInput = Drift.Enabled | Drift.Held | Drift.Pressed | Drift.Left;
+    sim.step(raw);
+    raw.driftInput = Drift.Enabled | Drift.Held | Drift.Left;
+    for (let i = 0; i < 6; i++) sim.step(raw);
+    expect(sim.driftPhysics.arm).toBeGreaterThan(0);
+    raw.driftInput = Drift.Enabled | Drift.Cancel;
+    raw.steer = 0;
+    sim.step(raw);
+    expect(sim.driftPhysics.arm).toBe(0);
+    expect(sim.driftPhysics.gain).toBe(0);
+    expect(sim.drift.action).toBe('input');
+    const recorded = parseReplayDocument(JSON.parse(JSON.stringify(sim.captureReplay())))!;
+    expect(recorded.driftPractice).toEqual({
+      version: 2,
+      car: 'nsx',
+      drill: 'full',
+      uphill: false,
+    });
+    const replay = await replayMountainPractice(track, recorded);
+    try {
+      const data = makeInput();
+      let next = 0;
+      for (let tick = 0; tick < recorded.totalTicks; tick++) {
+        while (recorded.samples[next]?.tick === tick)
+          applyReplaySample(data, recorded.samples[next++]!);
+        replay.step(data);
+      }
+      expect(replay.getSnapshot()).toEqual(sim.getSnapshot());
+    } finally {
+      replay.dispose();
+    }
+  } finally {
+    sim.dispose();
+  }
+});
