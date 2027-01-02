@@ -262,12 +262,12 @@ export function parseReplayDocument(raw: unknown): ReplayDocument | null {
         ? 'full'
         : drills.find((id) => id === practice.drill);
     if (!drill) return null;
-    driftPractice = {
-      version: practice.version,
-      car: practice.car,
-      uphill: practice.uphill,
-      drill,
-    };
+    const identity = { car: practice.car, uphill: practice.uphill };
+    if (practice.version === 2) driftPractice = { ...identity, version: 2, drill };
+    else {
+      if (drill === 'full') return null;
+      driftPractice = { ...identity, version: 1, drill };
+    }
   }
   const samples: ReplayInputSample[] = [];
   for (const item of raw.samples) {
