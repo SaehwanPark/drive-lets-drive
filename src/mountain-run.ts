@@ -9,6 +9,7 @@ import type { Track } from './shared/circuit/track';
 import type { VehicleSnapshot } from './shared/types';
 import type { DriverSettings } from './shared/driver-settings';
 import { mountainKey, mountainSection, type MountainSetup } from './shared/mountain';
+import { isLegend } from './shared/fleet';
 
 export async function mountainRun(
   track: Track,
@@ -18,7 +19,13 @@ export async function mountainRun(
 ) {
   const section = mountainSection(track, setup.drill);
   const key = mountainKey(track, setup.car, settings);
-  const prior = setup.drill || trip ? null : await loadBoundBest(key, track.length);
+  // Full-course support is explicit and unranked. Merely enabling the
+  // preference never invalidates or reads/writes a different best.
+  const driftDrill =
+    settings.driftEnabled && !setup.duel && !trip && !isLegend(setup.car)
+      ? (setup.drill ?? (setup.driftFree ? ('full' as const) : undefined))
+      : undefined;
+  const prior = setup.drill || trip || driftDrill ? null : await loadBoundBest(key, track.length);
   const replay = prior
     ? new CircuitReplay(key, 'personal', prior.lap?.time, undefined, prior.ghost)
     : null;
@@ -29,16 +36,13 @@ export async function mountainRun(
   function save(lap: Lap) {
     unsaved = !writeLap(key, track.length, lap);
   }
-  const clean = setup.drill ? undefined : new CleanRun();
+  const clean = setup.drill || driftDrill ? undefined : new CleanRun();
   const fresh = () => new LapClock(track, start, replay ? save : undefined, clean);
   let clock = fresh();
   clock.best = prior?.lap ?? null;
   return {
     // No best, ghost or trophy path may share a run with assisted steering.
-    driftDrill:
-      settings.driftEnabled && !setup.duel && !trip && !clean && !replay
-        ? (setup.drill ?? undefined)
-        : undefined,
+    driftDrill,
     trip,
     section,
     start,

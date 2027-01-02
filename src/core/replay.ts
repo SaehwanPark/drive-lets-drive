@@ -13,12 +13,12 @@ import { isDrivingMode, isVehicleId } from '../shared/presets';
 
 // A donor preset alone cannot identify a mountain car. Only a tagged solo
 // drill opts into steering. Old 80A tapes may already contain logical bits.
-export interface DriftPractice {
-  readonly version: 1;
-  readonly car: CarId;
-  readonly drill: Drill;
-  readonly uphill: boolean;
-}
+type DriftPracticeIdentity = { readonly car: CarId; readonly uphill: boolean };
+export type DriftPractice = DriftPracticeIdentity &
+  (
+    | { readonly version: 1; readonly drill: Drill }
+    | { readonly version: 2; readonly drill: Drill | 'full' }
+  );
 
 export interface ReplayHeader {
   readonly driftPractice?: DriftPractice;
@@ -250,16 +250,24 @@ export function parseReplayDocument(raw: unknown): ReplayDocument | null {
   if (practice !== undefined) {
     if (
       !isRecord(practice) ||
-      practice.version !== 1 ||
+      (practice.version !== 1 && practice.version !== 2) ||
       !isCar(practice.car) ||
       typeof practice.uphill !== 'boolean' ||
       raw.dtSec !== FIXED_DT ||
       raw.drivingMode !== 'Sport'
     )
       return null;
-    const drill = drills.find((id) => id === practice.drill);
+    const drill =
+      practice.version === 2 && practice.drill === 'full'
+        ? 'full'
+        : drills.find((id) => id === practice.drill);
     if (!drill) return null;
-    driftPractice = { version: 1, car: practice.car, uphill: practice.uphill, drill };
+    const identity = { car: practice.car, uphill: practice.uphill };
+    if (practice.version === 2) driftPractice = { ...identity, version: 2, drill };
+    else {
+      if (drill === 'full') return null;
+      driftPractice = { ...identity, version: 1, drill };
+    }
   }
   const samples: ReplayInputSample[] = [];
   for (const item of raw.samples) {

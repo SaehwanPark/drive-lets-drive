@@ -45,6 +45,15 @@ it('never writes invalid or practice runs and handles full storage', async () =>
   expect(mountainKey(track, setup.car, enabled)).toBe(key);
   const run = await mountainRun(track, setup, enabled);
   expect(run.driftDrill).toBeUndefined();
+  const free = await mountainRun(track, { ...setup, driftFree: true }, enabled);
+  expect(free.driftDrill).toBe('full');
+  expect(free.replay).toBeNull();
+  expect(free.clock.clean).toBeUndefined();
+  expect(free.clock.best).toBeNull();
+  expect(free.start).toBe(10);
+  expect(
+    (await mountainRun(track, { ...setup, driftFree: true }, DEFAULT_SETTINGS)).driftDrill,
+  ).toBeUndefined();
   let tick = 0;
   for (let s = track.points[run.start]!.s; s < track.length + 2; s++)
     run.clock.advance(++tick, s, s < 50 || s > 60, 1);
