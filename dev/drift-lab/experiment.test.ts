@@ -302,18 +302,23 @@ it('runs the selected physical diagnosis with no product changes', async () => {
       JSON.parse(readFileSync('public/circuits/haruna.json', 'utf8')),
       'haruna',
     );
-    const start = new PracticeTimer(track, mountainSection(track, 'switchbacks')).start;
-    expect(start).toBe(2118);
-    const entry = track.points[2133]!.s,
-      apex = track.points[2155]!.s,
-      exit = track.points[2178]!.s;
+    const segment = process.env.DRIFT_LAB_SEGMENT ?? 'switchbacks';
+    if (segment !== 'switchbacks' && segment !== 'hairpin') throw Error('Unknown actual segment');
+    const practiceStart = new PracticeTimer(track, mountainSection(track, 'switchbacks')).start;
+    expect(practiceStart).toBe(2118);
+    // Real unmodified downhill segment before the switchbacks practice.
+    // The hairpin is much tighter and starts at a real centreline spawn.
+    const start = segment === 'hairpin' ? 1955 : practiceStart;
+    const entry = track.points[segment === 'hairpin' ? 1970 : 2133]!.s,
+      apex = track.points[segment === 'hairpin' ? 1979 : 2155]!.s,
+      exit = track.points[segment === 'hairpin' ? 1995 : 2178]!.s;
     const actual: LabCourse = {
       track,
       entry,
       apex,
       exit,
       spec: {
-        radiusM: 50,
+        radiusM: segment === 'hairpin' ? 12 : 50,
         approachM: entry - track.points[start]!.s,
         halfWidthM: 3,
         recoveryM: 12,
@@ -321,7 +326,7 @@ it('runs the selected physical diagnosis with no product changes', async () => {
     };
     outputCourse = actual;
     const cars = (process.env.DRIFT_LAB_CARS ?? 'ae86,nsx').split(',');
-    const kmh = Number(process.env.DRIFT_LAB_SPEED_KMH ?? 62);
+    const kmh = Number(process.env.DRIFT_LAB_SPEED_KMH ?? (segment === 'hairpin' ? 42 : 62));
     if (!Number.isFinite(kmh) || kmh < 35 || kmh > 85) throw Error('Invalid real-course speed');
     const normalized = (rows: readonly TrialRow[]) =>
       rows.map((r) => {
@@ -329,7 +334,7 @@ it('runs the selected physical diagnosis with no product changes', async () => {
         return { ...r, obs };
       });
     const pilotMethod = process.env.DRIFT_LAB_PILOT ?? 'short';
-    const direction = -1; // right-hand turn, real downhill circuit
+    const direction = segment === 'hairpin' ? 1 : -1; // actual geometric direction
     for (const car of cars) {
       if (!isCar(car)) throw Error('Unknown car: ' + car);
       const common = {
