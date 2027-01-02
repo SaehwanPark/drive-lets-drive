@@ -309,7 +309,16 @@ it('runs the selected physical diagnosis with no product changes', async () => {
     // Real unmodified downhill segment before the switchbacks practice.
     // The hairpin is much tighter and starts at a real centreline spawn.
     const start = segment === 'hairpin' ? 1955 : practiceStart;
-    const entry = track.points[segment === 'hairpin' ? 1970 : 2133]!.s,
+    const entryIndex = Number(
+      process.env.DRIFT_LAB_TRIGGER_INDEX ?? (segment === 'hairpin' ? 1970 : 2133),
+    );
+    if (
+      !Number.isInteger(entryIndex) ||
+      entryIndex <= start ||
+      entryIndex >= (segment === 'hairpin' ? 1995 : 2178)
+    )
+      throw Error('Invalid actual trigger marker');
+    const entry = track.points[entryIndex]!.s,
       apex = track.points[segment === 'hairpin' ? 1979 : 2155]!.s,
       exit = track.points[segment === 'hairpin' ? 1995 : 2178]!.s;
     const actual: LabCourse = {
@@ -334,6 +343,7 @@ it('runs the selected physical diagnosis with no product changes', async () => {
         return { ...r, obs };
       });
     const pilotMethod = process.env.DRIFT_LAB_PILOT ?? 'short';
+    if (!['short', 'long', 'trail'].includes(pilotMethod)) throw Error('Unknown driver hypothesis');
     const direction = segment === 'hairpin' ? 1 : -1; // actual geometric direction
     for (const car of cars) {
       if (!isCar(car)) throw Error('Unknown car: ' + car);
@@ -343,7 +353,7 @@ it('runs the selected physical diagnosis with no product changes', async () => {
         course: actual,
         startIndex: start,
         trackApproach: true,
-        entryLeadM: 7.5,
+        entryLeadM: Number(process.env.DRIFT_LAB_ENTRY_LEAD_M ?? 7.5),
         recoveryM: 12,
         maxManeuverTicks: 1600,
         assists,
@@ -388,10 +398,11 @@ it('runs the selected physical diagnosis with no product changes', async () => {
         onTick: (active, _i, p, e) => onTick('rear-onset', active, p, e),
         stabilityPercent: () => 100 * (1 - control.gain),
         driver: (i, ordinary) => {
-          const outside = pilotMethod === 'long' ? 22 : 16,
-            turn = pilotMethod === 'long' ? 80 : 60;
+          const outside = pilotMethod === 'long' ? 22 : pilotMethod === 'trail' ? 12 : 16,
+            turn = pilotMethod === 'long' || pilotMethod === 'trail' ? 95 : 60;
           if (i < outside) return [0.14, 0, -direction * 0.72];
-          if (i < turn) return [0, 0, direction * 0.95];
+          if (i < turn)
+            return [0, pilotMethod === 'trail' && i < outside + 30 ? 0.27 : 0, direction * 0.95];
           if (i < turn + 22) return [Math.max(ordinary[0], 0.18), 0, ordinary[2]];
           return ordinary;
         },
