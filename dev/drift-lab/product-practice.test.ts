@@ -29,6 +29,7 @@ const course: LabCourse = {
   spec: { radiusM: 50, approachM: 45, halfWidthM: 3, recoveryM: 12 },
 };
 const target = 62;
+const lead = Number(process.env.DRIFT_PRODUCT_LEAD_M ?? 7.5);
 type Sim = Awaited<ReturnType<typeof mountainSimulation>>;
 function sample(sim: Sim, loc: TrackPosition, raw: Readonly<RawInputFrame>, i: number) {
   const v = sim.getSnapshot(),
@@ -143,7 +144,7 @@ async function drive(
   try {
     for (let tick = 0; tick < 2200; tick++) {
       loc.update(v.position);
-      if (enter < 0 && loc.s >= course.entry - 7.5) enter = tick;
+      if (enter < 0 && loc.s >= course.entry - lead) enter = tick;
       const i = enter < 0 ? -1 : tick - enter;
       if (tape && !tape[tick]) {
         stop = 'tape-end';

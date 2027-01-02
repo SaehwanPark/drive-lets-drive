@@ -49,6 +49,24 @@ export class DriftSteering implements DriftFeedback {
     v2 = false,
   ): number {
     const intent = this.intent;
+    // V2 is a moving, paved-road manoeuvre. Do not retain an accepted
+    // request through braking to parking speed, a handbrake or loss
+    // of asphalt contact. A fresh press is necessary on return.
+    if (
+      v2 &&
+      car &&
+      (car.forwardSpeedMs * 3.6 <= 35 ||
+        raw.handbrake ||
+        car.groundedWheels !== 4 ||
+        car.wheels.some((w) => w.surface !== 'asphalt') ||
+        car.penalty)
+    ) {
+      intent.reset();
+      this.transferTicks = 0;
+      this.action = 'input';
+      this.beforeRad = this.afterRad = stock;
+      return stock;
+    }
     const offset = this.afterRad - this.beforeRad;
     const returning = this.action === 'release' && Math.abs(offset) > 1e-6;
     if (car && raw.driftInput) intent.step(raw.driftInput, car, returning);
@@ -105,7 +123,12 @@ export class DriftSteering implements DriftFeedback {
     } else if (!releasing && side * slip > 0 && side * yaw > 0) {
       // Only unwind a developing slide into the requested turn. Use the
       // stronger of stock rescue and the measured request, never their sum.
-      const slide = smoothstep(0.015, 0.07, side * slip) * smoothstep(0.12, 0.7, side * yaw);
+      // The real keyboard trial began unwinding at ~1 degree, before
+      // meaningful rear slip formed. V2 lets the measured transient build
+      // farther before one bounded recovery demand; no target yaw/angle.
+      const slide =
+        smoothstep(v2 ? 0.035 : 0.015, v2 ? 0.105 : 0.07, side * slip) *
+        smoothstep(0.12, 0.7, side * yaw);
       const rearSlip = Math.max(Math.abs(wheels[2].slipAngleRad), Math.abs(wheels[3].slipAngleRad));
       const demand = slide * smoothstep(0.03, 0.075, rearSlip) * smoothstep(5, 10, speed);
       const reserve = 1 - smoothstep(0.8, 1.05, front);
