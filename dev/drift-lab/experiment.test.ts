@@ -10,6 +10,7 @@ import type * as TireFeedback from '../../src/shared/tire-feedback';
 import type * as RollingGrip from '../../src/physics/rolling-grip';
 import { runTrial, manualManeuver, type Trial, type TrialRow, type Input } from './trial';
 import { isCar } from '../../src/shared/fleet';
+import { advanceRearSlideGate, clearGate, type RearSlideGate } from './rear-slide-gate';
 
 type Variant =
   | 'stock'
@@ -23,7 +24,12 @@ type Variant =
   | 'band-off'
   | 'band-support-off'
   | 'band-support-stability-off'
-  | 'band-support-stability-recovery-off';
+  | 'band-support-stability-recovery-off'
+  | 'rear-selective'
+  | 'rear-coherent'
+  | 'rear-steering'
+  | 'rear-directional'
+  | 'rear-onset';
 const control = vi.hoisted(() => ({
   variant: 'stock' as Variant,
   grip: 0,
@@ -33,6 +39,7 @@ const control = vi.hoisted(() => ({
   rollingAcceleration: 0,
   appliedRollingAcceleration: 0,
   frontChanges: 0,
+  gain: 0,
 }));
 vi.mock('../../src/shared/tire-feedback', async (original) => {
   const mod = await original<typeof TireFeedback>();
@@ -55,7 +62,10 @@ vi.mock('../../src/shared/tire-feedback', async (original) => {
           ? 0.5
           : 0;
       const x = Math.max(0, Math.min(1, (speed * 3.6 - 35) / 10));
-      const actual = originalGrip * (1 - level * x * x * (3 - 2 * x));
+      const actual =
+        originalGrip *
+        (1 - level * x * x * (3 - 2 * x)) *
+        (control.variant === 'rear-coherent' ? 1 - control.gain : 1);
       control.grip = actual;
       return actual;
     },
@@ -72,7 +82,7 @@ vi.mock('../../src/physics/rolling-grip', async (original) => {
         control.variant === 'band-support-stability-off' ||
         control.variant === 'band-support-stability-recovery-off'
           ? 0
-          : r;
+          : r * (control.variant === 'rear-coherent' ? 1 - control.gain : 1);
       control.support = actual;
       return actual;
     },
@@ -85,6 +95,11 @@ vi.mock('../../src/physics/rolling-grip', async (original) => {
         out.side = 0;
       if (control.variant === 'axle-yaw' || control.variant === 'combined-axle-recovery')
         out.yaw = 0;
+      if (isGate(control.variant)) {
+        // Attenuate only real correction deltas, never add new impulses.
+        out.yaw *= 1 - control.gain;
+        out.side *= 1 - control.gain;
+      }
     },
     rollingYawAcceleration(...args: Parameters<typeof mod.rollingYawAcceleration>) {
       const value = mod.rollingYawAcceleration(...args);
@@ -93,21 +108,48 @@ vi.mock('../../src/physics/rolling-grip', async (original) => {
         control.variant === 'combined-axle-recovery' ||
         control.variant === 'band-support-stability-recovery-off'
           ? 0
-          : value;
+          : value * (isGate(control.variant) ? 1 - control.gain : 1);
       control.rollingAcceleration = value;
       control.appliedRollingAcceleration = actual;
       return actual;
     },
     rollingSteer(...args: Parameters<typeof mod.rollingSteer>) {
       const v = mod.rollingSteer(...args);
-      const actual = control.variant === 'front-steer' ? args[0] : v;
+      // A third causal hypothesis keeps normal corner support and rolling
+      // demand, but returns the driver's real front steering authority
+      // when rear contact is sliding. It does not write a steer command.
+      const actual =
+        control.variant === 'front-steer'
+          ? args[0]
+          : control.variant === 'rear-steering'
+            ? v + (args[0] - v) * control.gain
+            : v;
       if (Math.abs(v - actual) > 1e-9) control.frontChanges++;
       return actual;
     },
   };
 });
 
-function onTick(variant: Variant, active: boolean) {
+let gate: RearSlideGate = clearGate;
+function isGate(variant: Variant) {
+  return (
+    variant === 'rear-selective' ||
+    variant === 'rear-coherent' ||
+    variant === 'rear-steering' ||
+    variant === 'rear-directional' ||
+    variant === 'rear-onset'
+  );
+}
+function onTick(variant: Variant, active: boolean, previous?: TrialRow, elasticDeg = 0) {
+  gate =
+    active && isGate(variant)
+      ? advanceRearSlideGate(
+          gate,
+          previous,
+          elasticDeg,
+          variant === 'rear-onset' ? 'onset' : variant === 'rear-directional' ? 'actual' : false,
+        )
+      : clearGate;
   Object.assign(control, {
     variant: active ? variant : 'stock',
     grip: 0,
@@ -117,6 +159,7 @@ function onTick(variant: Variant, active: boolean) {
     rollingAcceleration: 0,
     appliedRollingAcceleration: 0,
     frontChanges: 0,
+    gain: gate.gain,
   });
 }
 const assists = () => ({
@@ -127,6 +170,9 @@ const assists = () => ({
   rollingAcceleration: control.rollingAcceleration,
   appliedRollingAcceleration: control.appliedRollingAcceleration,
   frontChanges: control.frontChanges,
+  ...(isGate(control.variant)
+    ? { rearGate: gate.gain, rearAlphaRatio: gate.alphaRatio, rearUtilization: gate.utilization }
+    : {}),
 });
 function longest(rows: readonly TrialRow[], f: (row: TrialRow) => boolean) {
   let max = 0,
@@ -174,6 +220,8 @@ export function summarize(t: Trial) {
     rearUse: max(rearUse),
     rearAlpha: max(rearAlpha),
     jointTicks: longest(rows, joint),
+    maxRearGate: max((r) => r.obs.rearGate ?? 0),
+    gateTicks: rows.filter((r) => (r.obs.rearGate ?? 0) > 1e-6).length,
     maxOffset: max((r) => Math.abs(r.lateral)),
     peakYaw: max((r) => Math.abs(r.yawRadS)),
     minRearLoad: Math.min(...rows.map((r) => r.wheel[2]!.loadN + r.wheel[3]!.loadN)),
@@ -209,6 +257,24 @@ function unwind(input: Input, i: number): Input {
   if (i < 365) return [0.28, 0, 0.28];
   return input;
 }
+// Same real pedals and entry as the previous tape. The observed MR
+// slide cut across the inside edge, so test an earlier genuine counter
+// followed by less inward steer. Fixed input, not path tracking/auto-yaw.
+function counterEarlier(input: Input, i: number): Input {
+  if (i < 118) return unwind(input, i);
+  if (i < 158) return [0.32, 0, -0.14];
+  if (i < 235) return [0.32, 0, 0.16];
+  return unwind(input, i);
+}
+// The early sustained counter over-corrected onto the outside edge.
+// Preserve the original slide until the real inside divergence begins,
+// then use a brief counter and gentler inward steer through the apex.
+function counterLater(input: Input, i: number): Input {
+  if (i < 180) return unwind(input, i);
+  if (i < 194) return [0.32, 0, -0.08];
+  if (i < 260) return [0.32, 0, 0.3];
+  return unwind(input, i);
+}
 const root = resolve('artifacts/drift-lab80');
 const out = resolve(process.env.DRIFT_LAB_OUT ?? root + '/baseline.json');
 if (!out.startsWith(root + '/'))
@@ -220,8 +286,105 @@ it('runs the selected physical diagnosis with no product changes', async () => {
   expect(course.track.closed).toBe(false);
   expect(course.exit - course.entry).toBeCloseTo((Math.PI * course.spec.radiusM) / 2, 1);
   const trials: Trial[] = [];
-  const target = 52;
-  if (process.env.DRIFT_LAB_STAGE === 'representative') {
+  // The alternative speed is only for gain-transition cases, not the
+  // pinned original 80L diagnostic. Use the actual accelerated state.
+  const target =
+    process.env.DRIFT_LAB_STAGE === 'gain-transition'
+      ? Number(process.env.DRIFT_LAB_SPEED_KMH ?? 52)
+      : 52;
+  if (!Number.isFinite(target) || target < 25 || target > 75) throw Error('Invalid target speed');
+  if (process.env.DRIFT_LAB_STAGE === 'gain-transition') {
+    const cars = (process.env.DRIFT_LAB_CARS ?? 'ae86,nsx').split(',');
+    const cases = process.env.DRIFT_LAB_CASES?.split(',') ?? ['grip', 'late-counter', 'low'];
+    const variants: Variant[] = [
+      'stock',
+      'rear-selective',
+      'rear-coherent',
+      'rear-steering',
+      'rear-directional',
+      'rear-onset',
+    ];
+    const selected = process.env.DRIFT_LAB_ONLY?.split(',') ?? ['stock', 'rear-onset'];
+    if (selected.some((v) => !variants.some((x) => x === v)))
+      throw Error('Unknown transition variant');
+    for (const car of cars) {
+      if (!isCar(car)) throw Error('Unknown car: ' + car);
+      // A separate actual approach for each target speed. Stock grip supplies
+      // the fixed control input; the manual pair shares the exact same
+      // approach, then uses a full early-unwind tape.
+      for (const test of cases) {
+        if (
+          test !== 'grip' &&
+          test !== 'unwind' &&
+          test !== 'counter' &&
+          test !== 'late-counter' &&
+          test !== 'low'
+        )
+          throw Error('Unknown transition case');
+        if (test === 'low' && car !== 'ae86') continue;
+        const kmh = test === 'low' ? 30 : target;
+        const maxManeuverTicks = test === 'low' ? 1320 : 661;
+        const base = await runTrial({
+          car,
+          name: car + '-' + test + '-approach',
+          maneuver: 'grip',
+          targetKmh: kmh,
+          course,
+          assists,
+          maxManeuverTicks,
+          onTick: (active) => onTick('stock', active),
+        });
+        const manual = test === 'unwind' || test === 'counter' || test === 'late-counter';
+        const frames = manual
+          ? [
+              ...base.tape.frames.slice(0, base.tape.entryTick),
+              ...Array.from({ length: maxManeuverTicks }, (_, i) =>
+                (test === 'counter'
+                  ? counterEarlier
+                  : test === 'late-counter'
+                    ? counterLater
+                    : unwind)(manualManeuver('flick', i), i),
+              ),
+            ]
+          : base.tape.frames;
+        const tape = { entryTick: base.tape.entryTick, frames };
+        let ordinary: Trial | undefined;
+        const normalized = (rows: readonly TrialRow[]) =>
+          rows.map((r) => {
+            const { rearGate: _g, rearAlphaRatio: _a, rearUtilization: _u, ...obs } = r.obs;
+            return { ...r, obs };
+          });
+        for (const variant of variants.filter((v) => selected.includes(v))) {
+          const t = await runTrial({
+            car,
+            name: car + '-' + test + '-' + variant,
+            maneuver: manual ? 'flick' : 'grip',
+            targetKmh: kmh,
+            course,
+            tape,
+            assists,
+            maxManeuverTicks,
+            onTick: (active, _i, previous, elasticDeg) =>
+              onTick(variant, active, previous, elasticDeg),
+            stabilityPercent: () => 100 * (1 - control.gain),
+          });
+          expect(JSON.stringify(normalized(t.rows.slice(0, tape.entryTick)))).toBe(
+            JSON.stringify(normalized(base.rows.slice(0, tape.entryTick))),
+          );
+          expect(JSON.stringify(t.tape.frames)).toBe(
+            JSON.stringify(tape.frames.slice(0, t.tape.frames.length)),
+          );
+          if (variant === 'stock') ordinary = t;
+          if (ordinary && summarize(t).maxRearGate === 0)
+            expect(JSON.stringify(normalized(t.rows))).toBe(
+              JSON.stringify(normalized(ordinary.rows)),
+            );
+          if (test === 'low') expect(summarize(t).gateTicks).toBe(0);
+          trials.push(t);
+        }
+      }
+    }
+  } else if (process.env.DRIFT_LAB_STAGE === 'representative') {
     const cars = (process.env.DRIFT_LAB_CARS ?? 'ff_compact,nsx,gc8,evo6').split(',');
     for (const car of cars) {
       if (!isCar(car)) throw Error('Unknown car: ' + car);
