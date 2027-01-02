@@ -70,9 +70,10 @@ export type Trial = {
 export function manualManeuver(kind: 'flick' | 'trail', i: number): Input {
   if (i < 22) return [0.18, 0, -0.75];
   if (i < 50) return [0, kind === 'trail' ? 0.32 : 0, 1];
-  if (i < 154) return [0, 0, 1];
-  if (i < 272) return [0.25, 0, 1];
-  if (i < 303) return [0.33, 0, -0.38];
+  if (i < 126) return [0, 0, 1];
+  if (i < 345) return [0.18, 0, 0.47];
+  if (i < 365) return [0.18, 0, 0.3];
+  if (i < 390) return [0.23, 0, -0.35];
   return [0.23, 0, 0];
 }
 
@@ -91,10 +92,10 @@ export async function runTrial(args: {
 }): Promise<Trial> {
   const course = args.course ?? makeCourse(),
     { track } = course;
-  const sim = await mountainSimulation(track, 0, args.car, labSeed);
+  const sim = await mountainSimulation(track, 5, args.car, labSeed);
   sim.reset();
   const preset = structuredClone(sim.getPreset()),
-    loc = new TrackPosition(track, 0),
+    loc = new TrackPosition(track, 5),
     v = sim.getSnapshot();
   const monitor = observeRig(sim, args.assists);
   const frames: Input[] = [],
@@ -122,11 +123,11 @@ export async function runTrial(args: {
               ? 'outside'
               : i < 50
                 ? 'load'
-                : i < 154
+                : i < 126
                   ? 'turn'
-                  : i < 272
+                  : i < 345
                     ? 'power'
-                    : i < 303
+                    : i < 390
                       ? 'counter'
                       : 'recovery';
       let input: Input;
@@ -224,9 +225,23 @@ export async function runTrial(args: {
         stop = 'exit';
         break;
       }
-      if (i >= 0 && i >= 540) break;
+      if (i >= 0 && i >= 660) break;
     }
-    if (enter < 0) throw Error('Did not reach entry');
+    if (enter < 0)
+      throw Error(
+        'Did not reach entry: ' +
+          JSON.stringify({
+            stop,
+            tick: v.tick,
+            s: loc.s,
+            position: v.position,
+            kmh: v.speedKmh,
+            ground: v.groundedWheels,
+            hits: v.totalCollisions,
+            penalty: v.penalty,
+            upright: v.uprightDot,
+          }),
+      );
     return {
       car: args.car,
       name: args.name,
