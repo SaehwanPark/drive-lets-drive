@@ -26,7 +26,8 @@ type Variant =
   | 'band-support-stability-off'
   | 'band-support-stability-recovery-off'
   | 'rear-selective'
-  | 'rear-coherent';
+  | 'rear-coherent'
+  | 'rear-steering';
 const control = vi.hoisted(() => ({
   variant: 'stock' as Variant,
   grip: 0,
@@ -92,7 +93,11 @@ vi.mock('../../src/physics/rolling-grip', async (original) => {
         out.side = 0;
       if (control.variant === 'axle-yaw' || control.variant === 'combined-axle-recovery')
         out.yaw = 0;
-      if (control.variant === 'rear-selective' || control.variant === 'rear-coherent') {
+      if (
+        control.variant === 'rear-selective' ||
+        control.variant === 'rear-coherent' ||
+        control.variant === 'rear-steering'
+      ) {
         // Attenuate only real correction deltas, never add new impulses.
         out.yaw *= 1 - control.gain;
         out.side *= 1 - control.gain;
@@ -106,7 +111,9 @@ vi.mock('../../src/physics/rolling-grip', async (original) => {
         control.variant === 'band-support-stability-recovery-off'
           ? 0
           : value *
-            (control.variant === 'rear-selective' || control.variant === 'rear-coherent'
+            (control.variant === 'rear-selective' ||
+            control.variant === 'rear-coherent' ||
+            control.variant === 'rear-steering'
               ? 1 - control.gain
               : 1);
       control.rollingAcceleration = value;
@@ -115,7 +122,15 @@ vi.mock('../../src/physics/rolling-grip', async (original) => {
     },
     rollingSteer(...args: Parameters<typeof mod.rollingSteer>) {
       const v = mod.rollingSteer(...args);
-      const actual = control.variant === 'front-steer' ? args[0] : v;
+      // A third causal hypothesis keeps normal corner support and rolling
+      // demand, but returns the driver's real front steering authority
+      // when rear contact is sliding. It does not write a steer command.
+      const actual =
+        control.variant === 'front-steer'
+          ? args[0]
+          : control.variant === 'rear-steering'
+            ? v + (args[0] - v) * control.gain
+            : v;
       if (Math.abs(v - actual) > 1e-9) control.frontChanges++;
       return actual;
     },
@@ -123,7 +138,8 @@ vi.mock('../../src/physics/rolling-grip', async (original) => {
 });
 
 let gate: RearSlideGate = clearGate;
-const isGate = (variant: Variant) => variant === 'rear-selective' || variant === 'rear-coherent';
+const isGate = (variant: Variant) =>
+  variant === 'rear-selective' || variant === 'rear-coherent' || variant === 'rear-steering';
 function onTick(variant: Variant, active: boolean, previous?: TrialRow, elasticDeg = 0) {
   gate = active && isGate(variant) ? advanceRearSlideGate(gate, previous, elasticDeg) : clearGate;
   Object.assign(control, {
@@ -248,7 +264,7 @@ it('runs the selected physical diagnosis with no product changes', async () => {
   if (process.env.DRIFT_LAB_STAGE === 'gain-transition') {
     const cars = (process.env.DRIFT_LAB_CARS ?? 'ae86,nsx').split(',');
     const cases = process.env.DRIFT_LAB_CASES?.split(',') ?? ['grip', 'unwind', 'low'];
-    const variants: Variant[] = ['stock', 'rear-selective', 'rear-coherent'];
+    const variants: Variant[] = ['stock', 'rear-selective', 'rear-coherent', 'rear-steering'];
     const selected = process.env.DRIFT_LAB_ONLY?.split(',') ?? variants;
     if (selected.some((v) => !variants.some((x) => x === v)))
       throw Error('Unknown transition variant');
