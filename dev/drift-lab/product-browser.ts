@@ -44,8 +44,12 @@ try {
   );
   await page.goto(server.resolvedUrls!.local[0]!, { waitUntil: 'domcontentloaded' });
   await page.locator('.title-pass').waitFor({ timeout: 120000 });
-  await page.keyboard.press('h');
-  await page.locator('.mp-go').waitFor({ timeout: 120000 });
+  // The initial title may still be inert during its WebGPU setup. Click
+  // the actual menu button after it becomes an actionable target.
+  console.log('title shown');
+  await page.locator('.title-pass').click({ timeout: 60000 });
+  await page.locator('.mp-go').waitFor({ timeout: 90000 });
+  console.log('mountain menu shown');
   const box = page.getByLabel('드리프트 자유주행 · 기록/고스트/트로피 없음');
   await box.check();
   assert.equal(await box.isChecked(), true);
@@ -53,6 +57,7 @@ try {
   await page.locator('.mp-go').click();
   await page.getByText('드리프트 보조 · 미기록', { exact: false }).waitFor({ timeout: 120000 });
   await page.locator('.mp-speed .meter-digits').waitFor();
+  console.log('unranked full drive loaded');
   // Accelerate from the real full-course spawn, not injected state.
   await page.keyboard.down('w');
   await page.waitForFunction(
@@ -97,6 +102,17 @@ try {
     ),
   );
   console.log(JSON.stringify({ active, speed, errors, state }));
+} catch (e) {
+  console.log(
+    'browser smoke stopped',
+    await page
+      .locator('body')
+      .innerText()
+      .catch(() => ''),
+    errors,
+  );
+  await page.screenshot({ path: dir + '/failure.jpg', type: 'jpeg', quality: 75 }).catch(() => {});
+  throw e;
 } finally {
   await page.keyboard.up('w').catch(() => {});
   await page.keyboard.up('x').catch(() => {});
