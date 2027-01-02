@@ -1,7 +1,7 @@
 import { mountainSimulation } from '../../src/mountain-simulation';
 import type { MountainCar } from '../../src/shared/mountain-cars';
 import { TrackPosition } from '../../src/shared/circuit/track';
-import { FIXED_DT, type RawInputFrame } from '../../src/shared/types';
+import { FIXED_DT, type RawInputFrame, type VehicleSnapshot } from '../../src/shared/types';
 import { clamp, radToDeg, yawFromQuat } from '../../src/shared/math';
 import { makeInput } from '../headless/scenarios';
 import { makeCourse, targetPoint, type LabCourse } from './course';
@@ -93,16 +93,27 @@ export async function runTrial(args: {
     elasticDeg: number,
   ) => void;
   stabilityPercent?: () => number;
+  startIndex?: number;
+  trackApproach?: boolean;
+  entryLeadM?: number;
+  recoveryM?: number;
+  driver?: (
+    i: number,
+    ordinary: Input,
+    snapshot: Readonly<VehicleSnapshot>,
+    position: Readonly<TrackPosition>,
+  ) => Input;
   maxManeuverTicks?: number;
   digital?: boolean;
   stabilityOff?: boolean;
 }): Promise<Trial> {
   const course = args.course ?? makeCourse(),
     { track } = course;
-  const sim = await mountainSimulation(track, 5, args.car, labSeed);
+  const start = args.startIndex ?? 5;
+  const sim = await mountainSimulation(track, start, args.car, labSeed);
   sim.reset();
   const preset = structuredClone(sim.getPreset()),
-    loc = new TrackPosition(track, 5),
+    loc = new TrackPosition(track, start),
     v = sim.getSnapshot();
   const monitor = observeRig(sim, args.assists);
   const frames: Input[] = [],
@@ -116,7 +127,10 @@ export async function runTrial(args: {
   try {
     for (let t = 0; t < 3200 + Math.max(0, maxManeuverTicks - 661); t++) {
       loc.update(v.position);
-      if (enter < 0 && (args.tape ? t === args.tape.entryTick : loc.s >= course.entry - 7.5)) {
+      if (
+        enter < 0 &&
+        (args.tape ? t === args.tape.entryTick : loc.s >= course.entry - (args.entryLeadM ?? 7.5))
+      ) {
         enter = t;
         if (Math.abs(v.speedKmh - args.targetKmh) > 1.7)
           throw Error('Missed actual target entry speed: ' + v.speedKmh);
@@ -147,24 +161,35 @@ export async function runTrial(args: {
           break;
         }
         input = next;
-      } else if (i < 0) {
-        const delta = target - v.speedMs;
-        input =
-          t < 120
-            ? [0, 0, 0]
-            : [clamp(0.14 + 0.58 * delta, 0, 0.95), clamp(-delta * 0.3 - 0.1, 0, 0.2), 0];
-      } else if (args.maneuver === 'grip') {
-        const goal = targetPoint(course, loc.s + Math.max(5, v.speedMs * 0.46));
-        const yaw = yawFromQuat(v.rotation);
-        const desired = Math.atan2(v.position.x - goal.x, v.position.z - goal.z);
-        const err = Math.atan2(Math.sin(desired - yaw), Math.cos(desired - yaw));
-        const delta = target - v.speedMs;
-        input = [
-          clamp(0.15 + 0.6 * delta, 0, 0.85),
-          clamp(-0.3 * delta - 0.1, 0, 0.28),
-          clamp(3.1 * err, -1, 1),
-        ];
-      } else input = manualManeuver(args.maneuver, i);
+      } else {
+        // Development driver only: this generates/replays raw inputs, not
+        // physics corrections or a route-aware in-game assist.
+        const ordinary = (): Input => {
+          const goal = targetPoint(course, loc.s + Math.max(5, v.speedMs * 0.46));
+          const yaw = yawFromQuat(v.rotation);
+          const desired = Math.atan2(v.position.x - goal.x, v.position.z - goal.z);
+          const err = Math.atan2(Math.sin(desired - yaw), Math.cos(desired - yaw));
+          const delta = target - v.speedMs;
+          return [
+            clamp(0.15 + 0.6 * delta, 0, 0.85),
+            clamp(-0.3 * delta - 0.1, 0, 0.28),
+            clamp(3.1 * err, -1, 1),
+          ];
+        };
+        if (i < 0) {
+          const delta = target - v.speedMs;
+          input =
+            t < 120
+              ? [0, 0, 0]
+              : [
+                  clamp(0.14 + 0.58 * delta, 0, 0.95),
+                  clamp(-delta * 0.3 - 0.1, 0, 0.2),
+                  args.trackApproach ? ordinary()[2] : 0,
+                ];
+        } else if (args.driver) input = args.driver(i, ordinary(), v, loc);
+        else if (args.maneuver === 'grip') input = ordinary();
+        else input = manualManeuver(args.maneuver, i);
+      }
       frames.push(input);
       const raw: RawInputFrame = makeInput(input[0], input[1], input[2], 0, !!args.digital);
       const stability = args.stabilityOff && i >= 0 ? 0 : (args.stabilityPercent?.() ?? 100);
@@ -230,7 +255,7 @@ export async function runTrial(args: {
         stop = 'left-asphalt';
         break;
       }
-      if (i >= 0 && loc.s >= course.exit + 25) {
+      if (i >= 0 && loc.s >= course.exit + (args.recoveryM ?? 25)) {
         stop = 'exit';
         break;
       }

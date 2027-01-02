@@ -20,6 +20,7 @@ export function advanceRearSlideGate(
   row: TrialRow | undefined,
   elasticDeg: number,
   directional: false | 'actual' | 'onset' = false,
+  effectiveElastic = false,
 ): RearSlideGate {
   // Parking/reverse/airborne and collision states retain the original
   // protection. The speed transition is continuous above this floor.
@@ -36,8 +37,14 @@ export function advanceRearSlideGate(
   const load = rear.reduce((s, w) => s + w.loadN, 0);
   if (load <= 1 || elasticDeg <= 0) return clearGate;
   // An unloaded inside tire alone cannot qualify the axle.
+  // In the real 60 km/h Haruna bend support is near 0.8..1.0.
+  // Tire forces build earlier in the elastic range by 1+1.85*support
+  // (the actual production calculation). Use the measured prior support,
+  // not a lower tyre mu or an arbitrary per-track trigger.
+  const elasticScale = effectiveElastic ? 1 + 1.85 * row.obs.support : 1;
   const alphaRatio =
-    rear.reduce((s, w) => s + Math.abs(w.alphaDeg) * w.loadN, 0) / load / elasticDeg;
+    (rear.reduce((s, w) => s + Math.abs(w.alphaDeg) * w.loadN, 0) / load / elasticDeg) *
+    elasticScale;
   const utilization = rear.reduce((s, w) => s + w.use * w.loadN, 0) / load;
   // The preceding stock AE86 grip trace peaked near 0.32 of the
   // unassisted elastic angle, while the flick exceeded 0.60.
