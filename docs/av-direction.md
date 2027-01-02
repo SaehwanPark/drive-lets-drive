@@ -1,6 +1,6 @@
 # 차량과 주행의 시청각 목표 · Phase 78 절대 기준
 
-**현행 상태 · 2027-01-02:** [Phase 78 잔여 배경 마무리](data/av/phase78-finish/README.md)에서 범위를 종료했다. 아래 단계·당시 기준은 재개 시의 참고이며, 절대 미감 달성 또는 후속 구현·80L·공개 배포 승인으로 해석하지 않는다.
+**현행 상태 · 2027-01-02:** [Phase 78 잔여 배경 마무리](data/av/phase78-finish/README.md)에서 범위를 종료했다. 아래 단계·당시 기준은 재개 시의 참고이며, 절대 미감 달성 또는 후속 배경 구현·공개 배포 승인으로 해석하지 않는다. 사용자 01:45 EST 재개 결정에 따른 [Phase 80L 개발 전용 진단](drift-lab.md)은 별도다.
 
 
 [신규 대표 기준점·절대 Pass Gate](av-reference-rebuild.md) · [1.116.7 독립 감사](av-independent-audit-1167.md) · [로드맵](roadmap.md#av) · [과거 38개 슬라이스](av-slices.md) · [과거 결과 장부](av-results.md)
