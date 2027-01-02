@@ -1,0 +1,249 @@
+// Explicit development experiment. This file is excluded from the
+// normal Vitest suite; it is not shipped to the browser or record stores.
+import { it, vi, expect } from 'vitest';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { makeCourse } from './course';
+import type * as TireFeedback from '../../src/shared/tire-feedback';
+import type * as RollingGrip from '../../src/physics/rolling-grip';
+import { runTrial, type Trial, type TrialRow } from './trial';
+
+type Variant =
+  | 'stock'
+  | 'axle-side'
+  | 'axle-yaw'
+  | 'recovery-yaw'
+  | 'front-steer'
+  | 'stability'
+  | 'combined-axle-recovery';
+const control = vi.hoisted(() => ({
+  variant: 'stock' as Variant,
+  grip: 0,
+  support: 0,
+  yawBefore: 0,
+  sideBefore: 0,
+  rollingAcceleration: 0,
+  appliedRollingAcceleration: 0,
+  frontChanges: 0,
+}));
+vi.mock('../../src/shared/tire-feedback', async (original) => {
+  const mod = await original<typeof TireFeedback>();
+  return {
+    ...mod,
+    rollingGrip(speed: number) {
+      const originalGrip = mod.rollingGrip(speed);
+      control.grip = originalGrip;
+      return originalGrip;
+    },
+  };
+});
+vi.mock('../../src/physics/rolling-grip', async (original) => {
+  const mod = await original<typeof RollingGrip>();
+  return {
+    ...mod,
+    cornerSupport(...args: Parameters<typeof mod.cornerSupport>) {
+      const r = mod.cornerSupport(...args);
+      control.support = r;
+      return r;
+    },
+    constrainRollingAxle(...args: Parameters<typeof mod.constrainRollingAxle>) {
+      mod.constrainRollingAxle(...args);
+      const out = args[6];
+      control.yawBefore = out.yaw;
+      control.sideBefore = out.side;
+      if (control.variant === 'axle-side' || control.variant === 'combined-axle-recovery')
+        out.side = 0;
+      if (control.variant === 'axle-yaw' || control.variant === 'combined-axle-recovery')
+        out.yaw = 0;
+    },
+    rollingYawAcceleration(...args: Parameters<typeof mod.rollingYawAcceleration>) {
+      const value = mod.rollingYawAcceleration(...args);
+      const actual =
+        control.variant === 'recovery-yaw' || control.variant === 'combined-axle-recovery'
+          ? 0
+          : value;
+      control.rollingAcceleration = value;
+      control.appliedRollingAcceleration = actual;
+      return actual;
+    },
+    rollingSteer(...args: Parameters<typeof mod.rollingSteer>) {
+      const v = mod.rollingSteer(...args);
+      const actual = control.variant === 'front-steer' ? args[0] : v;
+      if (Math.abs(v - actual) > 1e-9) control.frontChanges++;
+      return actual;
+    },
+  };
+});
+
+function onTick(variant: Variant, active: boolean) {
+  Object.assign(control, {
+    variant: active ? variant : 'stock',
+    grip: 0,
+    support: 0,
+    yawBefore: 0,
+    sideBefore: 0,
+    rollingAcceleration: 0,
+    appliedRollingAcceleration: 0,
+    frontChanges: 0,
+  });
+}
+const assists = () => ({
+  grip: control.grip,
+  support: control.support,
+  yawBefore: control.yawBefore,
+  sideBefore: control.sideBefore,
+  rollingAcceleration: control.rollingAcceleration,
+  appliedRollingAcceleration: control.appliedRollingAcceleration,
+  frontChanges: control.frontChanges,
+});
+function longest(rows: readonly TrialRow[], f: (row: TrialRow) => boolean) {
+  let max = 0,
+    count = 0;
+  for (const row of rows) {
+    count = f(row) ? count + 1 : 0;
+    max = Math.max(max, count);
+  }
+  return max;
+}
+export function summarize(t: Trial) {
+  const rows = t.rows.slice(t.tape.entryTick);
+  const max = (f: (r: TrialRow) => number) => Math.max(...rows.map(f));
+  const sum = (f: (r: TrialRow) => number) => rows.reduce((a, b) => a + f(b), 0);
+  const rearUse = (r: TrialRow) => Math.max(...r.wheel.slice(2).map((w) => w.use));
+  const rearAlpha = (r: TrialRow) => Math.max(...r.wheel.slice(2).map((w) => Math.abs(w.alphaDeg)));
+  const last = rows.at(-1)!;
+  const swing = rows.reduce(
+    (best, r) => (Math.abs(r.betaDeg) > Math.abs(best.betaDeg) ? r : best),
+    rows[0]!,
+  );
+  // Thresholds are explicit diagnostics, not a drift score or an automatic
+  // approval. Sustained tire saturation, heading/path and recovery matter.
+  const joint = (r: TrialRow) =>
+    Math.abs(r.betaDeg) >= 5 &&
+    rearUse(r) >= 0.9 &&
+    r.forwardMs >= 8 &&
+    rearAlpha(r) >= 3 &&
+    r.ground === 4 &&
+    r.wheel.every((w) => w.surface === 'asphalt');
+  return {
+    name: t.name,
+    car: t.car,
+    style: t.maneuver,
+    target: t.targetKmh,
+    entry: t.rows[t.tape.entryTick - 1]!.speedKmh,
+    stop: t.stop,
+    ticks: rows.length,
+    endS: last.s,
+    endSpeed: last.speedKmh,
+    finalBeta: last.betaDeg,
+    finalYaw: last.yawRadS,
+    peakBeta: max((r) => Math.abs(r.betaDeg)),
+    beta5Ticks: longest(rows, (r) => Math.abs(r.betaDeg) >= 5),
+    rearUse: max(rearUse),
+    rearAlpha: max(rearAlpha),
+    jointTicks: longest(rows, joint),
+    maxOffset: max((r) => Math.abs(r.lateral)),
+    peakYaw: max((r) => Math.abs(r.yawRadS)),
+    minRearLoad: Math.min(...rows.map((r) => r.wheel[2]!.loadN + r.wheel[3]!.loadN)),
+    maxAxleYawDelta: max((r) => Math.abs(r.obs.axleYawDeltaRadS)),
+    maxAxleSideDelta: max((r) => Math.abs(r.obs.axleSideDeltaMs)),
+    sumAxleYawNsM: sum((r) => Math.abs(r.obs.axleYawNsM)),
+    sumAxleSideNs: sum((r) => Math.abs(r.obs.axleSideNs)),
+    sumRecoveryYawNsM: sum((r) => Math.abs(r.obs.recoveryYawNsM)),
+    sumOtherYawNsM: sum((r) => Math.abs(r.obs.otherDirectYawNsM)),
+    sumTireYawNsM: sum((r) => Math.abs(r.obs.tireYawNsM)),
+    maxFrontClamp: max((r) => Math.abs(r.obs.steerCommandDeg - r.wheel[0]!.steerDeg)),
+    atPeak: {
+      tick: swing.tick,
+      phase: swing.phase,
+      beta: swing.betaDeg,
+      rearAlpha: rearAlpha(swing),
+      rearUse: rearUse(swing),
+      frontUse: Math.max(swing.wheel[0]!.use, swing.wheel[1]!.use),
+      grip: swing.obs.grip,
+      axleSideNs: swing.obs.axleSideNs,
+      axleYawNsM: swing.obs.axleYawNsM,
+      recoveryYawNsM: swing.obs.recoveryYawNsM,
+      otherDirectYawNsM: swing.obs.otherDirectYawNsM,
+      tireYawNsM: swing.obs.tireYawNsM,
+    },
+  };
+}
+const root = resolve('artifacts/drift-lab80');
+const out = resolve(process.env.DRIFT_LAB_OUT ?? root + '/baseline.json');
+if (!out.startsWith(root + '/'))
+  throw Error('Output must stay in the owned lab artifacts directory');
+const sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+const course = makeCourse();
+
+it('runs the selected physical diagnosis with no product changes', async () => {
+  expect(course.track.closed).toBe(false);
+  expect(course.exit - course.entry).toBeCloseTo((Math.PI * course.spec.radiusM) / 2, 1);
+  const trials: Trial[] = [];
+  const target = 52;
+  if (process.env.DRIFT_LAB_STAGE !== 'variants') {
+    for (const maneuver of ['grip', 'flick', 'trail'] as const) {
+      trials.push(
+        await runTrial({
+          car: 'ae86',
+          name: maneuver,
+          maneuver,
+          targetKmh: target,
+          course,
+          assists,
+          onTick: (active) => onTick('stock', active),
+        }),
+      );
+    }
+  } else {
+    const file = resolve(root, 'baseline.json');
+    const baseline = JSON.parse(readFileSync(file, 'utf8')) as { sha: string; trials: Trial[] };
+    expect(baseline.sha).toBe(sha);
+    const wanted = process.env.DRIFT_LAB_PRIMARY ?? 'trail';
+    const primary = baseline.trials.find((x) => x.name === wanted);
+    if (!primary) throw Error('Missing primary');
+    const metric = summarize(primary);
+    const variants: Variant[] = ['stock'];
+    if (metric.maxAxleSideDelta > 1e-7) variants.push('axle-side');
+    if (metric.maxAxleYawDelta > 1e-7) variants.push('axle-yaw');
+    if (metric.sumRecoveryYawNsM > 1e-7) variants.push('recovery-yaw');
+    if (metric.maxFrontClamp > 0.1) variants.push('front-steer');
+    if (metric.sumOtherYawNsM > 1e-7) variants.push('stability');
+    if (process.env.DRIFT_LAB_INTERACTION === '1') variants.push('combined-axle-recovery');
+    for (const variant of variants) {
+      const trial = await runTrial({
+        car: primary.car,
+        name: variant,
+        maneuver: primary.maneuver,
+        targetKmh: primary.targetKmh,
+        course,
+        tape: primary.tape,
+        assists,
+        onTick: (active) => onTick(variant, active),
+        stabilityOff: variant === 'stability',
+      });
+      // Same actual trajectory, inputs, forces and correction histories on
+      // the common approach, and on every tick of the baseline replay.
+      expect(trial.rows.slice(0, primary.tape.entryTick)).toEqual(
+        primary.rows.slice(0, primary.tape.entryTick),
+      );
+      if (variant === 'stock') expect(trial.rows).toEqual(primary.rows);
+      expect(trial.tape.frames).toEqual(primary.tape.frames.slice(0, trial.tape.frames.length));
+      trials.push(trial);
+    }
+  }
+  for (const t of trials) console.log(JSON.stringify(summarize(t)));
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(
+    out,
+    JSON.stringify({
+      sha,
+      course,
+      stage: process.env.DRIFT_LAB_STAGE ?? 'baseline',
+      trials,
+      summaries: trials.map(summarize),
+    }),
+    { flag: 'wx' },
+  );
+});
