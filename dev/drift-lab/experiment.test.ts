@@ -32,7 +32,8 @@ type Variant =
   | 'rear-coherent'
   | 'rear-steering'
   | 'rear-directional'
-  | 'rear-onset';
+  | 'rear-onset'
+  | 'rear-effective-onset';
 const control = vi.hoisted(() => ({
   variant: 'stock' as Variant,
   grip: 0,
@@ -140,7 +141,8 @@ function isGate(variant: Variant) {
     variant === 'rear-coherent' ||
     variant === 'rear-steering' ||
     variant === 'rear-directional' ||
-    variant === 'rear-onset'
+    variant === 'rear-onset' ||
+    variant === 'rear-effective-onset'
   );
 }
 function onTick(variant: Variant, active: boolean, previous?: TrialRow, elasticDeg = 0) {
@@ -150,7 +152,12 @@ function onTick(variant: Variant, active: boolean, previous?: TrialRow, elasticD
           gate,
           previous,
           elasticDeg,
-          variant === 'rear-onset' ? 'onset' : variant === 'rear-directional' ? 'actual' : false,
+          variant === 'rear-onset' || variant === 'rear-effective-onset'
+            ? 'onset'
+            : variant === 'rear-directional'
+              ? 'actual'
+              : false,
+          variant === 'rear-effective-onset',
         )
       : clearGate;
   Object.assign(control, {
@@ -372,7 +379,16 @@ it('runs the selected physical diagnosis with no product changes', async () => {
         'rear-directional',
         'rear-onset',
       ];
-      const candidates: Variant[] = ['stock', 'rear-directional', 'rear-onset'];
+      const candidates: Variant[] = [
+        'stock',
+        'rear-directional',
+        'rear-onset',
+        'rear-effective-onset',
+      ];
+      const pilotVariant = candidates.find(
+        (x) => x === (process.env.DRIFT_LAB_PILOT_VARIANT ?? 'rear-onset'),
+      );
+      if (!pilotVariant || pilotVariant === 'stock') throw Error('Unknown pilot variant');
       for (const variant of candidates.filter((v) => v !== 'stock' && selected.includes(v))) {
         const g = await runTrial({
           ...common,
@@ -395,9 +411,9 @@ it('runs the selected physical diagnosis with no product changes', async () => {
       // never edits the car. The exact tape is then replayed unchanged.
       const pilot = await runTrial({
         ...common,
-        name: car + '-haruna-pilot-onset',
+        name: car + '-haruna-pilot-' + pilotVariant,
         maneuver: 'flick',
-        onTick: (active, _i, p, e) => onTick('rear-onset', active, p, e),
+        onTick: (active, _i, p, e) => onTick(pilotVariant, active, p, e),
         stabilityPercent: () => 100 * (1 - control.gain),
         driver: (i, ordinary) => {
           const outside = pilotMethod === 'long' ? 22 : pilotMethod === 'trail' ? 12 : 16,
@@ -428,7 +444,7 @@ it('runs the selected physical diagnosis with no product changes', async () => {
         expect(JSON.stringify(t.tape.frames)).toBe(
           JSON.stringify(pilot.tape.frames.slice(0, t.tape.frames.length)),
         );
-        if (variant === 'rear-onset')
+        if (variant === pilotVariant)
           expect(JSON.stringify(t.rows)).toBe(JSON.stringify(pilot.rows));
         trials.push(t);
       }
