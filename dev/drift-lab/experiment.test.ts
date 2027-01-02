@@ -33,7 +33,9 @@ type Variant =
   | 'rear-steering'
   | 'rear-directional'
   | 'rear-onset'
-  | 'rear-effective-onset';
+  | 'rear-effective-onset'
+  | 'rear-intent-support'
+  | 'rear-intent-band';
 const control = vi.hoisted(() => ({
   variant: 'stock' as Variant,
   grip: 0,
@@ -44,6 +46,7 @@ const control = vi.hoisted(() => ({
   appliedRollingAcceleration: 0,
   frontChanges: 0,
   gain: 0,
+  arm: 0,
 }));
 vi.mock('../../src/shared/tire-feedback', async (original) => {
   const mod = await original<typeof TireFeedback>();
@@ -69,7 +72,8 @@ vi.mock('../../src/shared/tire-feedback', async (original) => {
       const actual =
         originalGrip *
         (1 - level * x * x * (3 - 2 * x)) *
-        (control.variant === 'rear-coherent' ? 1 - control.gain : 1);
+        (control.variant === 'rear-coherent' ? 1 - control.gain : 1) *
+        (control.variant === 'rear-intent-band' ? 1 - 0.8 * control.arm : 1);
       control.grip = actual;
       return actual;
     },
@@ -86,7 +90,9 @@ vi.mock('../../src/physics/rolling-grip', async (original) => {
         control.variant === 'band-support-stability-off' ||
         control.variant === 'band-support-stability-recovery-off'
           ? 0
-          : r * (control.variant === 'rear-coherent' ? 1 - control.gain : 1);
+          : r *
+            (control.variant === 'rear-coherent' ? 1 - control.gain : 1) *
+            (isIntent(control.variant) ? 1 - control.arm : 1);
       control.support = actual;
       return actual;
     },
@@ -142,22 +148,52 @@ function isGate(variant: Variant) {
     variant === 'rear-steering' ||
     variant === 'rear-directional' ||
     variant === 'rear-onset' ||
-    variant === 'rear-effective-onset'
+    variant === 'rear-effective-onset' ||
+    isIntent(variant)
   );
 }
-function onTick(variant: Variant, active: boolean, previous?: TrialRow, elasticDeg = 0) {
+let arm = 0;
+function isIntent(variant: Variant) {
+  return variant === 'rear-intent-support' || variant === 'rear-intent-band';
+}
+function onTick(
+  variant: Variant,
+  active: boolean,
+  previous?: TrialRow,
+  elasticDeg = 0,
+  armed = false,
+) {
+  // Simulate an explicit driver-held assist key only on the paired manual
+  // tapes. The grip baseline never requests it. Continuous transition and
+  // automatic cancellation on contact/low speed; no direct force.
+  if (
+    !active ||
+    !isIntent(variant) ||
+    !previous ||
+    previous.ground !== 4 ||
+    previous.hits ||
+    previous.penalty ||
+    previous.wheel.some((w) => w.surface !== 'asphalt') ||
+    previous.forwardMs * 3.6 <= 35
+  )
+    arm = 0;
+  else {
+    const x = Math.max(0, Math.min(1, (previous.forwardMs * 3.6 - 35) / 10));
+    const target = armed ? x * x * (3 - 2 * x) : 0;
+    arm += Math.max(-1 / 18, Math.min(1 / 12, target - arm));
+  }
   gate =
-    active && isGate(variant)
+    active && isGate(variant) && (!isIntent(variant) || arm > 0)
       ? advanceRearSlideGate(
           gate,
           previous,
           elasticDeg,
-          variant === 'rear-onset' || variant === 'rear-effective-onset'
+          variant === 'rear-onset' || variant === 'rear-effective-onset' || isIntent(variant)
             ? 'onset'
             : variant === 'rear-directional'
               ? 'actual'
               : false,
-          variant === 'rear-effective-onset',
+          variant === 'rear-effective-onset' || isIntent(variant),
         )
       : clearGate;
   Object.assign(control, {
@@ -169,7 +205,8 @@ function onTick(variant: Variant, active: boolean, previous?: TrialRow, elasticD
     rollingAcceleration: 0,
     appliedRollingAcceleration: 0,
     frontChanges: 0,
-    gain: gate.gain,
+    gain: gate.gain * (isIntent(variant) ? arm : 1),
+    arm,
   });
 }
 const assists = () => ({
@@ -384,6 +421,8 @@ it('runs the selected physical diagnosis with no product changes', async () => {
         'rear-directional',
         'rear-onset',
         'rear-effective-onset',
+        'rear-intent-support',
+        'rear-intent-band',
       ];
       const pilotVariant = candidates.find(
         (x) => x === (process.env.DRIFT_LAB_PILOT_VARIANT ?? 'rear-onset'),
@@ -413,7 +452,7 @@ it('runs the selected physical diagnosis with no product changes', async () => {
         ...common,
         name: car + '-haruna-pilot-' + pilotVariant,
         maneuver: 'flick',
-        onTick: (active, _i, p, e) => onTick(pilotVariant, active, p, e),
+        onTick: (active, i, p, e) => onTick(pilotVariant, active, p, e, i < 180),
         stabilityPercent: () => 100 * (1 - control.gain),
         driver: (i, ordinary) => {
           const outside = pilotMethod === 'long' ? 22 : pilotMethod === 'trail' ? 12 : 16,
@@ -435,7 +474,7 @@ it('runs the selected physical diagnosis with no product changes', async () => {
           name: car + '-haruna-paired-' + variant,
           maneuver: 'flick',
           tape: pilot.tape,
-          onTick: (active, _i, p, e) => onTick(variant, active, p, e),
+          onTick: (active, i, p, e) => onTick(variant, active, p, e, i < 180),
           stabilityPercent: () => 100 * (1 - control.gain),
         });
         expect(JSON.stringify(normalized(t.rows.slice(0, pilot.tape.entryTick)))).toBe(
