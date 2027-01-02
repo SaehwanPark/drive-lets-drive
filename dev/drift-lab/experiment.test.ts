@@ -249,6 +249,15 @@ function unwind(input: Input, i: number): Input {
   if (i < 365) return [0.28, 0, 0.28];
   return input;
 }
+// Same real pedals and entry as the previous tape. The observed MR
+// slide cut across the inside edge, so test an earlier genuine counter
+// followed by less inward steer. Fixed input, not path tracking/auto-yaw.
+function counterEarlier(input: Input, i: number): Input {
+  if (i < 118) return unwind(input, i);
+  if (i < 158) return [0.32, 0, -0.14];
+  if (i < 235) return [0.32, 0, 0.16];
+  return unwind(input, i);
+}
 const root = resolve('artifacts/drift-lab80');
 const out = resolve(process.env.DRIFT_LAB_OUT ?? root + '/baseline.json');
 if (!out.startsWith(root + '/'))
@@ -274,7 +283,7 @@ it('runs the selected physical diagnosis with no product changes', async () => {
       // the fixed control input; the manual pair shares the exact same
       // approach, then uses a full early-unwind tape.
       for (const test of cases) {
-        if (test !== 'grip' && test !== 'unwind' && test !== 'low')
+        if (test !== 'grip' && test !== 'unwind' && test !== 'counter' && test !== 'low')
           throw Error('Unknown transition case');
         if (test === 'low' && car !== 'ae86') continue;
         const kmh = test === 'low' ? 30 : target;
@@ -289,15 +298,15 @@ it('runs the selected physical diagnosis with no product changes', async () => {
           maxManeuverTicks,
           onTick: (active) => onTick('stock', active),
         });
-        const frames =
-          test === 'unwind'
-            ? [
-                ...base.tape.frames.slice(0, base.tape.entryTick),
-                ...Array.from({ length: maxManeuverTicks }, (_, i) =>
-                  unwind(manualManeuver('flick', i), i),
-                ),
-              ]
-            : base.tape.frames;
+        const manual = test === 'unwind' || test === 'counter';
+        const frames = manual
+          ? [
+              ...base.tape.frames.slice(0, base.tape.entryTick),
+              ...Array.from({ length: maxManeuverTicks }, (_, i) =>
+                (test === 'counter' ? counterEarlier : unwind)(manualManeuver('flick', i), i),
+              ),
+            ]
+          : base.tape.frames;
         const tape = { entryTick: base.tape.entryTick, frames };
         let ordinary: Trial | undefined;
         const normalized = (rows: readonly TrialRow[]) =>
@@ -309,7 +318,7 @@ it('runs the selected physical diagnosis with no product changes', async () => {
           const t = await runTrial({
             car,
             name: car + '-' + test + '-' + variant,
-            maneuver: test === 'unwind' ? 'flick' : 'grip',
+            maneuver: manual ? 'flick' : 'grip',
             targetKmh: kmh,
             course,
             tape,
@@ -326,7 +335,7 @@ it('runs the selected physical diagnosis with no product changes', async () => {
             JSON.stringify(tape.frames.slice(0, t.tape.frames.length)),
           );
           if (variant === 'stock') ordinary = t;
-          if (test !== 'unwind' && ordinary && summarize(t).gateTicks === 0)
+          if (!manual && ordinary && summarize(t).gateTicks === 0)
             expect(JSON.stringify(normalized(t.rows))).toBe(
               JSON.stringify(normalized(ordinary.rows)),
             );
